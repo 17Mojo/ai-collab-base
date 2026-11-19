@@ -18,7 +18,8 @@
  *
  * 环境变量：
  *   PLATFORM   平台 id（默认 qianwen）
- *   CANDIDATES PRECHECK 模式下的候选 id，逗号分隔（默认 5 个活跃站）
+ *   CANDIDATES PRECHECK 模式下的候选 id，逗号分隔（默认全部活跃站，取自 ACTIVE_PLATFORM_IDS；
+ *              2026-11-19 解冻 deepseek 后为 6 站，别在注释里写死数字）
  *   PROFILE    持久 profile 目录
  *   OUT / SHOT 回执与截图路径
  *   TOPIC / LEVEL   Pack 输入
@@ -170,6 +171,27 @@ async function precheck(context) {
       // 两者含义不同（「页面没渲染完」vs「需要登录」），合并会制造假信号。
       // 读者同时看两列即可——deepseek 那种 `composerVisible:false` +
       // `finalUrl:/sign_in` 的双信号才是有力证据。
+      //
+      // ⚠️ 但 `looksLikeLogin === false` 只说明「URL 与标题不像登录页」，它
+      // **不是登录结论**。2026-11-19 的事故正是把这一列当成了登录判据。
+      // 登录结论一律取自 login-verdict.mjs —— 与真跑门禁同一把尺子。
+      const loginState = await probeLogin(page);
+      const loginVerdict = verdictOf(loginState);
+      row.loggedIn = loginVerdict.loggedIn;
+      row.login = {
+        verdict: loginVerdict.loggedIn ? "logged-in" : "not-logged-in",
+        why: loginVerdict.why,
+        // 只在第一层通过时有意义：true = 没有任何账号信号，只能说「看起来有人登录了」
+        accountUnverified: loginVerdict.accountUnverified ?? null,
+        hints: loginState?.hints || [],
+        loginModal: loginState?.loginModal || null,
+        accountSignal: loginState?.accountSignal || null,
+        userId: loginState?.account?.userId || null,
+        asideText: loginState?.account?.asideText || "",
+      };
+      // 「可以跑真机」的门槛比「看起来已登录」更高：必须拿到账号信号。
+      // 拿不到就当场说清楚，而不是让下游用 Response timeout 去猜（N63）。
+      row.loginConfirmed = loginVerdict.loggedIn && loginVerdict.accountUnverified === false;
       // 顺带采一份「消息容器选择器命中数」——handleWaitForResponse 的
       // countGrew 判据依赖它增长；0 命中或恒定命中都会导致永远超时。
       row.dom = await page
@@ -220,6 +242,28 @@ async function precheck(context) {
   mkdirSync(dirname(outPath), { recursive: true });
   const notice = overwriteNotice(outPath);
   if (notice) log("⚠️", notice, "—— 旧文件将被写入覆盖，若要保留请改用 OUT=...");
+  const notLoggedIn = results.filter((r) => r.loggedIn !== true).map((r) => r.platform);
+  const unconfirmed = results
+    .filter((r) => r.loggedIn === true && r.loginConfirmed !== true)
+    .map((r) => r.platform);
+  const summary = {
+    loggedIn: results.filter((r) => r.loggedIn === true).map((r) => r.platform),
+    notLoggedIn,
+    // 已登录但拿不到账号信号：可以跑，但不构成「真人已登录」的证据
+    loginUnconfirmed: unconfirmed,
+    // 「预检通过」= 每一站都判为已登录且拿到了账号信号。缺一条都不算。
+    allConfirmed: notLoggedIn.length === 0 && unconfirmed.length === 0,
+  };
+  if (notLoggedIn.length) {
+    log(
+      "⛔ 未登录:",
+      notLoggedIn.join(", "),
+      "—— 先让真人登录，否则会把这些站误诊成 Response timeout（N34 / N63）",
+    );
+  }
+  if (unconfirmed.length) {
+    log("⚠️ 已登录但无账号信号，不能登记为登录证据:", unconfirmed.join(", "));
+  }
   writeFileSync(
     outPath,
     JSON.stringify(
@@ -231,6 +275,7 @@ async function precheck(context) {
           id,
           ...evaluatePlatformPolicy(id, { allowFrozen: ALLOW_FROZEN }),
         })),
+        summary,
         results,
       },
       null,

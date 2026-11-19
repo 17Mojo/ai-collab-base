@@ -12,6 +12,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { AUTH_PATH, LOGIN_HINTS, verdictOf } from "./real-machine/login-verdict.mjs";
 
@@ -52,7 +53,7 @@ test("取不到 userId 只标注 accountUnverified，不回头否掉「已登录
   const v = verdictOf({ ...OK_STATE, account: { userId: null, asideText: "" } });
   assert.equal(v.loggedIn, true, "第一层通过后不得被第二层推翻");
   assert.equal(v.accountUnverified, true);
-  assert.match(v.why, /账号身份未取到/);
+  assert.match(v.why, /未取到任何账号信号/);
 });
 
 test("探测本身失败 ⇒ 判未登录，并把错误带进 why", () => {
@@ -65,6 +66,65 @@ test("探测本身失败 ⇒ 判未登录，并把错误带进 why", () => {
 test("hints 缺失或非数组时不得抛错（页面取值可能降级）", () => {
   assert.equal(verdictOf({ ...OK_STATE, hints: undefined }).loggedIn, true);
   assert.equal(verdictOf({ ...OK_STATE, hints: ["请先登录"] }).loggedIn, false);
+});
+
+test("N63 回归：账号区只有「登录」入口 ⇒ 判未登录（不是「有账号信号」）", () => {
+  // 2026-11-19 二次误判：chatglm 账号区写「登录 登录送积分好礼」、yiyan 写「请登录」，
+  // 我按「账号区有文字」判成已登录。讽刺的是这两句正是未登录的铁证。
+  for (const cta of ["登录 登录送积分好礼", "请登录", "登录 / 注册", "立即登录"]) {
+    const v = verdictOf({
+      ...OK_STATE,
+      account: { userId: null, asideText: "" },
+      accountSignal: { texts: [cta], loginCta: [cta], nicks: [], avatarCount: 0, confirmed: false },
+    });
+    assert.equal(v.loggedIn, false, `账号区「${cta}」应判未登录`);
+    assert.match(v.why, /账号区只有登录入口/);
+  }
+});
+
+test("N63：昵称文字才算账号信号，登录入口不算", () => {
+  const v = verdictOf({
+    ...OK_STATE,
+    accountSignal: { texts: ["17Mojo"], loginCta: [], nicks: ["17Mojo"], avatarCount: 1, confirmed: true },
+  });
+  assert.equal(v.loggedIn, true);
+  assert.equal(v.accountUnverified, false);
+});
+
+test("N63 回归：登录弹窗可见 ⇒ 判未登录，即使输入框在弹窗底下可见", () => {
+  // 2026-11-19 磁盘截图：yuanbao 左下角写着「未登录」、正中弹微信扫码框，
+  // 而 composer 就在弹窗底下，所以 composerVisible 一直是 true。
+  const v = verdictOf({
+    ...OK_STATE,
+    hints: [],
+    loginModal: { visible: true, cls: "hyc-login__dialog", text: "微信登录 请使用微信扫描二维码登录" },
+  });
+  assert.equal(v.loggedIn, false);
+  assert.match(v.why, /登录弹窗可见/);
+});
+
+test("N63 回归：chatglm / yuanbao 的弹窗文案必须被判未登录", () => {
+  for (const t of ["微信扫码登录", "微信登录", "请使用微信扫描二维码登录", "未登录"]) {
+    const v = verdictOf({ ...OK_STATE, hints: [t] });
+    assert.equal(v.loggedIn, false, `提示语「${t}」应判未登录`);
+  }
+});
+
+test("N63：拿到账号信号 ⇒ accountUnverified 为假（可登记为登录证据）", () => {
+  const v = verdictOf({ ...OK_STATE, accountSignal: { confirmed: true, texts: ["17Mojo"] } });
+  assert.equal(v.loggedIn, true);
+  assert.equal(v.accountUnverified, false, "kimi 左下角有头像与昵称，这是可登记的账号信号");
+});
+
+test("N63：登录了但无任何账号信号 ⇒ 仍判已登录，但 accountUnverified 为真", () => {
+  const v = verdictOf({
+    ...OK_STATE,
+    account: { userId: null, asideText: "" },
+    accountSignal: { confirmed: false },
+  });
+  assert.equal(v.loggedIn, true, "第一层通过后不得被第二层推翻");
+  assert.equal(v.accountUnverified, true);
+  assert.match(v.why, /未取到任何账号信号/);
 });
 
 test("AUTH_PATH 覆盖各站分隔符写法", () => {
@@ -88,4 +148,32 @@ test("AUTH_PATH 覆盖各站分隔符写法", () => {
 test("提示语清单是「非空数组」且含 stepfun 游客态那条 CTA", () => {
   assert.ok(Array.isArray(LOGIN_HINTS) && LOGIN_HINTS.length > 0);
   assert.ok(LOGIN_HINTS.includes("登录 / 注册"), "stepfun 游客态侧栏 CTA，缺了会漏判");
+});
+
+test("N63 回归：预检必须调 login-verdict 的判据，不许自备一把更宽松的尺子", () => {
+  // 2026-11-19 事故：预检自带 /login|auth|登录/ 匹配 URL+标题，把
+  // `looksLikeLogin:false` 当成「已登录」的依据，而同一份 DOM 转储里 yuanbao
+  // 正开着 `hyc-login__dialog`。预检与真跑门禁必须是同一把尺子。
+  const src = readFileSync(
+    new URL("./real-machine/l2-platform-auto.mjs", import.meta.url),
+    "utf-8",
+  );
+  const body = src.slice(src.indexOf("async function precheck"));
+  const fn = body.slice(0, body.indexOf("\nasync function "));
+  assert.match(fn, /\bprobeLogin\(page\)/, "预检必须实调 probeLogin");
+  assert.match(fn, /\bverdictOf\(/, "预检必须用 verdictOf 出结论");
+  assert.match(fn, /row\.loggedIn\s*=/, "预检必须把登录结论落成字段 loggedIn");
+  assert.match(
+    fn,
+    /allConfirmed/,
+    "预检必须给出 allConfirmed 汇总，让「没登录」与「登录了但没拿到账号信号」在回执里都是显式的",
+  );
+});
+
+test("N63 回归：looksLikeLogin 不得再被当作登录结论（字段名即语义边界）", () => {
+  const src = readFileSync(
+    new URL("./real-machine/l2-platform-auto.mjs", import.meta.url),
+    "utf-8",
+  );
+  assert.match(src, /looksLikeLogin === false`? 只说明/, "必须保留「它只说明 URL 与标题不像登录页」的说明");
 });

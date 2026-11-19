@@ -19,7 +19,7 @@
  *   CANDIDATES=qianwen,yuanbao,kimi,chatglm,yiyan \
  *     node tests/real-machine/new-session-probe.mjs
  *
- * 环境变量：CANDIDATES（逗号分隔，默认 5 个活跃站）、PROFILE、OUT。
+ * 环境变量：CANDIDATES（逗号分隔，默认全部活跃站）、PROFILE、OUT。
  * 输出：`evidence/new-session-probe-<date>.<候选集 slug>.json`，
  * 覆盖已存在文件时会打印一行提示（复用 evidence-paths.mjs 的同一套口径）。
  */
