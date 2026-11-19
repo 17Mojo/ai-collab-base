@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-11-19T10:31:53.817Z",
+  "mode": "login-helper",
+  "waitMinutes": 12,
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "results": [
+    {
+      "platform": "kimi",
+      "state": {
+        "url": "https://www.kimi.com/",
+        "composerVisible": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo 升级",
+            "17Mojo 升级",
+            "17Mojo",
+            "17Mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17Mojo 升级",
+            "17Mojo 升级",
+            "17Mojo",
+            "17Mojo"
+          ],
+          "avatarCount": 4,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "title": "Kimi AI 官网：K3.1 Pro 上线，编程与智能体任务全面升级",
+        "account": {
+          "userIds": {},
+          "userId": null,
+          "asideText": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 对话 查看全部 你好 你好 今天日期 今天日期 AI智能体一句话 AI智能体到底是什么 AI协作：停一下才算 AI Collab Base 评测 智能体与普通AI区别 AI智能体简易解读 AI助力 vs 传统顾问 AI智能体简明解读 AI与智能体：行动力 AI智能体一句话 AI 与智能体区别 A"
+        }
+      },
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "checkedAt": "2026-11-19T10:31:53.742Z"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-11-19T10:56:24.131Z",
+  "mode": "composer-probe",
+  "site": "deepseek",
+  "targetUrl": "https://chat.deepseek.com/",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "bandPx": 80,
+  "readOnly": "只读采集：未输入文字、未发送消息、未点击任何控件、未修改站点数据。",
+  "login": {
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false,
+    "hints": []
+  },
+  "url": "https://chat.deepseek.com/",
+  "title": "DeepSeek - 探索未至之境",
+  "composerFound": true,
+  "composerCount": 1,
+  "composer": {
+    "tag": "textarea",
+    "cls": "_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a",
+    "id": "",
+    "role": "",
+    "aria": "",
+    "testid": "",
+    "type": "",
+    "rect": {
+      "x": 464,
+      "y": 347,
+      "w": 774,
+      "h": 60
+    },
+    "placeholder": "给 DeepSeek 发送消息 ",
+    "outerHTML": "<textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea>"
+  },
+  "ancestors": [
+    {
+      "level": 1,
+      "tag": "div",
+      "cls": "_24fad49",
+      "id": "",
+      "role": "",
+      "aria": "",
+      "testid": "",
+      "type": "",
+      "childCount": 3,
+      "rect": {
+        "x": 464,
+        "y": 347,
+        "w": 774,
+        "h": 60
+      },
+      "outerHTML": "<div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea><div class=\"b13855df\">\n</div></div>"
+    },
+    {
+      "level": 2,
+      "tag": "div",
+      "cls": "_020ab5b",
+      "id": "",
+      "role": "",
+      "aria": "",
+      "testid": "",
+      "type": "",
+      "childCount": 2,
+      "rect": {
+        "x": 464,
+        "y": 347,
+        "w": 774,
+        "h": 118
+      },
+      "outerHTML": "<div class=\"_020ab5b\"><div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea><div class=\"b13855df\">\n</div></div><div class=\"ec4f5d61\"><div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_2)\"><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path fill=\"rgb(15,17,20)\" fill-opacity=\"1\" d=\" M8,6.769999980926514 C8.678836822509766,6.769999980926514 9.229999542236328,7.321163177490234 9.229999542236328,8 C9.229999542236328,8.678836822509766 8.678836822509766,9.229999542236328 8,9.229999542236328 C7.321163177490234,9.229999542236328 6.769999980926514,8.678836822509766 6.769999980926514,8 C6.769999980926514,7.321163177490234 7.321163177490234,6.769999980926514 8,6.769999980926514z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,10.730999946594238 C7.526000022888184,13.935999870300293 3.7060000896453857,15.3100004196167 2.197999954223633,13.802000045776367 C0.6899999976158142,12.293999671936035 2.065000057220459,8.473999977111816 5.269999980926514,5.269000053405762 C8.475000381469727,2.063999891281128 12.293999671936035,0.6899999976158142 13.802000045776367,2.197999954223633 C15.3100004196167,3.7060000896453857 13.935999870300293,7.526000022888184 10.730999946594238,10.730999946594238z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,5.269000053405762 C13.935999870300293,8.473999977111816 15.3100004196167,12.293999671936035 13.802000045776367,13.802000045776367 C12.293999671936035,15.3100004196167 8.475000381469727,13.935999870300293 5.269999980926514,10.730999946594238 C2.065000057220459,7.526000022888184 0.6899999976158142,3.7060000896453857 2.197999954223633,2.197999954223633 C3.7060000896453857,0.6899999976158142 7.526000022888184,2.063999891281128 10.730999946594238,5.269000053405762z\"></path></g></g></g></svg></div></div></div></div><span class=\"_6dbc175\">深度思考</span><div class=\"ds-focus-ring\" style=\"--dsl-focus-ring-offset: -1px;\"></div></div><div tabindex=\"0\" aria-pressed=\"true\" class=\"f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div cl…[截断,原长 14751]"
+    },
+    {
+      "level": 3,
+      "tag": "div",
+      "cls": "_77cefa5 _9996a53 focused",
+      "id": "",
+      "role": "",
+      "aria": "",
+      "testid": "",
+      "type": "",
+      "childCount": 1,
+      "rect": {
+        "x": 463,
+        "y": 342,
+        "w": 776,
+        "h": 124
+      },
+      "outerHTML": "<div class=\"_77cefa5 _9996a53 focused\"><div class=\"_020ab5b\"><div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea><div class=\"b13855df\">\n</div></div><div class=\"ec4f5d61\"><div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_2)\"><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path fill=\"rgb(15,17,20)\" fill-opacity=\"1\" d=\" M8,6.769999980926514 C8.678836822509766,6.769999980926514 9.229999542236328,7.321163177490234 9.229999542236328,8 C9.229999542236328,8.678836822509766 8.678836822509766,9.229999542236328 8,9.229999542236328 C7.321163177490234,9.229999542236328 6.769999980926514,8.678836822509766 6.769999980926514,8 C6.769999980926514,7.321163177490234 7.321163177490234,6.769999980926514 8,6.769999980926514z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,10.730999946594238 C7.526000022888184,13.935999870300293 3.7060000896453857,15.3100004196167 2.197999954223633,13.802000045776367 C0.6899999976158142,12.293999671936035 2.065000057220459,8.473999977111816 5.269999980926514,5.269000053405762 C8.475000381469727,2.063999891281128 12.293999671936035,0.6899999976158142 13.802000045776367,2.197999954223633 C15.3100004196167,3.7060000896453857 13.935999870300293,7.526000022888184 10.730999946594238,10.730999946594238z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,5.269000053405762 C13.935999870300293,8.473999977111816 15.3100004196167,12.293999671936035 13.802000045776367,13.802000045776367 C12.293999671936035,15.3100004196167 8.475000381469727,13.935999870300293 5.269999980926514,10.730999946594238 C2.065000057220459,7.526000022888184 0.6899999976158142,3.7060000896453857 2.197999954223633,2.197999954223633 C3.7060000896453857,0.6899999976158142 7.526000022888184,2.063999891281128 10.730999946594238,5.269000053405762z\"></path></g></g></g></svg></div></div></div></div><span class=\"_6dbc175\">深度思考</span><div class=\"ds-focus-ring\" style=\"--dsl-focus-ring-offset: -1px;\"></div></div><div tabindex=\"0\" aria-pressed=\"true\" class=\"f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected\" style=\"transform: translateZ(0px);\"><div…[截断,原长 14796]"
+    }
+  ],
+  "buttons": {
+    "total": 0,
+    "items": []
+  },
+  "rightBand": [],
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/composer-probe-2026-11-19.deepseek.png"
+}

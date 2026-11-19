@@ -68,13 +68,14 @@ deepseek / longcat 降级为目标源外平台（N25 closed，含义是「未获
 
 - **不带 `ALLOW_FROZEN`** 跑 deepseek 8/8；回执须
   `platformPolicy.active === true && unfrozenBy === null`。
-- 5 个活跃站各跑一轮无回归；longcat 零触碰（回执里不应出现 longcat）。
+- **其余 5 个**活跃站各跑一轮无回归（6 站白名单减去 deepseek 本身）；longcat 零触碰
+  （回执里不应出现 longcat）。
 - RESULT + `known_gaps` 登记裁定时间 / 依据 / 实测数字 → 归档 →
   `openspec validate unfreeze-deepseek --archived --strict`。
 
 ## 明确不在本 change 范围
 
-- **反自动化维度（N61）**：不在本次验证内，且**不是 deepseek 特有**——5 个活跃站同样
+- **反自动化维度（N61）**：不在本次验证内，且**不是 deepseek 特有**——其余 5 个活跃站同样
   没有基线；L1 那 6 条 `bot_check` 阳性只说明 chatgpt / claude 两个非活跃站被平台侧拦过。
   交付说明里不许出现「反自动化已验过」。
 - **不碰 longcat**：它仍是冻结样本集里的实验对象，11-12 两轮数据无效，另案处理。

@@ -1,6 +1,10 @@
 # PLAN — DeepSeek 解冻：正常流程、影响面与解冻前测试论证（2026-11-19）
 
-- **状态**: plan-only（本轮**不改**白名单、不建 openspec change、不跑真机）
+- **状态**: ~~plan-only（本轮**不改**白名单、不建 openspec change、不跑真机）~~
+  → **已全流程执行完毕（2026-11-19 18:3x）**：change `unfreeze-deepseek` 已归档为
+  `openspec/changes/archive/2026-11-19-unfreeze-deepseek/`，`validate --archived --strict` 12/12。
+  实测记录见 `RESULT-DEEPSEEK-UNFREEZE-2026-11-19.md`；本文件保留为**提案原稿**，
+  其中的预估数字与行号**没有回改**（回改会把「当时的判断」和「后来的事实」搅在一起）。
 - 日期：2026-11-19
 - 执行者：`claude_code`（AGENT_EXEC）
 - 工作区：`/Users/raymondna/Documents/AI-collab/ai-collab-base`（`main @ 4eb3d51`）

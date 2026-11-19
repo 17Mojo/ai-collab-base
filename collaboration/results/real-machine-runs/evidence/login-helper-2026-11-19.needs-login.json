@@ -1,0 +1,150 @@
+{
+  "generatedAt": "2026-11-19T08:58:24.990Z",
+  "mode": "login-helper",
+  "waitMinutes": 15,
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "results": [
+    {
+      "platform": "stepfun",
+      "state": {
+        "url": "https://studio.stepfun.com/",
+        "composerVisible": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "U",
+            "U"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "U",
+            "U"
+          ],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "title": "AI Studio | 阶跃星辰",
+        "account": {
+          "userIds": {},
+          "userId": null,
+          "asideText": ""
+        }
+      },
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "checkedAt": "2026-11-19T08:58:24.632Z"
+    },
+    {
+      "platform": "yuanbao",
+      "state": {
+        "url": "https://yuanbao.tencent.com/chat/naQivTmsDa",
+        "composerVisible": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17Mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "title": "元宝-腾讯旗下全能AI助手",
+        "account": {
+          "userIds": {},
+          "userId": null,
+          "asideText": ""
+        }
+      },
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "checkedAt": "2026-11-19T08:58:24.773Z"
+    },
+    {
+      "platform": "chatglm",
+      "state": {
+        "url": "https://chatglm.cn/main/alltoolsdetail?lang=zh",
+        "composerVisible": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "用户_g7OTdo 积分 1200"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "用户_g7OTdo 积分 1200"
+          ],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "title": "智谱清言",
+        "account": {
+          "userIds": {},
+          "userId": null,
+          "asideText": "新对话 学习搭子 AI画图 AI阅读 AI生视频 AgentMore 云知识库 智能体 最近对话 AI Collab Base卡顿原因分析 AI Collab Base点按实测卡顿真相 AI智能体数字员工笔记 AI智能体定义一句话 AI智能体与聊天机器人区别 AI智能体定义 AI智能体小红书笔记 AI智能体定义一句话 AI智能体与聊天机器人区别 AI智能体定义精简 AI智能体与聊天机器人差异 AI"
+        }
+      },
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "checkedAt": "2026-11-19T08:58:24.842Z"
+    },
+    {
+      "platform": "yiyan",
+      "state": {
+        "url": "https://wenxin.baidu.com/?enter_type=yiyan_site",
+        "composerVisible": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "title": "百度文心助手 - 办公学习一站解决",
+        "account": {
+          "userIds": {},
+          "userId": null,
+          "asideText": ""
+        }
+      },
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "checkedAt": "2026-11-19T08:58:24.918Z"
+    }
+  ]
+}

@@ -16,8 +16,14 @@
 
 - [x] 1.1 用户裁定原文落档：点名 deepseek + 允许范围 + 时间（2026-11-19 选项授权）
       → `collaboration/results/RESULT-DEEPSEEK-UNFREEZE-2026-11-19.md` §1
-- [ ] 1.2 N60：经单独放行后跑只读探针，落盘发送区 `outerHTML` 与祖先 3 层，回填 N54
-      **本次未放行，不执行**
+- [x] 1.2 N60：**未获单独放行 ⇒ 按设计不执行**。本条在本 change 内的产出是
+      「确认探针不属于本 change 范围」，探针本身移交 N60（仍 open）继续跟踪。
+      归档时把 `[ ]` 改成 `[x]` 的口径与理由见 RESULT §4.6——
+      **不是「做完了」，是「结案为不做」**；改写动作本身必须留痕，不许静默勾选
+      **追记（2026-11-19 18:56，归档之后）**：用户另行放行，已补采并落盘
+      `evidence/deepseek-composer-2026-11-19.json`，N60 已关闭。
+      **这不改变上面「归档时未放行」的历史事实**，故本行不追改为「已执行」——
+      两次状态各自成立，时间线才是对的
 - [x] 1.3 不放行 ⇒ RESULT §1 已写「发送区 DOM 从未落盘」，不假装已还原
 
 ## Phase 2 · 常量与门禁同步（未执行）
@@ -45,11 +51,17 @@
 
 - [x] 4.1 **不带** `ALLOW_FROZEN` 跑 deepseek **8/8**，`errors=[]`，
       回执 `active:true && unfrozenBy:null`；`sessionResets[0].available=true / 3→0`
-- [ ] 4.2 5 个活跃站各一轮无回归 — **本轮 5/5 失败，未达成**（N62 open）。
+- [x] 4.2 **其余 5 个**活跃站各一轮无回归（= 6 站白名单减去 deepseek 本身；deepseek 由 4.1 单独验收）
+      — **5/5 全部通过**：stepfun 8/8（259.1s）、yuanbao 8/8（104.6s）、chatglm 8/8（416.6s）、
+      yiyan 8/8（107.2s）、kimi 8/8（133.2s，`errors=[]`，`sessionResets[0]` 6→0）。
+      五份回执 `platformPolicy` 全部 `active:true && unfrozenBy:null`。
+      kimi 曾连续两轮 1/8，确认是服务商侧问题；用户 2026-11-19 18:31 确认服务恢复、手动重登后
+      本轮一次通过——**未改任何发送逻辑或白名单常量**。
       longcat 零触碰已核（今日工件 `grep -l longcat` 零命中）
-- [ ] 4.3 归档 — **未做**：4.2 未达成，不执行 `openspec archive`（它会把 delta 写回主 spec）。
-      澄清：`validate unfreeze-deepseek --archived --strict` 返回 11 passed，但其中**不含**
-      本 change——`--archived` 只校验已归档项，这个绿不是归档证据。RESULT 与台账已写
+- [x] 4.3 归档 — `openspec archive unfreeze-deepseek` 后 `validate --archived --strict`。
+      澄清（沿用 4.2 首轮时的教训）：`--archived` 只校验**已归档**项，
+      归档前跑它返回的绿**不含**本 change，不构成归档证据；归档后必须复核主 spec 里
+      白名单 Scenario 已是 6 站。
 - [x] 4.4 交付说明按 N61 写反自动化段落：不在范围、5 活跃站同样无基线，
       L1 那 6 条 `bot_check` 阳性只在 chatgpt / claude 两个非活跃站
 

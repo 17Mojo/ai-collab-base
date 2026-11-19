@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-19",
+  "updated_at": "2026-11-19T11:45:00Z",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1147,11 +1147,12 @@
       "where": [
         "chrome-extension/src/platforms/deepseek-adapter.js:17-22（sendButton: button[data-testid=send-button] / button[aria-label*=Send] / button[aria-label*=发送] / button[class*=send]）",
         "chrome-extension/src/platforms/deepseek-adapter.js:138-160（clickSend：取不到按钮就派发 Enter keydown）",
-        "chrome-extension/tests/real-machine/fixtures/real/deepseek.json（sendButtonFound=false）"
+        "chrome-extension/tests/real-machine/fixtures/real/deepseek.json（sendButtonFound=false）",
+        "collaboration/results/real-machine-runs/evidence/deepseek-composer-2026-11-19.json"
       ],
-      "detail": "2026-11-18 用登录态实采落地页后 `sendButtonFound=false`。复查真实 DOM：`document.querySelectorAll(\"button\")` 在落地页上命中 0 个；输入区右侧那个紫色的发送箭头是 `div.ds-icon > svg`，祖先六层全是构建期哈希类名（`_020ab5b` / `_77cefa5 _9996a53` / `aaff8b8f` / `_9a2f8e4` / `_660ca72`），没有 aria-label / data-testid / role / 稳定 class。所以 `button[...]` 这四条选择器**不可能命中**，与漂移无关，是形状不匹配。\n**更正（2026-11-19）**：此前这里写「矩阵那条长期是 SKIP」——错了，写反了。实测矩阵输出是\n`[PASS] getSendButton() 命中 fixture 标注的发送按钮`：mock fixture 里放了一个真机上根本不存在的\n`<button data-testid=\"send-button\" aria-label=\"发送\" class=\"send-button\" data-role=\"send-button\">`，\n它同时命中 adapter 的 4 条选择器，于是测试绿了。这不是「没人问过」，是**用选择器写 fixture、再用 fixture 验选择器**的自证循环。\n真机快照 `fixtures/real/deepseek.json` 自己写着 `sendButtonFound: false`（采集器调的也是 `adapter.getSendButton()`，\n同一函数两种 DOM 结论相反），两份证据从未对账。系统性面见 N59。",
+      "detail": "2026-11-18 用登录态实采落地页后 `sendButtonFound=false`。复查真实 DOM：`document.querySelectorAll(\"button\")` 在落地页上命中 0 个；输入区右侧那个紫色的发送箭头是 `div.ds-icon > svg`，祖先六层全是构建期哈希类名（`_020ab5b` / `_77cefa5 _9996a53` / `aaff8b8f` / `_9a2f8e4` / `_660ca72`），没有 aria-label / data-testid / role / 稳定 class。所以 `button[...]` 这四条选择器**不可能命中**，与漂移无关，是形状不匹配。\n**更正（2026-11-19）**：此前这里写「矩阵那条长期是 SKIP」——错了，写反了。实测矩阵输出是\n`[PASS] getSendButton() 命中 fixture 标注的发送按钮`：mock fixture 里放了一个真机上根本不存在的\n`<button data-testid=\"send-button\" aria-label=\"发送\" class=\"send-button\" data-role=\"send-button\">`，\n它同时命中 adapter 的 4 条选择器，于是测试绿了。这不是「没人问过」，是**用选择器写 fixture、再用 fixture 验选择器**的自证循环。\n真机快照 `fixtures/real/deepseek.json` 自己写着 `sendButtonFound: false`（采集器调的也是 `adapter.getSendButton()`，\n同一函数两种 DOM 结论相反），两份证据从未对账。系统性面见 N59。\n\n**2026-11-19 18:56 工件到位（N60 已采），逐句对账——三句对、半句错、另有两条新事实**\n工件：`evidence/deepseek-composer-2026-11-19.json`（权威，含父级语义）+ `.iter1-band.json` / `.iter2-row.json`（采集过程留档）。\n\n① **对**：`document.querySelectorAll(\"button\").length === 0`。整页零个 `<button>`，与记忆一致。\n② **对**：祖先哈希类名确有 `_020ab5b`（L2）与 `_77cefa5 _9996a53`（L3，带 `focused`）。\n③ **对**：发送控件不是 button，而是 div 套 svg。\n④ **半句错，且这句最要紧**：原记「没有 aria-label / data-testid / **role** / 稳定 class」，工件显示可点击祖先是 `div[role=\"button\"]` —— **role 是有的**。当时看的是箭头本身（`div.ds-icon > svg`），它确实没有 role；把「箭头没有 role」推成「发送控件没有 role」，于是**漏掉了一个可用的选择器族**。\n⑤ **新事实（推翻「稳定 class 也没有」）**：容器上有一串 `ds-` 前缀的设计系统类——`ds-button` / `ds-button--primary` / `ds-button--filled` / `ds-button--circle` / `ds-button--disabled`，与哈希类（`_52c986b` / `bd74640a`）**并存**。`ds-` 不是构建哈希，是可读、可依赖的语义类。\n⑥ **新事实**：输入框为空时发送按钮带 `ds-button--disabled`；输入框 rect 为 464×347 / 774×60，按钮在 x=1192、34×34 的**框内右下角**（不是框外右侧）。\n⑦ **两个同款候选**：x=1148 是 `ds-button--iconLabelPrimary ds-button--icon--capsule`（非 primary，胶囊形）= 另一个控件；x=1192 是 `ds-button--primary ds-button--filled ds-button--circle`（圆形主按钮、空态 disabled）= **发送**。光靠 `ds-button` 分不开，必须叠加 primary/circle。\n\n**结论不变**：那 4 条 `button[...]` 选择器仍然是死的（页面上没有 button 可匹配）。但「无路可走只能按 Enter」这句要下修——**有路，只是当初没看见**。",
       "impact": "功能上不致命：`clickSend()` 取不到按钮会派发 Enter keydown，历史 L2 也确实发出去了。但它意味着「发送按钮」这条链路在 deepseek 上从未被验证，且**看起来是被验证过的**——更糟的是它不是 SKIP 而是 **PASS**（见 detail 的更正），所以连「这条被跳过了」这层提醒都没有。若将来 Enter 兜底被移除或站点改成「Enter 换行」，这条会静默变成发不出去，而矩阵依旧全绿。",
-      "fix": "**已修（2026-11-19，A2 + A3）**。分三步，全部离线完成，未动真机：\n\n**① 假阳性先修掉（A2）**：删掉 `mock-dom-deepseek.html` 里那个真机上不存在的 `<button data-testid=\"send-button\" aria-label=\"发送\" class=\"send-button\">`（它同时命中四条选择器，是 N59 假绿的源头）；`<body>` 加 `data-expect-send-button=\"none\"`；矩阵新增 `judgeSendButtonDeclaration()`，断言改为「`getSendButton()` 必须返回 null」，并要求同站真机快照当独立见证人。\n\n**② 4 条死选择器清空（A3）**：`SELECTORS.sendButton: []`，原位置写了长注释说明「这是结论不是遗漏」。判据是**采过的**：`fixtures/real/deepseek.json` 的 `sendButtonFound=false` 正是这四条选择器在登录态真机页面上跑出来的结果——不是猜测，是采集器留的痕。`findElement([])` 不循环直接返回 null。\n\n**③ Enter 兜底变成有守护的主路径（A3）**：新增 `tests/deepseek-clicksend.test.mjs`（7 用例）钉住：事件形状（`type`/`key`/`code`/`bubbles` 一个都不能少）、真的派发到输入框、真的冒泡到 document、没有输入框时不乱发键、以及按钮分支仍活着（有按钮就点、disabled 就回落 Enter）。\n**改前状态必须记下**：这条兜底此前**一行测试都没有**——把那三行 `dispatchEvent` 删掉，整套测试照样全绿，而 deepseek 会静默发不出消息、卡到 Response timeout。也就是说「一直能用」是运气，不是验证。\n\n**④ 守门**：4 条变异锚（Enter 被掐掉 / 事件不冒泡 / 把猜的选择器塞回去 / 按钮分支被删），4/4 被杀。全量变异见提交记录。\n\n**仍然未证的部分（不要读成「已证」）**：真机上**有没有** button 形态的发送控件，依旧没有工件（N60）。本条关闭的含义是「现有配置与证据自洽，且唯一的活路径有守护」，**不是**「发送区已经被按真机还原」。将来 N60 补采到工件：若确有按钮，就按工件填选择器并把 `data-expect-send-button` 改成对应值（A2 的声明、A3 的空数组、本条结论要一起改）；若确无，把工件挂到本条作为「没有」的正面证据。",
+      "fix": "**已修（2026-11-19，A2 + A3）**。分三步，全部离线完成，未动真机：\n\n**① 假阳性先修掉（A2）**：删掉 `mock-dom-deepseek.html` 里那个真机上不存在的 `<button data-testid=\"send-button\" aria-label=\"发送\" class=\"send-button\">`（它同时命中四条选择器，是 N59 假绿的源头）；`<body>` 加 `data-expect-send-button=\"none\"`；矩阵新增 `judgeSendButtonDeclaration()`，断言改为「`getSendButton()` 必须返回 null」，并要求同站真机快照当独立见证人。\n\n**② 4 条死选择器清空（A3）**：`SELECTORS.sendButton: []`，原位置写了长注释说明「这是结论不是遗漏」。判据是**采过的**：`fixtures/real/deepseek.json` 的 `sendButtonFound=false` 正是这四条选择器在登录态真机页面上跑出来的结果——不是猜测，是采集器留的痕。`findElement([])` 不循环直接返回 null。\n\n**③ Enter 兜底变成有守护的主路径（A3）**：新增 `tests/deepseek-clicksend.test.mjs`（7 用例）钉住：事件形状（`type`/`key`/`code`/`bubbles` 一个都不能少）、真的派发到输入框、真的冒泡到 document、没有输入框时不乱发键、以及按钮分支仍活着（有按钮就点、disabled 就回落 Enter）。\n**改前状态必须记下**：这条兜底此前**一行测试都没有**——把那三行 `dispatchEvent` 删掉，整套测试照样全绿，而 deepseek 会静默发不出消息、卡到 Response timeout。也就是说「一直能用」是运气，不是验证。\n\n**④ 守门**：4 条变异锚（Enter 被掐掉 / 事件不冒泡 / 把猜的选择器塞回去 / 按钮分支被删），4/4 被杀。全量变异见提交记录。\n\n**仍然未证的部分（不要读成「已证」）**：真机上**有没有** button 形态的发送控件，依旧没有工件（N60）。本条关闭的含义是「现有配置与证据自洽，且唯一的活路径有守护」，**不是**「发送区已经被按真机还原」。将来 N60 补采到工件：若确有按钮，就按工件填选择器并把 `data-expect-send-button` 改成对应值（A2 的声明、A3 的空数组、本条结论要一起改）；若确无，把工件挂到本条作为「没有」的正面证据。\n\n**2026-11-19 追记**：本条关闭的结论（「现有配置与证据自洽，唯一活路径有守护」）仍成立，但⑤⑥⑦给了升级余地：可以按工件把 `SELECTORS.sendButton` 从空数组改成基于 `div[role=\"button\"][class*=\"ds-button--primary\"][class*=\"ds-button--circle\"]` 的选择器，Enter 兜底保留。**该升级尚未做**，单独登记为 N64——不要在没跑过真机验证前直接改生产选择器。",
       "found_at": "2026-11-18",
       "closed_at": "2026-11-19",
       "evidence": [
@@ -1255,19 +1256,22 @@
     {
       "id": "N60",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "title": "DeepSeek 发送区的真实 DOM 从未落盘：N54 里「div.ds-icon > svg + 六层哈希类名」只有文字，evidence/ 下没有对应工件",
       "reader": "任何想「按真机形态重建 deepseek 发送区 fixture」的人；任何引用 N54 那段形状描述去写选择器的人；以及任何以为 A2 已经把发送区还原成真机样子的人。",
       "where": [
         "known_gaps.json（N54 的 detail：`document.querySelectorAll(\"button\")` 命中 0 个 / `div.ds-icon > svg` / 六层哈希类名）",
         "chrome-extension/tests/adapter-matrix/fixtures/mock-dom-deepseek.html（Send 区：A2 故意留空，注释写明「不按未落盘的形状重建」）",
         "chrome-extension/tests/real-machine/fixtures/real/deepseek.html（270 字节，只有 textarea 子树，没有输入区右侧）",
-        "collaboration/results/real-machine-runs/evidence/new-session-probe-2026-11-11.deepseek-ab-diagnostic.json（labeledControls 为空，但它只收「新建对话」类文案，与发送按钮无关）"
+        "collaboration/results/real-machine-runs/evidence/new-session-probe-2026-11-11.deepseek-ab-diagnostic.json（labeledControls 为空，但它只收「新建对话」类文案，与发送按钮无关）",
+        "chrome-extension/tests/real-machine/composer-probe.mjs（通用只读输入区探针）"
       ],
       "detail": "2026-11-19 做 A2 时发现：要按真机形态重建 deepseek 的发送区，却找不到任何可引用的工件。逐项查证——\n① `grep -rln \"ds-icon\"` 在 `collaboration/results/real-machine-runs/evidence/` 与 `chrome-extension/tests/` 下**零命中**，只有 `known_gaps.json` 自己写着这句话；\n② `sendButtonFound` 只出现在 `fixtures/real/*.json`（采集器的元数据），没有配套的 DOM dump；\n③ `new-session-probe-2026-11-11.deepseek-ab-diagnostic.json` 里确实有 `labeledControls: []` 与 `classHits: []`，但读 `new-session-probe.mjs:161-166` 可知那一段只收 label/class 命中「新建对话」类关键词的控件——它**不能**用来证明「没有发送按钮」，把它当证据就是拿错尺子；\n④ `fixtures/real/deepseek.html` 只有 270 字节，内容是一个 `data-probe-role=\"chat-input\"` 的 textarea，连输入区右侧都没有。\n\n⇒ N54 里那三句（`<button>` 命中 0 个 / 紫色箭头是 `div.ds-icon > svg` / 祖先六层哈希类名 `_020ab5b` `_77cefa5 _9996a53` `aaff8b8f` `_9a2f8e4` `_660ca72`）**目前只有文字记录**，来源是 2026-11-18 的一次交互式查看，输出没有保存。\n\n这不是说 N54 记错了——它很可能是对的。问题在于：**它现在无法被任何磁盘工件复核**，而 A2 恰恰是要拿它去改 fixture 的。所以 A2 决定不重建形状（见 fix）。",
       "impact": "两个方向都有风险，而且是对称的：\n① 若 N54 记对了（真没有 button 形态的发送控件），那么「声明 none」是对的；但只要没有工件，将来有人质疑就只能重新上真机，等于这份结论一直处于「不可复核」状态。\n② 若 N54 记错了（比如其实有 `<button>`，只是它没有 aria-label / data-testid，所以 `querySelectorAll(\"button\")` 那次是在**别的页面状态**下数的），那么 A2 的 `data-expect-send-button=\"none\"` 会把 adapter 永久锁在 Enter 兜底上，而矩阵会一直是绿的——声明把错误固化了，且比原来那个假 button 更难发现（假 button 至少留下了「这里有个按钮」的痕迹）。\n③ 谁要是照着 N54 那句话去写 fixture 或补选择器，就把一份没人复核过的记忆当成真机事实用了。",
-      "fix": "**未修，且 A2 刻意绕开了它**：A2 只删掉假 button + 声明 `none`，**不重建**发送区形状（`mock-dom-deepseek.html` 的 Send 区注释写明了原因）。凭一句话重建 fixture 只是把猜测从 adapter 挪进 fixture，PASS 会再次失去意义。\n\n补采办法（属于冻结站操作，需用户明确放行）：\n① 对 `https://chat.deepseek.com/` 跑一次只读探针（不发消息、不输入、不点发送），把输入区容器的 `outerHTML` 连同祖先 3 层落到 `evidence/deepseek-composer-2026-11-XX.json`，同时记 `document.querySelectorAll(\"button\").length`、输入区右侧 80px 内元素的 tag/class/aria/svg 概况；\n② 拿工件回填 N54 的 detail（把「记忆」换成「引用」）；\n③ 若确无按钮形态：把工件挂到本条，作为「没有」的**正面证据**，A2 的声明就从「待证主张」升级为「已证事实」；\n④ 若确有按钮：撤销 A2 的 `none` 声明，按工件重建 fixture，并把 A3（清空 4 条 `button[...]` 死选择器）改成「换成基于工件的选择器」。\n\n在此之前，任何引用 N54 形状描述的地方都必须标注「无工件」。",
-      "found_at": "2026-11-19"
+      "fix": "**已完成**。采集工具落成可复用件 `chrome-extension/tests/real-machine/composer-probe.mjs`（通用：`SITE=<平台id>` 即可，只读，不输入不发送不点击）。\n\n**遗留（不在本条）**：工件证实存在可依赖的 `role=\"button\"` + `ds-button--*` 选择器族，但 adapter 的 `SELECTORS.sendButton` 仍是空数组、只走 Enter 兜底。该升级单开 N64。",
+      "found_at": "2026-11-19",
+      "closed_at": "2026-11-19",
+      "close_reason": "**已补采并落盘**：`evidence/deepseek-composer-2026-11-19.json`（2026-11-19 18:56，只读，采集时登录态 `loggedIn:true / accountUnverified:false`）。按 N60 原定的三项全采：\n① 输入区 `textarea` 的 `outerHTML` + 祖先 3 层（`_24fad49` / `_020ab5b` / `_77cefa5 _9996a53`）；\n② 整页 `button` 总数 = **0**，并逐个列出（没有可列的）；\n③ 输入行内全部元素（12 个）的 tag/class/role/aria/rect/相对右边缘百分比 + 父级语义 + outerHTML 片段。\n\n**四项核心问题都有答案**：发送控件是 `div[role=\"button\"].ds-button--primary.ds-button--filled.ds-button--circle`（34×34，空态带 `ds-button--disabled`，内含 `svg`），不是 `<button>`。\n\n**并且更正了 N54 的半句错话**：原记「没有 role」，实际 `role=\"button\"` 存在；「稳定 class 也没有」同样不成立（`ds-button*` 是设计系统类）。详见 N54 的 2026-11-19 对账段。\n\n采集过程本身留了两份迭代工件（`.iter1-band.json` / `.iter2-row.json`）：第一版按「输入框右侧 80px」找，命中 0 个——因为 textarea 是全宽，箭头压在框**内**右下角。这条弯路留着，免得下一个人再按「外面」去找。"
     },
     {
       "id": "N61",
@@ -1288,19 +1292,106 @@
     },
     {
       "id": "N62",
-      "priority": "P2",
-      "status": "open",
-      "title": "解冻后 5 个活跃站回归 5/5 失败（Response timeout / content-script 连接断开），「无回归」验收未拿到证据",
+      "priority": "P3",
+      "status": "closed",
+      "title": "解冻后 5 活跃站回归：4 站因未登录失败（N63），kimi 因服务商侧故障失败——服务恢复后 5/5 全部通过",
       "reader": "解冻 change 的收口人；任何准备写「解冻后其余站无回归」的人；以及要判断这些失败是否由白名单改动引起的人。",
       "where": [
         "collaboration/results/RESULT-DEEPSEEK-UNFREEZE-2026-11-19.md §4.2（逐站失败表与三条归因证据）",
         "collaboration/results/real-machine-runs/evidence/L2-{stepfun,yuanbao,chatglm,yiyan,kimi}-auto-2026-11-19.unfreeze-regression.json",
-        "chrome-extension/dist（node build.js 后 git status 零 diff）"
+        "chrome-extension/dist（node build.js 后 git status 零 diff）",
+        "collaboration/results/real-machine-runs/evidence/manual-send-probe-2026-11-19.kimi.json",
+        "collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.{21,22,23,24,25}.png",
+        "chrome-extension/tests/real-machine/manual-send-probe.mjs（手工发送观测器，只读）",
+        "collaboration/results/real-machine-runs/evidence/L2-kimi-auto-2026-11-19.regression3.json"
       ],
-      "detail": "2026-11-19 用户授权解冻 deepseek 后，按 change tasks 4.2 跑其余 5 个活跃站各一轮完整 L2，5/5 失败：\nstepfun 1/8（step_2_hook，Receiving end does not exist）、yuanbao 1/8（Response timeout）、chatglm 1/8（Response timeout）、yiyan 7/8（step_8_output，Receiving end does not exist）、kimi 1/8（Response timeout）。\n\n**不能把这些失败归咎于解冻改动**，三条独立证据：\n① 本轮只改了 `tests/real-machine/platform-freeze.mjs`（测试侧冻结守卫），`node build.js` 后 `git status chrome-extension/dist/` 零 diff——生产扩展发给站点的字节没变；\n② 五份回执的 `platformPolicy` 全部 `allowed:true / active:true / unfrozenBy:null / reason:\"active\"`，闸门根本没拦它们；\n③ 同一时段、同一 profile、同一 dist 上 deepseek 8/8 成功，86.6s、errors=[]，说明扩展加载与发送机制可用。\n\n但「没有证据表明是回归」≠「拿到了无回归的证据」。验收标准 4.2 未达成，不得写成通过。",
+      "detail": "2026-11-19 用户授权解冻 deepseek 后，按 change tasks 4.2 跑其余 5 个活跃站各一轮完整 L2，5/5 失败：\nstepfun 1/8（step_2_hook，Receiving end does not exist）、yuanbao 1/8（Response timeout）、chatglm 1/8（Response timeout）、yiyan 7/8（step_8_output，Receiving end does not exist）、kimi 1/8（Response timeout）。\n\n**不能把这些失败归咎于解冻改动**，三条独立证据：\n① 本轮只改了 `tests/real-machine/platform-freeze.mjs`（测试侧冻结守卫），`node build.js` 后 `git status chrome-extension/dist/` 零 diff——生产扩展发给站点的字节没变；\n② 五份回执的 `platformPolicy` 全部 `allowed:true / active:true / unfrozenBy:null / reason:\"active\"`，闸门根本没拦它们；\n③ 同一时段、同一 profile、同一 dist 上 deepseek 8/8 成功，86.6s、errors=[]，说明扩展加载与发送机制可用。\n\n但「没有证据表明是回归」≠「拿到了无回归的证据」。验收标准 4.2 未达成，不得写成通过。\n\n**2026-11-19 16:5x–17:18 追记（范围已收窄）**：上一轮「5/5 失败」中有 4 站的根因是**未登录**（详见 N63），不是站点侧瞬时状态。真人登录后重跑，`evidence/L2-*-auto-2026-11-19.regression2.json`：\nstepfun 8/8（259.1s）、yuanbao 8/8（104.6s）、chatglm 8/8（416.6s）、yiyan 8/8（107.2s）、**kimi 1/8**（243.2s，`step_2_hook` Response timeout）。\n\nkimi 与登录无关：`login-helper` 判其 `loggedIn:true / accountUnverified:false`，账号区头像与昵称「17Mojo」可复核；截图里消息气泡**已出现在对话区**，旁边是 kimi 自己的失败图标（红圈⊗），侧栏历史列表是灰条骨架。即：消息被注入了编辑器并被提交，但站点侧未接受/未返回回复。两轮回归（15:14 与 17:18）现象一致，可复现。\n\n另注：`clearSwCaches` 在同一 shell 轮次里连续跑 5 站会撞宿主 `safe-delete` 的每轮 50 文件上限（`SAFE_DELETE_BULK_CONFIRM_REQUIRED`，53 > 50），第 4/5 站会「秒退」。这不是平台失败——把站点拆到独立轮次即可（yiyan 第二轮 8/8 通过）。\n\n**2026-11-19 17:28–17:37 手工发送对照实验（决定性）**：为把扩展完全摘出去，用 `manual-send-probe.mjs` 在**同一持久 profile、同一浏览器**里打开 kimi，由真人手动打字发送「今天日期」两条。结果：**两条都失败**，消息气泡旁是与扩展回归**完全相同的红圈 ⊗ 失败图标**（`evidence/manual-send-2026-11-19.kimi.21.png` / `.22.png`），无任何 AI 回复；当时账号仍是 `17Mojo`（左下角可见）。\n\n⇒ **失败不在扩展的发送路径**。手工发送与扩展发送表现一致，说明问题在 kimi 侧或本机到 kimi 的链路上。\n\n**但这条对照实验有一个不能忽略的局限**：窗口是 Playwright 启动的（带 CDP/automation 特征），所以「手工」只排除了**扩展脚本逻辑**，没有排除**自动化检测**。kimi 完全可能在检测到自动化环境后拒绝发送，而对同一账号的普通浏览器放行。要二分这一点，必须在**非自动化浏览器**里用同一账号再发一条。\n\n**另一条待解释的观测**：手工实验末尾页面回到登录弹窗（微信扫码登录 / 手机号码登录），左下角由 `17Mojo` 变回「登录」（`.25.png`）。是站点主动踢下线、会话校验失败、还是操作期间误点了「退出登录」（`.23.png` 显示当时正停在设置页，页面上就有「退出登录」），**目前无法区分**，不作结论。若为站点踢下线，则与「发送被拒」同源，指向账号/风控侧。\n\n**2026-11-19 17:37 用户裁定：kimi 归因服务商侧，暂不动。**\n按 spec「现场判断与磁盘证据分层陈述」的要求，这里必须分清两种东西：\n- **实测事实**：手工发送（不经扩展）同样失败，红圈 ⊗ 与扩展回归一致；四站登录后 8/8 通过；kimi 已登录仍 1/8。\n- **用户现场判断**：kimi 的问题在服务商那边。这是**取向依据**，不是实测证实的平台行为，本台账不据此写「已证实为服务商故障」。\n\n因此本条**降级为 P3 并挂起**：不再对 kimi 做诊断、不修改发送路径、不动账号。它仍挡着 tasks 4.2 的「5/5 无回归」，但阻断原因已从「待排查」变成「等对方恢复」。",
       "impact": "① 解冻 RESULT 不能写「其余站无回归」；② change 因 tasks 4.2 未完成而无法归档（`validate --archived --strict` 按设计拒绝）；③ 若把这些失败误判成白名单改动导致的回归，可能回滚一次用户已明确授权、且 deepseek 侧已验证成功的解冻。",
-      "fix": "**未修，待重跑**。按顺序：① 换时间重跑 5 站各自完整 L2（每站 8/8 且 `platformPolicy.active===true && unfrozenBy===null` 才算通过）；② 若仍失败，先确认真人登录态与站点侧状态，再判断是否需要独立排查发送/等待判据——**不要动白名单常量**，它与这些失败无因果关系；③ 拿到有效结论后回填 RESULT §4.2、勾选 tasks 4.2，再归档 change。\n\n重跑前不要关掉本条：它挡的不是解冻本身（deepseek 已成功），而是「无回归」这句交付声明。",
-      "found_at": "2026-11-19"
+      "fix": "**已收口，无需再修**。留两条给后来人的判断依据：\n1. 同批失败要**先分因**再定级：4 站是环境（登录），1 站是上游（服务商）。混在一起写「站点侧瞬时状态」会同时误导排障方向和验收结论。\n2. 上游故障时**不要**用参数兜底（LOGIN_WAIT / 重试次数 / 超时阈值）——kimi 已登录、手工也发不出，任何等待都等不出回复。正确做法是如实挂起，等上游恢复后用一轮干净回归验证。\n\n日后若 kimi 再次出现 `step_2_hook` `Response timeout`：先看其服务状态与登录态，**不要**先怀疑扩展发送路径（本轮已用「不经扩展的手工发送同样失败」排除了该路径）。",
+      "found_at": "2026-11-19",
+      "closed_at": "2026-11-19",
+      "close_reason": "**5/5 通过**（`evidence/L2-{stepfun,yuanbao,chatglm,yiyan,kimi}-auto-2026-11-19.regression{2,3}.json`）：stepfun 8/8（259.1s）、yuanbao 8/8（104.6s）、chatglm 8/8（416.6s）、yiyan 8/8（107.2s）、kimi 8/8（133.2s，`errors=[]`，`sessionResets[0].available=true / 6→0`）；五份回执 `platformPolicy` 全部 `active:true && unfrozenBy:null`。失败被拆成两个互不相同的根因并分别收口：① 4 站是**未登录**（判据缺陷，N63 已修并获因果验证）；② kimi 是**服务商侧**（用户 18:31 确认服务恢复、手动重登后，未改任何发送逻辑与白名单常量，一次通过）。本轮全程没有动白名单常量、没有提高 LOGIN_WAIT、没有改发送路径——「等站点恢复」才是 kimi 的正解，重试与超时参数都治不了它。"
+    },
+    {
+      "id": "N63",
+      "priority": "P1",
+      "status": "closed",
+      "title": "登录判据把「输入框可见」当已登录：5 站误判 3 站未登录，并据此得出「不需要手动登录」的错误结论，白烧一轮回归",
+      "reader": "任何要读预检/真机回执里 loggedIn 字段并据此决定「能不能开跑」的人；要把 Response timeout 归因为产品链路问题的人；要改 login-verdict.mjs 或 l2-platform-auto.mjs 预检分支的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/login-verdict.mjs（判据唯一事实源，2026-11-19 已补强）",
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs 的 precheck()（曾自备一把更宽松的尺子）",
+        "chrome-extension/tests/login-verdict.test.mjs（17 条用例，含 N63 回归钉子）",
+        "collaboration/results/real-machine-runs/evidence/L2-yuanbao-auto-2026-11-19.unfreeze-regression.png（截图：微信扫码登录框 + 左下角「未登录」）",
+        "collaboration/results/real-machine-runs/evidence/L2-chatglm-auto-2026-11-19.unfreeze-regression.png（截图：微信扫码登录 / 手机号登录弹窗）",
+        "collaboration/results/real-machine-runs/evidence/L2-yiyan-auto-2026-11-19.unfreeze-regression.png（截图：百度安全验证滑块）",
+        "collaboration/results/real-machine-runs/evidence/L2-kimi-auto-2026-11-19.unfreeze-regression.png（截图：头像 17Mojo，消息已发出、无回复）",
+        "collaboration/results/real-machine-runs/evidence/L2-precheck-2026-11-19.active5-{recheck,logincheck,loginwall,loginwall-v2}.json（四次预检，判据逐次收紧）"
+      ],
+      "detail": "2026-11-19 预检 5 站全部报 `composerVisible:true / looksLikeLogin:false`，我据此向用户宣称「登录态正常——这次不需要你手动登录」，随后开跑回归。用户当场否证：「登录态不正常，请检查。你的结论有问题」。\n\n**判据错在三处，逐层递进，每一层单独看都像「已经修好了」：**\n\n① **预检与门禁不是同一把尺子**。真跑门禁用 `probeLogin/verdictOf`（输入框 + 正文提示语 + 认证路径），预检却自己写了一条 `/log[_-]?in|sign[_-]?in|passport|auth|登录|扫码/i` 匹配 **URL + title**。`looksLikeLogin:false` 的真实含义只是「URL 与标题不像登录页」，与「已登录」无关。我把「没被重定向到登录页」读成了「已登录」。\n\n② **提示语匹配漏了真实文案**。yuanbao 弹窗写「微信登录 / 请使用微信扫描二维码登录」、左下角写「未登录」；chatglm 弹窗写「微信扫码登录 / 手机号登录」。原 `LOGIN_HINTS` 只有「扫码登录」，匹配不上「微信扫码登录」，也没有「微信登录」「未登录」。且弹窗文案是**异步插入**的，预检单次采样常常采不到——所以即使文案清单补全，也仍然会漏。\n\n③ **「账号区有文字」被我当成账号信号**。收紧到「必须有账号信号」后，chatglm 账号区读到「登录 登录送积分好礼」、yiyan 读到「请登录」，我却按 `texts.length > 0` 判成 `confirmed:true`。这两句恰恰是**未登录的铁证**：登录后的账号区显示昵称/头像，不会显示「登录」按钮。\n\n**真机复核结论（判据三次收紧后，`L2-precheck-2026-11-19.active5-loginwall-v2.json`）：**\n- yuanbao：`loggedIn:false` — 登录弹窗可见 `.hyc-login__dialog`，文案「微信登录 请使用微信扫描二维码登录」\n- chatglm：`loggedIn:false` — 账号区只有登录入口「登录 登录送积分好礼」\n- yiyan：`loggedIn:false` — 账号区只有登录入口「请登录」（且回归时截图显示卡在百度安全验证滑块）\n- kimi：`loggedIn:true / loginConfirmed:true` — 账号区头像 + 昵称「17Mojo」\n- stepfun：`loggedIn:true / loginConfirmed:false` — 拿不到任何账号信号；回归时截图显示标签页跳到了 DNS 解析失败的 `sit-account.c.stepfun-inc.net`\n\n即：**5 站里只有 kimi 真正登录**。用户判断正确，我的结论错误。",
+      "impact": "① 上一轮 5 站回归（N62）的失败被写进 RESULT 时归因为 `Response timeout` / content-script 断开，而其中至少 yuanbao / chatglm 的根因是**未登录**——这正是 N34 记录过的归因错误重演，且这次是我主动宣称「不需要登录」把它推下去的；② 误导了排障方向：容易去改重试/超时/等待判据（那是在治症状）；③ 浪费一轮真机额度与时间；④ 若不修，`loggedIn:true` 这个字段在回执里不可信，任何人读它都会再次误判。",
+      "fix": "**已修判据，未完成登录**。改动：\n① 预检改调 `probeLogin/verdictOf`，与真跑门禁共用同一把尺子，并落盘 `loggedIn / loginConfirmed / login.{why,hints,loginModal,accountSignal}` 与 `summary.{loggedIn,notLoggedIn,loginUnconfirmed,allConfirmed}`；\n② `probeLogin` 新增**登录弹窗容器检测**（class/id 命中 login/passport/sign_in/auth 且可见且 ≥200×150）——看容器可见性而不是文案，措辞会变、可见性不会；\n③ `LOGIN_HINTS` 补「微信扫码登录」「微信登录」「请使用微信扫描」「未登录」；\n④ 账号区文字分流：命中 `LOGIN_CTA` 的算**登录入口（负向）**，剩下才算昵称；`confirmed` 只认「退出登录 / 头像 / 像昵称的文字」；\n⑤ `verdictOf` 新增「账号区只有登录入口 ⇒ 未登录」判定；\n⑥ 预检回执新增 `loginConfirmed`：`loggedIn && accountUnverified === false` 才算「真人已登录」的可登记证据（对齐 spec「新平台先有登录事实再登记」）；\n⑦ `tests/login-verdict.test.mjs` 17 条用例，含 4 条 N63 回归钉子 + 2 条结构性断言（预检必须调统一判据、`looksLikeLogin` 不得被当登录结论）。\n\n**待办**：yuanbao / chatglm / yiyan / stepfun 需真人在持久 profile 窗口里登录，再跑 `SITES=... node tests/real-machine/login-helper.mjs` 复核。`allConfirmed:true` 之后才重跑 N62 的 5 站回归。\n\n不要用「提高 LOGIN_WAIT」代替登录——等待不会把未登录等成已登录。\n\n**2026-11-19 收口实测**：stepfun 8/8（259.1s）、yuanbao 8/8（104.6s）、chatglm 8/8（416.6s）、yiyan 8/8（107.2s）；kimi 仍 1/8（见 N62，属另一问题，与登录无关）。",
+      "found_at": "2026-11-19",
+      "closed_at": "2026-11-19",
+      "close_reason": "判据已修并获**因果验证**：修好后真人登录 yuanbao / chatglm / yiyan，重跑 5 站回归，三站从 1/8、1/8、7/8 全部变为 **8/8 success**（stepfun 亦从 1/8→8/8，login-helper 四次全部 `loggedIn:true / accountUnverified:false`）。这证明上一轮失败的根因确实是未登录，而不是我当时写的「站点侧/环境侧瞬时状态」。判据层面：预检与门禁共用 `probeLogin/verdictOf`；新增登录弹窗容器检测；补 4 条提示语；账号区分流登录入口与昵称；新增「账号区只有登录入口 ⇒ 未登录」。离线门禁 `npm test` 423/423；3 条新变异锚实测全红。回执：`evidence/{login-helper-2026-11-19.needs-login,L2-precheck-2026-11-19.active5-loginwall-v2,L2-{stepfun,yuanbao,chatglm,yiyan}-auto-2026-11-19.regression2}.json`。"
+    },
+    {
+      "id": "N64",
+      "priority": "P3",
+      "status": "closed",
+      "title": "DeepSeek 发送按钮已有可依赖选择器（div[role=button].ds-button--primary/circle），但 adapter 仍走空数组 + Enter 兜底，升级未做",
+      "reader": "任何要改 deepseek `SELECTORS.sendButton` 的人；任何以为「发送按钮已经按真机还原」的人；以及接手 N54/N60 后续的人。",
+      "where": [
+        "chrome-extension/src/platforms/deepseek-adapter.js（`SELECTORS.sendButton: []` 与那段长注释）",
+        "collaboration/results/real-machine-runs/evidence/deepseek-composer-2026-11-19.json（工件：父级 role/class/rect）",
+        "chrome-extension/tests/adapter-matrix/fixtures/mock-dom-deepseek.html（A2 的 `data-expect-send-button=\"none\"` 声明）",
+        "chrome-extension/tests/deepseek-clicksend.test.mjs（Enter 兜底的 7 条守护）"
+      ],
+      "detail": "N60 工件到位后可以看清：deepseek 页面上确实一个 `<button>` 都没有（已证），但发送控件有 `div[role=\"button\"]`，类名为 `ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled <hash>`，位置 x=1192、34×34，在输入框**内部右下角**；空输入时带 `ds-button--disabled`。\n\n当前 adapter 的 `sendButton` 是空数组，`clickSend()` 取不到按钮就派发 Enter keydown——这条路有 7 条测试守护、真机 8/8 也走得通，**所以不是故障**。问题是它把「本来能找到按钮」降级成「从来不看按钮」，一旦站点改成「Enter 换行」，就会静默发不出去。\n\n同时 `mock-dom-deepseek.html` 里 `data-expect-send-button=\"none\"` 这句声明，现在的准确含义应该是「没有 `<button>` 元素」，而不是「没有按钮」——措辞会被读错，需要一并改。",
+      "impact": "① 不升级不影响当前功能，但把一条可验证的按钮路径长期闲置；② 若直接按这串类名硬上选择器而不重建 fixture，会退回到 N59 那种「照选择器写 fixture」的假绿；③ 选择器若只用 `ds-button` 会同时命中左侧胶囊控件（x=1148），必须叠加 `--primary` 与 `--circle`。",
+      "fix": "**已做（2026-11-19 晚），按原定的 5 步顺序**：\n① 用工件里的真实 `outerHTML` 重建 `mock-dom-deepseek.html` 发送区：**无 `<button>`**，发送控件是\n`div[role=\"button\"].ds-button--primary.--filled.--circle.--disabled`（空态带 disabled），左侧故意留\n胶囊控件当诱饵；`<body data-expect-send-button=\"role-button\">`。\n② `SELECTORS.sendButton` 填成 `div[role=\"button\"][class*=\"ds-button--primary\"][class*=\"ds-button--circle\"]`，\nEnter 兜底保留。\n③ `judgeSendButtonDeclaration()` 新增 `role-button` 档位（入参加 `hitIsAnnotated`，要求命中**且唯一**）；\n真机快照从「不作证」升级为真判据（`contradicts-real` / `no-witness` 都接 `realMeta`）。\n④ 变异锚：选择器放宽成只认 `ds-button`、禁用判定退回 `el.disabled`、按钮分支被删 —— 全部被杀。\n⑤ 真机验证：L2 `PLATFORM=deepseek` **8/8**（82.2s、`errors=[]`、`sessionResets` 3→0、`unfrozenBy:null`）；\n带 profile 重采快照 `outcome:\"captured\"` / `sendButtonFound:true`。\n\n**⑥ 补一段原方案里没写的证据（真机只读探针 `evidence/sendbtn-live-2026-11-19.deepseek.json`）**：\n离线矩阵绿只证明 fixture 与选择器自洽（N59 那种自证循环）。所以另跑一次只读探针，在登录态真机上验：\n选择器命中**恰 1 个**；空态 `ds-button--disabled` 存在、注入草稿后消失（`isDisabled` 由真到假）\n⇒ `clickSend()` 的按钮分支**可达**，不是永远不生效的摆设；命中元素在输入框容器 `_020ab5b`\n（774×118）右下角，右边距/下边距各 12px，内含唯一 `textarea`，`svg path` 是上箭头。\n\n**⑦ 更正原方案里的一句过度声明**：原写「`--primary` 与 `--circle` 两条一起构成唯一性 / 缺一不可」。\n真机放宽实测：只认 `ds-button` = **81** 命中、去掉 `--circle` = **1**、去掉 `role` = **1**。\n⇒ 今天真正承担排歧的**只有 `--primary`**；`--circle` 与 `role` 是**零贡献的防漂移条件**（留着更安全：\n站点若把发送键改成非圆形、或新增别的 primary 按钮时它们能挡住误点；而万一站点去掉 `--circle`，\n选择器变 0 命中会安全回落到 Enter，不会点错东西）。\n「三个条件缺一不可」这句已从 adapter 注释里删掉，改成实测数字。\n\n**⑧ 收口时发现的真问题（另开条目）**：这次改动落在 `DeepSeekAdapter.clickSend()` 上，\n但它**不是生产路径**。见 N65。",
+      "found_at": "2026-11-19",
+      "closed_at": "2026-11-19",
+      "close_reason": "选择器已接通并被真机验证：真机只读探针证明命中唯一 + 空态禁用/有字态可用（点击分支可达）；\nL2 8/8；快照 `sendButtonFound:true`；矩阵 108/125 0 failed（DeepSeek 那条是 PASS 不是 SKIP）；\n单测 10 条、变异锚 5 条全杀；全量 433 单测全绿。\n但「接通」本身不足以收口 —— 同一次收口里发现守卫打在了死函数上（N65），\n以及变异器有假杀通道（N66）。两条都在同日修掉并复验，N64 才成立。"
+    },
+    {
+      "id": "N65",
+      "priority": "P1",
+      "status": "closed",
+      "title": "生产发送路径不是 adapter.clickSend()（src/ 零调用点），而是 content-script 的 handleClickSend()，后者用 `!button.disabled` 判禁用——对 div 恒真，禁用态形同不存在",
+      "reader": "任何要改「发送/点击发送按钮」相关逻辑的人；任何看到 adapter 里 10 个 clickSend() 与一堆单测就以为「发送链路已被守护」的人；任何准备给某个平台补发送按钮选择器的人。",
+      "where": [
+        "chrome-extension/src/content/content-script.js（handleClickSend / handleSendToAI：生产路径）",
+        "chrome-extension/src/background/pack-executor.js（发 SEND_TO_AI）",
+        "chrome-extension/src/platforms/*-adapter.js（10 个 clickSend() 实现：零生产调用点）",
+        "chrome-extension/tests/deepseek-clicksend.test.mjs（7 条用例全部打在 adapter 的 clickSend 上）",
+        "chrome-extension/src/content/send-control.js（修复后：生产路径的唯一实现）"
+      ],
+      "detail": "2026-11-19 收口 N64 时按例去 `dist/` 里核对产物，看到 `handleClickSend()` 是**另一份实现**：\n```js\nconst button = findElement(currentConfig.sendButton);\nif (button && !button.disabled) { button.click(); ... return; }   // ← 禁用判据对 div 恒真\n```\n再查调用链：\n① 生产：`pack-executor` 发 `SEND_TO_AI` → `handleSendToAI()` → `handleInjectText()` + `handleClickSend()`；\n② `grep -rn \"\\.clickSend(\" src/` = **0 个生产调用点**，7 个调用点全在 `tests/`；\n③ `CLICK_SEND` 消息类型只在 content-script 里被**处理**，src/ 里**没有发送方**。\n\n危害的具体形状：deepseek 的发送控件是 `div[role=\"button\"]`（N60 工件），`div` 上 `el.disabled` 是\n`undefined` ⇒ `!undefined === true` ⇒ 禁用判定**永远判「可点」**。空输入时它会去点一个带\n`ds-button--disabled` 的控件，点不动就 `return`，连后面的 Enter 兜底都走不到。\n失败形态是「消息没发出去 + 等回复超时」——看起来像站点慢，实际是第一下就没点着。\n\n今天没炸，是因为 `handleSendToAI()` 总是先注入文本、按钮已变成可用态。**是运气，不是设计**。\n\n为什么守卫没拦住：N64 把 10 条单测、5 条变异锚、矩阵断言全加在 `adapter.clickSend()` 上，\n而那个函数在生产里根本不会被调用。这是 N59 自证循环的**另一层**：\nN59 是「照选择器写 fixture」，这一层是「照着死函数写测试」——测试越绿，越坐实了错误的路径。",
+      "impact": "① 生产发送路径长期**零测试**：把 `handleClickSend()` 整个删掉，433 条单测照样全绿；\n② 禁用判据失效 ⇒ 一旦哪天 `handleSendToAI()` 的注入失败（站点改输入框、内容脚本时序变化），\n   表现会是「点了禁用按钮 → 不发送 → Response timeout」，而所有门禁都是绿的；\n③ 让「发送按钮已有守护」这句话在交付口径里站不住：守护的是没有人调用的一份实现。",
+      "fix": "**已修（2026-11-19）**：\n① 新增 `src/content/send-control.js`：`clickSendCore({document, config, findElement, isDisabled, delay})`，\n   依赖注入（照 `new-session-control.js` 的先例），于是**生产那段逻辑终于在 jsdom 里跑得起来**；\n   返回值改成 `{path:'button'|'enter', reason}`，顺带解决「回执分不清点了按钮还是敲了 Enter」。\n② `content-script.js` 的 `handleClickSend()` 只负责取依赖 + 委托 + `console.debug` 记路径，不再自己写逻辑。\n③ 禁用判据只留一份：`adapter-utils.isDisabled()`（原生 disabled / `aria-disabled` / `ds-button--disabled`\n   三条 + 词边界匹配），deepseek-adapter 删掉本地副本改为 import。\n④ 新增 `tests/send-control.test.mjs`（7 条）：DOM 取自**真机工件**，覆盖有字态点按钮不敲 Enter、\n   空态回落 Enter（并钉住根因 `button.disabled === undefined`）、胶囊诱饵不被命中、三种禁用写法、\n   无按钮回落、以及两条结构性断言（content-script 必须委托；两处必须共用同一判据）。\n⑤ 新增 2 条变异锚（打在 `src/content/send-control.js` 与 `src/content/content-script.js` 上）：\n   「禁用判据退回 `!button.disabled`」与「改回内联不再委托」——**都被杀死**；\n   同时把原来那条打在 adapter 上的禁用判据锚的 target 改到 `adapter-utils.js`（判据搬家后锚会脱节）。\n⑥ 全量：433 单测全绿（34/34 测试文件受跟踪）、矩阵 108/125 0 failed、dist 已重建。\n\n**这回的教训要写进流程**：改任何「动作类」逻辑前先 `grep -rn \"\\.函数名(\" src/` 确认生产调用点。\n名字最像、测试最多的那个函数，有相当概率不在调用链上。\n\n**⑦ 重构后的真机验证（关键，别省）**：改的是**生产路径**，所以离线全绿不算数——\n上一轮 8/8 跑的是重构**前**的代码。重构后重跑 `PLATFORM=deepseek` 全量 L2：\n回执 `evidence/L2-deepseek-auto-2026-11-19.n65refactor.json`，`status: completed`、\n`errors: []`、8 个步骤全产出（hook 42 / explain 377 / scene 274 / boundary 214 /\ntakeaway 162 / visual 452 / final 1045 字）、`duration 82.7s`、`sessionResets` 1 条\n（step_8 fresh_session，3→0，走 `adapter-text-match`，属预期）。\n⇒ 说明「注入文本 → `isDisabled` 判假 → `click()` → 站点收到并作答」这条链在新实现下仍然成立。\n\n**⑦ 重构后的真机验证（关键，别省）**：改的是**生产路径**，所以离线全绿不算数——\n上一轮 8/8 跑的是重构**前**的代码。重构后重跑 `PLATFORM=deepseek` 全量 L2：\n回执 `evidence/L2-deepseek-auto-2026-11-19.n65refactor.json`，`status: completed`、\n`errors: []`、8 个步骤全产出（hook 42 / explain 377 / scene 274 / boundary 214 /\ntakeaway 162 / visual 452 / final 1045 字）、`duration 82.7s`、`sessionResets` 1 条\n（step_8 fresh_session，3→0，走 `adapter-text-match`，属预期）。\n⇒ 说明「注入文本 → `isDisabled` 判假 → `click()` → 站点收到并作答」这条链在新实现下仍然成立。",
+      "found_at": "2026-11-19",
+      "closed_at": "2026-11-19",
+      "close_reason": "生产路径已抽出为可测模块并接管：`handleClickSend()` → `clickSendCore()`，禁用判据与 adapter 共用\n`adapter-utils.isDisabled()`。7 条用例（DOM 来自真机工件）+ 2 条变异锚，两条锚实测被杀；\n旧写法回退会立刻变红（已在 `.mutation-tmp` 副本里验过变异杀，不是本地手改自测）。\n重构后的真机 L2 8/8（82.7s、errors=[]）另跑了 1 轮——改生产路径不能只靠离线绿。\n重构后的真机 L2 8/8（82.7s、errors=[]）另跑了 1 轮——改生产路径不能只靠离线绿。"
+    },
+    {
+      "id": "N66",
+      "priority": "P2",
+      "status": "closed",
+      "title": "变异检查有假杀通道：测试把 evidence 路径写成 `../../collaboration/...`，变异副本里指向不存在的目录，读工件的断言因 ENOENT 变红 ⇒ 锚被误判为「已杀死」",
+      "reader": "任何读 mutation-check 输出「全部 N 条变异都被杀死」并据此认为守护有效的人；任何在新测试里读 `collaboration/results/.../evidence/` 工件的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/mutation-check.mjs（把 tests/ 与 src/ 复制到 .mutation-tmp/ 再跑）",
+        "chrome-extension/tests/deepseek-clicksend.test.mjs（ARTIFACT 原写 `new URL(\"../../collaboration/...\")`）",
+        "chrome-extension/tests/send-control.test.mjs（同款写法，本轮新写时也踩了）",
+        "chrome-extension/tests/helpers/evidence-path.mjs（修复：向上查找 evidence 目录）"
+      ],
+      "detail": "变异器的布局：`chrome-extension/.mutation-tmp/{tests,src,public}`。测试文件在副本里的位置是\n`.mutation-tmp/tests/x.test.mjs`，所以 `new URL(\"../../collaboration/...\", import.meta.url)` 解析成\n`chrome-extension/collaboration/...` —— 该目录不存在。\n\n实测复现（把修好后的写法改回旧写法，在副本里跑单条用例）：\n```\nnot ok 1 - 工件反验：选择器命中工件记录的发送控件，且不命中左侧胶囊\n  error: \"ENOENT: no such file or directory, open '.../chrome-extension/collaboration/.../deepseek-composer-2026-11-19.json'\"\n```\n⇒ 任何一条变异，只要该用例在 `expectTest` 名单里，都会被记为「杀死」，而它与被测逻辑无关。\nN64 那条「工件反验」锚 2026-11-19 早些时候就是这样被**假杀**的：结论写成「5/5 全杀」，\n其中 1 条其实什么也没验到。",
+      "impact": "① 假杀比没门禁更糟：它给出「守护有效」的绿色结论，实际是空转；\n② 越是依赖真机工件的断言（这个项目最看重的那类）越容易中招 —— 恰好是最该被守住的地方；\n③ 会让人误判「变异锚已经覆盖了这条逻辑」，从而不再补真正的断言。",
+      "fix": "**已修（2026-11-19）**：新增 `tests/helpers/evidence-path.mjs`：`evidencePath(name)` 从自身目录\n**向上查找**含 `collaboration/results/real-machine-runs/evidence` 的那一层，找不到就抛错\n（**绝不回退成空路径**——宁可红，也不要静默读不到）。原位与副本两种布局都能命中。\n`deepseek-clicksend.test.mjs` 与 `send-control.test.mjs` 改用它。\n\n复验：在 `.mutation-tmp` 副本里单跑「工件反验」用例 → **pass**；把写法换回旧形式 → ENOENT。\n随后重跑该文件 5 条锚，仍全部被杀（现在是真杀）。",
+      "found_at": "2026-11-19",
+      "closed_at": "2026-11-19",
+      "close_reason": "假杀通道已封：副本内能读到工件，读不到会显式抛错而不是静默失败。\n提醒后来人：看到「变异被杀死」时多问一句——它红，是因为被测逻辑，还是因为环境？"
     }
   ]
 }

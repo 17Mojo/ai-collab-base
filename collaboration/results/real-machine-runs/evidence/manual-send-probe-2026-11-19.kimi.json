@@ -1,0 +1,193 @@
+{
+  "generatedAt": "2026-11-19T09:36:47.827Z",
+  "mode": "manual-send-probe",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "minutes": 8,
+  "note": "本脚本不发送任何消息；发送由真人完成。changed 只表示文本量变化，不代表收到回复。",
+  "results": [
+    {
+      "platform": "kimi",
+      "url": "https://www.kimi.com/",
+      "baselineLen": 79,
+      "finalLen": 337,
+      "changed": true,
+      "timeline": [
+        {
+          "at": "2026-11-19T09:28:50.390Z",
+          "len": 160,
+          "delta": 81,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 输入 \"/\" 唤起插件和技能 快速 进阶 选择项目 插件 使用客户端 客户端限时优惠 3D Make PPT 深度研究 文档 构建应用 表格 设计 探索灵感",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.1.png"
+        },
+        {
+          "at": "2026-11-19T09:30:56.578Z",
+          "len": 146,
+          "delta": -14,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 今天 快速 进阶 选择项目 插件 使用客户端 客户端限时优惠 3D Make PPT 深度研究 文档 构建应用 表格 设计 探索灵感",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.2.png"
+        },
+        {
+          "at": "2026-11-19T09:30:59.630Z",
+          "len": 131,
+          "delta": -15,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 今天日期 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.3.png"
+        },
+        {
+          "at": "2026-11-19T09:31:26.715Z",
+          "len": 209,
+          "delta": 78,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 探索月之暗面 开放平台 功能介绍 社会招聘 校园招聘 用户协议 隐私协议",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.4.png"
+        },
+        {
+          "at": "2026-11-19T09:31:35.803Z",
+          "len": 192,
+          "delta": -17,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 手机应用 桌面应用 下载 Mac 应用",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.5.png"
+        },
+        {
+          "at": "2026-11-19T09:31:38.868Z",
+          "len": 172,
+          "delta": -20,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.6.png"
+        },
+        {
+          "at": "2026-11-19T09:31:47.941Z",
+          "len": 186,
+          "delta": 14,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 上传文件 / 查看更多工具",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.7.png"
+        },
+        {
+          "at": "2026-11-19T09:31:51.011Z",
+          "len": 172,
+          "delta": -14,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.8.png"
+        },
+        {
+          "at": "2026-11-19T09:32:00.095Z",
+          "len": 183,
+          "delta": 11,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 编辑 复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 网络连接错误，请稍后重试",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.9.png"
+        },
+        {
+          "at": "2026-11-19T09:32:09.174Z",
+          "len": 170,
+          "delta": -13,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 编辑 复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.10.png"
+        },
+        {
+          "at": "2026-11-19T09:32:46.214Z",
+          "len": 0,
+          "delta": -170,
+          "tail": "",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.11.png"
+        },
+        {
+          "at": "2026-11-19T09:32:49.293Z",
+          "len": 110,
+          "delta": 110,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 今天日期 今天日期 编辑 复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.12.png"
+        },
+        {
+          "at": "2026-11-19T09:32:52.355Z",
+          "len": 115,
+          "delta": 5,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 今天日期 今天日期 编辑 已复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 已复制",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.13.png"
+        },
+        {
+          "at": "2026-11-19T09:32:55.423Z",
+          "len": 104,
+          "delta": -11,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 今天日期 今天日期 编辑 复制 分享 今天日期 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.14.png"
+        },
+        {
+          "at": "2026-11-19T09:32:58.496Z",
+          "len": 123,
+          "delta": 19,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 今天日期 今天日期 复制 分享 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.15.png"
+        },
+        {
+          "at": "2026-11-19T09:33:16.589Z",
+          "len": 164,
+          "delta": 41,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.16.png"
+        },
+        {
+          "at": "2026-11-19T09:33:19.664Z",
+          "len": 182,
+          "delta": 18,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 更新日志 系统消息 正在加载...",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.17.png"
+        },
+        {
+          "at": "2026-11-19T09:33:28.752Z",
+          "len": 201,
+          "delta": 19,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 复制 分享 今天日期 复制 分享 正在执行 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 探索月之暗面 开放平台 功能介绍 社会招聘 校园招聘 用户协议 隐私协议",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.18.png"
+        },
+        {
+          "at": "2026-11-19T09:33:38.114Z",
+          "len": 171,
+          "delta": -30,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 未命名会话 尽管问，或做个 Agent 任务... 内容由AI生成，请仔细甄别 © 2026 北京月之暗面科技股份有限公司 京ICP备2023011302号-14 京B2-20240852 京公网安备11010802043150号",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.19.png"
+        },
+        {
+          "at": "2026-11-19T09:33:41.180Z",
+          "len": 124,
+          "delta": -47,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 17Mojo 今天日期 今天日期 编辑 复制 分享 今天日期 编辑 复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.20.png"
+        },
+        {
+          "at": "2026-11-19T09:33:44.254Z",
+          "len": 140,
+          "delta": 16,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 对话 查看全部 今天日期 17Mojo 升级 今天日期 今天日期 编辑 复制 分享 今天日期 编辑 复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.21.png"
+        },
+        {
+          "at": "2026-11-19T09:33:59.334Z",
+          "len": 181,
+          "delta": 41,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 对话 查看全部 今天日期 17Mojo 升级 获取应用程序 会员计划 礼品卡 关于我们 Language 消息中心 帮助 设置 今天日期 今天日期 编辑 复制 分享 今天日期 编辑 复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.22.png"
+        },
+        {
+          "at": "2026-11-19T09:34:02.415Z",
+          "len": 318,
+          "delta": 137,
+          "tail": "期 今天日期 编辑 复制 分享 今天日期 编辑 复制 分享 尽管问，带图也行 快速 进阶 内容由AI生成，请仔细甄别 返回 账号与安全 通知 外观 语音朗读 快捷键 功能管理 订阅 我的订阅 账单与发票 礼品卡 个性化 记忆 会话设定 常用语 17Mojo 账号绑定 手机号 180****9617 更换 微信 解绑 账号安全 登录设备管理 2 台设备 未成年人模式 未开启 退出登录 注销账号 退出登录 退出登录不会丢失任何数据，你仍可以随时登录本账号。 取消 退出登录",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.23.png"
+        },
+        {
+          "at": "2026-11-19T09:34:05.491Z",
+          "len": 240,
+          "delta": -78,
+          "tail": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 对话 登录以同步历史会话 登录 登录 下载桌面端 尽管问，或做个 Agent 任务... K3 进阶 选择项目 插件 3D Make PPT 深度研究 文档 构建应用 表格 设计 内容由AI生成，请仔细甄别 © 2026 北京月之暗面科技股份有限公司 京ICP备2023011302号-14 京B2-20240852 京公网安备11010802043150号 探索灵感",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.24.png"
+        },
+        {
+          "at": "2026-11-19T09:34:08.563Z",
+          "len": 337,
+          "delta": 97,
+          "tail": "... K3 进阶 选择项目 插件 3D Make PPT 深度研究 文档 构建应用 表格 设计 内容由AI生成，请仔细甄别 © 2026 北京月之暗面科技股份有限公司 京ICP备2023011302号-14 京B2-20240852 京公网安备11010802043150号 探索灵感 微信扫码登录 手机号码登录 +86 发送验证码 登录 企业 SSO 登录 已阅读同意 《模型服务协议》 和 《用户隐私协议》 中国大陆以外请访问 kimi.ai， 遇到问题？ 去反馈",
+          "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/manual-send-2026-11-19.kimi.25.png"
+        }
+      ]
+    }
+  ]
+}

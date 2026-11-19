@@ -1,0 +1,597 @@
+{
+  "generatedAt": "2026-11-19T08:52:25.954Z",
+  "mode": "precheck",
+  "candidates": [
+    "stepfun",
+    "yuanbao",
+    "chatglm",
+    "yiyan",
+    "kimi"
+  ],
+  "platformPolicy": [
+    {
+      "id": "stepfun",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "yuanbao",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "chatglm",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "yiyan",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "kimi",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    }
+  ],
+  "summary": {
+    "loggedIn": [
+      "stepfun",
+      "chatglm",
+      "yiyan",
+      "kimi"
+    ],
+    "notLoggedIn": [
+      "yuanbao"
+    ],
+    "loginUnconfirmed": [
+      "stepfun"
+    ],
+    "allConfirmed": false
+  },
+  "results": [
+    {
+      "platform": "stepfun",
+      "url": "https://studio.stepfun.com/",
+      "finalUrl": "https://studio.stepfun.com/",
+      "title": "AI Studio | 阶跃星辰",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+        "accountUnverified": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": false
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": false,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 0,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar h-svh studio-sidebar",
+            "len": 159,
+            "attrs": [
+              "data-slot=sidebar-wrapper",
+              "style=--sidebar-width:13.75rem;--sidebar-width",
+              "class=group/sidebar-wrapper flex min-h-svh w-f"
+            ]
+          },
+          {
+            "cls": "min-h-0 flex-1 overflow-auto",
+            "len": 120,
+            "attrs": [
+              "class=min-h-0 flex-1 overflow-auto"
+            ]
+          },
+          {
+            "cls": "flex h-full w-full flex-col bg-background",
+            "len": 120,
+            "attrs": [
+              "class=flex h-full w-full flex-col bg-backgroun"
+            ]
+          },
+          {
+            "cls": "relative min-h-0 flex-1 bg-background",
+            "len": 106,
+            "attrs": [
+              "class=relative min-h-0 flex-1 bg-background"
+            ]
+          },
+          {
+            "cls": "absolute inset-0 flex flex-col bg-background",
+            "len": 106,
+            "attrs": [
+              "class=absolute inset-0 flex flex-col bg-backgr"
+            ]
+          },
+          {
+            "cls": "min-h-0 flex-1 overflow-y-auto overscroll-y-none",
+            "len": 106,
+            "attrs": [
+              "class=min-h-0 flex-1 overflow-y-auto overscrol"
+            ]
+          },
+          {
+            "cls": "sticky top-0 z-20 isolate overscroll-y-none bg-background",
+            "len": 46,
+            "attrs": [
+              "class=sticky top-0 z-20 isolate overscroll-y-n"
+            ]
+          },
+          {
+            "cls": "relative z-0 w-full pb-8",
+            "len": 52,
+            "attrs": [
+              "class=relative z-0 w-full pb-8",
+              "aria-label=从模板开始"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "yuanbao",
+      "url": "https://yuanbao.tencent.com/",
+      "finalUrl": "https://yuanbao.tencent.com/chat/naQivTmsDa",
+      "title": "元宝-腾讯旗下全能AI助手",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": false,
+      "login": {
+        "verdict": "not-logged-in",
+        "why": "登录弹窗可见 「微信登录 请使用微信扫描二维码登录 扫码默认已阅读并同意 用户服务协议 和 隐私」(.hyc-login__dialog hyc-login__dialog--V2 t-dialog__ctx t-dialog__modal t-dialog__)",
+        "accountUnverified": null,
+        "hints": [
+          "微信登录",
+          "请使用微信扫描",
+          "未登录"
+        ],
+        "loginModal": {
+          "visible": true,
+          "cls": "hyc-login__dialog hyc-login__dialog--V2 t-dialog__ctx t-dialog__modal t-dialog__",
+          "text": "微信登录 请使用微信扫描二维码登录 扫码默认已阅读并同意 用户服务协议 和 隐私协议 微信 手机 QQ 上次登录"
+        },
+        "accountSignal": {
+          "texts": [
+            "未登录"
+          ],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": false,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 12,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "",
+            "len": 88,
+            "attrs": [
+              "id=__next"
+            ]
+          },
+          {
+            "cls": "",
+            "len": 88,
+            "attrs": [
+              "id=app"
+            ]
+          },
+          {
+            "cls": "yb-layout agent-layout layout-pc yb-layout--pc-container",
+            "len": 88,
+            "attrs": [
+              "class=yb-layout agent-layout layout-pc yb-layo"
+            ]
+          },
+          {
+            "cls": "t-portal-wrapper appear-done enter-done",
+            "len": 50,
+            "attrs": [
+              "class=t-portal-wrapper appear-done enter-done"
+            ]
+          },
+          {
+            "cls": "hyc-login__dialog hyc-login__dialog--V2 t-dialog__ctx t-dialog__modal t-dialog__ctx--fixed",
+            "len": 50,
+            "attrs": [
+              "class=hyc-login__dialog hyc-login__dialog--V2 ",
+              "tabindex=0",
+              "style=display: block;"
+            ]
+          },
+          {
+            "cls": "t-dialog__wrap",
+            "len": 50,
+            "attrs": [
+              "class=t-dialog__wrap"
+            ]
+          },
+          {
+            "cls": "t-dialog__position t-dialog--center",
+            "len": 50,
+            "attrs": [
+              "class=t-dialog__position t-dialog--center"
+            ]
+          },
+          {
+            "cls": "t-dialog t-dialog--default t-dialog-zoom-appear-done t-dialog-zoom-enter-done",
+            "len": 50,
+            "attrs": [
+              "placement=center",
+              "class=t-dialog t-dialog--default t-dialog-zoom",
+              "style=width: fit-content; display: block;"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "chatglm",
+      "url": "https://chatglm.cn/",
+      "finalUrl": "https://chatglm.cn/main/alltoolsdetail?lang=zh",
+      "title": "智谱清言",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "登录 登录送积分好礼"
+          ],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": "新对话 学习搭子 AI画图 AI阅读 AI生视频 AgentMore 云知识库 探索智能体 最近对话 你要写一条小红书知识图文的开头。主题：AI 智能体（Agent）到底是什么。要求：一句话给出明确观点或反常识判断，不铺垫背景，不情绪化，3秒内让人想看下去；句中代词指代自足——去掉主题词后这句话照样看得懂。只输出这一句开头。 你要写一条小红书知识图文的开头。主题：AI 智能体（Agent）到底是什"
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 6,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "aside-subjects",
+            "len": 289,
+            "attrs": [
+              "data-v-9c1dfd20=",
+              "data-v-b3fbe0ce=",
+              "class=aside-subjects"
+            ]
+          },
+          {
+            "cls": "subjects limitation",
+            "len": 286,
+            "attrs": [
+              "data-v-9c1dfd20=",
+              "class=subjects limitation",
+              "infinite-scroll-distance=100",
+              "infinite-scroll-disabled=false"
+            ]
+          },
+          {
+            "cls": "history-list",
+            "len": 250,
+            "attrs": [
+              "data-v-1bf1dca2=",
+              "data-v-9c1dfd20=",
+              "class=history-list",
+              "id=aside-history-list"
+            ]
+          },
+          {
+            "cls": "list",
+            "len": 246,
+            "attrs": [
+              "data-v-62925bb2=",
+              "data-v-1bf1dca2=",
+              "class=list"
+            ]
+          },
+          {
+            "cls": "history-item el-tooltip__trigger el-tooltip__trigger",
+            "len": 123,
+            "attrs": [
+              "data-v-43de6035=",
+              "class=history-item el-tooltip__trigger el-tool"
+            ]
+          },
+          {
+            "cls": "title",
+            "len": 112,
+            "attrs": [
+              "data-v-43de6035=",
+              "class=title"
+            ]
+          },
+          {
+            "cls": "history-item el-tooltip__trigger el-tooltip__trigger",
+            "len": 123,
+            "attrs": [
+              "data-v-43de6035=",
+              "class=history-item el-tooltip__trigger el-tool"
+            ]
+          },
+          {
+            "cls": "title",
+            "len": 112,
+            "attrs": [
+              "data-v-43de6035=",
+              "class=title"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "yiyan",
+      "url": "https://yiyan.baidu.com/",
+      "finalUrl": "https://wenxin.baidu.com/?enter_type=yiyan_site",
+      "title": "百度文心助手 - 办公学习一站解决",
+      "composerVisible": true,
+      "composerCount": 2,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "请登录"
+          ],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 40,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "chat-history-list history-chat-list",
+            "len": 292,
+            "attrs": [
+              "class=chat-history-list history-chat-list",
+              "data-show-area="
+            ]
+          },
+          {
+            "cls": "\n                    chat-history-time-item\n                    chat-aside-new-item",
+            "len": 292,
+            "attrs": [
+              "class=\n                    chat-history-time-i"
+            ]
+          },
+          {
+            "cls": "\n                \n                \n                \n            ",
+            "len": 292,
+            "attrs": [
+              "class=\n                \n                \n     "
+            ]
+          },
+          {
+            "cls": "chat-side-list-item\n                chat-side-list-item-sample\n                \n                no-h",
+            "len": 292,
+            "attrs": [
+              "class=chat-side-list-item\n                chat"
+            ]
+          },
+          {
+            "cls": "history-item-content",
+            "len": 292,
+            "attrs": [
+              "class=history-item-content",
+              "data-show-ext={\"setype\":\"csaitab\",\"value\":\"catalogue_h",
+              "data-observered=true"
+            ]
+          },
+          {
+            "cls": "history-item-content-left _viewport_1wztz_1\n                _overflow_1wztz_7",
+            "len": 292,
+            "attrs": [
+              "class=history-item-content-left _viewport_1wzt"
+            ]
+          },
+          {
+            "cls": "_track_1wztz_16",
+            "len": 292,
+            "attrs": [
+              "class=_track_1wztz_16",
+              "style=--history-title-swiper-duration: 45528.5"
+            ]
+          },
+          {
+            "cls": "agent-item agent-tool-item quick-entrance-hover-show",
+            "len": 473,
+            "attrs": [
+              "class=agent-item agent-tool-item quick-entranc"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "kimi",
+      "url": "https://www.kimi.com/",
+      "finalUrl": "https://www.kimi.com/",
+      "title": "Kimi AI 官网：K3.1 Pro 上线，编程与智能体任务全面升级",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo",
+            "17Mojo",
+            "17Mojo",
+            "17Mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 邀请有奖 抢 K3.1 Pro 权益 17Mojo"
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 2,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 18,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "next-sidebar__drag-slot",
+            "len": 416,
+            "attrs": [
+              "class=next-sidebar__drag-slot",
+              "data-v-e4a72136="
+            ]
+          },
+          {
+            "cls": "next-sidebar__drag-slot",
+            "len": 404,
+            "attrs": [
+              "class=next-sidebar__drag-slot",
+              "data-v-e4a72136=",
+              "data-entry-drag-slot=slides"
+            ]
+          },
+          {
+            "cls": "next-sidebar__drag-slot",
+            "len": 67,
+            "attrs": [
+              "class=next-sidebar__drag-slot",
+              "data-v-e4a72136=",
+              "data-entry-drag-slot=make3d"
+            ]
+          },
+          {
+            "cls": "chat-editor-wrap",
+            "len": 51,
+            "attrs": [
+              "class=chat-editor-wrap",
+              "data-v-0b2c297d=",
+              "data-v-27f29726="
+            ]
+          },
+          {
+            "cls": "chat-editor",
+            "len": 51,
+            "attrs": [
+              "class=chat-editor",
+              "data-testid=chat-editor",
+              "style=",
+              "data-v-27f29726="
+            ]
+          },
+          {
+            "cls": "chat-editor-content",
+            "len": 51,
+            "attrs": [
+              "class=chat-editor-content",
+              "data-v-27f29726="
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

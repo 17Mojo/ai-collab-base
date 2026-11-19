@@ -1,0 +1,573 @@
+{
+  "generatedAt": "2026-11-19T10:57:20.910Z",
+  "mode": "composer-probe",
+  "site": "deepseek",
+  "targetUrl": "https://chat.deepseek.com/",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "bandPx": 80,
+  "readOnly": "只读采集：未输入文字、未发送消息、未点击任何控件、未修改站点数据。",
+  "login": {
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false,
+    "hints": []
+  },
+  "url": "https://chat.deepseek.com/",
+  "title": "DeepSeek - 探索未至之境",
+  "composerFound": true,
+  "composerCount": 1,
+  "composer": {
+    "tag": "textarea",
+    "cls": "_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a",
+    "id": "",
+    "role": "",
+    "aria": "",
+    "testid": "",
+    "type": "",
+    "rect": {
+      "x": 464,
+      "y": 347,
+      "w": 774,
+      "h": 60
+    },
+    "placeholder": "给 DeepSeek 发送消息 ",
+    "outerHTML": "<textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea>"
+  },
+  "ancestors": [
+    {
+      "level": 1,
+      "tag": "div",
+      "cls": "_24fad49",
+      "id": "",
+      "role": "",
+      "aria": "",
+      "testid": "",
+      "type": "",
+      "childCount": 3,
+      "rect": {
+        "x": 464,
+        "y": 347,
+        "w": 774,
+        "h": 60
+      },
+      "outerHTML": "<div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea><div class=\"b13855df\">\n</div></div>"
+    },
+    {
+      "level": 2,
+      "tag": "div",
+      "cls": "_020ab5b",
+      "id": "",
+      "role": "",
+      "aria": "",
+      "testid": "",
+      "type": "",
+      "childCount": 2,
+      "rect": {
+        "x": 464,
+        "y": 347,
+        "w": 774,
+        "h": 118
+      },
+      "outerHTML": "<div class=\"_020ab5b\"><div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea><div class=\"b13855df\">\n</div></div><div class=\"ec4f5d61\"><div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_2)\"><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path fill=\"rgb(15,17,20)\" fill-opacity=\"1\" d=\" M8,6.769999980926514 C8.678836822509766,6.769999980926514 9.229999542236328,7.321163177490234 9.229999542236328,8 C9.229999542236328,8.678836822509766 8.678836822509766,9.229999542236328 8,9.229999542236328 C7.321163177490234,9.229999542236328 6.769999980926514,8.678836822509766 6.769999980926514,8 C6.769999980926514,7.321163177490234 7.321163177490234,6.769999980926514 8,6.769999980926514z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,10.730999946594238 C7.526000022888184,13.935999870300293 3.7060000896453857,15.3100004196167 2.197999954223633,13.802000045776367 C0.6899999976158142,12.293999671936035 2.065000057220459,8.473999977111816 5.269999980926514,5.269000053405762 C8.475000381469727,2.063999891281128 12.293999671936035,0.6899999976158142 13.802000045776367,2.197999954223633 C15.3100004196167,3.7060000896453857 13.935999870300293,7.526000022888184 10.730999946594238,10.730999946594238z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,5.269000053405762 C13.935999870300293,8.473999977111816 15.3100004196167,12.293999671936035 13.802000045776367,13.802000045776367 C12.293999671936035,15.3100004196167 8.475000381469727,13.935999870300293 5.269999980926514,10.730999946594238 C2.065000057220459,7.526000022888184 0.6899999976158142,3.7060000896453857 2.197999954223633,2.197999954223633 C3.7060000896453857,0.6899999976158142 7.526000022888184,2.063999891281128 10.730999946594238,5.269000053405762z\"></path></g></g></g></svg></div></div></div></div><span class=\"_6dbc175\">深度思考</span><div class=\"ds-focus-ring\" style=\"--dsl-focus-ring-offset: -1px;\"></div></div><div tabindex=\"0\" aria-pressed=\"true\" class=\"f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div cl…[截断,原长 14751]"
+    },
+    {
+      "level": 3,
+      "tag": "div",
+      "cls": "_77cefa5 _9996a53 focused",
+      "id": "",
+      "role": "",
+      "aria": "",
+      "testid": "",
+      "type": "",
+      "childCount": 1,
+      "rect": {
+        "x": 463,
+        "y": 342,
+        "w": 776,
+        "h": 124
+      },
+      "outerHTML": "<div class=\"_77cefa5 _9996a53 focused\"><div class=\"_020ab5b\"><div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"search\" style=\"--container-height: 60px;\"></textarea><div class=\"b13855df\">\n</div></div><div class=\"ec4f5d61\"><div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_2)\"><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path fill=\"rgb(15,17,20)\" fill-opacity=\"1\" d=\" M8,6.769999980926514 C8.678836822509766,6.769999980926514 9.229999542236328,7.321163177490234 9.229999542236328,8 C9.229999542236328,8.678836822509766 8.678836822509766,9.229999542236328 8,9.229999542236328 C7.321163177490234,9.229999542236328 6.769999980926514,8.678836822509766 6.769999980926514,8 C6.769999980926514,7.321163177490234 7.321163177490234,6.769999980926514 8,6.769999980926514z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,10.730999946594238 C7.526000022888184,13.935999870300293 3.7060000896453857,15.3100004196167 2.197999954223633,13.802000045776367 C0.6899999976158142,12.293999671936035 2.065000057220459,8.473999977111816 5.269999980926514,5.269000053405762 C8.475000381469727,2.063999891281128 12.293999671936035,0.6899999976158142 13.802000045776367,2.197999954223633 C15.3100004196167,3.7060000896453857 13.935999870300293,7.526000022888184 10.730999946594238,10.730999946594238z\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\" stroke=\"rgb(15,17,20)\" stroke-opacity=\"1\" stroke-width=\"1.4\" d=\" M10.730999946594238,5.269000053405762 C13.935999870300293,8.473999977111816 15.3100004196167,12.293999671936035 13.802000045776367,13.802000045776367 C12.293999671936035,15.3100004196167 8.475000381469727,13.935999870300293 5.269999980926514,10.730999946594238 C2.065000057220459,7.526000022888184 0.6899999976158142,3.7060000896453857 2.197999954223633,2.197999954223633 C3.7060000896453857,0.6899999976158142 7.526000022888184,2.063999891281128 10.730999946594238,5.269000053405762z\"></path></g></g></g></svg></div></div></div></div><span class=\"_6dbc175\">深度思考</span><div class=\"ds-focus-ring\" style=\"--dsl-focus-ring-offset: -1px;\"></div></div><div tabindex=\"0\" aria-pressed=\"true\" class=\"f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected\" style=\"transform: translateZ(0px);\"><div…[截断,原长 14796]"
+    }
+  ],
+  "buttons": {
+    "total": 0,
+    "items": []
+  },
+  "rightBand": [],
+  "inputRow": {
+    "tag": "div",
+    "cls": "_020ab5b",
+    "childCount": 2,
+    "items": [
+      {
+        "tag": "div",
+        "cls": "ds-scroll-area__gutters",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 464,
+          "y": 347,
+          "w": 774,
+          "h": 60
+        },
+        "relRightPct": 100,
+        "parent": {
+          "tag": "div",
+          "cls": "_24fad49",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"se…[截断,原长 786]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "_020ab5b",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_020ab5b\"><div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autoc…[截断,原长 14751]"
+        },
+        "outerHTML": "<div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div>"
+      },
+      {
+        "tag": "div",
+        "cls": "b13855df",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 464,
+          "y": 347,
+          "w": 774,
+          "h": 60
+        },
+        "relRightPct": 100,
+        "parent": {
+          "tag": "div",
+          "cls": "_24fad49",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autocomplete=\"off\" name=\"se…[截断,原长 786]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "_020ab5b",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_020ab5b\"><div class=\"_24fad49\"><div class=\"ds-scroll-area__gutters\" style=\"--container-height: 60px; position: absolute; inset: 0px; width: 100%;\"><div class=\"ds-scroll-area__horizontal-gutter\" style=\"left: 2px; right: 2px; display: block; bottom: 2px; height: 6px;\"><div class=\"ds-scroll-area__horizontal-bar\" style=\"display: none;\"></div></div><div class=\"ds-scroll-area__vertical-gutter\" style=\"right: 2px; top: 16px; bottom: 2px; width: 6px;\"><div class=\"ds-scroll-area__vertical-bar\" style=\"display: none;\"></div></div></div><textarea class=\"_27c9245 ds-scroll-area ds-scroll-area--show-on-focus-within ds-scroll-area--enabled d96f2d2a\" placeholder=\"给 DeepSeek 发送消息 \" rows=\"2\" autoc…[截断,原长 14751]"
+        },
+        "outerHTML": "<div class=\"b13855df\">\n</div>"
+      },
+      {
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": true,
+        "rect": {
+          "x": 487,
+          "y": 429,
+          "w": 14,
+          "h": 14
+        },
+        "relRightPct": 97,
+        "parent": {
+          "tag": "div",
+          "cls": "",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_2)\"><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path fill=\"rgb(15,17,20)\" fill-opacity=\"1\" d=\" M8,6.769999980926514 C8.678836822509766,6.769999980926514 9.229999542236328,7.32116…[截断,原长 2552]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "ds-lottie-toggle-icon",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_2)\"><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path fill=\"rgb(15,17,20)\" fill-opacity=\"1\" d=\" M8,6.769999980926514 C8.67883…[截断,原长 2612]"
+        },
+        "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_2)\"><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" tra…[截断,原长 2506]"
+      },
+      {
+        "tag": "span",
+        "cls": "_6dbc175",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 505,
+          "y": 424,
+          "w": 52,
+          "h": 24
+        },
+        "relRightPct": 95,
+        "parent": {
+          "tag": "div",
+          "cls": "f79352dc ds-toggle-button ds-toggle-button--m",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__…[截断,原长 2950]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "_58b31c9",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs…[截断,原长 6018]"
+        },
+        "outerHTML": "<span class=\"_6dbc175\">深度思考</span>"
+      },
+      {
+        "tag": "div",
+        "cls": "ds-focus-ring",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 476,
+          "y": 419,
+          "w": 92,
+          "h": 34
+        },
+        "relRightPct": 98,
+        "parent": {
+          "tag": "div",
+          "cls": "f79352dc ds-toggle-button ds-toggle-button--m",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__…[截断,原长 2950]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "_58b31c9",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs…[截断,原长 6018]"
+        },
+        "outerHTML": "<div class=\"ds-focus-ring\" style=\"--dsl-focus-ring-offset: -1px;\"></div>"
+      },
+      {
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": true,
+        "rect": {
+          "x": 589,
+          "y": 429,
+          "w": 14,
+          "h": 14
+        },
+        "relRightPct": 84,
+        "parent": {
+          "tag": "div",
+          "cls": "",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_13\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_13)\"><g style=\"display: none;\"><g><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opacity=\"1\" transform=\"matrix(1,0,0,1,0,0)\"><path stroke-li…[截断,原长 2616]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "ds-lottie-toggle-icon",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_13\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_13)\"><g style=\"display: none;\"><g><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-opacity=\"0\"></path></g></g><g transform=\"matrix(1,0,0,1,0,0)\" opacity=\"1\" style=\"display: block;\"><g opaci…[截断,原长 2676]"
+        },
+        "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_13\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs><g clip-path=\"url(#__lottie_element_13)\"><g style=\"display: none;\"><g><path stroke-linecap=\"round\" stroke-linejoin=\"round\" fill-…[截断,原长 2570]"
+      },
+      {
+        "tag": "span",
+        "cls": "_6dbc175",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 607,
+          "y": 424,
+          "w": 52,
+          "h": 24
+        },
+        "relRightPct": 82,
+        "parent": {
+          "tag": "div",
+          "cls": "f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div tabindex=\"0\" aria-pressed=\"true\" class=\"f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_13\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath><…[截断,原长 3040]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "_58b31c9",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs…[截断,原长 6018]"
+        },
+        "outerHTML": "<span class=\"_6dbc175\">智能搜索</span>"
+      },
+      {
+        "tag": "div",
+        "cls": "ds-focus-ring",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 578,
+          "y": 419,
+          "w": 92,
+          "h": 34
+        },
+        "relRightPct": 85,
+        "parent": {
+          "tag": "div",
+          "cls": "f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div tabindex=\"0\" aria-pressed=\"true\" class=\"f79352dc ds-toggle-button ds-toggle-button--m ds-toggle-button--selected\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_13\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath><…[截断,原长 3040]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "_58b31c9",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"_58b31c9\"><div tabindex=\"0\" aria-pressed=\"false\" class=\"f79352dc ds-toggle-button ds-toggle-button--m\" style=\"transform: translateZ(0px);\"><div class=\"ds-toggle-button__icon\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><div class=\"ds-lottie-toggle-icon\" aria-hidden=\"true\"><div style=\"width: 14px; height: 14px;\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" preserveAspectRatio=\"xMidYMid meet\" style=\"width: 100%; height: 100%; transform: translate3d(0px, 0px, 0px); content-visibility: visible;\"><defs><clipPath id=\"__lottie_element_2\"><rect width=\"16\" height=\"16\" x=\"0\" y=\"0\"></rect></clipPath></defs…[截断,原长 6018]"
+        },
+        "outerHTML": "<div class=\"ds-focus-ring\" style=\"--dsl-focus-ring-offset: -1px;\"></div>"
+      },
+      {
+        "tag": "div",
+        "cls": "ds-button__background",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 1148,
+          "y": 419,
+          "w": 34,
+          "h": 34
+        },
+        "relRightPct": 12,
+        "parent": {
+          "tag": "div",
+          "cls": "ds-button ds-button--iconLabelPrimary ds-button--icon ds-button--capsule ds-button--s ds-button--icon-relative-m f02f0e25",
+          "id": "",
+          "role": "button",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div role=\"button\" class=\"ds-button ds-button--iconLabelPrimary ds-button--icon ds-button--capsule ds-button--s ds-button--icon-relative-m f02f0e25\" tabindex=\"0\" style=\"--dsl-button-height: 34px;\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5.5498 9.75V5H6.9502V9.75C6.9502 10.3299 7.4201 10.7998 8 10.7998C8.5799 10.7998 9.0498 10.3299 9.0498 9.75V4.5C9.0498 2.9536 7.7964 1.7002 6.25 1.7002C4.7036 1.7002 3.4502 2.9536 3.4502 4.5V9.75C3.4502 12.2629 5.4871 14.2998 8 14.2998C10.5129 14.2998…[截断,原长 1063]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "bf38813a",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"bf38813a\"><div role=\"button\" class=\"ds-button ds-button--iconLabelPrimary ds-button--icon ds-button--capsule ds-button--s ds-button--icon-relative-m f02f0e25\" tabindex=\"0\" style=\"--dsl-button-height: 34px;\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5.5498 9.75V5H6.9502V9.75C6.9502 10.3299 7.4201 10.7998 8 10.7998C8.5799 10.7998 9.0498 10.3299 9.0498 9.75V4.5C9.0498 2.9536 7.7964 1.7002 6.25 1.7002C4.7036 1.7002 3.4502 2.9536 3.4502 4.5V9.75C3.4502 12.2629 5.4871 14.2998 8 1…[截断,原长 7891]"
+        },
+        "outerHTML": "<div class=\"ds-button__background\"></div>"
+      },
+      {
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": true,
+        "rect": {
+          "x": 1157,
+          "y": 428,
+          "w": 16,
+          "h": 16
+        },
+        "relRightPct": 10,
+        "parent": {
+          "tag": "div",
+          "cls": "ds-icon",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"ds-icon\" style=\"font-size: inherit;\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5.5498 9.75V5H6.9502V9.75C6.9502 10.3299 7.4201 10.7998 8 10.7998C8.5799 10.7998 9.0498 10.3299 9.0498 9.75V4.5C9.0498 2.9536 7.7964 1.7002 6.25 1.7002C4.7036 1.7002 3.4502 2.9536 3.4502 4.5V9.75C3.4502 12.2629 5.4871 14.2998 8 14.2998C10.5129 14.2998 12.5498 12.2629 12.5498 9.75V4H13.9502V9.75C13.9502 13.0361 11.2861 15.7002 8 15.7002C4.71391 15.7002 2.0498 13.0361 2.0498 9.75V4.5C2.04981 2.1804 3.9304 0.299806 6.25 0.299805C8.5696 0.299805 10.4502 2.1804 10.4502 4.5V9.75C10.4502 11.1031 9.3531 12.2002 8 12.2002C6.6469 12.2002 5.5498 11.10…[截断,原长 756]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "ds-button__icon ds-button__icon--last-child",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"ds-button__icon ds-button__icon--last-child\"><div class=\"ds-icon\" style=\"font-size: inherit;\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5.5498 9.75V5H6.9502V9.75C6.9502 10.3299 7.4201 10.7998 8 10.7998C8.5799 10.7998 9.0498 10.3299 9.0498 9.75V4.5C9.0498 2.9536 7.7964 1.7002 6.25 1.7002C4.7036 1.7002 3.4502 2.9536 3.4502 4.5V9.75C3.4502 12.2629 5.4871 14.2998 8 14.2998C10.5129 14.2998 12.5498 12.2629 12.5498 9.75V4H13.9502V9.75C13.9502 13.0361 11.2861 15.7002 8 15.7002C4.71391 15.7002 2.0498 13.0361 2.0498 9.75V4.5C2.04981 2.1804 3.9304 0.299806 6.25 0.299805C8.5696 0.299805 10.4502 2.1804 10.4502 4.5V9.75C10.4502 11.…[截断,原长 819]"
+        },
+        "outerHTML": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5.5498 9.75V5H6.9502V9.75C6.9502 10.3299 7.4201 10.7998 8 10.7998C8.5799 10.7998 9.0498 10.3299 9.0498 9.75V4.5C9.0498 2.9536 7.7964 1.7002 6.25 1.7002C4.7036 1.7002 3.4502 2.9536 3.4502 4.5V9.75C3.4502 12.2629 5.4871 14.2998 8 14.2998C10.5129 14.2998 12.5498 12.2629 12.5498 9.75V4H13.9502V9.75C13.9502 13.0361 11.2861 15.7002 8 15.7002C4.71391 15.7002 2.0498 13.0361 2.0498 9.75V4.5C2.04981 2.…[截断,原长 701]"
+      },
+      {
+        "tag": "div",
+        "cls": "ds-button__background",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": false,
+        "rect": {
+          "x": 1192,
+          "y": 419,
+          "w": 34,
+          "h": 34
+        },
+        "relRightPct": 6,
+        "parent": {
+          "tag": "div",
+          "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a",
+          "id": "",
+          "role": "button",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div role=\"button\" class=\"ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a\" style=\"--dsl-button-height: 34px;\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.97662 1.23988 7.28445 1.04404 7.6…[截断,原长 808]"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div style=\"width: fit-content;\"><div role=\"button\" class=\"ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a\" style=\"--dsl-button-height: 34px;\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.…[截断,原长 847]"
+        },
+        "outerHTML": "<div class=\"ds-button__background\"></div>"
+      },
+      {
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]",
+        "id": "",
+        "role": "",
+        "aria": "",
+        "testid": "",
+        "type": "",
+        "hasSvgChild": false,
+        "isSvg": true,
+        "rect": {
+          "x": 1201,
+          "y": 428,
+          "w": 16,
+          "h": 16
+        },
+        "relRightPct": 5,
+        "parent": {
+          "tag": "div",
+          "cls": "ds-button__icon ds-button__icon--last-child",
+          "id": "",
+          "role": "",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div class=\"ds-button__icon ds-button__icon--last-child\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.97662 1.23988 7.28445 1.04404 7.6875 0.980206C7.8973 0.947029 8.1031 0.955183 8.3125 0.980206Z\" fill=\"currentColor\"></path></svg></div>"
+        },
+        "grandparent": {
+          "tag": "div",
+          "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a",
+          "id": "",
+          "role": "button",
+          "aria": "",
+          "testid": "",
+          "type": "",
+          "html": "<div role=\"button\" class=\"ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a\" style=\"--dsl-button-height: 34px;\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.97662 1.23988 7.28445 1.04404 7.6…[截断,原长 808]"
+        },
+        "outerHTML": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.97662 1.23988 7.28445 1.04404 7.6875 0.980206C7.8973 0.947029 8.1031 0.955183 8.3125 0.980206Z\" fill=\"currentColor\"></path></svg>"
+      }
+    ]
+  },
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/composer-probe-2026-11-19.deepseek.png"
+}

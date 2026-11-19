@@ -135,6 +135,9 @@ chrome-extension/node_modules/
 # 变异检查的临时副本（正常跑完会自动删掉，这里兜底异常中断）
 chrome-extension/.mutation-tmp/
 
+# pytest 的 --basetemp 落地目录（沙箱拒绝在系统临时目录 mkdir，必须指向工作区）
+.pytest-tmp/
+
 # SoloMap tooling
 .trae/
 .codexdoer/

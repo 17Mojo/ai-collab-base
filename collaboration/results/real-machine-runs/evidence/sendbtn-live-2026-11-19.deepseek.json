@@ -1,0 +1,467 @@
+{
+  "generatedAt": "2026-11-19T11:10:46.423Z",
+  "mode": "sendbtn-live-probe",
+  "site": "deepseek",
+  "targetUrl": "https://chat.deepseek.com/",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "purpose": "N64 的最后一步证据：验证 adapter 的 sendButton 选择器在真机上命中唯一元素，且空态 disabled → 有字态 enabled（点击路径可达）。",
+  "sideEffects": "未发送、未点击任何控件。唯一改动是往输入框注入了一段草稿并在采完后清空（已复核 inputValue 回到空串）。",
+  "selector": "div[role=\"button\"][class*=\"ds-button--primary\"][class*=\"ds-button--circle\"]",
+  "login": {
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false
+  },
+  "empty": {
+    "sendSelCount": 1,
+    "sendHits": [
+      {
+        "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a",
+        "role": "button",
+        "ariaDisabled": null,
+        "rect": {
+          "x": 1192,
+          "y": 419,
+          "w": 34,
+          "h": 34
+        },
+        "isDisabled": {
+          "el_disabled": false,
+          "aria_disabled": false,
+          "cls_disabled": true
+        }
+      }
+    ],
+    "variantCounts": {
+      "only_ds_button": {
+        "sel": "div[role=\"button\"][class*=\"ds-button\"]",
+        "count": 81,
+        "firstCls": "ds-button ds-button--iconLabelTertiary ds-button--icon ds-button--capsule ds-button--m ds-button--icon-relative-m ds-but"
+      },
+      "no_circle": {
+        "sel": "div[role=\"button\"][class*=\"ds-button--primary\"]",
+        "count": 1,
+        "firstCls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disa"
+      },
+      "no_role": {
+        "sel": "div[class*=\"ds-button--primary\"][class*=\"ds-button--circle\"]",
+        "count": 1,
+        "firstCls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disa"
+      }
+    },
+    "composerRect": {
+      "x": 464,
+      "y": 347,
+      "w": 774,
+      "h": 60
+    },
+    "inputValue": "",
+    "topology": {
+      "sendAncestors": [
+        {
+          "level": 0,
+          "tag": "div",
+          "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disa",
+          "rect": {
+            "x": 1192,
+            "y": 419,
+            "w": 34,
+            "h": 34
+          }
+        },
+        {
+          "level": 1,
+          "tag": "div",
+          "cls": "",
+          "rect": {
+            "x": 1192,
+            "y": 419,
+            "w": 34,
+            "h": 34
+          }
+        },
+        {
+          "level": 2,
+          "tag": "div",
+          "cls": "bf38813a",
+          "rect": {
+            "x": 1148,
+            "y": 419,
+            "w": 78,
+            "h": 34
+          }
+        },
+        {
+          "level": 3,
+          "tag": "div",
+          "cls": "ec4f5d61",
+          "rect": {
+            "x": 464,
+            "y": 407,
+            "w": 774,
+            "h": 58
+          }
+        },
+        {
+          "level": 4,
+          "tag": "div",
+          "cls": "_020ab5b",
+          "rect": {
+            "x": 464,
+            "y": 347,
+            "w": 774,
+            "h": 118
+          }
+        },
+        {
+          "level": 5,
+          "tag": "div",
+          "cls": "_77cefa5 _9996a53 focused",
+          "rect": {
+            "x": 463,
+            "y": 342,
+            "w": 776,
+            "h": 124
+          }
+        }
+      ],
+      "lcaFound": true,
+      "lca": {
+        "tag": "div",
+        "cls": "_020ab5b",
+        "rect": {
+          "x": 464,
+          "y": 347,
+          "w": 774,
+          "h": 118
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "textareasInside": 1,
+        "containsComposer": true
+      },
+      "sameSiblingGroup": true
+    },
+    "sendInner": {
+      "childCount": 2,
+      "svgCount": 1,
+      "firstSvgTag": "svg",
+      "pathCount": 1,
+      "circleCount": 0,
+      "rectCount": 0,
+      "outerHTML": "<div role=\"button\" class=\"ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a\" style=\"--dsl-button-height: 34px;\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.97662 1.23988 7.28445 1.04404 7.6875 0.980206C7.8973 0.947029 8.1031 0.955183 8.3125 0.980206Z\" fill=\"currentColor\"></path></svg></div></div>"
+    }
+  },
+  "typed": {
+    "sendSelCount": 1,
+    "sendHits": [
+      {
+        "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m _52c986b",
+        "role": "button",
+        "ariaDisabled": null,
+        "rect": {
+          "x": 1192,
+          "y": 419,
+          "w": 34,
+          "h": 34
+        },
+        "isDisabled": {
+          "el_disabled": false,
+          "aria_disabled": false,
+          "cls_disabled": false
+        }
+      }
+    ],
+    "variantCounts": {
+      "only_ds_button": {
+        "sel": "div[role=\"button\"][class*=\"ds-button\"]",
+        "count": 81,
+        "firstCls": "ds-button ds-button--iconLabelTertiary ds-button--icon ds-button--capsule ds-button--m ds-button--icon-relative-m ds-but"
+      },
+      "no_circle": {
+        "sel": "div[role=\"button\"][class*=\"ds-button--primary\"]",
+        "count": 1,
+        "firstCls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m _52c986b"
+      },
+      "no_role": {
+        "sel": "div[class*=\"ds-button--primary\"][class*=\"ds-button--circle\"]",
+        "count": 1,
+        "firstCls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m _52c986b"
+      }
+    },
+    "composerRect": {
+      "x": 464,
+      "y": 347,
+      "w": 774,
+      "h": 60
+    },
+    "inputValue": "N64 探针草稿（不会发送）",
+    "topology": {
+      "sendAncestors": [
+        {
+          "level": 0,
+          "tag": "div",
+          "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m _52c986b",
+          "rect": {
+            "x": 1192,
+            "y": 419,
+            "w": 34,
+            "h": 34
+          }
+        },
+        {
+          "level": 1,
+          "tag": "div",
+          "cls": "",
+          "rect": {
+            "x": 1192,
+            "y": 419,
+            "w": 34,
+            "h": 34
+          }
+        },
+        {
+          "level": 2,
+          "tag": "div",
+          "cls": "bf38813a",
+          "rect": {
+            "x": 1148,
+            "y": 419,
+            "w": 78,
+            "h": 34
+          }
+        },
+        {
+          "level": 3,
+          "tag": "div",
+          "cls": "ec4f5d61",
+          "rect": {
+            "x": 464,
+            "y": 407,
+            "w": 774,
+            "h": 58
+          }
+        },
+        {
+          "level": 4,
+          "tag": "div",
+          "cls": "_020ab5b",
+          "rect": {
+            "x": 464,
+            "y": 347,
+            "w": 774,
+            "h": 118
+          }
+        },
+        {
+          "level": 5,
+          "tag": "div",
+          "cls": "_77cefa5 _9996a53 focused",
+          "rect": {
+            "x": 463,
+            "y": 342,
+            "w": 776,
+            "h": 124
+          }
+        }
+      ],
+      "lcaFound": true,
+      "lca": {
+        "tag": "div",
+        "cls": "_020ab5b",
+        "rect": {
+          "x": 464,
+          "y": 347,
+          "w": 774,
+          "h": 118
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "textareasInside": 1,
+        "containsComposer": true
+      },
+      "sameSiblingGroup": true
+    },
+    "sendInner": {
+      "childCount": 2,
+      "svgCount": 1,
+      "firstSvgTag": "svg",
+      "pathCount": 1,
+      "circleCount": 0,
+      "rectCount": 0,
+      "outerHTML": "<div role=\"button\" class=\"ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m _52c986b\" style=\"--dsl-button-height: 34px;\" tabindex=\"0\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.97662 1.23988 7.28445 1.04404 7.6875 0.980206C7.8973 0.947029 8.1031 0.955183 8.3125 0.980206Z\" fill=\"currentColor\"></path></svg></div></div>"
+    }
+  },
+  "afterClear": {
+    "sendSelCount": 1,
+    "sendHits": [
+      {
+        "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a",
+        "role": "button",
+        "ariaDisabled": null,
+        "rect": {
+          "x": 1192,
+          "y": 419,
+          "w": 34,
+          "h": 34
+        },
+        "isDisabled": {
+          "el_disabled": false,
+          "aria_disabled": false,
+          "cls_disabled": true
+        }
+      }
+    ],
+    "variantCounts": {
+      "only_ds_button": {
+        "sel": "div[role=\"button\"][class*=\"ds-button\"]",
+        "count": 81,
+        "firstCls": "ds-button ds-button--iconLabelTertiary ds-button--icon ds-button--capsule ds-button--m ds-button--icon-relative-m ds-but"
+      },
+      "no_circle": {
+        "sel": "div[role=\"button\"][class*=\"ds-button--primary\"]",
+        "count": 1,
+        "firstCls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disa"
+      },
+      "no_role": {
+        "sel": "div[class*=\"ds-button--primary\"][class*=\"ds-button--circle\"]",
+        "count": 1,
+        "firstCls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disa"
+      }
+    },
+    "composerRect": {
+      "x": 464,
+      "y": 347,
+      "w": 774,
+      "h": 60
+    },
+    "inputValue": "",
+    "topology": {
+      "sendAncestors": [
+        {
+          "level": 0,
+          "tag": "div",
+          "cls": "ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disa",
+          "rect": {
+            "x": 1192,
+            "y": 419,
+            "w": 34,
+            "h": 34
+          }
+        },
+        {
+          "level": 1,
+          "tag": "div",
+          "cls": "",
+          "rect": {
+            "x": 1192,
+            "y": 419,
+            "w": 34,
+            "h": 34
+          }
+        },
+        {
+          "level": 2,
+          "tag": "div",
+          "cls": "bf38813a",
+          "rect": {
+            "x": 1148,
+            "y": 419,
+            "w": 78,
+            "h": 34
+          }
+        },
+        {
+          "level": 3,
+          "tag": "div",
+          "cls": "ec4f5d61",
+          "rect": {
+            "x": 464,
+            "y": 407,
+            "w": 774,
+            "h": 58
+          }
+        },
+        {
+          "level": 4,
+          "tag": "div",
+          "cls": "_020ab5b",
+          "rect": {
+            "x": 464,
+            "y": 347,
+            "w": 774,
+            "h": 118
+          }
+        },
+        {
+          "level": 5,
+          "tag": "div",
+          "cls": "_77cefa5 _9996a53 focused",
+          "rect": {
+            "x": 463,
+            "y": 342,
+            "w": 776,
+            "h": 124
+          }
+        }
+      ],
+      "lcaFound": true,
+      "lca": {
+        "tag": "div",
+        "cls": "_020ab5b",
+        "rect": {
+          "x": 464,
+          "y": 347,
+          "w": 774,
+          "h": 118
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "textareasInside": 1,
+        "containsComposer": true
+      },
+      "sameSiblingGroup": true
+    },
+    "sendInner": {
+      "childCount": 2,
+      "svgCount": 1,
+      "firstSvgTag": "svg",
+      "pathCount": 1,
+      "circleCount": 0,
+      "rectCount": 0,
+      "outerHTML": "<div role=\"button\" class=\"ds-button ds-button--primary ds-button--filled ds-button--circle ds-button--m ds-button--icon-relative-m ds-button--disabled _52c986b bd74640a\" style=\"--dsl-button-height: 34px;\"><div class=\"ds-button__background\"></div><div class=\"ds-button__icon ds-button__icon--last-child\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8.3125 0.980206C8.66767 1.05312 8.97902 1.2042 9.2627 1.43235C9.48724 1.613 9.73029 1.85795 9.97949 2.10716L14.707 6.8347L13.293 8.24876L9 3.95579V15.0417H7V3.95579L2.70703 8.24876L1.29297 6.8347L6.02051 2.10716C6.26971 1.85795 6.51277 1.613 6.7373 1.43235C6.97662 1.23988 7.28445 1.04404 7.6875 0.980206C7.8973 0.947029 8.1031 0.955183 8.3125 0.980206Z\" fill=\"currentColor\"></path></svg></div></div>"
+    }
+  },
+  "injection": {
+    "ok": true,
+    "method": "native-setter+input",
+    "readBack": "N64 探针草稿（不会发送）"
+  },
+  "clearance": {
+    "ok": true,
+    "readBack": ""
+  },
+  "derived": {
+    "emptyDisabled": true,
+    "typedDisabled": false
+  },
+  "measurements": {
+    "onlyDsButtonCount": 81,
+    "noCircleCount": 1,
+    "noRoleCount": 1,
+    "circleLoadBearing": false,
+    "roleLoadBearing": false
+  },
+  "checks": {
+    "loggedIn": true,
+    "selectorUniqueEmpty": true,
+    "selectorUniqueTyped": true,
+    "enabledAfterTyping": true,
+    "inSameInputBox": true,
+    "rightBottomCorner": true,
+    "primaryDiscriminating": true,
+    "draftCleared": true
+  },
+  "allPassed": true,
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/sendbtn-live-2026-11-19.deepseek.png"
+}
