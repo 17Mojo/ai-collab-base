@@ -187,6 +187,7 @@ function buildCases(spec, mod) {
           expectDecl,
           annotated: expected.length,
           hit: el !== null,
+          hitIsAnnotated: el !== null && expected.length === 1 && el === expected[0],
           realMeta,
           id: spec.id,
         });

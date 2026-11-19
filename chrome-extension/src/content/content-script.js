@@ -38,6 +38,9 @@ import { SELECTORS as DEEPSEEK_SELECTORS } from "../platforms/deepseek-adapter.j
 import { SELECTORS as STEPFUN_SELECTORS } from "../platforms/stepfun-adapter.js";
 
 import { handleNewSession as handleNewSessionCore } from "./new-session-control.js";
+// 发送动作（N65）：生产路径唯一实现。抽出来是为了能在 jsdom 里验——
+// 这段逻辑内联时一条测试都没有，而它才是决定「发不发得出去」的那段。
+import { clickSendCore } from "./send-control.js";
 
 // 导入 DOM 操作工具函数
 import {
@@ -47,6 +50,7 @@ import {
   injectTextSmart,
   extractMessageContent,
   isElementRendered,
+  isDisabled,
 } from "../platforms/adapter-utils.js";
 
 // ============================================================================
@@ -301,28 +305,40 @@ async function handleInjectText(text) {
 
 /**
  * 处理点击发送
+ *
+ * ## 这才是生产路径（N65，2026-11-19）
+ *
+ * 调用链：`pack-executor` 发 `SEND_TO_AI` → `handleSendToAI()` →
+ * `handleInjectText()` + 本函数。各平台 adapter 里那 10 个 `clickSend()`
+ * **不在这条链上**（src/ 里零调用点，只有单测在调）。
+ *
+ * ## 为什么改成调 `send-control.js`
+ *
+ * 旧实现内联在这里、直接摸全局 `document`，所以**一条测试都没有**，而它偏偏是
+ * 真正决定「发不发得出去」的那段。其中一行是 `!button.disabled` —— 对
+ * `div[role="button"]` 恒真（div 没有 `.disabled`），禁用判定形同不存在。
+ *
+ * 抽成可注入模块后，jsdom 里能拿真机工件（`div[role=button].ds-button--*`）
+ * 摆进去验「空态回落 Enter / 有字态点按钮」。见 tests/send-control.test.mjs。
  */
 async function handleClickSend() {
   if (!currentConfig) throw new Error("No adapter available");
 
-  const button = findElement(currentConfig.sendButton);
-  if (button && !button.disabled) {
-    button.click();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    return;
-  }
+  const result = await clickSendCore({
+    document,
+    config: currentConfig,
+    findElement,
+    isDisabled,
+  });
 
-  // fallback: Enter 键发送
-  const input = findElement(currentConfig.chatInput);
-  if (input) {
-    input.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        key: "Enter",
-        code: "Enter",
-        bubbles: true,
-      }),
-    );
-  }
+  // 把走的是哪条路径记下来：历史回执里「点了按钮」与「敲了 Enter」完全同形，
+  // 导致「按钮路径到底有没有被执行」无法从回执判断（N64 收口卡在这一点）。
+  // 这行日志是唯一能事后回答该问题的痕迹。
+  console.debug(
+    `[prompt-pack] send path=${result.path} reason=${result.reason} enter=${result.enterDispatched}`,
+  );
+
+  return result;
 }
 
 /**

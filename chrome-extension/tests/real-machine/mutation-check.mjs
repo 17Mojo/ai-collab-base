@@ -1459,7 +1459,7 @@ const MUTATIONS = [
   // 把 dispatchEvent 删掉，整套测试照样全绿，而站点会静默发不出消息、卡到超时。
   {
     name: "deepseek 的 Enter 兜底被掐掉（dispatchEvent 不再执行）",
-    why: "选择器为空之后 Enter 是唯一活路径；它不执行 = deepseek 一条消息都发不出去，而且失败形态是「等回复超时」，看起来像站点慢",
+    why: "Enter 是 deepseek 的最后一道兜底（按钮取不到、禁用、或站点改形状时都靠它）；它不执行 = 一类消息发不出去，而且失败形态是「等回复超时」，看起来像站点慢",
     target: "src/platforms/deepseek-adapter.js",
     find: "      input.dispatchEvent(",
     replace: "      if (false) input.dispatchEvent(",
@@ -1477,22 +1477,66 @@ const MUTATIONS = [
     expectTest: "Enter 事件会冒泡到 document（不是只落在输入框自己身上）",
   },
   {
-    name: "deepseek 把猜出来的发送选择器塞回去",
-    why: "那四条 button[...] 从未在真机上命中过（N54/N60 无工件）；塞回去等于让一个已验证的结论退回成猜测，而矩阵不会红——fixture 里也没有按钮",
+    name: "deepseek 把发送选择器放宽成只认 ds-button（N64）",
+    why:
+      "同一个输入行里左侧还有胶囊控件带 ds-button（附件等）。只按 ds-button 匹配会同时命中它，" +
+      "getSendButton() 就可能点到别的控件上——而且矩阵仍可能绿（fixture 里两个都是 ds-button）。" +
+      "必须由「工件反验：只命中 1 个」而不是「矩阵绿」来拦",
     target: "src/platforms/deepseek-adapter.js",
-    find: "  sendButton: [],",
-    replace: "  sendButton: ['button[data-testid=\"send-button\"]'],",
+    find: '[class*="ds-button--primary"][class*="ds-button--circle"]',
+    replace: '[class*="ds-button"]',
     testFile: "deepseek-clicksend.test.mjs",
-    expectTest: "deepseek 的 sendButton 选择器必须是空数组（N54 的结论，不是遗漏）",
+    expectTest: "工件反验：选择器命中工件记录的发送控件，且不命中左侧胶囊",
+  },
+  {
+    name: "deepseek 的禁用判定退回只读 el.disabled（N64 / N65 后判据已移到 adapter-utils）",
+    why:
+      "真机的发送控件是 div[role=button]，**没有 .disabled 属性**，读出来恒 undefined。" +
+      "退回只读 el.disabled 就会去点一个 ds-button--disabled 的按钮，什么也不发生，" +
+      "然后一路等到 Response timeout——又一次「没发出去」被记成「产品链路超时」",
+    target: "src/platforms/adapter-utils.js",
+    find: "  return /(^|\\s)ds-button--disabled(\\s|$)/.test(cls);",
+    replace: "  return false;",
+    testFile: "deepseek-clicksend.test.mjs",
+    expectTest: "真机的 div 按钮没有 .disabled 属性，禁用态必须靠 ds-button--disabled 判出来",
   },
   {
     name: "deepseek 的按钮分支被当死代码删掉",
-    why: "它在当前配置下不可达，但一旦 N60 补采到工件、选择器被填回去就会活；删了它，将来填回选择器也不会点按钮，只会敲 Enter",
+    why: "N64 之后按钮路径是活的；删了它，能取到按钮也只会敲 Enter——真机若改成「Enter 换行」就发不出去",
     target: "src/platforms/deepseek-adapter.js",
-    find: "    if (button && !button.disabled) {",
+    find: "    if (button && !isDisabled(button)) {",
     replace: "    if (false) {",
     testFile: "deepseek-clicksend.test.mjs",
     expectTest: "若 getSendButton() 能返回按钮，clickSend() 优先点它而不是敲 Enter",
+  },
+
+  // ── 生产发送路径（N65，2026-11-19） ────────────────────────────────
+  // 上一组锚的 target 全是 `src/platforms/*-adapter.js`。问题在于：
+  // adapter 的 `clickSend()` 在 src/ 里**零生产调用点**，真正跑在浏览器里的是
+  // `content-script.js` → `send-control.js`。于是「变异全杀」可能只证明了
+  // 一个没人调用的函数是对的。这两条把枪口挪到真正的调用链上。
+  {
+    name: "生产发送路径的禁用判据退回 !button.disabled（N65 原缺陷复活）",
+    why:
+      "div[role=button] 没有 .disabled，`!button.disabled` 恒真 ⇒ 空态照样去点禁用控件，" +
+      "点不动就 return，连 Enter 兜底都走不到。失败形态是「消息没发出去 + 等回复超时」，" +
+      "而调用方看到的只是 Response timeout——又一次错误的归因方向",
+    target: "src/content/send-control.js",
+    find: "  if (button && !isDisabled(button)) {",
+    replace: "  if (button && !button.disabled) {",
+    testFile: "send-control.test.mjs",
+    expectTest: "生产路径：空态（带 ds-button--disabled）回落 Enter，绝不点禁用控件",
+  },
+  {
+    name: "content-script 改回内联实现，不再委托 send-control（N65）",
+    why:
+      "内联 = 摸全局 document = node:test 里跑不了 = 生产发送路径重新变成零测试。" +
+      "这一步不需要把 bug 改回去，光是「脱离可测模块」就已经把守护清零了",
+    target: "src/content/content-script.js",
+    find: "  const result = await clickSendCore({",
+    replace: "  const result = await Promise.resolve({ path: \"enter\", reason: \"inlined\" });",
+    testFile: "send-control.test.mjs",
+    expectTest: "结构性断言：content-script 的 handleClickSend 必须委托 send-control",
   },
 
   // ── A/B 实验对象与冻结样本解耦（B1/B2，2026-11-19） ─────────────────
@@ -1853,6 +1897,40 @@ const MUTATIONS = [
     replace: '  if (false) return { loggedIn: false, why: `仍在认证页 ${s.url}` };',
     testFile: "login-verdict.test.mjs",
     expectTest: "N34 回归：composer 可见但仍在认证页 ⇒ 判未登录",
+  },
+  {
+    name: "登录判据不检查登录弹窗容器（N63 主因）",
+    why:
+      "yuanbao/chatglm 的登录墙是「先渲染输入框与侧栏，再把扫码弹窗盖上」，弹窗文案异步插入、" +
+      "单次采样常采不到；去掉容器可见性判据后两站会被判成已登录，真机按「有人登录了」直接开跑，" +
+      "产出 3 个 Response timeout（2026-11-19 实际发生）",
+    target: "real-machine/login-verdict.mjs",
+    find: "  if (s.loginModal?.visible) {",
+    replace: "  if (false) {",
+    testFile: "login-verdict.test.mjs",
+    expectTest: "N63 回归：登录弹窗可见 ⇒ 判未登录，即使输入框在弹窗底下可见",
+  },
+  {
+    name: "账号区的「登录」入口被当成账号信号（N63 二次误判）",
+    why:
+      "chatglm 账号区写「登录 登录送积分好礼」、yiyan 写「请登录」——这两句是未登录的铁证。" +
+      "把负向判定去掉后，「账号区有文字 ⇒ 有账号信号」会把两站判成已登录并可登记为登录证据",
+    target: "real-machine/login-verdict.mjs",
+    find: "  if (Array.isArray(s.accountSignal?.loginCta) && s.accountSignal.loginCta.length) {",
+    replace: "  if (false) {",
+    testFile: "login-verdict.test.mjs",
+    expectTest: "N63 回归：账号区只有「登录」入口 ⇒ 判未登录（不是「有账号信号」）",
+  },
+  {
+    name: "预检改回只读 looksLikeLogin（不调统一判据）",
+    why:
+      "预检自备一把更宽松的尺子（只匹配 URL+标题）时，looksLikeLogin:false 会被读成「已登录」——" +
+      "2026-11-19 我据此宣称「不需要手动登录」，白烧一轮 5 站回归。结构性断言守的是尺子来源，不是取值",
+    target: "real-machine/l2-platform-auto.mjs",
+    find: "      const loginState = await probeLogin(page);",
+    replace: "      const loginState = { hints: [], account: {} };",
+    testFile: "login-verdict.test.mjs",
+    expectTest: "N63 回归：预检必须调 login-verdict 的判据，不许自备一把更宽松的尺子",
   },
   {
     name: "解冻留痕省掉「预检不判」这条（N35 误报源之一）",

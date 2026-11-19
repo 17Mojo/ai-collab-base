@@ -16,7 +16,7 @@
  *
  *   1. 对账判据：5 种状态（no-snapshot / unusable / contradiction / pass / fail）各自返回什么（纯函数，不碰 DOM）；
  *   2. 声明判据：`data-expect-send-button="none"` 的 7 种结局（A2 新增）；
- *   3. 事实地图：当前 11 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「显式声明无按钮」——
+ *   3. 事实地图：当前 11 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「已显式声明」——
  *      这条一变就必须有人来解释；
  *   4. 接线：runner 真的调了两个判据、真读了真机快照、真有 STRICT 开关、声明真从 body 读；
  *   5. 行为：仍有假 button 的站（gemini）默认 SKIP / 严格 FAIL；
@@ -200,9 +200,19 @@ test("当前 11 站的事实地图：deepseek 已改成「显式声明无按钮�
 
   const byStatus = (s) => Object.entries(judged).filter(([, v]) => v === s).map(([k]) => k).sort();
 
-  // A2（2026-11-19）之后 deepseek 的 mock 里不再有那个假按钮，也不再标注 send-button，
-  // 于是它在**对账判据**看来是「两边都没有」的 pass；真正的断言在声明判据那一层。
-  assert.deepEqual(byStatus("pass"), ["deepseek", "qianwen", "stepfun"], "两边一致的只剩这三家");
+  // N64（2026-11-19）之后：**声明判据优先**。fixture 一旦声明了
+  // `data-expect-send-button`，就不该再拿「对账判据」的结论描述它的状态——
+  // 对账判据比的是 mock 与**真机快照**，而 deepseek 那份快照里的
+  // `sendButtonFound=false` 是当年用**空选择器**采的，对新选择器不作证。
+  // 把已声明的站单独记一档，避免它被误算进「contradiction」那 6 家里。
+  for (const p of PLATFORMS) if (declared[p.id] !== null) judged[p.id] = "declared";
+
+  assert.deepEqual(
+    byStatus("declared"),
+    ["deepseek"],
+    "目前只有 deepseek 显式声明（role-button）；别的站要声明必须先有工件",
+  );
+  assert.deepEqual(byStatus("pass"), ["qianwen", "stepfun"], "两边一致的只剩这两家");
   assert.deepEqual(
     byStatus("unusable"),
     ["chatgpt", "claude"],
@@ -218,39 +228,49 @@ test("当前 11 站的事实地图：deepseek 已改成「显式声明无按钮�
   assert.deepEqual(byStatus("fail"), [], "不该有「真机有、mock 没有」的站");
 
   // 声明这一列：目前只有 deepseek 敢声明，且只有它一个。
+  // 2026-11-19 N64：取值从 "none" 改为 "role-button"——真机确实没有 <button>，
+  // 但有一个 div[role="button"] 在发消息。"none" 这个字面被读成「没有发送控件」过，
+  // 改名就是为了让措辞不再能骗人。
   assert.deepEqual(
     Object.entries(declared).filter(([, v]) => v !== null),
-    [["deepseek", "none"]],
+    [["deepseek", "role-button"]],
     "声明必须逐站显式表态，不许靠默认值悄悄成立",
   );
 });
 
-test("deepseek 的发送区：DOM 里没有 button 形态的发送控件，也没有能命中 send 选择器的元素", () => {
+test("deepseek 的发送区：没有 <button>，但有 div[role=button]，且选择器只命中它一个", () => {
   const doc = mockDocument("deepseek");
+
+  // ① 发送控件不许写成 <button>：真机上 `querySelectorAll("button").length === 0`（N60 工件）。
+  //    注意 fixture **仍有一个隐藏的 stop 按钮**（`aria-label="Stop generating"`），
+  //    那是给 isTyping() / typingIndicator 测试用的合成件，真机落地页上没有它。
+  //    所以这里不能笼统断言「整页 0 个 button」——那会把 fixture 的既有简化当成回归。
+  //    要守的是「发送控件不是 button」这一条。
   assert.equal(
-    doc.querySelectorAll('[data-role="send-button"]').length,
+    doc.querySelectorAll('button[data-role="send-button"]').length,
     0,
-    "不许再标注一个真机上不存在的发送按钮",
-  );
-  assert.equal(
-    doc.body.dataset.expectSendButton,
-    "none",
-    "必须显式声明「本站没有 button 形态的发送控件」",
+    "发送控件不许写成 <button>（真机上它是 div[role=button]）",
   );
 
-  // 拿**生产 adapter 自己的选择器**去问这个 DOM：问的是「会不会命中」，
-  // 而不是「文件里有没有这几个字」——正则会被注释骗，选择器不会。
-  //
-  // ⚠️ A3（2026-11-19）之后 `SELECTORS.sendButton` 已是空数组，所以下面这一问
-  // **目前是空转**（对空集合求 any 恒为 false）。保留它的理由不是自欺：
-  // 一旦有人把选择器加回来，这行立刻变成真检查；而「不许加回来」这道门
-  // 由 `deepseek-clicksend.test.mjs` 的「选择器必须是空数组」把着。
-  // 两条一起才是完整的：一条管「现在为空」，一条管「将来填了也不能乱命中」。
+  // ② 但必须有 role=button 的发送控件，且恰好标注 1 个。
+  const annotated = doc.querySelectorAll('[data-role="send-button"]');
+  assert.equal(annotated.length, 1, "按工件重建后应标注恰好 1 个发送控件");
+  assert.equal(annotated[0].tagName.toLowerCase(), "div", "它是 div，不是 button");
+  assert.equal(annotated[0].getAttribute("role"), "button", "可点击语义靠 role=button");
+
+  // ③ 声明必须与 DOM 一致：说「有 role=button 的发送控件」。
+  assert.equal(
+    doc.body.dataset.expectSendButton,
+    "role-button",
+    '声明取值必须是 "role-button"（"none" 会被读成「没有发送控件」，已作废）',
+  );
+
+  // ④ 拿**生产 adapter 自己的选择器**去问这个 DOM：命中的必须就是标注的那一个。
+  //    问「会不会命中 / 命中几个」而不是「文件里有没有这几个字」——正则会被注释骗。
   return import("../src/platforms/deepseek-adapter.js").then(({ SELECTORS }) => {
-    const hits = SELECTORS.sendButton
-      .map((sel) => ({ sel, n: doc.querySelectorAll(sel).length }))
-      .filter((x) => x.n > 0);
-    assert.deepEqual(hits, [], "fixture 里不许有能命中 adapter send 选择器的元素");
+    const hits = SELECTORS.sendButton.flatMap((sel) => [...doc.querySelectorAll(sel)]);
+    assert.equal(hits.length, 1, `send 选择器应恰好命中 1 个元素，实际 ${hits.length} 个`);
+    assert.equal(hits[0], annotated[0], "命中的必须是被标注的发送控件，不是同行的胶囊控件");
   });
 });
 

@@ -110,6 +110,40 @@ export function isElementRendered(el) {
 }
 
 /**
+ * 判定「这个发送控件当前不可点」。
+ *
+ * ## 为什么不能写 `!el.disabled`
+ *
+ * deepseek 的发送控件是 `div[role="button"]`（N60 工件实证），而 `div` 上
+ * **没有** `.disabled` 属性 —— `el.disabled` 取到 `undefined`，
+ * `!undefined === true`，于是「禁用判定」永远判成「可点」。
+ *
+ * 这不是假想：`content-script.js` 的 `handleClickSend()` 历史上就写着
+ * `if (button && !button.disabled)`，对 div 恒真 ⇒ 空输入时照样去点一个
+ * 带 `ds-button--disabled` 的控件，点不动就 `return`，连 Enter 兜底都不走。
+ * 见台账 N65。
+ *
+ * 三条规则覆盖三种站点写法：
+ *   - 原生 `<button disabled>`：`el.disabled === true`；
+ *   - 无障碍语义：`aria-disabled="true"`（多数 div 仿按钮走这条）；
+ *   - 设计系统类名：`ds-button--disabled`（deepseek 实测，空态带、有字态消失）。
+ *
+ * 注意类名匹配用的是**词边界**而不是 `classList.contains`：
+ * 站点会在同一元素上堆十几个类，`ds-button--disabled` 只是其中之一；
+ * 但也不能用 `includes`，那会误命中将来可能出现的 `--disabled-hover` 之类。
+ *
+ * @param {HTMLElement|null} el
+ * @returns {boolean} true 表示不可点（null 也算不可点，调用方据此回落 Enter）
+ */
+export function isDisabled(el) {
+  if (!el) return true;
+  if (el.disabled === true) return true;
+  if (el.getAttribute?.('aria-disabled') === 'true') return true;
+  const cls = typeof el.className === 'string' ? el.className : '';
+  return /(^|\s)ds-button--disabled(\s|$)/.test(cls);
+}
+
+/**
  * 查找元素（支持多个选择器回退）
  *
  * 与历史行为的唯一差别：**排除 html/body**。此前 `document.querySelector`

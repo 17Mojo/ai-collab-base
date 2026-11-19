@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-18T13:48:38.903Z",
+  "capturedAt": "2026-11-19T11:07:37.730Z",
   "platform": "deepseek",
   "name": "DeepSeek",
   "url": "https://chat.deepseek.com/",
@@ -9,7 +9,7 @@
   "outcome": "captured",
   "reason": "",
   "composerFound": true,
-  "sendButtonFound": false,
+  "sendButtonFound": true,
   "messageCount": 0,
   "messageListSelectors": [
     {
@@ -92,12 +92,6 @@
     }
   ],
   "typingIndicatorSelectors": [
-    {
-      "selector": "[class*=\"loading\"]",
-      "matched": false,
-      "count": 0,
-      "samples": []
-    },
     {
       "selector": "[class*=\"generating\"]",
       "matched": false,

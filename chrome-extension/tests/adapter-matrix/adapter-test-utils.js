@@ -267,14 +267,89 @@ export function isWithin(el, containers) {
  * @param {{expectDecl: string|null, annotated: number, hit: boolean, realMeta: object|null, id?: string}} arg
  * @returns {{status: string, reason: string}}
  */
-export function judgeSendButtonDeclaration({ expectDecl, annotated, hit, realMeta, id = "?" }) {
+export function judgeSendButtonDeclaration({
+  expectDecl,
+  annotated,
+  hit,
+  hitIsAnnotated,
+  realMeta,
+  id = "?",
+}) {
   if (expectDecl === null || expectDecl === undefined) {
     return { status: "no-declaration", reason: "" };
   }
+
+  // ── 声明 "role-button"：真机没有 <button>，但有一个 div[role=button] 在发消息 ──
+  //
+  // 2026-11-19 新增（N64）。依据是 N60 补采到的工件：整页 button=0，发送控件是
+  // `div[role="button"].ds-button--primary...--circle`。
+  //
+  // 见证人有过一次翻转，记在这里免得下次又搞错：
+  //   ① 旧快照 `fixtures/real/deepseek.json` 的 `sendButtonFound=false` 是
+  //      `outcome:"unverified"`（**没带登录态**）时用**空选择器数组**采的——
+  //      它既没登录、也没选择器，对「新选择器能否命中真机」**不作证**。
+  //   ② 2026-11-19 19:0x 带持久 profile 重采后，`outcome:"captured"` 且
+  //      `sendButtonFound:true`——这才是有效见证，所以下面把它当真判据用。
+  if (expectDecl === "role-button") {
+    if (annotated !== 1) {
+      return {
+        status: "self-contradictory",
+        reason:
+          `fixture 声明 data-expect-send-button="role-button"，却标注了 ${annotated} 个 ` +
+          `[data-role="send-button"]——声明说「有一个 role=button 的发送控件」，标注必须恰好 1 个`,
+      };
+    }
+    if (!realMeta) {
+      return {
+        status: "no-witness",
+        reason: `fixture 声明 role-button，但没有真机快照文件 fixtures/real/${id}.json 可对照`,
+      };
+    }
+    if (realMeta.outcome !== "captured" || realMeta.composerFound !== true) {
+      return {
+        status: "no-witness",
+        reason:
+          `fixture 声明 role-button，但真机快照不可用（outcome=${realMeta.outcome}, ` +
+          `composerFound=${realMeta.composerFound}）——声明没有独立见证人。` +
+          "补法：带 --profile-dir 重采，别拿无登录态的采集结果当证据",
+      };
+    }
+    if (realMeta.sendButtonFound !== true) {
+      return {
+        status: "contradicts-real",
+        reason:
+          "fixture 声明有 role=button 的发送控件，但真机快照 sendButtonFound=" +
+          `${realMeta.sendButtonFound}——选择器在真实 DOM 上没命中。` +
+          "先确认是选择器写窄了，还是站点改形状了（不许两边都留着）",
+      };
+    }
+    if (!hit) {
+      return {
+        status: "missed",
+        reason:
+          "fixture 声明 role-button 且标注了 1 个，但 getSendButton() 没命中——" +
+          "要么选择器过窄（少判了某个类/属性），要么 fixture 的形状与工件不符",
+      };
+    }
+    if (!hitIsAnnotated) {
+      return {
+        status: "wrong-element",
+        reason:
+          "getSendButton() 命中的不是 fixture 标注的那个元素——" +
+          "多半是选择器被放宽，命中了同行的其他 ds-button 控件（左侧胶囊等）",
+      };
+    }
+    return {
+      status: "pass",
+      reason:
+        "声明 role-button：fixture 标注 1 个、adapter 命中的正是它、真机快照 sendButtonFound=true —— 三方一致",
+    };
+  }
+
   if (expectDecl !== "none") {
     return {
       status: "unknown",
-      reason: `未知的 data-expect-send-button="${expectDecl}"——目前只认 "none"；新增取值请同时改矩阵与 N59 的记录`,
+      reason: `未知的 data-expect-send-button="${expectDecl}"——目前只认 "none" 与 "role-button"；新增取值请同时改矩阵与 N59/N64 的记录`,
     };
   }
   if (annotated !== 0) {

@@ -4,7 +4,7 @@
  */
 
 import PlatformAdapter from "./adapter.js";
-import { findElement, findElements, findVisibleElement, injectTextSmart, delay } from "./adapter-utils.js";
+import { findElement, findElements, findVisibleElement, injectTextSmart, delay, isDisabled } from "./adapter-utils.js";
 
 /** DeepSeek 平台选择器配置 */
 const SELECTORS = {
@@ -15,40 +15,36 @@ const SELECTORS = {
     'textarea[placeholder*="message"]',
   ],
   /**
-   * 发送按钮：**空数组，这是结论不是遗漏**（N54 / A3，2026-11-19）。
+   * 发送按钮：**不是 `<button>`，是 `div[role="button"]`**（N60 工件到位后重写，2026-11-19）。
    *
-   * 此前是四条：
-   *   'button[data-testid="send-button"]'
-   *   'button[aria-label*="Send"]'
-   *   'button[aria-label*="发送"]'
-   *   'button[class*="send"]'
+   * 依据：`collaboration/results/real-machine-runs/evidence/deepseek-composer-2026-11-19.json`
+   * （只读采集，`loggedIn:true`）。三条实测事实：
+   *   ① 整页 `document.querySelectorAll("button").length === 0` —— 一个 `<button>` 都没有，
+   *      所以此前那四条 `button[...]` 选择器（data-testid / aria-label*="Send" /
+   *      aria-label*="发送" / class*="send"）**在结构上不可能命中**，不是漂移；
+   *   ② 发送控件是 `div[role="button"]`，类名带一串设计系统语义类
+   *      `ds-button ds-button--primary ds-button--filled ds-button--circle ...`
+   *      （与 `_52c986b` 这类构建哈希**并存**）；
+   *   ③ 它 34×34、位于输入框**内部右下角**（x=1192），空输入时带 `ds-button--disabled`。
    *
-   * 为什么删：这四条在真机上一次都没命中过，有工件为证——
-   * `tests/real-machine/fixtures/real/deepseek.json` 的 `sendButtonFound=false`
-   * 是采集器**用本数组里这四条选择器**在登录态真机页面上跑出来的结论。
-   * 也就是说「它们命中不了」不是猜测，是采过的。
+   * 三个条件缺一不可，理由都很具体：
+   *   - `[role="button"]`：这是站点给它挂的可点击语义，也是此前**被记漏**的那一条
+   *     （N54 原记「没有 role」，实际看的是箭头 `div.ds-icon`，它的父级才有 role）；
+   *   - `--primary`：**分左右**。同一行左侧还有胶囊控件（附件等）
+   *     带 `ds-button--iconLabelPrimary ds-button--icon ds-button--capsule`，
+   *     只用 `ds-button` 会同时命中它；
+   *   - `--circle`：发送是圆形主按钮；左侧那个是胶囊形。两条一起构成唯一性。
    *
-   * 那它们为什么曾经看起来能用：`tests/adapter-matrix/fixtures/mock-dom-deepseek.html`
-   * 里摆了一个 `<button data-testid="send-button" aria-label="发送" class="send-button">`，
-   * 它同时命中这四条——而那个 button 在真机上不存在。等于照着选择器写 fixture、
-   * 再用 fixture 验选择器（N59）。fixture 已在 A2 清掉，选择器在 A3 清掉，
-   * 两头都不再自己骗自己。
+   * ⚠️ `class*="ds-button--primary"` **不会**误命中 `ds-button--iconLabelPrimary`：
+   * 后者在 `ds-button--` 之后接的是 `i`，子串不连续。
    *
-   * 为什么不换成「猜一个更像真机的选择器」：发送区的真实 DOM 从来没有落过盘
-   * （N60：`fixtures/real/deepseek.html` 只有 270 字节的输入框子树）。没有工件就填，
-   * 填进去的只是记忆或猜测；而这个文件的读者会以为它是验证过的。
-   *
-   * 后果与意图：`getSendButton()` 恒返回 null（`findElement([])` 不循环，直接 null），
-   * 于是 `clickSend()` 的唯一活路径是 **Enter 键**——这是**设计**，不是退化：
-   * 历史 L2 回执里 deepseek 的消息确实发出去过，走的就是 Enter。
-   * 该路径现在有单测与变异锚守着（`tests/deepseek-clicksend.test.mjs`）。
-   *
-   * 什么时候该往里填：等 N60 补采到输入区容器的 `outerHTML` 工件之后，
-   * 按工件写，并且**同时**改 `data-expect-send-button` 那一侧的声明与矩阵断言。
-   * 在拿到工件之前，任何人想把四条中的任何一条加回来，都会被
-   * `tests/deepseek-clicksend.test.mjs` 的「选择器必须为空」判红——那道门就是拦这个的。
+   * 为什么保留 Enter 兜底：这条按钮路径是新接通的，站点随时可能改形状；
+   * 按钮取不到、或带 `ds-button--disabled` 时仍回落到 Enter（见 `clickSend`）。
+   * 两条路径都有单测与变异锚守着（`tests/deepseek-clicksend.test.mjs`）。
    */
-  sendButton: [],
+  sendButton: [
+    'div[role="button"][class*="ds-button--primary"][class*="ds-button--circle"]',
+  ],
   // 🔧 2026-11-11 A/B 第 1 轮真机实测（evidence/L2-deepseek-auto-2026-11-11.ab-no-boundary.json）：
   // A 组在 step_5_boundary 判 Response timeout（723.7s = 4×180s + 3.7s），
   // 但同轮截图里 step_5 的提问气泡**和 AI 完整回答都在页面上** ⇒ 假超时。
@@ -130,6 +126,18 @@ const SELECTORS = {
 };
 
 /**
+ * 按钮是否禁用 —— 已抽到 `adapter-utils.js` 的 `isDisabled()`（2026-11-19，N65）。
+ *
+ * 抽出去的原因不是「复用好看」：生产发送路径是 `content-script.js` 的
+ * `handleClickSend()`，**不是本文件的 `clickSend()`**（后者在 src/ 里没有任何
+ * 生产调用点，只有单测在调）。禁用一个判据、实现两份，就会出现
+ * 「本文件判得对、生产路径判得不对」——而单测全绿。这正是 N65 记的那件事：
+ * 旧的生产路径写的是 `!button.disabled`，对 div 恒真。
+ *
+ * 现在两处共用同一个实现，改一处即两处生效。
+ */
+
+/**
  * DeepSeek AI 平台适配器
  */
 class DeepSeekAdapter extends PlatformAdapter {
@@ -173,34 +181,44 @@ class DeepSeekAdapter extends PlatformAdapter {
   }
 
   /**
-   * 发送。
+   * 发送。顺序是「有按钮就点、禁用或没有就按 Enter」。
    *
-   * 顺序仍是「有按钮就点、没有就按 Enter」，但**在当前选择器配置下第一条是死分支**：
-   * `sendButton: []`（见上面的注释），`getSendButton()` 恒 null ⇒ 一定走 Enter。
+   * ## ⚠️ 这个函数不是生产路径（N65，2026-11-19）
    *
-   * 为什么还留着第一条而不是删掉：它是 `PlatformAdapter` 的通用形状，
-   * 一旦 N60 补采到按钮工件、选择器被填回去，这里不需要再改一次。
+   * 生产链路是：`pack-executor` 发 `SEND_TO_AI` → `content-script.js`
+   * `handleSendToAI()` → `handleInjectText()` + `handleClickSend()`。
+   * `handleClickSend()` 自己读 `currentConfig.sendButton`（就是本文件的
+   * `SELECTORS`）并自己点，**从不调用这里**。`grep -rn "\.clickSend(" src/`
+   * 只有 0 个生产调用点，7 个调用点全在 `tests/`。
    *
-   * 但它**现在不会被真的执行到**（选择器空 ⇒ 永远取不到按钮），所以它的正确性
-   * 只由「替身」验过：`deepseek-clicksend.test.mjs` 里有两条用例把 `getSendButton()`
-   * 换成假按钮，分别钉住「有按钮就点」与「disabled 就回落 Enter」。
-   * 换句话说，分支的**逻辑**有守护，分支的**前提**（真机上有这么个按钮）没有——
-   * 后者是 N60 的事。别把这两件事读成一件事。
+   * 也就是说：本方法的历史角色是「接口形状 + 单测载体」，不是运行时实现。
+   * 2026-11-19 N64 把选择器接通时，改动落在本文件；真正生效的其实是
+   * `SELECTORS`（被 content-script 读走），而本方法的 `isDisabled` 守卫
+   * 在生产里**一行都没跑过**——`handleClickSend()` 当时写的是 `!button.disabled`。
+   * 这件事已按 N65 修掉（两处现在共用 `adapter-utils.isDisabled`）。
    *
-   * Enter 事件带 `key` + `code` + `bubbles`：真机站点把 keydown 挂在祖先上监听，
-   * 不冒泡就收不到；只给 `code` 不给 `key` 时，部分实现读 `event.key` 会拿到空串。
-   * 这两个属性是被历史 L2 回执（消息确实发出去了）间接验证过的最小集合，
-   * 单测把事件形状钉住了——删任何一个都会红。
+   * 留着它而不删，是因为 `PlatformAdapter` 的接口要求实现它，且它是
+   * 「同一语义的第二份表述」——两份表述必须一致，所以
+   * `tests/send-control.test.mjs` 里有条结构性断言：两边都得调共享判据。
+   *
+   * ## Enter 事件的形状不能省
+   *
+   * 真机站点把 keydown 挂在祖先上监听，不冒泡就收不到；只给 `code` 不给 `key` 时，
+   * 部分实现读 `event.key` 会拿到空串。这两个属性是被历史 L2 回执（消息确实发出去了）
+   * 间接验证过的最小集合，单测把事件形状钉住了——删任何一个都会红。
    */
   async clickSend() {
     const button = this.getSendButton();
-    if (button && !button.disabled) {
+    if (button && !isDisabled(button)) {
       button.click();
       await delay(100);
       return;
     }
 
-    // fallback: Enter 键发送 —— 当前配置下这是唯一活路径
+    // fallback: Enter 键发送
+    // 触发条件有三：没有按钮、按钮被禁用、站点改形状导致选择器取不到。
+    // 2026-11-19 接通按钮路径之后这条**仍然是必需的兜底**，别当死代码删——
+    // 真机 8/8 的历史回执全是它发出去的。
     const input = this.getChatInput();
     if (input) {
       input.dispatchEvent(
