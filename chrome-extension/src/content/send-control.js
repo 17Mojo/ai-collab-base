@@ -34,7 +34,62 @@
  * 这不是调试残留——历史上「点了按钮」与「敲了 Enter」在回执里长得一模一样，
  * 导致「按钮路径是否真的被执行」无法从回执判断（N64 收口时就卡在这里）。
  * 把路径显式返回出去，让调用方可以把它记进日志/回执。
+ *
+ * ## 最后一次发送也留在这里（N67）
+ *
+ * 光返回不够：`handleClickSend()` 拿到返回值后，`GET_PAGE_STATE` 与 L2 回执都取不到它
+ * （信息止步于浏览器 console）。所以这里额外保存一份模块级记录，由 `getLastSend()` 取用、
+ * 由 `getPageState()` 转出、由 L2 落进回执。
+ *
+ * **为什么存在这个模块而不是原样挂回 content-script**：content-script 直接摸全局
+ * `document` 与 `chrome.*`，node:test 里加载不了。放在这里，`getLastSend()` 的行为
+ * 就能在 jsdom 里断言（见 tests/send-control.test.mjs）。
  */
+
+/**
+ * 最近一次发送的记录。`null` 表示本页还没发过。
+ *
+ * 刻意**不**在页面加载时预置成 `{path:'enter'}` 之类的默认值：那会把「没采到」
+ * 伪装成「走了兜底」，比缺字段更难查。空就是空。
+ */
+let lastSend = null;
+
+/**
+ * 本页累计走了多少条路（N67）。
+ *
+ * 为什么光有 `lastSend` 不够：一次 Pack 会连发 8 轮，只记最后一条回答不了
+ * 「这 8 轮里有几轮是硬点按钮、几轮已经落到 Enter 兜底」。
+ * 而**兜底比例**恰好是站点改版最早的可观测信号——从 0/8 变成 1/8 就该警觉了。
+ *
+ * `since` 是**第一次**发送的时刻（不是最后一次），用来判断这份计数是不是本轮积累的：
+ * 页面不刷新时模块状态会一直留着，上一轮的计数会冒充本轮。
+ */
+let sendTally = { button: 0, enter: 0, since: null };
+
+/**
+ * @returns {{path: 'button'|'enter', reason: string, clicked: boolean, enterDispatched: boolean, at: number}|null}
+ */
+export function getLastSend() {
+  return lastSend;
+}
+
+/**
+ * @returns {{button: number, enter: number, total: number, since: number|null}}
+ */
+export function getSendTally() {
+  return {
+    button: sendTally.button,
+    enter: sendTally.enter,
+    total: sendTally.button + sendTally.enter,
+    since: sendTally.since,
+  };
+}
+
+/** 仅供测试使用：把记录清回「本页还没发过」。 */
+export function resetLastSend() {
+  lastSend = null;
+  sendTally = { button: 0, enter: 0, since: null };
+}
 
 /**
  * 派发 Enter 键发送。
@@ -81,6 +136,22 @@ export async function clickSendCore({
   isDisabled,
   delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }) {
+  const result = await decideAndSend({ document, config, findElement, isDisabled, delay });
+
+  // 记录放在**唯一**的出口上，而不是两个 return 里各写一遍：
+  // 两处各写迟早会漏掉一处（历史上「Enter 兜底没有测试」就是这么来的）。
+  const at = Date.now();
+  lastSend = { ...result, at };
+  if (sendTally.since === null) sendTally.since = at;
+  sendTally[result.path] += 1;
+  return result;
+}
+
+/**
+ * 真正做判断与动作的部分。**不写 lastSend** —— 记录由调用方在出口统一做，
+ * 这样「记录」这件事只有一处，测试也能分开验。
+ */
+async function decideAndSend({ document, config, findElement, isDisabled, delay }) {
   const button = findElement(config?.sendButton || []);
 
   if (button && !isDisabled(button)) {

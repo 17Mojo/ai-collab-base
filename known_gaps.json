@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-19T11:52:00Z",
+  "updated_at": "2026-11-19T11:45:00Z",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1396,7 +1396,7 @@
     {
       "id": "N67",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "title": "发送路径（点按钮 / 敲 Enter）没有落进任何工件：`clickSendCore` 已经返回 path，但只打在浏览器 console 里，`GET_PAGE_STATE` 与 L2 回执都没有这一项",
       "reader": "任何看到 L2 失败是 `Response timeout`、于是去查站点慢/网络抖/登录态的人；任何想核对「按钮路径真的被执行过」的人；任何改 `handleClickSend` / `getPageState` / L2 回执结构的人。",
       "where": [
@@ -1408,8 +1408,10 @@
       ],
       "detail": "N65 修完后，`clickSendCore()` 的返回值已经能说明「这次点了按钮还是敲了 Enter」，\n`handleClickSend()` 也把它打进了 `console.debug(\"[prompt-pack] send path=...\")`。\n但这条信息**只到浏览器控制台为止**：\n① `getPageState()` 的返回结构里没有它；\n② 因此 `GET_PAGE_STATE` 消息取不到；\n③ L2 回执 `evidence/L2-<platform>-auto-<date>.json` 里当然也没有；\n④ 更根本的是：L2 跑完根本没有去问过页面状态——它只收 `EXECUTE_PACK` 的返回值。\n\n于是今天收口 N64 时卡在一个说不清的地方：真机 8/8 全绿，但**没有任何一栏能回答**\n「这 8 次是点按钮发出去的，还是敲 Enter 发出去的」。能说的只有推理：\n选择器命中唯一 + 注入后按钮变为可用 + 代码能按就点 ⇒ 逻辑上必然点了；\n再加一条反证：点不动就会卡到超时，而 8 步都拿到了回答。\n推理成立，但**不是见证**。这个项目对「见证」的要求一向高于「推理」（N59 / N63 都是这么翻车的）。",
       "impact": "① 归因方向会被带偏：站点若哪天把发送键改成「按下去没反应」，`clickSendCore` 点完直接 return、\n   不再补敲 Enter ⇒ 表现为 `Response timeout`。而回执里没有 path，看的人第一反应是\n   「站点慢 / 网络抖 / 登录态掉了」——这正是 N34 / N63 反复踩的同一类错误；\n② 「按钮路径已验证」这句话缺直接证据，只能靠推理支撑；\n③ 做 A/B 或回归时无法统计「有多少步走了兜底」，而「兜底比例」恰是站点改版最早的可观测信号。",
-      "fix": "**未做，按顺序（都不大，但别只做前两步）**：\n① `content-script.js`：加模块级 `let lastSend = null`，`handleClickSend()` 把结果连同时间戳存进去\n   （`{path, reason, at: Date.now()}`）；\n② `getPageState()` 返回值增加 `lastSend`（无记录时为 null，**不要伪造成 `path:'enter'`**）；\n③ `l2-platform-auto.mjs`：`EXECUTE_PACK` 结束后向目标 tab 发一次 `GET_PAGE_STATE`\n   （经 service worker 用 `chrome.tabs.sendMessage`，与 N65 查调用链时用的是同一通道），\n   把结果里的 `lastSend` 落进回执，并在日志里打一行；\n④ 守护：单测钉住 `getPageState()` 结构含 `lastSend` 且空态为 null；\n   再给回执加一条契约断言（有 `lastSend` 才是完整回执，缺失时**显式标 unknown** 而不是省略字段）。\n\n⚠️ 收口口径：这条**不改变发送行为**，只增加可观测性。别把它写成「修好了发送」——\nN65 才是修发送，N67 只是让下次能一眼看出走的哪条路。\n⚠️ 也别忘了它的边界：真机上「点了按钮」与「点击真的触发了站点提交」仍是两件事。\nN67 只解决前者；后者只能靠「发出去了且有回答」这层结果侧证据。",
-      "found_at": "2026-11-19"
+      "fix": "**已做（2026-11-19 晚），比原计划多了一项累计计数**：\n① `send-control.js`：模块级 `lastSend` + `sendTally`（`{button, enter, since}`），\n   在 `clickSendCore()` 的**唯一出口**统一记录（不是两个 return 各写一遍——两处各写迟早漏一处，\n   「Enter 兜底没有测试」当年就是这么来的）；导出 `getLastSend()` / `getSendTally()` / `resetLastSend()`；\n② `getPageState()` 两条 return（有/无 config）都带上 `lastSend` 与 `sendTally`，空态为 `null` / 全 0，\n   **不伪造**默认路径；\n③ `l2-platform-auto.mjs`：`EXECUTE_PACK` 结束后经扩展页 `chrome.tabs.sendMessage` 发一次\n   `GET_PAGE_STATE`，把结果落进回执 `sendPath` 字段并打日志；取不到时**显式写** `status:\"unknown\"` + 原因\n   （不省略字段），并用 `belongsToThisRun` / `since` 判断这份记录归属哪一轮，避免拿上一轮的数冒充；\n④ 对照分母 `expectedSends`：解析 Pack，数 `type !== \"local\"` 的步骤。\n   **8 个步骤里只有 7 次发送**（`step_1_topic` 是 local，本地拼提示词、不调 AI），\n   拿步骤数当发送数会误判成「少发了一次 / 中途重载」；\n⑤ 守护：`tests/send-control.test.mjs` 11 条（新增 4 条：记录含时间戳、enter 不冒充 button、\n   累计计数分项正确、结构性断言钉住 getPageState 转出 + L2 采集 + 缺字段行为）；\n   新增 2 条变异锚（getPageState 不再转出 lastSend / L2 回执省略 sendPath）——都被杀死。\n\n**真机凭证**（本轮第三次跑，前两次用来校正口径）：\n`evidence/L2-deepseek-auto-2026-11-19.n67final.json`\n`sendPath: {status:\"captured\", path:\"button\", clicked:true, enterDispatched:false,\nbelongsToThisRun:true, tally:{button:7, enter:0, total:7, expectedSends:7, matchesExpected:true}}`\n⇒ **本轮 7 次发送全部走按钮，0 次兜底**。这是 N64 当时只能靠推理的那句话，现在有工件了。",
+      "found_at": "2026-11-19",
+      "closed_at": "2026-11-19",
+      "close_reason": "发送路径已落进工件：`GET_PAGE_STATE` 返回 `lastSend` + `sendTally`，L2 回执带 `sendPath`，\n真机实测 7/0（button 7 次、enter 0 次）且与 `expectedSends` 对齐。\n三次真机迭代把口径校正了两遍：先是只记最后一条（答不了「8 步里有几步走兜底」），\n后是发现步骤数 ≠ 发送数（local 步骤不发送）。两条都写进 detail 了，别再猜一遍。\n\n**边界仍在**：这只回答「点了按钮还是敲了 Enter」，不回答「点击是否真的触发了站点提交」——\n后者只能靠结果侧证据（发出去了且有回答）。"
     }
   ]
 }

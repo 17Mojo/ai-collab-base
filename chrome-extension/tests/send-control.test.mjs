@@ -33,7 +33,12 @@ import { JSDOM } from "jsdom";
 import { installGlobals } from "./adapter-matrix/adapter-test-utils.js";
 import { evidencePath } from "./helpers/evidence-path.mjs";
 import { findElement, isDisabled } from "../src/platforms/adapter-utils.js";
-import { clickSendCore } from "../src/content/send-control.js";
+import {
+  clickSendCore,
+  getLastSend,
+  getSendTally,
+  resetLastSend,
+} from "../src/content/send-control.js";
 import { SELECTORS } from "../src/platforms/deepseek-adapter.js";
 
 const readJson = (name) => JSON.parse(readFileSync(evidencePath(name), "utf8"));
@@ -182,7 +187,103 @@ test("没有按钮时（选择器空）回落 Enter，且不抛错", async () =>
 });
 
 // ─────────────────────────────────────────────────────────────────────
-// 6 · 结构性：生产路径必须真的用这个模块
+// 7 · 最后一次发送要能被外部查到（N67）
+// ─────────────────────────────────────────────────────────────────────
+
+test("N67：发完之后 getLastSend() 能说出走的是哪条路，且带时间戳", async () => {
+  resetLastSend();
+  // 空态：本页还没发过 —— 必须是 null，不是「伪造的默认路径」
+  assert.equal(
+    getLastSend(),
+    null,
+    "没发过就是 null。预置成 {path:'enter'} 会把「没采到」伪装成「走了兜底」",
+  );
+
+  const dom = mount(SEND_HTML_ENABLED);
+  const before = Date.now();
+  await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
+  const rec = getLastSend();
+
+  assert.equal(rec.path, "button");
+  assert.equal(rec.reason, "button-clicked");
+  assert.equal(rec.clicked, true);
+  assert.ok(
+    typeof rec.at === "number" && rec.at >= before,
+    "必须带 at 时间戳 —— L2 靠它判断「这是本轮的记录」还是上一轮遗留（N67）",
+  );
+  assert.ok(dom.window.document.querySelector(SELECTORS.sendButton[0]));
+});
+
+test("N67：回落 Enter 时记录也如实写 enter，不冒充 button", async () => {
+  resetLastSend();
+  mount(SEND_HTML_DISABLED);
+
+  await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
+  const rec = getLastSend();
+
+  assert.equal(rec.path, "enter");
+  assert.equal(rec.reason, "button-disabled");
+  assert.equal(rec.clicked, false);
+  assert.equal(rec.enterDispatched, true);
+});
+
+test("N67：sendTally 累计按钮 / 兜底各几次（兜底比例是站点改版的早期信号）", async () => {
+  resetLastSend();
+  assert.deepEqual(
+    { ...getSendTally(), since: null },
+    { button: 0, enter: 0, total: 0, since: null },
+    "没发过就全是 0，since 为 null",
+  );
+
+  mount(SEND_HTML_ENABLED);
+  await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
+  await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
+
+  mount(SEND_HTML_DISABLED);
+  await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
+
+  const tally = getSendTally();
+  assert.equal(tally.button, 2);
+  assert.equal(tally.enter, 1);
+  assert.equal(tally.total, 3);
+  assert.ok(typeof tally.since === "number", "since 是第一次发送的时刻，用于判断计数归属哪一轮");
+});
+
+test("结构性断言（N67）：getPageState 必须转出 lastSend，L2 回执必须采它", () => {
+  const cs = readFileSync(new URL("../src/content/content-script.js", import.meta.url), "utf8");
+  const l2 = readFileSync(
+    new URL("./real-machine/l2-platform-auto.mjs", import.meta.url),
+    "utf8",
+  );
+
+  // content-script：取用 + 两处 return 都带上（有 config / 无 config 两条分支）
+  assert.match(cs, /import\s*\{[^}]*getLastSend[^}]*\}\s*from\s*"\.\/send-control\.js"/);
+  const lastSendMentions = cs.match(/lastSend,/g) || [];
+  assert.ok(
+    lastSendMentions.length >= 2,
+    `getPageState 的两条 return 都要带 lastSend，实际出现 ${lastSendMentions.length} 次`,
+  );
+  const tallyMentions = cs.match(/sendTally,/g) || [];
+  assert.ok(
+    tallyMentions.length >= 2,
+    `同样，sendTally 也要两条 return 都有，实际出现 ${tallyMentions.length} 次`,
+  );
+
+  // L2：真的发过 GET_PAGE_STATE，并把结果写进回执
+  assert.match(l2, /type:\s*"GET_PAGE_STATE"/, "L2 必须去问一次页面状态");
+  assert.match(l2, /sendPath,/, "L2 回执必须带上 sendPath 字段");
+  assert.match(l2, /pageState\?\.sendTally/, "L2 要读页面侧的累计计数");
+  // 用「字段: 取值」而不是整段字面量：排版一改（换行、缩进）字面量就失效，
+  // 那种红是假的，会逼人放宽断言。
+  assert.match(l2, /button: tally\.button/, "L2 要把累计计数落进回执");
+  assert.match(l2, /enter: tally\.enter/, "兜底次数也要落进回执");
+
+  // 缺失时不许省略字段：显式 unknown 才能区分「问了没问到」与「这版没有这项」
+  assert.match(l2, /status:\s*"unknown"/, "取不到时要显式写 unknown，不许省略字段");
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 6' · 结构性：生产路径必须真的用这个模块（编号沿用 N65 那轮，N67 一节插在前）
 // ─────────────────────────────────────────────────────────────────────
 
 test("结构性断言：content-script 的 handleClickSend 必须委托 send-control，且不得复活 !button.disabled", () => {
@@ -193,7 +294,12 @@ test("结构性断言：content-script 的 handleClickSend 必须委托 send-con
   // 那种红很吵，还容易被当成「测试写错了」而顺手放宽。
   const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-  assert.match(src, /import\s*\{\s*clickSendCore\s*\}\s*from\s*"\.\/send-control\.js"/);
+  // 允许同一条 import 里还有别的名字（N67 就加了 getLastSend）。
+  // 断言的是「必须从 send-control 取 clickSendCore」，不是「只能取这一个」。
+  assert.match(
+    src,
+    /import\s*\{[^}]*\bclickSendCore\b[^}]*\}\s*from\s*"\.\/send-control\.js"/,
+  );
   assert.match(
     code,
     /clickSendCore\(\{/,

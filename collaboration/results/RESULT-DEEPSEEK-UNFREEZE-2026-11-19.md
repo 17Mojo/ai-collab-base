@@ -427,13 +427,16 @@ Totals: 12 passed, 0 failed (12 items)
    N64 那条「工件反验」锚当时就是假杀的（实测复现：旧写法在副本里报 ENOENT）。
    已加 `tests/helpers/evidence-path.mjs`（向上找 evidence 目录），两个消费者改用它；
    副本里现在能真读到文件，锚的绿/红才有意义。
-5. **N67（P2，已登记、未做）——发送路径还没落进工件**：`clickSendCore()` 已经返回
-   `{path:'button'|'enter'}`，但只打在浏览器 console 里，`getPageState()` 不转出、
-   `GET_PAGE_STATE` 取不到、L2 回执里当然也没有。所以本轮 8/8 只能说「发出去了」，
-   说不了「是点按钮发出去的」——那一步目前靠推理（选择器命中唯一 + 注入后按钮可用 +
-   能按就点）加一条反证（点不动会卡超时，而 8 步都拿到了回答），**不是见证**。
-   做法见台账：`lastSend` 存进 content-script、由 `getPageState` 转出、L2 跑完补采一次落进回执。
-   ⚠️ 它只解决「走的哪条路」，不解决「点击是否真的触发了站点提交」——后者只能靠结果侧证据。
+5. **N67 已做（同日）——发送路径现在落进工件了**：`clickSendCore()` 的返回值由
+   `send-control.js` 存成模块级 `lastSend` + `sendTally`，`getPageState()` 转出，
+   L2 跑完补采一次写进回执 `sendPath`。真机凭证
+   `evidence/L2-deepseek-auto-2026-11-19.n67final.json`：
+   `path:"button"`、`clicked:true`、`tally:{button:7, enter:0, total:7, expectedSends:7}`。
+   ⇒ **本轮 7 次发送全部走按钮、0 次兜底**——N64 那句只能靠推理的话，现在有工件了。
+   途中校正过两次口径，都记在台账里：① 只记最后一条答不了「8 步里有几步走兜底」，
+   所以加了累计计数；② **步骤数 ≠ 发送数**——`step_1_topic` 是 `type:"local"`，
+   本地拼提示词不调 AI，8 步里只有 7 次发送，拿 8 当分母会误判成「少发了一次」。
+   边界仍在：这只说明「点了按钮还是敲了 Enter」，**不说明「点击真的触发了站点提交」**。
 6. **N25 的 A/B 命题未因解冻而重开**：本次没有对照组，不得宣称「fresh_session 解掉了长会话撞墙」。
 7. **N61 反自动化**：不在本次范围，且不是 deepseek 特有；交付口径里不许出现「反自动化已验过」。
 8. **给后来人的三条尺子提醒**：

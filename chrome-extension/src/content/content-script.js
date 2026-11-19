@@ -40,7 +40,7 @@ import { SELECTORS as STEPFUN_SELECTORS } from "../platforms/stepfun-adapter.js"
 import { handleNewSession as handleNewSessionCore } from "./new-session-control.js";
 // 发送动作（N65）：生产路径唯一实现。抽出来是为了能在 jsdom 里验——
 // 这段逻辑内联时一条测试都没有，而它才是决定「发不发得出去」的那段。
-import { clickSendCore } from "./send-control.js";
+import { clickSendCore, getLastSend, getSendTally } from "./send-control.js";
 
 // 导入 DOM 操作工具函数
 import {
@@ -268,14 +268,24 @@ function setupEventListeners() {
 
 /**
  * 获取页面状态
+ *
+ * `lastSend` / `sendTally`（N67）：本页最近一次发送走的是「点按钮」还是「敲 Enter」，
+ * 以及累计各走了多少次。没有这两项时，真机回执只能说「发出去了」，
+ * 说不了「怎么发出去的」——N64 收口就卡在这个说不清上。
+ * 空态返回 `null` / 全 0，**不伪造**默认路径。
  */
 function getPageState() {
+  const lastSend = getLastSend();
+  const sendTally = getSendTally();
+
   if (!currentConfig) {
     return {
       url: window.location.href,
       platformId: null,
       hasInput: false,
       messageCount: 0,
+      lastSend,
+      sendTally,
     };
   }
 
@@ -287,6 +297,8 @@ function getPageState() {
     platformId: currentPlatformId,
     hasInput: !!input,
     messageCount: messages.length,
+    lastSend,
+    sendTally,
   };
 }
 

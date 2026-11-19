@@ -354,6 +354,22 @@ async function runOne(context, extId, spec, platformPolicy) {
   log("目标 tabId:", tabId, tabId === null ? "（广播）" : "（精确投递）");
 
   log("▶ 触发 Pack，topic =", TOPIC);
+  // 记下开跑时刻（N67 要用它判断回执里的 lastSend 是不是**本轮**的，
+  // 而不是上一轮遗留的记录——页面不刷新时模块状态会一直留着）。
+  const execStartedAt = Date.now();
+  // 本轮**应该**发生几次发送（N67 的对照尺子）。
+  //
+  // 别拿「步骤数」当「发送数」：Pack 里 `type: "local"` 的步骤（如 step_1_topic）
+  // 在本地拼装提示词，根本不调 AI、不发送。实测 8 步里只有 7 次发送。
+  // 有了这个分母，「页面中途重载导致计数被重置」才认得出来（total 会小于它）。
+  let expectedSends = null;
+  try {
+    const pack = JSON.parse(readFileSync(PACK_PATH, "utf8"));
+    const steps = pack?.workflow?.steps || [];
+    if (steps.length) expectedSends = steps.filter((s) => s?.type !== "local").length;
+  } catch {
+    // 解析失败就置 null —— 附带信息不该把整轮回执搞挂
+  }
   // 不 await：PROBE_DURING 模式下要在 EXECUTE_PACK 进行中采真实消息 DOM。
   // 历史会话点开的探针拿不到「发送瞬间」的气泡（虚拟列表/游客态不持久），
   // 这是 11-10 首轮探针没做到位的地方。
@@ -410,6 +426,85 @@ async function runOne(context, extId, spec, platformPolicy) {
 
   const execRes = await execPromise;
 
+  // ── N67：补采一次页面状态，把「这次走的是点按钮还是敲 Enter」落进回执 ──
+  //
+  // 不采的话，8/8 只能证明「发出去了」，证明不了「**怎么**发出去的」：
+  // `clickSendCore()` 的两条路径都收尾成一次发送，回执里长得一模一样。
+  // 站点若哪天把发送键改成「按下去没反应」，`clickSendCore` 点完直接 return、
+  // 不再补敲 Enter ⇒ 现象是 Response timeout，而看的人会去查站点慢/网络抖/登录态。
+  //
+  // 通道：扩展页（pack-editor.html）直接 `chrome.tabs.sendMessage` —— 它已在本流程里
+  // 用过 `chrome.tabs.query`，权限是现成的，不必再去 SW 里绕一圈。
+  //
+  // 取不到就**显式写 unknown + 原因**，不省略字段：省略会让人以为这版回执本来就没这项，
+  // 而「有字段但值是 unknown」至少告诉你「问了，没问到」。
+  let sendPath = { status: "unknown", why: "未查询（tabId 为空，属于广播投递）" };
+  if (tabId !== null) {
+    try {
+      const pageState = await extPage.evaluate(
+        (id) => chrome.tabs.sendMessage(id, { type: "GET_PAGE_STATE" }),
+        tabId,
+      );
+      const last = pageState?.lastSend || null;
+      const tally = pageState?.sendTally || null;
+      // 计数用 since（第一次发送时刻）判归属，不用最后一条的时间：
+      // 页面不刷新时模块状态会一直留着，上一轮的计数会冒充本轮。
+      const tallyBelongsToThisRun =
+        tally && typeof tally.since === "number"
+          ? tally.since >= execStartedAt - 2000
+          : null;
+
+      if (!last) {
+        sendPath = {
+          status: "unknown",
+          why: "页面无 lastSend 记录（本轮没发出去，或内容脚本被重载过）",
+          tally: tallyBelongsToThisRun ? tally : null,
+        };
+      } else {
+        // 允许 2 秒时钟/传输宽容：lastSend.at 是页面侧时钟，两边同机但没有严格对齐保证
+        const belongsToThisRun = last.at >= execStartedAt - 2000;
+        sendPath = {
+          status: belongsToThisRun ? "captured" : "stale",
+          path: last.path,
+          reason: last.reason,
+          clicked: last.clicked,
+          enterDispatched: last.enterDispatched,
+          at: new Date(last.at).toISOString(),
+          ageMs: Date.now() - last.at,
+          belongsToThisRun,
+          // 本轮累计：按钮几次、兜底几次。兜底比例从 0 变成 1 就是站点改版的早期信号。
+          tally:
+            tallyBelongsToThisRun && tally
+              ? {
+                  button: tally.button,
+                  enter: tally.enter,
+                  total: tally.total,
+                  since: new Date(tally.since).toISOString(),
+                  sinceAgeMs: Date.now() - tally.since,
+                  // 对照：应为「非 local 步骤数」。total 少于它 ⇒ 中途可能页面重载过
+                  // （模块状态随文档重置），此时 total 不是本轮总发送数，别当分母用。
+                  expectedSends,
+                  matchesExpected:
+                    expectedSends == null ? null : tally.total === expectedSends,
+                }
+              : null,
+          ...(tally && tallyBelongsToThisRun === false
+            ? { tallyNote: "页面里的累计计数早于本轮，已丢弃（不拿上一轮的数冒充本轮）" }
+            : {}),
+          ...(belongsToThisRun
+            ? {}
+            : { why: "lastSend 早于本轮开始，可能是上一轮遗留的记录" }),
+        };
+      }
+    } catch (e) {
+      sendPath = {
+        status: "unknown",
+        why: `GET_PAGE_STATE 失败：${String(e?.message || e).slice(0, 120)}`,
+      };
+    }
+  }
+  log("发送路径:", JSON.stringify(sendPath));
+
   const out = {
     generatedAt: new Date().toISOString(),
     platform: spec.id,
@@ -421,6 +516,9 @@ async function runOne(context, extId, spec, platformPolicy) {
     input: { topic: TOPIC, target_audience_level: LEVEL },
     tabIdUsed: tabId,
     delivery: tabId === null ? "broadcast" : "precise",
+    // N67：本轮发送走的哪条路（button / enter）。status 可能是 unknown / stale——
+    // 别把 unknown 读成「走了兜底」，那是两件事。
+    sendPath,
     exec: execRes,
   };
   mkdirSync(dirname(OUT), { recursive: true });

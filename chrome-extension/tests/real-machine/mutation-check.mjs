@@ -1539,6 +1539,30 @@ const MUTATIONS = [
     expectTest: "结构性断言：content-script 的 handleClickSend 必须委托 send-control",
   },
 
+  {
+    name: "content-script 的 getPageState 不再转出 lastSend（N67 回退）",
+    why:
+      "少这一项，GET_PAGE_STATE 与 L2 回执都拿不到「走的哪条路」，N64 收口时那种" +
+      "「8/8 全绿但说不出是点按钮还是敲 Enter」的窘境就会复发。" +
+      "注意 getPageState 有两条 return（有/无 config），只补一处也算回退",
+    target: "src/content/content-script.js",
+    find: "    lastSend,\n",
+    replace: "",
+    testFile: "send-control.test.mjs",
+    expectTest: "结构性断言（N67）：getPageState 必须转出 lastSend，L2 回执必须采它",
+  },
+  {
+    name: "L2 回执省略 sendPath 字段（N67 回退）",
+    why:
+      "采了却不写进回执 = 等于没采。更隐蔽的写法是「取不到就省略字段」，" +
+      "那样读的人会以为这版回执本来就没这项，而不是「问了没问到」",
+    target: "real-machine/l2-platform-auto.mjs",
+    find: "    sendPath,\n",
+    replace: "",
+    testFile: "send-control.test.mjs",
+    expectTest: "结构性断言（N67）：getPageState 必须转出 lastSend，L2 回执必须采它",
+  },
+
   // ── A/B 实验对象与冻结样本解耦（B1/B2，2026-11-19） ─────────────────
   // 解耦的价值全在「有人改错时会不会红」：不红，就只是把耦合换了个名字。
   {
