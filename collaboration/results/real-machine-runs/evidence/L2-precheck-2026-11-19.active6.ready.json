@@ -1,0 +1,732 @@
+{
+  "generatedAt": "2026-11-19T12:56:54.082Z",
+  "mode": "precheck",
+  "candidates": [
+    "stepfun",
+    "yuanbao",
+    "chatglm",
+    "yiyan",
+    "kimi",
+    "deepseek"
+  ],
+  "platformPolicy": [
+    {
+      "id": "stepfun",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "yuanbao",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "chatglm",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "yiyan",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "kimi",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "deepseek",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    }
+  ],
+  "summary": {
+    "loggedIn": [
+      "stepfun",
+      "yuanbao",
+      "chatglm",
+      "yiyan",
+      "kimi",
+      "deepseek"
+    ],
+    "notLoggedIn": [],
+    "loginUnconfirmed": [],
+    "allConfirmed": true
+  },
+  "results": [
+    {
+      "platform": "stepfun",
+      "url": "https://studio.stepfun.com/",
+      "finalUrl": "https://studio.stepfun.com/",
+      "title": "AI Studio | 阶跃星辰",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "U",
+            "U"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "U",
+            "U"
+          ],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 0,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar h-svh studio-sidebar",
+            "len": 314,
+            "attrs": [
+              "data-slot=sidebar-wrapper",
+              "style=--sidebar-width:13.75rem;--sidebar-width",
+              "class=group/sidebar-wrapper flex min-h-svh w-f"
+            ]
+          },
+          {
+            "cls": "group peer hidden text-sidebar-foreground md:block",
+            "len": 176,
+            "attrs": [
+              "class=group peer hidden text-sidebar-foregroun",
+              "data-state=expanded",
+              "data-collapsible=",
+              "data-variant=sidebar",
+              "data-side=left"
+            ]
+          },
+          {
+            "cls": "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 eas",
+            "len": 176,
+            "attrs": [
+              "data-slot=sidebar-container",
+              "class=fixed inset-y-0 z-10 hidden h-svh w-(--s"
+            ]
+          },
+          {
+            "cls": "flex h-full w-full flex-col bg-background group-data-[variant=floating]:rounded-lg group-data-[varia",
+            "len": 176,
+            "attrs": [
+              "data-sidebar=sidebar",
+              "data-slot=sidebar-inner",
+              "class=flex h-full w-full flex-col bg-backgroun"
+            ]
+          },
+          {
+            "cls": "flex min-h-0 flex-1 flex-col overflow-auto group-data-[collapsible=icon]:overflow-hidden gap-0",
+            "len": 142,
+            "attrs": [
+              "data-slot=sidebar-content",
+              "data-sidebar=content",
+              "class=flex min-h-0 flex-1 flex-col overflow-au"
+            ]
+          },
+          {
+            "cls": "relative flex min-h-0 flex-1 flex-col group-data-[collapsible=icon]:hidden",
+            "len": 113,
+            "attrs": [
+              "class=relative flex min-h-0 flex-1 flex-col gr"
+            ]
+          },
+          {
+            "cls": "min-h-0 flex-1 overflow-y-auto",
+            "len": 113,
+            "attrs": [
+              "class=min-h-0 flex-1 overflow-y-auto"
+            ]
+          },
+          {
+            "cls": "",
+            "len": 102,
+            "attrs": [
+              "aria-label=会话",
+              "data-state=open",
+              "data-slot=collapsible"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "yuanbao",
+      "url": "https://yuanbao.tencent.com/",
+      "finalUrl": "https://yuanbao.tencent.com/chat/naQivTmsDa",
+      "title": "元宝-腾讯旗下全能AI助手",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17Mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 9,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "yb-nav yb-nav-common yb-nav--pc-ctx yb-nav--push yb-nav--open",
+            "len": 328,
+            "attrs": [
+              "class=yb-nav yb-nav-common yb-nav--pc-ctx yb-n"
+            ]
+          },
+          {
+            "cls": "yb-nav__content-wrapper",
+            "len": 328,
+            "attrs": [
+              "class=yb-nav__content-wrapper",
+              "style=width: 254px;"
+            ]
+          },
+          {
+            "cls": "yb-nav__content",
+            "len": 314,
+            "attrs": [
+              "class=yb-nav__content"
+            ]
+          },
+          {
+            "cls": "yb-layout__content agent-layout__content",
+            "len": 170,
+            "attrs": [
+              "class=yb-layout__content agent-layout__content"
+            ]
+          },
+          {
+            "cls": "agent-dialogue",
+            "len": 170,
+            "attrs": [
+              "class=agent-dialogue"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content-wrapper",
+            "len": 170,
+            "attrs": [
+              "class=agent-dialogue__content-wrapper"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content",
+            "len": 158,
+            "attrs": [
+              "class=agent-dialogue__content"
+            ]
+          },
+          {
+            "cls": "SplitPane agent-dialogue__content-split-pane vertical ",
+            "len": 158,
+            "attrs": [
+              "class=SplitPane agent-dialogue__content-split-",
+              "style=display: flex; flex: 1 1 0%; height: 100"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "chatglm",
+      "url": "https://chatglm.cn/",
+      "finalUrl": "https://chatglm.cn/main/alltoolsdetail?lang=zh",
+      "title": "智谱清言",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "用户_g7OTdo 积分 1200.00"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "用户_g7OTdo 积分 1200.00"
+          ],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": "新对话 学习搭子 AI画图 AI阅读 AI生视频 AgentMore 云知识库 智能体 最近对话 AI智能体与大模型区别 AI智能体与大模型区别 AI Collab Base卡顿原因分析 AI Collab Base点按实测卡顿真相 AI智能体数字员工笔记 AI智能体定义一句话 AI智能体与聊天机器人区别 AI智能体定义 AI智能体小红书笔记 AI智能体定义一句话 AI智能体与聊天机器人区别 AI"
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 6,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "history-item el-tooltip__trigger el-tooltip__trigger",
+            "len": 123,
+            "attrs": [
+              "data-v-43de6035=",
+              "class=history-item el-tooltip__trigger el-tool"
+            ]
+          },
+          {
+            "cls": "title",
+            "len": 112,
+            "attrs": [
+              "data-v-43de6035=",
+              "class=title"
+            ]
+          },
+          {
+            "cls": "detail-container",
+            "len": 282,
+            "attrs": [
+              "data-v-558eee39=",
+              "data-v-282eb4c7=",
+              "class=detail-container"
+            ]
+          },
+          {
+            "cls": "detail flex flex-x-center flex-y-start",
+            "len": 282,
+            "attrs": [
+              "data-v-558eee39=",
+              "class=detail flex flex-x-center flex-y-start",
+              "id=session-container"
+            ]
+          },
+          {
+            "cls": "chat-top-section",
+            "len": 130,
+            "attrs": [
+              "data-v-2dcc16ce=",
+              "class=chat-top-section"
+            ]
+          },
+          {
+            "cls": "left",
+            "len": 55,
+            "attrs": [
+              "data-v-2dcc16ce=",
+              "class=left"
+            ]
+          },
+          {
+            "cls": "top-bar",
+            "len": 55,
+            "attrs": [
+              "data-v-85929814=",
+              "data-v-2dcc16ce=",
+              "class=top-bar"
+            ]
+          },
+          {
+            "cls": "wrapper-title",
+            "len": 55,
+            "attrs": [
+              "data-v-85929814=",
+              "class=wrapper-title"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "yiyan",
+      "url": "https://yiyan.baidu.com/",
+      "finalUrl": "https://wenxin.baidu.com/?enter_type=yiyan_site",
+      "title": "百度文心助手 - 办公学习一站解决",
+      "composerVisible": true,
+      "composerCount": 2,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 8,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 65,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "\n                \n                \n                \n            ",
+            "len": 292,
+            "attrs": [
+              "class=\n                \n                \n     "
+            ]
+          },
+          {
+            "cls": "chat-side-list-item\n                chat-side-list-item-sample\n                \n                no-h",
+            "len": 292,
+            "attrs": [
+              "class=chat-side-list-item\n                chat"
+            ]
+          },
+          {
+            "cls": "history-item-content",
+            "len": 292,
+            "attrs": [
+              "class=history-item-content",
+              "data-show-ext={\"setype\":\"csaitab\",\"value\":\"catalogue_h",
+              "data-observered=true"
+            ]
+          },
+          {
+            "cls": "history-item-content-left _viewport_1wztz_1\n                _overflow_1wztz_7",
+            "len": 292,
+            "attrs": [
+              "class=history-item-content-left _viewport_1wzt"
+            ]
+          },
+          {
+            "cls": "_track_1wztz_16",
+            "len": 292,
+            "attrs": [
+              "class=_track_1wztz_16",
+              "style=--history-title-swiper-duration: 45528.5"
+            ]
+          },
+          {
+            "cls": "\n                \n                \n                \n            ",
+            "len": 292,
+            "attrs": [
+              "class=\n                \n                \n     "
+            ]
+          },
+          {
+            "cls": "chat-side-list-item\n                chat-side-list-item-sample\n                \n                no-h",
+            "len": 292,
+            "attrs": [
+              "class=chat-side-list-item\n                chat"
+            ]
+          },
+          {
+            "cls": "history-item-content",
+            "len": 292,
+            "attrs": [
+              "class=history-item-content",
+              "data-show-ext={\"setype\":\"csaitab\",\"value\":\"catalogue_h",
+              "data-observered=true"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "kimi",
+      "url": "https://www.kimi.com/",
+      "finalUrl": "https://www.kimi.com/",
+      "title": "Kimi AI 官网：K3.1 Pro 上线，编程与智能体任务全面升级",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo 升级",
+            "17Mojo 升级",
+            "17Mojo",
+            "17Mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17Mojo 升级",
+            "17Mojo 升级",
+            "17Mojo",
+            "17Mojo"
+          ],
+          "avatarCount": 4,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 对话 查看全部 AI智能体误区 AI智能体解读 你好 你好 今天日期 今天日期 AI智能体一句话 AI智能体到底是什么 AI协作：停一下才算 AI Collab Base 评测 智能体与普通AI区别 AI智能体简易解读 AI助力 vs 传统顾问 AI智能体简明解读 AI与智能体：行动力 AI智能"
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 2,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 29,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "next-sidebar__drag-slot",
+            "len": 416,
+            "attrs": [
+              "data-v-e4a72136=",
+              "class=next-sidebar__drag-slot"
+            ]
+          },
+          {
+            "cls": "next-sidebar__drag-slot",
+            "len": 404,
+            "attrs": [
+              "data-v-e4a72136=",
+              "class=next-sidebar__drag-slot",
+              "data-entry-drag-slot=slides"
+            ]
+          },
+          {
+            "cls": "next-sidebar__drag-slot",
+            "len": 67,
+            "attrs": [
+              "data-v-e4a72136=",
+              "class=next-sidebar__drag-slot",
+              "data-entry-drag-slot=make3d"
+            ]
+          },
+          {
+            "cls": "chat-editor-wrap",
+            "len": 51,
+            "attrs": [
+              "data-v-27f29726=",
+              "data-v-0b2c297d=",
+              "class=chat-editor-wrap"
+            ]
+          },
+          {
+            "cls": "chat-editor",
+            "len": 51,
+            "attrs": [
+              "data-v-27f29726=",
+              "class=chat-editor",
+              "data-testid=chat-editor"
+            ]
+          },
+          {
+            "cls": "chat-editor-content",
+            "len": 51,
+            "attrs": [
+              "data-v-27f29726=",
+              "class=chat-editor-content"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "deepseek",
+      "url": "https://chat.deepseek.com/",
+      "finalUrl": "https://chat.deepseek.com/",
+      "title": "DeepSeek - 探索未至之境",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [],
+          "loginCta": [],
+          "nicks": [],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 0,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "_3098d02",
+            "len": 49,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 86,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "c08e6e93",
+            "len": 41,
+            "attrs": [
+              "class=c08e6e93"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 51,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 48,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "c08e6e93",
+            "len": 41,
+            "attrs": [
+              "class=c08e6e93"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 58,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 48,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
