@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-11-19T12:42:35.963Z",
+  "mode": "login-helper",
+  "waitMinutes": 15,
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "results": [
+    {
+      "platform": "yuanbao",
+      "state": {
+        "error": "page.evaluate: Target page, context or browser has been closed"
+      },
+      "loggedIn": false,
+      "why": "page.evaluate: Target page, context or browser has been closed",
+      "checkedAt": "2026-11-19T12:42:35.960Z"
+    },
+    {
+      "platform": "chatglm",
+      "state": {
+        "error": "page.evaluate: Target page, context or browser has been closed"
+      },
+      "loggedIn": false,
+      "why": "page.evaluate: Target page, context or browser has been closed",
+      "checkedAt": "2026-11-19T12:42:35.961Z"
+    },
+    {
+      "platform": "yiyan",
+      "state": {
+        "error": "page.evaluate: Target page, context or browser has been closed"
+      },
+      "loggedIn": false,
+      "why": "page.evaluate: Target page, context or browser has been closed",
+      "checkedAt": "2026-11-19T12:42:35.962Z"
+    },
+    {
+      "platform": "stepfun",
+      "state": {
+        "error": "page.evaluate: Target page, context or browser has been closed"
+      },
+      "loggedIn": false,
+      "why": "page.evaluate: Target page, context or browser has been closed",
+      "checkedAt": "2026-11-19T12:42:35.962Z"
+    }
+  ]
+}

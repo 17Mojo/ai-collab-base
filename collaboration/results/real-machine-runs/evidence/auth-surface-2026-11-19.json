@@ -1,0 +1,811 @@
+{
+  "generatedAt": "2026-11-19T12:43:29.488Z",
+  "mode": "auth-surface-probe",
+  "readOnly": "只采键名与 cookie 元数据（name/domain/session/expires），**不采集任何 value**；不输入、不发送、不点击、不登录。",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "rows": [
+    {
+      "platform": "kimi",
+      "url": "https://www.kimi.com/",
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "finalUrl": "https://www.kimi.com/",
+      "counts": {
+        "cookies": 9,
+        "ls": 57,
+        "ss": 8,
+        "idb": 3
+      },
+      "credLikeKeys": {
+        "cookies": [],
+        "localStorage": [
+          "__tea_cache_tokens_20001731",
+          "refresh_token",
+          "access_token",
+          "msh_apm_global_user_id",
+          "kimi-notification-permission-guide",
+          "designGuideCardClosedChats",
+          "YSF-65D81444BF042F5D92E4239D3A94AC33-CARD-UID",
+          "YSF-65D81444BF042F5D92E4239D3A94AC33-UID",
+          "msh_user_id",
+          "volcano-token-info",
+          "YSF-65D81444BF042F5D92E4239D3A94AC33-UUID",
+          "designGuideCardShownLog"
+        ],
+        "sessionStorage": [
+          "__tea_session_id_20001731"
+        ],
+        "idb": []
+      },
+      "raw": {
+        "cookieNames": [
+          "theme",
+          "web-cot-opt-snapshot",
+          "doodle_asset",
+          "next-sidebar-entry-order",
+          "aliyungf_tc(S)",
+          "acw_tc",
+          "Hm_lvt_358cae4815e85d48f7e8ab7f3680a74b",
+          "Hm_lpvt_358cae4815e85d48f7e8ab7f3680a74b(S)",
+          "HMACCOUNT(S)"
+        ],
+        "lsKeys": [
+          "DA-LANDPAGE-TITLE",
+          "selectModelEntryV3",
+          "KIMI_LOCALE_DELTA_JSON_URL",
+          "KIMI_SIDEBAR_COLLAPSE",
+          "1735D64331DF397E",
+          "selectReasoningEffortV2",
+          "kimi-thinking-copy-sets",
+          "web-push:browser-notification",
+          "__tea_cache_tokens_20001731",
+          "selectContextLength",
+          "ONBOARDING_TASK_BAR_CLOSED_KEY",
+          "refresh_token",
+          "BB26C2E91BA08EFB",
+          "48E3485AA975B6914A8E29438A3E39DD",
+          "DA-LANDPAGE",
+          "useDesktopAppPromoShown:d0lrk4b3jih1b8dce3c0",
+          "kimi_app_update_triggered_time",
+          "/_2752f01d87dc45948de1a1e0ac2b7160_NECAPTCHA_ERROR_COUNTS",
+          "79F05CA5AF1CAE77",
+          "__tea_cache_refer_20001731",
+          "YSFDVC-d0lrk4b3jih1b8dce3c0",
+          "APMPLUS566559",
+          "APMPLUS__cache__server__config__566559",
+          "msh_user_subscription_data",
+          "access_token",
+          "__tea_cache_first_20001731",
+          "A27B4917B0AD7E8B",
+          "kimi_work_oversea_upgrade_dismissed",
+          "9AD585D8A7CB034A",
+          "msh_apm_global_user_id",
+          "kimi-notification-permission-guide",
+          "payment_gift_credit_modal_shown",
+          "7A43B614B6407E37",
+          "kimi:apm-settings:v2:566559",
+          "showNavList",
+          "2E9D3C8796BD158E",
+          "DA-LANDPAGE-REFERRER",
+          "Hm_lvt_358cae4815e85d48f7e8ab7f3680a74b",
+          "designGuideCardClosedChats",
+          "YSF-65D81444BF042F5D92E4239D3A94AC33-CARD-UID",
+          "YSF-d0lrk4b3jih1b8dce3c0-MSGNUMBERS",
+          "selectSearch",
+          "YSF-65D81444BF042F5D92E4239D3A94AC33-UID",
+          "next-sidebar-claw-menu-collapsed",
+          "__snaker__id",
+          "msh_user_id",
+          "YSF-65D81444BF042F5D92E4239D3A94AC33-LAST",
+          "__tea_sdk_ab_version_20001731",
+          "ntes_utid",
+          "KIMI_VIBE_EDIT_TOOLTIP",
+          "ujg3ps2znyw",
+          "volcano-token-info",
+          "YSF-65D81444BF042F5D92E4239D3A94AC33-UUID",
+          "kimi_app_update_check_interval_ms",
+          "designGuideCardShownLog",
+          "selectSpeedByModel",
+          "outbox-expanded"
+        ],
+        "ssKeys": [
+          "A27B4917B0AD7E8B",
+          "payment_gift_credit_console_redirect",
+          "kimi-web-extension-disabled",
+          "9AD585D8A7CB034A",
+          "__tea_session_id_20001731",
+          "1735D64331DF397E",
+          "HMACCOUNT",
+          "Hm_lpvt_358cae4815e85d48f7e8ab7f3680a74b"
+        ],
+        "idbNames": [
+          "3D6D6B980E8CFDD6",
+          "applog_sdk_event_store_20001731",
+          "kimi-chat-draft"
+        ],
+        "cookieMeta": [
+          {
+            "name": "theme",
+            "domain": "www.kimi.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:43:02.000Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "web-cot-opt-snapshot",
+            "domain": "www.kimi.com",
+            "path": "/",
+            "session": false,
+            "expires": "2026-12-19T12:43:06.218Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "doodle_asset",
+            "domain": "www.kimi.com",
+            "path": "/",
+            "session": false,
+            "expires": "2026-11-21T10:02:53.000Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "next-sidebar-entry-order",
+            "domain": "www.kimi.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:27:08.427Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "aliyungf_tc",
+            "domain": "www.kimi.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "acw_tc",
+            "domain": "www.kimi.com",
+            "path": "/",
+            "session": false,
+            "expires": "2026-11-19T13:13:02.095Z",
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "Hm_lvt_358cae4815e85d48f7e8ab7f3680a74b",
+            "domain": ".www.kimi.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:43:02.000Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "Hm_lpvt_358cae4815e85d48f7e8ab7f3680a74b",
+            "domain": ".www.kimi.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "HMACCOUNT",
+            "domain": ".www.kimi.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          }
+        ]
+      }
+    },
+    {
+      "platform": "deepseek",
+      "url": "https://chat.deepseek.com/",
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "finalUrl": "https://chat.deepseek.com/",
+      "counts": {
+        "cookies": 4,
+        "ls": 31,
+        "ss": 1,
+        "idb": 2
+      },
+      "credLikeKeys": {
+        "cookies": [
+          "ds_session_id(S)"
+        ],
+        "localStorage": [
+          "__tea_cache_tokens_20006317",
+          "settingsJwt",
+          "userToken",
+          "__appKit_@deepseek/chat_lastSessionValue"
+        ],
+        "sessionStorage": [
+          "__tea_session_id_20006317"
+        ],
+        "idb": []
+      },
+      "raw": {
+        "cookieNames": [
+          "HWWAFSESTIME(S)",
+          "HWWAFSESID(S)",
+          "ds_session_id(S)",
+          ".thumbcache_6b2e5483f9d858d7c661c5e276b6a6ae"
+        ],
+        "lsKeys": [
+          "__close_idb_signal",
+          "__ds_remote_feature_store_model",
+          "__tea_cache_tokens_20006317",
+          "searchStateTriggerAppliedVersion",
+          "__appKit_@deepseek/chat_themePreference",
+          "__ds_remote_feature_store_provider",
+          "__appKit_@deepseek/chat_debugPanelEnabled",
+          "hif_dliq_cached",
+          "settingsJwt",
+          "smidV2",
+          "closeUnsafeEnvWarn",
+          "hif_leim_cached",
+          "userToken",
+          "debugModelChannel",
+          "debugLiteModelChannel",
+          "thinkingEnabled",
+          ".thumbcache_6b2e5483f9d858d7c661c5e276b6a6ae",
+          "__appKit_@deepseek/chat_38595de6-51c6-4e69-a8f3-e58e21ff1899_userStorage",
+          "deepseek-device-id:chat",
+          "__appKit_@deepseek/chat_banner",
+          "__tea_cache_first_20006317",
+          "__ds_remote_feature_did",
+          "searchEnabled",
+          "__ds_remote_feature_store",
+          "__appKit_@deepseek/chat_debug",
+          "__appKit_@deepseek/chat_lastSessionValue",
+          "__appKit_userInfo",
+          "quotaAlertShownKeys",
+          "__appKit_@deepseek/chat_fg_enableNoIdbCache",
+          "__appKit_@deepseek/chat_localePreference",
+          "__appKit_@deepseek/chat_bannerSettings"
+        ],
+        "ssKeys": [
+          "__tea_session_id_20006317"
+        ],
+        "idbNames": [
+          "applog_sdk_event_store_20006317",
+          "deepseek-chat"
+        ],
+        "cookieMeta": [
+          {
+            "name": "HWWAFSESTIME",
+            "domain": "chat.deepseek.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": true,
+            "secure": true,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "HWWAFSESID",
+            "domain": "chat.deepseek.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": true,
+            "secure": true,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "ds_session_id",
+            "domain": "chat.deepseek.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": true,
+            "secure": true,
+            "sameSite": "Strict"
+          },
+          {
+            "name": ".thumbcache_6b2e5483f9d858d7c661c5e276b6a6ae",
+            "domain": "chat.deepseek.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-12-24T12:43:08.085Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          }
+        ]
+      }
+    },
+    {
+      "platform": "yuanbao",
+      "url": "https://yuanbao.tencent.com/",
+      "loggedIn": false,
+      "why": "登录弹窗可见 「微信登录 请使用微信扫描二维码登录 扫码默认已阅读并同意 用户服务协议 和 隐私」(.hyc-login__dialog hyc-login__dialog--V2 t-dialog__ctx t-dialog__modal t-dialog__)",
+      "accountUnverified": null,
+      "finalUrl": "https://yuanbao.tencent.com/chat/naQivTmsDa",
+      "counts": {
+        "cookies": 7,
+        "ls": 93,
+        "ss": 8,
+        "idb": 6
+      },
+      "credLikeKeys": {
+        "cookies": [],
+        "localStorage": [
+          "hyc-login-last-type",
+          "__BEACON_0AND05HGM55JG3O5_session_storage_key",
+          "TEMP_CHAT_GUIDE_SHOWED",
+          "yb_new_person_guide_show_times",
+          "hyc-login-target-url",
+          "hyc-login-nonce",
+          "__BEACON_0WEB06F5PZUCN4AJ_session_storage_key",
+          "yb_token",
+          "login_report_has_login_succeeded",
+          "__BEACON_0WEB05U9OEC1ZNRY_session_storage_key",
+          "hyc-login-fail-target-url",
+          "yb_guide_show_timestamps",
+          "5479bb79uidsk",
+          "_qimei_uuid42",
+          "yb_user_id",
+          "login_report_trigger"
+        ],
+        "sessionStorage": [
+          "__MONITOR_SESSION_V1__",
+          "landing_referralurl_session",
+          "yb_anon_login_400"
+        ],
+        "idb": []
+      },
+      "raw": {
+        "cookieNames": [
+          "_qimei_h38",
+          "_ga",
+          "_gcl_au",
+          "_TDID_CK(S)",
+          "561553b295037d16(S)",
+          "_qimei_i_1",
+          "_ga_6P1G7NCG3R"
+        ],
+        "lsKeys": [
+          "lastCloseModalTime",
+          "__BEACON_0WEB05U9OEC1ZNRY_is_new_user",
+          "AEGIS_ID",
+          "561553b2f1fe7b11",
+          "anon-last-input-text",
+          "__BEACON_0AND05HGM55JG3O5_beacon_config",
+          "is_new_user_4e22331e1a9e467db121839b2c0581a2",
+          "follow_up_form_first_show",
+          "hyc-login-last-type",
+          "__BEACON_0WEB06F5PZUCN4AJ_sending_event_ids",
+          "__BEACON_0AND05HGM55JG3O5_session_storage_key",
+          "_gcl_ls",
+          "TEMP_CHAT_GUIDE_SHOWED",
+          "_qimei_h38",
+          "AtomGeneralInfoCache_yuanbao.tencent.com",
+          "__BEACON_0WEB05U9OEC1ZNRY_beacon_config",
+          "task_mode_bg_motion_enabled",
+          "yb_new_person_guide_show_times",
+          "561553b241cdb925",
+          "yb-voice-input:first-use-tip-shown-ids",
+          "4e22331e1a9e467db121839b2c0581a2_enableNewPcStyle",
+          "_qimei_config_0WEB05U9OEC1ZNRY",
+          "__BEACON_0WEB06F5PZUCN4AJ_beacon_config_request_time",
+          "hyc-login-target-url",
+          "yb_finger_id",
+          "561553b2d29118e0",
+          "dt_task_lock_queue_0WEB06F5PZUCN4AJ",
+          "__BEACON_0AND05HGM55JG3O5_is_new_user",
+          "UPLOAD_SINGLE_FILE_SIZE",
+          "hyc-login-nonce",
+          "__BEACON_0WEB05U9OEC1ZNRY_4.7.0-web_normal_log_id",
+          "ModelInfoCacheV1",
+          "__BEACON_0AND05HGM55JG3O5_logid_start",
+          "561553b295037d16",
+          "captcha_webworker_supported",
+          "561553b2871c0f8d",
+          "__BEACON_0WEB06F5PZUCN4AJ_beacon_config",
+          "__BEACON_0WEB06F5PZUCN4AJ_session_storage_key",
+          "__BEACON_0WEB05U9OEC1ZNRY_last_report_time",
+          "4e22331e1a9e467db121839b2c0581a2_chatModelExtInfo",
+          "beacon_runtime_test",
+          "_qimei_last_get_id_time_0WEB06F5PZUCN4AJ",
+          "yb_token",
+          "_qimei_fingerprint",
+          "_qimei_last_get_id_time_0WEB05U9OEC1ZNRY",
+          "yb_web_theme_lang_report_date",
+          "__BEACON_0WEB06F5PZUCN4AJ_logid_start",
+          "dt_task_lock_queue_0WEB05U9OEC1ZNRY",
+          "__BEACON_0WEB05U9OEC1ZNRY_logid_start",
+          "__BEACON_0WEB05U9OEC1ZNRY_4.7.0-web_direct_log_id",
+          "yb_task_bg_motion_webgl_supported",
+          "dt_task_lock_queue_0AND05HGM55JG3O5",
+          "561553b297717caf",
+          "561553b2ebaf4915",
+          "_qimei_i_1",
+          "QAPM_DEVICE_ID",
+          "__BEACON_0WEB06F5PZUCN4AJ_last_report_time",
+          "LOCAL_R1_TO_APP_SHOW",
+          "test_beacon_sdk",
+          "login_report_has_login_succeeded",
+          "landing_greeting_info",
+          "__BEACON_0WEB05U9OEC1ZNRY_sending_event_ids",
+          "__BEACON_0WEB05U9OEC1ZNRY_session_storage_key",
+          "AGENT_INPUT_CONTROL_UPLOAD_KEY",
+          "__BEACON_0AND05HGM55JG3O5_sending_event_ids",
+          "__BEACON_deviceId",
+          "__BEACON_0AND05HGM55JG3O5_4.7.0-web_direct_log_id",
+          "_qimei_i_3",
+          "__BEACON_0AND05HGM55JG3O5_beacon_config_request_time",
+          "__BEACON_0WEB06F5PZUCN4AJ_is_new_user",
+          "4e22331e1a9e467db121839b2c0581a2_httpRespGzipThreshold",
+          "closeDownloadModal",
+          "__BEACON_0AND05HGM55JG3O5_4.7.0-web_normal_log_id",
+          "_qimei_config_0WEB06F5PZUCN4AJ",
+          "is_new_user_consumed_4e22331e1a9e467db121839b2c0581a2",
+          "561553b2bd7dcc4c",
+          "__BEACON_0WEB05U9OEC1ZNRY_beacon_config_request_time",
+          "__BEACON_0WEB06F5PZUCN4AJ_4.7.6-web_normal_log_id",
+          "hyc-login-fail-target-url",
+          "yb_guide_show_timestamps",
+          "5479bb79uidsk",
+          "__BEACON_0AND05HGM55JG3O5_last_report_time",
+          "yb_sensitive_word_data",
+          "pwa_plan_assignment",
+          "_qimei_uuid42",
+          "homepage-animate-finish",
+          "swr-application-list-cache:4e22331e1a9e467db121839b2c0581a2:en",
+          "yb_user_id",
+          "LOCAL_LLM_COUNT",
+          "4e22331e1a9e467db121839b2c0581a2_modelList",
+          "yuanbao_web_ai_creation_resolution_by_model_lists",
+          "login_report_trigger",
+          "swr-application-list-cache-expiry:4e22331e1a9e467db121839b2c0581a2:en"
+        ],
+        "ssKeys": [
+          "_qimei_ssid",
+          "hy153_value",
+          "561553b295037d16",
+          "__firstChatFunnel__",
+          "__MONITOR_SESSION_V1__",
+          "landing_referralurl_session",
+          "yb_anon_login_400",
+          "HY_TRID_STORE"
+        ],
+        "idbNames": [
+          "Beacon_0AND05HGM55JG3O5_V4",
+          "Beacon_0WEB05U9OEC1ZNRY_V4",
+          "Beacon_0WEB06F5PZUCN4AJ_V4",
+          "tab_web_sdk",
+          "yb_shiply",
+          "yb_user_store"
+        ],
+        "cookieMeta": [
+          {
+            "name": "_qimei_h38",
+            "domain": ".tencent.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:43:13.000Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "_ga",
+            "domain": ".tencent.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-12-24T12:43:16.957Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "_gcl_au",
+            "domain": ".tencent.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-02-17T12:26:56.000Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "_TDID_CK",
+            "domain": "yuanbao.tencent.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "561553b295037d16",
+            "domain": "yuanbao.tencent.com",
+            "path": "/",
+            "session": true,
+            "expires": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "_qimei_i_1",
+            "domain": ".tencent.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:43:13.000Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "_ga_6P1G7NCG3R",
+            "domain": ".tencent.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-12-24T12:43:16.968Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          }
+        ]
+      }
+    },
+    {
+      "platform": "chatglm",
+      "url": "https://chatglm.cn/",
+      "loggedIn": false,
+      "why": "账号区只有登录入口「登录 登录送积分好礼」",
+      "accountUnverified": null,
+      "finalUrl": "https://chatglm.cn/main/alltoolsdetail?lang=zh",
+      "counts": {
+        "cookies": 6,
+        "ls": 17,
+        "ss": 1,
+        "idb": 0
+      },
+      "credLikeKeys": {
+        "cookies": [
+          "chatglm_token",
+          "chatglm_token_expires",
+          "chatglm_refresh_token",
+          "chatglm_user_id"
+        ],
+        "localStorage": [
+          "main_chat_guide_new_feature",
+          "claw_guide_shown:double_11_score_20261110",
+          "__tea_cache_tokens_20009687",
+          "daily-login-score:686de21ffd23d5a81c6dfa3c"
+        ],
+        "sessionStorage": [
+          "__zp_eagle_eye_session_id__"
+        ],
+        "idb": []
+      },
+      "raw": {
+        "cookieNames": [
+          "cdn_sec_tc",
+          "acw_tc",
+          "chatglm_token",
+          "chatglm_token_expires",
+          "chatglm_refresh_token",
+          "chatglm_user_id"
+        ],
+        "lsKeys": [
+          "cogvideo_config",
+          "describeTips",
+          "showUploadAnimate",
+          "main_chat_guide_new_feature",
+          "role",
+          "claw_guide_shown:double_11_score_20261110",
+          "__tea_cache_first_20009687",
+          "chatglm-deid",
+          "__00b204e9800998__",
+          "chatglm_apply_phone_number",
+          "vuex",
+          "new_model_tooltip_flash",
+          "__tea_cache_tokens_20009687",
+          "_l_KPLiPs",
+          "daily-login-score:686de21ffd23d5a81c6dfa3c",
+          "trialGroup",
+          "captcha_rid"
+        ],
+        "ssKeys": [
+          "__zp_eagle_eye_session_id__"
+        ],
+        "idbNames": [],
+        "cookieMeta": [
+          {
+            "name": "cdn_sec_tc",
+            "domain": "chatglm.cn",
+            "path": "/",
+            "session": false,
+            "expires": "2026-11-19T13:26:57.044Z",
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "acw_tc",
+            "domain": "chatglm.cn",
+            "path": "/",
+            "session": false,
+            "expires": "2026-11-19T12:56:57.044Z",
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "chatglm_token",
+            "domain": "chatglm.cn",
+            "path": "/",
+            "session": false,
+            "expires": "2026-12-19T12:26:57.000Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "None"
+          },
+          {
+            "name": "chatglm_token_expires",
+            "domain": "chatglm.cn",
+            "path": "/",
+            "session": false,
+            "expires": "2026-12-19T12:26:57.000Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "None"
+          },
+          {
+            "name": "chatglm_refresh_token",
+            "domain": "chatglm.cn",
+            "path": "/",
+            "session": false,
+            "expires": "2027-05-18T12:26:57.000Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "None"
+          },
+          {
+            "name": "chatglm_user_id",
+            "domain": "chatglm.cn",
+            "path": "/",
+            "session": false,
+            "expires": "2026-12-19T12:26:57.000Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "None"
+          }
+        ]
+      }
+    },
+    {
+      "platform": "yiyan",
+      "url": "https://yiyan.baidu.com/",
+      "loggedIn": false,
+      "why": "账号区只有登录入口「请登录」",
+      "accountUnverified": null,
+      "finalUrl": "https://wenxin.baidu.com/?enter_type=yiyan_site",
+      "counts": {
+        "cookies": 5,
+        "ls": 11,
+        "ss": 2,
+        "idb": 0
+      },
+      "credLikeKeys": {
+        "cookies": [
+          "BAIDUID",
+          "BAIDUID_BFESS"
+        ],
+        "localStorage": [
+          "chat-search-skill-guide-square",
+          "passLoginType",
+          "CHAT_SEARCH_USED_GUIDE"
+        ],
+        "sessionStorage": [],
+        "idb": []
+      },
+      "raw": {
+        "cookieNames": [
+          "BAIDUID",
+          "H_WISE_SIDS",
+          "BAIDUID_BFESS",
+          "BA_HECTOR",
+          "ZFY"
+        ],
+        "lsKeys": [
+          "chat-search-model-tip-show",
+          "chat-search-skill-guide-square",
+          "ba_hector_fp",
+          "passLoginType",
+          "preset-words-data",
+          "chat-search-model-function-tip-show",
+          "csSpyLocalCache",
+          "XLAB_CS",
+          "aitab_complete_answer_count",
+          "CI_INPUT_MODE_BUTTON_NEW_MESSAGE_SEEN",
+          "CHAT_SEARCH_USED_GUIDE"
+        ],
+        "ssKeys": [
+          "_lastWelcomeText",
+          "chat_user_entered"
+        ],
+        "idbNames": [],
+        "cookieMeta": [
+          {
+            "name": "BAIDUID",
+            "domain": ".baidu.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:27:01.687Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "H_WISE_SIDS",
+            "domain": ".baidu.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:43:24.574Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "BAIDUID_BFESS",
+            "domain": ".baidu.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:27:01.687Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "None"
+          },
+          {
+            "name": "BA_HECTOR",
+            "domain": ".baidu.com",
+            "path": "/",
+            "session": false,
+            "expires": "2026-11-20T12:27:02.000Z",
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "Lax"
+          },
+          {
+            "name": "ZFY",
+            "domain": ".baidu.com",
+            "path": "/",
+            "session": false,
+            "expires": "2027-11-19T12:27:02.461Z",
+            "httpOnly": false,
+            "secure": true,
+            "sameSite": "None"
+          }
+        ]
+      }
+    }
+  ]
+}
