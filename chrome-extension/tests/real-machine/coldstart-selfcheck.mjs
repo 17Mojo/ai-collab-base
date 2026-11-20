@@ -39,57 +39,11 @@
  * | 已登录 | 已登录但凭据不见了 | ❌ **凭据被清掉** |
  */
 
-import { probeLogin, verdictOf } from "./login-verdict.mjs";
-import { decodeJwtPayload } from "./credential-fingerprint.mjs";
-import { verdictOfCredentialFacts } from "./login-credential-verdict.mjs";
+import { sampleLoginState } from "./login-sample.mjs";
 import { guardPlatforms } from "./freeze-guard.mjs";
 
-/**
- * 在一个**活着的页面**上采样「登录态 + 凭据事实」。
- *
- * @param {object} page
- * @param {string} platform
- * @returns {Promise<object>}
- */
-export async function sampleLoginState(page, platform) {
-  const loginState = await probeLogin(page);
-  const loginVerdict = verdictOf(loginState);
-
-  // 凭据：页面上能读到的（只读名字，不读值出去）
-  const live = await page.evaluate(() => {
-    const jar = {};
-    for (const part of document.cookie.split(";")) {
-      const eq = part.indexOf("=");
-      if (eq < 0) continue;
-      jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
-    }
-    return { hasChatglmToken: !!jar["chatglm_token"], _t: jar["chatglm_token"] || null };
-  });
-
-  const payload = live._t ? decodeJwtPayload(live._t) : null;
-  const credFacts = {
-    platform,
-    present: [],
-    chatglmToken: {
-      present: live.hasChatglmToken,
-      isGuest: payload?.is_guest ?? null,
-      hasGuestField: payload
-        ? Object.prototype.hasOwnProperty.call(payload, "is_guest")
-        : false,
-    },
-    staticFp: null,
-  };
-
-  return {
-    checkedAt: new Date().toISOString(),
-    loggedIn: loginVerdict.loggedIn,
-    why: loginVerdict.why,
-    accountUnverified: loginVerdict.accountUnverified ?? null,
-    userId: loginState?.account?.userId || null,
-    chatglmToken: credFacts.chatglmToken,
-    credentialDisposition: verdictOfCredentialFacts(credFacts).disposition,
-  };
-}
+// ⚠️ `sampleLoginState` 住在 login-sample.mjs —— 与 N71③ 的轮询历史**共用一处实现**
+//   （两处各写一份，迟早漂移：台账里这类病已经犯过好几次）。
 
 /**
  * 判定「冷启动前后」的差异。

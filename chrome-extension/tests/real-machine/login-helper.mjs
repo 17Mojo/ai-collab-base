@@ -67,9 +67,13 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { getPlatform } from "../platforms.mjs";
-import { probeLogin as probe, verdictOf } from "./login-verdict.mjs";
 import { guardPlatforms } from "./freeze-guard.mjs";
 import { runColdStartSelfCheck } from "./coldstart-selfcheck.mjs";
+import {
+  sampleLoginState,
+  classifyLoginTimeline,
+  credentialTimeline,
+} from "./login-sample.mjs";
 import { probeHost, stopHost } from "./browser-host.mjs";
 import { chromium } from "playwright";
 
@@ -148,13 +152,28 @@ async function main() {
 
   const deadline = Date.now() + WAIT_MIN * 60 * 1000;
   const results = new Map();
+  // ★ 轮询历史（N71 ③）：**每一轮**都记，不只记最后一次。
+  //
+  // 为什么必须记全部：台账 N71 ③ 原文 ——
+  // 「现在只存最终快照，无法区分『本来就在』和『刚登录完』，
+  //   这是 R1 至今无法定案的直接原因。」
+  //
+  // R1（2026-11-19 那次「3 轮里 2 轮是误诊」的审计）之所以误诊，
+  // 正是因为**只有最终快照** ⇒ 看不出「这个登录态是脚本启动前就有的，
+  // 还是这轮等人扫码换来的」。
+  //
+  // ⇒ 每轮记 {checkedAt, loggedIn, why, credentialDisposition, chatglmToken}，
+  //   事后用 `classifyLoginTimeline` 区分两种情形。
+  const history = new Map(); // platform → Array<sample>
   while (Date.now() < deadline) {
     let allDone = true;
     for (const { spec, page } of pages) {
       if (results.get(spec.id)?.loggedIn) continue;
-      const s = await probe(page);
-      const v = verdictOf(s);
-      results.set(spec.id, { platform: spec.id, state: s, ...v, checkedAt: new Date().toISOString() });
+      const sample = await sampleLoginState(page, spec.id);
+      const v = { loggedIn: sample.loggedIn, why: sample.why };
+      if (!history.has(spec.id)) history.set(spec.id, []);
+      history.get(spec.id).push(sample);
+      results.set(spec.id, { platform: spec.id, state: sample, ...v, checkedAt: sample.checkedAt });
       if (!v.loggedIn) allDone = false;
     }
     if (allDone) {
@@ -171,9 +190,16 @@ async function main() {
 
   // 收尾再采样一次并截图，作为登录态证据
   for (const { spec, page } of pages) {
-    const s = await probe(page);
-    const v = verdictOf(s);
-    results.set(spec.id, { platform: spec.id, state: s, ...v, checkedAt: new Date().toISOString() });
+    const sample = await sampleLoginState(page, spec.id);
+    if (!history.has(spec.id)) history.set(spec.id, []);
+    history.get(spec.id).push(sample);
+    results.set(spec.id, {
+      platform: spec.id,
+      state: sample,
+      loggedIn: sample.loggedIn,
+      why: sample.why,
+      checkedAt: sample.checkedAt,
+    });
     await page
       .screenshot({ path: `${EVIDENCE_DIR}/login-${spec.id}-${STAMP}.png` })
       .catch(() => {});
@@ -261,12 +287,41 @@ async function main() {
     }
   }
 
+  // ── ★ 轮询历史的时间线判据（N71 ③）──────────────────────────────
+  //
+  // 「本来就在」与「刚登录完」必须**可区分** ——
+  // 这正是 2026-11-19 那次 R1 审计误判的直接原因（只有最终快照）。
+  const timelines = {};
+  for (const [id, hist] of history) {
+    timelines[id] = {
+      login: classifyLoginTimeline(hist),
+      credential: credentialTimeline(hist),
+      // 历史原样留着（可回查每一轮的 why）
+      rounds: hist.map((h) => ({
+        checkedAt: h.checkedAt,
+        loggedIn: h.loggedIn,
+        why: h.why,
+        credentialDisposition: h.credentialDisposition,
+        isGuest: h.chatglmToken?.isGuest ?? null,
+        present: h.present,
+      })),
+    };
+    const t = timelines[id].login;
+    log(
+      `  ${id}: ${t.kind} —— ${t.why}` +
+        (t.loggedInAt ? `（${t.loggedInAt}）` : ""),
+    );
+    log(`     凭据时间线：${timelines[id].credential.note}`);
+  }
+
   const payload = {
     generatedAt: new Date().toISOString(),
     mode: "login-helper",
     waitMinutes: WAIT_MIN,
     profile: PROFILE,
     results: [...results.values()],
+    // ★ 轮询历史（N71 ③）—— 不只存最终快照
+    timelines,
     // ★ 冷启动自检结果（N71 ⑤）
     coldStart,
   };
