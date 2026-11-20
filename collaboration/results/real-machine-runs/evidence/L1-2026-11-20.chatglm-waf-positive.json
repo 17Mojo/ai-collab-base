@@ -1,0 +1,175 @@
+{
+  "generatedAt": "2026-11-20T10:18:02.284Z",
+  "layer": "L1-real-machine-dom-contract",
+  "method": "生产 adapter 经 esbuild 打包注入真实页面，调用真实方法",
+  "readOnly": true,
+  "sendsMessages": false,
+  "sendButtonProbed": false,
+  "browserChannel": "playwright-chromium",
+  "locale": "default(en-US)",
+  "platforms": [
+    {
+      "platform": "chatglm",
+      "name": "ChatGLM (智谱清言)",
+      "url": "https://chatglm.cn/main/alltoolsdetail",
+      "outcome": "bot_check",
+      "detail": "命中人机校验/机器人拦截页（信号：dom-signature:aliyun-nc）——DOM 契约**未**被验证（不是 adapter 的结论）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": false,
+        "sendButtonTag": null,
+        "messageCount": 0,
+        "hits": {
+          "newChat": [
+            {
+              "selector": ".new-session",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "chatInput": [
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "[role=\"textbox\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "button.send-button[aria-label=\"发送\"]:not(.send-button--stop)",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"发送\"]:not(.send-button--stop)",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button.send-button:not(.send-button--stop)",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "div.assistant-message-item",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-list__message-row",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".answer-content-wrap",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-message",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".assistant-message-item__content-box",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-content",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".message-text",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"content\"]",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "button.send-button--stop",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"停止生成\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".assistant-message-item__thinking-text",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".assistant-message-item__thinking",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "p.loading",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[ga-data=\"stop\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".markdown-body .loadingGif",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".loading-text.is-no-data",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".stop-generate",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": true,
+        "pageTitle": "Verification",
+        "bodySnippet": "Access Verification For better experience, please slide to complete the verification process before accessing the web page. Time: 2026-11-20 18:18:02 TraceID: 76b20fb617951698822093226e80ef"
+      },
+      "durationMs": 172,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": "dom-signature:aliyun-nc"
+    }
+  ],
+  "passed": 0,
+  "unverified": 1,
+  "failed": 0,
+  "verdict": "partially-unverified"
+}

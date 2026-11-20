@@ -91,6 +91,61 @@ const LOGIN_WALL_SELECTORS = [
  * marker 集合只有英文，于是中文拦截页被判成 `no_composer`（"疑似 DOM 漂移"），
  * 把一个**环境限制**误报成**产品回归**。判定口径必须对语言不敏感。
  */
+/**
+ * 反自动化/风控页的**多厂商**判据（N61）。
+ *
+ * ## 为什么从「只认 Cloudflare」扩到多厂商
+ *
+ * 2026-11-20 拿到了**真实阳性样本**（chatglm 的滑块 WAF），
+ * 它是**阿里云验证码**，不是 Cloudflare：
+ *
+ * - `div#capture-container`
+ * - `h1#tips_title` → 「访问验证」
+ * - `p#tips_message` → 「别离开，为了更好的访问体验，请进行验证…」
+ * - `div#captcha-element.nc-container` → 「请按住滑块，拖动到最右边」
+ * - `<title>` → 「滑动验证页面」
+ *
+ * 旧判据（只认 Cloudflare 的选择器与文案）对这些**一条都不命中**。
+ * 而 chatglm 被拦时 **HTTP 状态码是 200** ⇒ 状态码判据也救不了
+ * ⇒ 旧判据会把风控页当成「正常页面」⇒ 报「选择器 0 命中」，
+ * 而真相是「这一页根本不是那一页」。
+ *
+ * ## 分成两类
+ *
+ * - **厂商签名**（DOM 选择器）：比文案更稳（文案会随语言变）。
+ *   每条都带厂商名，命中时信号里写明是谁 —— 便于归因与后续跟进。
+ * - **通用文案标记**：跨厂商的兜底。宁可多报（false positive），
+ *   也不能漏报 —— 漏报的后果是「把风控页当正常页」，
+ *   而多报的后果只是「多标一条 unverified」。
+ */
+const BOT_CHECK_VENDOR_SELECTORS = [
+  // ── Cloudflare ──
+  { vendor: "cloudflare", selector: "#challenge-form" },
+  { vendor: "cloudflare", selector: "#cf-challenge-running" },
+  { vendor: "cloudflare", selector: "#challenge-running" },
+  { vendor: "cloudflare", selector: 'iframe[src*="challenges.cloudflare.com"]' },
+  { vendor: "cloudflare", selector: 'div[data-translate="checking_browser"]' },
+  // ── 阿里云验证码（nc-*）── 2026-11-20 chatglm 实证
+  { vendor: "aliyun-nc", selector: "#capture-container" },
+  { vendor: "aliyun-nc", selector: "#captcha-element" },
+  { vendor: "aliyun-nc", selector: ".nc-container" },
+  { vendor: "aliyun-nc", selector: "#tips_title" },
+  { vendor: "aliyun-nc", selector: "#tips_message" },
+  // ⚠️ `.capthca-info-container` 是**站点自己的拼写错误**（`capthca` 不是 `captcha`）——
+  //   2026-11-20 真机样本里原样如此。⇒ 判据必须照抄错拼，
+  //   写成正确的 `.captcha-...` 就永远命中不了。
+  { vendor: "aliyun-nc", selector: ".captcha-content-container" },
+  { vendor: "aliyun-nc", selector: ".capthca-info-container" },
+  // ── 腾讯防水墙 ──
+  { vendor: "tencent-ts", selector: "#captcha_container" },
+  { vendor: "tencent-ts", selector: "#tcaptcha_iframe" },
+  // ── 通用滑块容器（厂商未知时的兜底）──
+  { vendor: "generic-slider", selector: '[class*="captcha"] [class*="slider"]' },
+];
+
+/** @deprecated 用 BOT_CHECK_VENDOR_SELECTORS 代替 —— 保留导出是为了不打断外部引用。 */
+const BOT_CHECK_SELECTORS = BOT_CHECK_VENDOR_SELECTORS.map((v) => v.selector);
+
 const BOT_CHECK_MARKERS = [
   // 英文
   "just a moment",
@@ -107,18 +162,15 @@ const BOT_CHECK_MARKERS = [
   "验证您不是自动程序",
   "自动程序",
   "请稍等",
+  // ── 阿里云验证码（2026-11-20 chatglm 实证）──
+  "访问验证",
+  "滑动验证页面",
+  "请按住滑块",
+  "拖动到最右边",
+  "别离开",
   // 通用签名
   "ray id",
   "cloudflare",
-];
-
-/** Cloudflare 挑战页的 DOM 签名——比文案更稳（文案会随语言变）。 */
-const BOT_CHECK_SELECTORS = [
-  "#challenge-form",
-  "#cf-challenge-running",
-  "#challenge-running",
-  'iframe[src*="challenges.cloudflare.com"]',
-  'div[data-translate="checking_browser"]',
 ];
 
 /**
@@ -132,6 +184,7 @@ const BOT_CHECK_HTTP_STATUS = new Set([403, 429, 503]);
 function parseArgs(argv) {
   const args = {
     platforms: null,
+    url: null,
     headed: false,
     out: null,
     timeout: 30000,
@@ -148,6 +201,19 @@ function parseArgs(argv) {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
+    } else if (raw.startsWith("--url=")) {
+      // ★ `--url`：探**指定的一页**（N61）。
+      //
+      // 为什么必需：反自动化风控**不是每条路径都拦**。
+      // 2026-11-20 实测（chatglm）：
+      //   https://chatglm.cn/                    → http 200，无风控，正常
+      //   https://chatglm.cn/main/alltoolsdetail → http **200**，**有滑块**
+      // ⇒ HTTP 状态码**完全区分不了**（都是 200）⇒ 只能靠 DOM/文案判据。
+      // ⇒ 而要采到那个「被拦的页」，就必须能指定 URL。
+      //
+      // ⚠️ 只能配合 `--platform=` 用（单站），否则会出现
+      // 「用 A 站的 URL 探 B 站」这种荒谬组合。
+      args.url = raw.slice("--url=".length).trim();
     } else if (raw === "--headed") {
       args.headed = true;
     } else if (raw.startsWith("--out=")) {
@@ -214,8 +280,27 @@ async function probeWithAdapter(page, platformId) {
 
       const selectors = adapter.selectors || {};
       const hits = {};
+      // ⚠️ selector 字段**不一定都是数组**（2026-11-20 实测踩到）：
+      //   deepseek 的 `newChatText` 是 `{selector: "span", texts: [...]}` ——
+      //   形如「在若干候选文本里找某一个」的结构化描述。
+      //   旧代码直接 `(list || []).map(...)` ⇒ **TypeError** ⇒
+      //   整个 probe 崩 ⇒ deepseek 的 L1 **从未被真正验证过**
+      //   （今天第一次跑就暴露了它）。
+      //
+      //   ⇒ 非数组字段**不当作选择器列表**，单独记成 `structured`。
+      //   不是把异常吞掉 —— 而是把「它不是选择器列表」这件事如实记下来。
+      const structured = {};
       for (const [group, list] of Object.entries(selectors)) {
-        hits[group] = (list || []).map((sel) => {
+        if (!Array.isArray(list)) {
+          structured[group] = {
+            kind: typeof list === "object" && list !== null ? "object" : typeof list,
+            // 只记形状，不记全文（可能很长）
+            keys: list && typeof list === "object" ? Object.keys(list) : null,
+          };
+          hits[group] = [];
+          continue;
+        }
+        hits[group] = list.map((sel) => {
           try {
             const el = document.querySelector(sel);
             return { selector: sel, matched: !!el, tag: el ? el.tagName.toLowerCase() : null };
@@ -249,6 +334,9 @@ async function probeWithAdapter(page, platformId) {
         sendButtonTag: send ? send.tagName.toLowerCase() : null,
         messageCount: messages.length,
         hits,
+        // ★ 非数组的 selector 字段（2026-11-20）：记下它们的**形状**，
+        //   让人知道「这个 adapter 有个结构化的选择器字段」而不是「漏了」。
+        structuredSelectors: structured,
         loginWall: wallSelectors.some((s) => {
           try {
             return !!document.querySelector(s);
@@ -287,20 +375,25 @@ async function detectBotCheck(page, httpStatus) {
   if (httpStatus && BOT_CHECK_HTTP_STATUS.has(httpStatus)) {
     return { hit: true, signal: `http-status-${httpStatus}` };
   }
+  // ★ 多厂商 DOM 签名（N61）：命中时**信号里写明是谁** ——
+  //   归因与后续跟进都要靠它，不能只有一个「dom-signature」。
   const domHit = await page
-    .evaluate((selectors) =>
-      selectors.some((s) => {
+    .evaluate((vendorSelectors) => {
+      for (const v of vendorSelectors) {
         try {
-          return !!document.querySelector(s);
+          if (document.querySelector(v.selector)) return v.vendor;
         } catch {
-          return false;
+          // 无效选择器：跳过，不当命中
         }
-      }),
-      BOT_CHECK_SELECTORS
-    )
-    .catch(() => false);
+      }
+      return null;
+    },
+    BOT_CHECK_VENDOR_SELECTORS
+    .map((v) => ({ vendor: v.vendor, selector: v.selector }))
+  )
+    .catch(() => null);
   if (domHit) {
-    return { hit: true, signal: "cloudflare-dom-signature" };
+    return { hit: true, signal: `dom-signature:${domHit}` };
   }
   const title = (await page.title().catch(() => "")).toLowerCase();
   const text = await page
@@ -419,7 +512,8 @@ async function probePlatform(context, platform, args) {
   const record = {
     platform: platform.id,
     name: platform.name,
-    url: platform.url,
+    // 实际探的 URL（`--url` 覆盖后可能与 platform.url 不同）
+    url: args.url || platform.url,
     outcome: "unreachable",
     detail: "",
     probe: null,
@@ -451,7 +545,9 @@ async function probePlatform(context, platform, args) {
   });
   const page = await context.newPage();
   try {
-    const response = await page.goto(platform.url, {
+    // ★ `--url` 覆盖平台默认 URL（采风控页时用）
+    const targetUrl = args.url || platform.url;
+    const response = await page.goto(targetUrl, {
       waitUntil: "domcontentloaded",
       timeout: args.timeout,
     });
@@ -549,13 +645,23 @@ async function probePlatform(context, platform, args) {
 }
 
 async function main() {
-  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
-  guardPlatforms({ sites: PLATFORMS.map((p) => p.id) });
-
   const args = parseArgs(process.argv.slice(2));
   const selected = args.platforms
     ? PLATFORMS.filter((p) => args.platforms.includes(p.id))
     : PLATFORMS;
+
+  // ★ 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  //
+  // ⚠️ 这里原来传的是 `PLATFORMS.map((p) => p.id)` —— **仓库里有的全部平台**，
+  //   而不是**本次实际要碰的**。后果：哪怕我只选了 6 个允许的平台，
+  //   闸门也会因为「仓库里还有 chatgpt/claude 等冻结站」而**全拒** ——
+  //   脚本完全跑不起来。
+  //
+  //   这是**误拒**，比误放更隐蔽：误放会留下证据，误拒只是「脚本坏了」，
+  //   而人会以为是环境问题。
+  //
+  //   ⇒ 闸门必须守「**实际要碰的**」，不是「仓库里有的」。
+  guardPlatforms({ sites: selected.map((p) => p.id) });
 
   if (selected.length === 0) {
     console.error(`--platform 未匹配到任何平台。可选：${PLATFORMS.map((p) => p.id).join(", ")}`);
