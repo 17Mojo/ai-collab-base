@@ -1,0 +1,204 @@
+{
+  "capturedAt": "2026-11-20T09:55:23.330Z",
+  "platform": "deepseek",
+  "name": "DeepSeek",
+  "url": "https://chat.deepseek.com/a/chat/s/b91c2d44-da98-4eed-b6a4-3b58d46d3201",
+  "locale": "zh-CN",
+  "httpStatus": 200,
+  "composerAppeared": true,
+  "outcome": "captured",
+  "reason": "",
+  "composerFound": true,
+  "sendButtonFound": true,
+  "messageCount": 3,
+  "pageKind": "session",
+  "pageKindEvidence": [
+    "URL 路径 /a/chat/s/b91c2d44-da98-4eed-b6a4-3b58d46d3201 命中会话特征（deepseek）",
+    "页面上有 3 个有内容的消息元素"
+  ],
+  "messageListSelectors": [
+    {
+      "selector": ".ds-assistant-message-main-content",
+      "matched": true,
+      "count": 3,
+      "samples": [
+        {
+          "tag": "div",
+          "className": "ds-markdown ds-assistant-message-main-content",
+          "text": "这段边界标注适合这样用：如果你手头有明确目标、步骤虽多但规则相对清楚、结果对错你能一眼验证的活——比如整理订单、汇总周报、按条件筛资料——那智能体现在就能帮上忙，适合交给它试。反过来，如果你自己都说不清要什么、事情全靠临场判断和人情拿捏、或",
+          "textLength": 234,
+          "childCount": 1,
+          "rect": {
+            "width": 752,
+            "height": 140,
+            "top": -1122,
+            "left": 475
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ds-markdown ds-assistant-message-main-content",
+          "text": "一个可立即尝试的小动作：打开你最近一周做过的一件重复性事务，按“目标—步骤—工具—交付物”四栏写下来——比如“目标：给缺货客户补偿；步骤：查库存→确认订单→选话术→发消息；工具：后台、聊天软件；交付物：已处理的订单和回复记录”。写完看两件事",
+          "textLength": 180,
+          "childCount": 1,
+          "rect": {
+            "width": 752,
+            "height": 112,
+            "top": -670,
+            "left": 475
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ds-markdown ds-assistant-message-main-content",
+          "text": "第1张（封面）\nAI 智能体\n不是聊天框\n是执行者\n（大字标题占画面1/3以上，高对比底+粗体）\n小字副标：拆任务 · 调工具 · 交结果\n\n第2张\n普通AI = 会说话的顾问\n问什么答什么\n关掉对话框\n事还是你自己干\n\n第3张\n智能体 =",
+          "textLength": 372,
+          "childCount": 6,
+          "rect": {
+            "width": 752,
+            "height": 920,
+            "top": -246,
+            "left": 475
+          }
+        }
+      ]
+    }
+  ],
+  "messageContentSelectors": [
+    {
+      "selector": ".ds-assistant-message-main-content",
+      "matched": true,
+      "count": 3,
+      "samples": [
+        {
+          "tag": "div",
+          "className": "ds-markdown ds-assistant-message-main-content",
+          "text": "这段边界标注适合这样用：如果你手头有明确目标、步骤虽多但规则相对清楚、结果对错你能一眼验证的活——比如整理订单、汇总周报、按条件筛资料——那智能体现在就能帮上忙，适合交给它试。反过来，如果你自己都说不清要什么、事情全靠临场判断和人情拿捏、或",
+          "textLength": 234,
+          "childCount": 1,
+          "rect": {
+            "width": 752,
+            "height": 140,
+            "top": -1122,
+            "left": 475
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ds-markdown ds-assistant-message-main-content",
+          "text": "一个可立即尝试的小动作：打开你最近一周做过的一件重复性事务，按“目标—步骤—工具—交付物”四栏写下来——比如“目标：给缺货客户补偿；步骤：查库存→确认订单→选话术→发消息；工具：后台、聊天软件；交付物：已处理的订单和回复记录”。写完看两件事",
+          "textLength": 180,
+          "childCount": 1,
+          "rect": {
+            "width": 752,
+            "height": 112,
+            "top": -670,
+            "left": 475
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ds-markdown ds-assistant-message-main-content",
+          "text": "第1张（封面）\nAI 智能体\n不是聊天框\n是执行者\n（大字标题占画面1/3以上，高对比底+粗体）\n小字副标：拆任务 · 调工具 · 交结果\n\n第2张\n普通AI = 会说话的顾问\n问什么答什么\n关掉对话框\n事还是你自己干\n\n第3张\n智能体 =",
+          "textLength": 372,
+          "childCount": 6,
+          "rect": {
+            "width": 752,
+            "height": 920,
+            "top": -246,
+            "left": 475
+          }
+        }
+      ]
+    },
+    {
+      "selector": ".markdown",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": ".prose",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": "[class*=\"message-content\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": "[class*=\"content\"]",
+      "matched": true,
+      "count": 6,
+      "samples": [
+        {
+          "tag": "div",
+          "className": "ds-button ds-button--iconLabelTertiary ds-button--icon ds-button--capsule ds-button--m ds-button--icon-relative-m ds-button--sizing-content d05a0287",
+          "text": "",
+          "textLength": 0,
+          "childCount": 2,
+          "rect": {
+            "width": 16,
+            "height": 16,
+            "top": 25,
+            "left": 198
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ds-button ds-button--iconLabelTertiary ds-button--icon ds-button--capsule ds-button--m ds-button--icon-relative-m ds-button--sizing-content _7d1f5e2",
+          "text": "",
+          "textLength": 0,
+          "childCount": 2,
+          "rect": {
+            "width": 16,
+            "height": 16,
+            "top": 25,
+            "left": 232
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ds-button ds-button--iconLabelTertiary ds-button--icon ds-button--capsule ds-button--m ds-button--icon-relative-m ds-button--sizing-content _8023265",
+          "text": "",
+          "textLength": 0,
+          "childCount": 2,
+          "rect": {
+            "width": 12,
+            "height": 12,
+            "top": 139,
+            "left": 226
+          }
+        }
+      ]
+    }
+  ],
+  "typingIndicatorSelectors": [
+    {
+      "selector": "[class*=\"generating\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": ".typing-indicator",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    }
+  ],
+  "isTyping": false,
+  "messageCountModel": {
+    "ok": true,
+    "count": 3,
+    "reason": "页种=session：会话页：命中的元素应当有内容（那才是真消息气泡）；全空反而可疑；会话页上 messageList 命中 3 个**有内容的元素**（div.ds-markdown(文字 234 字)、div.ds-markdown(文字 180 字)、div.ds-markdown(文字 372 字)）——这正是真消息气泡，会话页快照对 messageList 的覆盖成立",
+    "falsePositiveSelectors": [
+      ".ds-assistant-message-main-content"
+    ]
+  },
+  "sanitized": true,
+  "_comment_session_snapshot": "★ N53：**会话页**快照。落地页是「新对话」，一条消息都没有 ⇒ messageList 必然 0 命中 ⇒ 真实快照对 messageList / messageContent 的覆盖是 0。\n  这一份是从 deepseek 侧栏历史取到的真实会话 URL 采下来的（2026-11-20），messageList 命中 3 个**有内容**的元素（234/180/372 字）⇒ 覆盖成立。\n  pageKind 由页面自身的事实判定（URL 路径特征 + 有内容的消息元素数），**不许人声明**。"
+}

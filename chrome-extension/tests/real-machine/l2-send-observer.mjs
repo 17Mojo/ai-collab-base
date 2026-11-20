@@ -356,10 +356,12 @@ async function openContext(args) {
 }
 
 async function main() {
+  // ⚠️ 顺序要紧：先 parseArgs 再过闸门 —— 闸门要读 args.platform，
+  // 而 args 在 parseArgs 之后才有（2026-11-20 插闸门时放错了位置）。
+  const args = parseArgs(process.argv.slice(2));
+
   // 冻结闸门：必须在启动浏览器之前（2026-11-20）
   guardPlatforms({ platform: args.platform });
-
-  const args = parseArgs(process.argv.slice(2));
 
   if (!args.iWillSend) {
     console.error(

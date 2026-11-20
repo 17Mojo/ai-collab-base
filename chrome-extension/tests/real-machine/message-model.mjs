@@ -1,3 +1,5 @@
+import { pageKindInvariants } from "./page-kind.mjs";
+
 /**
  * 消息计数模型判定（纯函数，无浏览器依赖）
  *
@@ -65,7 +67,7 @@
  * @param {DomAudit} dom - 采集到的 DOM 审计结果
  * @returns {ModelVerdict}
  */
-export function assessMessageCountModel(dom) {
+export function assessMessageCountModel(dom, opts = {}) {
   const selectors = dom?.messageListSelectors || [];
   const count = dom?.messageList?.count ?? 0;
   const matched = selectors.filter((s) => s.matched && s.count > 0);
@@ -73,6 +75,25 @@ export function assessMessageCountModel(dom) {
 
   const hardProblems = [];
   const notes = [];
+
+  // ★ 页种（N53）：不变量 1 只在**落地页**成立。
+  //
+  // 会话页上「messageList 命中 3 个有内容的元素」恰恰是**正确**的 ——
+  // 那是真消息气泡。2026-11-20 实采 deepseek 会话页就撞上了：
+  // 3 个 `.ds-assistant-message-main-content` 被判「计数被界面外壳撑起来」，
+  // 采集器退出码 1 ⇒ **真机证据被自己的检查拒掉了**。
+  //
+  // 页种由页面自身的事实决定（见 page-kind.mjs），**不许人声明**。
+  //
+  // ⚠️ **默认是 "landing" 而不是 "unknown"** —— 因为历史行为就是这样
+  // （不变量 1 一直生效），而改成 unknown 会让所有**旧调用方**静默失去
+  // 不变量保护（那比误判更坏：误判会报错，失去保护不会）。
+  //
+  // ⇒ 想拿 unknown 语义必须**显式**传 `pageKind: "unknown"`。
+  // 采集器永远显式传（它能判定），其它调用方保持历史行为。
+  const pageKind = opts.pageKind ?? dom?.pageKind ?? "landing";
+  const inv = pageKindInvariants(pageKind);
+  notes.push(`页种=${pageKind}：${inv.note}`);
 
   // —— 不变量 1：命中的元素必须都是空的 ——
   //
@@ -91,7 +112,7 @@ export function assessMessageCountModel(dom) {
       })),
   );
 
-  if (nonEmpty.length > 0) {
+  if (inv.checkNonEmpty && nonEmpty.length > 0) {
     hardProblems.push(
       `落地页（无会话）上 messageList 命中了 ${nonEmpty.length} 个**有内容的界面元素**` +
         `（不是消息气泡）：` +
@@ -101,12 +122,26 @@ export function assessMessageCountModel(dom) {
           .join("、") +
         `——计数被界面外壳撑起来，waitForResponse 的「发送前后比较」不可靠`,
     );
-  } else if (count !== 0) {
+  } else if (inv.checkNonEmpty && count !== 0) {
     // 全是空容器：计数抬高了，但增长检测仍可用
     notes.push(
       `落地页上 messageList 命中 ${count} 个**空容器**（整棵子树没有文字）——` +
         `它们不是消息气泡，但也不影响「发送前后计数增长」的判定；` +
         `真实气泡类名仍需已登录会话确认`,
+    );
+  } else if (inv.expectNonEmpty && nonEmpty.length > 0) {
+    // 会话页：命中有内容是**正确**的 —— 这正是我们要的证据
+    notes.push(
+      `会话页上 messageList 命中 ${nonEmpty.length} 个**有内容的元素**` +
+        `（${nonEmpty.slice(0, 3).map((x) => `${x.label}(文字 ${x.textLength} 字)`).join("、")}）` +
+        `——这正是真消息气泡，会话页快照对 messageList 的覆盖成立`,
+    );
+  } else if (inv.expectNonEmpty && count !== 0) {
+    // 会话页却只命中空容器 —— 可疑但不是硬伤（新会话还没消息）
+    notes.push(
+      `会话页上 messageList 命中 ${count} 个元素但**全空**——` +
+        `可能是新会话（消息还没生成），也可能是选择器不认识真气泡；` +
+        `需要更多证据才能区分`,
     );
   }
 

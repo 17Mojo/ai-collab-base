@@ -41,6 +41,7 @@
  * 退出码：0 = 至少采到一家；1 = 一家都没采到；2 = 采集器自身异常。
  */
 
+import { assessPageKind } from "./page-kind.mjs";
 import { chromium } from "playwright";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -108,6 +109,7 @@ const BOT_CHECK_HTTP_STATUS = new Set([403, 429, 503]);
 function parseArgs(argv) {
   const args = {
     platforms: null,
+    url: null,
     headed: false,
     outDir: DEFAULT_OUT_DIR,
     timeout: 30000,
@@ -119,6 +121,18 @@ function parseArgs(argv) {
     profileDir: null,
   };
   for (const raw of argv) {
+    // ★ `--url`：采**指定的一页**（N53）。
+    //
+    // 落地页是「新对话」，一条消息都没有 ⇒ messageList 必然 0 命中 ⇒
+    // 真实快照对 messageList / messageContent 的覆盖是 **0**。
+    // 要采到会话页，必须能指定 URL —— 会话 URL 只能从侧栏历史里取，
+    // `platform.url` 表达不了（它只能表达落地页）。
+    //
+    // ⚠️ 只采**一页**：多站时这个参数只对 `--platform=` 指定的单站生效，
+    // 否则就会出现「用 A 站的会话 URL 去采 B 站」这种荒谬组合。
+    if (raw.startsWith("--url=")) {
+      args.url = raw.slice("--url=".length).trim();
+    }
     if (raw.startsWith("--platform=")) {
       args.platforms = raw
         .slice("--platform=".length)
@@ -433,7 +447,9 @@ async function capturePlatform(makeContext, platform, args) {
     await injectAdapter(context, `src/platforms/${platform.module}`, platform.id);
 
     const page = await context.newPage();
-    const response = await page.goto(platform.url, {
+    // ★ `--url` 覆盖平台默认 URL（N53：采会话页）
+    const targetUrl = args.url || platform.url;
+    const response = await page.goto(targetUrl, {
       waitUntil: "domcontentloaded",
       timeout: args.timeout,
     });
@@ -479,7 +495,9 @@ async function capturePlatform(makeContext, platform, args) {
     return {
       platform: platform.id,
       name: platform.name,
-      url: platform.url,
+      // ★ 实际采集的 URL（`--url` 覆盖后与 platform.url 可能不同）——
+      //   页种判定与 sidecar 都要用它。
+      url: page.url(),
       httpStatus,
       composerAppeared,
       env: env.state,
@@ -492,10 +510,14 @@ async function capturePlatform(makeContext, platform, args) {
 }
 
 async function main() {
+  // ⚠️ 顺序要紧：先 parseArgs，再过冻结闸门 ——
+  // 闸门要读 args.platforms，而 args 在 parseArgs 之后才有。
+  // （2026-11-20 插闸门时放错了位置，这脚本一直没人单独跑过 ⇒ 一直藏着。）
+  const args = parseArgs(process.argv.slice(2));
+
   // 冻结闸门：必须在启动浏览器之前（2026-11-20）
   guardPlatforms({ sites: (args.platforms ?? PLATFORMS.map((p) => p.id)).filter(Boolean) });
 
-  const args = parseArgs(process.argv.slice(2));
   const targets = args.platforms
     ? PLATFORMS.filter((p) => args.platforms.includes(p.id))
     : PLATFORMS;
@@ -568,12 +590,28 @@ async function main() {
     }
 
     // 写 sidecar 元数据（**每家平台都写**，包括没采到的——原因要留痕）
-    const messageModel = dom ? assessMessageCountModel(dom) : null;
+    // ★ 页种判定（N53）：由**页面自身的事实**决定，不许人声明。
+    //
+    // 两个证据：URL 路径的会话特征 + 有内容的消息元素数。
+    // 「不知道」就写 unknown —— 不许猜成落地页。
+    const nonEmptyMessages = (dom?.messageListSelectors || [])
+      .filter((s) => s.matched && s.count > 0)
+      .flatMap((s) => s.samples || [])
+      .filter((x) => (x.textLength ?? 0) > 0).length;
+    const pageKindInfo = assessPageKind({
+      url: record.url || platform.url,
+      nonEmptyMessages,
+      platformId: platform.id,
+      totalMessages: dom?.messageList?.count ?? 0,
+    });
+
+    // 不变量按页种切换：落地页「命中的必须全空」，会话页反之。
+    const messageModel = dom ? assessMessageCountModel(dom, { pageKind: pageKindInfo.kind }) : null;
     const meta = {
       capturedAt: new Date().toISOString(),
       platform: platform.id,
       name: platform.name,
-      url: platform.url,
+      url: record.url || platform.url,
       locale: args.locale || "zh-CN",
       httpStatus: record.httpStatus ?? null,
       composerAppeared: record.composerAppeared ?? false,
@@ -582,6 +620,9 @@ async function main() {
       composerFound: Boolean(dom?.chatInput?.found),
       sendButtonFound: Boolean(dom?.sendButton?.found),
       messageCount: dom?.messageList?.count ?? null,
+      // ★ 页种（N53）：落地页/会话页/未知。真实快照对账段按它切换不变量。
+      pageKind: pageKindInfo.kind,
+      pageKindEvidence: pageKindInfo.reasons,
       messageListSelectors: dom?.messageListSelectors || [],
       messageContentSelectors: dom?.messageContentSelectors || [],
       typingIndicatorSelectors: dom?.typingIndicatorSelectors || [],
