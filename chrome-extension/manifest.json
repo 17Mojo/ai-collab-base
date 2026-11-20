@@ -3,7 +3,11 @@
   "name": "AI Collab System - Prompt Pack",
   "version": "1.0.0",
   "description": "AI Chat Automation with 10 Platform Adapters, NotebookLM Integration, and Pack Workflow Engine",
-  "permissions": ["storage", "activeTab", "scripting"],
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
   "_comment_host_permissions": [
     "★ 这些模式决定了扩展能碰哪些站点——写错一个字符，那个站点上就",
     "  **完全没有内容脚本**（扩展看起来装了、点了没反应）。",
@@ -63,8 +67,39 @@
         "https://chat.deepseek.com/*",
         "https://studio.stepfun.com/*"
       ],
-      "js": ["src/content/content-script.js"],
+      "js": [
+        "src/content/content-script.js"
+      ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
+        "https://kimi.moonshot.cn/*",
+        "https://kimi.com/*",
+        "https://www.kimi.com/*",
+        "https://qianwen.aliyun.com/*",
+        "https://tongyi.aliyun.com/*",
+        "https://qianwen.com/*",
+        "https://www.qianwen.com/*",
+        "https://yiyan.baidu.com/*",
+        "https://wenxin.baidu.com/*",
+        "https://chatglm.cn/*",
+        "https://yuanbao.tencent.com/*",
+        "https://longcat.ai/*",
+        "https://longcat.chat/*",
+        "https://chat.deepseek.com/*",
+        "https://studio.stepfun.com/*"
+      ],
+      "js": [
+        "src/content/main-world-server-error.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "_comment_n72": "★ N72 ①：服务端错误码采集必须跑在 MAIN world —— MV3 的 content script 默认在 ISOLATED world，改它的 window.fetch 对页面无效（2026-11-20 实测证实）。run_at 必须早于 document_idle，否则站点可能在 hook 装上之前就发过请求了。"
     }
   ],
   "action": {

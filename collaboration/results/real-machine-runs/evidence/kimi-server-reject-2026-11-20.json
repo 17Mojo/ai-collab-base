@@ -1,0 +1,13 @@
+{
+  "capturedAt": "2026-11-20T06:52:00Z",
+  "site": "kimi",
+  "api": "/apiv2/kimi.gateway.chat.v1.ChatService/Chat",
+  "httpStatus": 200,
+  "contentType": "application/connect+json",
+  "note": "★ 服务端拒答的真实响应体。HTTP 200 但业务错误码 —— 只看状态码会完全漏掉。协议是 Connect（多帧拼接），整段 JSON.parse 必然失败。",
+  "body": "\u0000\u0000\u0000\u0000\u0010{\"heartbeat\":{}}\u0000\u0000\u0000\u0000\u001b{\"eventOffset\":1,\"done\":{}}\u0002\u0000\u0000\u0001�{\"error\":{\"code\":\"resource_exhausted\",\"details\":[{\"type\":\"common.error.v1.ErrorDetail\",\"value\":\"CHUSSQoFemgtQ04SQOWSjEtpbWnogYrlpKnnmoTkurrlpKrlpJrkuobvvIzorqLpmIXkvJrlkZjlj6/ov5vlhaXkvJjlhYjpmJ/liJcaBAgBEA8\",\"debug\":{\"reason\":\"REASON_SERVER_OVERLOADED_FOR_FREE_USER\",\"localizedMessage\":{\"locale\":\"zh-CN\",\"message\":\"和Kimi聊天的人太多了，订阅会员可进入优先队列\"},\"paywall\":{\"needUpgrade\":true,\"upgradeTo\":\"LEVEL_TRIAL\"}}}]}}",
+  "parsedExpected": {
+    "code": "resource_exhausted",
+    "reason": "REASON_SERVER_OVERLOADED_FOR_FREE_USER"
+  }
+}

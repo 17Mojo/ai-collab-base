@@ -42,6 +42,16 @@ import { handleNewSession as handleNewSessionCore } from "./new-session-control.
 // 发送动作（N65）：生产路径唯一实现。抽出来是为了能在 jsdom 里验——
 // 这段逻辑内联时一条测试都没有，而它才是决定「发不发得出去」的那段。
 import { clickSendCore, getLastSend, getSendTally } from "./send-control.js";
+// 服务端错误码采集（N72 ①）：补上「服务端说了什么」这个维度。
+// 2026-11-20：kimi 服务端返回 resource_exhausted（HTTP 200 + 业务错误码），
+// 而回执只写得出「Response timeout」⇒ 排查方向整个错位。
+import {
+  installServerErrorWatch,
+  installMainWorldBridge,
+  getLastServerError,
+  getRecentServerErrors,
+  getServerErrorNear,
+} from "./server-error-watch.js";
 
 // 导入 DOM 操作工具函数
 import {
@@ -131,6 +141,16 @@ let currentConfig = null;
 let currentPlatformId = null;
 
 /**
+ * 最近一次**发送动作**的时刻（N72 ①）。
+ *
+ * 用途：失败时用它筛选「与这次发送相关的服务端错误」。
+ * 为什么需要：`getLastServerError()` 给的是**最近一条**服务端错误，
+ * 而那可能是几分钟后无关的后台轮询（真机实测过：发送后 176.5s 的
+ * MessageCenter 401 会盖掉发送后 0.2s 的 Chat resource_exhausted）。
+ */
+let lastSendAt = null;
+
+/**
  * 初始化 Content Script
  */
 async function initialize() {
@@ -183,6 +203,13 @@ function failureEnvelope(error) {
       ? error.baselineCount
       : null,
     baselineContent: resolveBaselineContent(error?.baselineContent),
+    // ★ 服务端错误码（N72 ①）：这是「站点拒答」与「我们没发出去」的唯一分界。
+    //
+    // 2026-11-20：kimi 服务端返回 `resource_exhausted`（HTTP 200 + 业务错误码，
+    // reason 是 REASON_SERVER_OVERLOADED_FOR_FREE_USER），而这里之前只带
+    // `error.message` ⇒ 后台永远看不到服务端说了什么 ⇒
+    // 排查的人去调超时、改选择器、查自动化风控 —— 全错。
+    serverError: error?.serverError ?? null,
   };
 }
 
@@ -196,7 +223,7 @@ function setupEventListeners() {
         handleInjectText(message.text)
           .then(() => sendResponse({ success: true }))
           .catch((error) =>
-            sendResponse({ success: false, error: error.message }),
+            sendResponse(failureEnvelope(error)),
           );
         return true;
 
@@ -204,7 +231,7 @@ function setupEventListeners() {
         handleClickSend()
           .then(() => sendResponse({ success: true }))
           .catch((error) =>
-            sendResponse({ success: false, error: error.message }),
+            sendResponse(failureEnvelope(error)),
           );
         return true;
 
@@ -303,6 +330,10 @@ function getPageState() {
     messageCount: messages.length,
     lastSend,
     sendTally,
+    // 服务端最近一次错误（N72 ①）。没采到就是 null ——
+    // **不写「服务端正常」**：未采集 ≠ 没发生。
+    serverError: getLastServerError(),
+    serverErrors: getRecentServerErrors(3),
   };
 }
 
@@ -339,6 +370,12 @@ async function handleInjectText(text) {
  */
 async function handleClickSend() {
   if (!currentConfig) throw new Error("No adapter available");
+
+  // ★ 记下发送时刻（N72 ①）：失败时要靠它把「这次发送相关的服务端错误」
+  // 从「几分钟后无关的后台轮询错误」里挑出来。
+  //   真机实测（kimi）：发送 +0.2s 是 Chat 的 resource_exhausted，
+  //   +176.5s 是无关的 MessageCenter 401 —— 只看「最近一条」会指错原因。
+  lastSendAt = Date.now();
 
   const result = await clickSendCore({
     document,
@@ -540,6 +577,20 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         const error = new Error(verdict.code ? verdict.why : "Response timeout");
         error.code = verdict.code || RESPONSE_TIMEOUT_CODE;
         error.sendOutcome = verdict.outcome;
+        // ★ 服务端错误码（N72 ①）：这是「站点拒答」与「我们没发出去」的唯一分界。
+        // 之前两者在回执里长得一模一样（都叫 Response timeout），
+        // 于是配额/过载/会话失效这类**服务端原因**看起来像链路坏了。
+        // 优先用「发送附近」的那条（±窗口）；没有就退回「最近一条」。
+        const srv = getServerErrorNear(lastSendAt) || getLastServerError();
+        if (srv) {
+          error.serverError = {
+            code: srv.code,
+            reason: srv.reason,
+            api: srv.api,
+            httpStatus: srv.httpStatus,
+            at: srv.at,
+          };
+        }
         // 续等**再超时**时也要把基准带下去。此前这里没挂，第二次续等
         // 就会拿不到 baselineCount → 后台直接抛 RESUME_WAIT_NO_BASELINE，
         // 明明还能等却不许等了。内容基准同理。
@@ -578,3 +629,16 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
 
 // 启动
 initialize();
+
+// ── 服务端错误码采集（N72 ①）──────────────────────────────────────
+//
+// 装在**页面加载时**（而不是发送时）：站点可能在任何时刻拒答，
+// 而我们要的是「最近一次服务端说了什么」，包括发送之前发生的那些。
+//
+// 幂等：扩展重载会在同一页面里再注入一次，`installServerErrorWatch` 有防重标记。
+//
+// ⚠️ isolated world 里的 hook 对页面**无效**（页面用自己的 fetch）。
+//    真正抓错误码的是 MAIN world 那个脚本（main-world-server-error.js），
+//    它用 postMessage 报过来 —— 这里负责接收。
+installMainWorldBridge();
+installServerErrorWatch();

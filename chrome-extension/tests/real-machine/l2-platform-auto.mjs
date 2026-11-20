@@ -476,6 +476,13 @@ async function runOne(context, extId, spec, platformPolicy) {
       );
       const last = pageState?.lastSend || null;
       const tally = pageState?.sendTally || null;
+      // ★ 服务端错误码（N72 ①）：真机回执里要能一眼看到「服务端说了什么」。
+      //
+      // 2026-11-20 kimi 连挂 4 次，回执只有「Response timeout」——
+      // 真因是服务端 `resource_exhausted`（HTTP 200 + 业务错误码），
+      // 而那在旧回执里**完全看不见** ⇒ 排查绕了四个错方向。
+      const serverError = pageState?.serverError || null;
+      const serverErrors = pageState?.serverErrors || [];
       // 计数用 since（第一次发送时刻）判归属，不用最后一条的时间：
       // 页面不刷新时模块状态会一直留着，上一轮的计数会冒充本轮。
       const tallyBelongsToThisRun =
@@ -488,6 +495,8 @@ async function runOne(context, extId, spec, platformPolicy) {
           status: "unknown",
           why: "页面无 lastSend 记录（本轮没发出去，或内容脚本被重载过）",
           tally: tallyBelongsToThisRun ? tally : null,
+          serverError,
+          serverErrors,
         };
       } else {
         // 允许 2 秒时钟/传输宽容：lastSend.at 是页面侧时钟，两边同机但没有严格对齐保证
@@ -523,6 +532,11 @@ async function runOne(context, extId, spec, platformPolicy) {
           ...(belongsToThisRun
             ? {}
             : { why: "lastSend 早于本轮开始，可能是上一轮遗留的记录" }),
+          // ★ 服务端错误码（N72 ①）：这一段是今天最要紧的补齐 ——
+          // 真机回执里直接能看出「服务端说了什么」，
+          // 不用再像今天这样绕四个方向去猜。
+          serverError,
+          serverErrors,
         };
       }
     } catch (e) {

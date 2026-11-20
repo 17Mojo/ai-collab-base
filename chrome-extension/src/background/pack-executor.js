@@ -68,6 +68,65 @@ const HINT_BY_CODE = {
     "消息**没有发出去**（输入框里原文还在）——先确认页面上已登录（游客态同样能看到输入框），再重试。",
 };
 
+/**
+ * 服务端错误码 ⇒ 该给什么提示（N72 ①）。
+ *
+ * ## 为什么必须单独分一类
+ *
+ * 之前所有失败都拼同一句「如果那个网站要求先登录，请先在页面上登录再重试」。
+ * 这句话在**服务端过载**时是**误导**：2026-11-20 kimi 返回
+ * `resource_exhausted`（reason: REASON_SERVER_OVERLOADED_FOR_FREE_USER），
+ * 而提示说"去登录" ⇒ 排查的人跑去重新扫码登录 —— 而真正该做的是**等服务端恢复**。
+ *
+ * 更糟的是它会诱发**无效副作用**：让人以为登录能解决，反复重登。
+ *
+ * ## 分类判据
+ *
+ * 只看错误**码**，不看文案（文案会变，码相对稳定）：
+ *   - 配额/限流/过载 ⇒ **不重试**，等服务端
+ *   - 会话失效 ⇒ 重新登录（这才是那句默认提示真正适用的场景）
+ *   - 其它 ⇒ 保守起见按「服务端问题，不重试」处理
+ *
+ * ⚠️ **不重试**是这里最要紧的处置：重发对配额/过载**完全无效**，
+ * 只会把同一句话再发一遍（还会烧额度）。
+ */
+const SERVER_REJECT_HINTS = {
+  resource_exhausted:
+    "**服务端拒绝服务**（额度/过载，不是我们的链路问题）——别重试、也别重新登录，等服务端恢复。",
+  rate_limit: "**被服务端限流**——别重试，退避后再试。",
+  quota_exceeded: "**配额用尽**——别重试，等额度恢复或换账号。",
+  unauthenticated: "**服务端说会话已失效**——这时才该重新登录。",
+  permission_denied: "**服务端拒绝了这次请求**——先确认账号对该功能有权限。",
+};
+
+/**
+ * 服务端错误 ⇒ 提示文案 + 是否可重试。
+ *
+ * @param {{code?: string|null, reason?: string|null}|undefined} serverError
+ * @returns {{hint: string, retryable: boolean}|null}
+ */
+export function serverErrorAdvice(serverError) {
+  if (!serverError) return null;
+  const code = typeof serverError.code === "string" ? serverError.code : null;
+  const reason = typeof serverError.reason === "string" ? serverError.reason : null;
+
+  const hint = code ? SERVER_REJECT_HINTS[code] : null;
+  if (hint) {
+    // 会话失效是唯一「重新登录才有用」的一类 —— 它**可以**重试（换新会话后）。
+    const retryable = code === "unauthenticated";
+    return { hint, retryable };
+  }
+
+  // 认不出的错误码：保守 —— 按「服务端问题」处理，**不重试**。
+  // 为什么保守：重发对绝大多数服务端原因都无效，而重试会重复提问、烧额度。
+  const label = code ? `服务端错误码 ${code}` : "服务端返回了错误";
+  return {
+    hint: `**${label}**${reason ? `（${reason.slice(0, 80)}）` : ""}——这是服务端拒答，不是我们的链路问题；` +
+      `先别重试，也别重新登录，去看服务端返回的原始错误。`,
+    retryable: false,
+  };
+}
+
 function assertAIStepSucceeded(response, targetTabId) {
   if (!response || response.success !== false) return;
 
@@ -75,7 +134,12 @@ function assertAIStepSucceeded(response, targetTabId) {
     targetTabId === null || targetTabId === undefined
       ? "页面"
       : `标签页 ${targetTabId}`;
-  const hint = HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
+  // ★ 服务端错误优先于通用提示（N72 ①）：服务端拒答时，
+  // 「去重新登录」这句话是**误导**（2026-11-20 kimi 过载时就是这么误导的）。
+  const advice = serverErrorAdvice(response.serverError);
+  const hint = advice
+    ? advice.hint
+    : HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
   const error = new Error(
     `${where}没能完成这次发送：${response.error || "未知原因"}。${hint}`,
   );
@@ -83,6 +147,22 @@ function assertAIStepSucceeded(response, targetTabId) {
   // （N21）：超时若被当成「可重试」，重试就会把同一句话再发一遍。
   if (response.code) error.code = response.code;
   if (response.sendOutcome) error.sendOutcome = response.sendOutcome;
+  // ★ 服务端错误码（N72 ①）：这是「站点拒答」与「我们没发出去」的唯一分界。
+  //
+  // 2026-11-20：kimi 服务端返回 `resource_exhausted`（HTTP 200 + 业务错误码，
+  // reason 是 REASON_SERVER_OVERLOADED_FOR_FREE_USER），而回执只写得出
+  // 「Response timeout」⇒ 排查的人去调超时、改选择器、查自动化风控 —— 全错。
+  //
+  // 它与 `sendOutcome` **正交**：
+  //   sendOutcome = 我发没发出去（submitted / not-submitted / unknown）
+  //   serverError = 对方怎么说（配额 / 过载 / 会话失效 / 4xx）
+  if (response.serverError) {
+    error.serverError = response.serverError;
+    // 服务端拒答 ⇒ **默认不重试**。重发对配额/过载完全无效，
+    // 只会把同一句提示词再发一遍（还烧额度）。
+    // 唯一例外：会话失效（unauthenticated）—— 重新登录后重试有意义。
+    if (advice && advice.retryable === false) error.notRetryable = true;
+  }
   if (Number.isInteger(response.baselineCount)) {
     error.baselineCount = response.baselineCount;
   }
@@ -669,6 +749,9 @@ class PackExecutor {
       stepResult.success = true;
     } catch (error) {
       stepResult.error = error.message;
+      // ★ 服务端错误码落到 stepResult（N72 ①）：回执里要能一眼看到
+      // 「服务端说了什么」，而不只是「我们等超时了」。
+      if (error.serverError) stepResult.serverError = error.serverError;
 
       // ── 重试前的语义分流（N21 的根治）─────────────────────────────
       //

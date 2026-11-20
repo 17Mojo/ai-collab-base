@@ -20,10 +20,10 @@ console.log("=== Chrome Extension Build ===\n");
 for (const dir of [tmpDir, distDir]) {
   if (existsSync(dir)) rmSync(dir, { recursive: true });
 }
-console.log("[1/5] Cleaned output directories");
+console.log("[1/6] Cleaned output directories");
 
 // 构建 Content Script（IIFE 格式）
-console.log("\n[2/5] Building Content Script (IIFE)...");
+console.log("\n[2/6] Building Content Script (IIFE)...");
 try {
   execSync("npx vite build --config vite.config.js", {
     env: { ...process.env, BUILD_TARGET: "content-script" },
@@ -36,8 +36,22 @@ try {
   process.exit(1);
 }
 
+// 构建 MAIN world Content Script（IIFE 格式，N72 ①）
+console.log("\n[3/6] Building MAIN world Content Script (IIFE)...");
+try {
+  execSync("npx vite build --config vite.config.js", {
+    env: { ...process.env, BUILD_TARGET: "main-world" },
+    stdio: "inherit",
+    cwd: rootDir,
+  });
+  console.log("  ✅ MAIN world Content Script built");
+} catch (e) {
+  console.error("  ❌ MAIN world Content Script build failed");
+  process.exit(1);
+}
+
 // 构建 Service Worker（ESM 格式）
-console.log("\n[3/5] Building Service Worker (ESM)...");
+console.log("\n[4/6] Building Service Worker (ESM)...");
 try {
   execSync("npx vite build --config vite.config.js", {
     env: { ...process.env, BUILD_TARGET: "service-worker" },
@@ -51,7 +65,7 @@ try {
 }
 
 // 合并构建产物到 dist
-console.log("\n[4/5] Merging build outputs...");
+console.log("\n[5/6] Merging build outputs...");
 mkdirSync(distDir, { recursive: true });
 
 // 复制 CS 产物
@@ -61,6 +75,15 @@ if (existsSync(csDir)) {
     copyFileSync(resolve(csDir, file), resolve(distDir, file));
   }
   console.log("  ✅ Content Script merged");
+}
+
+// 复制 MAIN world 产物
+const mwDir = resolve(tmpDir, "mw");
+if (existsSync(mwDir)) {
+  for (const file of readdirSync(mwDir)) {
+    copyFileSync(resolve(mwDir, file), resolve(distDir, file));
+  }
+  console.log("  ✅ MAIN world Content Script merged");
 }
 
 // 复制 SW 产物
@@ -73,7 +96,7 @@ if (existsSync(swDir)) {
 }
 
 // 复制静态资源
-console.log("\n[5/5] Copying static assets...");
+console.log("\n[6/6] Copying static assets...");
 
 // manifest.json：由源 manifest **生成**（不再手写第二份 manifest.dist.json）
 // 详见 static-assets.cjs 的 buildDistManifest 注释——此前改 manifest.json

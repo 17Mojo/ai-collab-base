@@ -73,6 +73,37 @@ const configs = {
     },
   }),
 
+  // ★ MAIN world Content Script 构建（IIFE 单文件，N72 ①）
+  //
+  // 必须**单独**构建：它要跑在 MAIN world（与页面同一个 JS 世界），
+  // 才能改页面自己的 fetch/XHR。ISOLATED world 里改 fetch 对页面无效
+  // （2026-11-20 实测证实：Playwright 在 MAIN world 里看到 window.fetch 未被 patch）。
+  //
+  // 产物名固定为 main-world-server-error.js —— manifest 的
+  // content_scripts[].js 指向它（buildDistManifest 会把路径拍平）。
+  "main-world": defineConfig({
+    root: rootDir,
+    publicDir: false,
+    build: {
+      outDir: resolve(rootDir, ".vite-tmp/mw"),
+      emptyDirFirst: true,
+      minify: false,
+      sourcemap: true,
+      lib: {
+        entry: resolve(srcDir, "content/main-world-server-error.js"),
+        formats: ["iife"],
+        fileName: () => "main-world-server-error.js",
+        name: "MainWorldServerError",
+      },
+      rollupOptions: {
+        external: [],
+      },
+    },
+    resolve: {
+      alias: { "@": srcDir },
+    },
+  }),
+
   // Content Script 构建（IIFE 单文件）
   "content-script": defineConfig({
     root: rootDir,

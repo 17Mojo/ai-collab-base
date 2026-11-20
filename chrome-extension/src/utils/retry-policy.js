@@ -71,6 +71,17 @@ const LEGACY_TIMEOUT_RE = /(?:^|: )Response timeout$/;
 export function failureStrategy(error) {
   if (!error) return FAILURE_STRATEGY.RETRY;
 
+  // 0. ★ 服务端明确拒答 ⇒ 不重试（N72 ①）
+  //
+  // 为什么这条要排在最前面：服务端拒答（配额耗尽 / 过载 / 会话失效）时，
+  // **重发完全无效** —— 同一句提示词再发一遍还是被拒，而且会烧额度、
+  // 在会话里留下重复提问。而旧的策略只看错误码与文案，
+  // 服务端错误码压根不在它的视野里 ⇒ 一律走 RETRY ⇒ 无效重发。
+  //
+  // 唯一例外是会话失效（unauthenticated）：重新登录后重试是有意义的，
+  // 由 pack-executor 决定要不要标 notRetryable（它见得到 serverError.code）。
+  if (error.notRetryable === true) return FAILURE_STRATEGY.FAIL;
+
   // 1. 语义优先：有错误码就只信错误码
   if (error.code === RESPONSE_TIMEOUT_CODE) return FAILURE_STRATEGY.RESUME_WAIT;
 
