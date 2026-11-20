@@ -62,7 +62,14 @@
  * ```
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 
 /** 锁目录名（放在 profile 里，与 Chromium 自己的锁并存但不冲突） */
@@ -70,6 +77,74 @@ export const LOCK_DIR_NAME = ".ai-collab-profile-lock";
 
 /** 心跳超时：超过这个时间没更新心跳 ⇒ 视为陈旧锁（进程被强杀了） */
 export const STALE_MS = 5 * 60 * 1000;
+
+/**
+ * 事件日志的文件名（放在 profile 根目录，**不在**锁目录里 ——
+ * 锁目录会被删掉，事件必须活得更久）。
+ */
+export const EVENTS_FILE_NAME = ".ai-collab-profile-events.jsonl";
+
+/**
+ * 往 profile 的事件日志里追加一行（**append-only**）。
+ *
+ * ## 它回答什么问题（N71 ⑥）
+ *
+ * 台账 N71 的第 6 条：「审计里唯一待取证的一环（21:50 前后**谁重写了 cookie 库**）」。
+ *
+ * ⇒ 每次有人**打开这个 profile**（也就是可能改写 `Default/Cookies`），
+ *   都得留下「**什么时候、哪个 pid、干什么用**」的记录。
+ *
+ * ⇒ 而 N71① 已经保证「**所有**开浏览器的脚本都必须走 `launchGuardedContext`」
+ *   ⇒ **这份日志的覆盖面是完整的**（不是"大部分脚本都记了"）。
+ *
+ * ## 为什么是 JSONL（不是 JSON）
+ *
+ * append-only 才是**证据**：每次追加写一行 ⇒ 中途崩溃不会损坏已有记录
+ * ⇒ 也不会「重写文件时把别的进程的行抹掉」。
+ *
+ * @param {string} profilePath
+ * @param {object} event
+ */
+export function appendProfileEvent(profilePath, event) {
+  const file = join(profilePath, EVENTS_FILE_NAME);
+  const line =
+    JSON.stringify({
+      at: new Date().toISOString(),
+      pid: process.pid,
+      ...event,
+    }) +
+    "\n";
+  try {
+    appendFileSync(file, line, "utf8");
+  } catch {
+    // 记不下来**不能**影响主流程（锁是主流程，证据是副产物）
+  }
+}
+
+/**
+ * 读 profile 的事件日志（事后取证用）。
+ *
+ * @param {string} profilePath
+ * @returns {object[]}
+ */
+export function readProfileEvents(profilePath) {
+  const file = join(profilePath, EVENTS_FILE_NAME);
+  try {
+    return readFileSync(file, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((l) => {
+        try {
+          return JSON.parse(l);
+        } catch {
+          return null; // 半行（崩溃时）⇒ 跳过，不猜
+        }
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
 
 /**
  * 判断一个 pid 是否还活着。
@@ -128,6 +203,14 @@ export function acquireProfileLock(profilePath, opts = {}) {
   };
 
   const release = () => {
+    // ★ 记事件（N71 ⑥）：**释放**的时刻同样重要 ——
+    //   「cookie 库是在浏览器还开着的时候被改的，还是在关的时候被 flush 的」
+    //   ⇒ 这两个时刻对得上，才能判断改写发生在哪个阶段。
+    appendProfileEvent(profilePath, {
+      event: "release",
+      purpose,
+      profile: profilePath,
+    });
     try {
       rmSync(lockDir, { recursive: true, force: true });
     } catch {
@@ -139,6 +222,13 @@ export function acquireProfileLock(profilePath, opts = {}) {
   try {
     mkdirSync(lockDir);
     heartbeat();
+    // ★ 记事件（N71 ⑥）：谁在什么时候动了这份 profile。
+    //   开门 ⇒ 可能改写 Default/Cookies ⇒ 这就是「谁重写了 cookie 库」的线索。
+    appendProfileEvent(profilePath, {
+      event: "acquire",
+      purpose,
+      profile: profilePath,
+    });
     return {
       acquired: true,
       lockDir,
@@ -239,6 +329,14 @@ export function acquireProfileLock(profilePath, opts = {}) {
     }
     try {
       heartbeat();
+      appendProfileEvent(profilePath, {
+        event: "stolen",
+        purpose,
+        profile: profilePath,
+        previousPid: info?.pid ?? null,
+        previousPurpose: info?.purpose ?? null,
+        why: staleWhy,
+      });
       return {
         acquired: true,
         lockDir,
@@ -264,6 +362,16 @@ export function acquireProfileLock(profilePath, opts = {}) {
   }
 
   // ④ 锁是活的（或心跳超时的活进程）⇒ 拒绝
+  //    ★ 也记一笔：**「谁被拒了」+「当时占着的是谁」** ——
+  //    这两条信息一起，就是「两个实例重叠」的可读证据（N71 ⑥）。
+  appendProfileEvent(profilePath, {
+    event: "rejected",
+    purpose,
+    profile: profilePath,
+    holderPid: info?.pid ?? null,
+    holderPurpose: info?.purpose ?? null,
+    holderAlive: pidAlive,
+  });
   return {
     acquired: false,
     lockDir,

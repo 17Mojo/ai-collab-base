@@ -46,6 +46,7 @@ import {
   isPidAlive,
   LOCK_DIR_NAME,
   STALE_MS,
+  readProfileEvents,
 } from "./profile-lock.mjs";
 
 function makeProfile() {
@@ -301,4 +302,43 @@ test("★ browser-host（常驻实例启动器）也必须取锁", () => {
     /acquireProfileLock|launchGuardedContext/.test(src),
     "常驻实例也占着 profile ⇒ 它启动时也必须取锁",
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 5 · 事件日志的落点（N71 ⑥）
+//
+// 事件日志是「谁在什么时候动了这份 profile」的**唯一**证据来源。
+// ⇒ 它**必须活过锁目录**（锁目录在释放时会被整个删掉）。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 事件日志写在 profile 根目录，**不在**锁目录里（锁目录会被删）", () => {
+  const profile = makeProfile();
+  const res = acquireProfileLock(profile, { purpose: "evt" });
+  // 锁目录里不该有 events 文件
+  assert.equal(
+    existsSync(join(res.lockDir, ".ai-collab-profile-events.jsonl")),
+    false,
+    "事件日志不能放在锁目录里（释放时锁目录会被整个删掉）",
+  );
+  // 释放后，事件日志必须还在
+  res.release();
+  const evs = readProfileEvents(profile);
+  assert.ok(evs.length >= 2, "取锁与释放都要留下事件");
+  assert.ok(
+    evs.some((e) => e.event === "acquire") && evs.some((e) => e.event === "release"),
+    "事件必须同时含 acquire 与 release",
+  );
+});
+
+test("★ 被拒的事件也要记（谁被拒 + 当时占着谁 = 两个实例重叠的可读证据）", () => {
+  const profile = makeProfile();
+  const a = acquireProfileLock(profile, { purpose: "A" });
+  const b = acquireProfileLock(profile, { purpose: "B" });
+  assert.equal(b.acquired, false);
+  a.release();
+
+  const rejected = readProfileEvents(profile).filter((e) => e.event === "rejected");
+  assert.ok(rejected.length >= 1, "被拒必须记一笔");
+  assert.equal(rejected[0].purpose, "B");
+  assert.equal(rejected[0].holderPid, process.pid, "要记下当时占着的是谁");
 });
