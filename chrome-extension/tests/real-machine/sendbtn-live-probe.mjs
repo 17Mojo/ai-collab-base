@@ -42,6 +42,7 @@
  * 环境变量：URL / OUT / PROFILE / WAIT（默认 6000）
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -281,7 +282,7 @@ async function main() {
 
   log(`target → ${URL_TARGET}`);
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

@@ -24,6 +24,7 @@
  * 覆盖已存在文件时会打印一行提示（复用 evidence-paths.mjs 的同一套口径）。
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { homedir } from "node:os";
 import { dirname } from "node:path";
@@ -228,7 +229,7 @@ async function main() {
   // 冻结闸门：必须在启动浏览器之前（2026-11-20）
   guardPlatforms({ sites: CANDIDATES });
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--disable-blink-features=AutomationControlled"],

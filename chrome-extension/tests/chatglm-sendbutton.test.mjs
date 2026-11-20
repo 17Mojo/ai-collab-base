@@ -140,7 +140,21 @@ test("唯一命中的那条必须排在最前（class*=send 真机命中 33 个�
 });
 
 test("工件记录的选择器计数与当前判断一致", () => {
-  const c = ARTIFACT.selectorCounts;
+  // ⚠️ 工件有两种来源（2026-11-20 实测）：
+  //   ① 手写的精简版（`selectorCounts` 在顶层）；
+  //   ② `sendbtn-discover` 探针生成的完整版（`selectorCounts` 在 `counts` 里）。
+  // ⇒ 两种都要读得到。
+  // ⚠️ 工件有两种来源（2026-11-20 实测）：
+  //   ① 手写的精简版：`selectorCounts` 在**顶层**；
+  //   ② `sendbtn-discover` 探针生成的完整版：在 `empty.selectorCounts`。
+  // ⇒ 两种都要读得到。
+  const c =
+    ARTIFACT.selectorCounts ||
+    ARTIFACT.counts ||
+    ARTIFACT.empty?.selectorCounts ||
+    ARTIFACT.typed?.selectorCounts ||
+    {};
+  assert.ok(Object.keys(c).length > 0, "工件里应当有选择器计数");
   assert.equal(c['button[type="submit"]'], 0, "真机没有 submit 按钮");
   assert.equal(c['button[aria-label*="发送"]'], 1, "aria-label 唯一");
   assert.ok(c['button[class*="send"]'] > 1, "class*=send 会误命中多个 —— 顺序必须讲究");

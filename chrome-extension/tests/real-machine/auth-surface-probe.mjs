@@ -43,6 +43,7 @@
  *   OUT      输出 JSON
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -132,7 +133,7 @@ async function main() {
     return spec;
   });
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

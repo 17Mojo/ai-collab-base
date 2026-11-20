@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-11-20T21:30:13.509249",
+  "note": "★ N71 的一个**实例重叠**现场证据（2026-11-20 21:26）。起常驻实例时 exitCode=21（profile 被占用），lsof 查出 PID 30929 仍占着 profile。",
+  "pid": 30929,
+  "cwd": "/Users/raymondna/Documents/AI-collab/ai-collab-base/chrome-extension",
+  "binary": "Google Chrome for Testing (playwright chromium-1217)",
+  "singletonLockTarget": "192.168.10.9-30929",
+  "openProfileFdCount": 152,
+  "sampleOpenPaths": [
+    "Support/rm-qianwen-l2-profile/BrowserMetrics/BrowserMetrics-6B004AA2-78D1.pma",
+    "Support/rm-qianwen-l2-profile/ShaderCache/index",
+    "Support/rm-qianwen-l2-profile/ShaderCache/data_0",
+    "Support/rm-qianwen-l2-profile/ShaderCache/data_1",
+    "Support/rm-qianwen-l2-profile/ShaderCache/data_2",
+    "Support/rm-qianwen-l2-profile/ShaderCache/data_3"
+  ],
+  "impact": "孤儿进程占着共享 profile ⇒ ① 新实例起不来（exitCode=21）；② 更危险的是**两个都起得来**时互相抹 cookie（N71 第 3 条的机制）。",
+  "resolution": "本次先杀掉孤儿再起常驻实例；根治靠 profile-lock（单实例锁）。"
+}

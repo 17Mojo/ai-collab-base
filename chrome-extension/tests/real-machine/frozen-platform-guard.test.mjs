@@ -34,7 +34,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync , existsSync} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,6 +48,21 @@ function scripts() {
 }
 
 /** 这个脚本会不会打开站点页面 */
+/**
+ * **组件模块**（不是可执行脚本）：只提供能力，不决定去哪个站。
+ *
+ * 2026-11-20 新增 `profile-lock.mjs`（N71 ① 的单实例锁）——
+ * 它里面也有 `launchPersistentContext`（因为它是那个调用的**包装层**），
+ * 于是被 `touchesSites` 判成「会打开站点页面的脚本」⇒ 被要求接冻结闸门。
+ *
+ * ⚠️ 但它**不该**接冻结闸门：闸门要拦的是「**这次要碰哪些站**」，
+ * 而组件层根本不知道站点（站点是调用方给的）。
+ *
+ * ⇒ 单独列出组件模块，并**另加一条守护**（见下方）确保它们
+ *   自己不会 `.goto()` 任何站点 —— 那样它们确实碰不到冻结站。
+ */
+const COMPONENT_MODULES = new Set(["profile-lock.mjs", "browser-attach.mjs", "browser-host.mjs"]);
+
 function touchesSites(src) {
   return (
     /launchPersistentContext/.test(src) ||
@@ -69,7 +84,9 @@ function hasFreezeGuard(src) {
 }
 
 const all = scripts();
-const touching = all.filter((f) => touchesSites(readFileSync(f, "utf8")));
+const touching = all.filter(
+  (f) => touchesSites(readFileSync(f, "utf8")) && !COMPONENT_MODULES.has(f.split("/").pop()),
+);
 const unguarded = touching.filter((f) => !hasFreezeGuard(readFileSync(f, "utf8")));
 
 // ─────────────────────────────────────────────────────────────────────
@@ -85,6 +102,22 @@ test("每个会打开站点页面的真机脚本都必须接冻结闸门", () =>
       `接法：import { assertPlatformAllowed } from "./platform-freeze.mjs";\n` +
       `      assertPlatformAllowed(PLATFORM, { allowFrozen: ALLOW_FROZEN });  // 必须在启动浏览器之前`,
   );
+});
+
+test("★ 组件模块自己不得 goto 任何站点（它们被豁免闸门，靠这条兜住）", () => {
+  // 组件模块被豁免冻结闸门的前提是：它们**碰不到站点**。
+  // ⇒ 它们不得出现 `.goto(` / `.newPage(` / 站点 URL。
+  const offenders = [];
+  for (const name of COMPONENT_MODULES) {
+    const p = join(HERE, name);
+    if (!existsSync(p)) continue;
+    const src = readFileSync(p, "utf8");
+    if (/\.goto\s*\(/.test(src)) offenders.push(`${name}（有 .goto()）`);
+    if (/https?:\/\/(www\.)?(chatgpt|claude|gemini|deepseek|kimi|longcat|qianwen|yiyan|yuanbao|chatglm|stepfun)\./.test(src)) {
+      offenders.push(`${name}（硬编码了站点 URL）`);
+    }
+  }
+  assert.deepEqual(offenders, [], offenders.join("; "));
 });
 
 test("盘点本身不是空转（判据写坏了要能看出来）", () => {

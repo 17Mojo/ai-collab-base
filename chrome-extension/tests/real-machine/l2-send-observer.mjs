@@ -67,6 +67,7 @@
  * 产出：tests/real-machine/evidence/L2-<platform>-<ts>.json
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -335,7 +336,7 @@ async function openContext(args) {
   };
 
   if (args.profileDir) {
-    const context = await chromium.launchPersistentContext(resolve(args.profileDir), {
+    const context = await launchGuardedContext(chromium, resolve(args.profileDir), {
       channel: args.channel,
       ...opts,
     });

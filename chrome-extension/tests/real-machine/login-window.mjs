@@ -29,6 +29,7 @@
  * 环境变量：URL 或 PLATFORM / WAIT_MIN（默认 15）/ PROFILE
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { homedir } from "node:os";
 import { guardPlatforms } from "./freeze-guard.mjs";
@@ -68,7 +69,7 @@ log(`等你 ${WAIT_MIN} 分钟。**本脚本不做任何登录判定** —— �
 // 必须在这一行之前 —— 页面一旦打开，闸门再抛错也晚了。
 guardPlatforms({ platform: PLATFORM, url: PLATFORM ? undefined : URL_TARGET });
 
-const context = await chromium.launchPersistentContext(PROFILE, {
+const context = await launchGuardedContext(chromium, PROFILE, {
   headless: false,
   viewport: null,
   args: ["--no-first-run", "--no-default-browser-check"],

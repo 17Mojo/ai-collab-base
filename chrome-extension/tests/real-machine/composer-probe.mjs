@@ -41,6 +41,7 @@
  *   BAND     右侧带宽像素（默认 80）
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -223,7 +224,7 @@ async function main() {
   const target = resolveTarget();
   log(`${target.id} → ${target.url}`);
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

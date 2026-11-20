@@ -41,6 +41,7 @@
  * 退出码：0 = 至少采到一家；1 = 一家都没采到；2 = 采集器自身异常。
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { assessPageKind } from "./page-kind.mjs";
 import { chromium } from "playwright";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -548,7 +549,7 @@ async function main() {
   };
   const browser = args.profileDir ? null : await chromium.launch(launchOptions);
   const makeContext = args.profileDir
-    ? () => chromium.launchPersistentContext(args.profileDir, { ...launchOptions, ...contextOptions })
+    ? () => launchGuardedContext(chromium, args.profileDir, { ...launchOptions, ...contextOptions })
     : () => browser.newContext(contextOptions);
 
   const summary = [];

@@ -46,6 +46,7 @@
  *   WAIT   页面加载后等待毫秒（默认 6000；等虚拟列表渲染）
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -104,7 +105,7 @@ async function main() {
   // 冻结闸门：必须在启动浏览器之前（2026-11-20）
   guardPlatforms({ url: URL_ARG || "https://chat.deepseek.com/" });
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

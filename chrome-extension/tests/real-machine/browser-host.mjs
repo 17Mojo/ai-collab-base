@@ -28,6 +28,7 @@
  *   node tests/real-machine/browser-host.mjs stop
  */
 
+import { acquireProfileLock } from "./profile-lock.mjs";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -112,6 +113,31 @@ export async function serveHost({
 
   mkdirSync(RUNTIME_DIR, { recursive: true });
   writeFileSync(PID_FILE, String(process.pid));
+
+  // ★ 单实例锁（N71 ①）：常驻实例**也占着**这份 profile ⇒ 它启动时也要取锁。
+  //
+  // 为什么这里必须取锁：常驻实例是**长期**持有 profile 的那个 ——
+  // 它不取锁的话，别的脚本能同时开同一 profile ⇒ 两边都写 `Default/Cookies`
+  // ⇒ 后写的覆盖先写的 ⇒ 登录态被无声抹掉（N71 第 3 条）。
+  //
+  // ⚠️ 常驻实例**不释放锁**（它要一直占着）⇒ 锁会随进程退出而变陈旧
+  //   （持有进程不存在 ⇒ 可 force 接管）。
+  const lock = acquireProfileLock(profile, {
+    purpose: "browser-host（常驻实例）",
+    force: process.env.PROFILE_LOCK_FORCE === "1",
+  });
+  if (!lock.acquired) {
+    console.error(
+      `[profile-lock] 拒绝启动常驻实例：${profile}\n` +
+        `  持有者：${lock.holder}\n` +
+        `  原因：${lock.reason}\n` +
+        `  ⇒ 已有实例占着这份 profile（两个实例同时开 ⇒ 互相抹 cookie，N71）。`,
+    );
+    process.exit(3);
+  }
+  if (lock.stolen) {
+    console.warn(`[profile-lock] 接管了陈旧锁（${lock.reason}）；上一任：${lock.holder}`);
+  }
 
   const context = await chromium.launchPersistentContext(profile, {
     headless: false,

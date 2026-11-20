@@ -54,6 +54,7 @@
  * 或显式设 OUT/SHOT。
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -103,7 +104,7 @@ async function main() {
   for (const s of cleared.skipped) log(`缓存不存在（跳过）: ${s}`);
 
   log("启动自动化 Chromium（挂载 dist 扩展）…");
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: [

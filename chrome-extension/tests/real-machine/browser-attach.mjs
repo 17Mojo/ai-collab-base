@@ -12,6 +12,7 @@
  *   - attached 时**不要清 SW 缓存**：那是在别人正在用的 profile 上动土。
  */
 
+import { acquireProfileLock } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
 import { DEFAULT_PROFILE, EXT_DIR, HOST_URL, probeHost } from "./browser-host.mjs";
@@ -82,6 +83,35 @@ export async function attachOrLaunch({
       "--no-default-browser-check",
     ],
   };
+  // ★ 单实例锁（N71 ①）：**自己开浏览器**时必须互斥。
+  //
+  // 为什么在这里（而不是调用方）：
+  // - 本模块**才知道**这次会不会自己开浏览器（接常驻实例时**不该**取锁，
+  //   否则是自己跟自己抢）；
+  // - 所有走本模块的脚本**一次性**都被覆盖，不需要逐个脚本记得加锁。
+  //
+  // N71 第 3 条的机制：两个实例同时开同一 profile，各自写 `Default/Cookies`
+  // ⇒ 后写的覆盖先写的 ⇒ 登录态被无声抹掉（BDUSS 直接消失）。
+  //
+  // 退出码 3 刻意与其他退出码区分 ⇒ 一眼看出「是锁挡住了，不是环境坏了」。
+  const lock = acquireProfileLock(profile, {
+    purpose: "browser-attach",
+    force: process.env.PROFILE_LOCK_FORCE === "1",
+  });
+  if (!lock.acquired) {
+    console.error(
+      `[profile-lock] 拒绝并发开 ${profile}\n` +
+        `  持有者：${lock.holder}\n` +
+        `  原因：${lock.reason}\n` +
+        `  ⇒ 两个实例同时开同一 profile 会互相抹掉 cookie（N71）。` +
+        `请先结束另一个实例；确认它已死可用 PROFILE_LOCK_FORCE=1 接管陈旧锁。`,
+    );
+    process.exit(3);
+  }
+  if (lock.stolen) {
+    log(`⚠️ 接管了陈旧锁（${lock.reason}）；上一任：${lock.holder}`);
+  }
+
   const context = await chromium.launchPersistentContext(profile, launchOptions);
   return {
     context,
@@ -89,6 +119,7 @@ export async function attachOrLaunch({
     attached: false,
     release: async () => {
       await context.close().catch(() => {});
+      lock.release();
     },
   };
 }

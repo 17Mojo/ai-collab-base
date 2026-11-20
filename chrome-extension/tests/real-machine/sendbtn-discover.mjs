@@ -37,6 +37,7 @@
  * 环境变量：PLATFORM（必填，yuanbao|yiyan|kimi|chatglm）/ URL / OUT / PROFILE / WAIT
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -117,6 +118,32 @@ function discover({ composerSels, draftText }) {
   const CONTROL =
     'button, [role="button"], input[type="submit"], a, img, svg, ' +
     '[class*="send" i], [class*="btn" i], [id*="send" i]';
+
+  // ★ 各候选选择器的命中数（歧义度证据）
+  //
+  // 2026-11-20 实测（chatglm）：`button[class*="send"]` 真机命中 **33 个**
+  // ⇒ 用它当选择器会误命中一堆。而 `button.send-button` 只命中 1 个。
+  //
+  // ⇒ 「选择器的歧义度」是**必须留档的事实** ——
+  // 它解释了为什么 adapter 的选择器顺序必须讲究（唯一命中的那条排最前）。
+  //
+  // ⚠️ 必须**内联**在 evaluate 的函数体里：`page.evaluate` 会把函数
+  //   序列化后独立执行 ⇒ 引用外部定义的函数会 ReferenceError（2026-11-20 实测）。
+  const counts = {};
+  for (const sel of [
+    'button[type="submit"]',
+    'button[aria-label*="发送"]',
+    'button[class*="send"]',
+    'button.send-button',
+    'div[role="button"]',
+    '[role="button"]',
+  ]) {
+    try {
+      counts[sel] = document.querySelectorAll(sel).length;
+    } catch {
+      counts[sel] = -1; // 无效选择器
+    }
+  }
 
   const r2 = (el) => {
     const r = el.getBoundingClientRect();
@@ -249,6 +276,8 @@ function discover({ composerSels, draftText }) {
   return {
     ok: true,
     draftText,
+    // ★ 各候选选择器的命中数（歧义度证据）
+    selectorCounts: counts,
     composerRect: r2(comp),
     composerTag: comp.tagName.toLowerCase(),
     composerCls: String(comp.className || "").slice(0, 140),
@@ -327,7 +356,7 @@ async function main() {
   const targetUrl = process.env.URL || site.url;
   log(`site=${PLATFORM} → ${targetUrl}`);
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

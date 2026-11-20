@@ -36,6 +36,7 @@
  * 「未验证（登录墙 / 人机校验）」不计为 failed——它是环境限制，不是回归结论。
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { build } from "esbuild";
 import { writeFileSync } from "node:fs";
@@ -686,7 +687,7 @@ async function main() {
   // 没有它就只能验证「公开首屏」的 DOM。
   const browser = args.profileDir ? null : await chromium.launch(launchOptions);
   const persistentContext = args.profileDir
-    ? await chromium.launchPersistentContext(args.profileDir, launchOptions)
+    ? await launchGuardedContext(chromium, args.profileDir, launchOptions)
     : null;
 
   const results = [];

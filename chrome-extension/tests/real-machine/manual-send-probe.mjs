@@ -28,6 +28,7 @@
  * 输出：JSON 时间线 + 每个变化点的 PNG 截图。跑完把截图当证据看，不要只看文本量。
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -83,7 +84,7 @@ async function main() {
     return s;
   });
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
+  const context = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

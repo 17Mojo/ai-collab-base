@@ -23,6 +23,7 @@
  * 与 N61 记的是同一种错）。
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname } from "node:path";
@@ -136,7 +137,7 @@ async function main() {
     process.exit(1);
   }
 
-  const ctx = await chromium.launchPersistentContext(PROFILE, {
+  const ctx = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

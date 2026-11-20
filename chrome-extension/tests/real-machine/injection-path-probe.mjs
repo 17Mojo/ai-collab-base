@@ -35,6 +35,7 @@
  * 退出码：0 = 注入链路全过；1 = 有平台没通过；2 = 探针自身异常。
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -146,8 +147,7 @@ async function readEditorState(page) {
  * @returns {Promise<object>}
  */
 async function probePlatform(platform, args) {
-  const context = await chromium.launchPersistentContext(
-    args.profileDir || undefined,
+  const context = await launchGuardedContext(chromium, args.profileDir || undefined,
     {
       channel: args.channel,
       headless: !args.headed,

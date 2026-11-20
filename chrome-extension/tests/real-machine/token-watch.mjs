@@ -22,6 +22,7 @@
  *   node tests/real-machine/token-watch.mjs --once           # 只采一次就退出
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -139,7 +140,7 @@ async function main() {
   guardPlatforms({ sites: TARGETS.map((t) => t.id) });
 
   mkdirSync(OUT_DIR, { recursive: true });
-  const ctx = await chromium.launchPersistentContext(PROFILE, {
+  const ctx = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

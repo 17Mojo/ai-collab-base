@@ -57,6 +57,7 @@
  *   UNFROZEN_BY  放行留痕（默认 "user-approved-2026-11-18-chevron-probe"）
  */
 
+import { launchGuardedContext } from "./profile-lock.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -185,7 +186,7 @@ async function main() {
   guardPlatforms({ url: URL_ARG });
 
   mkdirSync(dirname(OUT), { recursive: true });
-  const ctx = await chromium.launchPersistentContext(PROFILE, {
+  const ctx = await launchGuardedContext(chromium, PROFILE, {
     headless: false,
     viewport: null,
     args: ["--no-first-run", "--no-default-browser-check"],

@@ -1,52 +1,1803 @@
 {
-  "capturedAt": "2026-11-20T07:21:11.759Z",
-  "platform": "chatglm",
-  "url": "https://chatglm.cn/main",
-  "note": "★ N68 第四站。WAF 只拦 /main/alltoolsdetail 这一个路径，/main 正常（2026-11-20 实测）。",
-  "selectorCounts": {
-    "button[type=\"submit\"]": 0,
-    "button[aria-label*=\"发送\"]": 1,
-    "button[class*=\"send\"]": 33,
-    "button.send-button": 1
+  "generatedAt": "2026-11-20T13:43:30.790Z",
+  "mode": "sendbtn-discover-probe",
+  "site": "chatglm",
+  "targetUrl": "https://chatglm.cn/main",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "purpose": "N68：在不知道按钮形状的前提下，靠「空态禁用 → 有字态可用」的状态跃迁反推发送控件，为 adapter 选择器提供真机依据。",
+  "sideEffects": "未发送、未点击任何控件。唯一改动是注入一段草稿并清空（已复核 composerValue 回到空串）。",
+  "login": {
+    "loggedIn": false,
+    "why": "页面上仍有登录入口「登录」(button.general-home__login-button)，游客态",
+    "accountUnverified": null
+  },
+  "empty": {
+    "ok": true,
+    "draftText": "",
+    "selectorCounts": {
+      "button[type=\"submit\"]": 0,
+      "button[aria-label*=\"发送\"]": 1,
+      "button[class*=\"send\"]": 18,
+      "button.send-button": 1,
+      "div[role=\"button\"]": 1,
+      "[role=\"button\"]": 1
+    },
+    "composerRect": {
+      "x": 307,
+      "y": 349,
+      "w": 874,
+      "h": 54
+    },
+    "composerTag": "textarea",
+    "composerCls": "el-textarea__inner",
+    "composerValue": "",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "input-area",
+      "rect": {
+        "x": 295,
+        "y": 337,
+        "w": 898,
+        "h": 118
+      },
+      "controlCount": 9
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "textarea",
+        "id": "el-id-6059-51",
+        "cls": "el-textarea__inner",
+        "rect": {
+          "x": 307,
+          "y": 349,
+          "w": 874,
+          "h": 54
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "",
+        "cls": "el-textarea chat-textarea",
+        "rect": {
+          "x": 307,
+          "y": 349,
+          "w": 874,
+          "h": 54
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "",
+        "cls": "input-area",
+        "rect": {
+          "x": 295,
+          "y": 337,
+          "w": 898,
+          "h": 118
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "input-box-wrapper",
+        "rect": {
+          "x": 295,
+          "y": 337,
+          "w": 898,
+          "h": 118
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-sender",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 120
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-footer",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 120
+        },
+        "controlCount": 10
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "general-home__composer",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 164
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "",
+        "cls": "general-home__content",
+        "rect": {
+          "x": 294,
+          "y": 186,
+          "w": 900,
+          "h": 486
+        },
+        "controlCount": 24
+      },
+      {
+        "level": 8,
+        "tag": "section",
+        "id": "",
+        "cls": "general-home__hero",
+        "rect": {
+          "x": 294,
+          "y": 186,
+          "w": 900,
+          "h": 486
+        },
+        "controlCount": 24
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.tool-icon-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "添加",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 307,
+          "y": 411,
+          "w": 32,
+          "h": 32
+        },
+        "rightGap": 854,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<button data-v-a5e26573=\"\" type=\"button\" class=\"tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger\" aria-label=\"添加\"><svg data-v-a5e26573=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 24 24\" class=\"tool-icon-image text-[16px]\"><path fill=\"currentColor\" d=\"M11.25 22V2a.75.75 0 0 1 1.5 0v20a.75.75 0 0 1-1.5 0\"></path><path fill=\"currentColor\" d=\"M22 11.25a.75.75 0 0 1 0 1.5H2a.75.75 0 0 1 0-1.5z\"></path></svg></button>",
+        "sig": "tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|32x32"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 315,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 862,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<svg data-v-a5e26573=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 24 24\" class=\"tool-icon-image text-[16px]\"><path fill=\"currentColor\" d=\"M11.25 22V2a.75.75 0 0 1 1.5 0v20a.75.75 0 0 1-1.5 0\"></path><path fill=\"currentColor\" d=\"M22 11.25a.75.75 0 0 1 0 1.5H2a.75.75 0 0 1 0-1.5z\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|16x16"
+      },
+      {
+        "key": "button.mode-switch__item[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "mode-switch__item mode-switch__item--active",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 349,
+          "y": 413,
+          "w": 56,
+          "h": 28
+        },
+        "rightGap": 788,
+        "bottomGap": 14,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"mode-switch__item mode-switch__item--active\"> 对话 </button>",
+        "sig": "mode-switch__item mode-switch__item--active||false|1|pointer|auto|56x28"
+      },
+      {
+        "key": "button.mode-switch__item[2]",
+        "tag": "button",
+        "id": "",
+        "cls": "mode-switch__item el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 405,
+          "y": 413,
+          "w": 56,
+          "h": 28
+        },
+        "rightGap": 732,
+        "bottomGap": 14,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"mode-switch__item el-tooltip__trigger el-tooltip__trigger\"> 任务 </button>",
+        "sig": "mode-switch__item el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|56x28"
+      },
+      {
+        "key": "div.send-action[1]",
+        "tag": "div",
+        "id": "",
+        "cls": "send-action",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 958,
+          "y": 411,
+          "w": 223,
+          "h": 32
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "auto",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<div data-v-dccaa268=\"\" class=\"send-action\"><span data-v-f2d6ba41=\"\" class=\"el-tooltip__trigger\"><button data-v-f2d6ba41=\"\" type=\"button\" class=\"think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger\"><span data-v-f2d6ba41=\"\">GLM-5.3-Flash</span><span data-v-f2d6ba41=\"\" class=\"think-text\">快速</span><svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg></button></span><!----><button data-v-dccaa268=\"\" type=\"button\" class=\"send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button></div>",
+        "sig": "send-action||false|1|auto|auto|223x32"
+      },
+      {
+        "key": "button.think-mode-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 958,
+          "y": 411,
+          "w": 175,
+          "h": 32
+        },
+        "rightGap": 60,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "inline-flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button data-v-f2d6ba41=\"\" type=\"button\" class=\"think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger\"><span data-v-f2d6ba41=\"\">GLM-5.3-Flash</span><span data-v-f2d6ba41=\"\" class=\"think-text\">快速</span><svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg></button>",
+        "sig": "think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|175x32"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1109,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 68,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|16x16"
+      },
+      {
+        "key": "button.send-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "发送",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1133,
+          "y": 411,
+          "w": 48,
+          "h": 32
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "0.3",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>",
+        "sig": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger||false|0.3|not-allowed|auto|48x32"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1149,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 28,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|not-allowed|auto|16x16"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 0,
+        "first": null
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 67,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "chat-sender",
+          "ariaLabel": "",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 294,
+            "y": 336,
+            "w": 900,
+            "h": 120
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "auto",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 1,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1133,
+            "y": 411,
+            "w": 48,
+            "h": 32
+          },
+          "style": {
+            "opacity": "0.3",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "sidebar-profile-points-menu__row is-compact is-clickable",
+          "ariaLabel": "",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 54,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "sidebar-header-action sidebar-header-action--collapsed",
+          "ariaLabel": "展开侧边栏",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 9,
+            "y": 14,
+            "w": 32,
+            "h": 32
+          },
+          "style": {
+            "opacity": "0",
+            "cursor": "pointer",
+            "pointerEvents": "none",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      }
+    }
+  },
+  "typed": {
+    "ok": true,
+    "draftText": "N68 探针草稿（不会发送）",
+    "selectorCounts": {
+      "button[type=\"submit\"]": 0,
+      "button[aria-label*=\"发送\"]": 1,
+      "button[class*=\"send\"]": 18,
+      "button.send-button": 1,
+      "div[role=\"button\"]": 1,
+      "[role=\"button\"]": 1
+    },
+    "composerRect": {
+      "x": 307,
+      "y": 349,
+      "w": 874,
+      "h": 54
+    },
+    "composerTag": "textarea",
+    "composerCls": "el-textarea__inner is-focus",
+    "composerValue": "N68 探针草稿（不会发送）",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "input-area",
+      "rect": {
+        "x": 295,
+        "y": 337,
+        "w": 898,
+        "h": 118
+      },
+      "controlCount": 9
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "textarea",
+        "id": "el-id-6059-51",
+        "cls": "el-textarea__inner is-focus",
+        "rect": {
+          "x": 307,
+          "y": 349,
+          "w": 874,
+          "h": 54
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "",
+        "cls": "el-textarea chat-textarea",
+        "rect": {
+          "x": 307,
+          "y": 349,
+          "w": 874,
+          "h": 54
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "",
+        "cls": "input-area",
+        "rect": {
+          "x": 295,
+          "y": 337,
+          "w": 898,
+          "h": 118
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "input-box-wrapper",
+        "rect": {
+          "x": 295,
+          "y": 337,
+          "w": 898,
+          "h": 118
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-sender",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 120
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-footer",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 120
+        },
+        "controlCount": 10
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "general-home__composer",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 164
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "",
+        "cls": "general-home__content",
+        "rect": {
+          "x": 294,
+          "y": 186,
+          "w": 900,
+          "h": 334
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 8,
+        "tag": "section",
+        "id": "",
+        "cls": "general-home__hero",
+        "rect": {
+          "x": 294,
+          "y": 186,
+          "w": 900,
+          "h": 334
+        },
+        "controlCount": 16
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.tool-icon-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "添加",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 307,
+          "y": 411,
+          "w": 32,
+          "h": 32
+        },
+        "rightGap": 854,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<button data-v-a5e26573=\"\" type=\"button\" class=\"tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger\" aria-label=\"添加\"><svg data-v-a5e26573=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 24 24\" class=\"tool-icon-image text-[16px]\"><path fill=\"currentColor\" d=\"M11.25 22V2a.75.75 0 0 1 1.5 0v20a.75.75 0 0 1-1.5 0\"></path><path fill=\"currentColor\" d=\"M22 11.25a.75.75 0 0 1 0 1.5H2a.75.75 0 0 1 0-1.5z\"></path></svg></button>",
+        "sig": "tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|32x32"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 315,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 862,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<svg data-v-a5e26573=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 24 24\" class=\"tool-icon-image text-[16px]\"><path fill=\"currentColor\" d=\"M11.25 22V2a.75.75 0 0 1 1.5 0v20a.75.75 0 0 1-1.5 0\"></path><path fill=\"currentColor\" d=\"M22 11.25a.75.75 0 0 1 0 1.5H2a.75.75 0 0 1 0-1.5z\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|16x16"
+      },
+      {
+        "key": "button.mode-switch__item[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "mode-switch__item mode-switch__item--active",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 349,
+          "y": 413,
+          "w": 56,
+          "h": 28
+        },
+        "rightGap": 788,
+        "bottomGap": 14,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"mode-switch__item mode-switch__item--active\"> 对话 </button>",
+        "sig": "mode-switch__item mode-switch__item--active||false|1|pointer|auto|56x28"
+      },
+      {
+        "key": "button.mode-switch__item[2]",
+        "tag": "button",
+        "id": "",
+        "cls": "mode-switch__item el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 405,
+          "y": 413,
+          "w": 56,
+          "h": 28
+        },
+        "rightGap": 732,
+        "bottomGap": 14,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"mode-switch__item el-tooltip__trigger el-tooltip__trigger\"> 任务 </button>",
+        "sig": "mode-switch__item el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|56x28"
+      },
+      {
+        "key": "div.send-action[1]",
+        "tag": "div",
+        "id": "",
+        "cls": "send-action",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 958,
+          "y": 411,
+          "w": 223,
+          "h": 32
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "auto",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<div data-v-dccaa268=\"\" class=\"send-action\"><span data-v-f2d6ba41=\"\" class=\"el-tooltip__trigger\"><button data-v-f2d6ba41=\"\" type=\"button\" class=\"think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger\"><span data-v-f2d6ba41=\"\">GLM-5.3-Flash</span><span data-v-f2d6ba41=\"\" class=\"think-text\">快速</span><svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg></button></span><!----><button data-v-dccaa268=\"\" type=\"button\" class=\"send-button el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button></div>",
+        "sig": "send-action||false|1|auto|auto|223x32"
+      },
+      {
+        "key": "button.think-mode-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 958,
+          "y": 411,
+          "w": 175,
+          "h": 32
+        },
+        "rightGap": 60,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "inline-flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button data-v-f2d6ba41=\"\" type=\"button\" class=\"think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger\"><span data-v-f2d6ba41=\"\">GLM-5.3-Flash</span><span data-v-f2d6ba41=\"\" class=\"think-text\">快速</span><svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg></button>",
+        "sig": "think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|175x32"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1109,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 68,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|16x16"
+      },
+      {
+        "key": "button.send-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "send-button el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "发送",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1133,
+          "y": 411,
+          "w": 48,
+          "h": 32
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"send-button el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>",
+        "sig": "send-button el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|48x32"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1149,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 28,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|16x16"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 0,
+        "first": null
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 67,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "chat-sender",
+          "ariaLabel": "",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 294,
+            "y": 336,
+            "w": 900,
+            "h": 120
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "auto",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 1,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "send-button el-tooltip__trigger el-tooltip__trigger",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1133,
+            "y": 411,
+            "w": 48,
+            "h": 32
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "sidebar-profile-points-menu__row is-compact is-clickable",
+          "ariaLabel": "",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 50,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "sidebar-header-action sidebar-header-action--collapsed",
+          "ariaLabel": "展开侧边栏",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 9,
+            "y": 14,
+            "w": 32,
+            "h": 32
+          },
+          "style": {
+            "opacity": "0",
+            "cursor": "pointer",
+            "pointerEvents": "none",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      }
+    }
+  },
+  "afterClear": {
+    "ok": true,
+    "draftText": "",
+    "selectorCounts": {
+      "button[type=\"submit\"]": 0,
+      "button[aria-label*=\"发送\"]": 1,
+      "button[class*=\"send\"]": 18,
+      "button.send-button": 1,
+      "div[role=\"button\"]": 1,
+      "[role=\"button\"]": 1
+    },
+    "composerRect": {
+      "x": 307,
+      "y": 349,
+      "w": 874,
+      "h": 54
+    },
+    "composerTag": "textarea",
+    "composerCls": "el-textarea__inner is-focus",
+    "composerValue": "",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "input-area",
+      "rect": {
+        "x": 295,
+        "y": 337,
+        "w": 898,
+        "h": 118
+      },
+      "controlCount": 9
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "textarea",
+        "id": "el-id-6059-51",
+        "cls": "el-textarea__inner is-focus",
+        "rect": {
+          "x": 307,
+          "y": 349,
+          "w": 874,
+          "h": 54
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "",
+        "cls": "el-textarea chat-textarea",
+        "rect": {
+          "x": 307,
+          "y": 349,
+          "w": 874,
+          "h": 54
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "",
+        "cls": "input-area",
+        "rect": {
+          "x": 295,
+          "y": 337,
+          "w": 898,
+          "h": 118
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "input-box-wrapper",
+        "rect": {
+          "x": 295,
+          "y": 337,
+          "w": 898,
+          "h": 118
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-sender",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 120
+        },
+        "controlCount": 9
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-footer",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 120
+        },
+        "controlCount": 10
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "general-home__composer",
+        "rect": {
+          "x": 294,
+          "y": 336,
+          "w": 900,
+          "h": 164
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "",
+        "cls": "general-home__content",
+        "rect": {
+          "x": 294,
+          "y": 186,
+          "w": 900,
+          "h": 486
+        },
+        "controlCount": 24
+      },
+      {
+        "level": 8,
+        "tag": "section",
+        "id": "",
+        "cls": "general-home__hero",
+        "rect": {
+          "x": 294,
+          "y": 186,
+          "w": 900,
+          "h": 486
+        },
+        "controlCount": 24
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.tool-icon-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "添加",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 307,
+          "y": 411,
+          "w": 32,
+          "h": 32
+        },
+        "rightGap": 854,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<button data-v-a5e26573=\"\" type=\"button\" class=\"tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger\" aria-label=\"添加\"><svg data-v-a5e26573=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 24 24\" class=\"tool-icon-image text-[16px]\"><path fill=\"currentColor\" d=\"M11.25 22V2a.75.75 0 0 1 1.5 0v20a.75.75 0 0 1-1.5 0\"></path><path fill=\"currentColor\" d=\"M22 11.25a.75.75 0 0 1 0 1.5H2a.75.75 0 0 1 0-1.5z\"></path></svg></button>",
+        "sig": "tool-icon-button tool-icon-button--add-menu el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|32x32"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 315,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 862,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<svg data-v-a5e26573=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 24 24\" class=\"tool-icon-image text-[16px]\"><path fill=\"currentColor\" d=\"M11.25 22V2a.75.75 0 0 1 1.5 0v20a.75.75 0 0 1-1.5 0\"></path><path fill=\"currentColor\" d=\"M22 11.25a.75.75 0 0 1 0 1.5H2a.75.75 0 0 1 0-1.5z\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|16x16"
+      },
+      {
+        "key": "button.mode-switch__item[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "mode-switch__item mode-switch__item--active",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 349,
+          "y": 413,
+          "w": 56,
+          "h": 28
+        },
+        "rightGap": 788,
+        "bottomGap": 14,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"mode-switch__item mode-switch__item--active\"> 对话 </button>",
+        "sig": "mode-switch__item mode-switch__item--active||false|1|pointer|auto|56x28"
+      },
+      {
+        "key": "button.mode-switch__item[2]",
+        "tag": "button",
+        "id": "",
+        "cls": "mode-switch__item el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 405,
+          "y": 413,
+          "w": 56,
+          "h": 28
+        },
+        "rightGap": 732,
+        "bottomGap": 14,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"mode-switch__item el-tooltip__trigger el-tooltip__trigger\"> 任务 </button>",
+        "sig": "mode-switch__item el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|56x28"
+      },
+      {
+        "key": "div.send-action[1]",
+        "tag": "div",
+        "id": "",
+        "cls": "send-action",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 958,
+          "y": 411,
+          "w": 223,
+          "h": 32
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "auto",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<div data-v-dccaa268=\"\" class=\"send-action\"><span data-v-f2d6ba41=\"\" class=\"el-tooltip__trigger\"><button data-v-f2d6ba41=\"\" type=\"button\" class=\"think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger\"><span data-v-f2d6ba41=\"\">GLM-5.3-Flash</span><span data-v-f2d6ba41=\"\" class=\"think-text\">快速</span><svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg></button></span><!----><button data-v-dccaa268=\"\" type=\"button\" class=\"send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button></div>",
+        "sig": "send-action||false|1|auto|auto|223x32"
+      },
+      {
+        "key": "button.think-mode-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 958,
+          "y": 411,
+          "w": 175,
+          "h": 32
+        },
+        "rightGap": 60,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "inline-flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button data-v-f2d6ba41=\"\" type=\"button\" class=\"think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger\"><span data-v-f2d6ba41=\"\">GLM-5.3-Flash</span><span data-v-f2d6ba41=\"\" class=\"think-text\">快速</span><svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg></button>",
+        "sig": "think-mode-button mr-[-8px] el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|175x32"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1109,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 68,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg data-v-f2d6ba41=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 20 20\" class=\"think-mode-button__arrow\"><path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.25\" d=\"m5 7.5 4.41 4.41c.279.278.417.417.59.417s.312-.139.59-.416L15 7.5\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|16x16"
+      },
+      {
+        "key": "button.send-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
+        "role": "",
+        "ariaLabel": "发送",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1133,
+          "y": 411,
+          "w": 48,
+          "h": 32
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "0.3",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>",
+        "sig": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger||false|0.3|not-allowed|auto|48x32"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1149,
+          "y": 419,
+          "w": 16,
+          "h": 16
+        },
+        "rightGap": 28,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|not-allowed|auto|16x16"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 0,
+        "first": null
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 67,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "chat-sender",
+          "ariaLabel": "",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 294,
+            "y": 336,
+            "w": 900,
+            "h": 120
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "auto",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 1,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1133,
+            "y": 411,
+            "w": 48,
+            "h": 32
+          },
+          "style": {
+            "opacity": "0.3",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "sidebar-profile-points-menu__row is-compact is-clickable",
+          "ariaLabel": "",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 54,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "sidebar-header-action sidebar-header-action--collapsed",
+          "ariaLabel": "展开侧边栏",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 9,
+            "y": 14,
+            "w": 32,
+            "h": 32
+          },
+          "style": {
+            "opacity": "0",
+            "cursor": "pointer",
+            "pointerEvents": "none",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      }
+    }
+  },
+  "injection": {
+    "ok": true,
+    "method": "native-setter+input",
+    "readBack": "N68 探针草稿（不会发送）"
+  },
+  "clearance": {
+    "ok": true,
+    "readBack": ""
   },
   "transitions": [
     {
-      "key": "button.send-button[aria-label=\"发送\"]",
+      "key": "button.send-button[1]",
       "change": "签名变化",
+      "before": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger||false|0.3|not-allowed|auto|48x32",
+      "after": "send-button el-tooltip__trigger el-tooltip__trigger||false|1|pointer|auto|48x32",
       "detail": {
         "before": {
           "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
-          "cursor": "not-allowed",
-          "opacity": "0.3",
           "ariaDisabled": null,
           "disabled": false,
-          "rect": {
-            "w": 48,
-            "h": 32,
-            "x": 1134,
-            "y": 466
+          "style": {
+            "opacity": "0.3",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
           },
-          "outerHTML": "<button data-v-e98e2230=\"\" type=\"button\" class=\"send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-e98e2230=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>"
+          "rect": {
+            "x": 1133,
+            "y": 411,
+            "w": 48,
+            "h": 32
+          },
+          "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>"
         },
         "after": {
           "cls": "send-button el-tooltip__trigger el-tooltip__trigger",
-          "cursor": "pointer",
-          "opacity": "1",
           "ariaDisabled": null,
           "disabled": false,
-          "rect": {
-            "w": 48,
-            "h": 32,
-            "x": 1134,
-            "y": 466
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
           },
-          "outerHTML": "<button data-v-e98e2230=\"\" type=\"button\" class=\"send-button el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-e98e2230=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>"
+          "rect": {
+            "x": 1133,
+            "y": 411,
+            "w": 48,
+            "h": 32
+          },
+          "outerHTML": "<button data-v-dccaa268=\"\" type=\"button\" class=\"send-button el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>"
+        }
+      }
+    },
+    {
+      "key": "svg[3]",
+      "change": "签名变化",
+      "before": "[object SVGAnimatedString]||false|1|not-allowed|auto|16x16",
+      "after": "[object SVGAnimatedString]||false|1|pointer|auto|16x16",
+      "detail": {
+        "before": {
+          "cls": "[object SVGAnimatedString]",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1149,
+            "y": 419,
+            "w": 16,
+            "h": 16
+          },
+          "outerHTML": "<svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg>"
+        },
+        "after": {
+          "cls": "[object SVGAnimatedString]",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1149,
+            "y": 419,
+            "w": 16,
+            "h": 16
+          },
+          "outerHTML": "<svg data-v-dccaa268=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg>"
         }
       }
     }
   ],
-  "cleared": {
-    "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
-    "cursor": "not-allowed"
-  }
+  "ranked": [
+    {
+      "key": "button.send-button[1]",
+      "score": 8,
+      "why": [
+        "状态随输入变化",
+        "位于容器右下角",
+        "内含 svg 图标",
+        "名字含 send/发送"
+      ],
+      "change": "签名变化",
+      "tag": "button",
+      "id": "",
+      "cls": "send-button el-tooltip__trigger el-tooltip__trigger",
+      "ariaLabel": "发送",
+      "rect": {
+        "x": 1133,
+        "y": 411,
+        "w": 48,
+        "h": 32
+      },
+      "rightGap": 12,
+      "bottomGap": 12
+    },
+    {
+      "key": "svg[3]",
+      "score": 6,
+      "why": [
+        "状态随输入变化",
+        "位于容器右下角",
+        "内含 svg 图标"
+      ],
+      "change": "签名变化",
+      "tag": "svg",
+      "id": "",
+      "cls": "[object SVGAnimatedString]",
+      "ariaLabel": "",
+      "rect": {
+        "x": 1149,
+        "y": 419,
+        "w": 16,
+        "h": 16
+      },
+      "rightGap": 28,
+      "bottomGap": 20
+    }
+  ],
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/sendbtn-discover-2026-11-20.chatglm.png"
 }
