@@ -1,0 +1,52 @@
+{
+  "capturedAt": "2026-11-20T07:21:11.759Z",
+  "platform": "chatglm",
+  "url": "https://chatglm.cn/main",
+  "note": "★ N68 第四站。WAF 只拦 /main/alltoolsdetail 这一个路径，/main 正常（2026-11-20 实测）。",
+  "selectorCounts": {
+    "button[type=\"submit\"]": 0,
+    "button[aria-label*=\"发送\"]": 1,
+    "button[class*=\"send\"]": 33,
+    "button.send-button": 1
+  },
+  "transitions": [
+    {
+      "key": "button.send-button[aria-label=\"发送\"]",
+      "change": "签名变化",
+      "detail": {
+        "before": {
+          "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
+          "cursor": "not-allowed",
+          "opacity": "0.3",
+          "ariaDisabled": null,
+          "disabled": false,
+          "rect": {
+            "w": 48,
+            "h": 32,
+            "x": 1134,
+            "y": 466
+          },
+          "outerHTML": "<button data-v-e98e2230=\"\" type=\"button\" class=\"send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-e98e2230=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>"
+        },
+        "after": {
+          "cls": "send-button el-tooltip__trigger el-tooltip__trigger",
+          "cursor": "pointer",
+          "opacity": "1",
+          "ariaDisabled": null,
+          "disabled": false,
+          "rect": {
+            "w": 48,
+            "h": 32,
+            "x": 1134,
+            "y": 466
+          },
+          "outerHTML": "<button data-v-e98e2230=\"\" type=\"button\" class=\"send-button el-tooltip__trigger el-tooltip__trigger\" aria-label=\"发送\"><svg data-v-e98e2230=\"\" xmlns=\"http://www.w3.org/2000/svg\" width=\"1em\" height=\"1em\" fill=\"none\" viewBox=\"0 0 18 18\" class=\"send-button__icon\"><path fill=\"currentColor\" d=\"m15.354 2.61.024.026.227.235-4.329 14.665h-.739l-4.036-6.038L.464 7.463V6.72l.402-.12 13.923-4.14.327-.097zm-9.058 8.341.796.795 4.127-4.127-.795-.796z\"></path></svg></button>"
+        }
+      }
+    }
+  ],
+  "cleared": {
+    "cls": "send-button send-button--disabled el-tooltip__trigger el-tooltip__trigger",
+    "cursor": "not-allowed"
+  }
+}

@@ -42,7 +42,11 @@ const argOf = (name, dflt) => {
 const INTERVAL_MIN = Number(argOf("interval", 5));
 const ONCE = argv.includes("--once");
 const TARGETS = [
-  { id: "chatglm", url: "https://chatglm.cn/main/alltoolsdetail" },
+    // ⚠️ 2026-11-20：原来这里是 `/main/alltoolsdetail` —— 那个路径会被 **WAF 滑块**
+    // 拦掉（标题变成「滑动验证页面」、composer=0），整条链路直接死掉。
+    // 实测只有**这一个路径**被拦：`/main` 与 `/` 都正常。
+    // ⇒ 绕法不是"破解滑块"，是**换路径**。
+  { id: "chatglm", url: "https://chatglm.cn/main" },
   { id: "yiyan", url: "https://yiyan.baidu.com/" },
   { id: "stepfun", url: "https://studio.stepfun.com/" },
 ];

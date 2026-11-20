@@ -52,6 +52,10 @@ import {
   getRecentServerErrors,
   getServerErrorNear,
 } from "./server-error-watch.js";
+// 遮挡诊断（N73）：模态框盖住输入框时，`el.click()` 仍会"派发成功"，
+// 但站点收不到真实点击 ⇒ 消息没发出去 ⇒ 报「Response timeout」，
+// 而服务端错误码是 null ⇒ 三个信号同时骗人。
+import { findBlockingOverlay, dismissOverlays } from "./overlay-watch.js";
 
 // 导入 DOM 操作工具函数
 import {
@@ -151,6 +155,16 @@ let currentPlatformId = null;
 let lastSendAt = null;
 
 /**
+ * 最近一次发送时检测到的遮挡浮层（N73）。
+ *
+ * 为什么要有：2026-11-20 chatglm 的失败里，
+ * `path:"button"` + `clicked:true` + `serverError:null` + 「Response timeout」
+ * 四个信号同时指向"站点慢"，真相却是"页面被模态框挡住了"。
+ * 把遮挡信息带进回执，下一次遇到同类问题**一眼就能认出来**。
+ */
+let lastOverlay = null;
+
+/**
  * 初始化 Content Script
  */
 async function initialize() {
@@ -210,6 +224,9 @@ function failureEnvelope(error) {
     // `error.message` ⇒ 后台永远看不到服务端说了什么 ⇒
     // 排查的人去调超时、改选择器、查自动化风控 —— 全错。
     serverError: error?.serverError ?? null,
+    // 遮挡浮层（N73）：与 serverError 正交 —— 一个是"对方怎么说"，
+    // 一个是"我们这边被什么挡住了"。
+    overlay: error?.overlay ?? lastOverlay ?? null,
   };
 }
 
@@ -459,6 +476,26 @@ async function handleSendToAI(prompt, timeout = 60000) {
     ? latestContentOf(baselineMessages)
     : null;
 
+  // ★ 发送前清遮挡（N73）
+  //
+  // 2026-11-20 chatglm 的教训：页面正中盖着「隐私政策更新」模态框时，
+  // 按钮**点了**（`clicked:true`），但消息**没发出去** ——
+  // `el.click()` 走 JS 调用，不做坐标命中测试，**无视遮挡**。
+  // 于是回执里 path=button、serverError=null、错误是「Response timeout」，
+  // 三个信号同时指向"站点慢"，而真相是"页面被遮住了"。
+  //
+  // 这里在**注入之前**就把已知的遮挡清掉；清不掉也不阻断（可能只是提示条），
+  // 但要把遮挡信息带进后面的失败回执。
+  const composerEl = findElement(currentConfig.chatInput);
+  // ★ 用**循环**版：chatglm 的新手引导是多步的（浮层文本写着「1/3」），
+  // 一次只清一层的话，下一层立刻又冒出来（2026-11-20 实测）。
+  const overlay = await dismissOverlays(composerEl);
+  if (overlay.dismissed) {
+    console.debug(`[prompt-pack] 已关闭遮挡浮层：${overlay.buttons.join(", ")}`);
+  }
+  // 关掉之后再看一次：还有就是没关掉，要记进回执。
+  lastOverlay = overlay.remaining || findBlockingOverlay(composerEl);
+
   await handleInjectText(prompt);
   await handleClickSend();
 
@@ -581,6 +618,17 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         // 之前两者在回执里长得一模一样（都叫 Response timeout），
         // 于是配额/过载/会话失效这类**服务端原因**看起来像链路坏了。
         // 优先用「发送附近」的那条（±窗口）；没有就退回「最近一条」。
+        // 遮挡浮层（N73）：超时时若页面被模态框盖着，这才是真正的原因。
+        const ov = lastOverlay;
+        if (ov) {
+          error.overlay = {
+            overlayClass: ov.overlayClass,
+            zIndex: ov.zIndex,
+            buttons: ov.buttons,
+            text: ov.text,
+            selectorHint: ov.selectorHint,
+          };
+        }
         const srv = getServerErrorNear(lastSendAt) || getLastServerError();
         if (srv) {
           error.serverError = {

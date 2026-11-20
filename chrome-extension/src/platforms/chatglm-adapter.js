@@ -23,23 +23,68 @@ const SELECTORS = {
   // 直接把 step_8 判失败（拒绝把提示词发进旧会话，是对的行为，但没办成事）。
   newChat: [".new-session"],
   chatInput: ['div[contenteditable="true"]', "textarea", '[role="textbox"]'],
+  // 🔧 2026-11-20 真机反推（N68 第四站，证据
+  // collaboration/results/real-machine-runs/evidence/sendbtn-discover-2026-11-20.chatglm.json）：
+  //   发送键是 **button.send-button**，48×32，`aria-label="发送"`，
+  //   在 `div.chat-sender > div.input-box-wrapper > div.input-area` 右侧的
+  //   `div.send-action` 里（与「深度」模式切换按钮并排）。
+  //
+  //   两态：
+  //     空态  class="send-button send-button--disabled …"  cursor:not-allowed  opacity:0.3
+  //     有字态 class="send-button …"                       cursor:pointer      opacity:1
+  //
+  //   ⚠️ **顺序有讲究**：`button[class*="send"]` 真机命中 **33 个**
+  //   （全是 `send-button` 之外的同前缀类名），而 `button[aria-label*="发送"]`
+  //   **恰好 1 个** ⇒ 唯一命中的那条必须排在前面，否则会点到别的东西。
+  //
+  //   禁用判据不需要额外处理：`send-button--disabled` 是 BEM 后缀形态，
+  //   `isDisabled()` 的令牌规则（`(?:^|[-_])disabled(?:__[A-Za-z0-9]+)?$`）覆盖它。
   sendButton: [
-    'button[type="submit"]',
-    'button[aria-label*="发送"]',
-    'button[class*="send"]',
+    // ⚠️ 必须排除 `send-button--stop`：生成中同一个按钮会变成
+    // 「停止生成」（aria-label 也从「发送」变成「停止生成」）。
+    // 加上 :not() 是**双保险** —— aria-label 那条本来就匹配不上，
+    // 但 `button.send-button` 那条兜底会匹配上它 ⇒ 会点成「停止回答」。
+    'button.send-button[aria-label="发送"]:not(.send-button--stop)',
+    'button[aria-label*="发送"]:not(.send-button--stop)',
+    'button.send-button:not(.send-button--stop)',
   ],
   // 2026-11-10 发送期 DOM 采样实证（L2-chatglm-auto-2026-11-10.probe1.dom-samples.json）：
   // 旧三个选择器在整个生成过程中恒为 0 ⇒ countGrew 恒 false ⇒ 60s 超时。
   // `.answer-content-wrap` 实测随时间 0 → 1 → 2 → 3 递增，且只对应 AI 回复卡，
   // 因此「最新一条」天然就是最新回复；自身带 content 子串，正好命中下方
   // messageContent 的 [class*="content"] 自身判定（extractMessageContent 先看自身）。
+  // 🔧 2026-11-20 真机反推（N68 第四站 + 阻塞归因）：
+  //   站点改版了 —— 旧的 `.answer-content-wrap` 现在**恒 0 命中**。
+  //   真实结构（实测，AI 侧）：
+  //
+  //     div.messages-wrapper
+  //       └ div.chat-list__message-row
+  //         └ div.chat-list__message-main
+  //           └ div.assistant-message-item            ← ★ AI 消息容器
+  //             └ div.assistant-message-item__main
+  //               └ div.assistant-message-item__content.assistant-message-item__content-box
+  //                 └ div.assistant-message-item__bubble-content
+  //                   └ div.message-content-wrapper
+  //
+  //   ⚠️ **`[class*="message"]` 不能用**：真机命中 **27 个**，
+  //   绝大多数是侧栏历史会话里的 `message-item` 之类 —— 会把历史消息
+  //   当成新回复（`countGrew` 恒 false ⇒ 每次都 Response timeout）。
+  //   ⇒ 用**精确类名** `div.assistant-message-item`。
+  //
+  //   正文：`div.assistant-message-item__content-box`（自带 content 子串，
+  //   extractMessageContent 的「先看自身」规则会优先命中它）。
   messageList: [
+    "div.assistant-message-item",
+    ".chat-list__message-row",
     ".answer-content-wrap",
     ".chat-message",
-    '[class*="message"]',
-    '[class*="response"]',
   ],
-  messageContent: [".chat-content", ".message-text", '[class*="content"]'],
+  messageContent: [
+    ".assistant-message-item__content-box",
+    ".chat-content",
+    ".message-text",
+    '[class*="content"]',
+  ],
   // 2026-10-25 真机实测**删除**了 '[class*="loading"]'。
   //
   // 实测（空闲落地页，无会话）：`[class*="loading"]` 命中 2 个元素，
@@ -58,7 +103,25 @@ const SELECTORS = {
   // 不加限定误命中会让空闲页恒 true——加 is-no-data 限定（8461 chunk 的绑定
   // class:["loading-text", isHeartbeat&&"is-no-data"]，仅心跳态带该修饰）。
   // 编辑器场景另有 .stop-generate（sftc-edit 的「停止生成」遮罩按钮）。
+  // 🔧 2026-11-20 真机实测改版后的生成态（旧的四条**恒 0 命中**）：
+  //
+  //   生成中（第 1.2s ~ 6s）：
+  //     button.send-button--stop[aria-label="停止生成"]     ← ⭐ 最可靠
+  //     div.assistant-message-item__thinking-text[aria-label="正在输入..."]
+  //     p.loading                                          ← 流式动画点
+  //   完成后（第 7.2s 起）：上面三个**全部消失**，消息长度从 12 → 151。
+  //
+  // 旧的四条（`button[ga-data="stop"]` / `.markdown-body .loadingGif` /
+  // `.loading-text.is-no-data` / `.stop-generate`）是 2026-11-04 静态普查的结论，
+  // **站点改版后全部失效** ⇒ `isTyping()` 恒 false ⇒
+  // 「回复多半还没生成完就被取走（流式开头碎片）」——2026-11-20 实测第 3 步就栽在这。
   typingIndicator: [
+    'button.send-button--stop',
+    'button[aria-label="停止生成"]',
+    ".assistant-message-item__thinking-text",
+    ".assistant-message-item__thinking",
+    "p.loading",
+    // 旧判据保留在后面（万一站点回滚）
     'button[ga-data="stop"]',
     ".markdown-body .loadingGif",
     ".loading-text.is-no-data",

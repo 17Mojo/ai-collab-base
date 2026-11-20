@@ -137,9 +137,18 @@ function assertAIStepSucceeded(response, targetTabId) {
   // ★ 服务端错误优先于通用提示（N72 ①）：服务端拒答时，
   // 「去重新登录」这句话是**误导**（2026-11-20 kimi 过载时就是这么误导的）。
   const advice = serverErrorAdvice(response.serverError);
-  const hint = advice
-    ? advice.hint
-    : HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
+  // ★ 遮挡浮层优先（N73）：被模态框挡住时，「重新登录」与「站点慢」都是错的。
+  const overlayHint = response.overlay
+    ? `**页面被浮层挡住了**（${response.overlay.overlayClass || "浮层"}` +
+      `${response.overlay.buttons?.length ? `，里面有按钮「${response.overlay.buttons.join("」「")}」` : ""}` +
+      `）——这才是消息没发出去的真正原因：按钮的 click() 事件派发了，` +
+      `但站点收不到真实点击。`
+    : null;
+  const hint = overlayHint
+    ? overlayHint
+    : advice
+      ? advice.hint
+      : HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
   const error = new Error(
     `${where}没能完成这次发送：${response.error || "未知原因"}。${hint}`,
   );
@@ -156,6 +165,7 @@ function assertAIStepSucceeded(response, targetTabId) {
   // 它与 `sendOutcome` **正交**：
   //   sendOutcome = 我发没发出去（submitted / not-submitted / unknown）
   //   serverError = 对方怎么说（配额 / 过载 / 会话失效 / 4xx）
+  if (response.overlay) error.overlay = response.overlay;
   if (response.serverError) {
     error.serverError = response.serverError;
     // 服务端拒答 ⇒ **默认不重试**。重发对配额/过载完全无效，
@@ -752,6 +762,7 @@ class PackExecutor {
       // ★ 服务端错误码落到 stepResult（N72 ①）：回执里要能一眼看到
       // 「服务端说了什么」，而不只是「我们等超时了」。
       if (error.serverError) stepResult.serverError = error.serverError;
+      if (error.overlay) stepResult.overlay = error.overlay;
 
       // ── 重试前的语义分流（N21 的根治）─────────────────────────────
       //
