@@ -69,6 +69,9 @@ import { fileURLToPath } from "node:url";
 import { getPlatform } from "../platforms.mjs";
 import { probeLogin as probe, verdictOf } from "./login-verdict.mjs";
 import { guardPlatforms } from "./freeze-guard.mjs";
+import { runColdStartSelfCheck } from "./coldstart-selfcheck.mjs";
+import { probeHost, stopHost } from "./browser-host.mjs";
+import { chromium } from "playwright";
 
 // 只在「直接执行本文件」时为真；被 import 时为假 ⇒ 顶层不跑任何东西。
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
@@ -176,12 +179,96 @@ async function main() {
       .catch(() => {});
   }
 
+  // ── ★ 冷启动自检（N71 ⑤）──────────────────────────────────────────
+  //
+  // 「登录成功」这个结论，只有在**重启浏览器之后**还成立，才算数。
+  //
+  // Chromium 把 cookie 缓存在**内存**里，关闭时才写回磁盘
+  // ⇒ 「页面上显示已登录」可能只是**内存里有**，磁盘上还没有。
+  // ⇒ 撑不过冷启动 ⇒ 用户刚才那次扫码**白扫了**。
+  //
+  // ⚠️ 自检**必须自己开一次性实例**（不能接常驻实例 —— 常驻实例不重启，
+  //   等于没测）。
+  // ⚠️ 因此**要在自己开的 context 释放之后**再跑 ——
+  //   否则两个实例抢同一 profile（单实例锁会挡住，那是对的）。
+  const coldStart = [];
+  // ⚠️ 提到外层：payload 构造之后还要用它来**重启常驻实例**
+  let hostWasRunning = null;
+  if (process.env.SKIP_COLDSTART === "1") {
+    log("⏭ 已按 SKIP_COLDSTART=1 跳过冷启动自检");
+  } else {
+    // 先释放自己开的标签页/实例，让出 profile 锁
+    await session.release();
+
+    // ⚠️ **常驻实例必须先停掉**（2026-11-20）：
+    //   常驻实例**自己持着 profile 锁**（它要一直占着这份 profile），
+    //   而冷启动自检要**自己开一次性实例**（launch → close → 再 launch）
+    //   ⇒ 不停常驻实例，自检必然被单实例锁挡住（exit 3）。
+    //
+    //   ⇒ 停掉 → 自检 → **再起回来**（别把用户的常驻窗口弄丢了）。
+    hostWasRunning = await probeHost();
+    if (hostWasRunning) {
+      log("🛑 冷启动自检需要独占 profile ⇒ 先停掉常驻实例");
+      const stopped = await stopHost();
+      log(`   停常驻实例：${stopped.stopped ? `ok（pid ${stopped.pid}）` : stopped.reason}`);
+    }
+
+    for (const r of payload.results.filter((x) => x.loggedIn)) {
+      const spec = specs.find((x) => x.id === r.platform);
+      if (!spec) continue;
+      try {
+        log(`🔎 冷启动自检：${spec.name}（关浏览器 → 重开 → 再判）…`);
+        const res = await runColdStartSelfCheck({
+          chromium,
+          profile: PROFILE,
+          platform: spec.id,
+          url: spec.url,
+        });
+        // ⚠️ **诚实标注这次是不是「真冷启动」**：
+        //   接常驻实例时，本进程**没有**重启浏览器（常驻实例一直活着），
+        //   但 `runColdStartSelfCheck` 自己开的是**一次性实例** ——
+        //   它 launch → close → **再 launch**（新进程，从磁盘读）
+        //   ⇒ 那两次 launch 之间**浏览器确实重启过** ⇒ 仍是真冷启动。
+        //   ⚠️ 区别在于：自检期间**可能与常驻实例抢 profile** ⇒
+        //   单实例锁会挡住（那是对的，且会明确报出「谁占着」）。
+        res.realColdStart = true;
+        coldStart.push(res);
+        log(
+          res.survived
+            ? `   ✅ ${spec.name} 撑过了冷启动（凭据落盘了）`
+            : `   ❌ ${spec.name} **撑不过冷启动**：${res.verdict} —— ${res.why}`,
+        );
+        for (const a of res.nextActions || []) log(`      - ${a}`);
+      } catch (e) {
+        log(`   ⚠️ ${spec.name} 冷启动自检自身异常：${e.message.slice(0, 120)}`);
+        coldStart.push({
+          platform: spec.id,
+          error: e.message,
+          verdict: "selfcheck-error",
+        });
+      }
+    }
+  }
+
+  // ⚠️ 常驻实例被停掉后要**起回来**（别把用户的常驻窗口弄丢了）
+  if (hostWasRunning) {
+    try {
+      const { serveHost } = await import("./browser-host.mjs");
+      await serveHost({ profile: PROFILE });
+      log("▶️ 常驻实例已重新启动");
+    } catch (e) {
+      log(`⚠️ 常驻实例重启失败：${e.message.slice(0, 120)}`);
+    }
+  }
+
   const payload = {
     generatedAt: new Date().toISOString(),
     mode: "login-helper",
     waitMinutes: WAIT_MIN,
     profile: PROFILE,
     results: [...results.values()],
+    // ★ 冷启动自检结果（N71 ⑤）
+    coldStart,
   };
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(payload, null, 2));
