@@ -25,8 +25,21 @@ class PackRatingCLI:
         self._ensure_db_dir()
 
     def _ensure_db_dir(self) -> None:
-        """确保数据库目录存在"""
-        Path("data").mkdir(exist_ok=True)
+        """确保数据库目录存在。
+
+        ⚠️ **不要直接写 `Path("data").mkdir(exist_ok=True)`**（2026-11-20 修正）。
+
+        原因：`exist_ok=True` 的语义是「已存在就**不报错**」，但 WorkBuddy 沙箱的
+        `sitecustomize.py` 把 `pathlib.Path.mkdir` 代理到**宿主 broker** 时
+        **丢掉了 `exist_ok` 参数** ⇒ 目录已存在就抛
+        `FileExistsError: [Errno 17] EEXIST`。
+
+        ⇒ 改成**先判存在、只在不存在时建**：这样走的一定是「真的不存在」那条路，
+        不依赖 `exist_ok` 的语义，在沙箱内外行为一致。
+        """
+        d = Path("data")
+        if not d.exists():
+            d.mkdir(parents=True, exist_ok=True)
 
     def add_rating(
         self,

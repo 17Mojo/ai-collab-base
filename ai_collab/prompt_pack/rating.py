@@ -97,7 +97,15 @@ class RatingSystem:
 
         self.packs_root = Path(workspace) / packs_root
         self.reviews_dir = self.packs_root / ".reviews"
-        self.reviews_dir.mkdir(exist_ok=True)
+        # # ⚠️ 2026-11-20：不要直接写 `mkdir(exist_ok=True)`。
+        #
+        # WorkBuddy 沙箱的 `sitecustomize.py` 把 `pathlib.Path.mkdir` 代理到
+        # **宿主 broker** 时**丢掉了 `exist_ok` 参数** ⇒ 目录已存在就抛
+        # `FileExistsError: [Errno 17] EEXIST`（实测 73 个测试因此假失败）。
+        #
+        # ⇒ 改成「先判存在、只在不存在时建」，沙箱内外行为一致。
+        if not self.reviews_dir.exists():
+            self.reviews_dir.mkdir(parents=True, exist_ok=True)
 
     def _get_reviews_file(self, pack_name: str) -> Path:
         """获取 Pack 评价文件路径"""

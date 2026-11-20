@@ -188,7 +188,15 @@ class PackVersionManager:
         self.pack_dir = Path(pack_dir)
         self.version_file = self.pack_dir / "VERSION.json"
         self.history_dir = self.pack_dir / ".versions"
-        self.history_dir.mkdir(exist_ok=True)
+        # # ⚠️ 2026-11-20：不要直接写 `mkdir(exist_ok=True)`。
+        #
+        # WorkBuddy 沙箱的 `sitecustomize.py` 把 `pathlib.Path.mkdir` 代理到
+        # **宿主 broker** 时**丢掉了 `exist_ok` 参数** ⇒ 目录已存在就抛
+        # `FileExistsError: [Errno 17] EEXIST`（实测 73 个测试因此假失败）。
+        #
+        # ⇒ 改成「先判存在、只在不存在时建」，沙箱内外行为一致。
+        if not self.history_dir.exists():
+            self.history_dir.mkdir(parents=True, exist_ok=True)
 
     def get_current_version(self) -> PackVersion:
         """获取当前 Pack 版本"""

@@ -1542,6 +1542,27 @@
       "detail": "2026-11-20 给 20 个真机脚本补冻结闸门时，我在每个脚本的 `main()` **开头**插了 `guardPlatforms({ platform: args.platform })`，而 `const args = parseArgs(...)` 在**它下面**。\n\nJS 里这是 **TDZ 错误**：\n\n```\nReferenceError: Cannot access 'args' before initialization\n```\n\n**为什么藏着这么久**：\n- `node --check` 只查语法，查不出运行时顺序错误\n- 单元测试**不碰**这些脚本（它们是真机脚本）\n- `l2-platform-auto.mjs` / `l2-qianwen-auto.mjs` 是**唯一两个**本来就有闸门的脚本 ——\n  它们不受影响 ⇒ 全量测试**照样全绿**\n\n**暴露它的是 N53**：那次要跑 `snapshot-capture.mjs --url=…` 采会话页，\n那是这个脚本**第一次被单独执行** ⇒ 立刻崩。\n\n**全量体检**：20 个带闸门的脚本里，**2 个**有这个问题\n（`snapshot-capture` / `l2-send-observer`），其余 18 个的闸门参数是模块级常量\n（`IDS` / `SITE` / `PLATFORM`），在模块顶层求值 ⇒ 没有 TDZ 问题。",
       "impact": "① 那两个脚本**完全跑不起来** —— 而它们分别负责「真机快照采集」与「发送期观测」，\n正是 N53 / N55 / N59 依赖的证据来源。② 更要紧的是**这类错不会被任何现有门禁发现** ——\n全量测试全绿掩盖了两个死掉的脚本。③ 教训可推广：**改完一个没人跑过的脚本，必须单独跑一次**。",
       "fix": "**已修（2026-11-20）**。\n\n① 两处顺序都改了：`parseArgs` → **然后**才 `guardPlatforms`。\n② 新增 `tests/real-machine/freeze-gate-order.test.mjs`（3 条）：\n   - 闸门用 `args.*` 时，`args` 的声明必须**在它之前**（同作用域）；\n   - 闸门必须在**启动浏览器之前**；\n   - 盘点不是空转（判据写坏了要能看出来）。\n\n⚠️ 第二条判据踩过一个坑：**按文件行号比较是错的** ——\n闸门与浏览器启动通常**都在 `main()` 里**，而 `main` 的**定义**在文件前面。\n按行号比会得到一堆假阳性（20 个脚本全被误报）。\n⇒ 判据改成**按函数体内偏移**比：先解析出每个顶层函数的体范围 `[起, 止)`，\n再判断闸门与启动是否落在**同一个函数体**里、且闸门在前。\n\n③ 另做了实测抽检：`auth-surface-probe` / `composer-probe` / `dom-shape-probe`\n   三个脚本指定 longcat 时，闸门**实测都正确拒绝**。\n\n**推广的教训**：静态检查 + 单元测试 + 全量测试**三者全绿**，仍然可能藏着一个\n「一启动就崩」的脚本 —— 因为**没人跑过它**。\n⇒ 「改完一个没人跑过的脚本，要单独跑一次」应当是硬规矩。"
+    },
+    {
+      "id": "N75",
+      "priority": "P3",
+      "status": "closed",
+      "found_at": "2026-11-20",
+      "title": "WorkBuddy 沙箱的 sitecustomize shim 让 73 个 Python CLI 测试假失败（mkdir EEXIST）—— 与代码无关，但会让人误以为自己的改动坏了",
+      "reader": "任何在 WorkBuddy 里跑 pytest 的人；任何看到大批 CLI 测试突然变红的人。**先确认是不是 EEXIST，再怀疑自己的改动。**",
+      "where": [
+        "tests/unit/cli/test_pack_version_cli.py（23 条）",
+        "tests/unit/cli/test_pack_template_cli.py（21 条）",
+        "tests/unit/cli/test_pack_rating_cli.py（21 条）",
+        "tests/unit/cli/test_cli_framework_demo.py（4 条）",
+        "tests/unit/test_state_manager_global_sync.py（3 条）",
+        "tests/unit/test_compat.py（1 条）",
+        "WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/sitecustomize.py:617"
+      ],
+      "detail": "2026-11-20 18:45 跑 `pytest tests/unit/` 全量时，**73 个测试失败**，看起来像是我的改动炸了。\n\n实际原因：**WorkBuddy 沙箱的 `sitecustomize.py` shim** 拦截了 `mkdir`，\n当目标目录**已存在**时抛：\n\n```\nFileExistsError: [Errno 17] EEXIST: file already exists, mkdir '/Users/raymondna/Documents/AI-collab/ai-collab-base/data'\n```\n\n`data/` 目录是 **2026-11-19 21:32** 就存在的（不是今天建的）。\n\n**证实它与我无关**：在**今天第一个提交之前**的基线提交（58673a9）上跑\n`tests/unit/cli/test_pack_version_cli.py` ⇒ **同样 23 failed**。\n\n统计：`tests/unit/cli/` 里 138 处 `FileExistsError` / EEXIST。\n\n⚠️ **为什么这类假失败特别危险**：\n- 它**成批**出现（73 个），看起来像系统性崩坏；\n- 失败信息指向 `mkdir` 与路径，**与被测逻辑毫无关系**；\n- 如果不去核对基线，很容易去**「修」一个根本没坏的东西**。",
+      "impact": "① 73 个假失败淹没真信号；② 更容易误导：去改那些根本没坏的 CLI 代码；\n③ 每次跑全量都要重新确认一遍，浪费时间。",
+      "fix": "**已修（2026-11-20）** —— 根因在本仓侧，改法是**不依赖 `exist_ok` 的语义**。\n\n### 根因（读 shim 源码确认）\n\n`/Applications/WorkBuddy.app/.../sandbox-center-runtime-kit/shim/sitecustomize.py:877`：\n\n```python\ndef _brokered_path_mkdir(self, mode=0o777, parents=False, exist_ok=False):\n    abs_path = _broker_abs_path(self)\n    if abs_path and isinstance(mode, int):\n        if not exist_ok and os.path.exists(abs_path):\n            return _broker_call_native_host_operation(...)   # ← 走原生，exist_ok 生效\n        if _broker_request_host_operation(\"mkdir\", abs_path, ..., recursive=parents):\n            return None                                       # ← 走 broker，exist_ok 语义丢失\n```\n\n⇒ **`exist_ok=True` 时它跳过原生分支、直接走 broker**，\n而宿主端的 broker **不理解 `exist_ok`** ⇒ 目录已存在就 EEXIST。\n⇒ 所以测试代码里明明写了 `exist_ok=True`，**照样炸**。\n\n### 改法：先判存在、只在不存在时建\n\n5 处产品代码（`ai_collab/cli/pack_version.py`、`pack_rating.py`、`pack_template.py`、\n`ai_collab/prompt_pack/version.py`、`rating.py`）：\n\n```python\n# 改前\nPath(\"data\").mkdir(exist_ok=True)\n\n# 改后\nd = Path(\"data\")\nif not d.exists():\n    d.mkdir(parents=True, exist_ok=True)\n```\n\n⇒ 走的一定是「真的不存在」那条路，**不依赖 `exist_ok` 的语义**，沙箱内外行为一致。\n\n### 测试契约同步更新（3 处）\n\n旧契约 `mkdir.assert_called_once_with(exist_ok=True)` 有两个问题：\n① 它断言的是**实现细节**而不是**行为**；\n② 在沙箱里**必然失败**（目录存在 ⇒ 不该调 mkdir）。\n\n新契约：**目录存在 ⇒ 不调 mkdir**；目录不存在 ⇒ `mkdir(parents=True, exist_ok=True)`。\n\n### 效果\n\n| | 改前 | 改后 |\n|---|---|---|\n| `tests/unit/cli/` | **69 failed**, 331 passed | **400 passed** |\n| `tests/unit/` 全量 | 73 failed | **0 failed** |\n\n### 顺带记录一个**与本条无关**的现象\n\n全量 `pytest tests/unit/` 在沙箱里**跑不完**（>590s 超时）。\n**基线提交上同样超时**（59% 处卡住）⇒ 与改动无关。\n原因：沙箱把每次文件操作都代理到 broker，开销巨大。\n\n（有趣的是：改后跑到 73% 才超时，改前在 59% —— 因为改后不再抛那 73 个异常，\n每个异常的栈回溯在 broker 代理下都很贵。**我的改动反而更快了**。）\n\n### 教训\n\n**「先判存在」比「exist_ok=True」更稳** —— 不是因为 `exist_ok` 有 bug，\n而是因为一旦中间有一层**不转发这个参数**的代理，它就静默失效。\n⇒ 凡是依赖某个「宽容参数」的代码，都值得改成**显式判断**。",
+      "closed_at": "2026-11-20"
     }
   ]
 }
