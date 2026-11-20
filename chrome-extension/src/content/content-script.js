@@ -55,7 +55,7 @@ import {
 // 遮挡诊断（N73）：模态框盖住输入框时，`el.click()` 仍会"派发成功"，
 // 但站点收不到真实点击 ⇒ 消息没发出去 ⇒ 报「Response timeout」，
 // 而服务端错误码是 null ⇒ 三个信号同时骗人。
-import { findBlockingOverlay, dismissOverlays } from "./overlay-watch.js";
+import { findBlockingOverlay, dismissOverlays, createOverlayGuard } from "./overlay-watch.js";
 
 // 导入 DOM 操作工具函数
 import {
@@ -598,10 +598,33 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
   let lastContent = null;
   let lastChangeAt = null;
 
+  // ★ 等待期的遮挡守卫（N73 剩余项①）。
+  //
+  // 发送前的清理只解决「**发送时**页面已被挡住」。但有些站的浮层是
+  // **发完消息才弹的**（发完给推荐、弹引导、提示升级）——
+  // 那时消息已经发出去了，但浮层盖住了回复区域 ⇒ 采集器看不见回复
+  // ⇒ 又是「Response timeout」。
+  //
+  // ⇒ 等待期间每 2 秒看一眼（不是每 500ms 轮询都查 —— 那个遍历全页 + getComputedStyle
+  // 在真机上不便宜），有浮层就关掉。
+  const overlayGuard = createOverlayGuard({
+    target: findElement(currentConfig.chatInput),
+    onDismiss: ({ button }) => {
+      console.debug(`[prompt-pack] 等待期关掉了遮挡浮层：${button}`);
+      lastOverlay = null;
+    },
+    onBlocked: ({ overlay, reason }) => {
+      // 关不掉也要**记住** —— 超时时回执里要能说出「被什么挡住了」。
+      lastOverlay = overlay;
+      console.debug(`[prompt-pack] 等待期有遮挡浮层且关不掉：${reason}`);
+    },
+  });
+
   return new Promise((resolve, reject) => {
     const interval = setInterval(() => {
       if (Date.now() - startTime > timeout) {
         clearInterval(interval);
+        overlayGuard.stop();
         // 先分辨「慢」「没发出去」「看不见」—— 这三件事此前全叫 Response timeout（N70）。
         // 判据只有两条，都是页面自身的事实：消息多了没有、输入框空了没有。
         const verdict = classifySendOutcome({
@@ -611,7 +634,13 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         });
         // 只有「真的发出去了」才沿用 Response timeout（后台据此续等而不是重发）。
         // 另外两种都换成专属错误码：重发治不好它们，只会把同一句话再发一遍。
-        const error = new Error(verdict.code ? verdict.why : "Response timeout");
+        // ⚠️ 文案要说清楚**是哪一种**超时（2026-11-20 修正）：
+        //   此前一律叫「Response timeout」，而 `verdict.why` 里其实已经区分了
+        //   「没发出去」「读不到输入框」「可能已发出只是慢」三种。
+        //   ⇒ 把 why 一起放进 error.message，别让排查只能靠猜。
+        const error = new Error(
+          verdict.code ? verdict.why : `Response timeout（${verdict.why}）`,
+        );
         error.code = verdict.code || RESPONSE_TIMEOUT_CODE;
         error.sendOutcome = verdict.outcome;
         // ★ 服务端错误码（N72 ①）：这是「站点拒答」与「我们没发出去」的唯一分界。
@@ -627,6 +656,10 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
             buttons: ov.buttons,
             text: ov.text,
             selectorHint: ov.selectorHint,
+            // ★ 结构指纹（N73 剩余项③）：**不含任何文本**，
+            //   但足够在 DevTools 里定位到同一个浮层。
+            //   不落 outerHTML —— 浮层里可能有用户昵称/输入内容。
+            structure: ov.structure,
           };
         }
         const srv = getServerErrorNear(lastSendAt) || getLastServerError();
@@ -665,6 +698,7 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
 
       if (state.ready && !isTyping()) {
         clearInterval(interval);
+        overlayGuard.stop();
         resolve({
           messageCount: currentCount,
           content,

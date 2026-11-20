@@ -23,7 +23,14 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 
 import { installGlobals } from "./adapter-matrix/adapter-test-utils.js";
-import { findBlockingOverlay, dismissKnownOverlay } from "../src/content/overlay-watch.js";
+import {
+  findBlockingOverlay,
+  dismissKnownOverlay,
+  dismissOverlays,
+  isAffirmativeAction,
+  createOverlayGuard,
+  isLoginWall,
+} from "../src/content/overlay-watch.js";
 
 /** 装一个「输入框 + 遮挡浮层」的页面 */
 function mount({ overlayHtml = "", overlayStyle = "", buttons = ["同意", "不同意"] } = {}) {
@@ -166,4 +173,302 @@ test("没有遮挡时 dismiss 返回「没有检测到」而不是误报成功",
   const res = dismissKnownOverlay(dom.window.document.querySelector("#composer"), dom.window.document);
   assert.equal(res.dismissed, false);
   assert.match(res.reason, /没有检测到遮挡浮层/);
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 6 · 语义白名单（N73 剩余项②）
+// ─────────────────────────────────────────────────────────────────────
+
+test("长文案里的肯定词也算（「我知道了，请继续」）", () => {
+  assert.equal(isAffirmativeAction("我知道了，请继续"), true);
+  assert.equal(isAffirmativeAction("知道了，立即体验"), true);
+  assert.equal(isAffirmativeAction("同意并继续使用"), true);
+  assert.equal(isAffirmativeAction("Got it, let's go"), true);
+});
+
+test("★ 否定词一律排除（「不同意」绝不能当成「同意」）", () => {
+  for (const t of [
+    "不同意",
+    "不再提示",
+    "不接受",
+    "拒绝",
+    "取消",
+    "删除全部数据",
+    "清空账号",
+    "退出登录",
+    "稍后再说",
+    "暂不升级",
+  ]) {
+    assert.equal(isAffirmativeAction(t), false, `「${t}」不该被当成肯定动作`);
+  }
+});
+
+test("「取消」不能因为含「消」被误判（它不在肯定词表里）", () => {
+  assert.equal(isAffirmativeAction("取消"), false);
+});
+
+test("太长的是说明文字不是按钮", () => {
+  assert.equal(
+    isAffirmativeAction("这是一个非常长的说明文字，里面恰好有「同意」两个字但它不是按钮"),
+    false,
+  );
+});
+
+test("★ 弹窗里有多个肯定动作时，一个都不点（分不清哪个是退出）", () => {
+  // ⚠️ 两个按钮**都**必须是肯定动作 —— 否则只有一个候选，
+  //   「唯一性检查」根本不触发（这正是「立即购买」那个版本测错的地方：
+  //   「立即购买」不是肯定动作 ⇒ candidates 只有一个 ⇒ 正常点击）。
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button">我知道了</button>
+      <button type="button">继续使用并同意条款</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  let clicks = 0;
+  for (const b of doc.querySelectorAll("button")) b.addEventListener("click", () => { clicks += 1; });
+
+  const res = dismissKnownOverlay(composer, doc);
+  assert.equal(res.dismissed, false);
+  assert.equal(clicks, 0, "多个肯定动作时不许猜");
+  assert.match(res.reason, /分不清/);
+});
+
+test("语义白名单能处理「唯一肯定动作」的弹窗", () => {
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button">不同意</button>
+      <button type="button">我知道了，请继续</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  let clicked = null;
+  for (const b of doc.querySelectorAll("button")) {
+    b.addEventListener("click", () => { clicked = (b.textContent || "").trim(); });
+  }
+
+  const res = dismissKnownOverlay(composer, doc);
+  assert.equal(res.dismissed, true);
+  assert.equal(clicked, "我知道了，请继续");
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 7 · 等待期守卫（N73 剩余项①）
+// ─────────────────────────────────────────────────────────────────────
+
+test("守卫会周期性地关掉浮层", async () => {
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button">跳过</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  let clicks = 0;
+  for (const b of doc.querySelectorAll("button")) b.addEventListener("click", () => { clicks += 1; });
+
+  const dismissed = [];
+  const guard = createOverlayGuard({
+    target: composer,
+    doc,
+    intervalMs: 20,
+    onDismiss: ({ button }) => dismissed.push(button),
+  });
+
+  await new Promise((r) => setTimeout(r, 120));
+  guard.stop();
+
+  assert.ok(clicks >= 1, "守卫应当点掉浮层");
+  assert.ok(dismissed.includes("跳过"));
+});
+
+test("★ 守卫关不掉浮层时要回调 onBlocked（超时时回执要能说出被什么挡住）", async () => {
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button">删除全部数据</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  let clicks = 0;
+  for (const b of doc.querySelectorAll("button")) b.addEventListener("click", () => { clicks += 1; });
+
+  const blocked = [];
+  const guard = createOverlayGuard({
+    target: composer,
+    doc,
+    intervalMs: 20,
+    onBlocked: ({ overlay, reason }) => blocked.push({ overlay, reason }),
+  });
+
+  await new Promise((r) => setTimeout(r, 100));
+  guard.stop();
+
+  assert.equal(clicks, 0, "危险按钮绝不能点");
+  assert.ok(blocked.length >= 1, "应当报告「有浮层但关不掉」");
+  assert.match(blocked[0].overlay.overlayClass, /overlay/);
+});
+
+test("守卫 stop() 之后不再动作", async () => {
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button">跳过</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  let clicks = 0;
+  for (const b of doc.querySelectorAll("button")) b.addEventListener("click", () => { clicks += 1; });
+
+  const guard = createOverlayGuard({ target: composer, doc, intervalMs: 20 });
+  guard.stop();
+  await new Promise((r) => setTimeout(r, 100));
+
+  assert.equal(clicks, 0, "stop 之后不该再点");
+});
+
+test("★ 只有**一个**肯定动作时正常点（唯一性检查不该误伤）", () => {
+  // ⚠️ 这一条是「多个肯定动作不点」那条的**对照**：
+  //   「立即购买」不是肯定动作 ⇒ 候选只有一个 ⇒ 正常点。
+  //   少了这条，上一条可能因为「根本没进唯一性检查」而假绿。
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button">我知道了</button>
+      <button type="button">立即购买</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  let clicked = null;
+  for (const b of doc.querySelectorAll("button")) {
+    b.addEventListener("click", () => { clicked = (b.textContent || "").trim(); });
+  }
+
+  const res = dismissKnownOverlay(composer, doc);
+  assert.equal(res.dismissed, true);
+  assert.equal(clicked, "我知道了", "「立即购买」不是肯定动作，不该进候选");
+});
+
+test("★ dismissOverlays 循环清理多步浮层（chatglm 的 onboarding-tour 是多步的）", async () => {
+  // 第一次点「跳过」后，浮层**换了一个**（新引导步骤）⇒ 单次清理不够。
+  const dom = mount({
+    overlayHtml: `<div class="overlay step1" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button">跳过</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  // ⚠️ 监听器要绑在 **document** 上（事件委托）——
+  //   否则新插入的按钮没有监听器，第二次点击不会计数（2026-11-20 实测踩到）。
+  let clicks = 0;
+  doc.addEventListener("click", () => {
+    clicks += 1;
+    // 点完后换成第二个浮层（**只换一次** —— 否则永远清不干净，
+    // 测的就不是「多步」而是「无穷步」了）
+    const old = doc.querySelector(".overlay");
+    if (old && clicks === 1) {
+      old.remove();
+      const next = doc.createElement("div");
+      next.className = "overlay step2";
+      next.setAttribute("style", "position:fixed; inset:0; z-index:1500;");
+      next.innerHTML = "<button type='button'>跳过</button>";
+      doc.body.appendChild(next);
+      Object.defineProperty(next, "offsetWidth", { value: 1000, configurable: true });
+      Object.defineProperty(next, "offsetHeight", { value: 700, configurable: true });
+    }
+  });
+
+  const res = await dismissOverlays(composer, doc, 3, 10);
+  assert.equal(res.dismissed, true, "至少关掉过一层");
+  assert.equal(
+    res.rounds,
+    2,
+    `两个浮层都要清（实际 rounds=${res.rounds} buttons=${JSON.stringify(res.buttons)} ` +
+      `remaining=${JSON.stringify(res.remaining?.overlayClass)}）`,
+  );
+  // ⚠️ `dismissed` 是**布尔**，「关掉了哪些」在 `buttons` 里。
+  //   （2026-11-20 实测踩到：写成 `res.dismissed.length` ⇒ undefined ≠ 2）
+  assert.equal(res.buttons.length, 2);
+});
+
+test("★ 结构指纹**不含任何文本**（浮层里可能有用户昵称/输入内容）", () => {
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <div class="panel"><button type="button">跳过</button></div>
+      <span class="user">张三的秘密对话内容</span>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const ov = findBlockingOverlay(doc.querySelector("#composer"), doc);
+  assert.ok(ov);
+  assert.ok(ov.structure, "必须有结构指纹");
+  assert.ok(
+    !ov.structure.includes("张三"),
+    "结构指纹里绝不能出现浮层里的文字（那是潜在的用户数据）",
+  );
+  assert.ok(ov.structure.includes("div.overlay"), "结构指纹要能定位到浮层本身");
+});
+
+test("结构指纹要含按钮的形状（不含按钮文字）", () => {
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button" class="btn-skip">跳过</button>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const ov = findBlockingOverlay(doc.querySelector("#composer"), doc);
+  assert.match(ov.structure, /buttons:/);
+  assert.match(ov.structure, /btn-skip/);
+  assert.ok(!ov.structure.includes("跳过"), "按钮文字不进指纹");
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 8 · 登录墙 ≠ 遮挡浮层（2026-11-20 实测踩到）
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 登录容器不能被当成遮挡浮层（处置完全不同：关掉 vs 去登录）", () => {
+  // chatglm 未登录时的真机形态（2026-11-20）：
+  //   div.login-container，z-index 1002，按钮「获取验证码」「登录→」
+  const dom = mount({
+    overlayHtml: `<div class="overlay login-container" style="position:fixed; inset:0; z-index:1002;">
+      <div class="root-container">
+        <button type="button">获取验证码</button>
+        <button type="button">登录→</button>
+        <span>微信扫码登录　手机号登录　我已阅读并同意《用户协议》和《隐私政策》</span>
+      </div>
+    </div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  const ov = findBlockingOverlay(composer, doc);
+  assert.equal(ov, null, "登录墙不该被判成遮挡浮层");
+
+  const res = dismissKnownOverlay(composer, doc);
+  assert.equal(res.dismissed, false);
+  assert.match(res.reason, /没有检测到遮挡浮层/);
+});
+
+test("isLoginWall 能认出登录语义", () => {
+  assert.equal(isLoginWall({ buttons: ["获取验证码", "登录→"], text: "微信扫码登录手机号登录" }), true);
+  assert.equal(isLoginWall({ buttons: ["同意", "不同意"], text: "访问验证请按住滑块" }), false);
+  assert.equal(isLoginWall({ buttons: ["跳过"], text: "智能体移入工具箱 1/3" }), false);
+});
+
+test("★ 但含「同意」的登录墙仍算登录墙（登录语义优先）", () => {
+  // 「我已阅读并同意《用户协议》」里也有「同意」——
+  // 若只看弹窗语义，会把这个登录墙当成可关闭的协议弹窗。
+  assert.equal(
+    isLoginWall({ buttons: ["登录→"], text: "我已阅读并同意《用户协议》和《隐私政策》" }),
+    true,
+  );
 });

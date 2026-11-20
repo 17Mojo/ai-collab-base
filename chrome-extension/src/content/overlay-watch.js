@@ -31,6 +31,49 @@
  */
 
 /**
+ * 登录墙的**形状特征**（不是选择器）。
+ *
+ * ## 为什么需要它
+ *
+ * 2026-11-20 实测踩到：chatglm 未登录时，页面上有一个
+ * `div.login-container`（z-index **1002**，含「获取验证码」「登录→」按钮）。
+ *
+ * 它**符合**遮挡浮层的一切形状判据（fixed / z-index 高 / 有按钮）⇒
+ * 被判成「遮挡浮层」⇒ 回执说「页面被浮层挡住」。
+ *
+ * ⇒ 而真相是「**你没登录**」。这两件事的处置完全不同：
+ * 登录墙要人去登录，遮挡浮层要关掉它。
+ * ⇒ 判遮挡之前必须先排除登录墙。
+ *
+ * ## 判据
+ *
+ * 登录容器的文案里有**登录语义**（登录/扫码/验证码/注册/手机号），
+ * 而不是「同意/知道了」这类**弹窗语义**。
+ */
+const LOGIN_WALL_TEXT = [
+  /登录/,
+  /扫码/,
+  /验证码/,
+  /注册/,
+  /手机号/,
+  /(^|\W)(log ?in|sign ?in|sign ?up|register|verification code|phone number)(\W|$)/i,
+];
+
+/**
+ * 这个浮层是不是**登录墙**（而不是可关闭的弹窗）。
+ *
+ * @param {{buttons: string[], text: string}} overlay
+ * @returns {boolean}
+ */
+export function isLoginWall(overlay) {
+  if (!overlay) return false;
+  const blob = `${(overlay.text || "")} ${(overlay.buttons || []).join(" ")}`;
+  // ⚠️ 登录墙的判据要**强**：只要有登录语义就算。
+  //    可关闭的弹窗里一般不会出现「登录/扫码/验证码」这些词。
+  return LOGIN_WALL_TEXT.some((re) => re.test(blob));
+}
+
+/**
  * 找出遮住指定元素的模态/浮层。
  *
  * ## 为什么不用 getBoundingClientRect 判"盖住"
@@ -95,6 +138,13 @@ export function findBlockingOverlay(target, doc = document) {
 
     const text = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120);
 
+    // ★ 排除**登录墙**（2026-11-20 实测踩到）：
+    //   chatglm 未登录时的 `div.login-container`（z-index 1002，
+    //   含「获取验证码」「登录→」）**完全符合**遮挡浮层的形状判据
+    //   ⇒ 被判成「浮层挡住」，而真相是「你没登录」。
+    //   ⇒ 这两件事的处置完全不同（关掉它 vs 去登录），不能混。
+    if (isLoginWall({ buttons, text })) continue;
+
     return {
       overlayClass: typeof el.className === "string" ? el.className.slice(0, 120) : "(svg)",
       zIndex: String(z),
@@ -102,9 +152,55 @@ export function findBlockingOverlay(target, doc = document) {
       buttons,
       text,
       selectorHint: buildHint(el),
+      // ★ 结构指纹（N73 剩余项③的替代方案）：**不含任何文本**，
+      //   但足够定位「这是哪个浮层」。
+      //
+      //   为什么不要 outerHTML：浮层里可能显示着**用户的输入/昵称/历史标题**
+      //   ⇒ 把它塞进回执就是数据泄露。src/ 里也没有脱敏基础设施
+      //   （`tests/real-machine/sanitize.mjs` 是测试层的，src 不能 import tests）。
+      //
+      //   ⇒ 落「标签 + 类名 + id」的树形骨架 + 按钮的标签/类名（不含文字）。
+      //   拿到它就能在 DevTools 里 `querySelector` 定位到同一个元素。
+      structure: buildStructure(el),
     };
   }
   return null;
+}
+
+/**
+ * 造一个**不含文本**的结构指纹。
+ *
+ * 只记「标签 + 类名 + id」的三层骨架，以及每个按钮的「标签 + 类名」。
+ * 目的是让人能在 DevTools 里一眼定位到同一个元素，**不需要**原文。
+ *
+ * @param {HTMLElement} el
+ * @returns {string}
+ */
+function buildStructure(el) {
+  const parts = [];
+  let node = el;
+  for (let d = 0; d < 4 && node && node !== document.body; d++) {
+    const tag = node.tagName.toLowerCase();
+    const cls =
+      typeof node.className === "string" && node.className.trim()
+        ? "." + node.className.trim().split(/\s+/).slice(0, 2).join(".")
+        : "";
+    const id = node.id ? `#${node.id}` : "";
+    parts.push(`${tag}${id}${cls}`);
+    node = node.parentElement;
+  }
+  // 按钮的「形状」（不含文字）
+  const btnShapes = [...el.querySelectorAll("button, [role='button']")]
+    .slice(0, 6)
+    .map((b) => {
+      const t = b.tagName.toLowerCase();
+      const c =
+        typeof b.className === "string" && b.className.trim()
+          ? "." + b.className.trim().split(/\s+/).slice(0, 2).join(".")
+          : "";
+      return `${t}${c}`;
+    });
+  return parts.join(" < ") + (btnShapes.length ? ` | buttons: ${btnShapes.join(", ")}` : "");
 }
 
 /** 给一个元素造一个可读的定位提示（类名 + 路径） */
@@ -138,6 +234,13 @@ function buildHint(el) {
  */
 export async function dismissOverlays(target, doc = document, maxRounds = 3, waitMs = 300) {
   const buttons = [];
+  // ★ 已点过的**浮层实例**，**不重复点**。
+  //
+  // ⚠️ 去重键必须是「浮层实例」而不是「按钮文案」（2026-11-20 实测踩到）：
+  //   多步引导里**每一步的按钮文案都叫「跳过」** ⇒ 按文案去重会把
+  //   第二步误判成「重复」而跳过 ⇒ 浮层永远清不干净。
+  //   而「同一个浮层点「跳过」后元素还在」才是真正要防的重复。
+  const clickedOverlays = new Set();
   let rounds = 0;
   let remaining = null;
 
@@ -145,8 +248,17 @@ export async function dismissOverlays(target, doc = document, maxRounds = 3, wai
     const ov = findBlockingOverlay(target, doc);
     if (!ov) break;
     remaining = ov;
+    // 同一个浮层已经点过了 ⇒ 点了也没用（浮层元素还在）⇒ 停。
+    //
+    // ⚠️ 指纹 = 「类名 + 按钮集合」。**不要**用裸类名做键：
+    //   Set 里存的是带按钮集合的指纹，拿裸类名去查**永远查不到**，
+    //   于是这个检查被整体跳过 ⇒ 同一个浮层被连点 maxRounds 次
+    //   （2026-11-20 实测踩到：rounds=3 而不是 2）。
+    const fingerprint = `${ov.overlayClass}|${(ov.buttons || []).join(",")}`;
+    if (clickedOverlays.has(fingerprint)) break;
     const res = dismissKnownOverlay(target, doc);
     if (!res.dismissed) break;
+    clickedOverlays.add(fingerprint);
     buttons.push(res.button);
     rounds += 1;
     await new Promise((resolve) => setTimeout(resolve, waitMs));
@@ -155,13 +267,64 @@ export async function dismissOverlays(target, doc = document, maxRounds = 3, wai
     if (!remaining) break;
   }
 
+  // `dismissed` 是布尔（有没有关掉过），`buttons` 是关掉了哪些。
+  // ⚠️ **不要**把 `dismissed` 改成数组 —— 已有 3 处在用它的布尔语义。
+  // 想要「关掉了哪些」就读 `buttons`。
   return { dismissed: buttons.length > 0, buttons, rounds, remaining };
+}
+
+/**
+ * 判断一个按钮文案是否是「同意/知道了」类的**肯定动作**。
+ *
+ * ## 为什么用「语义」而不是「精确匹配」
+ *
+ * 精确白名单（`/^(同意|知道了|…)$/`）只认那几个短词。站点换个说法
+ * （「我知道了，请继续」「知道了，立即体验」「同意并继续使用」）就点不到
+ * ⇒ 白名单形同虚设。
+ *
+ * ⇒ 改成**语义判定**：文案里出现「同意 / 接受 / 知道了 / 好的 / 确定 / 跳过」
+ * 这类**肯定或退出**词，就算命中。
+ *
+ * ## 为什么必须排除「否定」词
+ *
+ * 「**不**同意」「**不**再提示」「取**消**」「关**闭**」里也含这些字！
+ * 点「不同意」= **拒绝**协议，可能让站点进入更糟的状态（无协议、限功能）。
+ * ⇒ **先排否定，再排肯定。**
+ *
+ * @param {string} text - 按钮文案（已 trim）
+ * @returns {boolean}
+ */
+export function isAffirmativeAction(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t || t.length > 24) return false; // 太长的是说明文字，不是按钮
+
+  // ① 先排否定/破坏性动作 —— **顺序不能反**
+  const NEGATIVE = [
+    /不(同意|接受|再|会|想|要|开启|订阅)/,
+    /(拒绝|放弃|取消|删除|清空|注销|退出登录|停用|退订|举报)/,
+    /(稍后再说|以后再说|下次再说|暂不)/,
+  ];
+  if (NEGATIVE.some((re) => re.test(t))) return false;
+
+  // ② 再认肯定/退出动作
+  const AFFIRMATIVE = [
+    /(同意|接受|采纳)/,
+    /(知道了|了解了|明白了)/,
+    /^(好的?|好呀|行|可以|确定|确认)/,
+    /(继续|开始|体验|进入)/,
+    /(跳过|略过|不再显示|不再提示)/,
+    // ⚠️ 英文那组**不要求整串匹配** —— 站点常写成
+    // 「Got it, let's go」「OK, continue」「Accept and continue」。
+    // 用 ^...$ 会把这类全部漏掉。（2026-11-20 实测踩到）
+    /(got it|okay|ok\b|accept|skip|close|continue|yes|i agree)/i,
+  ];
+  return AFFIRMATIVE.some((re) => re.test(t));
 }
 
 /**
  * 尝试关掉一个已知的遮挡弹窗。
  *
- * ⚠️ **只点明确认识的按钮**，绝不"随便点个按钮试试"——
+ * ⚠️ **只点明确认识的按钮**，绝不「随便点个按钮试试」——
  * 点错按钮可能触发别的副作用（比如确认某个不可逆操作）。
  *
  * @param {HTMLElement} target
@@ -172,34 +335,150 @@ export function dismissKnownOverlay(target, doc = document) {
   const overlay = findBlockingOverlay(target, doc);
   if (!overlay) return { dismissed: false, button: null, reason: "没有检测到遮挡浮层" };
 
-  // 白名单：只认这些明确"同意/知道了/跳过"性质的按钮。
+  // 白名单：只认明确「同意/知道了/跳过」性质的按钮。
   //
   // ⚠️ 「跳过」为什么在名单里（2026-11-20 实测）：
   // chatglm 的**新手引导浮层** `div.onboarding-tour`（z-index 1500）
   // 按钮是「跳过」「下一个」，文本形如「智能体移入工具箱…1/3」。
   // 它同样挡住输入区，同样让「点击已派发」变成「没点」。
   // 「跳过」是**纯退出引导**的动作，没有副作用 ⇒ 可以安全点。
-  // 「下一个」不行 —— 它会推进引导，可能引入新的浮层。
-  const ALLOW = [
-    /^(同意|接受|我知道了|知道了|好的|确定|确认关闭|稍后再说)$/,
-    /^(同意并继续|同意并使用)$/,
-    /^(跳过|不再显示|不再提示)$/,
-    /^(Got it|OK|Accept|Accept all|Skip|Close)$/i,
-  ];
+  //
+  // ⚠️ 「下一个」为什么**不**点：它会推进引导，可能引入新的浮层，
+  // 而且它**不是**退出动作 —— 万一这个「引导」其实是「引导你完成付款」呢。
+  const buttons = overlay.buttons || [];
 
-  for (const b of overlay.buttons) {
-    if (ALLOW.some((re) => re.test(b))) {
-      const el = [...doc.querySelectorAll("button, [role='button']")].find(
-        (x) => (x.textContent || "").replace(/\s+/g, " ").trim() === b,
-      );
-      if (!el) continue;
-      el.click();
-      return { dismissed: true, button: b, reason: null };
-    }
+  // 候选按钮 = 「精确短词」∪「语义肯定」，两者都要过下面的**唯一性**检查。
+  //
+  // ⚠️ 2026-11-20 修正（实测踩到）：原先「精确名单」**优先短路**，
+  //   于是弹窗里同时有「我知道了」（在精确名单里）和另一个肯定按钮时，
+  //   它会**直接点「我知道了」**，跳过了唯一性检查。
+  //   ⇒ 唯一性检查必须对**所有候选**生效，不能只保护语义分支。
+  const EXACT = [
+    "同意", "接受", "我知道了", "知道了", "好的", "确定", "确认关闭", "稍后再说",
+    "同意并继续", "同意并使用", "跳过", "不再显示", "不再提示",
+    "Got it", "OK", "Accept", "Accept all", "Skip", "Close",
+  ];
+  const candidates = buttons.filter(
+    (b) => EXACT.includes(b) || isAffirmativeAction(b),
+  );
+
+  if (candidates.length === 0) {
+    return {
+      dismissed: false,
+      button: null,
+      reason: `检测到遮挡浮层（${overlay.overlayClass}），但没有可安全点击的按钮`,
+    };
   }
+
+  // ⚠️ 「位置」上的保险：只在弹窗里**唯一的肯定动作**时才点。
+  //    若弹窗有多个肯定按钮（「我知道了」+「立即购买」），不点 ——
+  //    分不清哪个才是退出浮层的那个。
+  if (candidates.length > 1) {
+    return {
+      dismissed: false,
+      button: null,
+      reason:
+        `检测到遮挡浮层（${overlay.overlayClass}），里面有 ${candidates.length} 个` +
+        `肯定动作按钮（${candidates.join("」「")}）` +
+        `——分不清哪个才是退出浮层的那个，不点`,
+    };
+  }
+
+  const el = findButtonByText(doc, candidates[0]);
+  if (!el) {
+    return {
+      dismissed: false,
+      button: null,
+      reason: `检测到遮挡浮层（${overlay.overlayClass}），但找不到对应按钮元素`,
+    };
+  }
+  el.click();
+  return { dismissed: true, button: candidates[0], reason: null };
+
   return {
     dismissed: false,
     button: null,
     reason: `检测到遮挡浮层（${overlay.overlayClass}），但没有可安全点击的按钮`,
+  };
+}
+
+/** 按文案精确找按钮（忽略空白差异） */
+function findButtonByText(doc, text) {
+  return [...doc.querySelectorAll("button, [role='button']")].find(
+    (x) => (x.textContent || "").replace(/\s+/g, " ").trim() === text,
+  );
+}
+
+
+/**
+ * 等待期的遮挡守卫（N73 剩余项①）。
+ *
+ * ## 为什么需要它
+ *
+ * 发送前的清理只解决「**发送时**页面已被挡住」。
+ * 但有些站的浮层是**发完消息才弹的**（发完给个推荐、弹个引导、提示升级）。
+ * 那时消息**已经发出去了**，但浮层盖住了**后续的回复区域**或输入区 ⇒
+ * 采集器看不见回复 ⇒ 又是「Response timeout」。
+ *
+ * ⇒ 等待回复期间要**周期性地**看一眼有没有浮层，有就关掉。
+ *
+ * ## 为什么是「低频」而不是每次轮询都查
+ *
+ * 等待期的轮询间隔是 **500ms**。而 `findBlockingOverlay` 要
+ * `querySelectorAll` 遍历全页 + 逐个 `getComputedStyle` —— 在真机上不便宜。
+ * 每 500ms 跑一次纯属浪费。
+ *
+ * ⇒ 默认 **2 秒**一次（`intervalMs`），且**只在发现浮层时**才动作。
+ *
+ * @param {object} opts
+ * @param {HTMLElement} opts.target - 被遮挡的目标（通常是输入框）
+ * @param {Document} [opts.doc]
+ * @param {number} [opts.intervalMs=2000] - 检查间隔
+ * @param {(info: object) => void} [opts.onDismiss] - 关掉时的回调
+ * @param {(info: object) => void} [opts.onBlocked] - 有浮层但关不掉时的回调
+ * @returns {{stop: () => void, checks: number, dismissed: string[]}}
+ */
+export function createOverlayGuard({
+  target,
+  doc = document,
+  intervalMs = 2000,
+  onDismiss = null,
+  onBlocked = null,
+} = {}) {
+  const state = { checks: 0, dismissed: [], timer: null, stopped: false };
+
+  const tick = async () => {
+    if (state.stopped) return;
+    state.checks += 1;
+    try {
+      const overlay = findBlockingOverlay(target, doc);
+      if (!overlay) return;
+      const res = dismissKnownOverlay(target, doc);
+      if (res.dismissed) {
+        state.dismissed.push(res.button);
+        onDismiss?.({ button: res.button, overlay });
+      } else {
+        onBlocked?.({ overlay, reason: res.reason });
+      }
+    } catch {
+      // 守卫**绝不能**把等待流程弄崩 —— 抛错就吞掉，继续等。
+    }
+  };
+
+  state.timer = setInterval(tick, intervalMs);
+  // Node 环境下（jsdom）setInterval 会让进程不退出 ⇒ 允许 unref
+  if (state.timer?.unref) state.timer.unref();
+
+  return {
+    stop() {
+      state.stopped = true;
+      if (state.timer) clearInterval(state.timer);
+    },
+    get checks() {
+      return state.checks;
+    },
+    get dismissed() {
+      return [...state.dismissed];
+    },
   };
 }
