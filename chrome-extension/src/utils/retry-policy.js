@@ -49,6 +49,11 @@ const NON_RETRYABLE_CODES = new Set([
   "MISSING_REQUIRED_FIELDS",
   // 步骤要求开新会话，但本次是广播投递——不知道该操作哪个页面
   "FRESH_SESSION_UNSUPPORTED",
+  // 发送后输入框原文还在 ⇒ 消息根本没发出去（游客态 / 控件点了不生效）。
+  // 重发一次仍然是同样的结果，只会把同一句话再塞回输入框（N70）。
+  // 字面量与下方 SEND_NOT_SUBMITTED_CODE 一致；这里用字面量是因为
+  // 常量声明在文件末尾，写引用会踩 TDZ。
+  "SEND_NOT_SUBMITTED",
 ]);
 
 /**
@@ -120,4 +125,84 @@ export function resolveInitialCount(snapshotCount, baselineCount) {
  */
 export function resolveBaselineContent(baselineContent) {
   return typeof baselineContent === "string" ? baselineContent : null;
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// 发送结果的三种「失败」，此前全叫 Response timeout（N70）
+// ─────────────────────────────────────────────────────────────────────
+
+/** 发送后**没有**新消息，且输入框里原文还在 ⇒ 消息根本没发出去 */
+export const SEND_NOT_SUBMITTED_CODE = "SEND_NOT_SUBMITTED";
+
+/** 超时那一刻能做出的三种结论。**故意只有三种**，见 {@link classifySendOutcome} 里「不猜」那段。 */
+export const SEND_OUTCOME = {
+  /** 有新消息 ⇒ 真的发出去了，只是还没等到完成的回复 */
+  SUBMITTED: "submitted",
+  /** 没新消息 + 输入框还留着原文 ⇒ 没发出去（游客态 / 按钮无效） */
+  NOT_SUBMITTED: "not-submitted",
+  /** 证据不足，沿用原来的通用超时结论 */
+  UNKNOWN: "unknown",
+};
+
+/**
+ * 超时那一刻，只回答一个能回答的问题：**输入框里那段话还在不在**。
+ *
+ * ## 为什么要分（2026-11-19 N68/N69 现场）
+ *
+ * stepfun 游客态下，注入的文字一直留在输入框里（截图可见），点「发送」没有任何反应，
+ * 4 分钟后报 `Response timeout`，归因被引到「站点慢 / 产品链路超时」上——而真因是没登录。
+ * 「输入框里原文还在」是一条**肉眼可验、页面自有**的事实，拿它就能把这种失败挑出来。
+ *
+ * ## 为什么**不**再往前推一步（这里踩过一次）
+ *
+ * 第一版还加了一档「没新消息 + 输入框已清空 ⇒ messageList 选择器看不见它」。
+ * 当场上了一个测试红：`WAIT_FOR_RESPONSE 再超时` 期望的仍是 `RESPONSE_TIMEOUT`。
+ * 想清楚之后发现那不是测试过时，是**判据错了**：
+ *
+ *   很多站点在回复落地之前，用户自己那条气泡**并不在** `messageList` 里
+ *   （messageList 常常只覆盖 AI 侧容器）。于是「一个正在慢慢答的站点」
+ *   与「选择器瞎了」在这一刻长得一模一样。
+ *
+ * 判成后者就会**快速失败一个本来会成功的步骤** —— 比原来的「白等几分钟」严重得多。
+ * 所以这一档删掉了：不知道就回 UNKNOWN，沿用老结论。项目里那句「不知道就别猜」
+ * 在这里是硬约束，不是修辞。
+ *
+ * @param {{initialCount: number, currentCount: number, composerText: string|null|undefined}} p
+ * @returns {{outcome: string, code: string|null, why: string}}
+ */
+export function classifySendOutcome({ initialCount, currentCount, composerText }) {
+  const grew = Number.isInteger(initialCount) && currentCount > initialCount;
+  if (grew) {
+    return {
+      outcome: SEND_OUTCOME.SUBMITTED,
+      code: null,
+      why: `消息数 ${initialCount} → ${currentCount}，已发出，只是没等到完成的回复`,
+    };
+  }
+
+  // 读不到输入框（页面上找不到 composer）⇒ 证据不足。
+  // 这时说「没发出去」是猜测，说「发出去了」也是猜测——宁可回到老结论。
+  if (typeof composerText !== "string") {
+    return {
+      outcome: SEND_OUTCOME.UNKNOWN,
+      code: null,
+      why: "读不到输入框内容，无法判断消息是否发出，退回通用超时结论",
+    };
+  }
+
+  if (composerText.trim() !== "") {
+    return {
+      outcome: SEND_OUTCOME.NOT_SUBMITTED,
+      code: SEND_NOT_SUBMITTED_CODE,
+      why: `消息数停在 ${initialCount} 且输入框里仍留着原文 —— 没有发出去`,
+    };
+  }
+
+  // 输入框已空但没看到新消息：可能发出去了只是慢，也可能选择器看不见。
+  // 这两种**在这一刻不可分辨**，所以不下结论。
+  return {
+    outcome: SEND_OUTCOME.UNKNOWN,
+    code: null,
+    why: `消息数停在 ${initialCount}，输入框已清空 —— 可能已发出只是慢，也可能选择器看不见，不猜`,
+  };
 }

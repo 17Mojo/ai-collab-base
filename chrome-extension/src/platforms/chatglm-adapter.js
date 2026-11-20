@@ -4,7 +4,14 @@
  */
 
 import PlatformAdapter from "./adapter.js";
-import { findElement, findElements, findVisibleElement, injectTextSmart, delay } from "./adapter-utils.js";
+import {
+  findElement,
+  findElements,
+  findVisibleElement,
+  injectTextSmart,
+  delay,
+  isDisabled,
+} from "./adapter-utils.js";
 
 /** 智谱清言选择器配置 */
 const SELECTORS = {
@@ -103,7 +110,7 @@ class ChatGLMAdapter extends PlatformAdapter {
 
   async clickSend() {
     const button = this.getSendButton();
-    if (button && !button.disabled) {
+    if (button && !isDisabled(button)) {
       button.click();
       await delay(100);
       return;

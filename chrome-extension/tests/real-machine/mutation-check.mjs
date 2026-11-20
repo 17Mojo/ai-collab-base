@@ -907,6 +907,29 @@ const MUTATIONS = [
     expectTest: "续等要用发送前的基准条数，不许重新数",
   },
   {
+    name: "三分类不再看输入框（N70 退化成永远判不出「没发出去」）",
+    why:
+      "去掉输入框这条就等于把「yiyan 那种 messageList 看不见」也说成「没登录」——" +
+      "两种失败的修法完全相反（去登录 vs 改选择器），混成一种比不说更糟。" +
+      "而且会把真正发出去的步骤判成未发送，误导人去重发重复提问",
+    target: "src/utils/retry-policy.js",
+    find: '  if (composerText.trim() !== "") {',
+    replace: "  if (false) {",
+    testFile: "retry-semantics.test.mjs",
+    expectTest: "N70：没新消息 + 输入框原文还在 ⇒ 没发出去",
+  },
+  {
+    name: "SEND_NOT_SUBMITTED 被当可重试（N70 回退成「重发 1 次」）",
+    why:
+      "它的成因是游客态 / 控件点了不生效，重发只会把同一句话再塞回输入框，" +
+      "再烧满一个超时窗口——正是 N21 修过的那个灾难换个入口再来一遍",
+    target: "src/utils/retry-policy.js",
+    find: '  "SEND_NOT_SUBMITTED",',
+    replace: '  "__REMOVED__",',
+    testFile: "retry-semantics.test.mjs",
+    expectTest: "SEND_NOT_SUBMITTED 不可重试",
+  },
+  {
     name: "续等的消息里丢掉 baselineCount",
     why: "页面收不到基准就只能就地数，等于上一条变异——但从消息协议这一端断了",
     target: "src/background/pack-executor.js",
@@ -1495,7 +1518,7 @@ const MUTATIONS = [
       "退回只读 el.disabled 就会去点一个 ds-button--disabled 的按钮，什么也不发生，" +
       "然后一路等到 Response timeout——又一次「没发出去」被记成「产品链路超时」",
     target: "src/platforms/adapter-utils.js",
-    find: "  return /(^|\\s)ds-button--disabled(\\s|$)/.test(cls);",
+    find: "  return hasDisabledClassToken(cls);",
     replace: "  return false;",
     testFile: "deepseek-clicksend.test.mjs",
     expectTest: "真机的 div 按钮没有 .disabled 属性，禁用态必须靠 ds-button--disabled 判出来",
@@ -1561,6 +1584,46 @@ const MUTATIONS = [
     replace: "",
     testFile: "send-control.test.mjs",
     expectTest: "结构性断言（N67）：getPageState 必须转出 lastSend，L2 回执必须采它",
+  },
+
+  // ── 4 站的模板选择器（N68，2026-11-19） ────────────────────────────
+  // 这一组的靶心是 yuanbao：它是 4 站里第一个按真机工件重写的，
+  // 另外三站的锚等各自重写时再补。能不能拦住，关键看「工件反验」那条用例——
+  // 矩阵绿拦不住这些（fixture 也可能本身就是照选择器写的）。
+  {
+    name: "yuanbao 退回那四条模板选择器（N68 原缺陷复活）",
+    why:
+      "模板选择器在真机上 0 命中（全量回归 7/7 走 Enter）。退回去不会变红、" +
+      "不会报错，只会静默地把按钮路径变成死分支 —— 而这正是 4 站绿了那么久没人发现的原因",
+    target: "src/platforms/yuanbao-adapter.js",
+    find: '    \'#yuanbao-send-btn[aria-label*="发送"]\',',
+    replace: '    \'button[type="submit"]\',',
+    testFile: "yuanbao-sendbutton.test.mjs",
+    expectTest: "选择器命中工件里的发送控件",
+  },
+  {
+    name: "yuanbao 的发送选择器去掉 aria-label 约束（会把「停止回答」当发送键）",
+    why:
+      "生成中同一个 #yuanbao-send-btn 的 aria-label 是「停止回答」。去掉标签约束后，" +
+      "生成过程中点发送 = 点了「停止生成」，任务表现为「AI 回答突然中断」而非报错——" +
+      "这类静默破坏比抛错难查得多",
+    target: "src/platforms/yuanbao-adapter.js",
+    find: '    \'#yuanbao-send-btn[aria-label*="发送"]\',\n    "#yuanbao-send-btn",',
+    replace: '    "#yuanbao-send-btn",',
+    testFile: "yuanbao-sendbutton.test.mjs",
+    expectTest: "带标签的第一条选择器 0 命中，不带标签的兜底才命中",
+  },
+  {
+    name: "isDisabled 的类名判据放宽成 includes（会误判 disabledButton 这类组件名）",
+    why:
+      "N68 把判据从写死 ds-button--disabled 改成按令牌结尾匹配，是为了兼容 CSS Modules 的" +
+      "`SendButton_disabled__hash`。但放宽必须**有边界**：改成 includes 之后，" +
+      "`disabledButton` / `disabled-hover` 都会被当成禁用 ⇒ 有字态被判成不可点 ⇒ 永远回落 Enter",
+    target: "src/platforms/adapter-utils.js",
+    find: "return cls.split(/\\s+/).some((token) => token !== '' && DISABLED_TOKEN.test(token));",
+    replace: "return cls.includes('disabled');",
+    testFile: "send-control.test.mjs",
+    expectTest: "CSS Modules 的 `_disabled__<hash>` 同样算禁用",
   },
 
   // ── A/B 实验对象与冻结样本解耦（B1/B2，2026-11-19） ─────────────────
@@ -1955,6 +2018,19 @@ const MUTATIONS = [
     replace: "      const loginState = { hints: [], account: {} };",
     testFile: "login-verdict.test.mjs",
     expectTest: "N63 回归：预检必须调 login-verdict 的判据，不许自备一把更宽松的尺子",
+  },
+  {
+    name: "登录判据删掉页面级「登录」入口检查（N68 游客态假绿复活）",
+    why:
+      "stepfun 游客态的「登录」按钮祖先链是 li.menu-item → ul → div，类名里没有 " +
+      "account/avatar ⇒ 账号容器扫描看不到它。删掉这条就只剩「composer 可见」，" +
+      "游客态被判成已登录，L2 照常注入并点击，然后卡在 Response timeout —— " +
+      "又一次把「没登录」误诊成「产品链路超时」（与 N34/N63 同一归因陷阱）",
+    target: "real-machine/login-verdict.mjs",
+    find: "  if (Array.isArray(s.pageCta) && s.pageCta.length) {",
+    replace: "  if (false) {",
+    testFile: "login-verdict.test.mjs",
+    expectTest: "N68 回归：composer 可见、无提示语、无弹窗，但页面有「登录」控件 ⇒ 仍未登录",
   },
   {
     name: "解冻留痕省掉「预检不判」这条（N35 误报源之一）",

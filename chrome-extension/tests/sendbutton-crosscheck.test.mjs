@@ -184,7 +184,7 @@ test("声明判据：三方一致 ⇒ pass", () => {
 const mockDocument = (id) =>
   new JSDOM(readFileSync(`${MOCK_DIR}/mock-dom-${id}.html`, "utf-8")).window.document;
 
-test("当前 11 站的事实地图：deepseek 已改成「显式声明无按钮」，只剩 6 站仍是假绿", () => {
+test("当前 11 站的事实地图：deepseek 显式声明、yuanbao 已对账通过，只剩 5 站仍是假绿", () => {
   const judged = {};
   const declared = {};
   for (const p of PLATFORMS) {
@@ -212,7 +212,17 @@ test("当前 11 站的事实地图：deepseek 已改成「显式声明无按钮�
     ["deepseek"],
     "目前只有 deepseek 显式声明（role-button）；别的站要声明必须先有工件",
   );
-  assert.deepEqual(byStatus("pass"), ["qianwen", "stepfun"], "两边一致的只剩这两家");
+  // 2026-11-19 N68：yuanbao 从 contradiction 挪到 pass。
+  // 依据是两件事同时到位，缺一不可：
+  //   ① adapter 的 sendButton 按真机工件重写（div#yuanbao-send-btn，不再是那四条模板）；
+  //   ② 真机快照**重采**了（fixtures/real/yuanbao.json 现在 outcome=captured 且
+  //      sendButtonFound=true）。旧快照的 false 是用模板选择器采的，对新选择器不作证。
+  // 只有 ① 的话，矩阵仍会 SKIP（真机说 false、mock 说命中 ⇒ 矛盾），那才是诚实状态。
+  assert.deepEqual(
+    byStatus("pass"),
+    ["qianwen", "stepfun", "yuanbao"],
+    "两边一致的这三家：真机快照 sendButtonFound=true，mock 也命中",
+  );
   assert.deepEqual(
     byStatus("unusable"),
     ["chatgpt", "claude"],
@@ -220,10 +230,12 @@ test("当前 11 站的事实地图：deepseek 已改成「显式声明无按钮�
   );
   assert.deepEqual(
     byStatus("contradiction"),
-    ["chatglm", "gemini", "kimi", "longcat", "yiyan", "yuanbao"],
-    "这 6 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
+    ["chatglm", "gemini", "kimi", "longcat", "yiyan"],
+    "这 5 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
       "如果这里变了：要么真机补采了快照、要么 fixture 被按真机重写了——" +
-      "两种情况都要同步更新本断言并在台账里写清依据，别直接删。",
+      "两种情况都要同步更新本断言并在台账里写清依据，别直接删。" +
+      "（yuanbao 已于 2026-11-19 走完这条路，见 N68；剩下 4 个活跃站里" +
+      "chatglm/kimi/yiyan 有同样的病，gemini/longcat 不在这轮范围内。）",
   );
   assert.deepEqual(byStatus("fail"), [], "不该有「真机有、mock 没有」的站");
 

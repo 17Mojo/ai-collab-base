@@ -4,7 +4,14 @@
  */
 
 import PlatformAdapter from "./adapter.js";
-import { findElement, findElements, findVisibleElement, injectTextSmart, delay } from "./adapter-utils.js";
+import {
+  findElement,
+  findElements,
+  findVisibleElement,
+  injectTextSmart,
+  delay,
+  isDisabled,
+} from "./adapter-utils.js";
 
 /** Kimi 平台选择器配置 */
 const SELECTORS = {
@@ -21,10 +28,21 @@ const SELECTORS = {
     "div.sidebar-new-chat",
   ],
   chatInput: ['div.chat-input-editor', 'div[contenteditable="true"]', "textarea"],
+  // 🔧 2026-11-20 真机反推（sendbtn-discover，证据
+  // collaboration/results/real-machine-runs/evidence/sendbtn-discover-2026-11-20.kimi.json）：
+  //   发送键是 **div.send-button-container**（36×36，输入框容器右下角），
+  //   内部是 <svg class="iconify send-icon" name="Send">。
+  //   空态类名 `send-button-container disabled` → 有字态 `send-button-container`。
+  //
+  // 旧的三条模板选择器（button[type=submit] / button[aria-label*=发送] / button[class*=send]）
+  // 真机 **0 命中** —— 本站发送键根本不是 <button>，是 div。
+  //
+  // 为什么第一条要带 `:not(.stop)`：生成中同一个元素会加 `stop` 类（isGenerating，
+  // 见下面 typingIndicator 的注释）。不加排除项，生成中会点到「停止回答」而不是发送。
+  // 兜底那条不带限定，是为了在站点改措辞/改结构时仍能命中。
   sendButton: [
-    'button[type="submit"]',
-    'button[aria-label*="发送"]',
-    'button[class*="send"]',
+    "div.send-button-container:not(.stop)",
+    "div.send-button-container",
   ],
   // 🔧 2026-11-11 真机实测（已登录会话，kimi.com/chat/...）：
   //   `.chat-content-item` 6 个 = 3 条 user + 3 条 assistant；
@@ -112,7 +130,7 @@ class KimiAdapter extends PlatformAdapter {
 
   async clickSend() {
     const button = this.getSendButton();
-    if (button && !button.disabled) {
+    if (button && !isDisabled(button)) {
       button.click();
       await delay(100);
       return;

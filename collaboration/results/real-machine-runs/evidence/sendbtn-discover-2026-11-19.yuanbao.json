@@ -1,0 +1,2499 @@
+{
+  "generatedAt": "2026-11-19T13:47:46.297Z",
+  "mode": "sendbtn-discover-probe",
+  "site": "yuanbao",
+  "targetUrl": "https://yuanbao.tencent.com/",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "purpose": "N68：在不知道按钮形状的前提下，靠「空态禁用 → 有字态可用」的状态跃迁反推发送控件，为 adapter 选择器提供真机依据。",
+  "sideEffects": "未发送、未点击任何控件。唯一改动是注入一段草稿并清空（已复核 composerValue 回到空串）。",
+  "login": {
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false
+  },
+  "empty": {
+    "ok": true,
+    "draftText": "",
+    "composerRect": {
+      "x": 408,
+      "y": 687,
+      "w": 879,
+      "h": 20
+    },
+    "composerTag": "div",
+    "composerCls": "ql-editor ql-blank",
+    "composerValue": "\n",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "new-framework-input_searchContent__YopMv app-search-bar relative mx-auto flex min-h-[96px] max-w-full flex-col !justify-between gap-4 border",
+      "rect": {
+        "x": 385,
+        "y": 670,
+        "w": 924,
+        "h": 97
+      },
+      "controlCount": 15
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "div",
+        "id": "",
+        "cls": "ql-editor ql-blank",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-command-editor-specail InputTextArea_hightLightTextAreaNew__aKxTD ql-container",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "search-bar",
+        "cls": "",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "flex w-full items-start [&>#search-bar]:!pl-0 min-h-5 px-[6px]",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "",
+        "cls": "flex w-full min-w-0 flex-col gap-2",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "new-framework-input_searchContent__YopMv app-search-bar relative mx-auto flex min-h-[96px] max-w-full flex-col !justify-between gap-4 border",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "",
+        "cls": "w-full relative flow-root",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 8,
+        "tag": "section",
+        "id": "searchbar-editor",
+        "cls": "relative",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.flex[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click",
+        "role": "",
+        "ariaLabel": "添加",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 402,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 879,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button aria-label=\"添加\" aria-expanded=\"false\" data-prevent-quill-blur=\"true\" type=\"button\" data-new-input-control=\"add-tools-trigger\" class=\"flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"text-New-text-icon-extra_text_primary\"><g><path d=\"M24 8.2002C24.9941 8.2002 25.7998 9.0059 25.7998 10V22.2002",
+        "sig": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|28x28"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 407,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 884,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"text-New-text-icon-extra_text_primary\"><g><path d=\"M24 8.2002C24.9941 8.2002 25.7998 9.0059 25.7998 10V22.2002H38C38.9941 22.2002 39.7998 23.0059 39.7998 24C39.7998 24.9941 38.9941 25.7998 38 25.7998H25.7998V38C25.7998 38.9941 24.9941 39.7998 24 39.7998C23.0059 39.7998 22.2002 38.9941 22.2002 38V25.7998H10C9.0059 25.7998 8.2002 24.9941 8.2002 24C8.2002 23.0059 9.0059 22.2002 10 22.2002H22.2002",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "button.flex[2]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog ho",
+        "role": "",
+        "ariaLabel": "切换模型",
+        "ariaDisabled": "false",
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 451,
+          "y": 723,
+          "w": 102,
+          "h": 28
+        },
+        "rightGap": 756,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" data-thinking-mode-switcher-trigger=\"true\" aria-label=\"切换模型\" aria-expanded=\"false\" aria-disabled=\"false\" class=\"flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog hover:bg-New-background-extra_hover active:bg-New-background-extra_click\"><span class=\"flex min-w-0 items-center gap-1\"><span aria-hidden=\"true\" class=\"relative size-[18px] shrink-0\"><span aria-hidden=\"true\" ",
+        "sig": "flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog hover:bg-New-background-extra_hover active:bg-New-background-extra_click|false|false|1|pointer|auto|102x28"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 537,
+          "y": 731,
+          "w": 12,
+          "h": 12
+        },
+        "rightGap": 760,
+        "bottomGap": 24,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" aria-hidden=\"true\" class=\"block shrink-0 block shrink-0 transform-gpu transition-transform [backface-visibility:hidden] [will-change:transform] text-New-text-icon-extra_text_primary translate-x-[1px] !text-New-text-icon-extra_text_quinary\"><path d=\"M3 4.75L6 7.75L9 4.75\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|12x12"
+      },
+      {
+        "key": "button.flex[3]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "AI 生图",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 563,
+          "y": 723,
+          "w": 77,
+          "h": 28
+        },
+        "rightGap": 669,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"AI 生图\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"0\" data-application-id=\"application_id_ai_image\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-im",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|77x28"
+      },
+      {
+        "key": "button.flex[4]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "深度研究",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 650,
+          "y": 723,
+          "w": 88,
+          "h": 28
+        },
+        "rightGap": 571,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"深度研究\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"1\" data-application-id=\"application_id_deep_research\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mas",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|88x28"
+      },
+      {
+        "key": "button.flex[5]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "PPT 生成",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 748,
+          "y": 723,
+          "w": 90,
+          "h": 28
+        },
+        "rightGap": 471,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"PPT 生成\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"2\" data-application-id=\"application_id_ppt_generation\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; ",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|90x28"
+      },
+      {
+        "key": "button.flex[6]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "写作",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 848,
+          "y": 723,
+          "w": 60,
+          "h": 28
+        },
+        "rightGap": 401,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"写作\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"3\" data-application-id=\"application_id_ai_writing\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-ima",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|60x28"
+      },
+      {
+        "key": "button.flex[7]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "解题",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 918,
+          "y": 723,
+          "w": 60,
+          "h": 28
+        },
+        "rightGap": 331,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"解题\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"4\" data-application-id=\"application_id_ai_answering\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-i",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|60x28"
+      },
+      {
+        "key": "button.flex[8]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-ex",
+        "role": "",
+        "ariaLabel": "更多",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 988,
+          "y": 723,
+          "w": 66,
+          "h": 28
+        },
+        "rightGap": 255,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" aria-label=\"更多\" aria-expanded=\"false\" class=\"flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click h-7 gap-1 rounded-[10px] px-2\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"shrink-0 text-New-text-icon-extra_text_primary\"><path d=\"M14.833 25.7334C18.9383 25.7334 22",
+        "sig": "flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click h-7 gap-1 rounded-[10px] px-2||false|1|pointer|auto|66x28"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 996,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 295,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"shrink-0 text-New-text-icon-extra_text_primary\"><path d=\"M14.833 25.7334C18.9383 25.7334 22.2666 29.0617 22.2666 33.167C22.2662 37.272 18.9381 40.5996 14.833 40.5996C10.7281 40.5994 7.4008 37.2719 7.40039 33.167C7.40039 29.0618 10.7278 25.7336 14.833 25.7334ZM33.167 25.7334C37.2722 25.7336 40.5996 29.0618 40.5996 33.167C40.5992 37.2719 37.2719 40.5994 33.167 40.5996C29.0619 40.5996 25.7338 37.",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "button.VoiceInputButton_voiceButton__DWjCT[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "VoiceInputButton_voiceButton__DWjCT",
+        "role": "",
+        "ariaLabel": "语音输入",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1225,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 56,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" aria-label=\"语音输入\" aria-pressed=\"false\" data-prevent-quill-blur=\"true\" class=\"VoiceInputButton_voiceButton__DWjCT\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"VoiceInputButton_icon__VS4_H\"><path d=\"M38.3799 20.5273C39.2635 20.5273 39.9805 21.2433 39.9805 22.127V23.959C39.9803 31.5848 33.5331 37.5898 25.5996 38.3086V42.2764C25.5994 43.1597 24.8834 43.8758 24 43.876C23.1165 43.876 22.3996 43.1599 22.3994 42.2764V38.30",
+        "sig": "VoiceInputButton_voiceButton__DWjCT||false|1|pointer|auto|28x28"
+      },
+      {
+        "key": "svg[4]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1230,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 61,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"VoiceInputButton_icon__VS4_H\"><path d=\"M38.3799 20.5273C39.2635 20.5273 39.9805 21.2433 39.9805 22.127V23.959C39.9803 31.5848 33.5331 37.5898 25.5996 38.3086V42.2764C25.5994 43.1597 24.8834 43.8758 24 43.876C23.1165 43.876 22.3996 43.1599 22.3994 42.2764V38.3086C14.466 37.5897 8.0197 31.5847 8.01953 23.959V22.127C8.01953 21.2433 8.73549 20.5273 9.61914 20.5273C10.5028 20.5273 11.2188 21.2433 1",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "div#yuanbao-send-btn.SendButton_sendButton__g3Lcb[1]",
+        "tag": "div",
+        "id": "yuanbao-send-btn",
+        "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+        "role": "",
+        "ariaLabel": "发送",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1265,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 16,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<div id=\"yuanbao-send-btn\" draggable=\"false\" aria-label=\"发送\" class=\"SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg></div>",
+        "sig": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk||false|1|not-allowed|auto|28x28"
+      },
+      {
+        "key": "svg[5]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1270,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 21,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|not-allowed|auto|18x18"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 31,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "",
+          "ariaLabel": "进入临时对话",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 54,
+            "y": 18,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          }
+        }
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 9,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_cl",
+          "ariaLabel": "添加",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 402,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      }
+    }
+  },
+  "typed": {
+    "ok": true,
+    "draftText": "N68 探针草稿（不会发送）",
+    "composerRect": {
+      "x": 408,
+      "y": 687,
+      "w": 879,
+      "h": 20
+    },
+    "composerTag": "div",
+    "composerCls": "ql-editor",
+    "composerValue": "N68 探针草稿（不会发送）",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "new-framework-input_searchContent__YopMv app-search-bar relative mx-auto flex min-h-[96px] max-w-full flex-col !justify-between gap-4 border",
+      "rect": {
+        "x": 385,
+        "y": 670,
+        "w": 924,
+        "h": 97
+      },
+      "controlCount": 15
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "div",
+        "id": "",
+        "cls": "ql-editor",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-command-editor-specail InputTextArea_hightLightTextAreaNew__aKxTD ql-container",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "search-bar",
+        "cls": "",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "flex w-full items-start [&>#search-bar]:!pl-0 min-h-5 px-[6px]",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "",
+        "cls": "flex w-full min-w-0 flex-col gap-2",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "new-framework-input_searchContent__YopMv app-search-bar relative mx-auto flex min-h-[96px] max-w-full flex-col !justify-between gap-4 border",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "",
+        "cls": "w-full relative flow-root",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 8,
+        "tag": "section",
+        "id": "searchbar-editor",
+        "cls": "relative",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.flex[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click",
+        "role": "",
+        "ariaLabel": "添加",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 402,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 879,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button aria-label=\"添加\" aria-expanded=\"false\" data-prevent-quill-blur=\"true\" type=\"button\" data-new-input-control=\"add-tools-trigger\" class=\"flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"text-New-text-icon-extra_text_primary\"><g><path d=\"M24 8.2002C24.9941 8.2002 25.7998 9.0059 25.7998 10V22.2002",
+        "sig": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|28x28"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 407,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 884,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"text-New-text-icon-extra_text_primary\"><g><path d=\"M24 8.2002C24.9941 8.2002 25.7998 9.0059 25.7998 10V22.2002H38C38.9941 22.2002 39.7998 23.0059 39.7998 24C39.7998 24.9941 38.9941 25.7998 38 25.7998H25.7998V38C25.7998 38.9941 24.9941 39.7998 24 39.7998C23.0059 39.7998 22.2002 38.9941 22.2002 38V25.7998H10C9.0059 25.7998 8.2002 24.9941 8.2002 24C8.2002 23.0059 9.0059 22.2002 10 22.2002H22.2002",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "button.flex[2]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog ho",
+        "role": "",
+        "ariaLabel": "切换模型",
+        "ariaDisabled": "false",
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 451,
+          "y": 723,
+          "w": 102,
+          "h": 28
+        },
+        "rightGap": 756,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" data-thinking-mode-switcher-trigger=\"true\" aria-label=\"切换模型\" aria-expanded=\"false\" aria-disabled=\"false\" class=\"flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog hover:bg-New-background-extra_hover active:bg-New-background-extra_click\"><span class=\"flex min-w-0 items-center gap-1\"><span aria-hidden=\"true\" class=\"relative size-[18px] shrink-0\"><span aria-hidden=\"true\" ",
+        "sig": "flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog hover:bg-New-background-extra_hover active:bg-New-background-extra_click|false|false|1|pointer|auto|102x28"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 537,
+          "y": 731,
+          "w": 12,
+          "h": 12
+        },
+        "rightGap": 760,
+        "bottomGap": 24,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" aria-hidden=\"true\" class=\"block shrink-0 block shrink-0 transform-gpu transition-transform [backface-visibility:hidden] [will-change:transform] text-New-text-icon-extra_text_primary translate-x-[1px] !text-New-text-icon-extra_text_quinary\"><path d=\"M3 4.75L6 7.75L9 4.75\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|12x12"
+      },
+      {
+        "key": "button.flex[3]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "AI 生图",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 563,
+          "y": 723,
+          "w": 77,
+          "h": 28
+        },
+        "rightGap": 669,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"AI 生图\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"0\" data-application-id=\"application_id_ai_image\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-im",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|77x28"
+      },
+      {
+        "key": "button.flex[4]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "深度研究",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 650,
+          "y": 723,
+          "w": 88,
+          "h": 28
+        },
+        "rightGap": 571,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"深度研究\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"1\" data-application-id=\"application_id_deep_research\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mas",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|88x28"
+      },
+      {
+        "key": "button.flex[5]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "PPT 生成",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 748,
+          "y": 723,
+          "w": 90,
+          "h": 28
+        },
+        "rightGap": 471,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"PPT 生成\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"2\" data-application-id=\"application_id_ppt_generation\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; ",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|90x28"
+      },
+      {
+        "key": "button.flex[6]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "写作",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 848,
+          "y": 723,
+          "w": 60,
+          "h": 28
+        },
+        "rightGap": 401,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"写作\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"3\" data-application-id=\"application_id_ai_writing\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-ima",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|60x28"
+      },
+      {
+        "key": "button.flex[7]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "解题",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 918,
+          "y": 723,
+          "w": 60,
+          "h": 28
+        },
+        "rightGap": 331,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"解题\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"4\" data-application-id=\"application_id_ai_answering\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-i",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|60x28"
+      },
+      {
+        "key": "button.flex[8]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-ex",
+        "role": "",
+        "ariaLabel": "更多",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 988,
+          "y": 723,
+          "w": 66,
+          "h": 28
+        },
+        "rightGap": 255,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" aria-label=\"更多\" aria-expanded=\"false\" class=\"flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click h-7 gap-1 rounded-[10px] px-2\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"shrink-0 text-New-text-icon-extra_text_primary\"><path d=\"M14.833 25.7334C18.9383 25.7334 22",
+        "sig": "flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click h-7 gap-1 rounded-[10px] px-2||false|1|pointer|auto|66x28"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 996,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 295,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"shrink-0 text-New-text-icon-extra_text_primary\"><path d=\"M14.833 25.7334C18.9383 25.7334 22.2666 29.0617 22.2666 33.167C22.2662 37.272 18.9381 40.5996 14.833 40.5996C10.7281 40.5994 7.4008 37.2719 7.40039 33.167C7.40039 29.0618 10.7278 25.7336 14.833 25.7334ZM33.167 25.7334C37.2722 25.7336 40.5996 29.0618 40.5996 33.167C40.5992 37.2719 37.2719 40.5994 33.167 40.5996C29.0619 40.5996 25.7338 37.",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "button.VoiceInputButton_voiceButton__DWjCT[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "VoiceInputButton_voiceButton__DWjCT",
+        "role": "",
+        "ariaLabel": "语音输入",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1225,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 56,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" aria-label=\"语音输入\" aria-pressed=\"false\" data-prevent-quill-blur=\"true\" class=\"VoiceInputButton_voiceButton__DWjCT\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"VoiceInputButton_icon__VS4_H\"><path d=\"M38.3799 20.5273C39.2635 20.5273 39.9805 21.2433 39.9805 22.127V23.959C39.9803 31.5848 33.5331 37.5898 25.5996 38.3086V42.2764C25.5994 43.1597 24.8834 43.8758 24 43.876C23.1165 43.876 22.3996 43.1599 22.3994 42.2764V38.30",
+        "sig": "VoiceInputButton_voiceButton__DWjCT||false|1|pointer|auto|28x28"
+      },
+      {
+        "key": "svg[4]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1230,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 61,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"VoiceInputButton_icon__VS4_H\"><path d=\"M38.3799 20.5273C39.2635 20.5273 39.9805 21.2433 39.9805 22.127V23.959C39.9803 31.5848 33.5331 37.5898 25.5996 38.3086V42.2764C25.5994 43.1597 24.8834 43.8758 24 43.876C23.1165 43.876 22.3996 43.1599 22.3994 42.2764V38.3086C14.466 37.5897 8.0197 31.5847 8.01953 23.959V22.127C8.01953 21.2433 8.73549 20.5273 9.61914 20.5273C10.5028 20.5273 11.2188 21.2433 1",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "div#yuanbao-send-btn.SendButton_sendButton__g3Lcb[1]",
+        "tag": "div",
+        "id": "yuanbao-send-btn",
+        "cls": "SendButton_sendButton__g3Lcb",
+        "role": "",
+        "ariaLabel": "发送",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1265,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 16,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<div id=\"yuanbao-send-btn\" draggable=\"false\" aria-label=\"发送\" class=\"SendButton_sendButton__g3Lcb\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg></div>",
+        "sig": "SendButton_sendButton__g3Lcb||false|1|pointer|auto|28x28"
+      },
+      {
+        "key": "svg[5]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1270,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 21,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 31,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "",
+          "ariaLabel": "进入临时对话",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 54,
+            "y": 18,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          }
+        }
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 9,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_cl",
+          "ariaLabel": "添加",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 402,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      }
+    }
+  },
+  "afterClear": {
+    "ok": true,
+    "draftText": "",
+    "composerRect": {
+      "x": 408,
+      "y": 687,
+      "w": 879,
+      "h": 20
+    },
+    "composerTag": "div",
+    "composerCls": "ql-editor ql-blank",
+    "composerValue": "\n",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "new-framework-input_searchContent__YopMv app-search-bar relative mx-auto flex min-h-[96px] max-w-full flex-col !justify-between gap-4 border",
+      "rect": {
+        "x": 385,
+        "y": 670,
+        "w": 924,
+        "h": 97
+      },
+      "controlCount": 15
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "div",
+        "id": "",
+        "cls": "ql-editor ql-blank",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-command-editor-specail InputTextArea_hightLightTextAreaNew__aKxTD ql-container",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "search-bar",
+        "cls": "",
+        "rect": {
+          "x": 408,
+          "y": 687,
+          "w": 879,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "flex w-full items-start [&>#search-bar]:!pl-0 min-h-5 px-[6px]",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "",
+        "cls": "flex w-full min-w-0 flex-col gap-2",
+        "rect": {
+          "x": 402,
+          "y": 687,
+          "w": 891,
+          "h": 20
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "new-framework-input_searchContent__YopMv app-search-bar relative mx-auto flex min-h-[96px] max-w-full flex-col !justify-between gap-4 border",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "",
+        "cls": "w-full relative flow-root",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 8,
+        "tag": "section",
+        "id": "searchbar-editor",
+        "cls": "relative",
+        "rect": {
+          "x": 385,
+          "y": 670,
+          "w": 924,
+          "h": 97
+        },
+        "controlCount": 15
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.flex[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click",
+        "role": "",
+        "ariaLabel": "添加",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 402,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 879,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button aria-label=\"添加\" aria-expanded=\"false\" data-prevent-quill-blur=\"true\" type=\"button\" data-new-input-control=\"add-tools-trigger\" class=\"flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"text-New-text-icon-extra_text_primary\"><g><path d=\"M24 8.2002C24.9941 8.2002 25.7998 9.0059 25.7998 10V22.2002",
+        "sig": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|28x28"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 407,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 884,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"text-New-text-icon-extra_text_primary\"><g><path d=\"M24 8.2002C24.9941 8.2002 25.7998 9.0059 25.7998 10V22.2002H38C38.9941 22.2002 39.7998 23.0059 39.7998 24C39.7998 24.9941 38.9941 25.7998 38 25.7998H25.7998V38C25.7998 38.9941 24.9941 39.7998 24 39.7998C23.0059 39.7998 22.2002 38.9941 22.2002 38V25.7998H10C9.0059 25.7998 8.2002 24.9941 8.2002 24C8.2002 23.0059 9.0059 22.2002 10 22.2002H22.2002",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "button.flex[2]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog ho",
+        "role": "",
+        "ariaLabel": "切换模型",
+        "ariaDisabled": "false",
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 451,
+          "y": 723,
+          "w": 102,
+          "h": 28
+        },
+        "rightGap": 756,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" data-thinking-mode-switcher-trigger=\"true\" aria-label=\"切换模型\" aria-expanded=\"false\" aria-disabled=\"false\" class=\"flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog hover:bg-New-background-extra_hover active:bg-New-background-extra_click\"><span class=\"flex min-w-0 items-center gap-1\"><span aria-hidden=\"true\" class=\"relative size-[18px] shrink-0\"><span aria-hidden=\"true\" ",
+        "sig": "flex h-7 max-w-[180px] items-center gap-[2px] rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 ThinkingModeSwitcher_touchHoverReset__TtFog hover:bg-New-background-extra_hover active:bg-New-background-extra_click|false|false|1|pointer|auto|102x28"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 537,
+          "y": 731,
+          "w": 12,
+          "h": 12
+        },
+        "rightGap": 760,
+        "bottomGap": 24,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" aria-hidden=\"true\" class=\"block shrink-0 block shrink-0 transform-gpu transition-transform [backface-visibility:hidden] [will-change:transform] text-New-text-icon-extra_text_primary translate-x-[1px] !text-New-text-icon-extra_text_quinary\"><path d=\"M3 4.75L6 7.75L9 4.75\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|12x12"
+      },
+      {
+        "key": "button.flex[3]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "AI 生图",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 563,
+          "y": 723,
+          "w": 77,
+          "h": 28
+        },
+        "rightGap": 669,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"AI 生图\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"0\" data-application-id=\"application_id_ai_image\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-im",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|77x28"
+      },
+      {
+        "key": "button.flex[4]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "深度研究",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 650,
+          "y": 723,
+          "w": 88,
+          "h": 28
+        },
+        "rightGap": 571,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"深度研究\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"1\" data-application-id=\"application_id_deep_research\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mas",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|88x28"
+      },
+      {
+        "key": "button.flex[5]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "PPT 生成",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 748,
+          "y": 723,
+          "w": 90,
+          "h": 28
+        },
+        "rightGap": 471,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"PPT 生成\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"2\" data-application-id=\"application_id_ppt_generation\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; ",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|90x28"
+      },
+      {
+        "key": "button.flex[6]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "写作",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 848,
+          "y": 723,
+          "w": 60,
+          "h": 28
+        },
+        "rightGap": 401,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"写作\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"3\" data-application-id=\"application_id_ai_writing\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-ima",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|60x28"
+      },
+      {
+        "key": "button.flex[7]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra",
+        "role": "",
+        "ariaLabel": "解题",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 918,
+          "y": 723,
+          "w": 60,
+          "h": 28
+        },
+        "rightGap": 331,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<button type=\"button\" aria-label=\"解题\" class=\"flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click\" data-atom-index=\"4\" data-application-id=\"application_id_ai_answering\"><span aria-hidden=\"true\" class=\"size-[18px] shrink-0 text-New-text-icon-extra_text_primary\" style=\"background-color: currentcolor; mask-i",
+        "sig": "flex h-7 shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[10px] px-[0.3125rem] text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click||false|1|pointer|auto|60x28"
+      },
+      {
+        "key": "button.flex[8]",
+        "tag": "button",
+        "id": "",
+        "cls": "flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-ex",
+        "role": "",
+        "ariaLabel": "更多",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 988,
+          "y": 723,
+          "w": 66,
+          "h": 28
+        },
+        "rightGap": 255,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" aria-label=\"更多\" aria-expanded=\"false\" class=\"flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click h-7 gap-1 rounded-[10px] px-2\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"shrink-0 text-New-text-icon-extra_text_primary\"><path d=\"M14.833 25.7334C18.9383 25.7334 22",
+        "sig": "flex shrink-0 items-center justify-center overflow-hidden text-[0.875rem] font-medium leading-5 text-New-text-icon-extra_text_primary hover:bg-New-background-extra_hover active:bg-New-background-extra_click h-7 gap-1 rounded-[10px] px-2||false|1|pointer|auto|66x28"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 996,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 295,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"shrink-0 text-New-text-icon-extra_text_primary\"><path d=\"M14.833 25.7334C18.9383 25.7334 22.2666 29.0617 22.2666 33.167C22.2662 37.272 18.9381 40.5996 14.833 40.5996C10.7281 40.5994 7.4008 37.2719 7.40039 33.167C7.40039 29.0618 10.7278 25.7336 14.833 25.7334ZM33.167 25.7334C37.2722 25.7336 40.5996 29.0618 40.5996 33.167C40.5992 37.2719 37.2719 40.5994 33.167 40.5996C29.0619 40.5996 25.7338 37.",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "button.VoiceInputButton_voiceButton__DWjCT[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "VoiceInputButton_voiceButton__DWjCT",
+        "role": "",
+        "ariaLabel": "语音输入",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1225,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 56,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" aria-label=\"语音输入\" aria-pressed=\"false\" data-prevent-quill-blur=\"true\" class=\"VoiceInputButton_voiceButton__DWjCT\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"VoiceInputButton_icon__VS4_H\"><path d=\"M38.3799 20.5273C39.2635 20.5273 39.9805 21.2433 39.9805 22.127V23.959C39.9803 31.5848 33.5331 37.5898 25.5996 38.3086V42.2764C25.5994 43.1597 24.8834 43.8758 24 43.876C23.1165 43.876 22.3996 43.1599 22.3994 42.2764V38.30",
+        "sig": "VoiceInputButton_voiceButton__DWjCT||false|1|pointer|auto|28x28"
+      },
+      {
+        "key": "svg[4]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1230,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 61,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\" class=\"VoiceInputButton_icon__VS4_H\"><path d=\"M38.3799 20.5273C39.2635 20.5273 39.9805 21.2433 39.9805 22.127V23.959C39.9803 31.5848 33.5331 37.5898 25.5996 38.3086V42.2764C25.5994 43.1597 24.8834 43.8758 24 43.876C23.1165 43.876 22.3996 43.1599 22.3994 42.2764V38.3086C14.466 37.5897 8.0197 31.5847 8.01953 23.959V22.127C8.01953 21.2433 8.73549 20.5273 9.61914 20.5273C10.5028 20.5273 11.2188 21.2433 1",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "div#yuanbao-send-btn.SendButton_sendButton__g3Lcb[1]",
+        "tag": "div",
+        "id": "yuanbao-send-btn",
+        "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+        "role": "",
+        "ariaLabel": "发送",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1265,
+          "y": 723,
+          "w": 28,
+          "h": 28
+        },
+        "rightGap": 16,
+        "bottomGap": 16,
+        "style": {
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<div id=\"yuanbao-send-btn\" draggable=\"false\" aria-label=\"发送\" class=\"SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg></div>",
+        "sig": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk||false|1|not-allowed|auto|28x28"
+      },
+      {
+        "key": "svg[5]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1270,
+          "y": 728,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 21,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg>",
+        "sig": "[object SVGAnimatedString]||false|1|not-allowed|auto|18x18"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 1,
+        "first": {
+          "tag": "div",
+          "id": "yuanbao-send-btn",
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaLabel": "发送",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 31,
+        "first": {
+          "tag": "div",
+          "id": "",
+          "cls": "",
+          "ariaLabel": "进入临时对话",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 54,
+            "y": 18,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          }
+        }
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 9,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "flex size-7 items-center justify-center rounded-full p-0 transform-gpu hover:bg-New-background-extra_hover active:bg-New-background-extra_cl",
+          "ariaLabel": "添加",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 402,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          }
+        }
+      }
+    }
+  },
+  "injection": {
+    "ok": true,
+    "method": "textContent+input",
+    "readBack": "N68 探针草稿（不会发送）"
+  },
+  "clearance": {
+    "ok": true,
+    "readBack": ""
+  },
+  "transitions": [
+    {
+      "key": "div#yuanbao-send-btn.SendButton_sendButton__g3Lcb[1]",
+      "change": "签名变化",
+      "before": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk||false|1|not-allowed|auto|28x28",
+      "after": "SendButton_sendButton__g3Lcb||false|1|pointer|auto|28x28",
+      "detail": {
+        "before": {
+          "cls": "SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "outerHTML": "<div id=\"yuanbao-send-btn\" draggable=\"false\" aria-label=\"发送\" class=\"SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg></div>"
+        },
+        "after": {
+          "cls": "SendButton_sendButton__g3Lcb",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1265,
+            "y": 723,
+            "w": 28,
+            "h": 28
+          },
+          "outerHTML": "<div id=\"yuanbao-send-btn\" draggable=\"false\" aria-label=\"发送\" class=\"SendButton_sendButton__g3Lcb\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg></div>"
+        }
+      }
+    },
+    {
+      "key": "svg[5]",
+      "change": "签名变化",
+      "before": "[object SVGAnimatedString]||false|1|not-allowed|auto|18x18",
+      "after": "[object SVGAnimatedString]||false|1|pointer|auto|18x18",
+      "detail": {
+        "before": {
+          "cls": "[object SVGAnimatedString]",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "not-allowed",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1270,
+            "y": 728,
+            "w": 18,
+            "h": 18
+          },
+          "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg>"
+        },
+        "after": {
+          "cls": "[object SVGAnimatedString]",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1270,
+            "y": 728,
+            "w": 18,
+            "h": 18
+          },
+          "outerHTML": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23.9982 42V6.2553M39 20.8123L24.626 6.26646C24.2793 5.91118 23.7171 5.91118 23.3703 6.26646L9 20.8123\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"></path></svg>"
+        }
+      }
+    }
+  ],
+  "ranked": [
+    {
+      "key": "div#yuanbao-send-btn.SendButton_sendButton__g3Lcb[1]",
+      "score": 8,
+      "why": [
+        "状态随输入变化",
+        "位于容器右下角",
+        "内含 svg 图标",
+        "名字含 send/发送"
+      ],
+      "change": "签名变化",
+      "tag": "div",
+      "id": "yuanbao-send-btn",
+      "cls": "SendButton_sendButton__g3Lcb",
+      "ariaLabel": "发送",
+      "rect": {
+        "x": 1265,
+        "y": 723,
+        "w": 28,
+        "h": 28
+      },
+      "rightGap": 16,
+      "bottomGap": 16
+    },
+    {
+      "key": "svg[5]",
+      "score": 6,
+      "why": [
+        "状态随输入变化",
+        "位于容器右下角",
+        "内含 svg 图标"
+      ],
+      "change": "签名变化",
+      "tag": "svg",
+      "id": "",
+      "cls": "[object SVGAnimatedString]",
+      "ariaLabel": "",
+      "rect": {
+        "x": 1270,
+        "y": 728,
+        "w": 18,
+        "h": 18
+      },
+      "rightGap": 21,
+      "bottomGap": 21
+    }
+  ],
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/sendbtn-discover-2026-11-19.yuanbao.png"
+}

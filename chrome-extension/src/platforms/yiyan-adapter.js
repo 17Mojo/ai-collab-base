@@ -4,7 +4,14 @@
  */
 
 import PlatformAdapter from "./adapter.js";
-import { findElement, findElements, findVisibleElement, injectTextSmart, delay } from "./adapter-utils.js";
+import {
+  findElement,
+  findElements,
+  findVisibleElement,
+  injectTextSmart,
+  delay,
+  isDisabled,
+} from "./adapter-utils.js";
 
 /** 文心一言选择器配置 */
 const SELECTORS = {
@@ -20,10 +27,20 @@ const SELECTORS = {
     'input[type="text"]',
   ],
   sendButton: [
-    'button[type="submit"]',
-    'button[aria-label*="发送"]',
-    'button[class*="send"]',
-    "button[data-send]",
+    // 🔧 2026-11-20 真机反推（sendbtn-discover + 定点探针，证据
+    // collaboration/results/real-machine-runs/evidence/sendbtn-discover-2026-11-20.yiyan.json）：
+    //   发送键是 **img#ci-submit-button-ai**，类名 `ci-submit-button-ai-active`，
+    //   36×36，输入容器（818×138）右下角（rightGap=12 / bottomGap=12）。
+    //   父元素 span.ci-submit-button，图标 src 是 `.../send-icon_1750678058000.svg`。
+    //
+    // 旧的四条模板选择器真机 **0 命中** —— 本站发送键是 <img>，既不是 button 也没有 send 类名。
+    //
+    // 注意与 yuanbao / kimi 不同：yiyan 的发送键**两态签名一致**（cursor 都是 pointer，
+    // 没有 disabled 类名、没有 aria-disabled）。所以本站的禁用态无从判据，
+    // 「空输入时不发」这条靠**发送前先看输入框里有没有字**来兜（见 clickSend）。
+    "#ci-submit-button-ai",
+    "img.ci-submit-button-ai-active",
+    "span.ci-submit-button img",
   ],
   messageList: [
     // 🔧 2026-11-11 真机实测（已登录会话，wenxin.baidu.com/search/...）：
@@ -118,7 +135,7 @@ class YiyanAdapter extends PlatformAdapter {
 
   async clickSend() {
     const button = this.getSendButton();
-    if (button && !button.disabled) {
+    if (button && !isDisabled(button)) {
       button.click();
       await delay(100);
       return;

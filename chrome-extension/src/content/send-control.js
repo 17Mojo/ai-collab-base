@@ -154,7 +154,41 @@ export async function clickSendCore({
 async function decideAndSend({ document, config, findElement, isDisabled, delay }) {
   const button = findElement(config?.sendButton || []);
 
-  if (button && !isDisabled(button)) {
+  // ── 判定顺序：先看按钮自身状态，再看输入框有没有字 ──────────────
+  //
+  // 为什么是这个顺序（2026-11-20 修正）：
+  //   「按钮找到了但禁用」（button-disabled）比「输入框是空的」（composer-empty）
+  //   **信息量更大** —— 前者说明选择器是通的、站点认得这个控件；
+  //   后者可能只是"我还没注入文字"。
+  //   两者同时成立时（yuanbao / kimi 的空态就是这样：控件带 disabled 类名，
+  //   而 fixture 里输入框也是空的），先报 button-disabled 才不会把
+  //   「按钮路径通不通」这个信息盖掉。
+  //
+  // 空输入守卫的意义在**按钮没写禁用态**的站（yiyan）：它的发送键两态签名一致，
+  // `isDisabled()` 恒返回 false ⇒ 没有这道守卫就会去点一个点不动的假按钮，
+  // 而回执还会记成 `path:"button"`，看起来"按钮路径跑通了"。
+  if (button && isDisabled(button)) {
+    const input0 = findElement(config?.chatInput || []);
+    const enterDispatched = dispatchEnter(document, input0);
+    return {
+      path: "enter",
+      reason: "button-disabled",
+      clicked: false,
+      enterDispatched,
+    };
+  }
+
+  const input = findElement(config?.chatInput || []);
+  if (input && !composerHasText(input)) {
+    return {
+      path: "enter",
+      reason: "composer-empty",
+      clicked: false,
+      enterDispatched: false,
+    };
+  }
+
+  if (button) {
     button.click();
     await delay(100);
     return {
@@ -165,13 +199,25 @@ async function decideAndSend({ document, config, findElement, isDisabled, delay 
     };
   }
 
-  const input = findElement(config?.chatInput || []);
   const enterDispatched = dispatchEnter(document, input);
 
   return {
     path: "enter",
-    reason: button ? "button-disabled" : "no-button",
+    reason: "no-button",
     clicked: false,
     enterDispatched,
   };
+}
+
+/**
+ * 输入框当前有没有文字。
+ *
+ * 要同时认三种形态：`textarea`/`input` 的 `value`、contenteditable 的 `textContent`、
+ * 以及部分站点的 `innerText`（jsdom 里 `innerText` 可能没有，退回 `textContent`）。
+ */
+function composerHasText(input) {
+  if (!input) return false;
+  if (typeof input.value === "string") return input.value.trim() !== "";
+  const text = input.textContent ?? input.innerText ?? "";
+  return String(text).trim() !== "";
 }

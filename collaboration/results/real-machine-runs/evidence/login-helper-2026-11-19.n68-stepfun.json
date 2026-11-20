@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-11-19T14:28:44.113Z",
+  "mode": "login-helper",
+  "waitMinutes": 20,
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "results": [
+    {
+      "platform": "stepfun",
+      "state": {
+        "url": "https://studio.stepfun.com/",
+        "composerVisible": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [],
+          "loginCta": [],
+          "nicks": [],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": false
+        },
+        "title": "AI Studio | 阶跃星辰",
+        "account": {
+          "userIds": {},
+          "userId": null,
+          "asideText": ""
+        }
+      },
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+      "accountUnverified": true,
+      "checkedAt": "2026-11-19T14:28:43.972Z"
+    }
+  ]
+}

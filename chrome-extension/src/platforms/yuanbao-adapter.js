@@ -4,7 +4,14 @@
  */
 
 import PlatformAdapter from "./adapter.js";
-import { findElement, findElements, findVisibleElement, injectTextSmart, delay } from "./adapter-utils.js";
+import {
+  findElement,
+  findElements,
+  findVisibleElement,
+  injectTextSmart,
+  delay,
+  isDisabled,
+} from "./adapter-utils.js";
 
 /** 腾讯元宝选择器配置 */
 const SELECTORS = {
@@ -20,11 +27,25 @@ const SELECTORS = {
     "textarea",
     '[role="textbox"]',
   ],
+  // 2026-11-19 真机工件 `evidence/sendbtn-discover-2026-11-19.yuanbao.json`（N68）：
+  //   div#yuanbao-send-btn[aria-label="发送"]，28×28，位于输入容器
+  //   （div.new-framework-input_searchContent，924×97）右下角（rightGap 12 / bottomGap 15），
+  //   内含 18×18、viewBox 48×48 的上箭头 svg。
+  //   空态类名：SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk
+  //   有字态类名：SendButton_sendButton__g3Lcb            （另两个消失）
+  //
+  // 关键：**它是 div，不是 button**，禁用靠 CSS Modules 类名而非 disabled / aria-disabled。
+  // 所以旧模板那四条 `button[type=submit]` / `button[aria-label*=发送]` / `button[class*=send]`
+  // / `button[data-send]` 在这里恒为 0 命中 —— 真机上 `button` 有 9 个，没有一个是它。
+  // 这正是 N68：模板选择器从未对过真机 DOM，生产发送一直靠 Enter 兜底。
+  //
+  // 第一条带 `aria-label*="发送"` 是有意的：生成中**同一个元素**的 aria-label 会变成
+  // 「停止回答」（见下方 typingIndicator 的 `#yuanbao-send-btn[aria-label="停止回答"]`）。
+  // 带标签后，生成中的 `getSendButton()` 返回 null ⇒ 走 Enter 兜底，而不会误点成「停止生成」。
+  // 第二条是不带标签的兜底：只在站点改措辞（如「发送消息」）时生效，届时仍能点中。
   sendButton: [
-    'button[type="submit"]',
-    'button[aria-label*="发送"]',
-    'button[class*="send"]',
-    "button[data-send]",
+    '#yuanbao-send-btn[aria-label*="发送"]',
+    "#yuanbao-send-btn",
   ],
   messageList: [
     // 2026-11-10 真机实证（RMR-2026-11-10-01）：旧三个选择器在已登录会话页
@@ -129,7 +150,7 @@ class YuanbaoAdapter extends PlatformAdapter {
 
   async clickSend() {
     const button = this.getSendButton();
-    if (button && !button.disabled) {
+    if (button && !isDisabled(button)) {
       button.click();
       await delay(100);
       return;

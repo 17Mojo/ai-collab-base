@@ -43,6 +43,15 @@ import { dirname, join, resolve } from "node:path";
 
 import { getPlatform } from "../platforms.mjs";
 
+// ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
+//
+// 这些脚本以前在模块顶层直接 main()，于是**任何人 import 它们就会启动
+// 浏览器 / 起 profile / 落盘**。实测代价：写测试时 import token-watch.mjs
+// ⇒ 整个 node:test 进程被 SIGTERM（exit 137），测试「失败」的原因与
+// 被测逻辑毫无关系 —— 比没有门禁更糟。
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -251,7 +260,7 @@ async function main() {
   return 0;
 }
 
-main()
+isMain && main()
   .then((c) => process.exit(c))
   .catch((e) => {
     console.error("[ERROR] 普查自身异常：", e);

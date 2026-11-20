@@ -1,0 +1,2177 @@
+{
+  "generatedAt": "2026-11-20T05:05:11.686Z",
+  "mode": "sendbtn-discover-probe",
+  "site": "yiyan",
+  "targetUrl": "https://yiyan.baidu.com/",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "purpose": "N68：在不知道按钮形状的前提下，靠「空态禁用 → 有字态可用」的状态跃迁反推发送控件，为 adapter 选择器提供真机依据。",
+  "sideEffects": "未发送、未点击任何控件。唯一改动是注入一段草稿并清空（已复核 composerValue 回到空串）。",
+  "login": {
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false
+  },
+  "empty": {
+    "ok": true,
+    "draftText": "",
+    "composerRect": {
+      "x": 453,
+      "y": 384,
+      "w": 779,
+      "h": 56
+    },
+    "composerTag": "textarea",
+    "composerCls": "ci-textarea ci-scroll-style",
+    "composerValue": "",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "ci-container",
+      "rect": {
+        "x": 432,
+        "y": 370,
+        "w": 818,
+        "h": 138
+      },
+      "controlCount": 15
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "textarea",
+        "id": "chat-textarea",
+        "cls": "ci-textarea ci-scroll-style",
+        "rect": {
+          "x": 453,
+          "y": 384,
+          "w": 779,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "ci-area",
+        "cls": "",
+        "rect": {
+          "x": 453,
+          "y": 384,
+          "w": 779,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-file-input-wrapper",
+        "rect": {
+          "x": 448,
+          "y": 384,
+          "w": 790,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-container",
+        "rect": {
+          "x": 432,
+          "y": 370,
+          "w": 818,
+          "h": 138
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-wrapper ci-normal-wrapper",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 140
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "ci-main",
+        "cls": "\n                    two-line-input\n                    ci-main-focus\n                    \n                    \n                ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 140
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-root ci-ai-search\n                ci-position-bottom\n                ci-close-panel\n                \n                ci-capsule-inside\n  ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 143
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "input-root",
+        "cls": "input-root ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 143
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 8,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-input-background",
+        "rect": {
+          "x": 264,
+          "y": 369,
+          "w": 1154,
+          "h": 143
+        },
+        "controlCount": 15
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.ci-input-mode-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "ci-input-mode-button  ",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 444,
+          "y": 460,
+          "w": 87,
+          "h": 36
+        },
+        "rightGap": 719,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" class=\"ci-input-mode-button  \" data-testid=\"chat-mode-selector\" aria-haspopup=\"menu\" aria-expanded=\"false\">\n                <img class=\"ci-input-mode-button-icon\" src=\"https://gips3.baidu.com/it/u=2563391630,2929468828&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=80&amp;size=f162_162\" alt=\"\"><!--130-->\n                <span class=\"ci-input-mode-button-text\">对话</span>\n                <svg class=\"ci-input-mode-arrow\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"n",
+        "sig": "ci-input-mode-button  ||false|1|pointer|auto|87x36"
+      },
+      {
+        "key": "img.ci-input-mode-button-icon[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "ci-input-mode-button-icon",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 453,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 779,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img class=\"ci-input-mode-button-icon\" src=\"https://gips3.baidu.com/it/u=2563391630,2929468828&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=80&amp;size=f162_162\" alt=\"\">",
+        "sig": "ci-input-mode-button-icon||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 510,
+          "y": 472,
+          "w": 12,
+          "h": 12
+        },
+        "rightGap": 728,
+        "bottomGap": 24,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg class=\"ci-input-mode-arrow\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n                    <path d=\"M10.4435 4.4248L7.29114 7.57617C6.58809 8.27853 5.44892 8.27801 4.74622 7.5752L1.59583 4.42383L2.44348 3.57617L5.59485 6.72656C5.82911 6.96086 6.20914 6.96172 6.44348 6.72754L9.59583 3.5752L10.4435 4.4248Z\" fill=\"currentColor\"></path>\n                </svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|12x12"
+      },
+      {
+        "key": "img[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 543,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 689,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_image.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[2]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 644,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 588,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_writing.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[3]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 745,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 487,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://gips2.baidu.com/it/u=2926482949,644254999&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=100&amp;size=f54_54\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "div.more-dropdown-trigger[1]",
+        "tag": "div",
+        "id": "",
+        "cls": "more-dropdown-trigger drop-down-btn ",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 836,
+          "y": 460,
+          "w": 70,
+          "h": 36
+        },
+        "rightGap": 344,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<div class=\"more-dropdown-trigger drop-down-btn \">\n            <!--770-->\n                <img class=\"more-dropdown-trigger-icon\" src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_more.png\">\n                <span class=\"more-dropdown-trigger-text\">更多</span>\n            <!--770-->\n        </div>",
+        "sig": "more-dropdown-trigger drop-down-btn ||false|1|pointer|auto|70x36"
+      },
+      {
+        "key": "img.more-dropdown-trigger-icon[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "more-dropdown-trigger-icon",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 845,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 387,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img class=\"more-dropdown-trigger-icon\" src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_more.png\">",
+        "sig": "more-dropdown-trigger-icon||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[4]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://gips2.baidu.com/it/u=3800829086,4191378739&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=100&amp;size=f54_54\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[5]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_read.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[6]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_fortune.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[7]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_music.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1123,
+          "y": 468,
+          "w": 20,
+          "h": 20
+        },
+        "rightGap": 107,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><rect x=\"5.91621\" y=\"1.63398\" width=\"8.16801\" height=\"11.6845\" rx=\"4.084\" stroke=\"currentColor\" stroke-width=\"1.6\"></rect><path d=\"M3.48096 12.5547C4.64674 14.9817 7.12786 16.6572 10.0003 16.6572C12.8728 16.6572 15.3539 14.9817 16.5197 12.5547\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\"></path><path d=\"M10 16.6582V18.6118\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"s",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|20x20"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1161,
+          "y": 468,
+          "w": 20,
+          "h": 20
+        },
+        "rightGap": 69,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 3,
+        "outerHTML": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <path d=\"M9.99994 18.5C14.6944 18.5 18.4999 14.6944 18.4999 10C18.4999 5.30558 14.6944 1.5 9.99994 1.5C5.30552 1.5 1.49994 5.30558 1.49994 10C1.49994 14.6944 5.30552 18.5 9.99994 18.5Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"></path>\n                    <path d=\"M10 6.33301V13.6663\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\" stroke-lin",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|20x20"
+      },
+      {
+        "key": "img#ci-submit-button-ai.ci-submit-button-ai-active[1]",
+        "tag": "img",
+        "id": "ci-submit-button-ai",
+        "cls": "ci-submit-button-ai-active",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1202,
+          "y": 460,
+          "w": 36,
+          "h": 36
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img id=\"ci-submit-button-ai\" src=\"https://psstatic.cdn.bcebos.com/basics/chat/send-icon_1750678058000.svg\" alt=\"\" data-focus-input=\"noAgain\" class=\"ci-submit-button-ai-active\">",
+        "sig": "ci-submit-button-ai-active||false|1|pointer|auto|36x36"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 0,
+        "first": null
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 0,
+        "first": null
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 0,
+        "first": null
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 8,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "history-chat-header-menu ",
+          "ariaLabel": "对话历史更多操作",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 202,
+            "y": 322,
+            "w": 24,
+            "h": 24
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "hidden"
+          }
+        }
+      }
+    }
+  },
+  "typed": {
+    "ok": true,
+    "draftText": "N68 探针草稿（不会发送）",
+    "composerRect": {
+      "x": 453,
+      "y": 384,
+      "w": 779,
+      "h": 56
+    },
+    "composerTag": "textarea",
+    "composerCls": "ci-textarea ci-scroll-style",
+    "composerValue": "N68 探针草稿（不会发送）",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "ci-container",
+      "rect": {
+        "x": 432,
+        "y": 370,
+        "w": 818,
+        "h": 138
+      },
+      "controlCount": 16
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "textarea",
+        "id": "chat-textarea",
+        "cls": "ci-textarea ci-scroll-style",
+        "rect": {
+          "x": 453,
+          "y": 384,
+          "w": 779,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "ci-area",
+        "cls": "",
+        "rect": {
+          "x": 453,
+          "y": 384,
+          "w": 779,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-file-input-wrapper",
+        "rect": {
+          "x": 448,
+          "y": 384,
+          "w": 790,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-container",
+        "rect": {
+          "x": 432,
+          "y": 370,
+          "w": 818,
+          "h": 138
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-wrapper ci-normal-wrapper",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 419
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "ci-main",
+        "cls": "\n                    two-line-input\n                    ci-main-focus\n                    \n                    \n                ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 419
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-root ci-ai-search\n                ci-position-bottom\n                ci-open-panel\n                \n                ci-capsule-inside\n   ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 422
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "input-root",
+        "cls": "input-root ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 422
+        },
+        "controlCount": 16
+      },
+      {
+        "level": 8,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-input-background",
+        "rect": {
+          "x": 264,
+          "y": 369,
+          "w": 1154,
+          "h": 422
+        },
+        "controlCount": 16
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.ci-input-mode-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "ci-input-mode-button  ",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 444,
+          "y": 460,
+          "w": 87,
+          "h": 36
+        },
+        "rightGap": 719,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" class=\"ci-input-mode-button  \" data-testid=\"chat-mode-selector\" aria-haspopup=\"menu\" aria-expanded=\"false\">\n                <img class=\"ci-input-mode-button-icon\" src=\"https://gips3.baidu.com/it/u=2563391630,2929468828&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=80&amp;size=f162_162\" alt=\"\"><!--130-->\n                <span class=\"ci-input-mode-button-text\">对话</span>\n                <svg class=\"ci-input-mode-arrow\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"n",
+        "sig": "ci-input-mode-button  ||false|1|pointer|auto|87x36"
+      },
+      {
+        "key": "img.ci-input-mode-button-icon[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "ci-input-mode-button-icon",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 453,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 779,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img class=\"ci-input-mode-button-icon\" src=\"https://gips3.baidu.com/it/u=2563391630,2929468828&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=80&amp;size=f162_162\" alt=\"\">",
+        "sig": "ci-input-mode-button-icon||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 510,
+          "y": 472,
+          "w": 12,
+          "h": 12
+        },
+        "rightGap": 728,
+        "bottomGap": 24,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg class=\"ci-input-mode-arrow\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n                    <path d=\"M10.4435 4.4248L7.29114 7.57617C6.58809 8.27853 5.44892 8.27801 4.74622 7.5752L1.59583 4.42383L2.44348 3.57617L5.59485 6.72656C5.82911 6.96086 6.20914 6.96172 6.44348 6.72754L9.59583 3.5752L10.4435 4.4248Z\" fill=\"currentColor\"></path>\n                </svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|12x12"
+      },
+      {
+        "key": "img[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 543,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 689,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_image.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[2]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 644,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 588,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_writing.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[3]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 745,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 487,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://gips2.baidu.com/it/u=2926482949,644254999&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=100&amp;size=f54_54\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "div.more-dropdown-trigger[1]",
+        "tag": "div",
+        "id": "",
+        "cls": "more-dropdown-trigger drop-down-btn ",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 836,
+          "y": 460,
+          "w": 70,
+          "h": 36
+        },
+        "rightGap": 344,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<div class=\"more-dropdown-trigger drop-down-btn \">\n            <!--770-->\n                <img class=\"more-dropdown-trigger-icon\" src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_more.png\">\n                <span class=\"more-dropdown-trigger-text\">更多</span>\n            <!--770-->\n        </div>",
+        "sig": "more-dropdown-trigger drop-down-btn ||false|1|pointer|auto|70x36"
+      },
+      {
+        "key": "img.more-dropdown-trigger-icon[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "more-dropdown-trigger-icon",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 845,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 387,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img class=\"more-dropdown-trigger-icon\" src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_more.png\">",
+        "sig": "more-dropdown-trigger-icon||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[4]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://gips2.baidu.com/it/u=3800829086,4191378739&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=100&amp;size=f54_54\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[5]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_read.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[6]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_fortune.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[7]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_music.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1087,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 145,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\">\n                    <g opacity=\"0.5\" clip-path=\"url(#clip0_789_21003)\">\n                        <path d=\"M9.00033 17.3334C13.6027 17.3334 17.3337 13.6024 17.3337 9.00008C17.3337 4.39772 13.6027 0.666748 9.00033 0.666748C4.39796 0.666748 0.666992 4.39772 0.666992 9.00008C0.666992 13.6024 4.39796 17.3334 9.00033 17.3334ZM12.1384 6.80482L9.94309 9.00008L12.1384 11.1953L11.1955 12.1381L9.00026 9.94288L6.8",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1123,
+          "y": 468,
+          "w": 20,
+          "h": 20
+        },
+        "rightGap": 107,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><rect x=\"5.91621\" y=\"1.63398\" width=\"8.16801\" height=\"11.6845\" rx=\"4.084\" stroke=\"currentColor\" stroke-width=\"1.6\"></rect><path d=\"M3.48096 12.5547C4.64674 14.9817 7.12786 16.6572 10.0003 16.6572C12.8728 16.6572 15.3539 14.9817 16.5197 12.5547\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\"></path><path d=\"M10 16.6582V18.6118\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"s",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|20x20"
+      },
+      {
+        "key": "svg[4]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1161,
+          "y": 468,
+          "w": 20,
+          "h": 20
+        },
+        "rightGap": 69,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 3,
+        "outerHTML": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <path d=\"M9.99994 18.5C14.6944 18.5 18.4999 14.6944 18.4999 10C18.4999 5.30558 14.6944 1.5 9.99994 1.5C5.30552 1.5 1.49994 5.30558 1.49994 10C1.49994 14.6944 5.30552 18.5 9.99994 18.5Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"></path>\n                    <path d=\"M10 6.33301V13.6663\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\" stroke-lin",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|20x20"
+      },
+      {
+        "key": "img#ci-submit-button-ai.ci-submit-button-ai-active[1]",
+        "tag": "img",
+        "id": "ci-submit-button-ai",
+        "cls": "ci-submit-button-ai-active",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1202,
+          "y": 460,
+          "w": 36,
+          "h": 36
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img id=\"ci-submit-button-ai\" src=\"https://psstatic.cdn.bcebos.com/basics/chat/send-icon_1750678058000.svg\" alt=\"\" data-focus-input=\"noAgain\" class=\"ci-submit-button-ai-active\">",
+        "sig": "ci-submit-button-ai-active||false|1|pointer|auto|36x36"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 0,
+        "first": null
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 0,
+        "first": null
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 0,
+        "first": null
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 4,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "history-chat-header-menu ",
+          "ariaLabel": "对话历史更多操作",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 202,
+            "y": 322,
+            "w": 24,
+            "h": 24
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "hidden"
+          }
+        }
+      }
+    }
+  },
+  "afterClear": {
+    "ok": true,
+    "draftText": "",
+    "composerRect": {
+      "x": 453,
+      "y": 384,
+      "w": 779,
+      "h": 56
+    },
+    "composerTag": "textarea",
+    "composerCls": "ci-textarea ci-scroll-style",
+    "composerValue": "",
+    "box": {
+      "tag": "div",
+      "id": "",
+      "cls": "ci-container",
+      "rect": {
+        "x": 432,
+        "y": 370,
+        "w": 818,
+        "h": 138
+      },
+      "controlCount": 15
+    },
+    "ancestorChain": [
+      {
+        "level": 0,
+        "tag": "textarea",
+        "id": "chat-textarea",
+        "cls": "ci-textarea ci-scroll-style",
+        "rect": {
+          "x": 453,
+          "y": 384,
+          "w": 779,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 1,
+        "tag": "div",
+        "id": "ci-area",
+        "cls": "",
+        "rect": {
+          "x": 453,
+          "y": 384,
+          "w": 779,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 2,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-file-input-wrapper",
+        "rect": {
+          "x": 448,
+          "y": 384,
+          "w": 790,
+          "h": 56
+        },
+        "controlCount": 0
+      },
+      {
+        "level": 3,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-container",
+        "rect": {
+          "x": 432,
+          "y": 370,
+          "w": 818,
+          "h": 138
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 4,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-wrapper ci-normal-wrapper",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 140
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 5,
+        "tag": "div",
+        "id": "ci-main",
+        "cls": "\n                    two-line-input\n                    ci-main-focus\n                    \n                    \n                ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 140
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 6,
+        "tag": "div",
+        "id": "",
+        "cls": "ci-root ci-ai-search\n                ci-position-bottom\n                ci-close-panel\n                \n                ci-capsule-inside\n  ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 143
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 7,
+        "tag": "div",
+        "id": "input-root",
+        "cls": "input-root ",
+        "rect": {
+          "x": 431,
+          "y": 369,
+          "w": 820,
+          "h": 143
+        },
+        "controlCount": 15
+      },
+      {
+        "level": 8,
+        "tag": "div",
+        "id": "",
+        "cls": "chat-input-background",
+        "rect": {
+          "x": 264,
+          "y": 369,
+          "w": 1154,
+          "h": 143
+        },
+        "controlCount": 15
+      }
+    ],
+    "candidates": [
+      {
+        "key": "button.ci-input-mode-button[1]",
+        "tag": "button",
+        "id": "",
+        "cls": "ci-input-mode-button  ",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 444,
+          "y": 460,
+          "w": 87,
+          "h": 36
+        },
+        "rightGap": 719,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<button type=\"button\" class=\"ci-input-mode-button  \" data-testid=\"chat-mode-selector\" aria-haspopup=\"menu\" aria-expanded=\"false\">\n                <img class=\"ci-input-mode-button-icon\" src=\"https://gips3.baidu.com/it/u=2563391630,2929468828&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=80&amp;size=f162_162\" alt=\"\"><!--130-->\n                <span class=\"ci-input-mode-button-text\">对话</span>\n                <svg class=\"ci-input-mode-arrow\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"n",
+        "sig": "ci-input-mode-button  ||false|1|pointer|auto|87x36"
+      },
+      {
+        "key": "img.ci-input-mode-button-icon[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "ci-input-mode-button-icon",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 453,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 779,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img class=\"ci-input-mode-button-icon\" src=\"https://gips3.baidu.com/it/u=2563391630,2929468828&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=80&amp;size=f162_162\" alt=\"\">",
+        "sig": "ci-input-mode-button-icon||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "svg[1]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 510,
+          "y": 472,
+          "w": 12,
+          "h": 12
+        },
+        "rightGap": 728,
+        "bottomGap": 24,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 1,
+        "outerHTML": "<svg class=\"ci-input-mode-arrow\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n                    <path d=\"M10.4435 4.4248L7.29114 7.57617C6.58809 8.27853 5.44892 8.27801 4.74622 7.5752L1.59583 4.42383L2.44348 3.57617L5.59485 6.72656C5.82911 6.96086 6.20914 6.96172 6.44348 6.72754L9.59583 3.5752L10.4435 4.4248Z\" fill=\"currentColor\"></path>\n                </svg>",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|12x12"
+      },
+      {
+        "key": "img[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 543,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 689,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_image.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[2]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 644,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 588,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_writing.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[3]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 745,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 487,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://gips2.baidu.com/it/u=2926482949,644254999&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=100&amp;size=f54_54\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "div.more-dropdown-trigger[1]",
+        "tag": "div",
+        "id": "",
+        "cls": "more-dropdown-trigger drop-down-btn ",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 836,
+          "y": 460,
+          "w": 70,
+          "h": 36
+        },
+        "rightGap": 344,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "flex",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<div class=\"more-dropdown-trigger drop-down-btn \">\n            <!--770-->\n                <img class=\"more-dropdown-trigger-icon\" src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_more.png\">\n                <span class=\"more-dropdown-trigger-text\">更多</span>\n            <!--770-->\n        </div>",
+        "sig": "more-dropdown-trigger drop-down-btn ||false|1|pointer|auto|70x36"
+      },
+      {
+        "key": "img.more-dropdown-trigger-icon[1]",
+        "tag": "img",
+        "id": "",
+        "cls": "more-dropdown-trigger-icon",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 845,
+          "y": 469,
+          "w": 18,
+          "h": 18
+        },
+        "rightGap": 387,
+        "bottomGap": 21,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img class=\"more-dropdown-trigger-icon\" src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_more.png\">",
+        "sig": "more-dropdown-trigger-icon||false|1|pointer|auto|18x18"
+      },
+      {
+        "key": "img[4]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://gips2.baidu.com/it/u=3800829086,4191378739&amp;fm=3028&amp;app=3028&amp;f=PNG&amp;fmt=auto&amp;q=100&amp;size=f54_54\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[5]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_read.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[6]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_fortune.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "img[7]",
+        "tag": "img",
+        "id": "",
+        "cls": "",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "rightGap": 1250,
+        "bottomGap": 508,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img src=\"https://aisearch.cdn.bcebos.com/homepage/chat_tool/v2/ai_music.png\" alt=\"\">",
+        "sig": "||false|1|pointer|auto|0x0"
+      },
+      {
+        "key": "svg[2]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1123,
+          "y": 468,
+          "w": 20,
+          "h": 20
+        },
+        "rightGap": 107,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 2,
+        "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><rect x=\"5.91621\" y=\"1.63398\" width=\"8.16801\" height=\"11.6845\" rx=\"4.084\" stroke=\"currentColor\" stroke-width=\"1.6\"></rect><path d=\"M3.48096 12.5547C4.64674 14.9817 7.12786 16.6572 10.0003 16.6572C12.8728 16.6572 15.3539 14.9817 16.5197 12.5547\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\"></path><path d=\"M10 16.6582V18.6118\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"s",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|20x20"
+      },
+      {
+        "key": "svg[3]",
+        "tag": "svg",
+        "id": "",
+        "cls": "[object SVGAnimatedString]",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1161,
+          "y": 468,
+          "w": 20,
+          "h": 20
+        },
+        "rightGap": 69,
+        "bottomGap": 20,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": true,
+        "svgPathCount": 3,
+        "outerHTML": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <path d=\"M9.99994 18.5C14.6944 18.5 18.4999 14.6944 18.4999 10C18.4999 5.30558 14.6944 1.5 9.99994 1.5C5.30552 1.5 1.49994 5.30558 1.49994 10C1.49994 14.6944 5.30552 18.5 9.99994 18.5Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"></path>\n                    <path d=\"M10 6.33301V13.6663\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\" stroke-lin",
+        "sig": "[object SVGAnimatedString]||false|1|pointer|auto|20x20"
+      },
+      {
+        "key": "img#ci-submit-button-ai.ci-submit-button-ai-active[1]",
+        "tag": "img",
+        "id": "ci-submit-button-ai",
+        "cls": "ci-submit-button-ai-active",
+        "role": "",
+        "ariaLabel": "",
+        "ariaDisabled": null,
+        "disabled": false,
+        "tabIndex": null,
+        "rect": {
+          "x": 1202,
+          "y": 460,
+          "w": 36,
+          "h": 36
+        },
+        "rightGap": 12,
+        "bottomGap": 12,
+        "style": {
+          "opacity": "1",
+          "cursor": "pointer",
+          "pointerEvents": "auto",
+          "display": "block",
+          "visibility": "visible"
+        },
+        "hasSvg": false,
+        "svgPathCount": 0,
+        "outerHTML": "<img id=\"ci-submit-button-ai\" src=\"https://psstatic.cdn.bcebos.com/basics/chat/send-icon_1750678058000.svg\" alt=\"\" data-focus-input=\"noAgain\" class=\"ci-submit-button-ai-active\">",
+        "sig": "ci-submit-button-ai-active||false|1|pointer|auto|36x36"
+      }
+    ],
+    "named": {
+      "id_send_btn": {
+        "sel": "#yuanbao-send-btn",
+        "count": 0,
+        "first": null
+      },
+      "any_id_send": {
+        "sel": "[id*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_SendButton": {
+        "sel": "[class*=\"SendButton\" i]",
+        "count": 0,
+        "first": null
+      },
+      "cls_send": {
+        "sel": "[class*=\"send\" i]",
+        "count": 0,
+        "first": null
+      },
+      "aria_send_zh": {
+        "sel": "[aria-label*=\"发送\"]",
+        "count": 0,
+        "first": null
+      },
+      "aria_stop_zh": {
+        "sel": "[aria-label*=\"停止\"]",
+        "count": 0,
+        "first": null
+      },
+      "role_button": {
+        "sel": "[role=\"button\"]",
+        "count": 0,
+        "first": null
+      },
+      "plain_buttons": {
+        "sel": "button",
+        "count": 8,
+        "first": {
+          "tag": "button",
+          "id": "",
+          "cls": "history-chat-header-menu ",
+          "ariaLabel": "对话历史更多操作",
+          "ariaDisabled": null,
+          "hidden": false,
+          "rect": {
+            "x": 202,
+            "y": 322,
+            "w": 24,
+            "h": 24
+          },
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "flex",
+            "visibility": "hidden"
+          }
+        }
+      }
+    }
+  },
+  "injection": {
+    "ok": true,
+    "method": "native-setter+input",
+    "readBack": "N68 探针草稿（不会发送）"
+  },
+  "clearance": {
+    "ok": true,
+    "readBack": ""
+  },
+  "transitions": [
+    {
+      "key": "svg[2]",
+      "change": "签名变化",
+      "before": "[object SVGAnimatedString]||false|1|pointer|auto|20x20",
+      "after": "[object SVGAnimatedString]||false|1|pointer|auto|18x18",
+      "detail": {
+        "before": {
+          "cls": "[object SVGAnimatedString]",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1123,
+            "y": 468,
+            "w": 20,
+            "h": 20
+          },
+          "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><rect x=\"5.91621\" y=\"1.63398\" width=\"8.16801\" height=\"11.6845\" rx=\"4.084\" stroke=\"currentColor\" stroke-width=\"1.6\"></rect><path d=\"M3.48096 12.5547C4.64674 14.9817 7.12786 16.6572 10.0003 16.6572C12.8728 16.6572 15.3539 14.9817 16.5197 12.5547\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\"></path><path d=\"M10 16.6582V18.6118\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"s"
+        },
+        "after": {
+          "cls": "[object SVGAnimatedString]",
+          "ariaDisabled": null,
+          "disabled": false,
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          },
+          "rect": {
+            "x": 1087,
+            "y": 469,
+            "w": 18,
+            "h": 18
+          },
+          "outerHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\">\n                    <g opacity=\"0.5\" clip-path=\"url(#clip0_789_21003)\">\n                        <path d=\"M9.00033 17.3334C13.6027 17.3334 17.3337 13.6024 17.3337 9.00008C17.3337 4.39772 13.6027 0.666748 9.00033 0.666748C4.39796 0.666748 0.666992 4.39772 0.666992 9.00008C0.666992 13.6024 4.39796 17.3334 9.00033 17.3334ZM12.1384 6.80482L9.94309 9.00008L12.1384 11.1953L11.1955 12.1381L9.00026 9.94288L6.8"
+        }
+      }
+    },
+    {
+      "key": "svg[4]",
+      "change": "仅有字态出现",
+      "before": null,
+      "after": "[object SVGAnimatedString]||false|1|pointer|auto|20x20",
+      "detail": {
+        "before": null,
+        "after": {
+          "key": "svg[4]",
+          "tag": "svg",
+          "id": "",
+          "cls": "[object SVGAnimatedString]",
+          "role": "",
+          "ariaLabel": "",
+          "ariaDisabled": null,
+          "disabled": false,
+          "tabIndex": null,
+          "rect": {
+            "x": 1161,
+            "y": 468,
+            "w": 20,
+            "h": 20
+          },
+          "rightGap": 69,
+          "bottomGap": 20,
+          "style": {
+            "opacity": "1",
+            "cursor": "pointer",
+            "pointerEvents": "auto",
+            "display": "block",
+            "visibility": "visible"
+          },
+          "hasSvg": true,
+          "svgPathCount": 3,
+          "outerHTML": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <path d=\"M9.99994 18.5C14.6944 18.5 18.4999 14.6944 18.4999 10C18.4999 5.30558 14.6944 1.5 9.99994 1.5C5.30552 1.5 1.49994 5.30558 1.49994 10C1.49994 14.6944 5.30552 18.5 9.99994 18.5Z\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"></path>\n                    <path d=\"M10 6.33301V13.6663\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"square\" stroke-lin",
+          "sig": "[object SVGAnimatedString]||false|1|pointer|auto|20x20"
+        }
+      }
+    }
+  ],
+  "bottomRight": [
+    {
+      "key": "img#ci-submit-button-ai.ci-submit-button-ai-active[1]",
+      "cls": "ci-submit-button-ai-active",
+      "id": "ci-submit-button-ai",
+      "ariaLabel": "",
+      "rect": {
+        "x": 1202,
+        "y": 460,
+        "w": 36,
+        "h": 36
+      },
+      "rightGap": 12,
+      "bottomGap": 12,
+      "outerHTML": "<img id=\"ci-submit-button-ai\" src=\"https://psstatic.cdn.bcebos.com/basics/chat/send-icon_1750678058000.svg\" alt=\"\" data-focus-input=\"noAgain\" class=\"ci-submit-button-ai-active\">",
+      "inEmpty": true,
+      "inTyped": true
+    }
+  ],
+  "ranked": [
+    {
+      "key": "svg[2]",
+      "score": 4,
+      "why": [
+        "状态随输入变化",
+        "内含 svg 图标"
+      ],
+      "change": "签名变化",
+      "tag": "svg",
+      "id": "",
+      "cls": "[object SVGAnimatedString]",
+      "ariaLabel": "",
+      "rect": {
+        "x": 1087,
+        "y": 469,
+        "w": 18,
+        "h": 18
+      },
+      "rightGap": 145,
+      "bottomGap": 21
+    },
+    {
+      "key": "svg[4]",
+      "score": 1,
+      "why": [
+        "内含 svg 图标"
+      ],
+      "change": "仅有字态出现",
+      "tag": "svg",
+      "id": "",
+      "cls": "[object SVGAnimatedString]",
+      "ariaLabel": "",
+      "rect": {
+        "x": 1161,
+        "y": 468,
+        "w": 20,
+        "h": 20
+      },
+      "rightGap": 69,
+      "bottomGap": 20
+    }
+  ],
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/sendbtn-discover-2026-11-20.yiyan.png"
+}

@@ -56,6 +56,18 @@ const ExecutionStatus = {
  * @param {number|null} targetTabId - 目标标签页（null = 广播）
  * @throws {Error} 内容脚本报告失败时抛出
  */
+/**
+ * 按错误码给出**不同**的处置提示。
+ *
+ * 2026-11-19 之前所有失败都拼同一句「如果那个网站要求先登录，请先在页面上登录再重试」——
+ * 对「站点慢」是误导，对「选择器看不见」是误导，只有对「没登录」是对的。
+ * 一句话覆盖三种原因，等于三种都不说清（N70）。
+ */
+const HINT_BY_CODE = {
+  SEND_NOT_SUBMITTED:
+    "消息**没有发出去**（输入框里原文还在）——先确认页面上已登录（游客态同样能看到输入框），再重试。",
+};
+
 function assertAIStepSucceeded(response, targetTabId) {
   if (!response || response.success !== false) return;
 
@@ -63,13 +75,14 @@ function assertAIStepSucceeded(response, targetTabId) {
     targetTabId === null || targetTabId === undefined
       ? "页面"
       : `标签页 ${targetTabId}`;
+  const hint = HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
   const error = new Error(
-    `${where}没能完成这次发送：${response.error || "未知原因"}。` +
-      "如果那个网站要求先登录，请先在页面上登录再重试。",
+    `${where}没能完成这次发送：${response.error || "未知原因"}。${hint}`,
   );
   // 把失败语义随错误一起带上去。文案只是给人看的，**分流要看 code**
   // （N21）：超时若被当成「可重试」，重试就会把同一句话再发一遍。
   if (response.code) error.code = response.code;
+  if (response.sendOutcome) error.sendOutcome = response.sendOutcome;
   if (Number.isInteger(response.baselineCount)) {
     error.baselineCount = response.baselineCount;
   }

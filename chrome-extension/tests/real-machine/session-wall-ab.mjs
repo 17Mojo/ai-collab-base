@@ -45,6 +45,12 @@ import {
 } from "./platform-freeze.mjs";
 import { precheckOutputPath } from "./evidence-paths.mjs";
 
+// ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
+//
+// 被 import 时不产生任何副作用（不写计划、不启动浏览器）。
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
+
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const EVIDENCE_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/evidence`;
 const PACKS_DIR = `${REPO_ROOT}packs/examples`;
@@ -403,6 +409,8 @@ function main() {
 }
 
 // 只在被直接执行时写计划；被 import（单测 / 变异）时不产生副作用。
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// 只在被直接执行时写计划；被 import（单测 / 变异）时不产生副作用。
+// N52 ③：统一用 isMain 变量，别各写各的 —— 守护测试按这个形态判。
+if (isMain) {
   main();
 }

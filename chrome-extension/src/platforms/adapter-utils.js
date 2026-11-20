@@ -123,12 +123,13 @@ export function isElementRendered(el) {
  * 带 `ds-button--disabled` 的控件，点不动就 `return`，连 Enter 兜底都不走。
  * 见台账 N65。
  *
- * 三条规则覆盖三种站点写法：
+ * 四条规则覆盖四种站点写法：
  *   - 原生 `<button disabled>`：`el.disabled === true`；
  *   - 无障碍语义：`aria-disabled="true"`（多数 div 仿按钮走这条）；
- *   - 设计系统类名：`ds-button--disabled`（deepseek 实测，空态带、有字态消失）。
+ *   - BEM 修饰类：`ds-button--disabled`（deepseek 实测，空态带、有字态消失）；
+ *   - CSS Modules 类：`SendButton_disabled__v1PnQ`（yuanbao 实测，同上）。
  *
- * 注意类名匹配用的是**词边界**而不是 `classList.contains`：
+ * 类名匹配用的是**标记边界**而不是 `classList.contains`：
  * 站点会在同一元素上堆十几个类，`ds-button--disabled` 只是其中之一；
  * 但也不能用 `includes`，那会误命中将来可能出现的 `--disabled-hover` 之类。
  *
@@ -140,7 +141,35 @@ export function isDisabled(el) {
   if (el.disabled === true) return true;
   if (el.getAttribute?.('aria-disabled') === 'true') return true;
   const cls = typeof el.className === 'string' ? el.className : '';
-  return /(^|\s)ds-button--disabled(\s|$)/.test(cls);
+  return hasDisabledClassToken(cls);
+}
+
+/**
+ * 类名里是否有「禁用」标记。
+ *
+ * 判据是 `disabled` 出现在某个 token 的**结尾**，后面只允许跟 CSS Modules 的
+ * 哈希后缀（`__v1PnQ`）。这条规则同时满足四件事：
+ *
+ *   `ds-button--disabled`            → true  （BEM 修饰，deepseek）
+ *   `SendButton_disabled__v1PnQ`     → true  （CSS Modules，yuanbao）
+ *   `ds-button--disabled-hover`      → false （后面还有词 ⇒ 那是另一种状态类）
+ *   `disabledButton`                 → false （disabled 在词首 ⇒ 那是组件名，不是状态）
+ *
+ * 2026-11-19 之前这里写死的是 `ds-button--disabled` 一条字面量。yuanbao 的探测
+ * （`evidence/sendbtn-discover-2026-11-19.yuanbao.json`）暴露出这条判据只覆盖了一个站：
+ * 元宝的发送控件是 `div#yuanbao-send-btn`，空态带 `SendButton_disabled__v1PnQ`
+ * 与 `cursor:not-allowed`，**没有** `disabled` 属性、**没有** `aria-disabled`
+ * ⇒ 旧判据对它恒返回 false，即「空输入时也认为可点」。
+ * 换成按标记判定后，两站的写法都被同一条规则覆盖。
+ *
+ * @param {string} cls - `el.className`
+ * @returns {boolean}
+ */
+const DISABLED_TOKEN = /(?:^|[-_])disabled(?:__[A-Za-z0-9]+)?$/;
+
+function hasDisabledClassToken(cls) {
+  if (!cls) return false;
+  return cls.split(/\s+/).some((token) => token !== '' && DISABLED_TOKEN.test(token));
 }
 
 /**

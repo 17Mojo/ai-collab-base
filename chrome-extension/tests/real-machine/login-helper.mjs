@@ -60,7 +60,7 @@
  *   OUT       结果 JSON 路径
  */
 
-import { chromium } from "playwright";
+import { attachOrLaunch } from "./browser-attach.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname } from "node:path";
@@ -68,6 +68,10 @@ import { fileURLToPath } from "node:url";
 
 import { getPlatform } from "../platforms.mjs";
 import { probeLogin as probe, verdictOf } from "./login-verdict.mjs";
+
+// 只在「直接执行本文件」时为真；被 import 时为假 ⇒ 顶层不跑任何东西。
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const EVIDENCE_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/evidence`;
@@ -120,11 +124,10 @@ function resolveSpec(token) {
 async function main() {
   const specs = IDS.map(resolveSpec);
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
-    headless: false,
-    viewport: null,
-    args: ["--no-first-run", "--no-default-browser-check"],
-  });
+  // N71：优先接到常驻实例上——登录必须落进**同一个长活浏览器**，
+  // 否则下次运行又是一个新进程，会话型 cookie 当场作废。
+  const session = await attachOrLaunch({ profile: PROFILE, log });
+  const context = session.context;
 
   const pages = [];
   for (const spec of specs) {
@@ -191,11 +194,20 @@ async function main() {
     log("⚠️ 有站点登录成功但账号身份未取到 —— 这份证据只能证明「有人登录了」，不能证明「是谁」");
   }
 
-  await context.close();
+  // release() 在接常驻实例时只关自己开的标签页，不关浏览器。
+  await session.release();
   log("DONE");
 }
 
-main().catch((e) => {
-  console.error("FAIL:", e.message);
-  process.exit(1);
-});
+// ── 只在直接执行本文件时才跑 ───────────────────────────────────────
+//
+// 2026-11-20（N52 ③）：这些脚本以前在模块顶层直接 main()，
+// 于是**任何人 import 它们就会启动浏览器 / 起 profile / 落盘**。
+// 实测代价：写测试时 import token-watch.mjs ⇒ 整个 node:test 进程被 SIGTERM（exit 137），
+// 测试「失败」的原因与被测逻辑毫无关系。
+if (isMain) {
+  main().catch((e) => {
+    console.error("FAIL:", e.message);
+    process.exit(1);
+  });
+}

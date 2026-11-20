@@ -1,0 +1,210 @@
+/**
+ * 常驻浏览器管理器（N71 / N72）。
+ *
+ * ## 为什么需要它
+ * 原来 16 个真机脚本各自 `launchPersistentContext` + `close()`，一次运行一个新进程、
+ * 一个新内核实例。今天（2026-11-19）一天开了约 49 次。后果：
+ *   1. 会话型 cookie（`is_persistent=0`）每跑一次就没了——deepseek 的
+ *      `HWWAFSESTIME`/`HWWAFSESID`/`ds_session_id` 全是会话型，每次跑完即消失；
+ *   2. 罐子一旦被写坏，没有任何常驻进程持有内存里的有效凭据，也就没有任何回滚可能；
+ *   3. 每次都要重新等扩展 service worker 起来，白等几十秒。
+ *
+ * ## 硬约束：必须由 Playwright 启动
+ * Playwright 默认给 Chromium 塞了 `--password-store=basic` 与 `--use-mock-keychain`
+ * （`playwright-core/lib/server/chromium/chromiumSwitches.js`）。也就是说 cookie 是用
+ * **mock/basic 密码库**加密的，与 macOS 钥匙串里的 `Chrome Safe Storage` 无关。
+ *
+ * 如果拿裸 `spawn` / `open -na` 去启同一个 profile（不带这两个参数），它会用真钥匙串
+ * 去解 mock 密文 —— 解不开就**把整罐加密 cookie 删掉**。本文件 2026-11-19 第一版就是
+ * 这么写的，实测触发 `GPU process isn't usable` 并险些毁掉金档。所以这里只走
+ * `chromium.launchPersistentContext`，参数与其它脚本完全一致，零漂移。
+ *
+ * ## 端口为什么是 9223
+ * 9222 是本机真实 Google Chrome 用的，绝不能占。
+ *
+ * ## 用法
+ *   node tests/real-machine/browser-host.mjs serve     # 前台常驻（用后台任务跑它）
+ *   node tests/real-machine/browser-host.mjs status
+ *   node tests/real-machine/browser-host.mjs stop
+ */
+
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+export const HOST_PORT = Number(process.env.HOST_PORT || 9223);
+export const HOST_URL = `http://127.0.0.1:${HOST_PORT}`;
+
+const RUNTIME_DIR = fileURLToPath(new URL("../../.runtime", import.meta.url));
+const PID_FILE = join(RUNTIME_DIR, "browser-host.pid");
+const LOG_FILE = join(RUNTIME_DIR, "browser-host.log");
+
+export const DEFAULT_PROFILE =
+  process.env.PROFILE || `${homedir()}/Library/Application Support/rm-qianwen-l2-profile`;
+
+export const EXT_DIR = fileURLToPath(new URL("../../dist", import.meta.url));
+
+/** 探测常驻实例是否活着（拿 /json/version 当唯一判据，不信 pid 文件）。 */
+export async function probeHost(timeoutMs = 1200) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), timeoutMs);
+  try {
+    const r = await fetch(`${HOST_URL}/json/version`, { signal: ac.signal });
+    if (!r.ok) return null;
+    const v = await r.json();
+    return { url: HOST_URL, browser: v.Browser, protocolVersion: v["Protocol-Version"] };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function readPid() {
+  try {
+    return Number(readFileSync(PID_FILE, "utf8").trim()) || null;
+  } catch {
+    return null;
+  }
+}
+
+function alive(pid) {
+  if (!pid) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function hostStatus() {
+  const pid = readPid();
+  return { pid, pidAlive: alive(pid), pidFile: PID_FILE, logFile: LOG_FILE };
+}
+
+/**
+ * 用 Playwright 起常驻实例并**一直持有**，直到收到信号。
+ * 只有这样才能保证启动参数与其它脚本零漂移（见文件头「硬约束」）。
+ */
+export async function serveHost({ profile = DEFAULT_PROFILE, extDir = EXT_DIR } = {}) {
+  const existing = await probeHost();
+  if (existing) return { already: true, ...existing };
+
+  mkdirSync(RUNTIME_DIR, { recursive: true });
+  writeFileSync(PID_FILE, String(process.pid));
+
+  const context = await chromium.launchPersistentContext(profile, {
+    headless: false,
+    viewport: null,
+    args: [
+      ...(existsSync(extDir) ? [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`] : []),
+      "--no-first-run",
+      "--no-default-browser-check",
+      `--remote-debugging-port=${HOST_PORT}`,
+      "--remote-debugging-address=127.0.0.1",
+    ],
+  });
+
+  const deadline = Date.now() + 20_000;
+  let ver = null;
+  while (Date.now() < deadline && !ver) {
+    ver = await probeHost();
+    if (!ver) await new Promise((r) => setTimeout(r, 300));
+  }
+  if (!ver) {
+    await context.close().catch(() => {});
+    throw new Error(
+      `Playwright 起来了但 ${HOST_URL}/json/version 不通 —— 可能被 --remote-debugging-pipe 顶掉`,
+    );
+  }
+
+  const shutdown = async (sig) => {
+    console.log(`收到 ${sig}，正常退出（让 Chrome flush cookie）`);
+    await context.close().catch(() => {});
+    rmSync(PID_FILE, { force: true });
+    process.exit(0);
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+
+  console.log(`常驻实例就绪 pid=${process.pid} ${ver.browser} @ ${ver.url}`);
+  console.log("登录窗口保持打开；按 Ctrl-C 或 SIGTERM 结束。");
+  // 一直持有 context，别让它被 GC，也别退出进程。
+  await new Promise(() => {});
+  return { context, ...ver };
+}
+
+/** 停：按 pid 文件发 SIGTERM，让 serve 自己正常收尾（不要直接杀 Chrome）。 */
+export async function stopHost({ timeoutMs = 15_000 } = {}) {
+  const pid = readPid();
+  if (!pid || !alive(pid)) {
+    if (existsSync(PID_FILE)) rmSync(PID_FILE, { force: true });
+    return { stopped: false, reason: "没有活着的 pid" };
+  }
+  try {
+    process.kill(pid, "SIGTERM");
+  } catch {}
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (!alive(pid)) {
+      rmSync(PID_FILE, { force: true });
+      return { stopped: true, pid, how: "SIGTERM" };
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return { stopped: false, reason: `pid ${pid} 未在 ${timeoutMs}ms 内退出（它可能不是 serve 进程）` };
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const cmd = process.argv[2] || "status";
+  const run = async () => {
+    if (cmd === "serve") {
+      const r = await serveHost();
+      if (r.already) console.log(`常驻实例已在跑：${r.browser} @ ${r.url}`);
+    } else if (cmd === "install") {
+      const { install, launchdStatus } = await import("./browser-host-launchd.mjs");
+      const r = install();
+      console.log("已装 launchd 作业:");
+      console.log(`  label ${r.label}`);
+      console.log(`  plist ${r.plist}`);
+      console.log(`  日志  ${r.log}`);
+      console.log(`  错误  ${r.err}`);
+      const deadline = Date.now() + 30_000;
+      while (Date.now() < deadline) {
+        const v = await probeHost();
+        if (v) {
+          const s = launchdStatus();
+          console.log(`常驻实例就绪：${v.browser} @ ${v.url}（launchd pid=${s.pid}）`);
+          return;
+        }
+        await new Promise((r2) => setTimeout(r2, 500));
+      }
+      console.error(`30s 内没等到 ${HOST_URL} —— 看 ${r.err}`);
+      process.exit(1);
+    } else if (cmd === "uninstall") {
+      const { uninstall } = await import("./browser-host-launchd.mjs");
+      const r = uninstall();
+      console.log(`launchd 作业已卸载: ${r.removed}`);
+    } else if (cmd === "stop") {
+      const r = await stopHost();
+      console.log(`常驻实例: ${r.stopped ? `已停止 pid=${r.pid} (${r.how})` : r.reason}`);
+    } else {
+      const v = await probeHost();
+      const s = hostStatus();
+      const { launchdStatus } = await import("./browser-host-launchd.mjs");
+      const ld = launchdStatus();
+      console.log(v ? `常驻实例: 在跑 —— ${v.browser} @ ${v.url}` : "常驻实例: 未运行");
+      console.log(`  pid 文件 ${s.pidFile} → ${s.pid ?? "无"}${s.pidAlive ? "（活）" : "（不在）"}`);
+      console.log(`  launchd  ${ld.state}${ld.pid ? ` pid=${ld.pid}` : ""}`);
+      console.log(`  日志 ${s.logFile}`);
+    }
+  };
+  run().catch((e) => {
+    console.error("失败:", e.message);
+    process.exit(1);
+  });
+}

@@ -52,17 +52,31 @@ const SEND_HTML_ENABLED = LIVE.typed.sendInner.outerHTML;
 /** 放宽到只认 `ds-button` 时第一个命中的诱饵（左侧胶囊控件）的类名 */
 const DECOY_CLASS = LIVE.typed.variantCounts.only_ds_button.firstCls;
 
+/**
+ * 输入框形状。**默认是空的** —— 这一点在 2026-11-20 之前是隐形的：
+ * 生产路径 `handleInjectText()` 先注入、`handleClickSend()` 再点，
+ * 所以真实运行时输入框里有字；但这些 fixture 从来没写过字，
+ * 于是它们实际测的是「空输入也去点按钮」这个**生产中不存在的前提**。
+ *
+ * 现在 `send-control.js` 加了「空输入不点按钮」的守卫（`reason:"composer-empty"`），
+ * 这些测试必须显式声明自己有字，否则测的是错的场景。
+ */
 const COMPOSER_HTML = '<textarea placeholder="给 DeepSeek 发送消息" rows="2"></textarea>';
+const COMPOSER_HTML_FILLED =
+  '<textarea placeholder="给 DeepSeek 发送消息" rows="2">AI 智能体（Agent）到底是什么</textarea>';
 
 /**
  * 装一份真机形状的页面。
  *
  * 输入框在前、发送控件在后 —— 顺序按真机 DOM 来（`findElement` 取首个命中，
  * 顺序错了会掩盖「选择器同时命中两个」这类问题）。
+ *
+ * @param {string} sendHtml
+ * @param {{filled?: boolean}} [opts] `filled:true` 表示输入框里有字（生产的真实前提）
  */
-function mount(sendHtml) {
+function mount(sendHtml, { filled = true } = {}) {
   const dom = new JSDOM(
-    `<!doctype html><html><body><div class="_020ab5b">${COMPOSER_HTML}${sendHtml}</div></body></html>`,
+    `<!doctype html><html><body><div class="_020ab5b">${filled ? COMPOSER_HTML_FILLED : COMPOSER_HTML}${sendHtml}</div></body></html>`,
     { url: "https://chat.deepseek.com/", pretendToBeVisual: true },
   );
   installGlobals(dom.window);
@@ -79,6 +93,70 @@ function spy(doc, button) {
 
 const run = (config) =>
   clickSendCore({ document: globalThis.document, config, findElement, isDisabled, delay: async () => {} });
+
+// ─────────────────────────────────────────────────────────────────────
+// 0 · 空输入守卫（2026-11-20）
+//
+// yiyan 的发送键 `img#ci-submit-button-ai` 两态签名完全一致（都是 cursor:pointer），
+// 没有 disabled 类名、没有 aria-disabled ⇒ `isDisabled()` 对它恒返回 false。
+// 没有这道守卫，空输入时就会去点那个点不动的假按钮，而回执还会记成
+// `path:"button"` —— 看起来「按钮路径跑通了」，实际什么都没发出去。
+// ─────────────────────────────────────────────────────────────────────
+
+test("空输入 + 按钮没写禁用态：不点按钮，reason 是 composer-empty", async () => {
+  const dom = mount(SEND_HTML_ENABLED, { filled: false });
+  const button = dom.window.document.querySelector(SELECTORS.sendButton[0]);
+  assert.ok(button, "工件的按钮必须被命中");
+  // 先把前提钉住：这个控件**没有**任何禁用表达
+  assert.equal(isDisabled(button), false, "deepseek 控件在有字态是可点的 —— 但输入框是空的");
+
+  const hits = spy(dom.window.document, button);
+  const res = await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
+
+  assert.equal(res.path, "enter");
+  assert.equal(res.reason, "composer-empty");
+  assert.equal(res.clicked, false, "输入框没字就不许点发送");
+  assert.equal(hits.clicks, 0);
+  assert.equal(hits.enters.length, 0, "也没派发 Enter —— 这一步只是「现在不该发」");
+});
+
+test("按钮禁用时优先报 button-disabled，而不是 composer-empty", async () => {
+  // 两者同时成立（按钮禁用 + 输入框空）时，button-disabled 信息量更大：
+  // 前者说明选择器是通的，后者可能只是还没注入文字。
+  const dom = mount(SEND_HTML_DISABLED, { filled: false });
+  const res = await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
+  assert.equal(res.reason, "button-disabled");
+});
+
+test("contenteditable 型输入框（yuanbao / kimi）也认得有没有字", async () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body><div class="wrap">
+       <div class="ql-editor" contenteditable="true" role="textbox">   </div>
+       <button type="submit">发送</button>
+     </div></body></html>`,
+    { url: "https://yuanbao.tencent.com/", pretendToBeVisual: true },
+  );
+  installGlobals(dom.window);
+  const emptyRes = await clickSendCore({
+    document: dom.window.document,
+    config: { sendButton: ['button[type="submit"]'], chatInput: ['div[contenteditable="true"]'] },
+    findElement,
+    isDisabled,
+    delay: async () => {},
+  });
+  assert.equal(emptyRes.reason, "composer-empty");
+
+  // 填上字之后就该走按钮路径
+  dom.window.document.querySelector('div[contenteditable="true"]').textContent = "有字了";
+  const filledRes = await clickSendCore({
+    document: dom.window.document,
+    config: { sendButton: ['button[type="submit"]'], chatInput: ['div[contenteditable="true"]'] },
+    findElement,
+    isDisabled,
+    delay: async () => {},
+  });
+  assert.equal(filledRes.path, "button");
+});
 
 // ─────────────────────────────────────────────────────────────────────
 // 1 · 有字态：点按钮，且**不**再敲 Enter
@@ -169,6 +247,34 @@ test("禁用判据：原生 disabled / aria-disabled / ds-button--disabled 三�
 
   // 词边界：将来出现 `--disabled-hover` 之类的变体类名不该被误判
   assert.equal(isDisabled(make('<div role="button" class="ds-button--disabled-hover"></div>')), false);
+});
+
+test("isDisabled()：CSS Modules 的 `_disabled__<hash>` 同样算禁用（yuanbao 实测，N68）", () => {
+  const make = (html) => {
+    const dom = new JSDOM(`<!doctype html><body>${html}`, { url: "https://yuanbao.tencent.com/" });
+    return dom.window.document.body.firstElementChild;
+  };
+
+  // 2026-11-19 真机工件：空态带 `SendButton_disabled__v1PnQ`，且**没有** disabled / aria-disabled
+  // ⇒ 旧判据（写死 ds-button--disabled）对它恒返回 false，「空输入也认为可点」。
+  assert.equal(
+    isDisabled(
+      make('<div id="yuanbao-send-btn" class="SendButton_sendButton__g3Lcb SendButton_disabled__v1PnQ SendButton_sendNot__sUMPk"></div>'),
+    ),
+    true,
+  );
+  // 有字态：同样两个类消失
+  assert.equal(
+    isDisabled(make('<div id="yuanbao-send-btn" class="SendButton_sendButton__g3Lcb"></div>')),
+    false,
+  );
+
+  // 反过来必须仍不误判：词首是 disabled（组件名）不算禁用状态
+  assert.equal(isDisabled(make('<div class="disabledButton"></div>')), false);
+  // 后面还跟着别的词 ⇒ 是另一种状态类，不是「禁用」
+  assert.equal(isDisabled(make('<div class="SendButton_disabled-hover__x"></div>')), false);
+  // 哈希后缀之外再跟东西 ⇒ 不认（防止把 disabledXxx__hash 这类当禁用）
+  assert.equal(isDisabled(make('<div class="SendButton_disabledExtra__x"></div>')), false);
 });
 
 // ─────────────────────────────────────────────────────────────────────

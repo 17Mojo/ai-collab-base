@@ -104,6 +104,29 @@ export const LOGOUT_HINTS = ["退出登录", "退出账号", "切换账号", "�
 export const LOGIN_CTA = /^\s*(请)?(微信|手机号|邮箱|账号)?(扫码)?登录\s*$|登录\s*\/\s*注册|登录送|立即登录|去登录/;
 
 /**
+ * **页面级**登录入口：整段文本恰好是登录/注册入口，一字不多。
+ *
+ * 与 {@link LOGIN_CTA} 的区别只在**是否锚定整段**，而这个区别是有意的：
+ * LOGIN_CTA 用在账号容器内部，容器的语义已经把范围收窄了，所以 `登录送` 这种
+ * 宽松分支是安全的；页面级扫描没有那层语义约束，必须整段锚定，
+ * 否则「登录送 100 积分」这类营销 banner 会把已登录判成未登录。
+ *
+ * ## 为什么需要页面级（2026-11-19 N68）
+ *
+ * stepfun 游客态的左下角「登录」是一个 `<button>`，祖先链是
+ * `li.group/menu-item → ul → div → div`，**类名里一个 account/avatar/nickname 都没有**
+ * ⇒ `ACCOUNT_CONTAINER` 匹配不上 ⇒ 那个「登录」既没进 `loginCta`（负向证据），
+ * 也没进昵称候选。于是三层判据全部通过，只有 `accountUnverified` 为真，
+ * 而它按设计**不参与** pass/fail —— 游客态被判成已登录。
+ *
+ * 现场证据：`evidence/stepfun-guest-cta-2026-11-19.json`。
+ * 当时的症状是 L2 跑出 `Response timeout`（点得动但游客发不出去），
+ * 归因方向被引到「产品链路超时」上，而真因是没登录。
+ */
+export const LOGIN_CTA_EXACT =
+  /^\s*(立即|去|请)?(微信|手机号|邮箱|账号)?(扫码)?登录\s*$|^\s*登录\s*\/\s*注册\s*$/;
+
+/**
  * 在页面里采一次登录相关状态。只读：不点、不发、不改任何站点数据。
  *
  * @param {{evaluate: Function}} page - Playwright Page
@@ -114,10 +137,11 @@ export const LOGIN_CTA = /^\s*(请)?(微信|手机号|邮箱|账号)?(扫码)?�
 export async function probeLogin(page) {
   return page
     .evaluate(
-      ({ hints, logoutHints, loginRe, accountRe, ctaRe }) => {
+      ({ hints, logoutHints, loginRe, accountRe, ctaRe, ctaExactRe }) => {
         const loginContainer = new RegExp(loginRe, "i");
         const accountContainer = new RegExp(accountRe, "i");
         const loginCta = new RegExp(ctaRe);
+        const loginCtaExact = new RegExp(ctaExactRe);
 
         const visible = (el, minW, minH) => {
           const r = el.getBoundingClientRect();
@@ -208,12 +232,32 @@ export async function probeLogin(page) {
           .sort((a, b) => b.length - a.length);
         const asideText = (asides[0] || "").slice(0, 200);
 
+        // —— 页面级登录入口：不限于账号容器 ——
+        //
+        // 2026-11-19 N68：stepfun 游客态的「登录」按钮祖先链是 li.menu-item → ul → div，
+        // 类名里没有 account/avatar ⟹ 上面的账号容器扫描看不到它 ⟹ 游客态被判成已登录。
+        // 这里按「可交互控件 + 整段文本恰好是登录入口」补一条页面级扫描。
+        // 只看 button/a/[role=button]，且必须整段匹配 —— 营销文案「登录后查看更多」不命中。
+        const pageCta = [...document.querySelectorAll('button, a, [role="button"]')]
+          .filter((el) => {
+            if (!visible(el, 20, 12)) return false;
+            const t = (el.innerText || "").replace(/\s+/g, " ").trim();
+            return t.length > 0 && t.length <= 12 && loginCtaExact.test(t);
+          })
+          .slice(0, 5)
+          .map((el) => ({
+            text: (el.innerText || "").replace(/\s+/g, " ").trim(),
+            tag: el.tagName.toLowerCase(),
+            cls: String(el.className || "").slice(0, 80),
+          }));
+
         return {
           url: location.href,
           composerVisible: comp.length > 0,
           hints: hints.filter((t) => body.includes(t)),
           loginModal,
           accountSignal,
+          pageCta,
           title: document.title,
           account: {
             userIds,
@@ -228,6 +272,7 @@ export async function probeLogin(page) {
         loginRe: LOGIN_CONTAINER.source,
         accountRe: ACCOUNT_CONTAINER.source,
         ctaRe: LOGIN_CTA.source,
+        ctaExactRe: LOGIN_CTA_EXACT.source,
       },
     )
     .catch((e) => ({ error: String(e.message).slice(0, 120) }));
@@ -260,6 +305,15 @@ export function verdictOf(s) {
     return {
       loggedIn: false,
       why: `账号区只有登录入口「${s.accountSignal.loginCta[0].slice(0, 24)}」`,
+    };
+  }
+  // 页面任何位置有「登录」入口，同样是否定证据（2026-11-19 N68）。
+  // 必须放在账号容器那条之后：容器内的判据更精确，原因描述也更有指向性。
+  if (Array.isArray(s.pageCta) && s.pageCta.length) {
+    const c = s.pageCta[0];
+    return {
+      loggedIn: false,
+      why: `页面上仍有登录入口「${c.text}」(${c.tag}${c.cls ? `.${c.cls.slice(0, 40)}` : ""})，游客态`,
     };
   }
   // 第一层通过。第二层只是**标注**，绝不回头否定第一层。

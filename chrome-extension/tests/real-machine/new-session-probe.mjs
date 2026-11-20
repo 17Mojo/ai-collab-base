@@ -33,6 +33,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { candidatesSlug, overwriteNotice } from "./evidence-paths.mjs";
 import { getPlatform } from "../platforms.mjs";
 
+// ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
+//
+// 这些脚本以前在模块顶层直接 main()，于是**任何人 import 它们就会启动
+// 浏览器 / 起 profile / 落盘**。实测代价：写测试时 import token-watch.mjs
+// ⇒ 整个 node:test 进程被 SIGTERM（exit 137），测试「失败」的原因与
+// 被测逻辑毫无关系 —— 比没有门禁更糟。
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
+
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const EVIDENCE_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/evidence`;
 const PROFILE =
@@ -288,7 +297,7 @@ async function main() {
   log("DONE（全程未点击、未发送、未绕验证码）");
 }
 
-main().catch((e) => {
+isMain && main().catch((e) => {
   console.error(e);
   process.exit(1);
 });

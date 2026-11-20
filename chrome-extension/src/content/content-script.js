@@ -21,6 +21,7 @@ import {
 // 失败语义：超时必须「续等」而不是重发（台账 N21）
 import {
   RESPONSE_TIMEOUT_CODE,
+  classifySendOutcome,
   resolveBaselineContent,
   resolveInitialCount,
 } from "../utils/retry-policy.js";
@@ -175,6 +176,9 @@ function failureEnvelope(error) {
     success: false,
     error: error?.message || String(error),
     code: error?.code || null,
+    // 三分类结果（submitted / not-submitted / message-list-blind / unknown）。
+    // 落进回执后，「这轮到底发出去没有」就不必再从文案里猜（N70）。
+    sendOutcome: error?.sendOutcome || null,
     baselineCount: Number.isInteger(error?.baselineCount)
       ? error.baselineCount
       : null,
@@ -473,6 +477,22 @@ function isTyping() {
 }
 
 /**
+ * 输入框里现在还有没有文字。
+ *
+ * 读不到输入框返回 `null`（=证据不足），**不要用空串冒充「空的」**：
+ * 「页面上没有输入框」与「输入框是空的」是两件事，前者不能用来推断消息已发出。
+ *
+ * @returns {string|null}
+ */
+function composerTextOrNull() {
+  if (!currentConfig) return null;
+  const el = findElement(currentConfig.chatInput || []);
+  if (!el) return null;
+  if (typeof el.value === "string") return el.value;
+  return typeof el.textContent === "string" ? el.textContent : null;
+}
+
+/**
  * 等待 AI 响应完成
  *
  * 「完成」的定义（2026-11-04 起）：**内容稳定**——正文连续
@@ -508,9 +528,18 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
     const interval = setInterval(() => {
       if (Date.now() - startTime > timeout) {
         clearInterval(interval);
-        // 带错误码：后台据此判「续等」而不是「重发」（N21）
-        const error = new Error("Response timeout");
-        error.code = RESPONSE_TIMEOUT_CODE;
+        // 先分辨「慢」「没发出去」「看不见」—— 这三件事此前全叫 Response timeout（N70）。
+        // 判据只有两条，都是页面自身的事实：消息多了没有、输入框空了没有。
+        const verdict = classifySendOutcome({
+          initialCount,
+          currentCount: findElements(currentConfig.messageList).length,
+          composerText: composerTextOrNull(),
+        });
+        // 只有「真的发出去了」才沿用 Response timeout（后台据此续等而不是重发）。
+        // 另外两种都换成专属错误码：重发治不好它们，只会把同一句话再发一遍。
+        const error = new Error(verdict.code ? verdict.why : "Response timeout");
+        error.code = verdict.code || RESPONSE_TIMEOUT_CODE;
+        error.sendOutcome = verdict.outcome;
         // 续等**再超时**时也要把基准带下去。此前这里没挂，第二次续等
         // 就会拿不到 baselineCount → 后台直接抛 RESUME_WAIT_NO_BASELINE，
         // 明明还能等却不许等了。内容基准同理。

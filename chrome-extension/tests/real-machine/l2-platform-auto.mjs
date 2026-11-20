@@ -36,13 +36,15 @@
  * 守卫的放行结果写进回执 `platformPolicy`，便于从磁盘复核「谁解冻过」。
  */
 
-import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { clearSwCaches } from "./clear-sw-cache.mjs";
+import { attachOrLaunch } from "./browser-attach.mjs";
+import { probeHost } from "./browser-host.mjs";
+import { credentialFingerprintLine } from "./credential-fingerprint.mjs";
 import { overwriteNotice, precheckOutputPath } from "./evidence-paths.mjs";
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
 import { PLATFORMS, getPlatform } from "../platforms.mjs";
@@ -53,6 +55,10 @@ import {
   evaluatePlatformPolicy,
   shouldAnnounceUnfreeze,
 } from "./platform-freeze.mjs";
+
+// 只在「直接执行本文件」时为真；被 import 时为假 ⇒ 顶层不跑任何东西。
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const EXT = fileURLToPath(new URL("../../dist", import.meta.url));
@@ -95,20 +101,29 @@ function tabPatterns(spec) {
 }
 
 async function launch() {
-  const cleared = clearSwCaches(PROFILE);
-  if (!cleared.ok) throw new Error("清缓存计划被拒: " + cleared.reason);
-  log("已清 SW 缓存:", cleared.removed.length, "项");
+  // ── 常驻实例优先（N71 / N72，2026-11-19）──────────────────────────
+  //
+  // 旧写法每次 `launchPersistentContext` + `close()`，一天开约 49 个进程。
+  // 直接后果：会话型 cookie（is_persistent=0）每跑一次就没了；罐子一旦被写坏，
+  // 没有任何常驻进程持有内存里的有效凭据，也就没有任何回滚可能。
+  //
+  // 接上常驻实例时**不清 SW 缓存**：那是往别人正在用的 profile 上动土，
+  // 而且清了也白清——下一次 load 立刻重建。
+  const host = await probeHost();
+  if (host) {
+    log(`接上常驻实例（${host.browser}），跳过清 SW 缓存`);
+  } else {
+    const cleared = clearSwCaches(PROFILE);
+    if (!cleared.ok) throw new Error("清缓存计划被拒: " + cleared.reason);
+    log("已清 SW 缓存:", cleared.removed.length, "项");
+  }
 
-  const context = await chromium.launchPersistentContext(PROFILE, {
-    headless: false,
-    viewport: null,
-    args: [
-      `--disable-extensions-except=${EXT}`,
-      `--load-extension=${EXT}`,
-      "--no-first-run",
-      "--no-default-browser-check",
-    ],
-  });
+  const session = await attachOrLaunch({ profile: PROFILE, extDir: EXT, log });
+  const { context } = session;
+
+  // 凭据指纹进回执（N71 ②）：掉线时第一眼就能看出「凭据在不在」，
+  // 不必再花时间翻 sqlite、更不必怀疑服务商 TTL。
+  log(credentialFingerprintLine(PROFILE));
 
   let extId = null;
   for (let i = 0; i < 30 && !extId; i++) {
@@ -139,7 +154,7 @@ async function launch() {
   if (probe && (!probe.hasGate || !probe.hasStatusSelector || !probe.hasMin50)) {
     throw new Error("SW 加载的不是带闸门的构建 —— 先 npm run build 并清缓存");
   }
-  return { context, extId, probe };
+  return { ...session, context, extId, probe };
 }
 
 async function precheck(context) {
@@ -565,7 +580,8 @@ async function main() {
   if (shouldAnnounceUnfreeze(policy, { precheck: PRECHECK })) {
     log("⚠️ 冻结平台已按 ALLOW_FROZEN=1 放行:", PLATFORM, "—— 请确认用户已明确解冻");
   }
-  const { context, extId, probe } = await launch();
+  const session = await launch();
+  const { context, extId, probe } = session;
   try {
     if (PRECHECK) {
       await precheck(context);
@@ -573,12 +589,21 @@ async function main() {
       await runOne(context, extId, spec, policy);
     }
   } finally {
-    await context.close();
+    // 接上常驻实例时 release() 只关自己开的标签页；自己起的那种才会真关浏览器。
+    await session.release();
   }
   log("DONE");
 }
 
-main().catch((e) => {
-  console.error("FAIL:", e.message);
-  process.exit(1);
-});
+// ── 只在直接执行本文件时才跑 ───────────────────────────────────────
+//
+// 2026-11-20（N52 ③）：这些脚本以前在模块顶层直接 main()，
+// 于是**任何人 import 它们就会启动浏览器 / 起 profile / 落盘**。
+// 实测代价：写测试时 import token-watch.mjs ⇒ 整个 node:test 进程被 SIGTERM（exit 137），
+// 测试「失败」的原因与被测逻辑毫无关系。
+if (isMain) {
+  main().catch((e) => {
+    console.error("FAIL:", e.message);
+    process.exit(1);
+  });
+}

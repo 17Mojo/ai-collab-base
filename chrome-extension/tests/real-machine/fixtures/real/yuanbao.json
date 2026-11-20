@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-25T01:12:02.565Z",
+  "capturedAt": "2026-11-19T13:50:00.312Z",
   "platform": "yuanbao",
   "name": "Yuanbao (腾讯元宝)",
   "url": "https://yuanbao.tencent.com/",
@@ -9,9 +9,15 @@
   "outcome": "captured",
   "reason": "",
   "composerFound": true,
-  "sendButtonFound": false,
+  "sendButtonFound": true,
   "messageCount": 0,
   "messageListSelectors": [
+    {
+      "selector": "[data-conv-speaker]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
     {
       "selector": "[class*=\"message\"]",
       "matched": false,
@@ -33,6 +39,18 @@
   ],
   "messageContentSelectors": [
     {
+      "selector": ".hyc-content-md-done",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": ".agent-chat__bubble__content",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
       "selector": ".prose",
       "matched": false,
       "count": 0,
@@ -47,14 +65,27 @@
     {
       "selector": "[class*=\"content\"]",
       "matched": true,
-      "count": 24,
+      "count": 28,
       "samples": [
+        {
+          "tag": "html",
+          "className": "yb-layout__content-skeleton--sayhi-empty",
+          "text": "元宝\n\n新建对话\n\nAI 创作\n\n技能\n\n分组\n创建分组\n前往下载中心\n提问智能联网，无需手动切换\n我知道了\n\n未登录\n\nHi，我是元宝\n聊天、写作、搜索都在行，助你灵感无限\n一站式解决办公学习需求\nHy4模型，AI搜索信源更准更全\n安装元",
+          "textLength": 294,
+          "childCount": 2,
+          "rect": {
+            "width": 1440,
+            "height": 900,
+            "top": 0,
+            "left": 0
+          }
+        },
         {
           "tag": "div",
           "className": "yb-nav__content-wrapper",
-          "text": "元宝\n\n新建对话\n\nAI 创作\n\n分组\n创建分组\n前往下载中心\n\n未登录",
-          "textLength": 36,
-          "childCount": 5,
+          "text": "元宝\n\n新建对话\n\nAI 创作\n\n技能\n\n分组\n创建分组\n前往下载中心\n提问智能联网，无需手动切换\n我知道了\n\n未登录",
+          "textLength": 59,
+          "childCount": 4,
           "rect": {
             "width": 254,
             "height": 900,
@@ -65,27 +96,14 @@
         {
           "tag": "div",
           "className": "yb-nav__content",
-          "text": "新建对话\n\nAI 创作\n\n分组\n创建分组",
-          "textLength": 20,
-          "childCount": 6,
+          "text": "新建对话\n\nAI 创作\n\n技能\n\n分组\n创建分组",
+          "textLength": 24,
+          "childCount": 7,
           "rect": {
             "width": 248,
-            "height": 684,
-            "top": 102,
+            "height": 538,
+            "top": 62,
             "left": 6
-          }
-        },
-        {
-          "tag": "div",
-          "className": "yb-projects-section__item-content",
-          "text": "创建分组",
-          "textLength": 4,
-          "childCount": 1,
-          "rect": {
-            "width": 196,
-            "height": 20,
-            "top": 218,
-            "left": 42
           }
         }
       ]
@@ -93,19 +111,37 @@
   ],
   "typingIndicatorSelectors": [
     {
-      "selector": "[class*=\"loading\"]",
+      "selector": "[data-conv-speaker=\"ai\"][data-conv-outputting=\"true\"]",
       "matched": false,
       "count": 0,
       "samples": []
     },
     {
-      "selector": "[class*=\"generating\"]",
+      "selector": "[class*=\"ai-placeholder\"]",
       "matched": false,
       "count": 0,
       "samples": []
     },
     {
-      "selector": ".spinner",
+      "selector": "#yuanbao-send-btn[aria-label=\"停止回答\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": "[class*=\"SendButton_sendStop\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": ".hyc-deepthink-steps__header-icon--anim",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": ".hyc-common-markdown__code__generating-dots",
       "matched": false,
       "count": 0,
       "samples": []

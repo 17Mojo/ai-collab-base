@@ -4,7 +4,14 @@
  */
 
 import PlatformAdapter from "./adapter.js";
-import { findElement, findElements, findVisibleElement, injectTextSmart, delay } from "./adapter-utils.js";
+import {
+  findElement,
+  findElements,
+  findVisibleElement,
+  injectTextSmart,
+  delay,
+  isDisabled,
+} from "./adapter-utils.js";
 
 /**
  * 千问平台选择器配置
@@ -202,7 +209,7 @@ class QianwenAdapter extends PlatformAdapter {
    */
   async clickSend() {
     const button = this.getSendButton();
-    if (button && !button.disabled) {
+    if (button && !isDisabled(button)) {
       button.click();
       await delay(100);
       return;

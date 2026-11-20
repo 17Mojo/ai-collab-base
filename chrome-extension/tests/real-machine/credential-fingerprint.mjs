@@ -1,0 +1,124 @@
+/**
+ * 凭据指纹：只读，不碰任何 value。
+ *
+ * ## 为什么需要
+ * 掉登录时最耗时间的不是"发现掉了"，而是"判断掉的是凭据还是别的"。
+ * 2026-11-19 那次就是因为没有指纹，只能靠人翻 sqlite，才把两个多小时花在
+ * 错误的方向上（怀疑 TTL、怀疑服务商）。
+ *
+ * ## 口径
+ * - cookie：只读 **name / domain / 创建时刻 / 是否持久 / 到期时刻**，**绝不读 value**。
+ * - localStorage / sessionStorage：只读 **键名**。
+ * - 判据型：`chatglm_token` 的 JWT payload 里 `is_guest`（只解 base64，不验签）、
+ *   `BDUSS` 在不在、`Oasis-Token` / `hy_token` 在不在。
+ *
+ * 这些都是「不点登录、不发包、不输入」的只读动作，可以在任何时候安全跑。
+ */
+
+import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+export const DEFAULT_PROFILE =
+  process.env.PROFILE || `${homedir()}/Library/Application Support/rm-qianwen-l2-profile`;
+
+/** 值得单独点名的凭据 cookie。 */
+export const KEY_COOKIES = [
+  "BDUSS",
+  "chatglm_token",
+  "chatglm_refresh_token",
+  "chatglm_user_id",
+  "hy_token",
+  "hy_user",
+  "Oasis-Token",
+  "Oasis-Webid",
+  "ds_session_id",
+  "yb_token",
+  "yb_user_id",
+];
+
+/** 只读解码 JWT payload（base64，不验签——我们要的是 `is_guest` 这个事实，不是真伪）。 */
+export function decodeJwtPayload(token) {
+  try {
+    const part = String(token).split(".")[1];
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(Buffer.from(b64, "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 从 cookie 库里读指纹（不启动浏览器，纯读文件）。
+ * @param {string} [profile]
+ * @returns {{ok:boolean, reason?:string, cookies?:Array, byName?:object}}
+ */
+export function readCookieFingerprint(profile = DEFAULT_PROFILE) {
+  const db = join(profile, "Default", "Cookies");
+  let raw;
+  try {
+    raw = readFileSync(db);
+  } catch (e) {
+    return { ok: false, reason: `读不到 ${db}: ${e.message}` };
+  }
+  // sqlite 不能直接读已落盘的文件内容；借 python3 的 sqlite3 模块做只读查询。
+  const tmp = `/tmp/ck-fingerprint-${process.pid}.db`;
+  try {
+    writeFileSync(tmp, raw);
+    const out = execFileSync(
+      "python3",
+      [
+        "-c",
+        `import sqlite3,json,sys
+con=sqlite3.connect(sys.argv[1])
+rows=con.execute("select host_key,name,creation_utc,expires_utc,is_persistent,length(encrypted_value) from cookies").fetchall()
+print(json.dumps(rows))`,
+        tmp,
+      ],
+      { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
+    );
+    const rows = JSON.parse(out);
+    const toTime = (us) => {
+      if (!us) return null;
+      return new Date(Date.UTC(1601, 0, 1) + us / 1000).toISOString();
+    };
+    const cookies = rows.map(([host, name, creation, expires, persistent, encLen]) => ({
+      host,
+      name,
+      createdAt: toTime(creation),
+      expiresAt: toTime(expires),
+      persistent: persistent === 1,
+      encryptedLen: encLen,
+    }));
+    const byName = {};
+    for (const c of cookies) {
+      if (!KEY_COOKIES.includes(c.name)) continue;
+      (byName[c.name] ||= []).push(c);
+    }
+    return { ok: true, cookies, byName, total: cookies.length };
+  } catch (e) {
+    return { ok: false, reason: `解析 cookie 库失败: ${e.message}` };
+  } finally {
+    try {
+      unlinkSync(tmp);
+    } catch {}
+  }
+}
+
+/**
+ * 把指纹压成一行能读懂的话，直接进回执。
+ * @param {string} [profile]
+ */
+export function credentialFingerprintLine(profile = DEFAULT_PROFILE) {
+  const fp = readCookieFingerprint(profile);
+  if (!fp.ok) return `凭据指纹: 读取失败（${fp.reason}）`;
+  const present = Object.entries(fp.byName)
+    .map(([n, list]) => `${n}×${list.length}`)
+    .sort();
+  const sessionCount = fp.cookies.filter((c) => !c.persistent).length;
+  return (
+    `凭据指纹: 共 ${fp.total} 条 cookie（会话型 ${sessionCount}）｜` +
+    (present.length ? present.join(" ") : "关键凭据 0 条")
+  );
+}

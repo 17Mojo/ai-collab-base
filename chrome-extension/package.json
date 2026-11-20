@@ -4,7 +4,11 @@
     "build:sw": "BUILD_TARGET=service-worker npx vite build",
     "build:cs": "BUILD_TARGET=content-script npx vite build",
     "test:adapters": "node tests/adapter-matrix/adapter-test-runner.js",
-    "test": "node tests/run-tests.mjs"
+    "test": "node tests/run-tests.mjs",
+    "host": "node tests/real-machine/browser-host.mjs serve",
+    "host:stop": "node tests/real-machine/browser-host.mjs stop",
+    "host:status": "node tests/real-machine/browser-host.mjs status",
+    "watch-token": "node tests/real-machine/token-watch.mjs"
   },
   "devDependencies": {
     "@playwright/cli": "^0.1.8",

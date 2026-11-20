@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-11-19T14:20:38.048Z",
+  "mode": "login-helper",
+  "waitMinutes": 20,
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "results": [
+    {
+      "platform": "yuanbao",
+      "state": {
+        "url": "https://yuanbao.tencent.com/chat/naQivTmsDa",
+        "composerVisible": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17Mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "title": "元宝-腾讯旗下全能AI助手",
+        "account": {
+          "userIds": {},
+          "userId": null,
+          "asideText": ""
+        }
+      },
+      "loggedIn": true,
+      "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+      "accountUnverified": false,
+      "checkedAt": "2026-11-19T14:20:37.902Z"
+    }
+  ]
+}

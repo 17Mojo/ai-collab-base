@@ -33,9 +33,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   FAILURE_STRATEGY,
+  SEND_NOT_SUBMITTED_CODE,
+  SEND_OUTCOME,
+  classifySendOutcome,
   failureStrategy,
   resolveBaselineContent,
   resolveInitialCount,
@@ -321,4 +325,75 @@ test("广播投递遇到超时：宁可失败也不重发", async () => {
     /不重发|重复提问/,
     "失败信息里要说清「为什么不重发」，否则用户只看到一句莫名的失败",
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// N70（2026-11-19）：三种失败此前全叫 Response timeout
+// ─────────────────────────────────────────────────────────────────────
+
+test("N70：有新消息 ⇒ 慢，不是没发出去（续等，不许重发）", () => {
+  const v = classifySendOutcome({ initialCount: 2, currentCount: 3, composerText: "" });
+  assert.equal(v.outcome, SEND_OUTCOME.SUBMITTED);
+  assert.equal(v.code, null, "这条路要保持 code 为空，由调用方落到 RESPONSE_TIMEOUT");
+});
+
+test("N70：没新消息 + 输入框原文还在 ⇒ 没发出去（stepfun 游客态就是这个形状）", () => {
+  // 现场：L2-stepfun-auto-2026-11-19.n68.png —— 注入的文字一直留在输入框里，
+  // 点了发送没有任何反应，4 分钟后报 Response timeout，归因被带到「链路超时」。
+  const v = classifySendOutcome({
+    initialCount: 0,
+    currentCount: 0,
+    composerText: "AI 智能体（Agent）到底是什么",
+  });
+  assert.equal(v.outcome, SEND_OUTCOME.NOT_SUBMITTED);
+  assert.equal(v.code, SEND_NOT_SUBMITTED_CODE);
+  assert.match(v.why, /没有发出去/);
+});
+
+test("N70：没新消息但输入框已清空 ⇒ **不下结论**（可能只是慢，也可能选择器看不见）", () => {
+  // 第一版这里判成「messageList 瞎了」并快速失败，当场上了一个测试红：
+  // `WAIT_FOR_RESPONSE 再超时` 期望的仍是 RESPONSE_TIMEOUT。
+  // 想清楚后确认不是测试过时，是判据错了：很多站点在回复落地前，
+  // 用户那条气泡并不在 messageList 里 ⇒ 「正在慢慢答」与「选择器瞎了」此刻同形。
+  // 判成后者会快速失败一个本来会成功的步骤，比白等几分钟严重得多。
+  const v = classifySendOutcome({ initialCount: 0, currentCount: 0, composerText: "" });
+  assert.equal(v.outcome, SEND_OUTCOME.UNKNOWN);
+  assert.equal(v.code, null, "不下结论时不许给专属错误码，否则会被当成不可重试");
+  assert.match(v.why, /不猜/);
+});
+
+test("N70：读不到输入框 ⇒ 不猜（证明不足时退回老结论）", () => {
+  for (const composerText of [null, undefined]) {
+    const v = classifySendOutcome({ initialCount: 0, currentCount: 0, composerText });
+    assert.equal(v.outcome, SEND_OUTCOME.UNKNOWN);
+    assert.equal(v.code, null, "猜「没发出去」会把归因错得更远");
+  }
+});
+
+test("N70：SEND_NOT_SUBMITTED 不可重试 —— 重发治不好「没登录」", () => {
+  const notSubmitted = new Error("x");
+  notSubmitted.code = SEND_NOT_SUBMITTED_CODE;
+  assert.equal(failureStrategy(notSubmitted), FAILURE_STRATEGY.FAIL);
+
+  // 边界：真正的超时仍然续等，别被这次改动带跑
+  const timeout = new Error("Response timeout");
+  timeout.code = "RESPONSE_TIMEOUT";
+  assert.equal(failureStrategy(timeout), FAILURE_STRATEGY.RESUME_WAIT);
+});
+
+test("N70 接线：超时分支真的走三分类，并把结果带出回执", () => {
+  const src = readFileSync(
+    new URL("../src/content/content-script.js", import.meta.url),
+    "utf-8",
+  );
+  assert.match(src, /classifySendOutcome\(\{/, "超时分支必须调用三分类");
+  assert.match(src, /error\.sendOutcome = verdict\.outcome/, "判定结果要挂到错误上");
+  assert.match(src, /sendOutcome: error\?\.sendOutcome \|\| null/, "失败信封要把它转出去");
+
+  const exec = readFileSync(
+    new URL("../src/background/pack-executor.js", import.meta.url),
+    "utf-8",
+  );
+  assert.match(exec, /if \(response\.sendOutcome\) error\.sendOutcome = response\.sendOutcome/);
+  assert.match(exec, /HINT_BY_CODE/, "处置提示必须按码分流，不能三种原因共用一句话");
 });

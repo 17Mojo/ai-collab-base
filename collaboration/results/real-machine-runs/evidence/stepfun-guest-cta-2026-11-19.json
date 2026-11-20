@@ -1,0 +1,129 @@
+{
+  "url": "https://studio.stepfun.com/",
+  "composerCount": 1,
+  "bodyHasYuewen": true,
+  "ctaHits": [
+    {
+      "text": "登录",
+      "tag": "div",
+      "cls": "flex flex-col gap-2 mb-0 p-1.5",
+      "rect": {
+        "x": 5,
+        "y": 853,
+        "w": 238,
+        "h": 70
+      },
+      "chain": [
+        {
+          "tag": "div",
+          "cls": "flex flex-col gap-2 mb-0 p-1.5",
+          "id": ""
+        },
+        {
+          "tag": "div",
+          "cls": "flex h-full w-full flex-col bg-background group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border ",
+          "id": ""
+        },
+        {
+          "tag": "div",
+          "cls": "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex lef",
+          "id": ""
+        },
+        {
+          "tag": "div",
+          "cls": "group peer hidden text-sidebar-foreground md:block",
+          "id": ""
+        },
+        {
+          "tag": "div",
+          "cls": "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar h-svh studio-sidebar",
+          "id": ""
+        }
+      ]
+    },
+    {
+      "text": "登录",
+      "tag": "button",
+      "cls": "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidde",
+      "rect": {
+        "x": 14,
+        "y": 860,
+        "w": 220,
+        "h": 54
+      },
+      "chain": [
+        {
+          "tag": "button",
+          "cls": "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidde",
+          "id": ""
+        },
+        {
+          "tag": "li",
+          "cls": "group/menu-item relative",
+          "id": ""
+        },
+        {
+          "tag": "ul",
+          "cls": "flex w-full min-w-0 flex-col gap-1",
+          "id": ""
+        },
+        {
+          "tag": "div",
+          "cls": "flex flex-col gap-2 mb-0 p-1.5",
+          "id": ""
+        },
+        {
+          "tag": "div",
+          "cls": "flex h-full w-full flex-col bg-background group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border ",
+          "id": ""
+        }
+      ]
+    },
+    {
+      "text": "登录",
+      "tag": "span",
+      "cls": "",
+      "rect": {
+        "x": 50,
+        "y": 876,
+        "w": 32,
+        "h": 23
+      },
+      "chain": [
+        {
+          "tag": "span",
+          "cls": "",
+          "id": ""
+        },
+        {
+          "tag": "button",
+          "cls": "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidde",
+          "id": ""
+        },
+        {
+          "tag": "li",
+          "cls": "group/menu-item relative",
+          "id": ""
+        },
+        {
+          "tag": "ul",
+          "cls": "flex w-full min-w-0 flex-col gap-1",
+          "id": ""
+        },
+        {
+          "tag": "div",
+          "cls": "flex flex-col gap-2 mb-0 p-1.5",
+          "id": ""
+        }
+      ]
+    }
+  ],
+  "asideCls": null,
+  "asideText": null,
+  "localStorageKeys": [
+    "__tea_cache_tokens_20013898",
+    "studio_user_login_recorded"
+  ],
+  "capturedAt": "2026-11-19T14:29:50.642Z",
+  "mode": "guest-cta-probe (只读)"
+}

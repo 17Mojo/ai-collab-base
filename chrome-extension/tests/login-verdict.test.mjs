@@ -14,7 +14,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { AUTH_PATH, LOGIN_HINTS, verdictOf } from "./real-machine/login-verdict.mjs";
+import {
+  AUTH_PATH,
+  LOGIN_CTA_EXACT,
+  LOGIN_HINTS,
+  verdictOf,
+} from "./real-machine/login-verdict.mjs";
 
 const OK_STATE = {
   url: "https://studio.stepfun.com/",
@@ -176,4 +181,59 @@ test("N63 回归：looksLikeLogin 不得再被当作登录结论（字段名即�
     "utf-8",
   );
   assert.match(src, /looksLikeLogin === false`? 只说明/, "必须保留「它只说明 URL 与标题不像登录页」的说明");
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// N68（2026-11-19）：页面级登录入口 —— 游客态的第二种形状
+// ─────────────────────────────────────────────────────────────────────
+
+test("N68 回归：composer 可见、无提示语、无弹窗，但页面有「登录」控件 ⇒ 仍未登录", () => {
+  // 现场：evidence/stepfun-guest-cta-2026-11-19.json
+  // stepfun 游客态的「登录」按钮祖先链是 li.menu-item → ul → div，
+  // 类名里一个 account/avatar/nickname 都没有 ⇒ 账号容器扫描看不到它。
+  // 没有这条判据时，三层全部通过、accountUnverified 为真但不参与 pass/fail，
+  // 于是游客态被判成已登录，L2 跑出 `Response timeout`（点得动但发不出去）。
+  const v = verdictOf({
+    ...OK_STATE,
+    hints: [],
+    loginModal: { visible: false },
+    accountSignal: { confirmed: false, loginCta: [], nicks: [] },
+    pageCta: [{ text: "登录", tag: "button", cls: "peer/menu-button flex w-full" }],
+  });
+
+  assert.equal(v.loggedIn, false, "页面级「登录」入口是否定证据，不能只看账号容器");
+  assert.match(v.why, /游客态/);
+  assert.match(v.why, /页面上仍有登录入口/);
+});
+
+test("N68：pageCta 为空或缺席时不改变结论（别把「没这条证据」当证据）", () => {
+  for (const pageCta of [undefined, [], null]) {
+    const v = verdictOf({
+      ...OK_STATE,
+      hints: [],
+      loginModal: { visible: false },
+      accountSignal: { confirmed: true, loginCta: [], nicks: ["17Mojo"] },
+      pageCta,
+    });
+    assert.equal(v.loggedIn, true, `pageCta=${JSON.stringify(pageCta)} 时不该被影响`);
+  }
+});
+
+test("N68：页面级判据必须整段锚定 —— 营销文案「登录后查看更多」不算登录入口", () => {
+  assert.match("登录", LOGIN_CTA_EXACT);
+  assert.match("立即登录", LOGIN_CTA_EXACT);
+  assert.match("登录 / 注册", LOGIN_CTA_EXACT);
+  assert.doesNotMatch("登录后查看更多", LOGIN_CTA_EXACT);
+  assert.doesNotMatch("登录送 100 积分", LOGIN_CTA_EXACT, "登录送是促销语，不是入口");
+  assert.doesNotMatch("未登录", LOGIN_CTA_EXACT);
+});
+
+test("N68 接线：probeLogin 真的做了页面级扫描并把它返回出来", () => {
+  const src = readFileSync(
+    new URL("./real-machine/login-verdict.mjs", import.meta.url),
+    "utf-8",
+  );
+  assert.match(src, /const pageCta = /, "必须有页面级扫描");
+  assert.match(src, /ctaExactRe: LOGIN_CTA_EXACT\.source/, "精确 CTA 必须传进页面上下文");
+  assert.match(src, /^\s+pageCta,$/m, "必须作为字段返回，否则 verdictOf 取不到");
 });
