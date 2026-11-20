@@ -1,0 +1,183 @@
+/**
+ * **零干扰**的 token 观测器
+ *
+ * ## 它守什么
+ *
+ * 2026-11-20 的决定性证据：
+ *
+ * ```
+ * chatglm_token 的 iat（**站点签发** token 的时刻）= 2026-11-20T10:15:46.000Z
+ * cookie 库的 creation_utc（**写入** cookie 的时刻）= 2026-11-20T10:15:46.973Z
+ * ⇒ 相差 973 毫秒
+ * ```
+ *
+ * ⇒ **打开页面这个动作本身**就会让站点重新签发并写下游客版 token。
+ * ⇒ 用「打开浏览器读 token」来观测 = **观测行为改变了被观测的状态**
+ * ⇒ 观测到的「变成游客版」可能**正是观测自己造成的** ⇒ **结论不可信**。
+ *
+ * ⇒ 本模块只读 cookie 库的**元数据**（不开浏览器、不解密、不写）。
+ */
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  diffCookieMeta,
+  correlateWithEvents,
+} from "./token-watch-offline.mjs";
+
+const item = (over = {}) => ({
+  host: "chatglm.cn",
+  name: "chatglm_token",
+  createdAt: "2026-11-20T10:15:46.973Z",
+  expiresAt: "2026-12-20T10:15:46.000Z",
+  persistent: true,
+  encLen: 467,
+  ...over,
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 1 · 变化检测
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ creation_utc 变了 ⇒ 「被重新写入」", () => {
+  const ch = diffCookieMeta(
+    [item()],
+    [item({ createdAt: "2026-11-21T03:00:00.000Z" })],
+  );
+  const rw = ch.find((c) => c.kind === "rewritten");
+  assert.ok(rw, "必须识别出 rewritten");
+  assert.match(rw.detail, /重新写入/);
+});
+
+test("★ expires_utc 变了 ⇒ 「被重新签发」（换了一张新票）", () => {
+  const ch = diffCookieMeta(
+    [item()],
+    [item({ expiresAt: "2026-12-21T03:00:00.000Z" })],
+  );
+  const ri = ch.find((c) => c.kind === "reissued");
+  assert.ok(ri, "必须识别出 reissued");
+  assert.match(ri.detail, /重新签发/);
+});
+
+test("没变 ⇒ 没有变化", () => {
+  assert.deepEqual(diffCookieMeta([item()], [item()]), []);
+});
+
+test("新出现的 cookie ⇒ appeared", () => {
+  const ch = diffCookieMeta([], [item()]);
+  assert.equal(ch[0].kind, "appeared");
+});
+
+test("消失的 cookie ⇒ vanished（被删或被登出清掉）", () => {
+  const ch = diffCookieMeta([item()], []);
+  assert.equal(ch[0].kind, "vanished");
+  assert.match(ch[0].detail, /不见了/);
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 2 · 与事件日志对齐
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ cookie 被重写时，能找到时间窗内开过 profile 的进程", () => {
+  const changes = diffCookieMeta(
+    [item()],
+    [item({ createdAt: "2026-11-21T03:00:00.000Z" })],
+  );
+  const events = [
+    { at: "2026-11-21T03:00:05.000Z", pid: 1234, purpose: "sendbtn-discover", event: "acquire" },
+  ];
+  const c = correlateWithEvents(changes, events);
+  assert.equal(c[0].candidates.length, 1);
+  assert.equal(c[0].candidates[0].pid, 1234);
+  assert.equal(c[0].candidates[0].purpose, "sendbtn-discover");
+});
+
+test("时间窗外的进程不算候选（不许硬凑）", () => {
+  const changes = diffCookieMeta(
+    [item()],
+    [item({ createdAt: "2026-11-21T03:00:00.000Z" })],
+  );
+  const events = [
+    { at: "2026-11-21T09:00:00.000Z", pid: 1234, purpose: "later", event: "acquire" },
+  ];
+  const c = correlateWithEvents(changes, events);
+  assert.equal(c[0].candidates.length, 0);
+});
+
+test("没有 events 也不会崩", () => {
+  const changes = diffCookieMeta([item()], [item({ createdAt: "x" })]);
+  assert.doesNotThrow(() => correlateWithEvents(changes, []));
+  assert.doesNotThrow(() => correlateWithEvents(changes, null));
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 3 · 守护：观测器不许开浏览器
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 观测器**不许**打开浏览器（观测不得改变被观测的状态）", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const src = readFileSync(
+    fileURLToPath(new URL("./token-watch-offline.mjs", import.meta.url)),
+    "utf8",
+  );
+  // 注释里提到不算 —— 只看代码
+  const code = src
+    .split("\n")
+    .filter((ln) => !/^\s*(\/\/|\*|\/\*)/.test(ln))
+    .join("\n");
+  assert.ok(
+    !/launchPersistentContext|connectOverCDP|\.newPage\s*\(|\.goto\s*\(/.test(code),
+    "离线观测器不得打开浏览器 —— 那会触发站点重签，污染观测",
+  );
+  assert.ok(!/from "playwright"/.test(code), "离线观测器不应依赖 playwright");
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 4 · 跨进程对比（2026-11-20 实测踩到）
+//
+// 观测器是**跨进程**跑的（automation 每次起一个新进程）⇒
+// 若把「上一次」只放在内存里，**每次都是首轮** ⇒ **永远检测不到变化**。
+// ⇒ 「上一次」必须从**磁盘**读。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ readLastSample 从磁盘读上一次采样（跨进程）", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { readLastSample, countSamples } = await import("./token-watch-offline.mjs");
+
+  const dir = mkdtempSync(join(tmpdir(), "tw-"));
+  const f = join(dir, "s.jsonl");
+  // 空文件
+  assert.equal(readLastSample(f), null);
+  assert.equal(countSamples(f), 0);
+
+  // 写两轮
+  writeFileSync(
+    f,
+    JSON.stringify({ round: 1, items: [{ host: "h", name: "n", createdAt: "t1" }] }) + "\n" +
+      JSON.stringify({ round: 2, items: [{ host: "h", name: "n", createdAt: "t2" }] }) + "\n",
+  );
+  const last = readLastSample(f);
+  assert.equal(last.length, 1);
+  assert.equal(last[0].createdAt, "t2", "必须读到**最后一轮**");
+  assert.equal(countSamples(f), 2);
+});
+
+test("★ 半行（崩溃时）不破坏读取（取到最后一个完整行）", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { readLastSample } = await import("./token-watch-offline.mjs");
+
+  const dir = mkdtempSync(join(tmpdir(), "tw-"));
+  const f = join(dir, "s.jsonl");
+  writeFileSync(
+    f,
+    JSON.stringify({ round: 1, items: [{ createdAt: "t1" }] }) + "\n" + '{"round":2,"ite',
+  );
+  const last = readLastSample(f);
+  assert.equal(last[0].createdAt, "t1", "应当取到最后一个**完整**行");
+});
