@@ -233,7 +233,13 @@ export function readLastSample(outFile) {
 
 async function main() {
   mkdirSync(OUT_DIR, { recursive: true });
-  const outFile = join(OUT_DIR, `token-watch-offline-${new Date().toISOString().slice(0, 10)}.jsonl`);
+  // ⚠️ 跨天要能续上（实测：UTC 日期比本地日期慢 8 小时 ⇒ 本地 11-21 凌晨
+  //   仍会写进「11-20」那个文件；一旦跨过 UTC 午夜就会**换成新文件**，
+  //   而新文件里没有上次的采样 ⇒ 第一轮必然「无变化」⇒ **漏掉那一段的变化**）。
+  //
+  // ⇒ 固定用一个文件（`token-watch-offline.jsonl`），跨天也续得上。
+  //   历史按 `at` 字段自带日期，查询时自己按天筛。
+  const outFile = join(OUT_DIR, "token-watch-offline.jsonl");
 
   // ★ 上一次采样从**磁盘**读（跨进程 ⇒ 内存里的 prev 不可用）
   let prev = readLastSample(outFile);

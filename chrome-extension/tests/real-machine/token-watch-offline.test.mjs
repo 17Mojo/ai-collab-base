@@ -181,3 +181,32 @@ test("★ 半行（崩溃时）不破坏读取（取到最后一个完整行）"
   const last = readLastSample(f);
   assert.equal(last[0].createdAt, "t1", "应当取到最后一个**完整**行");
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// 5 · 跨天要能续上（2026-11-21 实测踩到）
+//
+// ⚠️ 原实现按 **UTC 日期**命名文件（`token-watch-offline-<UTC日期>.jsonl`）
+//   ⇒ 本地 11-21 凌晨仍写进「11-20」那个文件；**一旦跨过 UTC 午夜**
+//   就换成新文件 ⇒ 新文件里没有上次的采样 ⇒ 第一轮必然「无变化」
+//   ⇒ **漏掉那一段的变化**。
+//
+// ⇒ 固定用一个文件（`token-watch-offline.jsonl`），跨天也续得上。
+//   历史按 `at` 字段自带日期，查询时自己按天筛。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 观测文件是**固定名**（跨天不能换文件，否则对比断链）", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const src = readFileSync(
+    fileURLToPath(new URL("./token-watch-offline.mjs", import.meta.url)),
+    "utf8",
+  );
+  assert.ok(
+    /token-watch-offline\.jsonl/.test(src),
+    "必须用固定文件名 —— 按日期命名会在跨 UTC 午夜时断链",
+  );
+  assert.ok(
+    !/token-watch-offline-\$\{[^}]*slice\(0,\s*10\)/.test(src),
+    "不许再按日期拼文件名",
+  );
+});
