@@ -44,7 +44,11 @@ import { fileURLToPath } from "node:url";
 import { clearSwCaches } from "./clear-sw-cache.mjs";
 import { attachOrLaunch } from "./browser-attach.mjs";
 import { probeHost } from "./browser-host.mjs";
-import { credentialFingerprintLine } from "./credential-fingerprint.mjs";
+import {
+  credentialFingerprintLine,
+  credentialFingerprint,
+  decodeJwtPayload,
+} from "./credential-fingerprint.mjs";
 import { overwriteNotice, precheckOutputPath } from "./evidence-paths.mjs";
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
 import { PLATFORMS, getPlatform } from "../platforms.mjs";
@@ -563,6 +567,28 @@ async function runOne(context, extId, spec, platformPolicy) {
     // 别把 unknown 读成「走了兜底」，那是两件事。
     sendPath,
     exec: execRes,
+    // ★ 凭据指纹（N71 ②）：**结构化**进回执，不是只打一行日志。
+    //
+    // 为什么必须结构化：掉登录时最耗时间的不是「发现掉了」，
+    // 而是「判断掉的是凭据还是别的」—— 那需要能**回查**的事实：
+    // ① 各域 cookie 数（哪一域的凭据少了）；
+    // ② 关键凭据的创建时刻（**罐级重写**的证据：N71 测到 chatglm.cn /
+    //    .baidu.com / .www.kimi.com / chat.deepseek.com 在**同一瞬间**重建）；
+    // ③ 到期时刻与是否持久。
+    //
+    // ⚠️ 只读 name/domain/时刻，**绝不读 value**（模块硬红线）。
+    //   `is_guest` 那类字段要浏览器内读 document.cookie ⇒ 由 token-watch 负责。
+    credentialFingerprint: credentialFingerprint(PROFILE),
+    // ★ 动态凭据事实（N71 ②）：`is_guest` **只能**在浏览器里读 ——
+    //   cookie 库里是加密的，而 chatglm_token 不是 HttpOnly ⇒ 页面 JS 能读到。
+    //
+    //   这条能分开两件完全不同的失败：
+    //   ① token 变成了 `is_guest:true`（同名覆盖成游客版）⇒ 服务端不认；
+    //   ② token 还是真凭据但服务端会话失效 ⇒ 另一条路。
+    //
+    //   ⚠️ 只读 `document.cookie` 里的 token 并**只解码不验签**
+    //   （我们要的是「它是游客版」这个事实，不是真伪）。
+    credentialLive: await readLiveCredentialFacts(page),
   };
   mkdirSync(dirname(OUT), { recursive: true });
   // L2 回执的默认名仍是 `L2-<platform>-auto-<date>.json`（同一天同一站
@@ -580,6 +606,72 @@ async function runOne(context, extId, spec, platformPolicy) {
   await page.screenshot({ path: SHOT }).catch(() => {});
   log("会话截图:", SHOT);
   return out;
+}
+
+/**
+ * 在**活着的页面**里读「凭据的事实」（只读，不点不写）。
+ *
+ * ## 为什么静态读库不够
+ *
+ * cookie 库里 `encrypted_value` 是加密的 ⇒ 静态读只能拿到 name/时刻。
+ * 而 `chatglm_token` 不是 HttpOnly ⇒ 页面里 `document.cookie` 能读到它
+ * ⇒ 能解出 JWT payload 里的 `is_guest`。
+ *
+ * ## 判据
+ *
+ * - `is_guest === true` ⇒ 这是**游客版 token**（同名覆盖了真凭据）
+ * - `is_guest === false` 或**没有这个字段** ⇒ 是真凭据
+ * - `is_guest === null` ⇒ **拿不到**（没登录 / 读不到 / token 不是 JWT）
+ *   ⇒ 这三件事**不可分辨**，不许猜。
+ *
+ * @param {object} page
+ * @returns {Promise<object>}
+ */
+async function readLiveCredentialFacts(page) {
+  try {
+    const facts = await page.evaluate(() => {
+      const names = ["chatglm_token", "BDUSS", "hy_token", "Oasis-Token", "yb_token"];
+      const jar = {};
+      for (const part of document.cookie.split(";")) {
+        const eq = part.indexOf("=");
+        if (eq < 0) continue;
+        jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
+      }
+      return {
+        // 只把「在不在」带出去，**不把值带出去**（值是凭据本身）
+        present: names.filter((n) => !!jar[n]),
+        // chatglm_token 的 JWT payload（只解码不验签）
+        chatglmTokenPayload: null, // 下面在 Node 侧解（避免在页面里处理凭据）
+        hasChatglmToken: !!jar["chatglm_token"],
+        _chatglmToken: jar["chatglm_token"] || null,
+      };
+    });
+
+    // ⚠️ token 的**值**在 Node 侧解，且**不回进回执** ——
+    //   回执只留解码后的 `is_guest` 这一个事实。
+    const payload = facts._chatglmToken
+      ? decodeJwtPayload(facts._chatglmToken)
+      : null;
+    delete facts._chatglmToken;
+
+    return {
+      present: facts.present,
+      chatglmToken: {
+        present: facts.hasChatglmToken,
+        isGuest: payload?.is_guest ?? null,
+        hasGuestField: payload
+          ? Object.prototype.hasOwnProperty.call(payload, "is_guest")
+          : false,
+        type: payload?.type ?? null,
+        iat: payload?.iat ? new Date(payload.iat * 1000).toISOString() : null,
+      },
+      note:
+        "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；" +
+        "null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨",
+    };
+  } catch (e) {
+    return { error: `读活凭据失败：${e.message}` };
+  }
 }
 
 async function main() {

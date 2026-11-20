@@ -89,6 +89,33 @@ export default [
     plugins: { jsdoc },
   },
 
+  // ── 根目录的 .js/.mjs（eslint.config.mjs、build.js 等）──────────────
+  //
+  // ⚠️ 2026-11-20 实测踩到：这条**原来没有** ⇒ 根目录的文件
+  //   **完全不受任何规则约束**（flat config 默认不匹配）⇒
+  //   `const x = notDefinedAnywhere` 在根目录里**不报错**。
+  //
+  // ⇒ 补上。根目录是 Node 侧（build.js / eslint.config.mjs 都是 ESM/CJS 混用），
+  //   globals 取 node + browser。
+  {
+    files: ["*.js", "*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: "module",
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+      },
+    },
+    rules: {
+      "no-undef": "error",
+      "no-unused-vars": [
+        "error",
+        { args: "none", varsIgnorePattern: "^_", caughtErrors: "none" },
+      ],
+    },
+  },
+
   // ── tests/：Node 脚本 + 真机脚本（Playwright）────────────────────────
   {
     files: ["tests/**/*.js", "tests/**/*.mjs"],

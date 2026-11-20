@@ -122,3 +122,77 @@ export function credentialFingerprintLine(profile = DEFAULT_PROFILE) {
     (present.length ? present.join(" ") : "关键凭据 0 条")
   );
 }
+
+
+/**
+ * **结构化**的凭据指纹 —— 直接进回执（N71 ②）。
+ *
+ * ## 为什么不能只有那一行文本
+ *
+ * `credentialFingerprintLine()` 是给人看的；回执是给**机器**和**事后追溯**用的。
+ * 掉登录时最耗时间的不是「发现掉了」，而是「判断掉的是凭据还是别的」
+ * —— 这需要能**回查**的结构化事实。
+ *
+ * ## 这份指纹要能回答三个问题
+ *
+ * 1. **凭据在不在？** ⇒ `byName`（各关键 cookie 的条数）+ `byHost`（各域的条数）
+ * 2. **凭据是不是被**整体重写**过？** ⇒ `createdAt`（罐级重写的证据就在这里：
+ *    N71 测到 chatglm.cn / .baidu.com / .www.kimi.com / chat.deepseek.com
+ *    在**同一瞬间**重建）
+ * 3. **凭据还在有效期内？** ⇒ `expiresAt` + `persistent`
+ *
+ * ⚠️ **绝不读 value** —— 这是本模块的硬红线（见文件头）。
+ *   `is_guest` 那类字段**必须**由浏览器里的 `document.cookie` 读
+ *   （cookie 非 HttpOnly 时页面 JS 能读到），静态读库拿不到。
+ *
+ * @param {string} [profile]
+ * @returns {object}
+ */
+export function credentialFingerprint(profile = DEFAULT_PROFILE) {
+  const fp = readCookieFingerprint(profile);
+  if (!fp.ok) {
+    return { ok: false, reason: fp.reason };
+  }
+
+  // 按域统计（掉登录时「哪一域的凭据少了」一眼可见）
+  const byHost = {};
+  for (const c of fp.cookies) {
+    byHost[c.host] = (byHost[c.host] || 0) + 1;
+  }
+
+  // 关键凭据：条数 + 创建时刻 + 到期时刻 + 是否持久
+  const byName = {};
+  for (const [name, list] of Object.entries(fp.byName)) {
+    byName[name] = {
+      count: list.length,
+      // ⚠️ 创建时刻是「罐级重写」的证据 —— 各域同时重建 ⇒ 有人重写了整罐
+      createdAt: list.map((c) => c.createdAt).sort(),
+      expiresAt: list.map((c) => c.expiresAt).sort(),
+      persistent: list.every((c) => c.persistent),
+    };
+  }
+
+  // 「各域凭据是不是同一瞬间重建」—— 这正是 N71 第 3 条的判据
+  const credHosts = [...new Set(fp.cookies.map((c) => c.host))];
+  const credCreated = credHosts
+    .flatMap((h) => fp.cookies.filter((c) => c.host === h).map((c) => c.createdAt))
+    .filter(Boolean)
+    .sort();
+  const spanMs =
+    credCreated.length >= 2
+      ? new Date(credCreated[credCreated.length - 1]) - new Date(credCreated[0])
+      : null;
+
+  return {
+    ok: true,
+    total: fp.total,
+    sessionCount: fp.cookies.filter((c) => !c.persistent).length,
+    byHost,
+    byName,
+    // 同一瞬间重建 ⇒ 整罐被重写（不是各自过期）
+    credHosts,
+    credCreatedSpanMs: spanMs,
+    bulkRewriteSuspected: spanMs !== null && spanMs < 60_000,
+    note: "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie",
+  };
+}

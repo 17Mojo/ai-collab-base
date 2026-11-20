@@ -11,7 +11,6 @@ const { resolve } = require("path");
 
 const rootDir = __dirname;
 const distDir = resolve(rootDir, "dist");
-const publicDir = resolve(rootDir, "public");
 const tmpDir = resolve(rootDir, ".vite-tmp");
 
 console.log("=== Chrome Extension Build ===\n");

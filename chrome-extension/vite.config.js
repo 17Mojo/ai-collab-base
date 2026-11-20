@@ -16,7 +16,6 @@
 import { defineConfig } from "vite";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { copyFileSync, mkdirSync, existsSync, readdirSync, rmSync } from "fs";
 import staticAssets from "./static-assets.cjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -24,7 +23,6 @@ const __dirname = dirname(__filename);
 
 const rootDir = resolve(__dirname);
 const srcDir = resolve(rootDir, "src");
-const publicDir = resolve(rootDir, "public");
 const distDir = resolve(rootDir, "dist");
 
 /**

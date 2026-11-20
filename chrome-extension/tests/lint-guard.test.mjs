@@ -22,7 +22,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
@@ -71,6 +71,38 @@ test("★ 配置必须真的认出全局变量（第一版用 require 在 ESM �
   );
 });
 
+test("★ eslint 报错了必须**以非零码退出**（否则 CI 不会拦住）", () => {
+  // ⚠️ 2026-11-20 实测踩到的一个门禁弱点：
+  //   `npm run lint 2>&1 | tail -1; echo $?` 拿到的是 **`tail` 的退出码**，
+  //   不是 eslint 的 ⇒ **eslint 报了错，管道里看起来还是 0**。
+  //
+  //   ⇒ 门禁必须验证「eslint 自己」的非零退出码。
+  //   这里用一个**故意有错**的临时文件来验证 eslint 确实会非零退出。
+  const tmpFile = join(ROOT, "lint-guard-probe.mjs");
+  try {
+    writeFileSync(tmpFile, "const x = notDefinedAnywhere;\nexport default x;\n");
+    let code = 0;
+    try {
+      execFileSync("npx", ["eslint", "lint-guard-probe.mjs"], {
+        cwd: ROOT,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (e) {
+      code = e.status ?? 1;
+    }
+    assert.notEqual(
+      code,
+      0,
+      "eslint 对未定义变量必须非零退出 —— 否则「lint 门禁」在 CI 里是摆设",
+    );
+  } finally {
+    try {
+      rmSync(tmpFile, { force: true });
+    } catch {}
+  }
+});
+
 test("★ eslint 必须零错误（真信号为零）", () => {
   let out = "";
   let failed = false;
@@ -114,6 +146,16 @@ test("★ no-undef 与 no-unused-vars 必须都是 error（不能被关成 off/w
     const bad = new RegExp(`["']${rule}["']\\s*:\\s*["'](off|warn)["']`);
     assert.ok(!bad.test(src), `${rule} 被设成了 off/warn —— 门禁等于没了`);
   }
+});
+
+test("★ 根目录的 .js/.mjs 也必须被 lint（2026-11-20 实测踩到）", () => {
+  const src = readConfig();
+  // flat config **默认不匹配任何文件** ⇒ 根目录的文件曾完全不受规则约束
+  // （实测：`const x = notDefinedAnywhere` 在根目录不报错）。
+  assert.ok(
+    /files:\s*\[\s*["']\*\.js["']\s*,\s*["']\*\.mjs["']/.test(src),
+    "config 必须显式覆盖根目录的 *.js 与 *.mjs —— 否则它们完全不被 lint",
+  );
 });
 
 test("★ src/ 与 tests/ 都不许被 ignores 掉", () => {
