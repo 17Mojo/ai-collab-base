@@ -39,7 +39,6 @@ test("manifest 必须注册一个 world=MAIN 的 content script", () => {
   const main = (m.content_scripts || []).find((c) => c.world === "MAIN");
   assert.ok(main, "manifest 里必须有 world:\"MAIN\" 的 content_scripts 条目");
 
-  const mw = JSON.parse(read("package.json"));
   const buildScript = read("build.js");
   const viteConfig = read("vite.config.js");
   assert.ok(

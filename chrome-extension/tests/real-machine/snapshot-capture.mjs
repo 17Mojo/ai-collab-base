@@ -50,7 +50,7 @@ import { dirname, resolve, join } from "node:path";
 import { PLATFORMS } from "../platforms.mjs";
 import { guardPlatforms } from "./freeze-guard.mjs";
 import { injectAdapter } from "./_bundle.mjs";
-import { sanitizeHtmlPretty, sanitizeText } from "./sanitize.mjs";
+import { sanitizeHtmlPretty } from "./sanitize.mjs";
 import { assessMessageCountModel } from "./message-model.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
@@ -63,7 +63,6 @@ const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.arg
 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const EXT_ROOT = resolve(HERE, "../..");
 const DEFAULT_OUT_DIR = join(HERE, "fixtures", "real");
 
 /** 登录墙特征。 */
@@ -577,6 +576,27 @@ async function main() {
     } else if (record.env === "bot_check") {
       record.outcome = "unverified";
       record.reason = `命中人机校验/机器人拦截页（信号：${record.envSignal}）——不是 adapter 的结论`;
+    } else if (
+      record.httpStatus != null &&
+      BOT_CHECK_HTTP_STATUS.has(record.httpStatus)
+    ) {
+      // ★ HTTP 状态码也是反自动化信号（N52 eslint 揪出来的）。
+      //
+      // 2026-11-20：`BOT_CHECK_HTTP_STATUS` 定义了却**从未被使用** ——
+      // eslint 的 no-unused-vars 把它挑了出来。查了才知道这是**真缺口**：
+      // 有些站的反自动化**返回 403/429/503 但页面长得正常**
+      //（只有 JS 才拦，或拦截页在 iframe 里）。
+      // 那种情况下纯 DOM 判据会把它误判成「正常落地页」⇒
+      // 快照说「选择器 0 命中」，而真相是「这一页根本不是那一页」。
+      //
+      // ⇒ 现在 HTTP 状态码也参与判定。
+      record.env = "bot_check";
+      record.envSignal = `http:${record.httpStatus}`;
+      record.outcome = "unverified";
+      record.reason =
+        `HTTP ${record.httpStatus}（反自动化/限流类状态码）` +
+        `——页面 DOM 看起来正常，但这一页**不是**普通的落地页；` +
+        `不能作为 adapter 的结论`;
     } else if (record.env === "login_wall") {
       record.outcome = "unverified";
       record.reason = `落在登录墙（信号：${record.envSignal}）——需要已登录的 profile 才能采到`;

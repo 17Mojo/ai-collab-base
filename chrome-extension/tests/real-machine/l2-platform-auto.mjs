@@ -609,7 +609,7 @@ async function main() {
     log("⚠️ 冻结平台已按 ALLOW_FROZEN=1 放行:", PLATFORM, "—— 请确认用户已明确解冻");
   }
   const session = await launch();
-  const { context, extId, probe } = session;
+  const { context, extId } = session;
   try {
     if (PRECHECK) {
       await precheck(context);

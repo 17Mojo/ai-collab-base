@@ -201,7 +201,7 @@ test("markdown 容器与答案卡是同一个元素时也能取到完整正文",
 // ─────────────────────────────────────────────────────────────────────
 
 test("输入框命中 Slate 编辑器", () => {
-  const dom = loadFixture("conversation");
+  loadFixture("conversation");
   const adapter = new QianwenAdapter();
 
   const input = adapter.getChatInput();
@@ -214,7 +214,7 @@ test("输入框命中 Slate 编辑器", () => {
 });
 
 test("发送按钮靠稳定属性命中，不依赖本地化文案", () => {
-  const dom = loadFixture("conversation");
+  loadFixture("conversation");
   const adapter = new QianwenAdapter();
 
   const button = adapter.getSendButton();

@@ -109,7 +109,6 @@ export function findBlockingOverlay(target, doc = document) {
 
 /** 给一个元素造一个可读的定位提示（类名 + 路径） */
 function buildHint(el) {
-  const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).slice(0, 3).join(".") : "";
   const parts = [];
   let p = el;
   for (let d = 0; d < 3 && p && p !== document.body; d++) {

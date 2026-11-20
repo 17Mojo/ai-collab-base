@@ -34,7 +34,6 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 /** 每次导入换 query，让内容脚本模块重新求值（模块级状态是 per-instance 的） */
 let importCounter = 0;
 
-const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** 一个最小 adapter 子类：消息列表可变，抽取钩子可选。 */
 class FakeAdapter extends PlatformAdapter {

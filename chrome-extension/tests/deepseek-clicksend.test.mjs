@@ -124,7 +124,7 @@ test("getSendButton() 命中且只命中 fixture 标注的那一个", () => {
 // ─────────────────────────────────────────────────────────────────────
 
 test("clickSend() 把 Enter keydown 派发到输入框（形状：type/key/code/bubbles 一个都不能少）", async () => {
-  const { doc, adapter } = setup();
+  const { adapter } = setup();
   const input = adapter.getChatInput();
   assert.ok(input, "fixture 里必须有输入框，否则这条测不到东西");
 

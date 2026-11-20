@@ -14,8 +14,16 @@ import { sampleWaitState, STABLE_MS_DEFAULT } from "../../src/utils/wait-policy.
 /** 采样间隔（毫秒）——与生产 waitForResponse 的 500ms 轮询一致。 */
 export const SAMPLE_INTERVAL = 500;
 
-/** 单次采样里正文保留的最大长度（脱敏前）。 */
-const MAX_CONTENT_CHARS = 2000;
+/**
+ * 单次采样里正文保留的最大长度（脱敏前）。
+ *
+ * ⚠️ 2026-11-20（eslint no-unused-vars 揪出来的）：这个常量定义了却**从没用过** ——
+ * 真正的截断在 `l2-send-observer.mjs` 里以**魔法数字 2000** 硬编码着。
+ * 常量与使用点分家 ⇒ 改一边忘了另一边 ⇒ 上限漂移到 4000 之类时没人知道。
+ *
+ * ⇒ 现在导出它，采样方直接用它。
+ */
+export const MAX_CONTENT_CHARS = 2000;
 
 /**
  * 匿名会话 cookie——**未登录时也存在**，因此不能拿来判断「是否已登录」。

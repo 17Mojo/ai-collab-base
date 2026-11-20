@@ -4,6 +4,11 @@
  */
 
 // 导入模块
+// ★ 这个 import 只在 **JSDoc 类型标注**里被引用（`@returns {{ adapter: PlatformAdapter }}`），
+//   而 eslint 的 `no-unused-vars` **不认 JSDoc 里的引用**（2026-11-20 实测确认）。
+//   ⇒ 不能删（删了 JSDoc 就指向不存在的类型），也不能改 JSDoc（那是在降级类型信息）。
+//   ⇒ 显式豁免，并写清原因。
+// eslint-disable-next-line no-unused-vars
 import PlatformAdapter from "../platforms/adapter.js";
 import ClaudeAdapter from "../platforms/claude-adapter.js";
 import ChatGPTAdapter from "../platforms/chatgpt-adapter.js";

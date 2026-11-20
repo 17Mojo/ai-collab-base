@@ -5,6 +5,8 @@
     "build:cs": "BUILD_TARGET=content-script npx vite build",
     "test:adapters": "node tests/adapter-matrix/adapter-test-runner.js",
     "test": "node tests/run-tests.mjs",
+    "lint": "eslint .",
+    "test:all": "npm run lint && npm test",
     "host": "node tests/real-machine/browser-host.mjs serve",
     "host:stop": "node tests/real-machine/browser-host.mjs stop",
     "host:status": "node tests/real-machine/browser-host.mjs status",
@@ -12,6 +14,8 @@
   },
   "devDependencies": {
     "@playwright/cli": "^0.1.8",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsdoc": "^65.5.0",
     "jsdom": "^27.0.1",
     "playwright": "^1.59.1",
     "vite": "^6.4.3"

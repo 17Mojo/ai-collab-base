@@ -73,6 +73,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 
 import { PLATFORMS, getPlatform } from "../platforms.mjs";
+import { MAX_CONTENT_CHARS } from "./l2-model.mjs";
 import { guardPlatforms } from "./freeze-guard.mjs";
 import { injectAdapter } from "./_bundle.mjs";
 import {
@@ -123,8 +124,10 @@ async function sampleOnce(page, platformId) {
       const last = list.length ? list[list.length - 1] : null;
       out.lastTag = last ? last.tagName.toLowerCase() : null;
       out.lastClassName = last && typeof last.className === "string" ? last.className : null;
+      // ★ 截断上限来自共享常量（l2-model.mjs），不再是魔法数字 ——
+      //   常量与使用点分家时，改一边忘了另一边 ⇒ 上限悄悄漂移。
       out.lastContent = last
-        ? (last.innerText || last.textContent || "").trim().slice(0, 2000)
+        ? (last.innerText || last.textContent || "").trim().slice(0, MAX_CONTENT_CHARS)
         : "";
       out.lastContentLength = out.lastContent.length;
     } catch (e) {

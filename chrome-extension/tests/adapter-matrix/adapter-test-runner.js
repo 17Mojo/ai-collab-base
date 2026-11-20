@@ -343,7 +343,7 @@ function buildCases(spec, mod) {
     {
       name: "injectText() 把文本写进输入框",
       fn: async () => {
-        const { doc, adapter } = setup();
+        const { adapter } = setup();
         await adapter.injectText(TEST_TEXT);
         const input = adapter.getChatInput();
         if (!input) throw new Error("注入后取不到输入框");
@@ -371,7 +371,7 @@ function buildCases(spec, mod) {
  */
 async function testUtilGuards() {
   const utils = await import(
-    pathToFileURL(path.join(PLATFORMS_DIR, "adapter-utils.js")).href,
+    pathToFileURL(path.join(PLATFORMS_DIR, "adapter-utils.js")).href
   );
   const cases = [];
 

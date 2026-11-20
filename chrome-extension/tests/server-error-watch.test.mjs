@@ -101,7 +101,6 @@ test("kimi 的真实 Connect 响应（工件反验）：HTTP 200 + 多帧拼接�
 });
 
 test("Connect 帧里的正常帧（heartbeat / done）不算错误", () => {
-  const only = REAL_KIMI_BODY.split("\u0000").filter(Boolean).join("");
   // 只留 heartbeat 那部分
   const r = extractServerError('\u0000\u0000\u0000\u0000\u0010{"heartbeat":{}}');
   assert.equal(r, null, "heartbeat 帧不是错误");

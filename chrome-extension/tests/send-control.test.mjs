@@ -123,7 +123,7 @@ test("空输入 + 按钮没写禁用态：不点按钮，reason 是 composer-emp
 test("按钮禁用时优先报 button-disabled，而不是 composer-empty", async () => {
   // 两者同时成立（按钮禁用 + 输入框空）时，button-disabled 信息量更大：
   // 前者说明选择器是通的，后者可能只是还没注入文字。
-  const dom = mount(SEND_HTML_DISABLED, { filled: false });
+  mount(SEND_HTML_DISABLED, { filled: false });
   const res = await run({ sendButton: SELECTORS.sendButton, chatInput: ["textarea"] });
   assert.equal(res.reason, "button-disabled");
 });

@@ -77,7 +77,7 @@ test("文心已有会话页：旧回答 1 条 → 新回答 2 条，基准不跳
 });
 
 test("取回的正文来自答案容器，不是通知中心", () => {
-  const doc = site(NOTIFICATION_CENTER + answer("这是 AI 正文"));
+  site(NOTIFICATION_CENTER + answer("这是 AI 正文"));
   const latest = findElements(YIYAN_SELECTORS.messageList).at(-1);
   assert.ok(latest);
   assert.match(latest.textContent, /这是 AI 正文/);
@@ -119,7 +119,7 @@ test("DeepSeek：混合诱饵 8 个，但 messageList 只数 3 条 AI 回答", (
 });
 
 test("DeepSeek：空会话基准必须是 0，不许回退到消息卡或通配选择器", () => {
-  const doc = site("<div class='ds-virtual-list-visible-items'></div>");
+  site("<div class='ds-virtual-list-visible-items'></div>");
   assert.equal(findElements(DEEPSEEK_SELECTORS.messageList).length, 0);
   assert.ok(
     !DEEPSEEK_SELECTORS.messageList.some((s) => s.includes("[class*=") || s === "div.ds-message"),
@@ -140,7 +140,7 @@ test("DeepSeek：新回答落地 3 → 4，countGrew 成立且基准不跳组", 
 });
 
 test("DeepSeek：取回的正文来自最新 AI 回答，不是 human 提示词", () => {
-  const doc = site(DS_SESSION);
+  site(DS_SESSION);
   const latest = findElements(DEEPSEEK_SELECTORS.messageList).at(-1);
   const content = extractMessageContent(latest, DEEPSEEK_SELECTORS.messageContent);
   assert.equal(content, "最新回答");
