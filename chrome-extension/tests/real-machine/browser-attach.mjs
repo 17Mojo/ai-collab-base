@@ -15,6 +15,7 @@
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
 import { DEFAULT_PROFILE, EXT_DIR, HOST_URL, probeHost } from "./browser-host.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 /**
  * @param {object} [opts]
@@ -23,7 +24,25 @@ import { DEFAULT_PROFILE, EXT_DIR, HOST_URL, probeHost } from "./browser-host.mj
  * @param {(m:string)=>void} [opts.log]
  * @returns {Promise<{context:any, browser:any, attached:boolean, release:(o?:{keepPages?:boolean})=>Promise<void>}>}
  */
-export async function attachOrLaunch({ profile = DEFAULT_PROFILE, extDir = EXT_DIR, log = () => {} } = {}) {
+export async function attachOrLaunch({
+  profile = DEFAULT_PROFILE,
+  extDir = EXT_DIR,
+  log = () => {},
+  platform = null,
+  sites = null,
+} = {}) {
+  // ── 冻结闸门（2026-11-20 补）────────────────────────────────────
+  //
+  // 本模块是**通用组件**（不指定站点），但它启动的浏览器会被调用方拿去
+  // 打开任意站点 —— 所以闸门要挂在**启动浏览器的那一刻**，由调用方把
+  // 「我这次要碰哪些站」传进来。
+  //
+  // 之前这条红线只挂在 `l2-platform-auto.mjs` 上，于是其它 20 个真机脚本
+  // 只要一个环境变量就能打开冻结站页面（2026-11-20 实测发生过）。
+  if (sites || platform) {
+    guardPlatforms({ sites, platform });
+  }
+
   const host = await probeHost();
 
   if (host) {

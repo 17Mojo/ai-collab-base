@@ -68,6 +68,7 @@ import { fileURLToPath } from "node:url";
 
 import { getPlatform } from "../platforms.mjs";
 import { probeLogin as probe, verdictOf } from "./login-verdict.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // 只在「直接执行本文件」时为真；被 import 时为假 ⇒ 顶层不跑任何东西。
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
@@ -122,6 +123,9 @@ function resolveSpec(token) {
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ sites: IDS });
+
   const specs = IDS.map(resolveSpec);
 
   // N71：优先接到常驻实例上——登录必须落进**同一个长活浏览器**，

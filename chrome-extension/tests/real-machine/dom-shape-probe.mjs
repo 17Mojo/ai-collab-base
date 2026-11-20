@@ -51,6 +51,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -67,6 +68,7 @@ const PROFILE =
   process.env.PROFILE ||
   `${homedir()}/Library/Application Support/rm-qianwen-l2-profile`;
 const URL_ARG = process.env.URL;
+
 const TEXTS = (process.env.TEXTS || "")
   .split("|")
   .map((s) => s.trim())
@@ -99,6 +101,9 @@ if (!URL_ARG) {
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ url: URL_ARG || "https://chat.deepseek.com/" });
+
   const context = await chromium.launchPersistentContext(PROFILE, {
     headless: false,
     viewport: null,

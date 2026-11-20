@@ -62,6 +62,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -77,6 +78,7 @@ const EVIDENCE_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/eviden
 const PROFILE =
   process.env.PROFILE || `${homedir()}/Library/Application Support/rm-qianwen-l2-profile`;
 const URL_ARG = process.env.URL || "https://chat.deepseek.com/";
+
 const CLICK_CONV = process.env.CLICK_CONV || "";
 const MEASURE_SEL = process.env.MEASURE_SEL || '[class*="ds-assistant-message-main-content"]';
 const EXPAND_CLICK = process.env.EXPAND_CLICK === "1";
@@ -179,6 +181,9 @@ async function pickChevron(page) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ url: URL_ARG });
+
   mkdirSync(dirname(OUT), { recursive: true });
   const ctx = await chromium.launchPersistentContext(PROFILE, {
     headless: false,

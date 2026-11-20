@@ -44,6 +44,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
+import { assertPlatformAllowed } from "./platform-freeze.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -61,6 +62,7 @@ const PROFILE =
 const TODAY = new Date().toISOString().slice(0, 10);
 const WAIT = Number(process.env.WAIT || 6000);
 const PLATFORM = (process.env.PLATFORM || "").trim();
+const ALLOW_FROZEN = process.env.ALLOW_FROZEN === "1";
 
 /**
  * 每站的落地页与输入框候选。
@@ -85,6 +87,10 @@ const SITES = {
     url: "https://chatglm.cn/main/alltoolsdetail",
     composer: ['div[contenteditable="true"]', "textarea", '[role="textbox"]'],
   },
+  // ⚠️ **这里只列活跃白名单内的站**（stepfun / yuanbao / chatglm / yiyan / kimi / deepseek）。
+  // 2026-11-20 曾在这一段加上 gemini 与 longcat —— 两站都**不在**活跃白名单里，
+  // 而本探针会打开页面，按 2026-11-11 红线也算「碰」。已撤回，并给本文件
+  // 补了冻结闸门（`assertPlatformAllowed`）——即使有人再加回配置，也过不了闸。
 };
 
 /** 探针专用草稿：一眼能认出不是用户自己打的，便于清理核对 */
@@ -180,7 +186,11 @@ function discover({ composerSels, draftText }) {
       style: st,
       hasSvg: Boolean(svg),
       svgPathCount: el.querySelectorAll("path").length,
-      outerHTML: el.outerHTML.slice(0, 500),
+      // ⚠️ 截断长度曾是 500 —— gemini 的 `gem-icon-button.send-button` 光外层就 500 字符，
+      // 里面的 <button> 被切掉，工件存不下完整 DOM ⇒ 测试没法用它反验选择器
+      // （2026-11-20 踩到：gemini-sendbutton.test.mjs 5 条全红，根因就在这里）。
+      // 截断时必须**标记出来**，免得下游把残缺 DOM 当完整的用。
+      outerHTML: el.outerHTML.slice(0, 2000) + (el.outerHTML.length > 2000 ? "…" : ""),
       // 状态跃迁对比用的签名：类名 + 三条禁用判据 + 视觉可用性
       sig: [
         String(el.className || ""),
@@ -299,6 +309,16 @@ async function main() {
     console.error(`PLATFORM 必填且须是 ${Object.keys(SITES).join("|")} 之一，收到: ${PLATFORM || "(空)"}`);
     process.exit(1);
   }
+  // ── 冻结闸门（2026-11-20 补）────────────────────────────────────
+  //
+  // 这个探针**会打开页面**，所以按 2026-11-11 红线也算「碰」冻结站。
+  // 补这道闸的直接原因：2026-11-20 本探针访问过 longcat（冻结站），
+  // 而当时它**没有闸门** —— 「冻结」只写在报告里，挡不住一个 PLATFORM 环境变量。
+  //
+  // 与 `l2-platform-auto.mjs` 用同一道闸、同一份白名单事实源
+  // （`ACTIVE_PLATFORM_IDS`），不允许各抄一份。
+  assertPlatformAllowed(PLATFORM, { allowFrozen: ALLOW_FROZEN });
+
   const site = SITES[PLATFORM];
   const targetUrl = process.env.URL || site.url;
   log(`site=${PLATFORM} → ${targetUrl}`);

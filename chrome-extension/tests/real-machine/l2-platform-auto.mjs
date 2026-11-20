@@ -358,15 +358,29 @@ async function runOne(context, extId, spec, platformPolicy) {
 
   const patterns = tabPatterns(spec);
   const tabId = await extPage.evaluate(async (ps) => {
+    // ⚠️ 2026-11-20 修：原来这里取「第一个 URL 匹配的标签页」——
+    // 那个标签页**可能是上一轮遗留的**（浏览器不关标签页，于是旧页面一直在）。
+    // 后果实测：kimi 的旧标签页里残留着 236 字的旧草稿 + 僵掉的编辑器状态，
+    // 扩展往那个页面注入、发消息，而本轮新开的页面被晾在一边 ⇒
+    // 每步都 `Response timeout`，而回执里的 tabId 看起来"完全正常"。
+    //
+    // 改成：**优先用本轮新开的那个标签页**（Chrome 的 tabId 拿不到，
+    // 所以用「URL 匹配 + 取最新的一个」——`chrome.tabs.query` 默认按 id 升序，
+    // 新开的 tabId 更大，所以取最后一个）。
+    const all = [];
     for (const p of ps) {
       try {
-        const tabs = await chrome.tabs.query({ url: p });
-        if (tabs[0]?.id != null) return tabs[0].id;
+        all.push(...(await chrome.tabs.query({ url: p })));
       } catch {}
+    }
+    if (all.length) {
+      const byId = [...all].sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+      const last = byId[byId.length - 1];
+      if (last?.id != null) return last.id;
     }
     return null;
   }, patterns);
-  log("目标 tabId:", tabId, tabId === null ? "（广播）" : "（精确投递）");
+  log("目标 tabId:", tabId, tabId === null ? "（广播）" : "（精确投递，取最新标签页）");
 
   log("▶ 触发 Pack，topic =", TOPIC);
   // 记下开跑时刻（N67 要用它判断回执里的 lastSend 是不是**本轮**的，

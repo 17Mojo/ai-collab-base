@@ -312,6 +312,59 @@ export function injectIntoLexical(input, text) {
  * @param {HTMLElement} input - contenteditable 输入框
  * @param {string} text - 要注入的文本
  */
+/**
+ * 精确清空一个 contenteditable / textbox 的内容，然后插入新文本。
+ *
+ * ## 为什么不能用 `execCommand('selectAll')`
+ *
+ * 2026-11-20 真机实测（kimi.com）：输入框里常驻着一条 **236 字的旧草稿**
+ * （上一次 L2 运行残留的提示词）。用 `execCommand('selectAll')` + `delete` + `insertText`：
+ *
+ *   注入前 236 字 → 注入后 248 字，**新文本被插到开头，旧草稿一字未删**
+ *
+ * ⇒ `selectAll` 在该站**根本没选中输入框里的内容**（它选中的是别的东西，
+ * 或者是整篇文档），于是 `delete` 没删掉任何东西，`insertText` 变成**追加**。
+ *
+ * 后果不是"多几个字"：发出去的是"新提示词 + 上次的旧草稿"的拼接，
+ * 站点对这种超长拼接请求可能直接不响应 ⇒ L2 每次都 `Response timeout`，
+ * 而回执里 `path:"button"`、`clicked:true` 看起来**一切正常**。
+ *
+ * ## 做法
+ *
+ * 用 **Range** 精确选中输入框内的文本节点，再删、再插：
+ *   `range.selectNodeContents(el)` 只选该元素**内部**的内容，不碰文档其余部分。
+ *
+ * @param {HTMLElement} input
+ * @param {string} text
+ */
+export function clearAndInsert(input, text) {
+  input.focus();
+  const doc = input.ownerDocument;
+
+  // ── 1. 精确清空 ────────────────────────────────────────────────
+  const sel = doc.getSelection?.();
+  if (sel) {
+    const range = doc.createRange();
+    range.selectNodeContents(input);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    sel.deleteFromDocument();
+  } else {
+    // 没有 Selection API 的环境：直接清 DOM
+    input.textContent = "";
+  }
+
+  // ── 2. 插入 ────────────────────────────────────────────────────
+  doc.execCommand?.("insertText", false, text);
+
+  // ── 3. 复核：没插进去就兜底 ────────────────────────────────────
+  if (!input.textContent.includes(text)) {
+    input.textContent = text;
+  }
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  return input.textContent;
+}
+
 export function injectIntoContentEditable(input, text) {
   input.focus();
 
@@ -360,9 +413,10 @@ export function injectIntoContentEditable(input, text) {
   // 后者会把上面那种假成功也判成成功。
   // 对 Slate 来说，模型收到之后 `data-slate-zero-width` 那片零宽叶子会消失。
   if (!editorModelAcceptedText(input, text)) {
-    document.execCommand('selectAll', false, null);
-    document.execCommand('delete', false, null);
-    document.execCommand('insertText', false, text);
+    // ⚠️ 不用 selectAll —— 2026-11-20 真机实测（kimi）：它选不中输入框里的内容，
+    // 导致新文本被**追加**到旧草稿前面（旧草稿一字未删）。
+    // 改用 Range 精确选中该元素内部的内容，见 clearAndInsert 的说明。
+    clearAndInsert(input, text);
   }
 
   // ── 兜底二：innerHTML（React 等框架可能拦截）────────────────────────
@@ -391,12 +445,11 @@ export function injectIntoTextbox(input, text) {
     if (injectIntoLexical(input, text)) return;
   }
 
-  // 尝试 execCommand
-  document.execCommand('selectAll', false, null);
-  document.execCommand('delete', false, null);
-  document.execCommand('insertText', false, text);
-
-  // 如果 execCommand 未生效，回退到直接设置
+  // ⚠️ 同样不用 selectAll（见 clearAndInsert 的说明）：它选不中输入框内容时，
+  // 新文本会变成追加而不是替换。
+  // clearAndInsert 内部已经处理了"插不进去"的兜底（直接设 textContent），
+  // 所以这里只需再兜一层"站点要求 <p> 包裹"的形态。
+  clearAndInsert(input, text);
   if (!input.textContent.includes(text)) {
     const paragraph = input.querySelector('p');
     if (paragraph) {

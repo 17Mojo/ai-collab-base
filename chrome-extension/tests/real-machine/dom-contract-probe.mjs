@@ -42,6 +42,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { PLATFORMS as REGISTERED_PLATFORMS } from "../platforms.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -548,6 +549,9 @@ async function probePlatform(context, platform, args) {
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ sites: PLATFORMS.map((p) => p.id) });
+
   const args = parseArgs(process.argv.slice(2));
   const selected = args.platforms
     ? PLATFORMS.filter((p) => args.platforms.includes(p.id))

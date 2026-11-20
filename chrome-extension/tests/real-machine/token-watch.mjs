@@ -26,6 +26,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { guardPlatforms } from "./freeze-guard.mjs";
+
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const OUT_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/evidence`;
@@ -44,6 +46,13 @@ const TARGETS = [
   { id: "yiyan", url: "https://yiyan.baidu.com/" },
   { id: "stepfun", url: "https://studio.stepfun.com/" },
 ];
+
+// ── 冻结闸门（2026-11-20 补）：会打开页面 ⇒ 算「碰」冻结站 ──
+//
+// ⚠️ 必须在**启动浏览器之前**过闸，而且**不能**放在模块顶层：
+// 顶层执行 ⇒ import 这个模块也会过闸（而 import 本身不该有副作用）。
+// 放在 main() 开头：既在启动浏览器之前，又只在本脚本真被执行时才发生。
+
 
 function decodeJwtPayload(v) {
   try {
@@ -122,6 +131,9 @@ function digest(rows) {
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ sites: TARGETS.map((t) => t.id) });
+
   mkdirSync(OUT_DIR, { recursive: true });
   const ctx = await chromium.launchPersistentContext(PROFILE, {
     headless: false,

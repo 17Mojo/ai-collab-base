@@ -47,6 +47,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 
 import { PLATFORMS } from "../platforms.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 import { injectAdapter } from "./_bundle.mjs";
 import { sanitizeHtmlPretty, sanitizeText } from "./sanitize.mjs";
 import { assessMessageCountModel } from "./message-model.mjs";
@@ -491,6 +492,9 @@ async function capturePlatform(makeContext, platform, args) {
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ sites: (args.platforms ?? PLATFORMS.map((p) => p.id)).filter(Boolean) });
+
   const args = parseArgs(process.argv.slice(2));
   const targets = args.platforms
     ? PLATFORMS.filter((p) => args.platforms.includes(p.id))

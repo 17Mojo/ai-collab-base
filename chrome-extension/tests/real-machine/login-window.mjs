@@ -31,6 +31,7 @@
 
 import { chromium } from "playwright";
 import { homedir } from "node:os";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 const PROFILE =
   process.env.PROFILE || `${homedir()}/Library/Application Support/rm-qianwen-l2-profile`;
@@ -58,6 +59,10 @@ if (!URL_TARGET) {
 
 log(`打开 ${URL_TARGET}（profile: ${PROFILE}）`);
 log(`等你 ${WAIT_MIN} 分钟。**本脚本不做任何登录判定** —— 登完自己回头跑预检。`);
+
+// ── 冻结闸门（2026-11-20 补）：本脚本会打开站点页面 ⇒ 算「碰」冻结站 ──
+// 必须在这一行之前 —— 页面一旦打开，闸门再抛错也晚了。
+guardPlatforms({ platform: PLATFORM, url: PLATFORM ? undefined : URL_TARGET });
 
 const context = await chromium.launchPersistentContext(PROFILE, {
   headless: false,

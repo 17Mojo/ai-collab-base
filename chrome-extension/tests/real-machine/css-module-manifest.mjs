@@ -40,6 +40,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
 import { PLATFORMS, getPlatform } from "../platforms.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -108,6 +109,9 @@ function parseArgs(argv) {
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ platform: args.platform });
+
   const args = parseArgs(process.argv.slice(2));
   const platform = getPlatform(args.platform);
   if (!platform) {

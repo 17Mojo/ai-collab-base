@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-11-20T06:26:24.548Z",
+  "site": "kimi",
+  "url": "https://www.kimi.com/",
+  "quota": {
+    "known": true,
+    "hasToken": true,
+    "serverError": null,
+    "serverReason": null,
+    "httpStatus": 200,
+    "raw": "{\"items\":[{\"type\":\"FEED_TYPE_CHAT\",\"chat\":{\"id\":\"1a1f77ba-4a52-8274-8000-090788d36275\",\"name\":\"AI智能体开场\",\"messageContent\":\"**今天就能试的小动作：** 从明天开始，挑一件你每天都在重复、已经麻木了的碎活（比如定时的数据汇总、例行的发通知），别急着用任何工具，先在纸上写下三行——干什么、别碰什么、做到什么样算完。写完拿给同事看一眼，如果他不用再问你就能照做，说明这份\\\"规矩\\\"过关了；先有了这张任务单，再谈找谁来跑。你会发现很多想外包出去的苦差事，卡在第一步\\\"规矩根本写不出"
+  },
+  "verdict": "ok"
+}

@@ -73,6 +73,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 
 import { PLATFORMS, getPlatform } from "../platforms.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 import { injectAdapter } from "./_bundle.mjs";
 import {
   parseArgs,
@@ -355,6 +356,9 @@ async function openContext(args) {
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ platform: args.platform });
+
   const args = parseArgs(process.argv.slice(2));
 
   if (!args.iWillSend) {

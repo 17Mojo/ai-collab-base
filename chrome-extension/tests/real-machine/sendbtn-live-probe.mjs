@@ -49,6 +49,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -65,6 +66,7 @@ const PROFILE =
   process.env.PROFILE || `${homedir()}/Library/Application Support/rm-qianwen-l2-profile`;
 const TODAY = new Date().toISOString().slice(0, 10);
 const URL_TARGET = process.env.URL || "https://chat.deepseek.com/";
+
 const WAIT = Number(process.env.WAIT || 6000);
 
 /** 与 adapter 中 `SELECTORS.sendButton` **逐字一致**（改动任一侧必须同步另一侧） */
@@ -274,6 +276,9 @@ const disabledOf = (hit) =>
   !hit ? null : hit.isDisabled.el_disabled || hit.isDisabled.aria_disabled || hit.isDisabled.cls_disabled;
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ url: URL_TARGET });
+
   log(`target → ${URL_TARGET}`);
 
   const context = await chromium.launchPersistentContext(PROFILE, {

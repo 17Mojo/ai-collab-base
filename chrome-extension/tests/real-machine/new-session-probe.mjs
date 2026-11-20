@@ -32,6 +32,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 import { candidatesSlug, overwriteNotice } from "./evidence-paths.mjs";
 import { getPlatform } from "../platforms.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -224,6 +225,9 @@ function domScan({ needles, classReSource, messageSelectors = [], answerText = "
 }
 
 async function main() {
+  // 冻结闸门：必须在启动浏览器之前（2026-11-20）
+  guardPlatforms({ sites: CANDIDATES });
+
   const context = await chromium.launchPersistentContext(PROFILE, {
     headless: false,
     viewport: null,

@@ -62,6 +62,7 @@ import { fileURLToPath } from "node:url";
 
 import { clearSwCaches } from "./clear-sw-cache.mjs";
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
 //
@@ -89,6 +90,10 @@ const PACK_ID = "xiaohongshu-knowledge-creator";
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 async function main() {
+  // 冻结闸门（2026-11-20 补）：qianwen 已不在活跃白名单里
+  // ⇒ 这个脚本现在必须显式 ALLOW_FROZEN=1 才能跑（用户 2026-11-18 裁定不碰它）。
+  guardPlatforms({ platform: "qianwen" });
+
   // N15 协议：启动前清三缓存（自动），SW 自检探针兜底。
   const cleared = clearSwCaches(PROFILE);
   if (!cleared.ok) throw new Error("清缓存计划被拒: " + cleared.reason);

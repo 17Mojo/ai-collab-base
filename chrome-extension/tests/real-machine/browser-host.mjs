@@ -33,6 +33,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { guardPlatforms } from "./freeze-guard.mjs";
 
 export const HOST_PORT = Number(process.env.HOST_PORT || 9223);
 export const HOST_URL = `http://127.0.0.1:${HOST_PORT}`;
@@ -89,7 +90,23 @@ export function hostStatus() {
  * 用 Playwright 起常驻实例并**一直持有**，直到收到信号。
  * 只有这样才能保证启动参数与其它脚本零漂移（见文件头「硬约束」）。
  */
-export async function serveHost({ profile = DEFAULT_PROFILE, extDir = EXT_DIR } = {}) {
+export async function serveHost({
+  profile = DEFAULT_PROFILE,
+  extDir = EXT_DIR,
+  sites = null,
+  platform = null,
+} = {}) {
+  // ── 冻结闸门（2026-11-20 补）────────────────────────────────────
+  //
+  // 常驻实例启动后会被**任何**脚本接上去打开任意站点，所以「这次允许碰哪些站」
+  // 必须在**启动常驻实例时**就定下来。给了 sites/platform 就过闸；
+  // 都没给说明调用方还没想清楚 —— 那就按"全都不许碰"处理？
+  // 不，常驻实例本身不打开任何页面（开的是 about:blank），
+  // 所以没给就不拦 —— 拦在**接上去之后要开页面**的那一刻。
+  if (sites || platform) {
+    guardPlatforms({ sites, platform });
+  }
+
   const existing = await probeHost();
   if (existing) return { already: true, ...existing };
 
