@@ -1,0 +1,198 @@
+/**
+ * 登录等待期的**凭据判据**（N71 ④）
+ *
+ * ## 为什么需要它
+ *
+ * 2026-11-20 13:30 的实测：chatglm 的 L2 跑起来后，
+ * **凭据明明在**（`chatglm_token` ×1、`chatglm_refresh_token` ×1，
+ * 都是持久 cookie，到期日一个在 2026-12-20、一个在 2027-05-19），
+ * 但页面判「游客态」⇒ 脚本**干等 15 分钟等人扫码**。
+ *
+ * ⇒ 而那 15 分钟是**白等的**：动态层读出来 `is_guest: true`
+ * ⇒ token 已被**同名覆盖成游客版** ⇒ **人扫码也换不回被覆盖的那个 token**
+ * （服务端只认 cookie 里那一份）。
+ *
+ * ⇒ 判据必须在**等待之前**就给出「等下去有没有用」。
+ *
+ * ## 三种处置
+ *
+ * | 凭据事实 | 含义 | 处置 |
+ * |---|---|---|
+ * | `absent` | 从来没登录过（凭据不在） | **等人扫码** —— 正常等 |
+ * | `guest-covered` | 凭据在，但 `is_guest:true`（同名覆盖成游客版） | **等人没用** ⇒ 立即说清「得重新登录 / 得让 token 不被覆盖」 |
+ * | `present` | 凭据在，且是真凭据 | **不该喊人** ⇒ 页面没认是别的事（走 N70 三分类或别的判据） |
+ *
+ * ## 为什么要区分「不在」与「在但是游客版」
+ *
+ * 这两件事在回执里长得几乎一样（都是「页面显示未登录」），
+ * 但**处置完全相反**：
+ * - 「不在」⇒ 人扫一下码就好 ⇒ **等**；
+ * - 「在但是游客版」⇒ 人扫了码，cookie 里的 token **还是那个游客版**
+ *   （除非站点自己刷新）⇒ **白等 15 分钟**。
+ *
+ * ⚠️ 判据**只读**，不点不写不重签 —— 一切写动作都不做
+ *   （「重签游客版 token」是站点行为，不是我们能代劳的）。
+ */
+
+/** 凭据处置的枚举 */
+export const CREDENTIAL_DISPOSITION = {
+  /** 凭据不在 ⇒ 该等人扫码 */
+  ABSENT: "absent",
+  /** 凭据在但已是游客版 ⇒ 等人没用 */
+  GUEST_COVERED: "guest-covered",
+  /** 凭据在且是真凭据 ⇒ 不该喊人 */
+  PRESENT: "present",
+  /** 拿不到事实 ⇒ 不猜 */
+  UNKNOWN: "unknown",
+};
+
+/** 各站的关键凭据 cookie（与 credential-fingerprint.mjs 的 KEY_COOKIES 对齐） */
+export const PLATFORM_CREDENTIALS = {
+  chatglm: ["chatglm_token", "chatglm_refresh_token"],
+  yiyan: ["BDUSS", "hy_token"],
+  stepfun: ["Oasis-Token", "Oasis-Webid"],
+  yuanbao: ["yb_token", "yb_user_id"],
+  kimi: ["ds_session_id"],
+  deepseek: ["ds_session_id"],
+};
+
+/**
+ * **全部**关键凭据 cookie 名（去重后的并集）。
+ *
+ * ## 为什么要集中在一处
+ *
+ * 2026-11-20 实测：`l2-platform-auto.mjs` 里自己抄了一份
+ * `["chatglm_token","BDUSS","hy_token","Oasis-Token","yb_token"]`，
+ * 与 {@link PLATFORM_CREDENTIALS} **对不上**（少 `chatglm_refresh_token` /
+ * `Oasis-Webid` / `yb_user_id` / `ds_session_id`）。
+ *
+ * ⇒ 两处清单漂移 ⇒ 「某站的凭据在不在」判错 ⇒ **登录判据跟着错**。
+ * ⇒ 名单**只此一份**，别处 import。
+ */
+export const ALL_CREDENTIALS = [
+  ...new Set(Object.values(PLATFORM_CREDENTIALS).flat()),
+];
+
+/**
+ * 把「凭据事实」翻译成「该怎么处置」。
+ *
+ * @param {object} facts - 凭据事实
+ * @param {string} [facts.platform] - 平台 id
+ * @param {string[]} [facts.present] - 页面 cookie 里**在的**关键凭据名
+ * @param {{present: boolean, isGuest: boolean|null, hasGuestField: boolean}} [facts.chatglmToken]
+ * @param {object} [facts.staticFp] - 静态指纹（cookie 库里读到的）
+ * @returns {{
+ *   disposition: string,
+ *   waitUseful: boolean,
+ *   headline: string,
+ *   why: string,
+ *   detail: object,
+ * }}
+ */
+export function credentialDisposition(facts = {}) {
+  const { platform, present = [], chatglmToken = null, staticFp = null } = facts;
+  const relevant = PLATFORM_CREDENTIALS[platform] || [];
+
+  // ── ① 游客版 token：等���没用 ──
+  //
+  // ⚠️ 这一条**优先于**「凭据在不在」——
+  //   因为 `chatglm_token` 明明在（名字在 cookie 里），
+  //   但它是游客版 ⇒ 服务端不认 ⇒ 等人扫码也换不回被覆盖的那一份。
+  if (chatglmToken?.present && chatglmToken.isGuest === true) {
+    return {
+      disposition: CREDENTIAL_DISPOSITION.GUEST_COVERED,
+      waitUseful: false,
+      headline: "凭据被同名覆盖成游客版 —— 等人扫码没有用",
+      why:
+        `cookie 里的 ${relevant[0] || "token"} 存在，但解码后 is_guest=true` +
+        `（游客版 token）⇒ 服务端不认它` +
+        `⇒ 人在页面上扫码也不会换回 cookie 里这一份` +
+        `⇒ **继续等下去是白等**`,
+      // ★ 可执行的下一步 —— 光说「没用」不够，得说「那该干什么」
+      nextActions: [
+        "在浏览器窗口里**重新登录一次**（扫码 + 完成登录流程）",
+        "⚠️ 若登录后**仍是游客态** ⇒ 是站点把真 token 覆盖成了游客版，" +
+          "此时**清掉站点 cookie 再登录**（站点会重新签发真凭据）",
+        "清 cookie 前先确认这份 profile 里**没有别的站点的登录态**要一起丢",
+      ],
+      detail: {
+        presentNames: present,
+        guestCovered: true,
+        staticTotal: staticFp?.total ?? null,
+        staticByHost: staticFp?.byHost ?? null,
+      },
+    };
+  }
+
+  // ── ② 凭据不在 ⇒ 该等人 ──
+  //
+  // 判据：**页面上**（能读到 cookie 的那些）与**库里**（静态指纹）都查。
+  const liveHas = present.length > 0;
+  const staticHas =
+    relevant.length > 0 && staticFp?.byName
+      ? relevant.some((n) => (staticFp.byName[n]?.count ?? 0) > 0)
+      : false;
+
+  if (!liveHas && !staticHas) {
+    return {
+      disposition: CREDENTIAL_DISPOSITION.ABSENT,
+      waitUseful: true,
+      headline: "没有登录凭据 —— 需要人扫码",
+      why:
+        relevant.length
+          ? `页面与 cookie 库里都找不到 ${relevant.join(" / ")} ⇒ 从来没登录过（或已被登出清掉）` +
+            `⇒ **该等人扫码**`
+          : `页面与 cookie 库里都没有关键凭据 ⇒ 需要人登录`,
+      nextActions: [
+        "在浏览器窗口里扫码登录（本进程会继续等）",
+      ],
+      detail: { presentNames: present, staticHas: false },
+    };
+  }
+
+  // ── ③ 凭据在（且不是游客版）⇒ 不该喊人 ──
+  //
+  // ⚠️ 这里**不能**下「已登录」的结论 —— 页面判据（login-verdict）与凭据判据
+  //   是**两把不同的尺子**，它们不一致时说明有别的事（会话失效 / 站点改了）。
+  //   ⇒ 只说「凭据在」，让调用方决定下一步。
+  const isRealToken =
+    chatglmToken?.present && chatglmToken.isGuest === false;
+  return {
+    disposition: CREDENTIAL_DISPOSITION.PRESENT,
+    waitUseful: false,
+    headline: "凭据在（且不是游客版）—— 页面不认是别的问题，不该喊人扫码",
+    why:
+      `关键凭据在（${[...present, ...(staticHas ? relevant : [])].filter(Boolean).join(" / ") || "库里有"}）` +
+      (isRealToken ? `，且 ${relevant[0] || "token"} 是**真凭据**（is_guest=false）` : "") +
+      `⇒ 页面判未登录与凭据事实**不一致**` +
+      `⇒ **继续等人扫码没有意义**（扫码不解决「凭据在但服务端不认」）` +
+      `⇒ 该查服务端会话是否失效（见台账 N71）`,
+    nextActions: [
+      "**不要**再让人扫码（扫码解决不了「凭据在但服务端不认」）",
+      "查服务端会话是否失效（台账 N71 的第 6 条：还需常驻观测坐实）",
+      "若确认会话失效 ⇒ 清该站 cookie 后重新登录，让站点重签真凭据",
+    ],
+    detail: {
+      presentNames: present,
+      staticHas,
+      guestCovered: false,
+      staticTotal: staticFp?.total ?? null,
+      staticByHost: staticFp?.byHost ?? null,
+    },
+  };
+}
+
+/**
+ * 从「凭据事实」对象里提取**处置结论**，并给出一句人话。
+ *
+ * @param {object} facts
+ * @returns {{disposition: string, waitUseful: boolean, headline: string, why: string, detail: object}}
+ */
+export function verdictOfCredentialFacts(facts) {
+  const d = credentialDisposition(facts);
+  return {
+    ...d,
+    // 一行摘要，直接能进日志/回执
+    summary: `凭据判据[${d.disposition}]：${d.headline}`,
+  };
+}

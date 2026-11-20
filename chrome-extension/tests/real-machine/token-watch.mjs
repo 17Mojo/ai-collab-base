@@ -22,6 +22,7 @@
  *   node tests/real-machine/token-watch.mjs --once           # 只采一次就退出
  */
 
+import { PLATFORM_CREDENTIALS } from "./login-credential-verdict.mjs";
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -89,15 +90,20 @@ async function sample(ctx) {
       const names = all.map((c) => c.name);
       rec.cookieNames = names;
       // 按站挑相关凭据：显示别的站的标志是误导
-      const RELEVANT = {
-        chatglm: ["chatglm_token", "chatglm_refresh_token"],
-        yiyan: ["BDUSS"],
-        stepfun: ["Oasis-Token"],
-      };
+      // ⚠️ 2026-11-20：原来这里自己抄了一份（yiyan 只有 `BDUSS`，
+      //   与 login-credential-verdict 的 `["BDUSS","hy_token"]` 不一致）
+      //   ⇒ **三处清单漂移** ⇒ 统一引用。
+      const RELEVANT = PLATFORM_CREDENTIALS;
       rec.creds = (RELEVANT[t.id] || []).map((n) => `${n}${names.includes(n) ? "✓" : "✗"}`);
-      rec.hasBduss = names.includes("BDUSS");
-      rec.hasOasis = names.includes("Oasis-Token");
-      rec.hasHyToken = names.includes("hy_token");
+      // ⚠️ 这三个布尔原先各自写死了凭据名 ⇒ **第三份名单的残留**。
+      //   现在统一从 PLATFORM_CREDENTIALS 派生（按站取第一个凭据名）。
+      // ⚠️ **不许写 fallback 字面量** —— 那又是一个「名单的副本」，
+      //   只是藏在 `|| "BDUSS"` 里（守护按字面量扫，抓得到）。
+      //   名单里没有 ⇒ 就是没有（`namesOf` 返回空数组 ⇒ `undefined`）。
+      const namesOf = (id) => PLATFORM_CREDENTIALS[id] || [];
+      rec.hasBduss = names.includes(namesOf("yiyan")[0]);
+      rec.hasOasis = names.includes(namesOf("stepfun")[0]);
+      rec.hasHyToken = names.includes(namesOf("yiyan")[1]);
 
       // chatglm 的 token 不是 HttpOnly（页面 JS 能读），所以从 document.cookie 里拿 JWT 载荷。
       const ck = await page.evaluate(() => document.cookie);

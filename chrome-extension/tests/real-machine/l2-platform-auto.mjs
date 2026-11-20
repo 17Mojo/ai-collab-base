@@ -51,6 +51,11 @@ import {
 } from "./credential-fingerprint.mjs";
 import { overwriteNotice, precheckOutputPath } from "./evidence-paths.mjs";
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
+import {
+  ALL_CREDENTIALS,
+  CREDENTIAL_DISPOSITION,
+  verdictOfCredentialFacts,
+} from "./login-credential-verdict.mjs";
 import { PLATFORMS, getPlatform } from "../platforms.mjs";
 import {
   ACTIVE_PLATFORM_IDS,
@@ -326,19 +331,74 @@ async function runOne(context, extId, spec, platformPolicy) {
   // 还是「文案误命中」。
   let verdict = { loggedIn: false, why: "未开始探测" };
   let lastState = null;
+  // ★ 凭据判据（N71 ④）：**先判凭据再决定要不要干等**。
+  //
+  // 2026-11-20 13:30 实测：chatglm 凭据明明在（`chatglm_token` ×1，持久，
+  // 到期 2026-12-20），但动态层读出 `is_guest:true` ⇒ token 已被**同名覆盖
+  // 成游客版** ⇒ **人扫码也换不回 cookie 里那一份** ⇒ 干等 15 分钟是白等。
+  //
+  // ⇒ 每次探测未就绪时读一次凭据事实，按处置分三种走法：
+  //   - `absent`（凭据不在）⇒ **继续等**（该等人扫码）
+  //   - `guest-covered`（游客版）⇒ **不等**，立刻说清（等也没用）
+  //   - `present`（凭据在且真）⇒ **不等**，该查服务端会话（不是喊人能解决的）
+  let credVerdict = null;
+  let credFacts = null;
   const deadline = Date.now() + LOGIN_WAIT * 60 * 1000;
   while (Date.now() < deadline) {
     lastState = await probeLogin(page);
     verdict = verdictOf(lastState);
     if (verdict.loggedIn) break;
+
+    // —— 读凭据事实（只读）——
+    const live = await readLiveCredentialFacts(page);
+    const staticFp = credentialFingerprint(PROFILE);
+    credFacts = {
+      platform: spec.id,
+      present: live?.present || [],
+      chatglmToken: live?.chatglmToken || null,
+      staticFp: staticFp.ok ? staticFp : null,
+    };
+    credVerdict = verdictOfCredentialFacts(credFacts);
+
     log(`${spec.name} 尚未就绪：${verdict.why}`);
+    log(`  ↳ ${credVerdict.summary}`);
+
+    // —— 凭据判据说「等下去没用」⇒ 立刻停，不再空等 ——
+    //
+    // ⚠️ 只对**游客版**与「凭据在但是真凭据」两种提前结束；
+    //   `absent`（凭据不在）⇒ 继续等（该等人扫码）。
+    if (
+      credVerdict.disposition === CREDENTIAL_DISPOSITION.GUEST_COVERED ||
+      credVerdict.disposition === CREDENTIAL_DISPOSITION.PRESENT
+    ) {
+      break;
+    }
     await new Promise((r) => setTimeout(r, 5000));
   }
   if (!verdict.loggedIn) {
     const guest = lastState?.composerVisible
       ? "（输入框在，但仍检测到登录提示或认证路径 ⇒ 游客态，不能当已登录；见台账 N34）"
       : "";
-    throw new Error(`${LOGIN_WAIT} 分钟未完成登录 —— ${spec.name}：${verdict.why}${guest}`);
+    // ★ 凭据判据进错误消息 —— 让人**第一眼**就知道「是该等还是没戏」
+    const credNote = credVerdict
+      ? `\n凭据判据[${credVerdict.disposition}]：${credVerdict.why}`
+      : "";
+    const waitAdvice = credVerdict && !credVerdict.waitUseful
+      ? `\n⇒ **继续等没用**：${credVerdict.headline}。` +
+        `请改走「重新登录 / 让服务端会话恢复」这条路，而不是继续等扫码。` +
+        (credVerdict.nextActions?.length
+          ? `\n下一步：\n${credVerdict.nextActions.map((a) => `  - ${a}`).join("\n")}`
+          : "")
+      : "";
+    // ⚠️ 措辞要准（2026-11-20 修）：凭据判据说「等没用」时我们会**立刻**退出，
+    //   根本没等满 LOGIN_WAIT 分钟 ⇒ 说「2 分钟未完成登录」是**假的**。
+    //   ⇒ 区分「等满了」与「提前判定等下去没用」。
+    const waited = credVerdict && !credVerdict.waitUseful
+      ? "登录未完成（**提前结束**：凭据判据判定等下去没有用）"
+      : `${LOGIN_WAIT} 分钟未完成登录`;
+    throw new Error(
+      `${waited} —— ${spec.name}：${verdict.why}${guest}${credNote}${waitAdvice}`,
+    );
   }
   log("✅ 已登录:", verdict.why);
 
@@ -629,8 +689,12 @@ async function runOne(context, extId, spec, platformPolicy) {
  */
 async function readLiveCredentialFacts(page) {
   try {
-    const facts = await page.evaluate(() => {
-      const names = ["chatglm_token", "BDUSS", "hy_token", "Oasis-Token", "yb_token"];
+    // ⚠️ 凭据名单**只用一处**（login-credential-verdict.mjs 的 ALL_CREDENTIALS）：
+    //   此前本文件自己抄了一份 `["chatglm_token","BDUSS","hy_token","Oasis-Token","yb_token"]`，
+    //   与 PLATFORM_CREDENTIALS **对不上**（少 chatglm_refresh_token / Oasis-Webid /
+    //   yb_user_id / ds_session_id）⇒ 两处清单漂移，正是台账反复说的那种病。
+    const names = ALL_CREDENTIALS;
+    const facts = await page.evaluate((names) => {
       const jar = {};
       for (const part of document.cookie.split(";")) {
         const eq = part.indexOf("=");
@@ -645,7 +709,7 @@ async function readLiveCredentialFacts(page) {
         hasChatglmToken: !!jar["chatglm_token"],
         _chatglmToken: jar["chatglm_token"] || null,
       };
-    });
+    }, names);
 
     // ⚠️ token 的**值**在 Node 侧解，且**不回进回执** ——
     //   回执只留解码后的 `is_guest` 这一个事实。

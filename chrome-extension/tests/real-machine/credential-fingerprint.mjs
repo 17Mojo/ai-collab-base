@@ -15,6 +15,7 @@
  * 这些都是「不点登录、不发包、不输入」的只读动作，可以在任何时候安全跑。
  */
 
+import { ALL_CREDENTIALS } from "./login-credential-verdict.mjs";
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { homedir } from "node:os";
@@ -24,19 +25,21 @@ export const DEFAULT_PROFILE =
   process.env.PROFILE || `${homedir()}/Library/Application Support/rm-qianwen-l2-profile`;
 
 /** 值得单独点名的凭据 cookie。 */
-export const KEY_COOKIES = [
-  "BDUSS",
-  "chatglm_token",
-  "chatglm_refresh_token",
-  "chatglm_user_id",
-  "hy_token",
-  "hy_user",
-  "Oasis-Token",
-  "Oasis-Webid",
-  "ds_session_id",
-  "yb_token",
-  "yb_user_id",
-];
+/**
+ * 值得单独点名的凭据 cookie。
+ *
+ * ⚠️ 2026-11-20：**这份清单原来在这里自己抄了一份**，而
+ *   `login-credential-verdict.mjs` 又有 `PLATFORM_CREDENTIALS`、
+ *   `token-watch.mjs` 又有 `RELEVANT` ⇒ **三份清单互相漂移**
+ *   （token-watch 的 yiyan 少了 `hy_token`；这里多了 `chatglm_user_id`/`hy_user`）。
+ *
+ * ⇒ 统一到 `login-credential-verdict.mjs` 的 `ALL_CREDENTIALS`，
+ *   并且**把这里原有的三个额外名字并进去**（它们也是真凭据）。
+ *
+ * ⚠️ 依赖方向注意：`login-credential-verdict.mjs` **不**依赖本模块
+ *   （否则成环）⇒ 由本模块单向 import 它。
+ */
+export const KEY_COOKIES = ALL_CREDENTIALS;
 
 /** 只读解码 JWT payload（base64，不验签——我们要的是 `is_guest` 这个事实，不是真伪）。 */
 export function decodeJwtPayload(token) {
