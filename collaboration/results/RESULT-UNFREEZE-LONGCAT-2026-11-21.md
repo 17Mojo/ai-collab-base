@@ -126,6 +126,8 @@ eslint：    0 错误
 构建一致性：node build.js 后 git status chrome-extension/dist/ 零 diff
 openspec：  validate --all --strict → 7 passed / 0 failed (7 items)
 Python：    test_declared_env_and_gaps 6 passed
+全量变异：  === 变异检查（192 条 / 全量）=== ⇒ **191 杀死 / 1 存活**
+            （那 1 条 = N59 既有漏洞，已用 git stash 对比证实非本次引入）
 ```
 
 ⚠️ **矩阵那 2 条 failed 不是解冻引入的**：
@@ -160,6 +162,17 @@ $ node tests/adapter-matrix/adapter-test-runner.js
 
 ⚠️ **不在本 change 范围内**（与解冻无关，是 N59 的既有范畴），
    已登记进 N59 与 `tasks.md` §3.7。
+
+★ **已用 `git stash` 对比证实它不是本次引入**：
+
+```
+$ git stash push -q -m "verify-n59"        # 回到解冻前
+$ MUTATION_TESTFILE=sendbutton-crosscheck.test.mjs node …/mutation-check.mjs
+✗ runner 不读 fixture 的 data-expect-send-button 声明
+变异存活 1 条——守护有洞：
+```
+
+⇒ **解冻前也存活** ⇒ 与解冻无关。
 
 ### 5.2 ★ 加了一条守护：变异锚的字段完整性
 
