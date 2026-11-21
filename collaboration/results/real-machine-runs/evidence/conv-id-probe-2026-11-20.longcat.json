@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-11-21T00:00:07.697Z",
+  "mode": "conv-id-probe-readonly",
+  "platform": "longcat",
+  "url": "https://longcat.chat/",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "redlines": {
+    "typed": false,
+    "sent": false,
+    "clickedOnlyNewChatControl": true
+  },
+  "before": {
+    "url": "https://longcat.chat/",
+    "convId": null,
+    "assistantCount": 0,
+    "messageCount": 0,
+    "hasNewChatControl": true
+  },
+  "after": {
+    "url": "https://longcat.chat/",
+    "convId": null,
+    "assistantCount": 0,
+    "messageCount": 0,
+    "hasNewChatControl": true
+  },
+  "hasConclusion": false,
+  "verdict": "no-conversation",
+  "why": "页面上**没有会话**（URL 里没有会话 ID，且消息数为 0）⇒ 多半是**未登录**或**还没开始任何对话**⇒ 本探针**给不出结论**（不能把「没变」当成「证实只是清 DOM」）"
+}
