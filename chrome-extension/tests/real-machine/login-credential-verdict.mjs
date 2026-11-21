@@ -51,7 +51,13 @@ export const PLATFORM_CREDENTIALS = {
   chatglm: ["chatglm_token", "chatglm_refresh_token"],
   yiyan: ["BDUSS", "hy_token"],
   stepfun: ["Oasis-Token", "Oasis-Webid"],
-  yuanbao: ["yb_token", "yb_user_id"],
+  // ⚠️ 2026-11-21 更正：yuanbao 的凭据 cookie 也**改名了** ——
+  //   实测（登录后读 cookie 库）：`yuanbao.tencent.com` 上只有
+  //   `561553b295037d16` / `_TDID_CK`（**访客/埋点**），
+  //   真正的凭据在 **`.tencent.com`** 上：`hy_token` + `hy_user`
+  //   ⇒ 原来的 `yb_token` / `yb_user_id` **已经不存在**。
+  //   ⇒ 旧清单会让「凭据在不在」判错 ⇒ **等扫码白等**。
+  yuanbao: ["hy_token", "hy_user", "yb_token", "yb_user_id"],
   // ⚠️ 2026-11-21 更正：kimi 站点**改了 cookie 名** ⇒ 原来的 `ds_session_id` 已经不在了。
   //   实证（`auth-surface-2026-11-19.json` 的 `credLikeKeys` / `raw.cookieNames`）：
   //     deepseek ⇒ `ds_session_id(S)`（(S) = 会话型）

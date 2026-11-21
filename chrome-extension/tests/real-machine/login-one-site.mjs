@@ -32,7 +32,7 @@
 import { attachOrLaunch } from "./browser-attach.mjs";
 import { guardPlatforms } from "./freeze-guard.mjs";
 import { PLATFORMS } from "../platforms.mjs";
-import { sampleLoginState } from "./login-sample.mjs";
+import { sampleLoginState, classifyLoginTimeline } from "./login-sample.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -157,27 +157,42 @@ async function loginOne(context, plat) {
   let consecutive = 0;
   let last = null;
   let ok = false;
+  // ★ 轮询历史 —— 用来区分「**本轮**登录成功」与「**本来就**已登录」
+  //   （`classifyLoginTimeline` 的 `kind`）：
+  //   - `just-logged-in`  ⇒ 人刚扫完码 ⇒ **是登录证据**
+  //   - `already-logged-in` ⇒ 脚本没参与 ⇒ **不能**当「本轮登录成功」的证据
+  // ⚠️ 2026-11-21 实测踩到：我原先**只留最后一帧** ⇒ 这个区分**整个丢了**
+  //   ⇒ 回执里的「✅ 登录成功」可能只是「它本来就在」。
+  const history = [];
 
   while (Date.now() < deadline) {
     let sample = null;
     try {
-      // ⚠️ 2026-11-21 实测踩到：页面还在跳转/不在目标域时，
-      //   `document.cookie` 会抛 SecurityError（跨域或 about:blank）
-      //   ⇒ 采样失败 ⇒ 会被误当成「没登录」。
-      // ⇒ 先确认页面**已经在目标域上**，再采样。
+      // ⚠️ 2026-11-21 实测踩到（踩了两次）：
+      //   ① 页面还在跳转/不在目标域时，`document.cookie` 会抛 SecurityError
+      //      （跨域或 about:blank）⇒ 采样失败 ⇒ 会被误当成「没登录」。
+      //   ② ★ 但**登录中转页是合法的**（yiyan ⇒ `wenxin.baidu.com`、
+      //      stepfun ⇒ `account.stepfun.com`）⇒ **不能因为不在目标域就不采样**
+      //      ⇒ 否则会把「正在登录」误判成「没登录」，白等 12 分钟。
+      // ⇒ 做法：**照常采样**，采样失败（SecurityError）才降级成「还在中转」。
       const host = new URL(page.url()).hostname || "";
-      if (!host.includes(new URL(url).hostname.replace(/^www\./, ""))) {
+      const targetHost = new URL(url).hostname.replace(/^www\./, "");
+      const onTarget = host.includes(targetHost);
+      try {
+        sample = await sampleLoginState(page, plat);   // ★ 用**当前站**，不是第一个站
+      } catch (e) {
         sample = {
           loggedIn: false,
-          why: `页面还没到目标域（当前 ${host || page.url()}）`,
+          why: onTarget
+            ? `采样失败：${String(e.message || e).slice(0, 80)}`
+            : `页面还在登录中转（当前 ${host || page.url()}）`,
         };
-      } else {
-        sample = await sampleLoginState(page, plat);   // ★ 用**当前站**，不是第一个站
       }
     } catch (e) {
       sample = { loggedIn: false, why: `采样失败：${String(e.message || e).slice(0, 80)}` };
     }
     last = sample;
+    history.push(sample);
 
     if (sample.loggedIn) {
       consecutive++;
@@ -203,8 +218,20 @@ async function loginOne(context, plat) {
   // 关掉这个站的标签页（**不关浏览器** —— 下一个站还要用）
   await page.close().catch(() => {});
 
-  log(ok ? `✅ ${plat} 登录成功` : `❌ ${plat} 未检测到登录`);
-  return { platform: plat, url, loggedIn: ok, last, screenshot: shot };
+  // ★ 区分「本轮登录」与「本来就登录」
+  const timeline = classifyLoginTimeline(history);
+  log(
+    ok
+      ? `✅ ${plat} 登录成功（timeline.kind=${timeline.kind}）`
+      : `❌ ${plat} 未检测到登录`,
+  );
+  if (ok && timeline.kind === "already-logged-in") {
+    log(
+      `⚠️ ${plat} **本来就是已登录**（脚本没参与这次登录）` +
+        `⇒ **不能**把它当「本轮登录成功」的证据`,
+    );
+  }
+  return { platform: plat, url, loggedIn: ok, timeline, last, screenshot: shot };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];

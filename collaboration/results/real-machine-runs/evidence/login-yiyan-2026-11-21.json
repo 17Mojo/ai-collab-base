@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-21T07:23:58.653Z",
+  "mode": "human-login",
+  "platforms": [
+    "yiyan"
+  ],
+  "results": [
+    {
+      "platform": "yiyan",
+      "url": "https://yiyan.baidu.com/",
+      "loggedIn": true,
+      "timeline": {
+        "kind": "just-logged-in",
+        "loggedInAt": "2026-11-21T07:23:54.373Z",
+        "firstCheckedAt": "2026-11-21T07:23:50.366Z",
+        "rounds": 3,
+        "why": "第 2 轮采样变为已登录（2026-11-21T07:23:54.373Z）（上一轮 2026-11-21T07:23:50.366Z 仍未登录）⇒ **刚登录完**"
+      },
+      "last": {
+        "checkedAt": "2026-11-21T07:23:58.381Z",
+        "loggedIn": true,
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "userId": null,
+        "asideText": "",
+        "present": [],
+        "chatglmToken": {
+          "present": false,
+          "isGuest": null,
+          "hasGuestField": false,
+          "type": null,
+          "iat": null
+        },
+        "credentialDisposition": "absent"
+      },
+      "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/login-one-site-yiyan-2026-11-21.png"
+    }
+  ],
+  "note": "自己开的实例：已正常 close()，cookie 已 flush 到磁盘"
+}

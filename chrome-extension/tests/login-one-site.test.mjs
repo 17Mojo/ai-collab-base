@@ -52,3 +52,47 @@ test("★ 关键站的 URL 是**能用的那个**（不是官网）", () => {
   assert.match(byId.deepseek, /chat\.deepseek\.com/);
   assert.match(byId.yiyan, /yiyan\.baidu\.com/);
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ 登录证据必须区分「本轮登录」与「本来就登录」
+//
+// `login-sample.mjs` 的 `classifyLoginTimeline(history)` 给出 `kind`：
+// - `just-logged-in`     ⇒ 人刚扫完码 ⇒ **是登录证据**
+// - `already-logged-in`  ⇒ 脚本没参与 ⇒ **不能**当「本轮登录成功」的证据
+//
+// ⚠️ 2026-11-21 实测踩到：`login-one-site.mjs` 原先**只留最后一帧**
+//   ⇒ 这个区分**整个丢了** ⇒ 回执里的「✅ 登录成功」可能只是「它本来就在」。
+// ⇒ 守护：脚本必须保留轮询历史（`history.push`）并把 `timeline` 写进回执。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 必须保留轮询历史（不然分不出「本轮登录」与「本来就登录」）", () => {
+  const src = readFileSync(SRC, "utf-8");
+  assert.ok(
+    /history\.push\(/.test(src),
+    "必须把每次采样 push 进 history ⇒ 否则 classifyLoginTimeline 无从判断",
+  );
+  assert.ok(
+    /classifyLoginTimeline/.test(src),
+    "必须调用 classifyLoginTimeline ⇒ 回执里才有 kind",
+  );
+  assert.ok(
+    /timeline/.test(src) && /timeline,/.test(src),
+    "必须把 timeline 写进返回结果 ⇒ 回执里才留得住",
+  );
+});
+
+test("★ 「本来就已登录」必须被明确标出来（不能当登录证据）", () => {
+  const src = readFileSync(SRC, "utf-8");
+  assert.ok(
+    /already-logged-in/.test(src),
+    "必须显式处理 already-logged-in ⇒ 人才知道这次回执不能算登录证据",
+  );
+});
+
+test("★ 判据必须用**当前站**（多站模式下不能拿第一个站的规则去判）", () => {
+  const src = readFileSync(SRC, "utf-8");
+  assert.ok(
+    /sampleLoginState\(page, plat\)/.test(src),
+    "必须传当前站 plat —— 原先传 PLATFORM（第一个站）⇒ 第 2 站开始全判错",
+  );
+});
