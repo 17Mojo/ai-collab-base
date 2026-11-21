@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-21T08:37:18.219Z",
+  "mode": "human-login",
+  "platforms": [
+    "stepfun"
+  ],
+  "results": [
+    {
+      "platform": "stepfun",
+      "url": "https://studio.stepfun.com/",
+      "loggedIn": true,
+      "timeline": {
+        "kind": "already-logged-in",
+        "loggedInAt": "2026-11-21T08:33:05.380Z",
+        "firstCheckedAt": "2026-11-21T08:33:05.380Z",
+        "rounds": 64,
+        "why": "**第 1 轮采样就已登录**（2026-11-21T08:33:05.380Z）⇒ 登录态**本来就在**（脚本没参与这次登录）⇒ ⚠️ 不能拿它当「本轮登录成功」的证据"
+      },
+      "last": {
+        "checkedAt": "2026-11-21T08:37:17.862Z",
+        "loggedIn": true,
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "userId": null,
+        "asideText": "",
+        "present": [],
+        "chatglmToken": {
+          "present": false,
+          "isGuest": null,
+          "hasGuestField": false,
+          "type": null,
+          "iat": null
+        },
+        "credentialDisposition": "absent"
+      },
+      "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/login-one-site-stepfun-2026-11-21.png"
+    }
+  ],
+  "note": "自己开的实例：已正常 close()，cookie 已 flush 到磁盘"
+}

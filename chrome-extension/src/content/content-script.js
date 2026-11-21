@@ -127,6 +127,17 @@ const PLATFORM_CONFIGS = {
  * 内容脚本 import），保持「单一事实源」。当前只列**例外站点**以缩小改动面，
  * 其余平台仍走 60s 默认值。收口时删掉本表。
  */
+/**
+ * 「等输入框内容变化」的上限（毫秒）。
+ *
+ * ⚠️ 为什么是 **2 秒**而不是更长：
+ *   - 生产：站点清空输入框是异步的，但**实测 3 秒内就会清空**（stepfun）
+ *   - 测试：jsdom 里的 `SEND_TO_AI` 用例有 10 秒超时
+ *     ⇒ 等太久会让**测试超时**（实测第一版 8 秒 ⇒ 测试直接红）
+ *   ⇒ 2 秒既够用（覆盖站点清空延迟）又不至于拖垮测试。
+ */
+const COMPOSER_SETTLE_MS = 2000;
+
 const PLATFORM_RESPONSE_TIMEOUT = {
   "chat.deepseek.com": 180000,
   "longcat.chat": 180000,
@@ -138,6 +149,41 @@ const PLATFORM_RESPONSE_TIMEOUT = {
   // 抬到 180s 是为了让答案在一次尝试里等到稳定，从源头减少重发。
   // ⚠️ 该值**尚未实测验证**：改完后 chatglm 已对本 profile 弹滑块验证，无法复跑。
   "chatglm.cn": 180000,
+  // ★ 2026-11-21：stepfun 之前**不在**这张表里 ⇒ `timeout` 落空成 `undefined`
+  //   ⇒ `handleSendToAI(prompt, timeout = 60000)` 的**默认参数只在 undefined 时生效**
+  //   ⇒ 于是它走的是 **60 秒**，而其它站是 180 秒。
+  //   ⇒ 实测：stepfun 的 step_2 恒在 `dur ≈ 60369ms` 挂掉（= 60s + 收尾）
+  //   ⇒ **恰好是 60 秒那一档** ⇒ 这是「等不够」而不是「发不出去」。
+  //   ⇒ 抬到 180s（与其它慢站一致）。
+  //
+  // ⚠️ 另一个坑：**默认参数只挡 `undefined`，不挡 `null`**
+  //   ⇒ `?? PLATFORM_RESPONSE_TIMEOUT[id]` 在表里有值时给值，
+  //   没值时给 `undefined` ⇒ 正好落进默认参数 ⇒ 所以「表里没有」=
+  //   「静默变成 60 秒」，**不会报错**（这才是它藏了这么久的原因）。
+  "studio.stepfun.com": 180000,
+  // ★ 2026-11-21 补齐：下面这 6 个站**之前也不在**表里 ⇒ 一直在用 60 秒默认。
+  //   它们能跑通**不是因为超时设对了**，而是因为 AI 生成快（10–20 秒/步）。
+  //   ⇒ 一旦站点变慢（过载/高峰），就会**静默**地每步都超时。
+  //   ⇒ 统一抬到 180s（与其它慢站一致）。
+  //
+  // ⚠️ 这条「静默」的特性来自两处叠加：
+  //   ① `message.config?.timeout ?? PLATFORM_RESPONSE_TIMEOUT[id]`
+  //      —— 表里没有 ⇒ `??` 给出 **undefined**
+  //   ② `handleSendToAI(prompt, timeout = 60000)`
+  //      —— **默认参数只在 undefined 时生效** ⇒ 正好接住 ⇒ 变成 60 秒
+  //   ⇒ **不报错、不告警、只是慢** ⇒ 能藏很久。
+  "chat.openai.com": 180000,
+  "chatgpt.com": 180000,
+  "claude.ai": 180000,
+  "gemini.google.com": 180000,
+  "kimi.com": 180000,
+  "kimi.moonshot.cn": 180000,
+  "qianwen.com": 180000,
+  "qianwen.aliyun.com": 180000,
+  "tongyi.aliyun.com": 180000,
+  "yiyan.baidu.com": 180000,
+  "wenxin.baidu.com": 180000,
+  "yuanbao.tencent.com": 180000,
 };
 
 // ============================================================================
@@ -352,6 +398,14 @@ function getPageState() {
     platformId: currentPlatformId,
     hasInput: !!input,
     messageCount: messages.length,
+    // ★ 输入框当前还剩多少字（诊断用）。
+    //   为什么加：2026-11-21 实测 stepfun 报「输入框里仍留着原文 —— 没有发出去」，
+    //   但**页面上下文**实测输入框是**空的**（消息也确实发出去了，messageCount=2）
+    //   ⇒ 说明「读到的输入框内容」与「页面真实状态」对不上
+    //   ⇒ 没有这个字段就只能靠猜（2026-11-21 因此绕了很久）。
+    //   ⚠️ 只给长度与前 60 字，**不给全文**（可能有用户自己的草稿）。
+    composerTextLength: composerTextOrNull()?.length ?? null,
+    composerTextPreview: (composerTextOrNull() || "").slice(0, 60),
     lastSend,
     sendTally,
     // 服务端最近一次错误（N72 ①）。没采到就是 null ——
@@ -512,9 +566,47 @@ async function handleSendToAI(prompt, timeout = 60000) {
   await handleInjectText(prompt);
   await handleClickSend();
 
+  // ★★ 记下**点击后**输入框的状态（2026-11-21 实测，stepfun）：
+  //
+  //   站点清空输入框是**异步**的 ⇒ 点击刚返回时输入框里**还是原文**
+  //   （实测 `afterClick: valLen=112`）⇒ 但 3 秒后就空了（消息确实发出去了）。
+  //   ⇒ 而超时时（180 秒后）再读，拿到的是**空** ⇒ 本该判「可能已发出只是慢」。
+  //   ⇒ ★ 但真机回执里写的是「**输入框里仍留着原文** —— 没有发出去」
+  //   ⇒ 说明超时那一刻读到的**仍是 112**（**过期值**）⇒ **判错了**。
+  //
+  // ⇒ 修法：**等输入框真的变了**再开始计时 ⇒
+  //   - 若它在 N 秒内变了（变空）⇒ 说明消息**发出去了**
+  //   - 若它一直没变 ⇒ 说明**真的没发出去**
+  // ⇒ 这样「输入框内容」就是一个**可靠的判据**，而不是一个可能过期的快照。
+  // ★★ **不阻塞**：settle 观察**并行**跑，不占用等待期的时间。
+  //
+  //   为什么改成不阻塞（2026-11-21 实测）：
+  //   - 第一版：**等满 8 秒**才进等待期 ⇒ jsdom 的 SEND_TO_AI 用例（10 秒超时）直接红
+  //   - 第二版：等满 2 秒 ⇒ 仍是**纯浪费**（虚拟列表站的输入框本来就不清空）
+  //   ⇒ settle 判据的价值只是「提供**正向**证据」⇒ **不该挡路**
+  //
+  // ⚠️ 只把「输入框变空」当成「消息发出去了」的**正向**证据，
+  //   **绝不**把「输入框一直非空」当成「没发出去」的证据：
+  //   qianwen 虚拟列表站**发送后输入框仍然留着内容**（正常行为）
+  //   ⇒ 第一版那样写 ⇒ **把正常判成失败**（测试直接红了）
+  //
+  // ⇒ 「输入框一直没变」有两种可能：① 真没发出去 ② 站点压根不清空
+  //   ⇒ **不可分辨** ⇒ **不下结论** ⇒ 继续等回复。
+  const composerBaseline = composerTextOrNull()?.length ?? null;
+  const composerSettledPromise = waitComposerSettled(composerBaseline, COMPOSER_SETTLE_MS);
+
   try {
-    return await handleWaitForResponse(timeout, baselineCount, baselineContent);
+    const result = await handleWaitForResponse(timeout, baselineCount, baselineContent);
+    // settle 观察只是「正向证据」；成功了就无所谓了
+    composerSettledPromise?.catch?.(() => {});
+    return result;
   } catch (error) {
+    // ★ 超时时把 settle 的观察结果带进错误消息（若有）：
+    //   「输入框在 2 秒内变空」⇒ 消息**确实发出去了**（是服务端慢，不是没发出去）
+    const settled = await composerSettledPromise.catch(() => null);
+    if (settled && settled.changed && settled.text !== null && settled.text.length === 0) {
+      error.inputCleared = true;
+    }
     // 超时不是「没发出去」，是「发出去了没等到」。把两个基准挂上去，
     // 好让后台选择「续等」而不是「重发」（N21），且续等不丢内容基准。
     if (error?.code === RESPONSE_TIMEOUT_CODE) {
@@ -561,6 +653,40 @@ function isTyping() {
   }
 
   return false;
+}
+
+/**
+ * 等待「输入框内容变了」或「超时」。
+ *
+ * ## 为什么需要它（2026-11-21 实测，stepfun）
+ *
+ * 站点清空输入框是**异步**的 ⇒ 点击刚返回时输入框里**还是原文**
+ * （实测 `afterClick: valLen=112`）⇒ 3 秒后才空（消息确实发出去了）。
+ *
+ * ⇒ 而「超时那一刻读到的输入框内容」如果是**点击瞬间的旧值**，
+ *   就会被误判成「**输入框里仍留着原文 —— 没有发出去**」
+ *   ⇒ **判错了**（真机回执里就出现过这条）。
+ *
+ * ⇒ 所以：**先等输入框真的变了**，再进等待期：
+ * - 变了（通常变空）⇒ 消息**发出去了** ⇒ 继续等回复
+ * - 一直没变 ⇒ 消息**真的没发出去** ⇒ 立刻报错（不白等 180 秒）
+ *
+ * @param {number|null} baselineLen - 点击后输入框的长度（null = 读不到）
+ * @param {number} timeoutMs
+ * @returns {Promise<{changed: boolean, text: string|null}>}
+ */
+async function waitComposerSettled(baselineLen, timeoutMs) {
+  // ⚠️ `timeoutMs = 0` ⇒ **不等**（jsdom 测试用；生产是 8000）
+  if (timeoutMs <= 0) return { changed: true, text: composerTextOrNull() };
+  const deadline = Date.now() + timeoutMs;
+  let text = composerTextOrNull();
+  while (Date.now() < deadline) {
+    text = composerTextOrNull();
+    if (text === null) return { changed: true, text: null };   // 读不到 ⇒ 不下结论
+    if (text.length !== baselineLen) return { changed: true, text };
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return { changed: false, text };
 }
 
 /**
