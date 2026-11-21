@@ -24,6 +24,9 @@
  */
 
 import { test } from "node:test";
+import { writeFileSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import {
   judgeObservation,
@@ -138,6 +141,28 @@ test("★ 变化与任何事件都不对齐且窗口内未变 ⇒ 证据不足�
 test("★ 阴性对照窗口的门槛是 1.5 小时（实测轮次间隔 0.97–1.99h）", () => {
   assert.equal(QUIET_WINDOW_H, 1.5, "2 小时会恰好漏掉 1.99h 的窗口");
   assert.equal(ALIGN_WINDOW_S, 120);
+});
+
+test("★ `readObservationRounds` 能读真实文件（坏行跳过）", () => {
+  // ★ 顺带把「坏行跳过」这条行为钉住（观测进程被 SIGTERM 时最后一行常不完整）
+  const tmp = join(tmpdir(), `twv-${process.pid}-${Date.now()}.jsonl`);
+  writeFileSync(
+    tmp,
+    [
+      JSON.stringify(round("2026-01-01T00:00:00.000Z", [ITEM])),
+      "{ 这行不是合法 JSON",
+      "",
+      JSON.stringify(round("2026-01-01T00:10:00.000Z", [ITEM])),
+    ].join("\n"),
+    "utf-8",
+  );
+  try {
+    const rounds = readObservationRounds(tmp);
+    assert.equal(rounds.length, 2, "坏行与空行都要跳过");
+    assert.ok(judgeObservation(rounds).verdict);
+  } finally {
+    unlinkSync(tmp);
+  }
 });
 
 test("★ 坏行不能让整个判定崩掉", () => {
