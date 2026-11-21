@@ -1,0 +1,480 @@
+{
+  "generatedAt": "2026-11-21T12:53:23.743Z",
+  "kind": "token-anchor-experiment",
+  "platform": "chatglm",
+  "url": "https://chatglm.cn/",
+  "profile": "/tmp/anchor-guest-profile",
+  "plannedMinutes": 6,
+  "intervalS": 20,
+  "tailWindowS": 15,
+  "startedAt": "2026-11-21T12:47:22.458Z",
+  "openToCloseS": 360,
+  "closeAfterMs": 1795265603742,
+  "sampleCount": 19,
+  "samples": [
+    {
+      "tag": "open+0",
+      "atMs": 1795265243605,
+      "items": [],
+      "guests": {}
+    },
+    {
+      "tag": "open+20s",
+      "atMs": 1795265263613,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+40s",
+      "atMs": 1795265283615,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+60s",
+      "atMs": 1795265303619,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+80s",
+      "atMs": 1795265323620,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+100s",
+      "atMs": 1795265343624,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+120s",
+      "atMs": 1795265363627,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+140s",
+      "atMs": 1795265383630,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+160s",
+      "atMs": 1795265403632,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+180s",
+      "atMs": 1795265423635,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+200s",
+      "atMs": 1795265443637,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+220s",
+      "atMs": 1795265463640,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+240s",
+      "atMs": 1795265483642,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+260s",
+      "atMs": 1795265503644,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+280s",
+      "atMs": 1795265523646,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+300s",
+      "atMs": 1795265543650,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+320s",
+      "atMs": 1795265563653,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "open+340s",
+      "atMs": 1795265583656,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    },
+    {
+      "tag": "pre-close",
+      "atMs": 1795265603660,
+      "items": [
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T12:47:23.000Z",
+          "fp": "9b04acd5",
+          "len": 423
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T12:47:23.000Z",
+          "fp": "d9596f28",
+          "len": 421
+        }
+      ],
+      "guests": {
+        "chatglm.cn|chatglm_token": true,
+        "chatglm.cn|chatglm_refresh_token": true
+      }
+    }
+  ],
+  "action": "none",
+  "actionAtS": null,
+  "actions": [],
+  "profileKindAtOpen": "unknown",
+  "profileKindAtClose": "guest",
+  "verdict": "anchor-open",
+  "why": "2 次变化都发生在距关闭 > 15s 的位置⇒ 锚在**会话开头一侧**（打开之后按时间推进），不是关闭触发",
+  "changes": [
+    {
+      "host": "chatglm.cn",
+      "name": "chatglm_refresh_token",
+      "kind": "appeared",
+      "atMs": 1795265263613,
+      "tag": "open+20s",
+      "toEndS": 340
+    },
+    {
+      "host": "chatglm.cn",
+      "name": "chatglm_token",
+      "kind": "appeared",
+      "atMs": 1795265263613,
+      "tag": "open+20s",
+      "toEndS": 340
+    }
+  ],
+  "caveat": "单场单站 ⇒ 只能证伪不能证实；且本脚本主动开浏览器 ⇒ 跑完后同一时段的 token-watch 观测数据必须作废。"
+}

@@ -11,7 +11,17 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fpOf, digestCredentials, judgeAnchor } from "./real-machine/token-anchor-experiment.mjs";
+import {
+  fpOf,
+  digestCredentials,
+  judgeAnchor,
+  jwtPayloadOf,
+  guestFlagsOf,
+  profileKindOf,
+} from "./real-machine/token-anchor-experiment.mjs";
+
+const jwt = (payload) =>
+  `x.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.y`;
 
 test("★ 指纹相同 ⇒ 值没变；指纹不同 ⇒ 值变了", () => {
   assert.equal(fpOf("abc").h, fpOf("abc").h);
@@ -57,7 +67,33 @@ test("★★ 新出现 ⇒ 记一条 `appeared`，toEnd 同样按「距关闭」
   assert.equal(j.changes.length, 1);
   assert.equal(j.changes[0].kind, "appeared");
   assert.equal(j.changes[0].toEndS, 20, "距关闭 20 秒（不是「距打开」180 秒）");
-  assert.equal(j.verdict, "anchor-open", "20s > 15s 尾窗 ⇒ 不算尾段");
+  // ★ 开页时还没有这个 cookie ⇒ 这是**首次签发**，不是「换掉已有的票」
+  assert.equal(j.changes[0].bootstrap, true);
+  assert.equal(j.verdict, "bootstrap-only");
+});
+
+test("★★★ 只有首次签发 ⇒ `bootstrap-only`，**不许**当成 `anchor-open`", () => {
+  // 空白 profile 第一次开页必然「出现」凭据 —— 那是「开页」这件事造成的，
+  // 不是「打开后按时间换票」。混进来就会得出一个假的 anchor-open。
+  const s = [
+    { tag: "open+0", atMs: 0, items: [] },
+    { tag: "open+20s", atMs: 20_000, items: [{ host: "h", name: "tok", fp: "aaaaaaaa", len: 10 }] },
+    { tag: "pre-close", atMs: 360_000, items: [{ host: "h", name: "tok", fp: "aaaaaaaa", len: 10 }] },
+  ];
+  const j = judgeAnchor(s, 362_000, 15);
+  assert.equal(j.verdict, "bootstrap-only");
+  assert.equal(j.changes.length, 1);
+  assert.match(j.why, /零信息量/, "必须明说「对本条零信息量」");
+});
+
+test("★★ 开页时就有的凭据再变 ⇒ **不算** bootstrap（那是真换票）", () => {
+  const s = [
+    { tag: "open+0", atMs: 0, items: [{ host: "h", name: "tok", fp: "aaaaaaaa", len: 10 }] },
+    { tag: "open+200s", atMs: 200_000, items: [{ host: "h", name: "tok", fp: "bbbbbbbb", len: 10 }] },
+  ];
+  const j = judgeAnchor(s, 300_000, 15);
+  assert.ok(!j.changes[0].bootstrap);
+  assert.equal(j.verdict, "anchor-open");
 });
 
 test("★★★ 只在尾段变 ⇒ 判 `anchor-tail`", () => {
@@ -123,4 +159,40 @@ test("★★ 每条变化都带采样标签（回答「变化落在动作前还�
   ];
   const j = judgeAnchor(s, 200_000, 15);
   assert.equal(j.changes[0].tag, "open+90s");
+});
+
+// ── 「本场是登录态还是游客态」必须进证据 ──────────────────────────
+//
+// 第五、六轮都是 no-change，但两场都在**真登录态**下。
+// 不记状态 ⇒ `no-change` 会被误读成「换票不需要触发」，
+// 而真实解释可能是「游客票才被周期续期，登录票不会」。
+
+test("★★ `guestFlagsOf` 输出三态，且**绝不**落 token 值", () => {
+  const cookies = [
+    { domain: "chatglm.cn", name: "chatglm_token", value: jwt({ is_guest: true, iat: 1 }) },
+    { domain: "a.com", name: "BDUSS", value: jwt({ is_guest: false }) },
+    { domain: "b.com", name: "Oasis-Token", value: jwt({ sub: "u" }) },
+    { domain: "c.com", name: "hy_token", value: "not-a-jwt" },
+  ];
+  const f = guestFlagsOf(cookies);
+  assert.equal(f["chatglm.cn|chatglm_token"], true, "is_guest:true ⇒ 游客票");
+  assert.equal(f["a.com|BDUSS"], false, "is_guest:false ⇒ 真登录票");
+  assert.ok(!("b.com|Oasis-Token" in f), "没有 is_guest 字段 ⇒ 干脆不记，不猜成 false");
+  assert.ok(!("c.com|hy_token" in f), "不是 JWT ⇒ 不记");
+  assert.ok(!JSON.stringify(f).includes("eyJ"), "输出里绝不能出现 token 片段");
+});
+
+test("★★★ 有任一条明确「非游客」就判登录态（不许被别的游客票带偏）", () => {
+  // 真实会话里常见：某个域是游客、另一个域是真登录。
+  // 若按「有 true 就算游客」判，会把一个登录会话说成游客 ⇒ 结论方向反。
+  assert.equal(profileKindOf({ "a|X": true, "b|Y": false }), "logged-in");
+  assert.equal(profileKindOf({ "a|X": true, "b|Y": true }), "guest");
+  assert.equal(profileKindOf({}), "unknown");
+  assert.equal(profileKindOf({ "a|X": null }), "unknown", "只有 null ⇒ 不知道，别猜");
+});
+
+test("★ 坏 JWT 不抛（payload 解析失败返回 null）", () => {
+  assert.equal(jwtPayloadOf("not-a-jwt"), null);
+  assert.equal(jwtPayloadOf("x.%%%.y"), null);
+  assert.deepEqual(jwtPayloadOf(jwt({ a: 1 })), { a: 1 });
 });

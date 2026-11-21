@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-11-21T12:54:50.439Z",
+  "kind": "token-anchor-experiment-rejudged",
+  "source": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/token-anchor-experiment-2026-11-21.chatglm.6min.none.guest.json",
+  "why": "判定器新增 bootstrap 分类后重判：首次签发不是换票",
+  "verdictBefore": "anchor-open",
+  "verdict": "bootstrap-only",
+  "whyItChanged": "旧判定把「开页首次签发」算成变化 ⇒ 假的 anchor-open；新判定判 bootstrap-only（零信息量）",
+  "changes": [
+    {
+      "host": "chatglm.cn",
+      "name": "chatglm_refresh_token",
+      "kind": "appeared",
+      "atMs": 1795265263613,
+      "tag": "open+20s",
+      "toEndS": 340,
+      "bootstrap": true
+    },
+    {
+      "host": "chatglm.cn",
+      "name": "chatglm_token",
+      "kind": "appeared",
+      "atMs": 1795265263613,
+      "tag": "open+20s",
+      "toEndS": 340,
+      "bootstrap": true
+    }
+  ],
+  "profileKindAtOpen": "unknown",
+  "action": "none",
+  "sampleCount": 19,
+  "openToCloseS": 360
+}

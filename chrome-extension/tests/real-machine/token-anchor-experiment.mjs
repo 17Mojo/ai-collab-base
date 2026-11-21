@@ -111,13 +111,18 @@ const TAIL_WINDOW_S = Number(argOf("tail-window", 15));
 const ACTION = argOf("action", "none");
 /** 动作发生在会话的第几秒（默认 1/3 处：离两头都远，免得与「尾段」混淆）。 */
 const ACTION_AT_S = Number(argOf("action-at", 0)) || Math.round((MINUTES * 60) / 3);
+/**
+ * 给证据文件名加一段标签。**必须用它区分 profile 状态**：
+ * 登录态与游客态是**两个不同的实验**，同名会把前一场静默覆盖。
+ */
+const TAG = argOf("tag", "");
 const OUT = argOf(
   "out",
   // ⚠️ 文件名必须带 `minutes` + `action`：锚点结论**依赖会话长度**（这是自变量），
   // 而「空闲」与「有动作」是**两个不同的实验**。
   // 不带它们，一次冒烟会把一次正式实验**静默覆盖** ⇒ 事后只剩一个数字，
   // 却分不清它是哪个参数、哪种条件下得出的。
-  `${EVIDENCE_DIR}/token-anchor-experiment-${new Date().toISOString().slice(0, 10)}.${PLATFORM}.${MINUTES}min.${ACTION}.json`,
+  `${EVIDENCE_DIR}/token-anchor-experiment-${new Date().toISOString().slice(0, 10)}.${PLATFORM}.${MINUTES}min.${ACTION}${TAG ? `.${TAG}` : ""}.json`,
 );
 
 const URL_OF = SITE_URLS[PLATFORM];
@@ -139,6 +144,68 @@ if (!["none", "reload"].includes(ACTION)) {
 export function fpOf(v) {
   const s = String(v ?? "");
   return { h: createHash("sha256").update(s).digest("hex").slice(0, 8), n: s.length };
+}
+
+/**
+ * 从一条 cookie 值里只取出 **JWT payload**（不返回签名、不返回原始值）。
+ *
+ * @param {string} v
+ * @returns {object|null} 解析失败就 `null`（**不抛**：非 JWT 的 cookie 很多）
+ */
+export function jwtPayloadOf(v) {
+  const part = String(v ?? "").split(".")[1];
+  if (!part) return null;
+  try {
+    return JSON.parse(Buffer.from(part.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 每个关键凭据「是不是游客票」。
+ *
+ * ## 为什么必须记这个（第六轮的教训）
+ *
+ * 第五、六轮都是 `no-change`，但两场都跑在**真登录态**下。
+ * 而 N71 讲的机制是「站点重签**游客版** token 并同名覆盖」——
+ * 若不记状态，`no-change` 会被误读成「换票不需要触发」，而真实解释可能是
+ * 「**游客票才会被周期续期，登录票不会**」。状态不进证据 ⇒ 结论无法自查。
+ *
+ * ⚠️ 只输出 `true` / `false` / `null` 三态，**绝不**输出 token 值：
+ * - `true`  = payload 明确 `is_guest: true`
+ * - `false` = payload 明确 `is_guest: false`
+ * - `null`  = 没有这个字段（或不是 JWT）⇒ **不猜**
+ *
+ * @param {Array<{name: string, domain: string, value: string}>} cookies
+ * @returns {Record<string, boolean|null>} 键为 `${domain}|${name}`
+ */
+export function guestFlagsOf(cookies = []) {
+  const out = {};
+  for (const c of cookies || []) {
+    if (!c || !c.name) continue;
+    const p = jwtPayloadOf(c.value);
+    if (!p || !("is_guest" in p)) continue;
+    out[`${c.domain}|${c.name}`] = p.is_guest === true ? true : p.is_guest === false ? false : null;
+  }
+  return out;
+}
+
+/**
+ * 整场会话是「登录态 / 游客态 / 未知」。
+ *
+ * 判据顺序很重要：**只要有一条明确是 `false`（非游客）就判登录态**——
+ * 一个真登录会话里可能同时存在游客 cookie（其他域），
+ * 反过来判会把登录态说成游客态。
+ *
+ * @param {Record<string, boolean|null>} guests
+ * @returns {"logged-in"|"guest"|"unknown"}
+ */
+export function profileKindOf(guests = {}) {
+  const vals = Object.values(guests || {});
+  if (vals.some((v) => v === false)) return "logged-in";
+  if (vals.some((v) => v === true)) return "guest";
+  return "unknown";
 }
 
 /**
@@ -180,6 +247,10 @@ export function digestCredentials(cookies = []) {
  * @returns {{verdict:string, changes:Array, why:string}}
  */
 export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
+  // 开页那一刻**已经存在**的凭据。开页时还不存在的凭据，后来「出现」只能是
+  // **首次签发**（游客 cookie、登录后下发的 cookie）——那不叫换票。
+  const initialKeys = new Set((samples[0]?.items || []).map((x) => `${x.host}|${x.name}`));
+
   const changes = [];
   for (let i = 1; i < samples.length; i += 1) {
     const prev = new Map(samples[i - 1].items.map((x) => [`${x.host}|${x.name}`, x]));
@@ -199,6 +270,8 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
           // 带上采样标签：有它才能回答「变化出现在**哪个区间**」（动作前后）
           tag: samples[i].tag,
           toEndS,
+          // ★ 开页时还没有 ⇒ 这是**首次签发**，不是「换掉一个已有的票」
+          bootstrap: !initialKeys.has(k),
         });
       } else if (p.fp !== cur.fp) {
         changes.push({
@@ -226,8 +299,25 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
     };
   }
 
-  const tail = changes.filter((c) => c.toEndS <= tailWindowS);
-  const mid = changes.filter((c) => c.toEndS > tailWindowS);
+  // ★ 只有「首次签发」的场次不能拿来判锚点：
+  //   空 profile 第一次开页必然「出现」凭据，那是**开页本身**造成的，
+  //   与「换票发生在什么时候」是两件事。混进去就会得出假的 `anchor-open`。
+  const boots = changes.filter((c) => c.bootstrap);
+  const real = changes.filter((c) => !c.bootstrap);
+  if (real.length === 0) {
+    return {
+      verdict: "bootstrap-only",
+      changes,
+      bootstraps: boots,
+      why:
+        `全场只有 ${boots.length} 次**首次签发**（开页时还不存在这些凭据）` +
+        "⇒ 之后**没有任何改写** ⇒ 对锚点问题**零信息量**" +
+        "（不能算 `anchor-open`：那是「开页」这件事本身造成的，不是定时换票）",
+    };
+  }
+
+  const tail = real.filter((c) => c.toEndS <= tailWindowS);
+  const mid = real.filter((c) => c.toEndS > tailWindowS);
   if (mid.length && tail.length) {
     return {
       verdict: "mixed",
@@ -289,9 +379,12 @@ async function main() {
     const sample = async (tag) => {
       const cookies = await context.cookies();
       const items = digestCredentials(cookies);
-      samples.push({ tag, atMs: Date.now(), items });
+      // ★ 状态进证据：没有它，`no-change` 无法区分「不需要换票」与「已经是登录票」
+      const guests = guestFlagsOf(cookies);
+      samples.push({ tag, atMs: Date.now(), items, guests });
       log(
-        `  [${tag}] +${Math.round((Date.now() - openMs) / 1000)}s  凭据 ${items.length} 条`,
+        `  [${tag}] +${Math.round((Date.now() - openMs) / 1000)}s  凭据 ${items.length} 条  ` +
+          `状态 ${profileKindOf(guests)}`,
       );
     };
 
@@ -348,6 +441,9 @@ async function main() {
     action: ACTION,
     actionAtS: ACTION === "none" ? null : ACTION_AT_S,
     actions,
+    // ★ 本场是登录态还是游客态（第五/六轮都是 logged-in ⇒ no-change 不能外推）
+    profileKindAtOpen: profileKindOf(samples[0]?.guests || {}),
+    profileKindAtClose: profileKindOf(samples[samples.length - 1]?.guests || {}),
     verdict: judged.verdict,
     why: judged.why,
     changes: judged.changes,

@@ -2347,6 +2347,43 @@ const MUTATIONS = [
     testFile: "real-machine/cookie-rewrite-attribution.test.mjs",
     expectTest: "★★ 缺任一侧 ⇒ `unknown`（缺一侧就判不了先后，不猜）",
   },
+  {
+    name: "N71 把「没有 is_guest 字段」猜成「非游客」",
+    why:
+      "没这个字段 ≠ 不是游客。猜成 false ⇒ 任何解析不出 payload 的 token 都会被算成真登录，" +
+      "于是「本场是登录态」这个结论会凭空产生 —— 而这正是本轮 zero-change 能不能用的前提。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: '    if (!p || !("is_guest" in p)) continue;',
+    replace: "    if (!p) continue;",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★ `guestFlagsOf` 输出三态，且**绝不**落 token 值",
+  },
+  {
+    name: "N71 用「有游客票」判整场游客态（把登录态说成游客态）",
+    why:
+      "真实会话里一个域是游客、另一个域是真登录很常见。" +
+      "若先判 `true` 再判 `false`，一个登录会话会被判成游客态 ⇒ 结论方向直接反。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find:
+      '  if (vals.some((v) => v === false)) return "logged-in";\n' +
+      '  if (vals.some((v) => v === true)) return "guest";',
+    replace:
+      '  if (vals.some((v) => v === true)) return "guest";\n' +
+      '  if (vals.some((v) => v === false)) return "logged-in";',
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 有任一条明确「非游客」就判登录态（不许被别的游客票带偏）",
+  },
+  {
+    name: "N71 把「首次签发」当成「换票」（空白 profile 会得出假的 anchor-open）",
+    why:
+      "空白 profile 第一次开页**必然**出现凭据——那是「开页」这件事造成的，" +
+      "不是「打开后按时间换票」。不区分就会把一次零改写的会话读成锚在开头。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: "          bootstrap: !initialKeys.has(k),",
+    replace: "          bootstrap: false,",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 只有首次签发 ⇒ `bootstrap-only`，**不许**当成 `anchor-open`",
+  },
 ];
 
 /**
