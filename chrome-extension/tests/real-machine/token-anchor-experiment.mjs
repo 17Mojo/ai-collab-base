@@ -1,0 +1,337 @@
+/**
+ * 定向实验：cookie/token 的改写**锚点**在哪一头？
+ *
+ * ## 它要解决的问题（N71 第四轮留下的未知量）
+ *
+ * 观测数据里，5 条「深入会话」的凭据写入：
+ *
+ * ```
+ * 写入                          phase(距打开)   toEnd(距关闭)
+ * chatglm ×2                    192s            5s
+ * studio.stepfun:Oasis-Token    247s            7s
+ * account.stepfun:Oasis-Token   245s            9s
+ * account.stepfun:Oasis-Webid   219s            35s   ← 离群
+ * ```
+ *
+ * `phase` 相差 55 秒，`toEnd` 中位只有 7 秒、4/5 条 ≤10 秒
+ * ⇒ **不变量更像在「结尾」**，但一条离群值让判定器只能给 `inconclusive`。
+ *
+ * 两种解释的**处置完全相反**：
+ *
+ * | 锚点 | 机制 | 该做什么 |
+ * |---|---|---|
+ * | 会话**开头** | 打开页面 N 分钟后定时刷新 | 改采样频率 / 会话时长 |
+ * | 会话**结尾** | 关闭前的收尾动作（flush / unload 钩子） | 查**关闭流程** |
+ *
+ * ⇒ 本脚本**主动制造**一个受控会话，把两头都测出来。
+ *
+ * ## ⚠️ 它**会开浏览器** —— 这不是违规，是刻意的
+ *
+ * `token-watch-offline.mjs` 有一条守护：「观测器**不许**开浏览器」
+ * （观测不得改变被观测的状态）。本脚本属于**实验**，不是观测：
+ * 它**必须**开一个会话，才能知道「打开之后第几秒写、关闭之前第几秒写」。
+ *
+ * ⇒ 两者**不能同时在跑**（本脚本会持有 profile 锁 10+ 分钟）。
+ * ⇒ 跑完本脚本后，那一轮的 token 观测数据**必须作废**（会话是实验制造的）。
+ *
+ * ## 为什么在**浏览器内存**里采样，而不是读 sqlite
+ *
+ * ★★★ 这是本脚本最关键的取舍。
+ *
+ * `Cookies` sqlite 是**落盘**结果，Chromium 并不每次写 cookie 都立刻落盘
+ * （有批量/延迟 flush）。若读 sqlite：
+ * - 会话中期的写入可能**看不到**（还没落盘）
+ * - 关闭时集中出现（flush）
+ * ⇒ ⇒ **会凭空造出「锚在结尾」的结论** —— 那是**测量方式**的产物，不是站点的行为。
+ *
+ * ⇒ 改用 `context.cookies()`：它读的是**浏览器内存里的 cookie store**，
+ *   零 flush 延迟。值是敏感的，所以只记 **sha256 前 8 位 + 长度**，不落原始值。
+ *
+ * ## 判据
+ *
+ * 采样序列里每条凭据的**值指纹**何时变：
+ * - 变化发生在会话**早/中期**（距关闭 > `TAIL_WINDOW_S`）⇒ 锚在**开头**
+ * - 变化只发生在**最后 `TAIL_WINDOW_S` 秒内**或关闭之后 ⇒ 锚在**结尾**
+ * - 两种都有 ⇒ `mixed`（如实报，不硬选）
+ *
+ * @example
+ * # 冒烟（2 分钟，15 秒一采）
+ * node tests/real-machine/token-anchor-experiment.mjs --platform=chatglm --minutes=2 --interval=15
+ *
+ * # 正式（12 分钟，30 秒一采）
+ * node tests/real-machine/token-anchor-experiment.mjs --platform=chatglm --minutes=12 --interval=30
+ */
+
+import { chromium } from "playwright";
+import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { launchGuardedContext } from "./profile-lock.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
+import { ALL_CREDENTIALS } from "./login-credential-verdict.mjs";
+
+const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const EVIDENCE_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/evidence`;
+const PROFILE =
+  process.env.PROFILE || `${process.env.HOME}/Library/Application Support/rm-qianwen-l2-profile`;
+
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+
+const argv = process.argv.slice(2);
+const argOf = (name, dflt) => {
+  const hit = argv.find((a) => a.startsWith(`--${name}=`));
+  if (hit) return hit.split("=")[1];
+  const i = argv.indexOf(`--${name}`);
+  if (i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--")) return argv[i + 1];
+  return dflt;
+};
+
+/**
+ * 站点 URL（只列**需要**做本实验的站；新增站点在这里加）。
+ *
+ * ⚠️ 只放**已确认会换票**的站：chatglm（有 192s 那组）与 stepfun（有 245s 那组）。
+ * 别的站没观测到换票 ⇒ 测它只会得到「没变」，对本题零信息量。
+ */
+const SITE_URLS = {
+  chatglm: "https://chatglm.cn/",
+  stepfun: "https://chat.stepfun.com/",
+};
+
+const PLATFORM = argOf("platform", "chatglm");
+const MINUTES = Number(argOf("minutes", 12));
+const INTERVAL_S = Number(argOf("interval", 30));
+/** 距关闭多久之内算「尾段」。与观测侧的 `toEnd` 中位（7s）留了余量。 */
+const TAIL_WINDOW_S = Number(argOf("tail-window", 15));
+const OUT = argOf(
+  "out",
+  // ⚠️ 文件名必须带 `minutes`：锚点结论**依赖会话长度**（这正是本实验要测的自变量）。
+  // 不带它，一次 2 分钟冒烟会把一次 6 分钟正式实验**静默覆盖**
+  // ⇒ 事后只剩一个数字，却分不清它是哪个参数下得出的。
+  `${EVIDENCE_DIR}/token-anchor-experiment-${new Date().toISOString().slice(0, 10)}.${PLATFORM}.${MINUTES}min.json`,
+);
+
+const URL_OF = SITE_URLS[PLATFORM];
+if (!URL_OF) {
+  console.error(`未知平台 ${PLATFORM}；可选：${Object.keys(SITE_URLS).join(" / ")}`);
+  process.exit(2);
+}
+
+/**
+ * 给一条 cookie 的值做**指纹**（不落原始值）。
+ *
+ * @param {string} v
+ * @returns {{h: string, n: number}} 前 8 位 sha256 与明文长度
+ */
+export function fpOf(v) {
+  const s = String(v ?? "");
+  return { h: createHash("sha256").update(s).digest("hex").slice(0, 8), n: s.length };
+}
+
+/**
+ * 把 `context.cookies()` 的结果压成「关键凭据的指纹表」。
+ *
+ * @param {Array<{name: string, domain: string, expires: number, value: string}>} cookies
+ * @returns {Array<{host: string, name: string, expiresAt: string|null, fp: string, len: number}>}
+ */
+export function digestCredentials(cookies = []) {
+  const names = new Set(ALL_CREDENTIALS);
+  return cookies
+    .filter((c) => c && names.has(c.name))
+    .map((c) => {
+      const { h, n } = fpOf(c.value);
+      return {
+        host: c.domain,
+        name: c.name,
+        // `expires <= 0` = session cookie（浏览器会话结束即失效）
+        expiresAt: c.expires > 0 ? new Date(c.expires * 1000).toISOString() : null,
+        fp: h,
+        len: n,
+      };
+    })
+    .sort((a, b) => `${a.host}|${a.name}`.localeCompare(`${b.host}|${b.name}`));
+}
+
+/**
+ * 判定「锚点在哪一头」。
+ *
+ * ## 为什么用「距关闭」而不是「距打开」做分界
+ *
+ * 采样是等间隔的，但**关闭时刻是人为的**：`minutes` 一变，「距打开」全变、
+ * 「距关闭」不变。若用「距打开」做分界，换一个 `minutes` 就会换一个结论
+ * ⇒ 那个结论是**实验参数**的产物。
+ *
+ * @param {Array<{atMs:number, items:Array}>} samples - 时间升序，含关闭后的样本
+ * @param {number} closeMs - 关闭时刻（epoch ms）
+ * @param {number} tailWindowS
+ * @returns {{verdict:string, changes:Array, why:string}}
+ */
+export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
+  const changes = [];
+  for (let i = 1; i < samples.length; i += 1) {
+    const prev = new Map(samples[i - 1].items.map((x) => [`${x.host}|${x.name}`, x]));
+    // 「距关闭」是**采样级**的量，与具体哪个 cookie 无关 ⇒ 只算一次，
+    // 两处（appeared / value-changed）共用。这也是分界的唯一来源。
+    const toEndS = Math.round((closeMs - samples[i].atMs) / 1000);
+    for (const cur of samples[i].items) {
+      const k = `${cur.host}|${cur.name}`;
+      const p = prev.get(k);
+      // 只认「指纹变了」或「新出现」—— 单看 expires 变化不算（那是换票的**副产品**）
+      if (!p) {
+        changes.push({
+          host: cur.host,
+          name: cur.name,
+          kind: "appeared",
+          atMs: samples[i].atMs,
+          toEndS,
+        });
+      } else if (p.fp !== cur.fp) {
+        changes.push({
+          host: cur.host,
+          name: cur.name,
+          kind: "value-changed",
+          atMs: samples[i].atMs,
+          toEndS,
+          lenFrom: p.len,
+          lenTo: cur.len,
+        });
+      }
+    }
+  }
+
+  if (changes.length === 0) {
+    return {
+      verdict: "no-change",
+      changes,
+      why:
+        "整场会话里**没有任何关键凭据变化**" +
+        "⇒ 本场**没有复现**换票（可能是未登录、站点这次不换、或会话太短）" +
+        "⇒ **对锚点问题零信息量**（不能把「没变」当成「锚在别处」）",
+    };
+  }
+
+  const tail = changes.filter((c) => c.toEndS <= tailWindowS);
+  const mid = changes.filter((c) => c.toEndS > tailWindowS);
+  if (mid.length && tail.length) {
+    return {
+      verdict: "mixed",
+      changes,
+      why:
+        `会话中期有 ${mid.length} 次变化、尾段有 ${tail.length} 次` +
+        `⇒ **两种锚点都存在** ⇒ 不能说「只在关闭时写」，也不能说「只在打开后 N 分钟写」`,
+    };
+  }
+  if (mid.length) {
+    return {
+      verdict: "anchor-open",
+      changes,
+      why:
+        `${mid.length} 次变化都发生在距关闭 > ${tailWindowS}s 的位置` +
+        `⇒ 锚在**会话开头一侧**（打开之后按时间推进），不是关闭触发`,
+    };
+  }
+  return {
+    verdict: "anchor-tail",
+    changes,
+    why:
+      `${tail.length} 次变化**全部**落在距关闭 ≤${tailWindowS}s 内（或关闭之后）` +
+      `⇒ 锚在**会话结尾**（关闭前的收尾动作 / 关闭时 flush）`,
+  };
+}
+
+const log2 = (...a) => console.log(...a);
+
+async function main() {
+  guardPlatforms({ platform: PLATFORM });
+  mkdirSync(dirname(OUT), { recursive: true });
+
+  const startedAt = new Date();
+  log(`实验开始：${PLATFORM}  ${URL_OF}`);
+  log(`计划：${MINUTES} 分钟会话，每 ${INTERVAL_S}s 采一次（读**内存** cookie store）`);
+
+  const context = await launchGuardedContext(
+    chromium,
+    PROFILE,
+    { headless: false, viewport: null },
+    { purpose: `anchor-experiment(${PLATFORM})` },
+  );
+
+  const samples = [];
+  let closeMs = null;
+  try {
+    const page = await context.newPage();
+    await page.goto(URL_OF, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    const openMs = Date.now();
+    log(`页面已打开，开始采样（不点任何控件、不发任何消息）`);
+
+    const sample = async (tag) => {
+      const cookies = await context.cookies();
+      const items = digestCredentials(cookies);
+      samples.push({ tag, atMs: Date.now(), items });
+      log(
+        `  [${tag}] +${Math.round((Date.now() - openMs) / 1000)}s  凭据 ${items.length} 条`,
+      );
+    };
+
+    await sample("open+0");
+    const totalMs = MINUTES * 60_000;
+    while (Date.now() - openMs < totalMs) {
+      await new Promise((r) => setTimeout(r, INTERVAL_S * 1000));
+      if (Date.now() - openMs >= totalMs) break;
+      await sample(`open+${Math.round((Date.now() - openMs) / 1000)}s`);
+    }
+
+    // 关闭前最后一次采样（尽量贴近关闭，缩小尾段分辨率）
+    await sample("pre-close");
+    closeMs = Date.now();
+    log(`关闭浏览器…`);
+  } finally {
+    await context.close();
+  }
+  // 关闭后立刻再采一次：cookie 已在内存里没了，但 sqlite 可能刚 flush
+  // ⇒ 这里我们**不读 sqlite**（那是另一件事），只记关闭时刻，交给判定器算 toEnd。
+  const closeAfterMs = Date.now();
+
+  const judged = judgeAnchor(samples, closeMs, TAIL_WINDOW_S);
+  const row = {
+    generatedAt: new Date().toISOString(),
+    kind: "token-anchor-experiment",
+    platform: PLATFORM,
+    url: URL_OF,
+    profile: PROFILE,
+    plannedMinutes: MINUTES,
+    intervalS: INTERVAL_S,
+    tailWindowS: TAIL_WINDOW_S,
+    startedAt: startedAt.toISOString(),
+    openToCloseS: Math.round((closeMs - samples[0].atMs) / 1000),
+    closeAfterMs,
+    sampleCount: samples.length,
+    samples,
+    verdict: judged.verdict,
+    why: judged.why,
+    changes: judged.changes,
+    // ★ 诚实口径：本场只测**一个**平台、**一次**会话。
+    caveat:
+      "单场单站 ⇒ 只能证伪不能证实；" +
+      "且本脚本主动开浏览器 ⇒ 跑完后同一时段的 token-watch 观测数据必须作废。",
+  };
+  writeFileSync(OUT, JSON.stringify(row, null, 2), "utf8");
+
+  log2(`\n★ 判定：${judged.verdict}`);
+  log2(`  ${judged.why}`);
+  if (judged.changes.length) {
+    log2(`\n  变化明细（toEnd = 距关闭还有几秒）`);
+    for (const c of judged.changes) {
+      log2(`    ${String(c.toEndS).padStart(4)}s  ${c.kind.padEnd(14)} ${c.host}:${c.name}`);
+    }
+  }
+  log2(`\n  证据：${OUT}`);
+}
+
+const isMain = process.argv[1] && process.argv[1].endsWith("token-anchor-experiment.mjs");
+if (isMain) {
+  main().catch((err) => {
+    console.error(`实验失败：${err?.stack || err}`);
+    process.exit(1);
+  });
+}

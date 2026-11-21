@@ -29,7 +29,7 @@ import {
   readProfileEvents,
   EVENTS_FILE_NAME,
 } from "./profile-lock.mjs";
-import { attributeCookieRewrite } from "./cookie-rewrite-attribution.mjs";
+import { attributeCookieRewrite, writeProvenance } from "./cookie-rewrite-attribution.mjs";
 
 // ─────────────────────────────────────────────────────────────────────
 // 1 · 事件日志本身
@@ -105,4 +105,52 @@ test("★ 事件必须由 profile-lock 统一埋点（不许各处自己 append�
     [],
     `这些脚本自己调 appendProfileEvent（应通过 acquireProfileLock 的埋点）：${offenders.join(", ")}`,
   );
+});
+
+// ── `creation_utc` 到底是「站点写入」还是「整罐入库」 ──────────────
+//
+// 2026-11-21 实测：chatglm_token 的 iat = 07:10:28Z，
+// creation_utc = 08:24:39.835Z ⇒ 差 74 分钟。
+// 若把它当「站点写入时刻」，就会把一次**批次入库**读成「站点换了一次票」。
+
+test("★★ 签发与写入相差秒级 ⇒ `site-write`（站点签发并写下）", () => {
+  // 实测值：2026-11-20T10:15:46.000Z vs 10:15:46.973Z
+  const r = writeProvenance({
+    issuedAt: "2026-11-20T10:15:46.000Z",
+    createdAt: "2026-11-20T10:15:47.000Z",
+  });
+  assert.equal(r.provenance, "site-write");
+  assert.equal(r.deltaS, 1);
+});
+
+test("★★★ 行比签发晚 74 分钟 ⇒ `re-import`（值早于行，不能当写入时刻）", () => {
+  const r = writeProvenance({
+    issuedAt: "2026-11-21T07:10:28.000Z",
+    createdAt: "2026-11-21T08:24:39.835Z",
+  });
+  assert.equal(r.provenance, "re-import");
+  assert.equal(r.deltaS, 4452, "74 分 11.835 秒 ⇒ 四舍五入 4452");
+  assert.match(r.why, /整罐入库/, "必须点名「整罐入库」，否则读者不知道该怎么用这条");
+});
+
+test("★★ 行比签发**早** ⇒ `clock-skew`（不许当成正常写入）", () => {
+  const r = writeProvenance({
+    issuedAt: "2026-11-21T08:00:00.000Z",
+    createdAt: "2026-11-21T07:00:00.000Z",
+  });
+  assert.equal(r.provenance, "clock-skew");
+});
+
+test("★★ 缺任一侧 ⇒ `unknown`（缺一侧就判不了先后，不猜）", () => {
+  assert.equal(writeProvenance({ issuedAt: "2026-11-21T07:00:00Z" }).provenance, "unknown");
+  assert.equal(writeProvenance({ createdAt: "2026-11-21T07:00:00Z" }).provenance, "unknown");
+  assert.equal(writeProvenance({}).provenance, "unknown");
+});
+
+test("★★ 时间差落在容差与入库下限之间 ⇒ `inconclusive`", () => {
+  const r = writeProvenance({
+    issuedAt: "2026-11-21T07:00:00.000Z",
+    createdAt: "2026-11-21T07:00:20.000Z",
+  });
+  assert.equal(r.provenance, "inconclusive", "20s：既不像站点写入，也不足以判入库");
 });

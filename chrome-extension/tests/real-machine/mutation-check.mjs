@@ -2291,6 +2291,62 @@ const MUTATIONS = [
     testFile: "token-watch-verdict.test.mjs",
     expectTest: "★ 会话**开头**的写入不参与锚点分析（否则 toEnd 恒≈会话长度）",
   },
+  {
+    name: "N71 锚点实验用「距打开」做分界（结论会随 --minutes 漂移）",
+    why:
+      "采样等间隔，但**关闭时刻是人为的**：`--minutes` 一变，「距打开」全变、「距关闭」不变。" +
+      "用「距打开」做分界 ⇒ 换个参数就换个结论 ⇒ 那个结论是**实验参数**的产物，不是站点行为。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: "    const toEndS = Math.round((closeMs - samples[i].atMs) / 1000);",
+    replace: "    const toEndS = Math.round(samples[i].atMs / 1000);",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 只在尾段变 ⇒ 判 `anchor-tail`",
+  },
+  {
+    name: "N71 锚点实验把「什么也没变」当成结论（阴性结果当证据）",
+    why:
+      "没变可能是未登录、站点这次不换、会话太短 —— 这些都不支持任何一种锚点。" +
+      "把 `no-change` 报成 `anchor-tail` 就是**把阴性结果当证据**。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: '      verdict: "no-change",',
+    replace: '      verdict: "anchor-tail",',
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 什么也没变 ⇒ `no-change`，且**明说零信息量**",
+  },
+  {
+    name: "N71 锚点实验把次要 cookie 也记进证据（噪音淹掉信号）",
+    why:
+      "只该记**关键凭据**。混进 tracker cookie 会让「有变化」变成常态" +
+      "⇒ 真正的换票被噪音盖掉。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: "    .filter((c) => c && names.has(c.name))",
+    replace: "    .filter(Boolean)",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★ `digestCredentials` 只留关键凭据，且**不落原始值**",
+  },
+  {
+    name: "N71 把「值早于行」的整罐入库当成站点写入",
+    why:
+      "`creation_utc` **明显晚于** token 的 `iat` ⇒ 值早于行 ⇒ 那行是批次入库的产物，" +
+      "不是站点写入。当成站点写入 ⇒ 会把一次**入库**读成「站点换了一次票」，" +
+      "整条归因方向全错（这正是 2026-11-21 实测踩到的坑：差 74 分钟）。",
+    target: "real-machine/cookie-rewrite-attribution.mjs",
+    find: "  if (deltaS >= reimportFloorS) {",
+    replace: "  if (deltaS >= 1e12) {",
+    testFile: "real-machine/cookie-rewrite-attribution.test.mjs",
+    expectTest: "★★★ 行比签发晚 74 分钟 ⇒ `re-import`（值早于行，不能当写入时刻）",
+  },
+  {
+    name: "N71 缺少 iat/creation_utc 时硬判来源",
+    why:
+      "缺一侧就判不了「谁先谁后」。此时若返回 `site-write`/" +
+      "`re-import` 之类结论，等于**用不存在的数据定案** ⇒ 必须 `unknown`。",
+    target: "real-machine/cookie-rewrite-attribution.mjs",
+    find: "  if (!Number.isFinite(a) || !Number.isFinite(b)) {",
+    replace: "  if (false) {",
+    testFile: "real-machine/cookie-rewrite-attribution.test.mjs",
+    expectTest: "★★ 缺任一侧 ⇒ `unknown`（缺一侧就判不了先后，不猜）",
+  },
 ];
 
 /**

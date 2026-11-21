@@ -1,0 +1,547 @@
+{
+  "generatedAt": "2026-11-21T12:38:57.364857Z",
+  "kind": "cookie-store-timestamps",
+  "why": "回答 N71 第五轮两问：① 6 分钟空闲会话关掉后到底写没写 ② creation_utc 能不能当站点写入时刻",
+  "source": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile/Default/Cookies",
+  "capturedHow": "关浏览器后立刻 cp 到 /tmp 再读（读副本，不读活库）",
+  "dbFileMtimeLocal": "2026-11-21T12:28:38Z",
+  "session": {
+    "openAt": "2026-11-21T12:28:09.055Z",
+    "closeAt": "2026-11-21T12:34:09.219Z",
+    "samples": 19,
+    "verdict": "no-change"
+  },
+  "rowCount": 64,
+  "rowsInsideSessionWindow": 0,
+  "onlyValuesStripped": "★ 本文件**不含**任何 cookie 值（只有主机/名/时间戳）。值留在加密库里。",
+  "bulkImport": {
+    "count": 52,
+    "hostCount": 14,
+    "windowStart": "2026-11-21T08:24:39.835397Z",
+    "windowEnd": "2026-11-21T08:24:39.835888Z",
+    "interpretation": "同一毫秒内跨 14 域 ⇒ 一个事务里逐行取时钟 ⇒ 整罐入库/回灌，不是各站点各自写入"
+  },
+  "issuanceCrossCheck": {
+    "credential": "chatglm.cn|chatglm_token",
+    "iat": "2026-11-21T07:10:28.000Z",
+    "creation_utc": "2026-11-21T08:24:39.835629Z",
+    "deltaS": 4452,
+    "verdict": "re-import",
+    "meaning": "值早于行 ⇒ creation_utc 在该行上**不是**站点写入时刻",
+    "deltaSExact": 4451.835629
+  },
+  "items": [
+    {
+      "host": ".apollo.auto",
+      "name": "BDUSS",
+      "createdAt": "2026-11-21T08:24:39.835863Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835374Z",
+      "expiresAt": "2026-12-21T07:21:42.684255Z",
+      "persistent": true
+    },
+    {
+      "host": ".baidu.com",
+      "name": "BAIDUID",
+      "createdAt": "2026-11-21T08:24:39.835425Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835317Z",
+      "expiresAt": "2027-11-20T10:15:44.948263Z",
+      "persistent": true
+    },
+    {
+      "host": ".baidu.com",
+      "name": "BAIDUID_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835435Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835318Z",
+      "expiresAt": "2027-11-20T10:15:44.948275Z",
+      "persistent": true
+    },
+    {
+      "host": ".baidu.com",
+      "name": "BDUSS",
+      "createdAt": "2026-11-21T08:24:39.835767Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835361Z",
+      "expiresAt": "2027-12-26T07:21:39.423617Z",
+      "persistent": true
+    },
+    {
+      "host": ".baidu.com",
+      "name": "BDUSS_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835800Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835365Z",
+      "expiresAt": "2027-12-26T07:21:39.423692Z",
+      "persistent": true
+    },
+    {
+      "host": ".baidu.com",
+      "name": "H_WISE_SIDS",
+      "createdAt": "2026-11-21T08:24:39.835700Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835351Z",
+      "expiresAt": "2027-11-21T07:32:39.532647Z",
+      "persistent": true
+    },
+    {
+      "host": ".baidu.com",
+      "name": "ZFY",
+      "createdAt": "2026-11-21T08:24:39.835452Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835320Z",
+      "expiresAt": "2027-11-20T10:15:45.552621Z",
+      "persistent": true
+    },
+    {
+      "host": ".hm.baidu.com",
+      "name": "HMACCOUNT_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835397Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835312Z",
+      "expiresAt": "2027-12-25T10:15:43.918199Z",
+      "persistent": true
+    },
+    {
+      "host": ".longcat.chat",
+      "name": "WEBDFPID",
+      "createdAt": "2026-11-21T10:09:59.668598Z",
+      "lastUpdateUtc": "2026-11-21T10:11:39.274733Z",
+      "expiresAt": "2027-12-26T10:11:39.274418Z",
+      "persistent": true
+    },
+    {
+      "host": ".longcat.chat",
+      "name": "_lxsdk_cuid",
+      "createdAt": "2026-11-21T08:24:39.835497Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835327Z",
+      "expiresAt": "2027-12-25T23:59:06.189213Z",
+      "persistent": true
+    },
+    {
+      "host": ".longcat.chat",
+      "name": "utm_source_rg",
+      "createdAt": "2026-11-21T10:09:59.668826Z",
+      "lastUpdateUtc": "2026-11-21T10:09:59.668826Z",
+      "expiresAt": "2027-12-26T10:09:59Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "WEBDFPID",
+      "createdAt": "2026-11-21T08:24:39.835513Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835328Z",
+      "expiresAt": "2027-12-26T02:03:37.792468Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "isid",
+      "createdAt": "2026-11-21T08:24:39.835578Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835337Z",
+      "expiresAt": "2027-01-20T02:03:51.999078Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "mt_c_token",
+      "createdAt": "2026-11-21T08:24:39.835538Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835332Z",
+      "expiresAt": "2027-05-20T02:03:51.998909Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "oops",
+      "createdAt": "2026-11-21T08:24:39.835556Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835333Z",
+      "expiresAt": "2027-05-20T02:03:51.999029Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "qruuid",
+      "createdAt": "2026-11-21T08:24:39.835530Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835330Z",
+      "expiresAt": "2026-11-28T02:03:37.800555Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "token2",
+      "createdAt": "2026-11-21T08:24:39.835548Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835332Z",
+      "expiresAt": "2026-11-28T02:03:51.879951Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "u",
+      "createdAt": "2026-11-21T08:24:39.835569Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835336Z",
+      "expiresAt": "2027-05-20T02:03:51.999066Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "userId",
+      "createdAt": "2026-11-21T08:24:39.835563Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835335Z",
+      "expiresAt": "2027-05-20T02:03:51.999053Z",
+      "persistent": true
+    },
+    {
+      "host": ".meituan.com",
+      "name": "utm_source_rg",
+      "createdAt": "2026-11-21T08:24:39.835522Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835329Z",
+      "expiresAt": "2027-12-26T02:03:37Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "HISTORY",
+      "createdAt": "2026-11-21T08:24:39.835784Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835363Z",
+      "expiresAt": "2027-12-26T07:21:39.423661Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "HISTORY_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835833Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835370Z",
+      "expiresAt": "2027-12-26T07:21:39.423757Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "HOSUPPORT",
+      "createdAt": "2026-11-21T08:24:39.835708Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835352Z",
+      "expiresAt": "2027-12-26T07:21:09.858486Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "HOSUPPORT_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835716Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835353Z",
+      "expiresAt": "2027-12-26T07:21:09.858530Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "PTOKEN",
+      "createdAt": "2026-11-21T08:24:39.835775Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835362Z",
+      "expiresAt": "2027-12-26T07:21:39.423642Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "PTOKEN_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835825Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835369Z",
+      "expiresAt": "2027-12-26T07:21:39.423740Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "SAVEUSERID",
+      "createdAt": "2026-11-21T08:24:39.835758Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835360Z",
+      "expiresAt": "2027-12-26T07:21:39.423602Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "SAVEUSERID_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835816Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835368Z",
+      "expiresAt": "2027-12-26T07:21:39.423725Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "STOKEN",
+      "createdAt": "2026-11-21T08:24:39.835751Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835358Z",
+      "expiresAt": "2027-12-26T07:21:39.423583Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "STOKEN_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835809Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835366Z",
+      "expiresAt": "2027-12-26T07:21:39.423709Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "UBI",
+      "createdAt": "2026-11-21T08:24:39.835742Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835357Z",
+      "expiresAt": "2027-12-26T07:21:39.423543Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "UBI_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835842Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835371Z",
+      "expiresAt": "2027-12-26T07:21:39.423771Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "logTraceID",
+      "createdAt": "2026-11-21T08:24:39.835792Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835363Z",
+      "expiresAt": "2026-11-22T07:21:39.423675Z",
+      "persistent": true
+    },
+    {
+      "host": ".passport.baidu.com",
+      "name": "pplogid_BFESS",
+      "createdAt": "2026-11-21T08:24:39.835733Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835356Z",
+      "expiresAt": "2026-11-24T07:21:10.013167Z",
+      "persistent": true
+    },
+    {
+      "host": ".stepfun.com",
+      "name": "stepfun-theme",
+      "createdAt": "2026-11-21T08:24:41.294672Z",
+      "lastUpdateUtc": "2026-11-21T11:44:13.135768Z",
+      "expiresAt": "2027-11-21T11:44:13.135746Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "_ga",
+      "createdAt": "2026-11-21T08:24:39.835610Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835341Z",
+      "expiresAt": "2027-12-26T07:28:24.360586Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "_ga_6P1G7NCG3R",
+      "createdAt": "2026-11-21T08:24:39.835880Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835377Z",
+      "expiresAt": "2027-12-26T07:29:35.492478Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "_gcl_au",
+      "createdAt": "2026-11-21T08:24:39.835619Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835342Z",
+      "expiresAt": "2027-02-19T02:18:28Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "_qimei_fingerprint",
+      "createdAt": "2026-11-21T08:24:39.835603Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835340Z",
+      "expiresAt": "2027-11-21T02:18:25Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "_qimei_h38",
+      "createdAt": "2026-11-21T08:24:39.835481Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835324Z",
+      "expiresAt": "2027-11-21T07:28:23Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "_qimei_i_1",
+      "createdAt": "2026-11-21T08:24:39.835872Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835376Z",
+      "expiresAt": "2027-11-21T07:28:23Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "hy_source",
+      "createdAt": "2026-11-21T08:24:39.835691Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835350Z",
+      "expiresAt": "2027-01-20T07:20:55.828444Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "hy_token",
+      "createdAt": "2026-11-21T08:24:39.835682Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835348Z",
+      "expiresAt": "2027-01-20T07:20:55.828419Z",
+      "persistent": true
+    },
+    {
+      "host": ".tencent.com",
+      "name": "hy_user",
+      "createdAt": "2026-11-21T08:24:39.835672Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835347Z",
+      "expiresAt": "2027-01-20T07:20:55.828374Z",
+      "persistent": true
+    },
+    {
+      "host": ".www.kimi.com",
+      "name": "Hm_lvt_358cae4815e85d48f7e8ab7f3680a74b",
+      "createdAt": "2026-11-21T08:24:39.835888Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835378Z",
+      "expiresAt": "2027-11-21T08:12:49Z",
+      "persistent": true
+    },
+    {
+      "host": ".yoojia.com",
+      "name": "BDUSS",
+      "createdAt": "2026-11-21T08:24:39.835850Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835373Z",
+      "expiresAt": "2027-11-21T07:21:39.838674Z",
+      "persistent": true
+    },
+    {
+      "host": "account.stepfun.com",
+      "name": "Oasis-Token",
+      "createdAt": "2026-11-21T08:37:09.461859Z",
+      "lastUpdateUtc": "2026-11-21T08:37:09.461869Z",
+      "expiresAt": "2027-09-17T08:37:09.461859Z",
+      "persistent": true
+    },
+    {
+      "host": "account.stepfun.com",
+      "name": "Oasis-Webid",
+      "createdAt": "2026-11-21T08:36:43.340703Z",
+      "lastUpdateUtc": "2026-11-21T08:37:09.461954Z",
+      "expiresAt": "2027-09-17T08:37:09.461952Z",
+      "persistent": true
+    },
+    {
+      "host": "account.stepfun.com",
+      "name": "sso_optout",
+      "createdAt": "2026-11-21T08:37:09.663740Z",
+      "lastUpdateUtc": "2026-11-21T08:37:09.663751Z",
+      "expiresAt": "2026-12-06T08:37:09.663740Z",
+      "persistent": true
+    },
+    {
+      "host": "agentmore.chatglm.cn",
+      "name": "acw_tc",
+      "createdAt": "2026-11-21T12:26:00.276068Z",
+      "lastUpdateUtc": "2026-11-21T12:26:00.276073Z",
+      "expiresAt": "2026-11-21T12:56:00.276068Z",
+      "persistent": true
+    },
+    {
+      "host": "chat.deepseek.com",
+      "name": ".thumbcache_6b2e5483f9d858d7c661c5e276b6a6ae",
+      "createdAt": "2026-11-21T08:24:39.835662Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835346Z",
+      "expiresAt": "2027-12-26T07:16:11.315588Z",
+      "persistent": true
+    },
+    {
+      "host": "chatglm.cn",
+      "name": "acw_tc",
+      "createdAt": "2026-11-21T12:25:59.444787Z",
+      "lastUpdateUtc": "2026-11-21T12:25:59.444788Z",
+      "expiresAt": "2026-11-21T12:55:59.444787Z",
+      "persistent": true
+    },
+    {
+      "host": "chatglm.cn",
+      "name": "cdn_sec_tc",
+      "createdAt": "2026-11-21T12:25:59.444772Z",
+      "lastUpdateUtc": "2026-11-21T12:25:59.444773Z",
+      "expiresAt": "2026-11-21T13:25:59.444772Z",
+      "persistent": true
+    },
+    {
+      "host": "chatglm.cn",
+      "name": "chatglm_refresh_token",
+      "createdAt": "2026-11-21T08:24:39.835638Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835343Z",
+      "expiresAt": "2027-05-20T07:10:28Z",
+      "persistent": true
+    },
+    {
+      "host": "chatglm.cn",
+      "name": "chatglm_token",
+      "createdAt": "2026-11-21T08:24:39.835629Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835343Z",
+      "expiresAt": "2026-12-21T07:10:28Z",
+      "persistent": true
+    },
+    {
+      "host": "longcat.chat",
+      "name": "long_cat_region_key",
+      "createdAt": "2026-11-21T08:24:39.835595Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835339Z",
+      "expiresAt": "2026-12-21T02:03:52.048205Z",
+      "persistent": true
+    },
+    {
+      "host": "longcat.chat",
+      "name": "passport_token_key",
+      "createdAt": "2026-11-21T08:24:39.835587Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835338Z",
+      "expiresAt": "2026-12-21T02:03:52.048149Z",
+      "persistent": true
+    },
+    {
+      "host": "passport.baidu.com",
+      "name": "pplogid",
+      "createdAt": "2026-11-21T08:24:39.835724Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835355Z",
+      "expiresAt": "2026-11-24T07:21:09.908558Z",
+      "persistent": true
+    },
+    {
+      "host": "studio.stepfun.com",
+      "name": "Oasis-Token",
+      "createdAt": "2026-11-21T11:44:13.249599Z",
+      "lastUpdateUtc": "2026-11-21T11:44:13.249604Z",
+      "expiresAt": "2027-09-16T04:33:43.249599Z",
+      "persistent": true
+    },
+    {
+      "host": "studio.stepfun.com",
+      "name": "Oasis-Webid",
+      "createdAt": "2026-11-21T08:24:41.398991Z",
+      "lastUpdateUtc": "2026-11-21T11:44:13.249651Z",
+      "expiresAt": "2027-09-16T04:33:43.249650Z",
+      "persistent": true
+    },
+    {
+      "host": "studio.stepfun.com",
+      "name": "sidebar_state",
+      "createdAt": "2026-11-21T08:48:16.005398Z",
+      "lastUpdateUtc": "2026-11-21T08:48:16.005398Z",
+      "expiresAt": "2026-11-28T08:48:16.005365Z",
+      "persistent": true
+    },
+    {
+      "host": "www.kimi.com",
+      "name": "next-sidebar-entry-order",
+      "createdAt": "2026-11-21T08:24:39.835471Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835322Z",
+      "expiresAt": "2027-11-20T10:15:46.027726Z",
+      "persistent": true
+    },
+    {
+      "host": "www.kimi.com",
+      "name": "theme",
+      "createdAt": "2026-11-21T08:24:39.835408Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835315Z",
+      "expiresAt": "2027-11-21T08:12:49Z",
+      "persistent": true
+    },
+    {
+      "host": "www.kimi.com",
+      "name": "web-cot-opt-snapshot",
+      "createdAt": "2026-11-21T08:24:39.835417Z",
+      "lastUpdateUtc": "2026-11-21T08:24:39.835316Z",
+      "expiresAt": "2026-12-21T08:12:52.103234Z",
+      "persistent": true
+    }
+  ]
+}

@@ -51,11 +51,86 @@ import { readCookieFingerprint } from "./credential-fingerprint.mjs";
 import { readProfileEvents } from "./profile-lock.mjs";
 
 /**
+ * `creation_utc` 到底是**站点写入**还是**后来整罐入库**。
+ *
+ * ## 为什么必须分开（2026-11-21 实测，见台账 N71 第五轮）
+ *
+ * chatglm_token 的 `iat`（站点签发）= 07:10:28Z，
+ * 而 cookie 库的 `creation_utc` = 08:24:39.835Z ⇒ **相差 74 分钟**。
+ * 同一批里 52 条 cookie（跨 14 个域）的 `creation_utc` 都落在
+ * 08:24:39.83x 这**一毫秒内**（微秒略有差异 ⇒ 同一个事务里逐行取时钟）。
+ *
+ * ⇒ 那就是**一次整罐写入**：值还是 07:10 签发的旧值，行却是 08:24 建的。
+ * ⇒ 若把 `creation_utc` 一律当「站点写入时刻」，就会把一个
+ *   **批次入库**误读成「站点在 08:24 换了一次票」。
+ *
+ * ## 判据
+ *
+ * | Δ = creation − issuance | 结论 | 含义 |
+ * |---|---|---|
+ * | 缺失任一侧 | `unknown` | 不猜 |
+ * | \|Δ\| ≤ 站点容差（秒级） | `site-write` | 站点签发并写下，同一动作 |
+ * | Δ ≥ 入库下限（分钟级） | `re-import` | **行晚于值** ⇒ 整罐入库/回灌 |
+ * | Δ ≤ −入库下限 | `clock-skew` | 行早于签发 ⇒ 时钟或数据有问题 |
+ * | 其余 | `inconclusive` | 时间差不足以判定 |
+ *
+ * ⚠️ 「秒级」这个容差不是拍的：2026-11-20 实测站点签发→写入差 **973 毫秒**。
+ *    取 5 秒留了 5 倍余量，同时远小于「分钟级」的入库下限。
+ *
+ * @param {{issuedAt?:string|number|null, createdAt?:string|number|null,
+ *          siteToleranceS?:number, reimportFloorS?:number}} p
+ * @returns {{provenance:string, deltaS:number|null, why:string}}
+ */
+export function writeProvenance(p = {}) {
+  const { siteToleranceS = 5, reimportFloorS = 60 } = p;
+  const a = p.issuedAt == null ? NaN : new Date(p.issuedAt).getTime();
+  const b = p.createdAt == null ? NaN : new Date(p.createdAt).getTime();
+  if (!Number.isFinite(a) || !Number.isFinite(b)) {
+    return {
+      provenance: "unknown",
+      deltaS: null,
+      why: "缺 `iat` 或 `creation_utc` ⇒ 不猜（缺一侧就判不了「谁先谁后」）",
+    };
+  }
+  const deltaS = Math.round((b - a) / 1000);
+  if (Math.abs(deltaS) <= siteToleranceS) {
+    return {
+      provenance: "site-write",
+      deltaS,
+      why: `行与签发相差 ${deltaS}s（≤${siteToleranceS}s）⇒ 站点签发并写下，是同一个动作`,
+    };
+  }
+  if (deltaS >= reimportFloorS) {
+    return {
+      provenance: "re-import",
+      deltaS,
+      why:
+        `行比签发晚 **${deltaS}s**（≥${reimportFloorS}s）⇒ ` +
+        "**值早于行** ⇒ 不是站点写入，是整罐入库/回灌（`creation_utc` 在本条上**不能**当写入时刻）",
+    };
+  }
+  if (deltaS <= -reimportFloorS) {
+    return {
+      provenance: "clock-skew",
+      deltaS,
+      why: `行比签发早 ${-deltaS}s ⇒ 物理上不可能（除非时钟/数据被改过）⇒ 该行不可用于定时刻`,
+    };
+  }
+  return {
+    provenance: "inconclusive",
+    deltaS,
+    why: `${deltaS}s 落在「站点容差」与「入库下限」之间 ⇒ 时间差不足以判定来源`,
+  };
+}
+
+/**
  * 把「cookie 被重建的时刻」与「谁开过 profile」对齐。
  *
  * @param {string} profilePath
  * @param {object} [opts]
  * @param {number} [opts.windowMs=120000] - 认为「相关」的时间窗（毫秒）
+ * @param {Record<string,string>} [opts.issuances] - `"host|name" → iat(ISO)`
+ *   ⇒ 有它才能区分「站点写入」与「整罐入库」（见 `writeProvenance`）
  * @returns {object}
  */
 export function attributeCookieRewrite(profilePath, opts = {}) {
@@ -140,6 +215,27 @@ export function attributeCookieRewrite(profilePath, opts = {}) {
     cl.bulkRewriteSuspected = cl.multiHost && cl.spanMs < 60_000;
   }
 
+  // ── 「站点写入」还是「整罐入库」──────────────────────────────────
+  //
+  // 只有调用方给了 `issuances`（凭据里 `iat`）才判；没有就整片 `unknown`，
+  // **不假装**知道 —— 缺了签发时刻，`creation_utc` 就是孤证。
+  const provenances = Object.entries(opts.issuances || {}).flatMap(([key, issuedAt]) => {
+    const [host, name] = key.split("|");
+    const c = fp.cookies.find((x) => x.host === host && x.name === name);
+    if (!c || !c.createdAt) return [];
+    return [{ host, name, issuedAt, createdAt: c.createdAt, ...writeProvenance({ issuedAt, createdAt: c.createdAt }) }];
+  });
+
+  // 簇里只要有一条「值早于行」⇒ 整簇不能再叫「站点重写」
+  for (const cl of clusters) {
+    const hit = provenances.filter(
+      (p) => p.provenance === "re-import" && cl.items.some((i) => i.host === p.host && i.name === p.name),
+    );
+    cl.reimportEvidence = hit.map((p) => `${p.host}|${p.name} Δ${p.deltaS}s`);
+    if (hit.length) cl.provenance = "re-import";
+    else if (cl.bulkRewriteSuspected) cl.provenance = "unknown";
+  }
+
   // ── 对齐 ──
   //
   // 每个「重建时刻」找时间窗内的**开 profile 事件**（acquire）
@@ -200,6 +296,9 @@ export function attributeCookieRewrite(profilePath, opts = {}) {
     // 全部 cookie 的重建时刻跨度 ⇒ 「是否同一瞬间」
     rebuildSpanMs: spanMs,
     bulkRewriteSuspected: spanMs !== null && spanMs < 60_000,
+    // ★ 「站点写入」vs「整罐入库」（需要调用方给 `issuances`，否则全 unknown）
+    provenances,
+    reimportSuspected: provenances.some((p) => p.provenance === "re-import"),
     // 候选（**不是断言**）
     attributions,
     // 可读时间线
@@ -231,6 +330,10 @@ export function attributeCookieRewrite(profilePath, opts = {}) {
     note:
       "若某个 token 的 `iat`（站点签发时刻）与 cookie 的 `creation_utc`（写入时刻）" +
       "相差在**秒级** ⇒ 那是**站点重新签发并写下**的，不是外部进程改的。" +
-      "⇒ 真正该问的是「**谁触发了那次页面加载**」。",
+      "⇒ 真正该问的是「**谁触发了那次页面加载**」。" +
+      "⚠️ 反过来，`creation_utc` **明显晚于** `iat`（分钟级）⇒ 值早于行 ⇒ " +
+      "那一行是**整罐入库/回灌**的产物，`creation_utc` 在它身上**不是**站点写入时刻" +
+      "（2026-11-21 实测：chatglm_token `iat` 07:10:28Z vs `creation_utc` 08:24:39.835Z，差 74 分钟，" +
+      "同批 52 条 cookie 跨 14 域落在同一毫秒内）。",
   };
 }
