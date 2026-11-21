@@ -44,12 +44,25 @@
  * ⇒ 现在两处都用 `removeTree()` **逐文件删**，且 teardown 的清理失败**只警告、不改结论**
  *   （`tests/real-machine/mutation-check.test.mjs` 有静态守卫钉住这两条）。
  *
- * ⚠️ **不要再建议 `CODEBUDDY_SAFE_DELETE_ENABLED=0` 来「拿干净的 0」**：
- *    那会关掉**整个**守卫。逐文件删不是绕过守卫——它让守卫每次看到的批量都是 1，
- *    该拦的仍然拦得住。
+ * ## ⚠️ 但「逐文件删」**并不等于清得干净**（2026-11-21 实测自我纠正）
  *
- * 若已被拦、留下残料：**不要 `rm -rf` 整目录**（会再次触发同一个守卫），
- * 用本文件的 `removeTree` 语义（逐个 unlink）清，或让下一次运行在 setup 里自动清掉。
+ * 守卫自己的错误日志：
+ * ```
+ * [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED]
+ * {"count":50,"threshold":50,"scope":"turn","targetCount":1}
+ * ```
+ * `scope:"turn"` ⇒ 阈值**按轮次累计**，不是「单次删除的批量」。
+ * 第 51 个删除开始一律被拒，**哪怕一次只删一个文件**。
+ *
+ * ⇒ 所以「把大批量拆成小批量就不触发守卫」是**错的**（本文件此前就是这么写的）。
+ *   真实的收益只有一条：**不会把进程带走**（整目录递归删会被拒到直接结束进程）。
+ *   代价是：一轮跑完留下 200+ 残料是**预期行为**。
+ *
+ * ⇒ 因此本脚本的职责是「**结论可靠 + 如实报残留**」，不是「保证清空」。
+ *   真清空需要换一轮（残料已在 `.gitignore`，且不影响 `npm test` / `eslint`）。
+ *
+ * ⚠️ **不要**用 `CODEBUDDY_SAFE_DELETE_ENABLED=0` 去「拿干净的 0」：
+ *    那关掉的是**整个**守卫。
  *
  * 用法：node tests/real-machine/mutation-check.mjs
  */
@@ -2445,6 +2458,42 @@ const MUTATIONS = [
     testFile: "real-machine/mutation-check.test.mjs",
     expectTest: "★★★ 清理临时目录必须逐文件删，且失败不许掩盖结论",
   },
+
+  // ── 「谁写的这张票」：归因窗口与「指不了就说不知道」（2026-11-21 晚） ─────
+  {
+    name: "归因窗口丢掉下界（把上一帧窗口里的写入算到这一帧）",
+    why:
+      "凭据只可能在「上一帧之后、这一帧之前」被改写。丢掉下界就变成「只要在这次采样之前写的都算」" +
+      "⇒ 一个紧邻但不属于本区间的响应会被指名 ⇒ 第八轮 `rel=-20s` 那类误判会以新形式回来。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: " && w.atMs >= from && w.atMs <= c.atMs,",
+    replace: " && w.atMs <= c.atMs,",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 归因用**采样边界**，不是「前后几秒」",
+  },
+  {
+    name: "多个候选响应也硬指一个（本来该说「存疑」）",
+    why:
+      "同一区间里若有两个响应都带这个 cookie，**指谁都是猜**。" +
+      "硬指一个能让报告看起来更确定，但那正是「看起来确定」的假证据。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: "    if (hits.length === 1) {",
+    replace: "    if (hits.length >= 1) {",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★ 同一区间里多个响应都带这个 cookie ⇒ 存疑，不硬指",
+  },
+  {
+    name: "网络记录连 query 一起存（把票据/账号写进证据文件）",
+    why:
+      "证据 JSON 会进 git。query 里经常带 token、uid、追踪参数 ⇒ " +
+      "只留 pathname 是**凭据卫生**要求，不是「更整洁」。" +
+      "改成整条 URL 后，pathOnly 的测试会立刻发现 SECRET 出现在输出里。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: '    return url.pathname || "/";',
+    replace: "    return String(u);",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 网络记录只留 pathname：query 与 hash 不进证据文件",
+  },
 ];
 
 /**
@@ -2501,8 +2550,9 @@ function main() {
   //   ⇒ **整轮变异检查跑不起来**（今天实测：192 条一条没跑就挂了）。
   //
   //   ⇒ 改用**逐个文件删**（与 `clear-sw-cache.mjs` 同一手法）：
-  //   每次删除操作的目标是**单个文件** ⇒ 守卫每次看到的批量都是 1
-  //   ⇒ **不是绕过守卫，是把大批量拆成小批量**（它该拦的仍然拦得住）。
+  //   ⚠️ 它的收益是「**不会把进程带走**」，不是「能删干净」——
+  //   守卫的阈值是 `scope:"turn"`（**按轮次累计**），第 51 个删除起照样被拒。
+  //   参见文件头「逐文件删并不等于清得干净」。留下的残料由下面这段如实报出来。
   //
   // ⚠️ 2026-11-21 晚追加：`removeTree` 现在**会说**自己没删干净。
   //   上一轮如果留了残料，这里必须让人看见——否则 setup 在残料上覆盖拷贝，

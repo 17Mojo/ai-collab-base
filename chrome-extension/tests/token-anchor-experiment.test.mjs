@@ -19,6 +19,9 @@ import {
   guestFlagsOf,
   profileKindOf,
   isSafeProbeUrl,
+  attributeWriter,
+  pathOnly,
+  cookieNameOf,
 } from "./real-machine/token-anchor-experiment.mjs";
 
 const jwt = (payload) =>
@@ -213,4 +216,94 @@ test("★★★ 探针只放行同源绝对路径（挡外部域与协议相对�
   assert.equal(isSafeProbeUrl("api/x"), false, "相对路径 ⇒ 拒（解析结果不可控）");
   assert.equal(isSafeProbeUrl(""), false);
   assert.equal(isSafeProbeUrl(null), false);
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 「谁写的这张票」（2026-11-21 晚）
+//
+// 第八轮只证明了「换票**不是**我们那次 API 调用触发的」；
+// 「**哪一类**调用触发」还是空的。凭据被改写只有三条路：
+//   ① 某响应的 `Set-Cookie`（可指名）② `document.cookie` ③ 浏览器内部（都只能 unknown）。
+// ⇒ 这三个测试守住：能指名的指名、**指不了的必须说不知道**。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★★★ 区间内只有一个带 Set-Cookie 的响应 ⇒ 指名到它", () => {
+  const { changes, summary } = attributeWriter(
+    [{ name: "Oasis-Token", atMs: 20_000, sinceMs: 10_000 }],
+    [
+      // 区间外的响应：哪怕名字对得上，也不算
+      { atMs: 5_000, path: "/too-early", status: 200, names: ["Oasis-Token"] },
+      { atMs: 25_000, path: "/too-late", status: 200, names: ["Oasis-Token"] },
+      // 区间内、但写的是别的 cookie
+      { atMs: 15_000, path: "/other-cookie", status: 200, names: ["_ga"] },
+      // ★ 真正的写入者
+      { atMs: 12_000, path: "/api/auth/refresh", status: 200, names: ["Oasis-Token"] },
+    ],
+  );
+
+  assert.equal(summary.known, 1);
+  assert.equal(summary.ambiguous, 0);
+  assert.equal(summary.unknown, 0);
+  assert.equal(changes[0].writer.path, "/api/auth/refresh");
+  assert.equal(changes[0].writer.status, 200);
+  assert.deepEqual(summary.byPath, [{ path: "/api/auth/refresh", count: 1 }]);
+});
+
+test("★★★ 归因用**采样边界**，不是「前后几秒」", () => {
+  // 变化发生在 20s 这一帧，上一帧是 10s ⇒ 窗口 [10s, 20s]。
+  // 一个 9.5s 的写入**紧邻**这次采样，但落在上一帧的窗口里 ⇒ 必须不算。
+  const { summary } = attributeWriter(
+    [{ name: "t", atMs: 20_000, sinceMs: 10_000 }],
+    [{ atMs: 9_500, path: "/prev-window", status: 200, names: ["t"] }],
+  );
+  assert.equal(summary.known, 0, "紧邻 ≠ 同一区间（第八轮 rel=-20s 的教训）");
+  assert.equal(summary.unknown, 1);
+});
+
+test("★★ 归不到 ⇒ 如实 unknown，**不许**猜一个最近的", () => {
+  const { changes, summary } = attributeWriter(
+    [{ name: "Oasis-Token", atMs: 20_000, sinceMs: 10_000 }],
+    [{ atMs: 19_000, path: "/api/x", status: 200, names: ["unrelated"] }],
+  );
+  assert.equal(summary.unknown, 1);
+  assert.equal(changes[0].writer, null, "归因结果必须是 null，而不是「最近的那个响应」");
+});
+
+test("★★ 同一区间里多个响应都带这个 cookie ⇒ 存疑，不硬指", () => {
+  const { changes, summary } = attributeWriter(
+    [{ name: "t", atMs: 20_000, sinceMs: 10_000 }],
+    [
+      { atMs: 11_000, path: "/a", status: 200, names: ["t"] },
+      { atMs: 12_000, path: "/b", status: 401, names: ["t"] },
+    ],
+  );
+  assert.equal(summary.ambiguous, 1);
+  assert.equal(summary.known, 0);
+  assert.equal(changes[0].writer.ambiguous.length, 2);
+  assert.deepEqual(summary.byPath, [], "存疑的不能进「指名统计」");
+});
+
+test("★★ 一条变化都没有时不炸（空数组也是合法输入）", () => {
+  const { changes, summary } = attributeWriter([], []);
+  assert.deepEqual(changes, []);
+  assert.deepEqual(summary, { known: 0, ambiguous: 0, unknown: 0, byPath: [] });
+});
+
+test("★★★ 网络记录只留 pathname：query 与 hash 不进证据文件", () => {
+  assert.equal(pathOnly("https://chatglm.cn/api/x?token=SECRET&uid=42#frag"), "/api/x");
+  assert.equal(pathOnly("https://chatglm.cn"), "/", "没有路径时给 /");
+  assert.equal(pathOnly("not a url"), "(invalid)", "解析不了要能兜住，不能抛");
+  assert.equal(
+    pathOnly("https://chatglm.cn/a?token=SECRET").includes("SECRET"),
+    false,
+    "凭据类参数绝不能写进证据",
+  );
+});
+
+test("★★ 从 Set-Cookie 里只取名字（值是凭据，不取）", () => {
+  assert.equal(cookieNameOf("Oasis-Token=abc.def.ghi; Path=/; HttpOnly"), "Oasis-Token");
+  assert.equal(cookieNameOf("  chatglm_token = x  "), "chatglm_token");
+  assert.equal(cookieNameOf("garbage"), null);
+  assert.equal(cookieNameOf(""), null);
+  assert.equal(cookieNameOf(null), null);
 });

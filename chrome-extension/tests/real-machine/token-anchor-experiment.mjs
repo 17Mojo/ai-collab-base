@@ -119,6 +119,20 @@ const API_METHOD = String(argOf("method", "GET")).toUpperCase();
  * 登录态与游客态是**两个不同的实验**，同名会把前一场静默覆盖。
  */
 const TAG = argOf("tag", "");
+/**
+ * 要不要记录页面自己的网络活动（**应答头里的 `Set-Cookie` 名字**）。
+ *
+ * 为什么需要：第八轮只说清了「换票**不是**我们那次 API 调用触发的」，
+ * 「**哪一类**调用触发」还是空的。而凭据被改写只可能来自两处：
+ *   ① 某个响应的 `Set-Cookie`（⇒ 能指出**具体哪个请求**）；
+ *   ② 页面里 `document.cookie = ...`（**没有响应头**，只能记成「未知」）。
+ * ⇒ 记 ②的应答头名字（**不记值**）就能把 ①和②分开，并给 ① 指名。
+ *
+ * ⚠️ 已知盲区（必须写在证据里，别当成「没有这个请求」）：
+ *   - Service Worker 自己发的请求可能不出现在 page 事件上；
+ *   - 只记 pathname，**丢 query**（里面可能有账号/票据信息）。
+ */
+const NETLOG = argv.includes("--netlog");
 const OUT = argOf(
   "out",
   // ⚠️ 文件名必须带 `minutes` + `action`：锚点结论**依赖会话长度**（这是自变量），
@@ -256,6 +270,41 @@ export function isSafeProbeUrl(u) {
   return true;
 }
 
+/** 网络记录上限：证据文件是给人读的，不是抓包存档。 */
+export const NET_CAP = 500;
+
+/**
+ * 只留 pathname，**丢掉 origin、search 与 hash**。
+ *
+ * 两个理由：
+ * ① 归因只需要「哪个接口」，origin 在同一场实验里恒定，是噪音；
+ * ② query 里经常带账号、票据、追踪参数 —— 证据文件会进 git，**别把它们写进去**。
+ *
+ * @param {string} u
+ * @returns {string} pathname；解析不了就返回 `"(invalid)"`（不抛）。
+ */
+export function pathOnly(u) {
+  try {
+    const url = new URL(String(u));
+    return url.pathname || "/";
+  } catch {
+    return "(invalid)";
+  }
+}
+
+/**
+ * 从一条 `Set-Cookie` 应答头里取出 **cookie 名**（不要值）。
+ *
+ * 形如 `Oasis-Token=abc; Path=/; HttpOnly` ⇒ `Oasis-Token`。
+ *
+ * @param {string} headerValue
+ * @returns {string|null} 取不到名字就返回 null（让调用方过滤掉）。
+ */
+export function cookieNameOf(headerValue) {
+  const m = /^\s*([^=;,\s]+)\s*=/.exec(String(headerValue ?? ""));
+  return m ? m[1] : null;
+}
+
 /**
  * 把 `context.cookies()` 的结果压成「关键凭据的指纹表」。
  *
@@ -305,6 +354,10 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
     // 「距关闭」是**采样级**的量，与具体哪个 cookie 无关 ⇒ 只算一次，
     // 两处（appeared / value-changed）共用。这也是分界的唯一来源。
     const toEndS = Math.round((closeMs - samples[i].atMs) / 1000);
+    // ★ 归因窗口的**起点**：上一帧的采样时刻。
+    //   凭据只可能在「上一帧之后、这一帧之前」被改写 —— 用 ±3s 那种拍脑袋的窗口，
+    //   会把上一个窗口里的写入算到这一次变化头上（或反过来漏掉）。
+    const sinceMs = samples[i - 1].atMs;
     for (const cur of samples[i].items) {
       const k = `${cur.host}|${cur.name}`;
       const p = prev.get(k);
@@ -315,6 +368,7 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
           name: cur.name,
           kind: "appeared",
           atMs: samples[i].atMs,
+          sinceMs,
           // 带上采样标签：有它才能回答「变化出现在**哪个区间**」（动作前后）
           tag: samples[i].tag,
           toEndS,
@@ -327,6 +381,7 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
           name: cur.name,
           kind: "value-changed",
           atMs: samples[i].atMs,
+          sinceMs,
           tag: samples[i].tag,
           toEndS,
           lenFrom: p.len,
@@ -395,6 +450,68 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
 
 const log2 = (...a) => console.log(...a);
 
+/**
+ * 把「这张票变了」归因到「哪个响应的 `Set-Cookie` 写的」。
+ *
+ * ## 为什么要做这一步
+ *
+ * `judgeAnchor` 只说得出「什么时候变」，说得出「什么时候」不等于说得出「谁干的」。
+ * 而凭据被改写只有三条路：
+ *   ① 某个响应的 `Set-Cookie`（⇒ 能**指名到具体请求**）；
+ *   ② 页面脚本 `document.cookie = ...`（**没有响应头** ⇒ 只能记成未知）；
+ *   ③ 某些浏览器内部维护（同理，未知）。
+ * ⇒ 本函数只解决 ①。**解不出来的就如实写 `unknown`**，不猜。
+ *
+ * ## 归因窗口用采样边界，不用「±N 秒」
+ *
+ * 每个 change 自带 `sinceMs`（上一帧采样时刻）：凭据只可能在这个区间内被改写。
+ * 用固定 ±3s 会把别的窗口里的写入算进来（第八轮 `rel=-20s` 的教训：
+ * 「时间上挨着」不等于「有因果关系」，得先证明它**落在同一个观测区间**）。
+ *
+ * @param {Array<{name: string, atMs: number, sinceMs?: number}>} changes
+ *   `judgeAnchor` 产出的变化列表（每项自带 `sinceMs`）。
+ * @param {Array<{atMs: number, path: string, status?: number, names: string[]}>} writes
+ *   页面收到的、**带 Set-Cookie 的响应**（`names` 只放 cookie 名，不放值）。
+ * @returns {{changes: Array<object>, summary: {known: number, ambiguous: number, unknown: number, byPath: Array<{path: string, count: number}>}}}
+ */
+export function attributeWriter(changes = [], writes = []) {
+  const out = [];
+  const byPath = new Map();
+  let known = 0;
+  let ambiguous = 0;
+  let unknown = 0;
+
+  for (const c of changes) {
+    const from = typeof c.sinceMs === "number" ? c.sinceMs : c.atMs;
+    const hits = (writes || []).filter(
+      (w) => Array.isArray(w.names) && w.names.includes(c.name) && w.atMs >= from && w.atMs <= c.atMs,
+    );
+
+    let writer = null;
+    if (hits.length === 1) {
+      known += 1;
+      const w = hits[0];
+      writer = { path: w.path, status: w.status ?? null, atMs: w.atMs, atS: Math.round((w.atMs - from) / 1000) };
+      byPath.set(w.path, (byPath.get(w.path) || 0) + 1);
+    } else if (hits.length > 1) {
+      ambiguous += 1;
+      writer = { ambiguous: hits.map((w) => ({ path: w.path, status: w.status ?? null, atMs: w.atMs })) };
+    } else {
+      unknown += 1;
+      writer = null;
+    }
+
+    out.push({ ...c, writer });
+  }
+
+  const byPathArr = [...byPath.entries()]
+    .map(([path, count]) => ({ path, count }))
+    .sort((a, b) => b.count - a.count);
+
+  return { changes: out, summary: { known, ambiguous, unknown, byPath: byPathArr } };
+}
+
+
 async function main() {
   guardPlatforms({ platform: PLATFORM });
   mkdirSync(dirname(OUT), { recursive: true });
@@ -412,9 +529,37 @@ async function main() {
 
   const samples = [];
   const actions = [];
+  /**
+   * 页面自己的网络活动（**只在 `--netlog` 时填充**）。
+   * `requests` 记「什么时候打了哪个路径」，`writes` 只记「哪个响应的应答头里
+   * 带了哪个 cookie 名」——**不记值、不记 body**，因为它只用来归因，不用来复现。
+   */
+  const net = { requests: [], writes: [] };
   let closeMs = null;
   try {
     const page = await context.newPage();
+    if (NETLOG) {
+      page.on("request", (req) => {
+        if (net.requests.length >= NET_CAP) return;
+        net.requests.push({ atMs: Date.now(), method: req.method(), path: pathOnly(req.url()) });
+      });
+      page.on("response", (res) => {
+        if (net.writes.length >= NET_CAP) return;
+        let names = [];
+        try {
+          names = res
+            .headersArray()
+            .filter((h) => h.name.toLowerCase() === "set-cookie")
+            .map((h) => cookieNameOf(h.value))
+            .filter(Boolean);
+        } catch {
+          names = [];
+        }
+        // 没有 Set-Cookie 的响应对归因没有信息量 ⇒ 一条都不存（省得证据文件膨胀）
+        if (!names.length) return;
+        net.writes.push({ atMs: Date.now(), path: pathOnly(res.url()), status: res.status(), names });
+      });
+    }
     await page.goto(URL_OF, { waitUntil: "domcontentloaded", timeout: 60_000 });
     const openMs = Date.now();
     log(
@@ -503,6 +648,11 @@ async function main() {
   const closeAfterMs = Date.now();
 
   const judged = judgeAnchor(samples, closeMs, TAIL_WINDOW_S);
+  // ★ 「谁写的这张票」：只在开了网络记录时才算。算不出来的写 `unknown`，不猜。
+  const attribution = NETLOG ? attributeWriter(judged.changes, net.writes) : null;
+  const openBase = samples[0]?.atMs ?? 0;
+  const tOf = (ms) => Math.round((ms - openBase) / 1000);
+
   const row = {
     generatedAt: new Date().toISOString(),
     kind: "token-anchor-experiment",
@@ -527,7 +677,25 @@ async function main() {
     profileKindAtClose: profileKindOf(samples[samples.length - 1]?.guests || {}),
     verdict: judged.verdict,
     why: judged.why,
-    changes: judged.changes,
+    changes: attribution ? attribution.changes : judged.changes,
+    // ★ 网络归因（`--netlog` 才有）。这里只放**名字**，不放 cookie 值。
+    netlog: NETLOG
+      ? {
+          requestCount: net.requests.length,
+          writeCount: net.writes.length,
+          writes: net.writes.map((w) => ({ tS: tOf(w.atMs), path: w.path, status: w.status, names: w.names })),
+          // 请求全量太长，只留「与变化发生过的那几个区间重合」的子集
+          requestsInChangeWindows: net.requests
+            .filter((r) => (attribution?.changes || []).some((c) => r.atMs >= (c.sinceMs ?? c.atMs) && r.atMs <= c.atMs))
+            .map((r) => ({ tS: tOf(r.atMs), method: r.method, path: r.path })),
+          writerSummary: attribution ? attribution.summary : null,
+          blindSpots: [
+            "Service Worker 自己发的请求可能不出现在 page 事件上 ⇒ 归因 unknown 不等于「没有这个请求」",
+            "页面脚本 document.cookie 赋值没有应答头 ⇒ 只会落到 unknown，无法指名",
+            "只记 pathname：丢 query、不记 body（避免把账号与票据写进证据文件）",
+          ],
+        }
+      : null,
     // ★ 诚实口径：本场只测**一个**平台、**一次**会话。
     caveat:
       "单场单站 ⇒ 只能证伪不能证实；" +
@@ -547,6 +715,26 @@ async function main() {
           `${c.host}:${c.name}  [${c.tag}]  rel=${rel}`,
       );
     }
+  }
+
+  // ★ 归因结果要**打印**出来：写在 JSON 里没人看，而这一栏正是「哪一类调用」的答案。
+  if (attribution) {
+    const s = attribution.summary;
+    log2(`\n  ★ 谁写的这张票（只在 --netlog 时有）`);
+    if (s.known === 0 && s.ambiguous === 0) {
+      log2(
+        `    全部 ${s.unknown} 次变化都**归不到**任何带 Set-Cookie 的响应` +
+          `\n    ⇒ 只可能是 document.cookie 或浏览器内部维护 ⇒ 本场仍答不了「哪一类调用」` +
+          `\n    ⇒ 别把 unknown 读成「站点没发请求」：它是「我没看见」`,
+      );
+    } else {
+      log2(`    指名 ${s.known} 次 / 存疑 ${s.ambiguous} 次 / 未知 ${s.unknown} 次`);
+      for (const p of s.byPath) log2(`      ${String(p.count).padStart(3)}×  ${p.path}`);
+      if (s.ambiguous > 0) {
+        log2(`    ⚠️ 有 ${s.ambiguous} 次落在同一区间里多个带 Set-Cookie 的响应之间 ⇒ 不能指名，别硬指。`);
+      }
+    }
+    log2(`    网络：请求 ${net.requests.length} 条，带 Set-Cookie 的响应 ${net.writes.length} 条`);
   }
   log2(`\n  证据：${OUT}`);
 }
