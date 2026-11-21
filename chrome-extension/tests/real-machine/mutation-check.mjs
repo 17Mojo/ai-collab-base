@@ -1552,6 +1552,7 @@ const MUTATIONS = [
       "而调用方看到的只是 Response timeout——又一次错误的归因方向。" +
       "⚠️ 2026-11-21 实测：N65 修复把判据从 `!isDisabled(button)` 改成了 `isDisabled(button)`" +
       "（空输入守卫）⇒ 原 find 串过时 ⇒ 变异**存活**且**不报错**",
+    target: "src/content/send-control.js",
     find: "  if (button && isDisabled(button)) {",
     replace: "  if (button && !isDisabled(button)) {",
     testFile: "send-control.test.mjs",

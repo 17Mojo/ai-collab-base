@@ -55,9 +55,15 @@
 - [x] 3.5 适配器矩阵 **109/125 passed, 2 failed, 14 skipped**
       ⇒ 那 2 条 failed 是 **kimi / yiyan 的 `getSendButton()` 契约** = **N59（open）** 的既有问题
       ⇒ **用 `git stash` 对比确认：解冻前也是 109/125、2 failed** ⇒ **不是解冻引入的**
-- [ ] 3.6 全量变异 **0 存活**（后台跑；需 `CODEBUDDY_SAFE_DELETE_ENABLED=0`
+- [ ] 3.6 全量变异（后台跑；需 `CODEBUDDY_SAFE_DELETE_ENABLED=0`
       —— 沙箱 safe-delete shim 会拦删除 214 文件的 `.mutation-tmp`，
       **这不是锚存活**，deepseek 那次也遇到过）
+- [ ] 3.7 ⚠️ **变异存活 1 条属 N59 既有范畴**（不是解冻引入）：
+      「runner 不读 fixture 的 data-expect-send-button 声明」
+      ⇒ 根因是 `judgeSendButtonCrossCheck` 在「真机与 mock 一致」时**直接返回 `pass`**
+      ⇒ **根本走不到「声明」判据** ⇒ 声明读取失效对它没有影响
+      ⇒ 这正是 N59 说的**自证循环的另一面**（「三方一致」让「声明有没有被读」不可观测）
+      ⇒ **不在本 change 范围**（解冻无关），已登记进 N59
 
 ## Phase 4 · 只读探针（**需要人扫码登录**）
 
