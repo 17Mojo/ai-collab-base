@@ -66,6 +66,11 @@ const argOf = (n, d) => {
   return h ? h.split("=")[1] : d;
 };
 const PLATFORM = argOf("platform", process.env.PLATFORM || "longcat");
+/**
+ * 「固定上游」的入口：指定一份**历史回执** ⇒ 从它取 6 个字段当上游。
+ * ⚠️ 不给这个参数 ⇒ **现场跑一次上游**（上游长度不可控 ⇒ 可能无判别力）。
+ */
+const UPSTREAM_FROM = argOf("upstream-from", process.env.UPSTREAM_FROM || "");
 const TOPIC = argOf("topic", process.env.TOPIC || "AI 智能体（Agent）到底是什么");
 const LEVEL = argOf("level", process.env.LEVEL || "普通上班族");
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -131,6 +136,42 @@ export function makeFusionOnlyPack(pack, variant) {
     metadata: { ...pack.metadata, version: `${pack.metadata.version}-ab-${variant}` },
     workflow: { steps: [step] },
   };
+}
+
+/**
+ * 从**历史回执**里读上游产出（6 个字段）。
+ *
+ * ## 为什么需要这个入口
+ *
+ * 「同批上游」有两种做法：
+ * - ① **现场跑一次上游**（`makeUpstreamPack`）⇒ 上游由**这次**的模型生成
+ *   ⇒ 长度不可控（可能偏短 ⇒ 两种模板都触发不了拒答 ⇒ **无判别力**）
+ * - ② **从某份历史回执里取** ⇒ 上游**固定**
+ *   ⇒ 特别是取**曾经失败过**的那份（长提示词能触发拒答）
+ *   ⇒ 变量只剩「模板长度」一个 ⇒ **才有判别力**
+ *
+ * @param {string} receiptPath - 回执 JSON 路径
+ * @returns {{upstream: Record<string,string>, lens: Record<string,number>, source: string}}
+ */
+export function loadUpstreamFromReceipt(receiptPath) {
+  const raw = JSON.parse(readFileSync(receiptPath, "utf-8"));
+  const out = (raw?.exec?.result?.output) || raw?.output || {};
+  const upstream = {};
+  const lens = {};
+  for (const k of UPSTREAM_FIELDS) {
+    if (typeof out[k] === "string" && out[k]) {
+      upstream[k] = out[k];
+      lens[k] = out[k].length;
+    }
+  }
+  const missing = UPSTREAM_FIELDS.filter((k) => !upstream[k]);
+  if (missing.length) {
+    throw new Error(
+      `回执 ${receiptPath} 里缺字段 ${missing.join(", ")} —— ` +
+        `无法用它做「固定上游」的对照（上游不完整 ⇒ 模板不等价）`,
+    );
+  }
+  return { upstream, lens, source: receiptPath };
 }
 
 /**
@@ -306,33 +347,60 @@ async function main() {
   const tabId = await resolveTabId(context, extId, spec);
   log("目标 tabId:", tabId);
 
-  // ── 阶段 ① 上游（7 步）────────────────────────────────────────────
-  log("── 阶段① 上游（7 步，只跑一次）──");
-  const upstreamPacks = [upstreamPack];
-  const imported = await importPacks(context, extId, upstreamPacks);
-  log("导入:", JSON.stringify(imported));
-  const t0 = Date.now();
-  const upstreamRun = await runPack(
-    context,
-    extId,
-    pack.metadata.pack_id,
-    { topic: TOPIC, target_audience_level: LEVEL },
-    tabId,
-  );
-  const upstreamMs = Date.now() - t0;
-  log(`上游完成：${upstreamMs}ms success=${upstreamRun?.success}`);
+  // ── 阶段 ① 上游 ────────────────────────────────────────────────────
+  //
+  // 两种模式：
+  // ① `--upstream-from=<回执路径>` ⇒ **固定上游**（从历史回执取 6 个字段）
+  //    ⇒ 上游长度**可控**（可取曾经失败过的那份）⇒ **才有判别力**
+  // ② 不给参数 ⇒ **现场跑一次上游**（7 步）
+  //    ⇒ 上游由这次模型生成 ⇒ 长度不可控 ⇒ 可能两种模板都不触发拒答
+  let upstream;
+  let upstreamLens;
+  let upstreamMs = 0;
+  let upstreamRun = null;
+  let upstreamSource;
 
-  const upstreamOut = upstreamRun?.result?.output || upstreamRun?.output || {};
-  const upstream = {};
-  for (const k of UPSTREAM_FIELDS) {
-    if (typeof upstreamOut[k] === "string") upstream[k] = upstreamOut[k];
-  }
-  const upstreamLens = Object.fromEntries(
-    UPSTREAM_FIELDS.map((k) => [k, (upstream[k] || "").length]),
-  );
-  log("上游产出长度:", JSON.stringify(upstreamLens));
-  if (!Object.keys(upstream).length) {
-    throw new Error(`上游没产出任何字段（success=${upstreamRun?.success}）`);
+  if (UPSTREAM_FROM) {
+    log("── 阶段① 固定上游（从历史回执取）──");
+    const loaded = loadUpstreamFromReceipt(UPSTREAM_FROM);
+    upstream = loaded.upstream;
+    upstreamLens = loaded.lens;
+    upstreamSource = loaded.source;
+    log("上游来源:", upstreamSource);
+    log("上游产出长度:", JSON.stringify(upstreamLens));
+    log(
+      `★ 上游合计 ${Object.values(upstreamLens).reduce((a, b) => a + b, 0)} 字` +
+        `（固定 ⇒ 两变体吃的是**同一批**内容）`,
+    );
+  } else {
+    log("── 阶段① 上游（7 步，现场跑一次）──");
+    const upstreamPacks = [upstreamPack];
+    const imported = await importPacks(context, extId, upstreamPacks);
+    log("导入:", JSON.stringify(imported));
+    const t0 = Date.now();
+    upstreamRun = await runPack(
+      context,
+      extId,
+      pack.metadata.pack_id,
+      { topic: TOPIC, target_audience_level: LEVEL },
+      tabId,
+    );
+    upstreamMs = Date.now() - t0;
+    log(`上游完成：${upstreamMs}ms success=${upstreamRun?.success}`);
+
+    const upstreamOut = upstreamRun?.result?.output || upstreamRun?.output || {};
+    upstream = {};
+    for (const k of UPSTREAM_FIELDS) {
+      if (typeof upstreamOut[k] === "string") upstream[k] = upstreamOut[k];
+    }
+    upstreamLens = Object.fromEntries(
+      UPSTREAM_FIELDS.map((k) => [k, (upstream[k] || "").length]),
+    );
+    log("上游产出长度:", JSON.stringify(upstreamLens));
+    if (!Object.keys(upstream).length) {
+      throw new Error(`上游没产出任何字段（success=${upstreamRun?.success}）`);
+    }
+    upstreamSource = "现场跑";
   }
 
   // ── 阶段 ② 变体 A（原版模板）─────────────────────────────────────
@@ -397,7 +465,13 @@ async function main() {
     level: LEVEL,
     profile: PROFILE,
     packId: pack.metadata.pack_id,
-    upstream: { ms: upstreamMs, success: upstreamRun?.success, lens: upstreamLens },
+    upstream: {
+      source: upstreamSource,
+      fixed: Boolean(UPSTREAM_FROM),
+      ms: upstreamMs,
+      success: upstreamRun?.success,
+      lens: upstreamLens,
+    },
     variantA: {
       label: "original（含 {{visual_content}}）",
       promptLen: promptLenA,

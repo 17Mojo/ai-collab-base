@@ -18,12 +18,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import {
   makeFusionOnlyPack,
   makeUpstreamPack,
+  loadUpstreamFromReceipt,
   judgeFusion,
   judgeAB,
   promptLengthOf,
@@ -168,5 +169,70 @@ test("★ 每条结论都带 verdict（certain / inconclusive / contradiction）
       ["certain", "inconclusive", "contradiction"].includes(f.verdict),
       `verdict 非法: ${f.verdict}`,
     );
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 4 · ★ 固定上游：从历史回执取 6 个字段
+//
+// 「现场跑上游」的长度不可控 ⇒ 可能两种模板**都**触发不了拒答 ⇒ **无判别力**
+// ⇒ 需要「**固定上游**」：取**曾经失败过**的那份 ⇒ 上游能触发拒答
+//   ⇒ 变量只剩「模板长度」一个。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 固定上游：能从回执里取到 6 个字段", () => {
+  const receipt = fileURLToPath(
+    new URL(
+      "../../collaboration/results/real-machine-runs/evidence/L2-longcat-auto-2026-11-11.fix3.json",
+      import.meta.url,
+    ),
+  );
+  const r = loadUpstreamFromReceipt(receipt);
+  assert.equal(Object.keys(r.upstream).length, 6);
+  assert.ok(r.lens.explanation_text > 0);
+  assert.ok(r.lens.visual_content > 0);
+  assert.match(r.source, /L2-longcat-auto-2026-11-11\.fix3\.json/);
+});
+
+test("★ 固定上游：总长度就是那份失败轮的长度（2351 字）", () => {
+  const receipt = fileURLToPath(
+    new URL(
+      "../../collaboration/results/real-machine-runs/evidence/L2-longcat-auto-2026-11-11.fix3.json",
+      import.meta.url,
+    ),
+  );
+  const r = loadUpstreamFromReceipt(receipt);
+  const total = Object.values(r.lens).reduce((a, b) => a + b, 0);
+  assert.equal(total, 2351, `固定上游应为 2351 字，实际 ${total}`);
+});
+
+test("★ 固定上游：A 的提示词应与那份失败轮**等长**（同输入同模板）", () => {
+  const receipt = fileURLToPath(
+    new URL(
+      "../../collaboration/results/real-machine-runs/evidence/L2-longcat-auto-2026-11-11.fix3.json",
+      import.meta.url,
+    ),
+  );
+  const { upstream } = loadUpstreamFromReceipt(receipt);
+  const A = makeFusionOnlyPack(PACK, "original");
+  const lenA = promptLengthOf(A, upstream);
+  // 原版的模板 = 出厂原版 ⇒ 长度应与历史失败轮当时的提示词长度一致（≈2437）
+  assert.ok(lenA > 2300 && lenA < 2500, `A 的提示词长度应 ≈2437，实际 ${lenA}`);
+});
+
+test("★ 固定上游：缺字段的回执必须**报错**（上游不完整 ⇒ 模板不等价）", () => {
+  const tmp = fileURLToPath(new URL("./.tmp-bad-receipt.json", import.meta.url));
+  writeFileSync(
+    tmp,
+    JSON.stringify({ exec: { result: { output: { hook_statement: "只有这一个" } } } }),
+  );
+  try {
+    assert.throws(
+      () => loadUpstreamFromReceipt(tmp),
+      /缺字段/,
+      "缺字段必须报错 —— 否则会拿**不等价**的输入做对照",
+    );
+  } finally {
+    rmSync(tmp, { force: true });
   }
 });
