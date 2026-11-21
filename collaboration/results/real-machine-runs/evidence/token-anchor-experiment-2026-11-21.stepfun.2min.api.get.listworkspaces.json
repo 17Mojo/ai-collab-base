@@ -1,0 +1,1143 @@
+{
+  "generatedAt": "2026-11-21T14:23:30.920Z",
+  "kind": "token-anchor-experiment",
+  "platform": "stepfun",
+  "url": "https://studio.stepfun.com/",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "plannedMinutes": 2,
+  "intervalS": 10,
+  "tailWindowS": 15,
+  "startedAt": "2026-11-21T14:21:29.571Z",
+  "openToCloseS": 120,
+  "closeAfterMs": 1795271010919,
+  "sampleCount": 13,
+  "samples": [
+    {
+      "tag": "open+0",
+      "atMs": 1795270890597,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-16T04:33:43.249Z",
+          "fp": "82cef750",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-16T04:33:43.249Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+10s",
+      "atMs": 1795270900602,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+20s",
+      "atMs": 1795270910607,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+30s",
+      "atMs": 1795270920670,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+40s",
+      "atMs": 1795270930675,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+50s",
+      "atMs": 1795270940679,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+60s",
+      "atMs": 1795270950682,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+70s",
+      "atMs": 1795270960684,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+80s",
+      "atMs": 1795270970687,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+90s",
+      "atMs": 1795270980689,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+100s",
+      "atMs": 1795270990690,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "open+110s",
+      "atMs": 1795271000693,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    },
+    {
+      "tag": "pre-close",
+      "atMs": 1795271010695,
+      "items": [
+        {
+          "host": ".apollo.auto",
+          "name": "BDUSS",
+          "expiresAt": "2026-12-21T07:21:42.684Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".baidu.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-12-26T07:21:39.423Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_token",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "de661f02",
+          "len": 600
+        },
+        {
+          "host": ".tencent.com",
+          "name": "hy_user",
+          "expiresAt": "2027-01-20T07:20:55.828Z",
+          "fp": "3c030569",
+          "len": 32
+        },
+        {
+          "host": ".yoojia.com",
+          "name": "BDUSS",
+          "expiresAt": "2027-11-21T07:21:39.838Z",
+          "fp": "220fa257",
+          "len": 192
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "82a2a388",
+          "len": 656
+        },
+        {
+          "host": "account.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-17T08:37:09.461Z",
+          "fp": "6dd2d335",
+          "len": 40
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_refresh_token",
+          "expiresAt": "2027-05-20T07:10:28.000Z",
+          "fp": "aa918b22",
+          "len": 364
+        },
+        {
+          "host": "chatglm.cn",
+          "name": "chatglm_token",
+          "expiresAt": "2026-12-21T07:10:28.000Z",
+          "fp": "beb27485",
+          "len": 363
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Token",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "101326d4",
+          "len": 656
+        },
+        {
+          "host": "studio.stepfun.com",
+          "name": "Oasis-Webid",
+          "expiresAt": "2027-09-15T04:58:10.656Z",
+          "fp": "fed483d3",
+          "len": 40
+        }
+      ],
+      "guests": {}
+    }
+  ],
+  "action": "api",
+  "actionAtS": 30,
+  "actions": [
+    {
+      "type": "api",
+      "url": "/api/step.openapi.devcenter.AIStudio/ListStudioWorkspaces",
+      "method": "GET",
+      "atMs": 1795270920668,
+      "atS": 30,
+      "status": 401,
+      "ms": 52,
+      "len": 228
+    }
+  ],
+  "api": {
+    "url": "/api/step.openapi.devcenter.AIStudio/ListStudioWorkspaces",
+    "method": "GET"
+  },
+  "profileKindAtOpen": "unknown",
+  "profileKindAtClose": "unknown",
+  "verdict": "anchor-open",
+  "why": "1 次变化都发生在距关闭 > 15s 的位置⇒ 锚在**会话开头一侧**（打开之后按时间推进），不是关闭触发",
+  "changes": [
+    {
+      "host": "studio.stepfun.com",
+      "name": "Oasis-Token",
+      "kind": "value-changed",
+      "atMs": 1795270900602,
+      "tag": "open+10s",
+      "toEndS": 110,
+      "lenFrom": 656,
+      "lenTo": 656
+    }
+  ],
+  "caveat": "单场单站 ⇒ 只能证伪不能证实；且本脚本主动开浏览器 ⇒ 跑完后同一时段的 token-watch 观测数据必须作废。"
+}

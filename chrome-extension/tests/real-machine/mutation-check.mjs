@@ -2384,6 +2384,17 @@ const MUTATIONS = [
     testFile: "token-anchor-experiment.test.mjs",
     expectTest: "★★★ 只有首次签发 ⇒ `bootstrap-only`，**不许**当成 `anchor-open`",
   },
+  {
+    name: "N71 API 探针放行外部 URL（会把已登录的 cookie 送到别的域）",
+    why:
+      "探针带 `credentials: include`。放行 `//evil.com/x` 这类协议相对 URL，" +
+      "浏览器会解析成外部域名 ⇒ **凭据外泄**，且实验看起来一切正常。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: "  if (s.startsWith(\"//\")) return false; // 协议相对 ⇒ 会被解析成外部域名",
+    replace: "  // （变异：删掉这条门槛）",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 探针只放行同源绝对路径（挡外部域与协议相对）",
+  },
 ];
 
 /**

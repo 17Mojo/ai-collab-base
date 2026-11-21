@@ -111,6 +111,9 @@ const TAIL_WINDOW_S = Number(argOf("tail-window", 15));
 const ACTION = argOf("action", "none");
 /** 动作发生在会话的第几秒（默认 1/3 处：离两头都远，免得与「尾段」混淆）。 */
 const ACTION_AT_S = Number(argOf("action-at", 0)) || Math.round((MINUTES * 60) / 3);
+/** `--action=api` 时打哪个接口（**只允许同源路径**，见 `isSafeProbeUrl`）。 */
+const API_URL = argOf("api", "");
+const API_METHOD = String(argOf("method", "GET")).toUpperCase();
 /**
  * 给证据文件名加一段标签。**必须用它区分 profile 状态**：
  * 登录态与游客态是**两个不同的实验**，同名会把前一场静默覆盖。
@@ -122,17 +125,42 @@ const OUT = argOf(
   // 而「空闲」与「有动作」是**两个不同的实验**。
   // 不带它们，一次冒烟会把一次正式实验**静默覆盖** ⇒ 事后只剩一个数字，
   // 却分不清它是哪个参数、哪种条件下得出的。
-  `${EVIDENCE_DIR}/token-anchor-experiment-${new Date().toISOString().slice(0, 10)}.${PLATFORM}.${MINUTES}min.${ACTION}${TAG ? `.${TAG}` : ""}.json`,
+  `${EVIDENCE_DIR}/token-anchor-experiment-${new Date().toISOString().slice(0, 10)}.${PLATFORM}.${MINUTES}min.${ACTION}${
+    ACTION === "api" ? `.${API_METHOD.toLowerCase()}` : ""
+  }${TAG ? `.${TAG}` : ""}.json`,
 );
 
-const URL_OF = SITE_URLS[PLATFORM];
+/**
+ * 允许用 `--url` 覆盖站点地址。
+ *
+ * ⚠️ 存在的理由：同一平台的**凭据域**与**站点域**可能不同（stepfun 的
+ * `Oasis-Token` 在 `studio.stepfun.com`，而默认站点是 `chat.stepfun.com`）。
+ * 探针是同源 fetch，若打错 host，cookie 根本不会被带上 ⇒ **假阴性**，
+ * 看起来像「API 调用不触发换票」，其实那一枪打空了。
+ */
+const URL_OF = argOf("url", SITE_URLS[PLATFORM]);
 if (!URL_OF) {
   console.error(`未知平台 ${PLATFORM}；可选：${Object.keys(SITE_URLS).join(" / ")}`);
   process.exit(2);
 }
-if (!["none", "reload"].includes(ACTION)) {
-  console.error(`未知动作 ${ACTION}；可选：none / reload`);
+if (!["none", "reload", "api"].includes(ACTION)) {
+  console.error(`未知动作 ${ACTION}；可选：none / reload / api`);
   process.exit(2);
+}
+if (ACTION === "api") {
+  if (!API_URL) {
+    console.error("--action=api 需要 --api=/some/path");
+    process.exit(2);
+  }
+  if (!isSafeProbeUrl(API_URL)) {
+    console.error(`❌ 探针只允许同源绝对路径（/...），收到 ${API_URL}`);
+    console.error("   原因：探针带 credentials:include，跨域就是凭据外泄。");
+    process.exit(2);
+  }
+  if (!["GET", "POST"].includes(API_METHOD)) {
+    console.error(`未知方法 ${API_METHOD}；只允许 GET / POST（不提供写操作）`);
+    process.exit(2);
+  }
 }
 
 /**
@@ -206,6 +234,26 @@ export function profileKindOf(guests = {}) {
   if (vals.some((v) => v === false)) return "logged-in";
   if (vals.some((v) => v === true)) return "guest";
   return "unknown";
+}
+
+/**
+ * 探针 URL 只允许**同源绝对路径**。
+ *
+ * ## 为什么这条必须是硬门槛
+ *
+ * 探针会带着 `credentials: "include"` 发出去。若允许填任意 URL，
+ * 一次手误（或复制粘贴错）就能把**已登录的 cookie 送到别的域**——
+ * 那不是实验失误，是凭据外泄。所以这里只放行 `/...`，
+ * 并且**挡掉 `//host`**（协议相对 URL 在浏览器里会被解析成外部域名）。
+ *
+ * @param {string} u
+ * @returns {boolean}
+ */
+export function isSafeProbeUrl(u) {
+  const s = String(u ?? "");
+  if (!s.startsWith("/")) return false; // 绝对 URL / 相对路径一律拒
+  if (s.startsWith("//")) return false; // 协议相对 ⇒ 会被解析成外部域名
+  return true;
 }
 
 /**
@@ -403,7 +451,39 @@ async function main() {
         if (ACTION === "reload") {
           await page.reload({ waitUntil: "domcontentloaded", timeout: 60_000 });
         }
-        actions.push({ type: ACTION, atMs: Date.now(), atS });
+        if (ACTION === "api") {
+          // ★ 探针：同源 + include credentials ⇒ 与站点自己的 XHR 走同一套 cookie。
+          //   只记 status / 耗时 / 响应长度，**不记响应体**（里面可能有账号数据）。
+          const r = await page.evaluate(
+            async ({ url, method }) => {
+              const t0 = performance.now();
+              try {
+                const res = await fetch(url, {
+                  method,
+                  credentials: "include",
+                  headers: method === "POST" ? { "content-type": "application/json" } : undefined,
+                  body: method === "POST" ? "{}" : undefined,
+                });
+                const text = await res.text();
+                return { status: res.status, ms: Math.round(performance.now() - t0), len: text.length };
+              } catch (e) {
+                return { error: String(e && e.message ? e.message : e) };
+              }
+            },
+            { url: API_URL, method: API_METHOD },
+          );
+          actions.push({
+            type: "api",
+            url: API_URL,
+            method: API_METHOD,
+            atMs: Date.now(),
+            atS,
+            ...r,
+          });
+          log(`  >>> 探针 ${API_METHOD} ${API_URL} ⇒ status=${r.status ?? r.error} len=${r.len ?? "-"} ${r.ms ?? ""}ms`);
+        } else {
+          actions.push({ type: ACTION, atMs: Date.now(), atS });
+        }
         log(`  >>> 动作「${ACTION}」@ +${atS}s`);
         actionDone = true;
       }
@@ -441,6 +521,7 @@ async function main() {
     action: ACTION,
     actionAtS: ACTION === "none" ? null : ACTION_AT_S,
     actions,
+    api: ACTION === "api" ? { url: API_URL, method: API_METHOD } : null,
     // ★ 本场是登录态还是游客态（第五/六轮都是 logged-in ⇒ no-change 不能外推）
     profileKindAtOpen: profileKindOf(samples[0]?.guests || {}),
     profileKindAtClose: profileKindOf(samples[samples.length - 1]?.guests || {}),

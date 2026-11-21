@@ -18,6 +18,7 @@ import {
   jwtPayloadOf,
   guestFlagsOf,
   profileKindOf,
+  isSafeProbeUrl,
 } from "./real-machine/token-anchor-experiment.mjs";
 
 const jwt = (payload) =>
@@ -195,4 +196,21 @@ test("★ 坏 JWT 不抛（payload 解析失败返回 null）", () => {
   assert.equal(jwtPayloadOf("not-a-jwt"), null);
   assert.equal(jwtPayloadOf("x.%%%.y"), null);
   assert.deepEqual(jwtPayloadOf(jwt({ a: 1 })), { a: 1 });
+});
+
+// ── API 探针的同源门槛 ────────────────────────────────────────────
+//
+// 探针带 `credentials: "include"` 发出去。若允许任意 URL，一次复制粘贴错
+// 就能把**已登录的 cookie 送到别的域** —— 那不是实验失误，是凭据外泄。
+
+test("★★★ 探针只放行同源绝对路径（挡外部域与协议相对）", () => {
+  assert.equal(isSafeProbeUrl("/api/x"), true);
+  assert.equal(isSafeProbeUrl("/api/step.openapi.devcenter.AIStudio/ListStudioWorkspaces"), true);
+
+  assert.equal(isSafeProbeUrl("//evil.com/x"), false, "协议相对 ⇒ 会被解析成外部域名");
+  assert.equal(isSafeProbeUrl("https://evil.com/x"), false, "绝对 URL ⇒ 拒");
+  assert.equal(isSafeProbeUrl("http://evil.com/x"), false);
+  assert.equal(isSafeProbeUrl("api/x"), false, "相对路径 ⇒ 拒（解析结果不可控）");
+  assert.equal(isSafeProbeUrl(""), false);
+  assert.equal(isSafeProbeUrl(null), false);
 });
