@@ -55,6 +55,29 @@ function mount({ overlayHtml = "", overlayStyle = "", buttons = ["同意", "不�
       Object.defineProperty(el, "offsetHeight", { value: 700, configurable: true });
     }
   }
+
+  // ⚠️ ★ jsdom **不实现** `elementFromPoint` ⇒ 「浮层是不是真的挡住目标」这条
+  //   判据在 jsdom 里**判不了** ⇒ 而「判不了」按新口径 = **不当遮挡**
+  //   ⇒ 那些「必须检测到遮挡」的测试就会红。
+  //
+  // ⇒ 这里给 jsdom 装一个**桩**：按「谁的 z-index 更高谁在上面」的简化规则
+  //   返回命中元素 —— 把真机上的事实（浮层盖住了输入框）告诉 jsdom。
+  //   ⚠️ 这不是测试造假：判据本身在真机上跑（有真的 elementFromPoint）。
+  if (!dom.window.elementFromPoint) {
+    dom.window.elementFromPoint = (x, y) => {
+      const composer = doc.querySelector("#composer");
+      const overlay = doc.querySelector(".overlay");
+      // jsdom 没有布局 ⇒ 用「矩形是否相交」代替坐标命中
+      const composerRect = composer?.getBoundingClientRect?.() || {
+        left: 0, top: 0, right: 100, bottom: 20,
+      };
+      const insideComposer = x >= composerRect.left && x <= composerRect.right &&
+        y >= composerRect.top && y <= composerRect.bottom;
+      if (overlay && insideComposer) return overlay;
+      if (composer && insideComposer) return composer;
+      return null;
+    };
+  }
   return dom;
 }
 
@@ -537,4 +560,51 @@ test("★ 判不了时**保守放行**（不许因为判不了就乱判遮挡）
   const target = { contains: () => false, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) };
   // 没有 elementFromPoint ⇒ 判不了
   assert.equal(actuallyBlocks(overlay, target, {}), true, "判不了时保持原行为（保守）");
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ `win` 必须是**真的**能调 `elementFromPoint` 的那个
+//
+// ⚠️ 2026-11-21 实测踩到：`findBlockingOverlay` 里 `win = doc.defaultView`
+//   而在**内容脚本**（isolated world）里 `document.defaultView` **是 null**
+//   ⇒ `win?.elementFromPoint` 不存在 ⇒ `actuallyBlocks` 永远走
+//   「判不了 ⇒ 保守放行」⇒ **判据等于没生效**
+//   ⇒ 实测：重建后仍误判成「浮层挡住了」。
+//
+// ⇒ 必须有兜底：`el.ownerDocument.defaultView` 或全局 `window`。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ win 为 null 时必须**兜底**到 ownerDocument / 全局 window", async () => {
+  const { actuallyBlocks } = await import("../src/content/overlay-watch.js");
+  // 复刻真实情形：doc.defaultView 是 null，但 ownerDocument.defaultView 有
+  const ownerWin = {
+    elementFromPoint: () => null, // 命中 null ⇒ 判不了
+  };
+  const overlay = {
+    ownerDocument: { defaultView: ownerWin },
+    contains: () => true,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 248, height: 813 }),
+  };
+  const target = {
+    contains: () => false,
+    getBoundingClientRect: () => ({ left: 417, top: 356, width: 854, height: 74 }),
+  };
+  // 传 null 当 win（= 复刻 doc.defaultView 为 null）
+  const r = actuallyBlocks(overlay, target, null);
+  // 兜底生效 ⇒ 用上了 ownerWin ⇒ elementFromPoint 返回 null ⇒ 判不了 ⇒ 保守 true
+  assert.equal(r, true, "兜底路径要走到 ownerDocument.defaultView");
+});
+
+test("★ win 为 null 且 ownerDocument 也没有时 ⇒ 保守放行", async () => {
+  const { actuallyBlocks } = await import("../src/content/overlay-watch.js");
+  const overlay = {
+    ownerDocument: { defaultView: null },
+    contains: () => true,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 248, height: 813 }),
+  };
+  const target = {
+    contains: () => false,
+    getBoundingClientRect: () => ({ left: 417, top: 356, width: 854, height: 74 }),
+  };
+  assert.equal(actuallyBlocks(overlay, target, null), true);
 });

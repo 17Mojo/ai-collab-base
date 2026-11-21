@@ -111,12 +111,35 @@ export function isLoginWall(overlay) {
  * @returns {boolean}
  */
 export function actuallyBlocks(el, target, win) {
-  if (!el || !target || !win?.elementFromPoint) return true; // 判不了 ⇒ 不拦（保守）
+  // ⚠️ ★★ 2026-11-21 实测踩到：`win` 传的是 `doc.defaultView`，
+  //   而在**内容脚本**（isolated world）里 `document.defaultView` **是 null**
+  //   ⇒ `win?.elementFromPoint` 不存在 ⇒ 永远走「判不了 ⇒ 保守放行」
+  //   ⇒ **判据等于没生效**（实测：重建后仍误判成遮挡）。
+  // ⇒ 兜底：从元素自己的 `ownerDocument.defaultView` 取，或用全局 `window`。
+  // ⚠️ ★★ isolated world 里 `document.defaultView` 与 `el.ownerDocument.defaultView`
+  //   **都可能是 null**（实测：内容脚本里 `document` 是隔离世界的文档）
+  //   ⇒ 兜底必须一路落到**全局 `window`**（isolated world 里有自己的 window）
+  const w =
+    win?.elementFromPoint
+      ? win
+      : el?.ownerDocument?.defaultView?.elementFromPoint
+        ? el.ownerDocument.defaultView
+        : typeof window !== "undefined" && window.elementFromPoint
+          ? window
+          : null;
+  if (!el || !target || !w?.elementFromPoint) {
+    // ⚠️ 判不了 ⇒ **不拦**（保守方向要反过来了）：
+    //   「判不出它挡没挡」⇒ **不能**说它挡住了
+    //   ⇒ 否则又回到原来的误判（2026-11-21 实测：侧边栏被误判成遮挡）。
+    // ⇒ 只有**确证挡住**才算遮挡。
+    console.debug("[overlay-debug] elementFromPoint 不可用 ⇒ 判不出挡没挡 ⇒ 不当遮挡");
+    return false;
+  }
   const rect = target.getBoundingClientRect?.();
   if (!rect || !rect.width || !rect.height) return true;
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
-  const top = win.elementFromPoint(cx, cy);
+  const top = w.elementFromPoint(cx, cy);
   if (!top) return true;
   // 命中的是 target 自己或它的后代 ⇒ 没被挡
   if (top === target || target.contains?.(top)) return false;
@@ -171,6 +194,24 @@ export function findBlockingOverlay(target, doc = document) {
     //
     // ⇒ 补判据：取目标中心点 ⇒ `elementFromPoint` 命中的是不是这个浮层
     //   ⇒ 是 ⇒ 才算真的挡住。
+    // 🔍 临时诊断（2026-11-21）：把判据的中间量打出来
+    try {
+      const _r = target?.getBoundingClientRect?.();
+      const _w = win?.elementFromPoint
+        ? win
+        : el?.ownerDocument?.defaultView?.elementFromPoint
+          ? el.ownerDocument.defaultView
+          : null;
+      const _top = _w && _r ? _w.elementFromPoint(_r.left + _r.width / 2, _r.top + _r.height / 2) : null;
+      console.debug(
+        `[overlay-debug] 候选=${String(el.className).slice(0, 40)} ` +
+          `target=${target?.tagName} rect=${_r ? `${Math.round(_r.left)},${Math.round(_r.top)} ${Math.round(_r.width)}x${Math.round(_r.height)}` : "无"} ` +
+          `win?=${!!_w} top=${_top ? `${_top.tagName}.${String(_top.className).slice(0, 30)}` : "null"} ` +
+          `isTarget=${!!(_top && (_top === target || target?.contains?.(_top)))} ` +
+          `inEl=${!!(_top && (el === _top || el.contains?.(_top)))}`,
+      );
+    } catch {}
+
     if (!actuallyBlocks(el, target, win)) continue;
 
     const buttons = [...el.querySelectorAll("button, [role='button']")]
