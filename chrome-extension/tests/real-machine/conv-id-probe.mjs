@@ -37,6 +37,8 @@
  */
 
 import { chromium } from "playwright";
+import { launchGuardedContext } from "./profile-lock.mjs";
+import { guardPlatforms } from "./freeze-guard.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -121,11 +123,23 @@ export function judgeConvIdProbe(before, after) {
 
 async function main() {
   const selectors = NEW_CHAT_SELECTORS[PLATFORM] || [];
-  const ctx = await chromium.launchPersistentContext(PROFILE, {
-    headless: false,
-    viewport: null,
-  });
-  const page = await ctx.newPage();
+
+  // ── 冻结闸门：必须在启动浏览器之前（2026-11-21）────────────────────
+  //
+  // 本探针会**打开站点页面** ⇒ 必须过冻结闸门。
+  // ⚠️ longcat 是**冻结平台** ⇒ 默认会被拦（这是对的）。
+  //   要跑它需要 `ALLOW_FROZEN=1`（用户明确授权后才可在命令行加）。
+  guardPlatforms({ platform: PLATFORM });
+
+  // ★ 带锁入口（N71①）：共享 profile 必须互斥，
+  //   否则两个实例同时开 ⇒ 互相抹 cookie ⇒ 登录态被无声抹掉。
+  const context = await launchGuardedContext(
+    chromium,
+    PROFILE,
+    { headless: false, viewport: null },
+    { purpose: `conv-id-probe(${PLATFORM})` },
+  );
+  const page = await context.newPage();
 
   const read = async () =>
     page.evaluate((sels) => {
@@ -178,7 +192,7 @@ async function main() {
   console.log("点之后:", JSON.stringify(after));
   console.log("★ 结论:", judged.verdict, "——", judged.why);
   console.log("已写:", OUT);
-  await ctx.close();
+  await context.close();
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
