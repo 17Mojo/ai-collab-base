@@ -2165,18 +2165,10 @@ const MUTATIONS = [
     testFile: "token-watch-verdict.test.mjs",
     expectTest: "★★★ 事件发生在写入**之后** 39 秒 ⇒ **不算对齐**（不能把结果当原因）",
   },
-  {
-    name: "N71 判定器把同一秒的多条 cookie 数成多个样本（虚增证据量）",
-    why:
-      "同一个事件往往一次改写多条 cookie（chatglm 的 chatglm_token 与 " +
-      "chatglm_refresh_token 是**同一秒**写进去的）⇒ 不去重就会把「1 次事件」" +
-      "数成「2 条样本」，让「坐实」的门槛被悄悄绕过。",
-    target: "real-machine/token-watch-verdict.mjs",
-    find: "  const passiveEvents = [...new Set(passive.map((p) => p.writtenAt))];",
-    replace: "  const passiveEvents = passive.map((p) => p.writtenAt);",
-    testFile: "token-watch-verdict.test.mjs",
-    expectTest: "★★ 同一秒写的多条 cookie 只算 **1 个事件**（不是 2 条样本）",
-  },
+  // ⚠️ 2026-11-21：原锚「同一秒的多条 cookie 数成多个样本」已**退役** ——
+  //   它的 find 字符串（`new Set(passive.map(...))`）已被「事件簇」取代，
+  //   锚会「静默失效」（找不到片段 = 不会变红，但也不再守护任何东西）。
+  //   ⇒ 守护已由下面那条「事件簇退回按时刻去重」接手（覆盖面更宽：同秒与同会话都管）。
   {
     name: "N71 判定器把「坐实」的门槛降回 1 个事件",
     why:
@@ -2225,6 +2217,57 @@ const MUTATIONS = [
     replace: "      const deepInSession = true;",
     testFile: "token-watch-verdict.test.mjs",
     expectTest: "★★ 相位判据：会话**开头**的写入不算被动证据（可能是登录那一刻）",
+  },
+  {
+    name: "N80 `stolen` 按「小偷的 pid」配对会话（受害者永不关闭）",
+    why:
+      "日志实测 11 条 stolen 全部形如 { pid: 30064, previousPid: 29549 }：" +
+      "**pid = 抢到锁的人**，`previousPid` = **被抢的人**。" +
+      "按 `e.pid` 配对 ⇒ ① 受害者会话永不关闭（看着像「泄漏」）" +
+      "② 小偷的 stolen 事件配不到自己的 acquire ⇒ 被丢弃 " +
+      "③ 小偷之后的 release 也没有 acquire 可配 ⇒ 也丢弃 " +
+      "⇒ ⇒ 11 条 stolen **一条都没被用上**，stolen 之后的会话在模型里全部隐身。",
+    target: "real-machine/token-watch-offline.mjs",
+    find: '      const victimPid = e.event === "stolen" ? (e.previousPid ?? e.pid) : e.pid;',
+    replace: "      const victimPid = e.pid;",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★★ `stolen` 关的是**被抢的人**（previousPid），同时给小偷开会话",
+  },
+  {
+    name: "N71 事件簇退回「按写入时刻去重」（同一次换票被数成多个样本）",
+    why:
+      "实测 stepfun 的 3 条 cookie 写在**同一会话内**、跨度 **27 秒** —— 那是一次换票。" +
+      "按时刻去重会把它们数成 **3 个独立样本** ⇒ 「坐实」门槛被悄悄绕过。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "  const passiveEvents = clusterEvents(passive);",
+    replace: "  const passiveEvents = [...new Set(passive.map((p) => p.writtenAt))];",
+    testFile: "token-watch-verdict.test.mjs",
+    // ⚠️ 指向**走 judgeObservation 的那条**，不是纯函数那条 ——
+    //   只测 `clusterEvents` 挡不住「接线被换掉」（变异检查实测发现）。
+    expectTest: "★★★ 走 `judgeObservation` 的聚类：同会话 27 秒 3 条 ⇒ 被动事件簇只有 1 个",
+  },
+  {
+    name: "N71 把「都没有会话信息」的条目凑成一簇",
+    why:
+      "分组键一旦退化成「全都是 null 就算同组」，几次**互不相干**的变化会被凑成 1 个事件" +
+      "⇒ 又一次凭「没有证据」制造证据。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "    p.sessionPid != null ? `s:${p.sessionPid}` : `t:${p.writtenAt}`;",
+    replace: "    `s:${p.sessionPid}`;",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★ 没有会话信息的两条（相隔 30 秒、在窗口内）⇒ 仍是 **2 簇**",
+  },
+  {
+    name: "N71 拿 `reissued` 的**有效期**去做时间对齐（算一个不存在的时刻）",
+    why:
+      "`reissued` 变化的 `to` 是**新的 expires**，不是「写入时刻」。" +
+      "拿它对齐会得出「reissued 0/8 对齐（人主动登录造成）」——" +
+      "这句解释是**错的**：不是「人登录所以对不上」，而是**这个字段不该被对齐**。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "      if (kind === \"reissued\") {",
+    replace: "      if (false) {",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★ `reissued` **不参与对齐**（它的 `to` 是有效期，不是写入时刻）",
   },
 ];
 

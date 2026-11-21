@@ -212,14 +212,43 @@ export function buildSessions(events = []) {
         stolen: false,
       });
     } else if (e.event === "release" || e.event === "stolen") {
-      const s = open.get(e.pid);
-      if (!s) continue; // 没有对应 acquire 的孤儿事件 ⇒ 忽略
-      s.to = t;
-      s.toAt = e.at;
-      s.closed = true;
-      s.stolen = e.event === "stolen";
-      sessions.push(s);
-      open.delete(e.pid);
+      // ★★★ 2026-11-21 修：`stolen` 的 `pid` 是**小偷**，不是受害者。
+      //
+      // ⚠️ 实测踩到：日志里 11 条 `stolen` 全部形如
+      //     { pid: 30064, previousPid: 29549, event: "stolen", why: "持有进程已不存在" }
+      //   即 **pid = 抢到锁的人**，`previousPid` = **被抢的人**。
+      //
+      //   而旧实现按 `e.pid` 去配对 ⇒
+      //     ① 受害者的会话**永远关不上**（看起来像「泄漏」）
+      //     ② 小偷的 `stolen` 事件**配不到自己的 acquire** ⇒ 被 `continue` 丢掉
+      //     ③ 小偷之后的 `release` 也没有 acquire 可配 ⇒ 也丢掉
+      //   ⇒ ⇒ **11 条 stolen 一条都没被用上**，所有 stolen 之后的会话在模型里都是隐身的。
+      //
+      //   ⇒ 正确语义：**关掉 `previousPid` 的会话，然后给小偷开一个新会话**
+      //     （小偷在这一刻确实拿到了锁 —— 这是同一次事件里的两件事）。
+      const victimPid = e.event === "stolen" ? (e.previousPid ?? e.pid) : e.pid;
+      const s = open.get(victimPid);
+      if (s) {
+        s.to = t;
+        s.toAt = e.at;
+        s.closed = true;
+        s.stolen = e.event === "stolen";
+        sessions.push(s);
+        open.delete(victimPid);
+      }
+      // 小偷从这一刻开始持锁 ⇒ 开新会话（若它本来就在持锁，保留更早的那个）
+      if (e.event === "stolen" && victimPid !== e.pid && !open.has(e.pid)) {
+        open.set(e.pid, {
+          pid: e.pid,
+          purpose: e.purpose || "",
+          from: t,
+          fromAt: e.at,
+          to: null,
+          toAt: null,
+          closed: false,
+          stolen: false,
+        });
+      }
     }
   }
   // 剩下的 = 从未 release 的会话（锁泄漏）

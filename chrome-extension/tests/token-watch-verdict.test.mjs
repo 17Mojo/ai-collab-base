@@ -34,6 +34,8 @@ import {
   ALIGN_WINDOW_S,
   ALIGN_PRE_TOLERANCE_S,
   LOGIN_PHASE_MAX_S,
+  CLUSTER_WINDOW_S,
+  clusterEvents,
   QUIET_WINDOW_H,
 } from "./real-machine/token-watch-verdict.mjs";
 import {
@@ -403,4 +405,138 @@ test("★ `attachSessionCoverage` 是**纯函数**：不改原 rounds（证据�
     undefined,
     "原数组必须保持原样 —— 证据记的是「当时看到了什么」",
   );
+});
+
+
+// ─────────────────────────────────────────────────────────────
+// ★★★ `stolen` 的 pid 语义（2026-11-21 再修）
+//
+// 日志实测：11 条 stolen 全部形如
+//   { pid: 30064, previousPid: 29549, event: "stolen" }
+// ⇒ **pid = 抢到锁的人**，`previousPid` = **被抢的人**。
+// 旧实现按 `e.pid` 配对 ⇒ 受害者会话永不关闭（误判成「泄漏」），
+// 小偷的 stolen 事件配不到自己的 acquire ⇒ 被丢弃 ⇒ 11 条一条没用上。
+// ─────────────────────────────────────────────────────────────
+
+test("★★★ `stolen` 关的是**被抢的人**（previousPid），同时给小偷开会话", () => {
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 111, event: "acquire", purpose: "victim" },
+    // 111 没有 release —— 它挂了，被 222 抢走
+    { at: "2026-01-01T00:10:00.000Z", pid: 222, event: "stolen", previousPid: 111, purpose: "thief" },
+    { at: "2026-01-01T00:20:00.000Z", pid: 222, event: "release", purpose: "thief" },
+  ];
+  const ss = buildSessions(events);
+  assert.equal(ss.filter((x) => !x.closed).length, 0, "不许再有「泄漏」的会话");
+  const victim = ss.find((x) => x.pid === 111);
+  assert.equal(victim.closed, true, "受害者的会话被 stolen 关掉");
+  assert.equal(victim.stolen, true);
+  assert.equal(victim.toAt, "2026-01-01T00:10:00.000Z");
+  const thief = ss.find((x) => x.pid === 222);
+  assert.ok(thief, "小偷必须有自己的会话");
+  assert.equal(thief.fromAt, "2026-01-01T00:10:00.000Z", "小偷从 stolen 那一刻开始持锁");
+  assert.equal(thief.closed, true);
+});
+
+test("★★ `stolen` 之后小偷的会话能被覆盖判定看见", () => {
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 111, event: "acquire", purpose: "victim" },
+    { at: "2026-01-01T00:10:00.000Z", pid: 222, event: "stolen", previousPid: 111, purpose: "thief" },
+    { at: "2026-01-01T00:20:00.000Z", pid: 222, event: "release", purpose: "thief" },
+  ];
+  const [c] = correlateWithEvents(
+    [{ kind: "rewritten", host: "a.com", name: "tok", to: "2026-01-01T00:15:00.000Z" }],
+    events,
+  );
+  assert.ok(c.coverage, "写入在小偷持锁期间 ⇒ 必须能覆盖到");
+  assert.equal(c.coverage.pid, 222);
+  assert.equal(c.coverage.phaseS, 300);
+});
+
+// ─────────────────────────────────────────────────────────────
+// ★★★ 事件簇：同一会话内的连续写入是**一次换票**，不是多个样本
+//
+// 实测：stepfun 的 3 条 cookie 写在同一会话内、跨度 27 秒
+// （08:36:43 / 08:37:09 / 08:37:10）⇒ 按时刻去重会数成 3 个独立样本
+// ⇒ 门槛被悄悄绕过。
+// ─────────────────────────────────────────────────────────────
+
+test("★★★ 同一会话内 27 秒的 3 条 ⇒ 只算 **1 个事件簇**", () => {
+  const clusters = clusterEvents([
+    { writtenAt: "2026-01-01T00:36:43.000Z", sessionPid: 46931 },
+    { writtenAt: "2026-01-01T00:37:09.000Z", sessionPid: 46931 },
+    { writtenAt: "2026-01-01T00:37:10.000Z", sessionPid: 46931 },
+  ]);
+  assert.equal(clusters.length, 1, "一次换票只算一次");
+  assert.equal(clusters[0].items.length, 3);
+  assert.equal(clusters[0].sessionPid, 46931);
+});
+
+test("★ 不同会话的两次写入 ⇒ **2 个**事件簇（不许合并）", () => {
+  const clusters = clusterEvents([
+    { writtenAt: "2026-01-01T00:10:28.000Z", sessionPid: 86495 },
+    { writtenAt: "2026-01-01T00:36:43.000Z", sessionPid: 46931 },
+  ]);
+  assert.equal(clusters.length, 2);
+});
+
+test("★ 没有会话信息的两条（相隔 30 秒、在窗口内）⇒ 仍是 **2 簇**", () => {
+  // ⚠️ 时刻必须落在 `CLUSTER_WINDOW_S` **之内** —— 否则「相隔太远所以分成两簇」
+  //   这个结论毫无信息量：真正要钉住的是「**没有会话证据**就不许合并」。
+  const clusters = clusterEvents([
+    { writtenAt: "2026-01-01T00:10:28.000Z", sessionPid: null },
+    { writtenAt: "2026-01-01T00:10:58.000Z", sessionPid: null },
+  ]);
+  assert.equal(clusters.length, 2, "没有证据表明它们相关 ⇒ 不许合并");
+  assert.equal(CLUSTER_WINDOW_S, ALIGN_WINDOW_S);
+});
+
+test("★★★ 走 `judgeObservation` 的聚类：同会话 27 秒 3 条 ⇒ 被动事件簇只有 1 个", () => {
+  // ⚠️ 上一条测的是 `clusterEvents` 纯函数 —— 但**接线**（judgeObservation 有没有用它）
+  //   是另一回事。变异锚就是在这里抓到「纯函数测试挡不住」的。
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 46931, event: "acquire", purpose: "l2-platform-auto" },
+    { at: "2026-01-01T00:05:00.000Z", pid: 46931, event: "release", purpose: "l2-platform-auto" },
+  ];
+  // ⚠️ 必须走 `correlateWithEvents` 而不是手搓 `correlated` ——
+  //   手搓的话没有 `coverage` 字段，判定器根本认不出「写入在会话内」。
+  const correlated = correlateWithEvents(
+    [
+      { kind: "rewritten", host: "h", name: "n1", to: "2026-01-01T00:03:12.000Z" },
+      { kind: "rewritten", host: "h", name: "n2", to: "2026-01-01T00:03:38.000Z" },
+      { kind: "rewritten", host: "h", name: "n3", to: "2026-01-01T00:03:39.000Z" },
+    ],
+    events,
+  );
+  assert.equal(correlated.length, 3);
+  assert.ok(correlated.every((c) => c.coverage && c.coverage.pid === 46931), "三条都要被会话覆盖到");
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM]),
+    round("2026-01-01T03:00:00.000Z", [ITEM]), // 阴性对照
+    { ...round("2026-01-01T04:00:00.000Z", [ITEM]), correlated },
+  ];
+  const j = judgeObservation(rounds);
+  assert.equal(j.passive.length, 3, "3 条变化");
+  assert.equal(j.passiveEvents.length, 1, "但同属一个会话、27 秒内 ⇒ 只算 1 个事件簇");
+  assert.equal(j.verdict, "DIRECTIONAL_EVIDENCE", j.headline);
+});
+
+test("★★ `reissued` **不参与对齐**（它的 `to` 是有效期，不是写入时刻）", () => {
+  // ⚠️ 之前 CLI 打「reissued 0/8 对齐（人主动登录造成）」——这句解释是**错的**：
+  //   不是「人登录所以对不上」，而是**这个字段根本不该被对齐**。
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM]),
+    round("2026-01-01T03:00:00.000Z", [ITEM]),
+    round(
+      "2026-01-01T04:00:00.000Z",
+      [ITEM],
+      [],
+      [ch("reissued", "chatglm.cn", "chatglm_token", "2027-01-01T00:00:00.000Z",
+          [{ at: "2026-01-01T03:59:58.000Z", purpose: "human-login" }])],
+    ),
+  ];
+  const j = judgeObservation(rounds);
+  assert.equal(j.reissued.total, 1);
+  assert.equal(j.reissued.aligned, 0);
+  assert.equal(j.reissued.unaligned.length, 0, "不许把它塞进「未对齐」——那是不同的意思");
+  assert.equal((j.reissued.notApplicable || []).length, 1, "要标成「不适用」");
 });

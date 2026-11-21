@@ -192,6 +192,64 @@ function pickCausalEvent(cands, writeAt) {
 }
 
 /**
+ * 同一会话内、时间相隔不超过这么久的被动变化 ⇒ 算**同一个事件**。
+ *
+ * ## 为什么需要「簇」而不是「同一秒」
+ *
+ * 一次换票往往连着写几条 cookie（chatglm 是同一秒两条，stepfun 是 27 秒内三条）。
+ * 若按「写入时刻」去重，stepfun 那三条会被数成 **3 个独立样本**
+ * ⇒ 门槛被悄悄绕过 ⇒ 又是**虚增证据量**。
+ *
+ * ⚠️ 复用 `ALIGN_WINDOW_S` 的值不是偷懒：这两个窗口回答的是同一类问题 ——
+ *   「多久之内的两件事还应该被看成同一件事」。
+ */
+export const CLUSTER_WINDOW_S = ALIGN_WINDOW_S;
+
+/**
+ * 把被动变化聚成「事件簇」（同一会话 + 时间相近 ⇒ 同一簇）。
+ *
+ * @param {Array<{writtenAt: string, sessionPid: number|null}>} list
+ * @returns {Array<{sessionPid: number|null, from: string, to: string, items: Array}>}
+ */
+export function clusterEvents(list = []) {
+  const sorted = [...list].sort((a, b) => (ts(a.writtenAt) ?? 0) - (ts(b.writtenAt) ?? 0));
+  /**
+   * 分组键：
+   * - 有会话 ⇒ 按**会话 pid**（同一会话内的连续写入是同一件事）
+   * - 没有会话 ⇒ 退回按**写入时刻**（那就只有「完全同一秒」才算同一件事）
+   *
+   * ⚠️ 不能让「都是 null」的条目彼此聚成一簇 ——
+   *   那等于把**不相干**的几次变化凭「都没有会话信息」凑成 1 个事件。
+   */
+  const groupKey = (p) =>
+    p.sessionPid != null ? `s:${p.sessionPid}` : `t:${p.writtenAt}`;
+  const clusters = [];
+  for (const p of sorted) {
+    const t = ts(p.writtenAt);
+    const last = clusters[clusters.length - 1];
+    const sameGroup = last && last.groupKey === groupKey(p);
+    const closeEnough =
+      last && t != null && last.toT != null && (t - last.toT) / 1000 <= CLUSTER_WINDOW_S;
+    if (last && sameGroup && closeEnough) {
+      last.items.push(p);
+      last.to = p.writtenAt;
+      last.toT = t;
+    } else {
+      clusters.push({
+        groupKey: groupKey(p),
+        sessionPid: p.sessionPid ?? null,
+        from: p.writtenAt,
+        fromT: t,
+        to: p.writtenAt,
+        toT: t,
+        items: [p],
+      });
+    }
+  }
+  return clusters;
+}
+
+/**
  * 判定「cookie 变化是否由开 profile 触发」。
  *
  * @param {Array<object>} rounds - `readObservationRounds` 的结果
@@ -217,6 +275,15 @@ export function judgeObservation(rounds) {
       const kind = c.kind === "reissued" ? "reissued" : "rewritten";
       const bucket = kind === "reissued" ? reissued : rewritten;
       bucket.total += 1;
+      // ⚠️ ★★ `reissued` 的 `to` 是**新的有效期**，不是「写入时刻」（2026-11-21 修）
+      //   ⇒ 拿它去做时间对齐是在算一个**根本不存在**的时刻
+      //   ⇒ 之前 CLI 打出「reissued 0/8 对齐（人主动登录造成）」——
+      //     这句解释是**错的**：不是「人登录所以对不上」，而是**这个字段不该被对齐**。
+      //   ⇒ 跳过对齐，标记 `notApplicable`，让报告如实说「不适用」。
+      if (kind === "reissued") {
+        (bucket.notApplicable ||= []).push({ host: c.host, name: c.name, expires: c.to });
+        continue;
+      }
       const writeAt = ts(c.to);
       // ★★★ ① 先看**区间覆盖**（2026-11-21 加）：写入落在某个已关闭会话内 ⇒ 最硬的证据。
       //   ⚠️ 为什么它要排在「近邻事件」前面：长会话里的写入，
@@ -345,6 +412,8 @@ export function judgeObservation(rounds) {
         // ★ 写入发生在会话内第几秒（区分「登录那一刻」与「会话中途」）
         phaseS: inside?.phaseS ?? null,
         sessionS: inside?.sessionS ?? null,
+        // ★ 哪个会话干的 —— 用来把「同一次换票」的多条 cookie 归成一群
+        sessionPid: inside?.pid ?? null,
       };
       rec.ambiguous = ambiguous;
       if (isLoginish) active.push(rec);
@@ -389,7 +458,13 @@ export function judgeObservation(rounds) {
   //   ⇒ 数条数会把「1 次事件」数成「2 条样本」⇒ **虚增证据量**。
   //
   // ⇒ 按**写入时刻**去重，得到「被动**事件**数」。
-  const passiveEvents = [...new Set(passive.map((p) => p.writtenAt))];
+  //
+  // ★★★ 但不能只按「同一秒」去重（2026-11-21 再修）：
+  //   实测 stepfun 的 3 条 cookie 写在**同一个会话内**、跨度 **27 秒**
+  //   （08:36:43 / 08:37:09 / 08:37:10）—— 那是**一次换票**，
+  //   按时刻去重会数成 **3 个独立样本** ⇒ 又一次虚增证据量。
+  // ⇒ 正确做法：按「**会话 + 时间窗**」聚类，一个簇算 1 个事件。
+  const passiveEvents = clusterEvents(passive);
   /**
    * 判「坐实」所需的**被动事件**下限。
    *
@@ -420,14 +495,14 @@ export function judgeObservation(rounds) {
           : "INSUFFICIENT_DATA",
       headline: enough
         ? `坐实「**打开页面即触发**」：` +
-          `${passiveEvents.length} 个**被动事件**（只是开了 profile、**没有人登录**）` +
+          `${passiveEvents.length} 个**被动事件簇**（只是开了 profile、**没有人登录**）` +
           `全部对齐到 profile 事件（-${ALIGN_PRE_TOLERANCE_S}s ~ +${ALIGN_WINDOW_S}s 内、**事件在前**），` +
           `且有 ${longestQuiet.toFixed(1)} 小时**无人干预**窗口里凭据纹丝不动` +
           `⇒ 排除「该时长内的**服务端自行失效**」。` +
           ambiguousNote
         : directional
-          ? `**方向明确但样本不足**：只有 ${passiveEvents.length} 个被动事件` +
-            `（需要 ≥${ENOUGH_PASSIVE_EVENTS} 个不同时刻的事件才算「坐实」），` +
+          ? `**方向明确但样本不足**：只有 ${passiveEvents.length} 个**被动事件簇**` +
+            `（需要 ≥${ENOUGH_PASSIVE_EVENTS} 个**不同会话/不同时刻**的事件簇才算「坐实」），` +
             `且有 ${longestQuiet.toFixed(1)} 小时**无人干预**窗口里凭据纹丝不动。` +
             `⇒ 证据**指向**「打开页面即触发」，但**不足以坐实**` +
             `（1–2 次事件分不清「站点换票 / 第三方请求 / 我们的探针」）。` +
@@ -485,7 +560,7 @@ export function judgeObservation(rounds) {
           `—— 我们到场了，但**来得比变化晚** ⇒ 这些事件不能当因）`
         : "") +
       (passiveEvents.length
-        ? `｜被动事件 ${passiveEvents.length} 个（需 ≥${ENOUGH_PASSIVE_EVENTS} 个才坐实）`
+        ? `｜被动事件簇 ${passiveEvents.length} 个（需 ≥${ENOUGH_PASSIVE_EVENTS} 个才坐实）`
         : "") +
       `｜相位分布：会话开头(≤${LOGIN_PHASE_MAX_S}s) ${phaseBuckets.nearStart} 条` +
       `（多半是登录那一刻）、**会话中途** ${phaseBuckets.deep} 条、相位未知 ${phaseBuckets.unknown} 条`,
@@ -542,8 +617,9 @@ if (isMain) {
         : ""),
   );
   console.log(
-    `  reissued ：${j.reissued.aligned}/${j.reissued.total} 对齐` +
-      `（**人主动登录**造成 ⇒ **不算**被动掉登录的证据）`,
+    `  reissued ：${j.reissued.total} 条（**不参与对齐** —— ` +
+      `它的 \`to\` 是**新的有效期**，不是写入时刻；` +
+      `重新签发通常来自人主动登录 ⇒ **不算**被动掉登录的证据）`,
   );
   console.log(`\n  无人干预窗口（凭据未变 = 排除「服务端自行失效」）：`);
   for (const w of j.quietWindows) {
