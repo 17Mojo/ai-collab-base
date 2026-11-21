@@ -36,6 +36,15 @@ export default [
       "dist/**",
       ".vite-tmp/**",
       "node_modules/**",
+      // ⚠️ 2026-11-21：`.mutation-tmp/` 是变异检查的**临时镜像副本**
+      //   （`mutation-check.mjs` 每次把工作区复制进去，在副本上做变异）。
+      //   它是 `src/` 的**逐字复制** ⇒ lint 它只会把同一份代码报两遍，
+      //   而且**上一轮被超时打断时它会残留**（今天实测残留 286 个文件，
+      //   其中一条 `Unused eslint-disable directive` 警告就来自这里，
+      //   让人误以为是真问题）。
+      //   ⇒ 它不是代码，是工件目录，同 `collaboration/**` 的待遇。
+      //   已在 `.gitignore` 第 139 行忽略，这里补齐 lint 侧的忽略。
+      ".mutation-tmp/**",
       // 工件目录：里面有真实站点的 DOM 片段与证据 JSON，不是代码
       "collaboration/**",
       // `_archive/` 是**归档的死代码**（当年的试验脚本）。

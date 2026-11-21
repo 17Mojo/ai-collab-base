@@ -1,9 +1,10 @@
 # RESULT — LongCat 解冻执行（2026-11-21）
 
-> **状态：P0–P2 完成，P3（只读探针）待人扫码登录，P4 收口待做。**
+> **状态：P0–P4 全部完成（2026-11-21 19:50 定稿）。**
+> P3 只读探针已跑（人工扫码登录后完成），P4 收口五项全部落地。
 >
 > 本文件是**执行记录**（不是提案）。提案见
-> `openspec/changes/unfreeze-longcat/proposal.md`；
+> `openspec/changes/archive/2026-11-21-unfreeze-longcat/proposal.md`（已归档）；
 > 准备材料见 `collaboration/results/PLAN-UNFREEZE-LONGCAT-2026-11-21.md`。
 
 ## 1 · 用户裁定原文（授权来源）
@@ -270,10 +271,35 @@ longcat.chat :: logan_session_token   createdAt=2026-11-21T02:03:52.361Z  （会
 
 ⚠️ 探针**零发送**（只点「新对话」控件 + 只切换历史会话）⇒ 不烧额度。
 
-## 7 · P4 · 收口（**待做**）
+## 7 · P4 · 收口（**已完成** 2026-11-21 19:50）
 
-- [ ] RESULT 定稿（含 P3 探针结论）
-- [ ] `known_gaps` 登记 N56 的最终结论
-- [ ] N25 补结论（「命题已有反证」），**状态不变**
-- [ ] 归档 → `openspec validate unfreeze-longcat --archived --strict`
-- [ ] 复核主 spec 的白名单 Scenario 已是 7 站
+- [x] **RESULT 定稿**（含 P3 探针结论 —— 见 §6.3）
+- [x] **`known_gaps` 登记 N56 最终结论** —— ① 探针答案「**会变**」＋ 归因锁定
+- [x] **N25 补结论**（「命题**已被反证**」），**状态不变**（仍 `closed`）
+- [x] **归档 → `openspec validate unfreeze-longcat --archived --strict`**
+- [x] **复核主 spec 白名单 Scenario** —— 实测 `ACTIVE_PLATFORM_IDS.length === 7`（已含 longcat）
+
+### 7.1 收口五项的实际证据
+
+| 项 | 证据 | 结论 |
+|---|---|---|
+| RESULT 定稿 | 本文件 §6.3 | P3 探针结论已进正文 |
+| N56 登记 | `known_gaps.json` N56 detail 末节 | ① 服务端会话 ID **确实随重置而变**；② 归因锁定在 fusion 提示词 |
+| N25 补结论 | `known_gaps.json` N25 detail 末节 | 从「未获有效检验」升级为「**已被反证**」，status 保持 `closed` |
+| 归档校验 | `openspec validate unfreeze-longcat --archived --strict` | `✓ change/2026-11-21-unfreeze-longcat`，**13 passed / 0 failed** |
+| 白名单 7 站 | `tests/real-machine/platform-freeze.mjs` → `ACTIVE_PLATFORM_IDS` | **count = 7**（`stepfun / yuanbao / chatglm / yiyan / kimi / deepseek / longcat`） |
+
+### 7.2 ★ 一处刻意「不改」的判定
+
+**N25 拿到反证后，仍然不升级 status。**
+
+理由：N25 原本的关闭理由（「命题未获有效检验 + 目标源退出」）**本身成立**；
+今天只是把理由补得更硬（不是「没验」而是「**有反证**」）。
+⇒ 若因「有了反证」就改判 `wontfix`，等于**用今天的证据去重写当天的裁定理由**
+⇒ 台账的历史应当**追加而不是覆盖**。真正的解法登记在 N56，落点不混。
+
+### 7.3 解冻后的真实状态（一句话）
+
+**longcat 从「冻结站」变为「活跃 7 站之一」，但它的 `step_8` 仍会失败** ——
+不是权限问题、不是会话问题，是 **fusion 提示词太长被平台拒答**。
+⇒ 见 N56；本次解冻**只授权只读探针范围**，未授权跑 8 步 Pack（见 §1 的「没有授权的事项」）。
