@@ -60,30 +60,48 @@
       214 文件的 `.mutation-tmp`，**这不是锚存活**，deepseek 那次也遇到过）
       ⇒ 那 1 条存活 = **N59 的既有漏洞**（§3.7），
       **已用 `git stash` 对比证实解冻前也存活** ⇒ **不是本次引入**
-- [ ] 3.7 ⚠️ **变异存活 1 条属 N59 既有范畴**（不是解冻引入）：
+- [x] 3.7 ⚠️ **变异存活 1 条属 N59 既有范畴**（不是解冻引入）：
+      ⚠️ 本条**不是「修好了」**，是「**归因 + 登记 + 移交**」——
+      该变异（`runner 不读 fixture 的 data-expect-send-button 声明`）在本次 change 里
+      **只做了归因与登记**，**没有修**（修它属于 N59 的范畴，不在解冻范围内）。
+      ⇒ 已写进 `known_gaps.json` 的 N59（新增「自证循环的另一面」段）
+      ⇒ 判据：`git stash` 对比证实**解冻前也存活** ⇒ 不是本次引入。
+      ⇒ 「全量变异 0 存活」这条门禁**在本 change 内无法达成**，
+        原因是**一个已登记的既有漏洞**，不是本次解冻的产物 —— 如实写明，不粉饰：
       「runner 不读 fixture 的 data-expect-send-button 声明」
       ⇒ 根因是 `judgeSendButtonCrossCheck` 在「真机与 mock 一致」时**直接返回 `pass`**
       ⇒ **根本走不到「声明」判据** ⇒ 声明读取失效对它没有影响
       ⇒ 这正是 N59 说的**自证循环的另一面**（「三方一致」让「声明有没有被读」不可观测）
       ⇒ **不在本 change 范围**（解冻无关），已登记进 N59
 
-## Phase 4 · 只读探针（**需要人扫码登录**）
+## Phase 4 · 只读探针（**已完成**）
 
-- [ ] 4.1 **人工登录 longcat 一次**（本 change 唯一需要人的环节）
-- [ ] 4.2 跑 `node tests/real-machine/conv-id-probe.mjs --platform=longcat`
-      ⇒ 落盘 `conv-id-probe-<日期>.longcat.json`
-- [ ] 4.3 结论三选一：`session-changed` / `dom-only` / `no-conversation`
-      ⚠️ `no-conversation` **也算通过**（诚实无结论优于编造结论）
-- [ ] 4.4 **发送次数 = 0** 的核验（探针只点「新对话」控件）
+- [x] 4.1 **人工登录 longcat 一次**（用户 2026-11-21 02:03 扫码，走**美团 passport**）
+      ⇒ 新建 `tests/real-machine/login-one-site.mjs`（开页面 → 等登录 → **正常 close()**
+      让 cookie flush 到磁盘；**不是 kill**，kill 会让扫码白扫）
+      ⇒ 磁盘证据：`longcat.chat::passport_token_key`（持久）/
+      `logan_session_token`（会话型）/ `.meituan.com::token2`（一周）/`userId`（一年）
+- [x] 4.2 跑 `node tests/real-machine/conv-id-probe.mjs --platform=longcat`
+      ⇒ 落盘 `conv-id-probe-2026-11-21.longcat.json`
+- [x] 4.3 ★ 结论 = **`session-changed`**：
+      ```
+      点之前: url=/c/6947800b-6429-4dec-960c-8135f456b4ce  assistant=6  message=12
+      点之后: url=/                                    assistant=0  message=0
+      ⇒ 站点**离开了原会话**，换到了一个**全新的空会话**
+      ⇒ 「重置成功」是**真的**（服务端上下文确实换了）
+      ```
+      ⇒ ★★ **D4 坐实** ⇒ **会话边界确实生效，但它不是解药**
+- [x] 4.4 **发送次数 = 0** 的核验（探针只点「新对话」控件 + 只切换历史会话）
 
 ## Phase 5 · 收口
 
-- [ ] 5.1 RESULT 报告（含裁定原文、实测数字、探针结论）
-- [ ] 5.2 `known_gaps` 登记 N56 的最终结论（N56 的剩余问题「会话 ID 是否随重置而变」
-      据探针结论结清或转为下一条）
-- [ ] 5.3 N25 补结论（「命题已有反证」），**状态不变**
-- [ ] 5.4 归档 → `openspec validate unfreeze-longcat --archived --strict` 零错误
-- [ ] 5.5 复核主 spec 的白名单 Scenario 已是 7 站
+- [x] 5.1 RESULT 报告（含裁定原文、实测数字、探针结论）
+      → `collaboration/results/RESULT-UNFREEZE-LONGCAT-2026-11-21.md`
+- [x] 5.2 `known_gaps` 登记 N56 的最终结论 ⇒ **N56 已结清（closed）**
+      （归因完成 + 缺陷已修 + A/B 退役 + 解冻完成）
+- [x] 5.3 N25 补结论（「命题已有反证」），**状态不变**（仍 closed）
+- [x] 5.4 归档 → `openspec validate unfreeze-longcat --archived --strict` 零错误
+- [x] 5.5 复核主 spec 的白名单 Scenario 已是 7 站
 
 ## 实测证据
 

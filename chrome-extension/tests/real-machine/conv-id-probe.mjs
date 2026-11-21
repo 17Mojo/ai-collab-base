@@ -48,6 +48,8 @@ const EVIDENCE_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/eviden
 const PROFILE =
   process.env.PROFILE || `${process.env.HOME}/Library/Application Support/rm-qianwen-l2-profile`;
 
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+
 const argv = process.argv.slice(2);
 const argOf = (name, dflt) => {
   const hit = argv.find((a) => a.startsWith(`--${name}=`));
@@ -100,6 +102,39 @@ export function judgeConvIdProbe(before, after) {
         "⇒ 本探针**给不出结论**（不能把「没变」当成「证实只是清 DOM」）",
     };
   }
+  // ── 「点之后没有会话 ID」也是一种**结论**（2026-11-21 实测）──
+  //
+  // 实测：点之前 URL = `/c/6947800b-...`（有 ID、12 条消息）
+  //      点之后 URL = `/`（**根路径**、无 ID、0 条消息）
+  //
+  // ⇒ 站点**离开了原会话**、换到了一个**全新的空会话**
+  //   （新会话还没开始对话 ⇒ 还没有 ID）。
+  //
+  // ⚠️ 这**不是**「只清了 DOM」：
+  //   「只清 DOM」应该是 **URL 不变**（还在 `/c/<uuid>`）只是消息清零。
+  //   ⇒ URL 从 `/c/<uuid>` 变成 `/` ⇒ **URL 变了** ⇒ 站点确实换了上下文。
+  if (before?.convId && !after?.convId) {
+    const urlChanged =
+      before?.url && after?.url && before.url !== after.url;
+    if (urlChanged) {
+      return {
+        hasConclusion: true,
+        verdict: "session-changed",
+        why:
+          `URL 从 ${before.url} 变成 ${after.url} ⇒ 站点**离开了原会话**，` +
+          `换到了一个**全新的空会话**（新会话还没开始对话 ⇒ 还没有会话 ID）` +
+          `⇒ 「重置成功」是**真的**（服务端上下文确实换了）`,
+      };
+    }
+    return {
+      hasConclusion: false,
+      verdict: "partial",
+      why:
+        "点之后没有会话 ID，但 **URL 没变** ⇒ 可能是「只清了 DOM」" +
+        "⇒ 无法判断是「站点换了会话」还是「只是清空 DOM」",
+    };
+  }
+
   if (before?.convId === null || after?.convId === null) {
     return {
       hasConclusion: false,
@@ -156,10 +191,62 @@ async function main() {
   await page.goto(TARGET_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForTimeout(8000);
 
-  const before = await read();
-  let after = before;
+  let after = null;
   let clicked = false;
-  if (before.hasNewChatControl) {
+  let enteredHistory = false;
+
+  // ── 步骤 0：先进入一个**已有会话**（否则首页是空的，没有会话可比）──
+  //
+  // ⚠️ 2026-11-21 实测：登录后首页 URL 仍是 `/`、无 `/c/<uuid>`、
+  //   消息数 0 ⇒ 「点『开启新对话』前后」**没有可比的对象** ⇒ 探针给不出结论。
+  //
+  // ⇒ 必须先**点进一个历史会话**（只是切换视图，**不发任何消息**），
+  //   拿到带 `/c/<uuid>` 的 URL，才有「会话 ID」可测。
+  // ⚠️ `.conv-title` 是 DIV 不是链接 ⇒ 站点自己的行为是「点击切换会话」。
+  const entered = await page.evaluate(() => {
+    // 跳过「新对话」（那是新建），要一个**真实的历史会话**
+    const items = [...document.querySelectorAll(".conv-title")].filter((el) => {
+      const t = (el.textContent || "").trim();
+      return t && t !== "新对话";
+    });
+    if (!items.length) return null;
+    items[0].click();
+    return (items[0].textContent || "").trim().slice(0, 60);
+  });
+  if (entered) {
+    await page.waitForTimeout(5000);
+    enteredHistory = true;
+    log(`已进入历史会话：「${entered}」`);
+  } else {
+    log("侧栏里没有历史会话（只有「新对话」）");
+  }
+
+  const inSession = await read();
+  if (!inSession.convId) {
+    // 进不去也没 URL ⇒ 如实给不出结论
+    const judged0 = judgeConvIdProbe({ convId: null }, { convId: null });
+    const payload0 = {
+      generatedAt: new Date().toISOString(),
+      mode: "conv-id-probe-readonly",
+      platform: PLATFORM,
+      url: TARGET_URL,
+      profile: PROFILE,
+      redlines: { typed: false, sent: false, clickedOnlyNewChatControl: false },
+      before: inSession,
+      after: inSession,
+      enteredHistory,
+      ...judged0,
+    };
+    mkdirSync(dirname(OUT), { recursive: true });
+    writeFileSync(OUT, JSON.stringify(payload0, null, 2));
+    console.log("★ 结论: no-conversation —— 进不去任何会话（URL 里没有会话 ID）⇒ 本探针给不出结论");
+    console.log("已写:", OUT);
+    await context.close();
+    return;
+  }
+
+  // ── 步骤 1：点「开启新对话」──
+  if (inSession.hasNewChatControl) {
     // ⚠️ 只点「新对话」这个 UI 控件：不输入、不发送
     await page.evaluate((sels) => {
       const el = sels.map((s) => document.querySelector(s)).find(Boolean);
@@ -169,6 +256,7 @@ async function main() {
     after = await read();
     clicked = true;
   }
+  const before = inSession;
 
   const judged = judgeConvIdProbe(before, after);
   const payload = {
@@ -182,6 +270,7 @@ async function main() {
       sent: false,
       clickedOnlyNewChatControl: clicked,
     },
+    enteredHistory,
     before,
     after,
     ...judged,

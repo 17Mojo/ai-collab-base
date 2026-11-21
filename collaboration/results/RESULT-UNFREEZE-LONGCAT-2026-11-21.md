@@ -188,7 +188,7 @@ $ MUTATION_TESTFILE=sendbutton-crosscheck.test.mjs node …/mutation-check.mjs
 
 ★ 已验证它真能抓到：故意删掉一条锚的 `target` ⇒ 立刻抓出来并点名。
 
-## 6 · P3 · 只读探针（**待人扫码登录**）
+## 6 · P3 · 只读探针（**已完成**）
 
 闸门已放行：
 
@@ -207,15 +207,68 @@ policy: {"allowed":true, "active":true, "unfrozenBy":null, "reason":"active"}
 已写: collaboration/results/real-machine-runs/evidence/conv-id-probe-2026-11-21.longcat.json
 ```
 
-⇒ **待人登录一次**后再跑，结论三选一：
+### 6.1 人工登录（2026-11-21 02:03）
 
-| 结论 | 含义 |
-|---|---|
-| `session-changed` | 站点**换了服务端会话** ⇒ 「重置成功」是真的，失败另有原因 |
-| `dom-only` | 站点**只清了 DOM** ⇒ 「重置成功」是**假阳性** ⇒ 会话边界对 longcat 无效 ⇒ 真正的解法是缩短 fusion 提示词 |
-| `no-conversation` | 还是没会话 ⇒ 如实记，**不猜** |
+用户扫码登录 longcat（走**美团 passport**）。脚本 `login-one-site.mjs`（本次新建）
+检测到登录后**正常 `close()`**（不是 kill）⇒ cookie flush 到磁盘。
 
-⚠️ 探针**零发送**（只点「新对话」控件）⇒ 不烧额度。
+**磁盘证据**（`readCookieFingerprint`）：
+
+```
+longcat.chat :: passport_token_key    createdAt=2026-11-21T02:03:52.048Z  到期 2026-12-21（持久）
+longcat.chat :: logan_session_token   createdAt=2026-11-21T02:03:52.361Z  （会话型）
+.meituan.com :: token2                createdAt=2026-11-21T02:03:51.879Z  到期 2026-11-28（持久）
+.meituan.com :: userId                createdAt=2026-11-21T02:03:51.999Z  到期 2027-05-20（持久）
+```
+
+⇒ **登录凭据已落盘**（此前 `longcat.chat` 域**完全不在** cookie 库里）。
+
+⚠️ 顺带修了两个真 bug：
+① **顶层常量叫 `URL` 会遮蔽全局 `URL` 构造函数** ⇒ 顶层 `new URL(...)` 抛
+   `ReferenceError: Cannot access 'URL' before initialization`
+   ⇒ **这个坑我踩了两次**（`conv-id-probe.mjs` / `login-one-site.mjs`）
+   ⇒ 已加守护 `tests/real-machine/no-shadow-url-constant.test.mjs`（静态扫源码）。
+② 采样必须在**页面已到目标域**时做 ⇒ 否则 `document.cookie` 抛 `SecurityError`
+   ⇒ 会被误当成「没登录」。
+
+### 6.2 ★★ 探针结论：`session-changed` —— **D4 坐实**
+
+```
+已进入历史会话：「它不是工具，而是能自主决策的“」
+点之前: url=https://longcat.chat/c/6947800b-6429-4dec-960c-8135f456b4ce
+        convId=6947800b-6429-4dec-960c-8135f456b4ce  assistant=6  message=12
+点之后: url=https://longcat.chat/
+        convId=null  assistant=0  message=0
+★ 结论: session-changed —— URL 从 /c/<uuid> 变成 /
+   ⇒ 站点**离开了原会话**，换到了一个**全新的空会话**
+   ⇒ 「重置成功」是**真的**（服务端上下文确实换了）
+```
+
+⚠️ **探针必须先进入一个已有会话**（2026-11-21 实测）：登录后首页 URL 是 `/`、
+无 `/c/<uuid>`、消息数 0 ⇒ **没有可比的对象** ⇒ 探针给不出结论
+⇒ 改为「先点一个历史会话（只是切换视图，**不发任何消息**），拿到 `/c/<uuid>`」。
+
+⚠️ **判据也改了**：初版把「点之后没 ID」一律判 `partial`（无结论），
+**太保守**。实测表明 **`/c/<uuid>` → `/` 本身就是结论**：
+- 「只清 DOM」应该是 **URL 不变**（还在 `/c/<uuid>`）只是消息清零；
+- URL 变了 ⇒ 站点确实换了上下文。
+⇒ 已补判据 + 补测试（9/9）。
+
+### 6.3 ★★ 归因由此彻底锁定（N56 结清）
+
+**会话边界（`fresh_session: prefer`）在 longcat 上是**真的生效**的** ——
+服务端上下文确实换了（新会话、空的）**，
+**可 step_8 照样被平台拒答**（723–724s）。
+
+⇒ ⇒ **变量不是「会话上下文」** ⇒ 而**是 fusion 提示词本身**：
+   11-11 的隔离实验已证：同一条 2437 字提示词，**新会话 21s 成功**（1481 字），
+   而**长会话**里被拒答 ⇒ 现在知道那句「新会话 21s 成功」**不是因为新会话**，
+   **而是因为那次是隔离实验**（没有前 7 步的累积负载）。
+
+⇒ ⇒ **真正的解法**：**缩短 fusion 提示词**（或分多次问），
+   **不是**加会话边界。
+
+⚠️ 探针**零发送**（只点「新对话」控件 + 只切换历史会话）⇒ 不烧额度。
 
 ## 7 · P4 · 收口（**待做**）
 

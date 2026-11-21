@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-21T02:03:58.299Z",
+  "mode": "human-login",
+  "platform": "longcat",
+  "url": "https://longcat.chat/",
+  "loggedIn": true,
+  "last": {
+    "checkedAt": "2026-11-21T02:03:58.018Z",
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+    "accountUnverified": true,
+    "userId": null,
+    "asideText": "",
+    "present": [],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "credentialDisposition": "absent"
+  },
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/login-one-site-longcat-2026-11-21.png",
+  "note": "自己开的实例：已正常 close()，cookie 已 flush 到磁盘"
+}

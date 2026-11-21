@@ -77,6 +77,47 @@ test("只有一侧有会话 ID ⇒ 无结论（partial）", () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────
+// 2 · ★ 「点之后没有会话 ID」也是一种结论（2026-11-21 实测）
+//
+// 实测：点之前 URL = `/c/6947800b-...`（12 条消息）
+//      点之后 URL = `/`（**根路径**、0 条消息）
+//
+// ⇒ 站点**离开了原会话**、换到了一个**全新的空会话**
+//   （新会话还没开始对话 ⇒ 还没有 ID）。
+//
+// ⚠️ 这**不是**「只清了 DOM」：「只清 DOM」应该是 **URL 不变**
+//   （还在 `/c/<uuid>`）只是消息清零。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 点之后 URL 从 /c/<uuid> 变成 / ⇒ **换了会话**（重置是真的）", () => {
+  const j = judgeConvIdProbe(
+    {
+      convId: "6947800b-6429-4dec-960c-8135f456b4ce",
+      url: "https://longcat.chat/c/6947800b-6429-4dec-960c-8135f456b4ce",
+      messageCount: 12,
+    },
+    { convId: null, url: "https://longcat.chat/", messageCount: 0 },
+  );
+  assert.equal(j.hasConclusion, true);
+  assert.equal(j.verdict, "session-changed");
+  assert.match(j.why, /离开了原会话/);
+  assert.match(j.why, /全新的空会话/);
+});
+
+test("★ 点之后没 ID 但 **URL 没变** ⇒ 仍是无结论（只清 DOM 的可能）", () => {
+  const j = judgeConvIdProbe(
+    {
+      convId: "6947800b-6429-4dec-960c-8135f456b4ce",
+      url: "https://longcat.chat/c/6947800b-6429-4dec-960c-8135f456b4ce",
+    },
+    { convId: null, url: "https://longcat.chat/c/6947800b-6429-4dec-960c-8135f456b4ce" },
+  );
+  assert.equal(j.hasConclusion, false);
+  assert.equal(j.verdict, "partial");
+  assert.match(j.why, /URL 没变/);
+});
+
+// ─────────────────────────────────────────────────────────────────────
 // 3 · 守护：这个探针不许发消息
 // ─────────────────────────────────────────────────────────────────────
 

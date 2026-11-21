@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T01:11:02.658Z",
+  "generatedAt": "2026-11-21T02:06:32.125Z",
   "mode": "conv-id-probe-readonly",
   "platform": "longcat",
   "url": "https://longcat.chat/",
@@ -9,11 +9,12 @@
     "sent": false,
     "clickedOnlyNewChatControl": true
   },
+  "enteredHistory": true,
   "before": {
-    "url": "https://longcat.chat/",
-    "convId": null,
-    "assistantCount": 0,
-    "messageCount": 0,
+    "url": "https://longcat.chat/c/6947800b-6429-4dec-960c-8135f456b4ce",
+    "convId": "6947800b-6429-4dec-960c-8135f456b4ce",
+    "assistantCount": 6,
+    "messageCount": 12,
     "hasNewChatControl": true
   },
   "after": {
@@ -23,7 +24,7 @@
     "messageCount": 0,
     "hasNewChatControl": true
   },
-  "hasConclusion": false,
-  "verdict": "no-conversation",
-  "why": "页面上**没有会话**（URL 里没有会话 ID，且消息数为 0）⇒ 多半是**未登录**或**还没开始任何对话**⇒ 本探针**给不出结论**（不能把「没变」当成「证实只是清 DOM」）"
+  "hasConclusion": true,
+  "verdict": "session-changed",
+  "why": "URL 从 https://longcat.chat/c/6947800b-6429-4dec-960c-8135f456b4ce 变成 https://longcat.chat/ ⇒ 站点**离开了原会话**，换到了一个**全新的空会话**（新会话还没开始对话 ⇒ 还没有会话 ID）⇒ 「重置成功」是**真的**（服务端上下文确实换了）"
 }

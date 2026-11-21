@@ -1,24 +1,5 @@
 ## ADDED Requirements
 
-### Requirement: 解冻必须来自用户裁定原文，提案本身不构成授权
-
-`openspec` change 提案 SHALL 只表达「拟做什么」，不得被当作解冻授权。在用户给出
-点名平台与允许范围的裁定原文之前，longcat MUST NOT 进入 `ACTIVE_PLATFORM_IDS`，
-真机驱动 MUST NOT 带 `ALLOW_FROZEN=1` 放行它，实施任务 MUST 保持未完成状态。
-
-#### Scenario: 只有提案、没有裁定原文
-
-- **WHEN** `unfreeze-longcat` 提案已立项并通过 `--strict` 校验，但用户裁定原文尚未落档
-- **THEN** 唯一事实源 `ACTIVE_PLATFORM_IDS` MUST NOT 含 longcat
-- **AND** `PLATFORM=longcat` MUST 被冻结闸门默认拒绝
-- **AND** 本 change 的 P1–P4 任务 MUST 全部未勾选
-
-#### Scenario: 裁定原文落档后
-
-- **WHEN** 用户裁定原文（点名 longcat + 允许范围 + 时间）已落档为证据
-- **THEN** 白名单常量才允许变更
-- **AND** 真机命令 MUST NOT 带 `ALLOW_FROZEN=1`
-
 ### Requirement: 解冻范围窄时，白名单变更不得放大成真实发送
 
 本次 longcat 解冻的授权范围是**只读探针**。白名单变更 SHALL 只让**只读探针**
@@ -108,3 +89,22 @@ SHALL 被记成历史事实；若用户后续另行给出解冻裁定，白名�
 - **AND** 原退出裁定仍留在 N25 与 `RESULT-N25-AB-2026-11-18.md` 中，不被改写
 - **AND** deepseek 不因 longcat 解冻而改变任何状态
 - **AND** 本次授权**不含** 8 步 Pack 与 A/B ⇒ 白名单变更 MUST NOT 被放大成真实发送
+
+### Requirement: 解冻必须来自用户裁定原文，提案本身不构成授权
+
+`openspec` change 提案 SHALL 只表达「拟做什么」，不得被当作解冻授权。在用户给出
+点名平台与允许范围的裁定原文之前，longcat MUST NOT 进入 `ACTIVE_PLATFORM_IDS`，
+真机驱动 MUST NOT 带 `ALLOW_FROZEN=1` 放行它，实施任务 MUST 保持未完成状态。
+
+#### Scenario: 只有提案、没有裁定原文
+
+- **WHEN** `unfreeze-longcat` 提案已立项并通过 `--strict` 校验，但用户裁定原文尚未落档
+- **THEN** 唯一事实源 `ACTIVE_PLATFORM_IDS` MUST NOT 含 longcat
+- **AND** `PLATFORM=longcat` MUST 被冻结闸门默认拒绝
+- **AND** 本 change 的 P1–P4 任务 MUST 全部未勾选
+
+#### Scenario: 裁定原文落档后
+
+- **WHEN** 用户裁定原文（点名 longcat + 允许范围 + 时间）已落档为证据
+- **THEN** 白名单常量才允许变更
+- **AND** 真机命令 MUST NOT 带 `ALLOW_FROZEN=1`
