@@ -22,6 +22,7 @@ import {
   attributeWriter,
   pathOnly,
   cookieNameOf,
+  cookieNamesFromCdpHeaders,
 } from "./real-machine/token-anchor-experiment.mjs";
 
 const jwt = (payload) =>
@@ -283,6 +284,23 @@ test("★★ 同一区间里多个响应都带这个 cookie ⇒ 存疑，不硬�
   assert.deepEqual(summary.byPath, [], "存疑的不能进「指名统计」");
 });
 
+test("★★★ 同一接口在同一区间被调多次 ⇒ 仍算指名（次数记下来）", () => {
+  // 2026-11-21 实测：`PassportService/RefreshToken` 在一次采样窗口内调了 2 次，
+  // 两次都带 Oasis-Token。若把「2 个候选」一律判成存疑，就永远指不了名 ——
+  // 而那两次指向的是**同一个答案**。
+  const { changes, summary } = attributeWriter(
+    [{ name: "Oasis-Token", atMs: 20_000, sinceMs: 10_000 }],
+    [
+      { atMs: 10_100, path: "/passport/RefreshToken", status: 200, names: ["Oasis-Token"] },
+      { atMs: 10_400, path: "/passport/RefreshToken", status: 200, names: ["Oasis-Token"] },
+    ],
+  );
+  assert.equal(summary.known, 1, "同一个接口调两次 ≠ 两个候选");
+  assert.equal(summary.ambiguous, 0);
+  assert.equal(changes[0].writer.path, "/passport/RefreshToken");
+  assert.equal(changes[0].writer.times, 2, "次数必须记下来，别把「调了两次」说成「一次」");
+});
+
 test("★★ 一条变化都没有时不炸（空数组也是合法输入）", () => {
   const { changes, summary } = attributeWriter([], []);
   assert.deepEqual(changes, []);
@@ -306,4 +324,36 @@ test("★★ 从 Set-Cookie 里只取名字（值是凭据，不取）", () => {
   assert.equal(cookieNameOf("garbage"), null);
   assert.equal(cookieNameOf(""), null);
   assert.equal(cookieNameOf(null), null);
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// CDP 原始头（2026-11-21 实测：**这是唯一能看见 `Set-Cookie` 的通道**）
+//
+// 同一场 60 秒会话，三条通道的数字：page 0 / context 0 / **CDP 39**。
+// 原因：Chrome 把 `Set-Cookie` 从 `responseReceived` 挪到了
+// `responseReceivedExtraInfo`，而 Playwright 的 `response.headersArray()`
+// 只读前者的那份 ⇒ 页面级永远看不到。
+// ⇒ 这一层解析要是写错，整条归因链就静默空了。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★★★ CDP 头里一个 Set-Cookie 可能含多条（换行分隔），必须全部取出", () => {
+  const names = cookieNamesFromCdpHeaders({
+    "Set-Cookie": "INGRESSCOOKIE=abc; Path=/; HttpOnly\nOasis-Token=xyz; Path=/; HttpOnly",
+    "Content-Type": "application/json",
+  });
+  assert.deepEqual(names, ["INGRESSCOOKIE", "Oasis-Token"], "换行分隔的多值要拆开，只取第一条会漏票");
+});
+
+test("★★ CDP 头大小写不敏感，且去重", () => {
+  const names = cookieNamesFromCdpHeaders({
+    "set-cookie": "a=1\nA=2",
+    "SET-COOKIE": "a=3",
+  });
+  assert.deepEqual(names, ["a", "A"], "同名同大小写的只留一次；大小写不同的名字是不同 cookie");
+});
+
+test("★ 没有 Set-Cookie 的头 ⇒ 空数组（不是 [undefined]）", () => {
+  assert.deepEqual(cookieNamesFromCdpHeaders({ "Content-Type": "text/html" }), []);
+  assert.deepEqual(cookieNamesFromCdpHeaders(undefined), []);
+  assert.deepEqual(cookieNamesFromCdpHeaders({}), []);
 });

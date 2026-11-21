@@ -12,32 +12,40 @@
 > | **7** | **游客态**（空白 profile） | `bootstrap-only`；顺带更正两处口径 |
 > | **8** | 打一次**同源 API 探针** | 换票在探针**之前**（rel=−20s）⇒ 不是我们这一枪 |
 > | **9** | 口径写进数据 + 更正传播 | `phaseFrom`/`toEndFrom` 进证据；旧报告加顶部更正 |
+> | **10** | 抓 `Set-Cookie` 归因「**谁**写的票」 | **指名：`PassportService/RefreshToken`**（§46） |
 >
-> **现行结论（第八轮定稿）**：
+> **现行结论（第十轮补全「谁」）**：
 > 改写**不是定时事件**。已复现的全部改写都发生在**页面加载/attach 之后的最初几秒**，
 > 由**站点自己的首批请求**带出来；换不换取决于**当时的票还有没有效**。
 > 一个什么都不做的会话（登录态或游客态），4–6 分钟内**不会**自己换票。
+> **谁写的**：stepfun 的 `Oasis-Token` 由 **`/passport/.../PassportService/RefreshToken`**
+> 的应答头 `Set-Cookie` 写入（同一窗口内该接口被调了 **2 次**）。
 >
-> **⚠️ 两处回溯性更正**（都推翻过本报告早期文字）：
+> **⚠️ 三处回溯性更正**（都推翻过本报告早期文字）：
 > ①「`phaseS` = 距开页 192 秒」——它其实是**距 acquire**；
-> ②「整罐重写」——至少有一次（08:24:39.835）是**浏览器之外的批量入库**。
+> ②「整罐重写」——至少有一次（08:24:39.835）是**浏览器之外的批量入库**；
+> ③「页面级网络能看见换票」——**看不见**。同一场 60 秒会话里
+> page 通道 0 条、context 通道 0 条、**CDP 原始头 39 条**带 `Set-Cookie`
+> （Chrome 把该头挪到了 `responseReceivedExtraInfo`，Playwright 不读那份）。
 >
 > 关联：`known_gaps.json` N71（P3）/ N76 / N79；工件：
 > `evidence/token-watch-offline.jsonl`（16 轮）、
-> `evidence/token-anchor-experiment-*.json`（4 场受控实验）、
+> `evidence/token-anchor-experiment-*.json`（8 场受控实验，其中 4 场带 `--netlog`）、
 > `evidence/cookie-store-timestamps-2026-11-21.anchor.json`（关后读盘取证件）。
 
 ---
 
 ## 0 · 一句话结论
 
-**换票不是「时间」事件，是「调用」事件。**
+**换票不是「时间」事件，是「调用」事件——而且现在能指名是哪一类调用。**
+
 cookie/token 的改写发生在**页面加载/attach 之后的最初几秒**，
 由**站点自己的首批请求**带出来；换不换取决于**当时的票还有没有效**。
 一个什么都不做的会话（登录态或游客态），4–6 分钟内**不会**自己换票。
+**谁写的**：stepfun 上由 `PassportService/RefreshToken` 的应答头写入（§46）。
 
-> 下面 §1 起是**九轮的过程记录**，按时间顺序，保留每一轮当时认为对的东西和它错在哪。
-> 若要直接用，请看 §42（最终口径）与 §45（口径传播）。
+> 下面 §1 起是**十轮的过程记录**，按时间顺序，保留每一轮当时认为对的东西和它错在哪。
+> 若要直接用，请看 §42（最终口径）、§45（口径传播）与 §46（谁写的票）。
 
 ---
 
@@ -885,3 +893,93 @@ export const TO_END_FROM = "release";  // toEndS 的起算点
 
 
 
+
+---
+
+## 46 · 第十轮：**谁写的这张票** —— `PassportService/RefreshToken`
+
+第九轮之后，N71 只剩一个开口：**「哪一类调用」触发换票**。
+第八轮只证明了「不是我们那次探针」，没证明「是谁」。
+
+### 46.1 先做了一次错误尝试（留档）
+
+第一场加 `--netlog`（stepfun，2 分钟，5 秒采样）：
+
+```
+网络：请求 137 条，带 Set-Cookie 的响应 0 条
+```
+
+而票确实在 +5s「出现」了。⇒ 当时的读法是「写入发生在页面看不见的层（SW / `document.cookie`）」。
+**这个读法有一半是错的**，见 46.2。
+
+### 46.2 真正的坑：Playwright 看不见 `Set-Cookie`
+
+接着把三条通道并排数（同一场 60 秒会话）：
+
+| 通道 | 请求数 | 带 `Set-Cookie` 的响应 |
+|---|---|---|
+| `page.on("response")` + `headersArray()` | 129 | **0** |
+| `context.on("response")`（含 SW） | 129 | **0** |
+| **CDP `Network.responseReceivedExtraInfo`** | — | **39** |
+
+原因：Chrome 早先把 `Set-Cookie` 从 `Network.responseReceived` 挪到了
+`responseReceivedExtraInfo`，而 Playwright 的 `response.headersArray()` 读的是前一份。
+⇒ **页面级永远看不到这个头**。同时确认：该站 **0 个 Service Worker**，
+`document.cookie` 只被写过 1 次（`i18next`，与票无关）。
+
+⇒ 这一条本身是个**通用陷阱**：用 Playwright 做「谁设置了 cookie」的取证，
+必须挂 CDP，否则会得到「0 条」这个看起来很干净的**假阴性**。
+
+### 46.3 归因结果
+
+修好通道后（stepfun，1 分钟，3 秒采样，`--netlog`）：
+
+```
+★ 判定：anchor-open
+  1 次变化，距关闭 57s（在会话开头一侧）
+
+★ 谁写的这张票
+  指名 1 次 / 存疑 0 次 / 未知 0 次
+      1×  /passport/proto.api.passport.v1.PassportService/RefreshToken
+  网络（page 通道）      ：0 条带 Set-Cookie
+  网络（context 通道）   ：0 条
+  网络（CDP 原始头）     ：39 条
+  脚本写入（document.cookie）：1 次（i18next，与票无关）
+  Service Worker        ：0 个
+```
+
+`writer = { path: ".../PassportService/RefreshToken", status: 200, times: 2 }`
+
+**全场只有 4 个 cookie 名出现过**：`INGRESSCOOKIE`、`is_pc_desktop`、
+`Oasis-Token`、`Oasis-Webid`。其中 `Oasis-Token` / `Oasis-Webid` **只由 RefreshToken 写**；
+其余 37 条带 `Set-Cookie` 的响应只写 `INGRESSCOOKIE` 与 `is_pc_desktop`（噪音）。
+
+⇒ **「哪一类调用」有答案了：凭据续期接口（Passport `RefreshToken`）的应答。**
+不是文档 GET、不是 reload、不是我们发的探针——是站点自己在开页首批请求里打的续期枪。
+
+### 46.4 归因口径（写进代码的三条规矩）
+
+1. **窗口用采样边界 `[sinceMs, atMs]`，不用「前后 N 秒」**。
+   第八轮 `rel=-20s` 的教训：时间上挨着 ≠ 有因果。用固定 ±N 秒会把别的窗口里的写入算进来。
+2. **同一接口被调多次 ≠ 存疑**。
+   实测 `RefreshToken` 在同一个窗口里调了 2 次，两次都带 `Oasis-Token`；
+   若按「多个候选 ⇒ ambiguous」处理，就**永远指不了名**——而那两次指向同一个答案。
+   ⇒ 塌缩成「指名 + `times`」。
+3. **不同接口都带这个 cookie ⇒ 必须 ambiguous**，不许挑一个最近的。
+
+### 46.5 代价与边界
+
+- **代价 0**：`--action=none`，不点、不发、不改任何凭据；profile 用的是本来就未登录的 stepfun。
+- **只测了一个站**：chatglm 在第五/六轮表现为「整场 no-change」（登录态、票新鲜），
+  所以本结论的**「哪一类接口」形态**目前只对 stepfun 有实证；
+  跨站是否同为 Passport 续期，**未测**。
+- **`times=2` 的含义未拆**：两次 `RefreshToken` 可能是「签发 + 续期」两件事，
+  也可能是一次重试。本报告不猜。
+
+| 项 | 值 |
+|---|---|
+| 新增通道 | CDP `responseReceivedExtraInfo`（唯一能看见 `Set-Cookie` 的通道） |
+| 关键反例 | page/context 各 0 条，CDP 39 条（**假阴性**样本） |
+| 新增变异锚 | 4 条（窗口下界 / 硬指名 / 次数 / CDP 多值），**均被杀死** |
+| 证据 | `evidence/token-anchor-experiment-2026-11-21.stepfun.1min.none.netlog5.json` |
+| N71 状态 | 仍 **P3**，但「哪一类调用」**已答**；剩余未知：跨站是否同形态 |

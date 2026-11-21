@@ -2474,11 +2474,12 @@ const MUTATIONS = [
   {
     name: "多个候选响应也硬指一个（本来该说「存疑」）",
     why:
-      "同一区间里若有两个响应都带这个 cookie，**指谁都是猜**。" +
-      "硬指一个能让报告看起来更确定，但那正是「看起来确定」的假证据。",
+      "同一区间里若**不同接口**都带这个 cookie，指谁都是猜。" +
+      "硬指一个能让报告看起来更确定，但那正是「看起来确定」的假证据。" +
+      "（注意：**同一个**接口被调多次不算存疑，那种情况要指名并记次数。）",
     target: "real-machine/token-anchor-experiment.mjs",
-    find: "    if (hits.length === 1) {",
-    replace: "    if (hits.length >= 1) {",
+    find: "if (hits.length >= 1 && distinct.length === 1) {",
+    replace: "if (hits.length >= 1 && distinct.length >= 1) {",
     testFile: "token-anchor-experiment.test.mjs",
     expectTest: "★★ 同一区间里多个响应都带这个 cookie ⇒ 存疑，不硬指",
   },
@@ -2493,6 +2494,28 @@ const MUTATIONS = [
     replace: "    return String(u);",
     testFile: "token-anchor-experiment.test.mjs",
     expectTest: "★★★ 网络记录只留 pathname：query 与 hash 不进证据文件",
+  },
+  {
+    name: "同一接口被调多次却把次数写成 1（把「两次」说成「一次」）",
+    why:
+      "次数是「这个接口调了几次」的证据。少报次数会让读者以为一次调用就够，" +
+      "而实测 RefreshToken 在同一个窗口里被调了两次 —— 这两次可能是「签发 + 续期」两件事。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: "        times: hits.length,",
+    replace: "        times: 1,",
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ 同一接口在同一区间被调多次 ⇒ 仍算指名（次数记下来）",
+  },
+  {
+    name: "CDP 头里只取第一条 Set-Cookie（换行分隔的多值只认一个）",
+    why:
+      "CDP 会把同一个头的多值用换行合并。只取第一条时，`INGRESSCOOKIE` 会把" +
+      "紧跟着的 `Oasis-Token` 挡掉 ⇒ 归因永远指不到票 ⇐ 这是**静默**的：结果仍是一个合法名字。",
+    target: "real-machine/token-anchor-experiment.mjs",
+    find: '    for (const one of String(v ?? "").split("\\n")) {',
+    replace: '    for (const one of [String(v ?? "")]) {',
+    testFile: "token-anchor-experiment.test.mjs",
+    expectTest: "★★★ CDP 头里一个 Set-Cookie 可能含多条（换行分隔），必须全部取出",
   },
 ];
 

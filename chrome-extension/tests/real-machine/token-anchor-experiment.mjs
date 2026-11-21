@@ -306,6 +306,29 @@ export function cookieNameOf(headerValue) {
 }
 
 /**
+ * 从 CDP 的原始应答头里取出全部 cookie 名。
+ *
+ * 为什么需要它：`page.on("response")` + `headersArray()` 在**重定向响应**上不可靠
+ * （2026-11-21 实测：三条通道都是 0 条 `Set-Cookie`，票却在 +3s 变了值）。
+ * CDP 的 `Network.responseReceivedExtraInfo` 给的是**原始头**，包括 3xx 的那些，
+ * 而且同一个头可能被合并成一行（多值用换行分隔）。
+ *
+ * @param {Record<string, string>|undefined} headers CDP 传来的 headers 对象
+ * @returns {string[]} cookie 名（去重、按出现顺序）
+ */
+export function cookieNamesFromCdpHeaders(headers) {
+  const out = [];
+  for (const [k, v] of Object.entries(headers || {})) {
+    if (k.toLowerCase() !== "set-cookie") continue;
+    for (const one of String(v ?? "").split("\n")) {
+      const n = cookieNameOf(one);
+      if (n && !out.includes(n)) out.push(n);
+    }
+  }
+  return out;
+}
+
+/**
  * 把 `context.cookies()` 的结果压成「关键凭据的指纹表」。
  *
  * @param {Array<{name: string, domain: string, expires: number, value: string}>} cookies
@@ -488,10 +511,21 @@ export function attributeWriter(changes = [], writes = []) {
     );
 
     let writer = null;
-    if (hits.length === 1) {
+    // ★ 同一区间里**同一个接口**被调了多次，不是「存疑」：
+    //   它指向的是同一个答案（这个接口写的），只是次数 > 1。
+    //   2026-11-21 实测：`RefreshToken` 在 0s 内调了 2 次，两次都带 Oasis-Token；
+    //   若按「多个候选 = ambiguous」处理，就永远指不了名 —— 而那正是答案。
+    const distinct = [...new Set(hits.map((w) => `${w.path}|${w.status ?? ""}`))];
+    if (hits.length >= 1 && distinct.length === 1) {
       known += 1;
       const w = hits[0];
-      writer = { path: w.path, status: w.status ?? null, atMs: w.atMs, atS: Math.round((w.atMs - from) / 1000) };
+      writer = {
+        path: w.path,
+        status: w.status ?? null,
+        atMs: w.atMs,
+        atS: Math.round((w.atMs - from) / 1000),
+        times: hits.length,
+      };
       byPath.set(w.path, (byPath.get(w.path) || 0) + 1);
     } else if (hits.length > 1) {
       ambiguous += 1;
@@ -534,9 +568,56 @@ async function main() {
    * `requests` 记「什么时候打了哪个路径」，`writes` 只记「哪个响应的应答头里
    * 带了哪个 cookie 名」——**不记值、不记 body**，因为它只用来归因，不用来复现。
    */
-  const net = { requests: [], writes: [] };
+  const net = { requests: [], writes: [], swRequests: [], swWrites: [], jsWrites: [], cdpWrites: [] };
+  /** Service Worker 清单：它是「page 看不见写入」的头号嫌疑，得单独记。 */
+  const sw = { atOpen: [], atClose: [] };
   let closeMs = null;
   try {
+    // ★ 第三通道：`document.cookie` / `cookieStore.set` 的**写入动作**。
+    //
+    //   为什么必须单独挂钩：`document.cookie = ...` **没有应答头**，
+    //   网络通道永远看不见它。2026-11-21 实测（stepfun，60s）：
+    //   page 与 context 两条通道都 129 请求、**0 条带 Set-Cookie**、**0 个 Service Worker**，
+    //   而 `Oasis-Token` 确实在 +3s 变了值 ⇒ 写入不在网络层。
+    //
+    //   只记**名字与时刻**，不记值：这是归因用的，不是抓凭据。
+    if (NETLOG) {
+      await context.addInitScript(() => {
+        try {
+          window.__cookieWrites = [];
+          const desc = Object.getOwnPropertyDescriptor(Document.prototype, "cookie");
+          if (desc && desc.set) {
+            Object.defineProperty(Document.prototype, "cookie", {
+              configurable: true,
+              get: desc.get,
+              set(v) {
+                try {
+                  const name = String(v).split("=")[0].trim();
+                  if (name) window.__cookieWrites.push({ t: Date.now(), name });
+                } catch {
+                  /* 采样不能影响页面行为 */
+                }
+                return desc.set.call(this, v);
+              },
+            });
+          }
+          const store = window.cookieStore;
+          if (store && typeof store.set === "function") {
+            const orig = store.set.bind(store);
+            store.set = (name, value, opts) => {
+              try {
+                window.__cookieWrites.push({ t: Date.now(), name: String(name) });
+              } catch {
+                /* 同上 */
+              }
+              return orig(name, value, opts);
+            };
+          }
+        } catch {
+          /* 站点覆盖了这些 API 也不该让实验挂掉 */
+        }
+      });
+    }
     const page = await context.newPage();
     if (NETLOG) {
       page.on("request", (req) => {
@@ -559,9 +640,71 @@ async function main() {
         if (!names.length) return;
         net.writes.push({ atMs: Date.now(), path: pathOnly(res.url()), status: res.status(), names });
       });
+
+      // ★ 第二通道：**context 级**（page 级看不见 Service Worker 发的请求）。
+      //   2026-11-21 第一场实测：page 级 137 请求、**0 条带 Set-Cookie**，
+      //   而票确实在 +5s「出现」了 ⇒ 写入发生在页面看不见的那一层。
+      //   这里把两个通道分开记，就是为了让「看不见」这件事本身成为证据。
+      context.on("request", (req) => {
+        if (net.swRequests.length >= NET_CAP) return;
+        net.swRequests.push({
+          atMs: Date.now(),
+          method: req.method(),
+          path: pathOnly(req.url()),
+          // 能从 frame 归到页面 ⇒ 就是 page 那条通道已经数过的那条，标记出来免得重复统计
+          fromPage: Boolean(req.frame()),
+        });
+      });
+      context.on("response", (res) => {
+        if (net.swWrites.length >= NET_CAP) return;
+        let names = [];
+        try {
+          names = res
+            .headersArray()
+            .filter((h) => h.name.toLowerCase() === "set-cookie")
+            .map((h) => cookieNameOf(h.value))
+            .filter(Boolean);
+        } catch {
+          names = [];
+        }
+        if (!names.length) return;
+        net.swWrites.push({ atMs: Date.now(), path: pathOnly(res.url()), status: res.status(), names });
+      });
+
+      // ★ 第四通道：CDP 的**原始应答头**。
+      //   `page.on("response")` 在重定向响应上不可靠（3xx 的 Set-Cookie 常常拿不到），
+      //   而「登录/续期」这类动作恰恰最爱走 302。
+      try {
+        const cdp = await context.newCDPSession(page);
+        await cdp.send("Network.enable");
+        const urlById = new Map();
+        cdp.on("Network.requestWillBeSent", (e) => {
+          urlById.set(e.requestId, e.request?.url || "");
+        });
+        cdp.on("Network.responseReceivedExtraInfo", (e) => {
+          if (net.cdpWrites.length >= NET_CAP) return;
+          const names = cookieNamesFromCdpHeaders(e.headers);
+          if (!names.length) return;
+          net.cdpWrites.push({
+            atMs: Date.now(),
+            path: pathOnly(urlById.get(e.requestId) || ""),
+            status: e.statusCode ?? null,
+            names,
+          });
+        });
+      } catch (err) {
+        log(`  ⚠️ CDP 通道没挂上（${err && err.message ? err.message : err}）⇒ 重定向的 Set-Cookie 会看不见`);
+      }
     }
     await page.goto(URL_OF, { waitUntil: "domcontentloaded", timeout: 60_000 });
     const openMs = Date.now();
+    sw.atOpen = context.serviceWorkers().map((w) => w.url());
+    if (NETLOG) {
+      log(
+        `  Service Worker：${sw.atOpen.length} 个` +
+          (sw.atOpen.length ? `\n    ${sw.atOpen.join("\n    ")}` : "（没有 ⇒ 写入者更可能是 document.cookie）"),
+      );
+    }
     log(
       `页面已打开，开始采样（${
         ACTION === "none" ? "不点任何控件、不发任何消息" : `只做一次动作「${ACTION}」，其余一概不交互`
@@ -570,6 +713,21 @@ async function main() {
     if (ACTION !== "none") log(`  计划：第 ${ACTION_AT_S}s 做一次动作「${ACTION}」`);
 
     const sample = async (tag) => {
+      // 先把脚本写入捞回来（它带自己的时刻），再读 cookie store —— 顺序不重要，
+      // 因为两边都是**绝对时刻**，归因按区间做，不按「第几帧」。
+      if (NETLOG) {
+        try {
+          const arr = await page.evaluate(() => (Array.isArray(window.__cookieWrites) ? window.__cookieWrites : []));
+          for (const w of arr) {
+            if (!w || !w.name) continue;
+            if (!net.jsWrites.some((x) => x.atMs === w.t && x.name === w.name)) {
+              net.jsWrites.push({ atMs: w.t, name: w.name });
+            }
+          }
+        } catch {
+          // 页面正在导航时 evaluate 会失败 ⇒ 下一帧再捞（不记假数据）
+        }
+      }
       const cookies = await context.cookies();
       const items = digestCredentials(cookies);
       // ★ 状态进证据：没有它，`no-change` 无法区分「不需要换票」与「已经是登录票」
@@ -638,6 +796,7 @@ async function main() {
 
     // 关闭前最后一次采样（尽量贴近关闭，缩小尾段分辨率）
     await sample("pre-close");
+    sw.atClose = context.serviceWorkers().map((w) => w.url());
     closeMs = Date.now();
     log(`关闭浏览器…`);
   } finally {
@@ -649,7 +808,29 @@ async function main() {
 
   const judged = judgeAnchor(samples, closeMs, TAIL_WINDOW_S);
   // ★ 「谁写的这张票」：只在开了网络记录时才算。算不出来的写 `unknown`，不猜。
-  const attribution = NETLOG ? attributeWriter(judged.changes, net.writes) : null;
+  //
+  //   ⚠️ 两个通道的记录要先**并起来再去重**：page 与 context 会把同一个响应
+  //   各报一次（context 级包含 page 级的那些）。不去重会让 `hits.length > 1`
+  //   ⇒ 每条都变 ambiguous ⇒ 明明能指名的也指不了。
+  const dedupeWrites = (pageWrites, contextWrites) =>
+    contextWrites.filter(
+      (w) =>
+        !pageWrites.some(
+          (p) => p.path === w.path && p.status === w.status && Math.abs(p.atMs - w.atMs) < 2_000,
+        ),
+    );
+  const writePool = NETLOG
+    ? [
+        ...net.writes,
+        ...dedupeWrites(net.writes, net.swWrites),
+        // CDP 通道会跟 page 通道重叠（同一个响应各报一次）⇒ 同样去重
+        ...dedupeWrites(net.writes, net.cdpWrites),
+        // ★ `document.cookie` 的写入没有路径（它不是响应），用固定标记指出来源，
+        //   免得读者把它当成某个接口。
+        ...net.jsWrites.map((w) => ({ atMs: w.atMs, path: "(document.cookie)", status: null, names: [w.name] })),
+      ]
+    : [];
+  const attribution = NETLOG ? attributeWriter(judged.changes, writePool) : null;
   const openBase = samples[0]?.atMs ?? 0;
   const tOf = (ms) => Math.round((ms - openBase) / 1000);
 
@@ -683,12 +864,25 @@ async function main() {
       ? {
           requestCount: net.requests.length,
           writeCount: net.writes.length,
+          // ★ 第二通道：context 级（含 Service Worker 发的请求）
+          contextRequestCount: net.swRequests.length,
+          contextWriteCount: net.swWrites.length,
+          serviceWorkersAtOpen: sw.atOpen,
+          serviceWorkersAtClose: sw.atClose,
           writes: net.writes.map((w) => ({ tS: tOf(w.atMs), path: w.path, status: w.status, names: w.names })),
+          contextWrites: net.swWrites.map((w) => ({ tS: tOf(w.atMs), path: w.path, status: w.status, names: w.names })),
+          // ★ 第四通道：CDP 原始头（含重定向）
+          cdpWriteCount: net.cdpWrites.length,
+          cdpWrites: net.cdpWrites.map((w) => ({ tS: tOf(w.atMs), path: w.path, status: w.status, names: w.names })),
           // 请求全量太长，只留「与变化发生过的那几个区间重合」的子集
           requestsInChangeWindows: net.requests
             .filter((r) => (attribution?.changes || []).some((c) => r.atMs >= (c.sinceMs ?? c.atMs) && r.atMs <= c.atMs))
             .map((r) => ({ tS: tOf(r.atMs), method: r.method, path: r.path })),
           writerSummary: attribution ? attribution.summary : null,
+          writerPoolSize: writePool.length,
+          // ★ 第三通道：脚本写入（document.cookie / cookieStore.set），只记名字
+          jsWriteCount: net.jsWrites.length,
+          jsWrites: net.jsWrites.map((w) => ({ tS: tOf(w.atMs), name: w.name })),
           blindSpots: [
             "Service Worker 自己发的请求可能不出现在 page 事件上 ⇒ 归因 unknown 不等于「没有这个请求」",
             "页面脚本 document.cookie 赋值没有应答头 ⇒ 只会落到 unknown，无法指名",
@@ -734,7 +928,13 @@ async function main() {
         log2(`    ⚠️ 有 ${s.ambiguous} 次落在同一区间里多个带 Set-Cookie 的响应之间 ⇒ 不能指名，别硬指。`);
       }
     }
-    log2(`    网络：请求 ${net.requests.length} 条，带 Set-Cookie 的响应 ${net.writes.length} 条`);
+    log2(
+      `    网络（page 通道）：请求 ${net.requests.length} 条，带 Set-Cookie 的响应 ${net.writes.length} 条\n` +
+        `    网络（context 通道，含 SW）：请求 ${net.swRequests.length} 条，带 Set-Cookie 的响应 ${net.swWrites.length} 条\n` +
+        `    网络（CDP 原始头，含重定向）：带 Set-Cookie 的响应 ${net.cdpWrites.length} 条\n` +
+        `    脚本写入（document.cookie / cookieStore.set）：${net.jsWrites.length} 次\n` +
+        `    Service Worker：打开时 ${sw.atOpen.length} 个 / 关闭时 ${sw.atClose.length} 个`,
+    );
   }
   log2(`\n  证据：${OUT}`);
 }
