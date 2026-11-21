@@ -92,15 +92,32 @@ test("空输入不崩", () => {
 // 3 · DOM 扫描
 // ─────────────────────────────────────────────────────────────────────
 
-/** 极简 DOM 替身：够 findPageRejectText 用。 */
-function fakeDom(texts) {
-  const leaves = texts.map((t) => ({
-    nodeValue: t,
-    parentElement: {
+/**
+ * 极简 DOM 替身：够 findPageRejectText 用。
+ *
+ * @param {string[]} texts - 文本节点
+ * @param {object} [opts]
+ * @param {string} [opts.hostClass] - 文本节点的父容器 class（默认空）
+ */
+function fakeDom(texts, opts = {}) {
+  const { hostClass = "" } = opts;
+  const leaves = texts.map((t) => {
+    const parent = {
       getBoundingClientRect: () => ({ width: 100, height: 20 }),
-      getBoundingClientRect_: null,
-    },
-  }));
+      className: hostClass,
+      // 只做**精确 class** 匹配（不做 `[class*=...]` 的子串匹配 ——
+      //   真机里那些子串选择器匹配的是别的类名，fake 不该学它们）
+      closest: (sel) => {
+        const parts = String(sel)
+          .split(",")
+          .map((x) => x.trim())
+          .filter((x) => x.startsWith(".") && !x.includes("*"));
+        const hit = parts.find((p) => p === "." + hostClass);
+        return hit ? { className: hostClass } : null;
+      },
+    };
+    return { nodeValue: t, parentElement: parent };
+  });
   return {
     body: {},
     createTreeWalker: () => {
@@ -110,8 +127,11 @@ function fakeDom(texts) {
   };
 }
 
-test("★ 扫描能找出拒答文案", () => {
-  const doc = fakeDom(["你好", "服务出错啦，请稍后再试。", "再见"]);
+test("★ 扫描能找出拒答文案（在错误容器里）", () => {
+  // ⚠️ 2026-11-21 下午修正后的判据：只在**错误容器**（`.error-text`）里才算
+  const doc = fakeDom(["你好", "服务出错啦，请稍后再试。", "再见"], {
+    hostClass: "error-text",
+  });
   const r = findPageRejectText(doc);
   assert.equal(r.found, true);
   assert.match(r.text, /服务出错啦/);
@@ -127,16 +147,25 @@ test("扫描找不到时返回 found:false（不猜）", () => {
 // ─────────────────────────────────────────────────────────────────────
 
 test("★ 发送前就有的文案 ⇒ 不算这次的拒答（不误判）", () => {
-  const doc = fakeDom(["服务出错啦，请稍后再试。"]);
+  // ⚠️ 必须在**错误容器**里才算（2026-11-21 下午修正后的判据）
+  const doc = fakeDom(["服务出错啦，请稍后再试。"], { hostClass: "error-text" });
   const snap = snapshotRejectTexts(doc);
   const r = detectNewRejectText(snap, doc);
   assert.equal(r.found, true);
   assert.equal(r.isNew, false, "发送前就有 ⇒ 不是这次新增");
 });
 
-test("★ 发送后新增的文案 ⇒ 判为这次的拒答", () => {
+test("★ 不在错误容器里的文案 ⇒ **不判**（没有硬证据）", () => {
+  // 同一句话，但既不在错误容器、也不在 markdown ⇒ 保守不判
+  const doc = fakeDom(["服务出错啦，请稍后再试。"], { hostClass: "some-wrapper" });
+  const snap = snapshotRejectTexts(doc);
+  const r = detectNewRejectText(snap, doc);
+  assert.equal(r.found, false, "没有错误容器 ⇒ 没有硬证据 ⇒ 不判");
+});
+
+test("★ 发送后新增的文案 ⇒ 判为这次的拒答（在错误容器里）", () => {
   const before = fakeDom(["正常内容"]);
-  const after = fakeDom(["服务出错啦，请稍后再试。"]);
+  const after = fakeDom(["服务出错啦，请稍后再试。"], { hostClass: "error-text" });
   const snap = snapshotRejectTexts(before);
   const r = detectNewRejectText(snap, after);
   assert.equal(r.found, true);
@@ -167,7 +196,7 @@ test("★ 端到端：longcat 那句拒答 ⇒ notRetryable=true", async () => {
 
   // ② 发送后：站点画出 longcat 实测形态的拒答
   const dom2 = new JSDOM(
-    "<body><div>正常内容</div><div class='err'>服务出错啦，请稍后再试。</div></body>",
+    "<body><div>正常内容</div><div class='error-text'>服务出错啦，请稍后再试。</div></body>",
     { pretendToBeVisual: true },
   );
   const hit = detectNewRejectText(before, dom2.window.document);
@@ -274,7 +303,7 @@ test("★ 端到端：站点裸文本的拒答 ⇒ **仍能检出**", async () =
   );
   const before = new JSDOM("<body><div>正常内容</div></body>", { pretendToBeVisual: true });
   const after = new JSDOM(
-    "<body><div>正常内容</div><div>服务出错啦，请稍后再试。</div></body>",
+    "<body><div>正常内容</div><div class='error-text'>服务出错啦，请稍后再试。</div></body>",
     { pretendToBeVisual: true },
   );
   const snap = snapshotRejectTexts(before.window.document);
@@ -290,7 +319,7 @@ test("★ 端到端：响应体错误码**优先于**页面文案（错误码更
   const dom1 = new JSDOM("<body><div>正常</div></body>", { pretendToBeVisual: true });
   const before = snapshotRejectTexts(dom1.window.document);
   const dom2 = new JSDOM(
-    "<body><div>服务出错啦，请稍后再试。</div></body>",
+    "<body><div class='error-text'>服务出错啦，请稍后再试。</div></body>",
     { pretendToBeVisual: true },
   );
   const hit = detectNewRejectText(before, dom2.window.document);

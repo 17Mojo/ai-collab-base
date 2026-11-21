@@ -198,6 +198,87 @@ export function isInsideReplyContainer(el) {
   return { insideReply: true, container: String(hit.className || "").slice(0, 60) };
 }
 
+/**
+ * ★★ 站点的**错误容器**（2026-11-21 真机实测加的**正向**信号）
+ *
+ * ## 实测事实（longcat 历史会话，逐条查出来的）
+ *
+ * ```
+ * "服务出错啦，请稍后再试试。"
+ *    ← DIV.error-text
+ *      → DIV.v-chat-assistant-message → DIV.assistant-main
+ *        → DIV.head-content → DIV.assistant-wrapper → DIV.assistant-message
+ * ```
+ *
+ * ⚠️⚠️ **它就在 `.assistant-message`（AI 回复容器）里面** ——
+ *   这**推翻了** 2026-11-21 上午「拒答提示在 AI 回复容器之外」的判断。
+ *
+ * ⇒ 所以「是否在 AI 回复容器里」**不能**作为「是不是拒答」的判据
+ *   （那样会把**真的**拒答排除掉 ⇒ 永远检测不到）。
+ *
+ * ## 正确的判据（两条，配合）
+ *
+ * 1. **错误容器 ⇒ 强信号**（直接判拒答）
+ *    站点自己给拒答准备了专门的容器（长猫是 `.error-text`）
+ *    ⇒ 文案命中**且**在错误容器里 ⇒ **几乎必然是拒答**。
+ * 2. **markdown 正文容器 ⇒ 弱信号**（正文里恰好提到这句话 ⇒ 不判）
+ *    `.mt-markdown-body` / `.md-show-container` / `.markdown`
+ *    ⇒ 那是 **AI 自己说的话**。
+ *
+ * @param {Element} el - 文本节点的父元素
+ * @returns {{inErrorBox: boolean, inMarkdown: boolean, container?: string}}
+ */
+export function classifyRejectHost(el) {
+  const empty = { inErrorBox: false, inMarkdown: false };
+  if (!el || typeof el.closest !== "function") return empty;
+  // ① 错误容器（站点的拒答专用容器）
+  //   ⚠️ `closest` 只接受**字符串** ⇒ 数组要拼成选择器串
+  const errHit = el.closest(ERROR_BOX_SELECTORS.join(", "));
+  if (errHit) {
+    return {
+      inErrorBox: true,
+      inMarkdown: false,
+      container: String(errHit.className || "").slice(0, 60),
+    };
+  }
+  // ② markdown 正文容器（AI 说的话）
+  const mdHit = el.closest(MARKDOWN_SELECTORS.join(", "));
+  if (mdHit) {
+    return {
+      inErrorBox: false,
+      inMarkdown: true,
+      container: String(mdHit.className || "").slice(0, 60),
+    };
+  }
+  // ③ AI 回复卡（但不是 markdown）—— 语气弱：可能是站点在卡里显示的状态行
+  const replyHit = el.closest(".assistant-message, .v-chat-assistant-message");
+  if (replyHit) {
+    return {
+      inErrorBox: false,
+      inMarkdown: false,
+      container: String(replyHit.className || "").slice(0, 60),
+    };
+  }
+  return empty;
+}
+
+/** 站点的**错误/拒答专用容器**（强信号）。 */
+export const ERROR_BOX_SELECTORS = [
+  ".error-text",
+  ".error-message",
+  ".error-box",
+  "[class*='error-text']",
+  "[class*='error-msg']",
+  "[class*='error_box']",
+];
+
+/** markdown 正文容器（AI 说的话，弱信号 ⇒ 不判）。 */
+export const MARKDOWN_SELECTORS = [
+  ".mt-markdown-body",
+  ".md-show-container",
+  ".markdown",
+];
+
 
 /**
  * 在页面里找拒答文案。
@@ -256,16 +337,32 @@ export function findPageRejectText(document, opts = {}) {
     if (rect && rect.width > 0 && rect.height > 0) {
       if (rect.width < 4 || rect.height < 4) continue;
     }
+    // 可见性
     const style = computeStyle ? computeStyle(el) : null;
     if (style) {
       if (style.visibility === "hidden" || style.display === "none") continue;
       if (Number(style.opacity || "1") < 0.05) continue;
-
-      // ★★ 必须在 AI 回复容器**之外** —— 否则 AI 正文里恰好提到「出错」就被误判
-      //   （2026-11-21 真机实测：长猫会话里就有这么一句正文）
-      const inReply = isInsideReplyContainer(el);
-      if (inReply.insideReply) continue;
     }
+
+    // ★★★ 判据（2026-11-21 下午修正 —— **推翻了上午的版本**）：
+    //
+    // ⚠️ 上午的判据是「必须在 AI 回复容器**之外**」—— **那是错的**！
+    //   真机实测：长猫的「服务出错啦」**就在** `.assistant-message` 里
+    //   （`DIV.error-text` → `.v-chat-assistant-message` → … → `.assistant-message`）
+    //   ⇒ 按上午的判据，**真的拒答会被排除掉 ⇒ 永远检测不到**。
+    //
+    // ⇒ 正确判据（两条配合）：
+    //   ① **错误容器**（`.error-text` 等）⇒ **强信号** ⇒ 判拒答
+    //   ② **markdown 正文容器** ⇒ 弱信号 ⇒ **不判**（那是 AI 自己说的话）
+    //   ③ 其它位置 ⇒ 保守**不判**
+    //
+    // ⚠️⚠️ 这段**必须**在可见性判断**之外**（不能嵌在 `if (style)` 里）——
+    //   Node 环境（node:test / jsdom）没有 `getComputedStyle`
+    //   ⇒ 嵌在里面 ⇒ **整段判据被跳过** ⇒ 任何文案都判成拒答。
+    //   （2026-11-21 实测踩到：修完判据后测试仍红 ⇒ 定位到这里）
+    const host = classifyRejectHost(el);
+    if (host.inMarkdown) continue;   // AI 正文里恰好提到「出错」
+    if (!host.inErrorBox) continue;  // 不在错误容器里 ⇒ 没有硬证据，不判
 
     return {
       found: true,
@@ -316,7 +413,9 @@ export function snapshotRejectTexts(document) {
     if (!matchRejectText(text).matched) continue;
     // ★ 同理：AI 回复里的正文不算「页面拒答」
     const el = node.parentElement;
-    if (el && isInsideReplyContainer(el).insideReply) continue;
+    // ★ 只有**错误容器**里的才算「页面拒答」（AI 正文里的不算）
+    const host = el ? classifyRejectHost(el) : { inErrorBox: false };
+    if (!host.inErrorBox) continue;
     before.add(text);
   }
   return { before };
