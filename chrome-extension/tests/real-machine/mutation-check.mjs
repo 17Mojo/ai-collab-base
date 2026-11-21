@@ -2395,6 +2395,28 @@ const MUTATIONS = [
     testFile: "token-anchor-experiment.test.mjs",
     expectTest: "★★★ 探针只放行同源绝对路径（挡外部域与协议相对）",
   },
+  {
+    name: "N71 证据里的 phaseS 不带口径（读者只能自己猜它距什么）",
+    why:
+      "`phaseS` 算的是「距 acquire」，而报告曾把它写成「距开页」⇒ 把页面开了多久" +
+      "说成站点多久换一次票。口径必须写进数据，不能只写在注释里。",
+    target: "real-machine/token-watch-offline.mjs",
+    find: "      phaseFrom: PHASE_FROM,",
+    replace: '      phaseFrom: "page-open",',
+    testFile: "real-machine/token-watch-offline.test.mjs",
+    expectTest: "★★★ coverage 必须自带口径：`phaseS` 距 acquire、`toEndS` 距 release",
+  },
+  {
+    name: "N71 把 phaseS 的起算点写成「页面打开」",
+    why:
+      "`acquire` 是进程拿到 profile 锁的时刻，`browser-attach` 接的是已经开着的浏览器 ——" +
+      "页面可能在 acquire 之前很久就加载完了。写成「页面打开」就是量错了对象。",
+    target: "real-machine/token-watch-offline.mjs",
+    find: 'export const PHASE_FROM = "acquire";',
+    replace: 'export const PHASE_FROM = "page-open";',
+    testFile: "real-machine/token-watch-offline.test.mjs",
+    expectTest: "★★★ coverage 必须自带口径：`phaseS` 距 acquire、`toEndS` 距 release",
+  },
 ];
 
 /**

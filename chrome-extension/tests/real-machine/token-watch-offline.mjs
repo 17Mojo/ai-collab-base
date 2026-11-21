@@ -54,6 +54,19 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const OUT_DIR = `${REPO_ROOT}collaboration/results/real-machine-runs/evidence`;
+
+/**
+ * `phaseS` / `toEndS` 各自量的是什么——**写进证据**，不只写在注释里。
+ *
+ * 存在的理由（2026-11-21 第七轮，见台账 N71）：
+ * 报告里把 `phaseS` 写成「打开页面后 N 秒」，而它算的是「距 `acquire`」。
+ * 一个名字读错一次，就把「页面开了多久」说成了「站点多久换一次票」，
+ * 而这两件事的处置正好相反（一个该调采样、一个该改关闭流程）。
+ *
+ * ⇒ 让每条证据自带口径字段：读数据的人不用去翻实现。
+ */
+export const PHASE_FROM = "acquire";
+export const TO_END_FROM = "release";
 const DEFAULT_PROFILE =
   process.env.PROFILE || `${process.env.HOME}/Library/Application Support/rm-qianwen-l2-profile`;
 
@@ -280,22 +293,36 @@ function coverageOf(ch, sessions) {
       fromAt: s.fromAt,
       toAt: s.toAt,
       sessionS: Math.round((s.to - s.from) / 1000),
-      /** 写入发生在会话内第几秒 —— ★ 用来区分「登录那一刻」与「会话中途」 */
+      /**
+       * 写入发生在会话内第几秒。
+       *
+       * ⚠️ **起算点是 `acquire`（进程拿到 profile 锁），不是「页面打开」。**
+       * 这两件事可以差很远：`browser-attach` 接的是**已经开着**的浏览器，
+       * 页面早在 acquire 之前就加载完了。把 `phaseS` 读成「距开页」，
+       * 就会把「页面开了多久」当成「站点多久换一次票」——那是口径错。
+       *
+       * ⇒ 口径写进数据（`phaseFrom`），不靠注释提醒人。
+       */
       phaseS: Math.round((t - s.from) / 1000),
+      phaseFrom: PHASE_FROM,
       /**
        * 写入点距**会话结束**还有几秒（2026-11-21 加）。
        *
        * ## 它回答的是「换票的锚点在哪一头」
        *
        * 同一个现象有两种完全不同的解释：
-       * - **锚在开头**（「打开页面 N 分钟后定时刷新」）⇒ `phaseS` 稳定、`toEndS` 随会话长度变化
-       * - **锚在结尾**（「关闭前的收尾动作触发换票」）⇒ `toEndS` 稳定、`phaseS` 随会话长度变化
+       * - **锚在开头**（开页后按时间推进）⇒ `phaseS` 稳定、`toEndS` 随会话长度变化
+       * - **锚在结尾**（关闭前的收尾动作触发）⇒ `toEndS` 稳定、`phaseS` 随会话长度变化
        *
-       * 实测：chatglm `phase=192/session=198`（toEnd=6）、
-       *       stepfun `phase=245/254`（toEnd=9）、`247/254`（toEnd=7）
-       * ⇒ **phase 相差 55 秒，toEnd 只在 6–9 秒** ⇒ 锚点在**尾段**，不在开头。
+       * ⚠️ **2026-11-21 第七轮：本注释原先写的「实测 ⇒ 锚点在尾段」已作废。**
+       * 作废理由有两条，都必须一起读：
+       * ① 那次统计里的多数条目**没有会话覆盖**（16 轮里 15 条 `rewritten` 只有 1 条有覆盖）；
+       * ② 即便有覆盖，`phaseS` 与「距开页」也不是同一个量。
+       * 现行结论：改写发生在**页面加载/attach 之后的最初几秒**，由站点自己的首批请求带出；
+       * 一个什么都不做的会话 4–6 分钟内不会自己换票。
        */
       toEndS: Math.round((s.to - t) / 1000),
+      toEndFrom: TO_END_FROM,
     },
     pseudoCoverage: pseudo.length,
   };

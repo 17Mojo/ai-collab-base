@@ -24,6 +24,8 @@ import assert from "node:assert/strict";
 import {
   diffCookieMeta,
   correlateWithEvents,
+  PHASE_FROM,
+  TO_END_FROM,
 } from "./token-watch-offline.mjs";
 
 const item = (over = {}) => ({
@@ -209,4 +211,34 @@ test("★ 观测文件是**固定名**（跨天不能换文件，否则对比断
     !/token-watch-offline-\$\{[^}]*slice\(0,\s*10\)/.test(src),
     "不许再按日期拼文件名",
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// X · 口径必须写进数据（2026-11-21 第七轮）
+// ─────────────────────────────────────────────────────────────────────
+//
+// 报告里把 `phaseS` 写成「打开页面后 N 秒」，而它算的是「距 acquire」。
+// 一个名字读错一次，就把「页面开了多久」说成了「站点多久换一次票」。
+// ⇒ 让每条证据自带口径字段，读数据的人不用翻实现。
+
+test("★★★ coverage 必须自带口径：`phaseS` 距 acquire、`toEndS` 距 release", () => {
+  assert.equal(PHASE_FROM, "acquire", "phaseS 的起算点是 acquire，不是「页面打开」");
+  assert.equal(TO_END_FROM, "release", "toEndS 的起算点是会话释放，不是「页面关闭」");
+
+  const t0 = Date.parse("2026-11-21T10:00:00.000Z");
+  const events = [
+    { event: "acquire", pid: 11, purpose: "browser-attach", at: new Date(t0).toISOString() },
+    { event: "release", pid: 11, at: new Date(t0 + 200_000).toISOString() },
+  ];
+  // cookie 在 acquire 后 100 秒被写入
+  const out = correlateWithEvents(
+    // ⚠️ 变化记录用的是 `to` 字段（写入时刻），不是 `at`
+    [{ host: "chatglm.cn", name: "chatglm_token", kind: "rewritten", to: new Date(t0 + 100_000).toISOString() }],
+    events,
+  );
+  const c = out[0].coverage;
+  assert.equal(c.phaseS, 100);
+  assert.equal(c.toEndS, 100);
+  assert.equal(c.phaseFrom, "acquire", "证据里必须带这个字段，否则读者会自己猜");
+  assert.equal(c.toEndFrom, "release");
 });

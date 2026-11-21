@@ -812,6 +812,49 @@ round 16：`studio.stepfun.com:Oasis-Token`，`phaseS=1`、`toEndS=181`、`purpo
 救回来的是那个 `rel=-20s`——换票在调用**之前**。
 若只看「有调用、有变化」，就会把一个**已经发生过的换票**记成调用的战果。
 
+## 45 · 第九轮：把口径**写进数据**，并把更正送到旧报告
+
+结论定下来之后，还剩一件必须做的事：**错的说法还躺在别处**。
+
+### ⑴ 旧审计报告仍会被引用
+
+`RESULT-LOGIN-LOSS-AUDIT-2026-11-19.md` 是 N71 的起点，它已经自我修订过一次，
+但不知道这四件事：`creation_utc` 可能是入库、`phaseS` 不是距开页、
+「多域同瞬间」不能推出「站点干的」。
+
+⇒ 在该文件顶部加了一段 **「⏫ 2026-11-21 追加：三处口径已过时」**，
+逐条写清「怎么判」（秒级 / 分钟级），而不是只写「已过时」。
+
+### ⑵ ★ 口径不能只写在注释里
+
+上一轮的教训是「`phaseS` 被读成距开页」。可只在注释里加一句提醒，**下一个人照样会读错**。
+⇒ 改成让**数据自己说明**：
+
+```js
+// token-watch-offline.mjs
+export const PHASE_FROM = "acquire";   // phaseS 的起算点
+export const TO_END_FROM = "release";  // toEndS 的起算点
+// 每条 coverage 里带 phaseFrom / toEndFrom
+```
+
+⇒ 现在每条证据都自带「我这几个秒数是从哪儿量起的」，**不必翻实现**。
+并加 2 条变异锚：把 `phaseFrom` 写成 `page-open`、或删掉该字段，测试立刻变红。
+
+### ⑶ 判定器的措辞也改了
+
+`token-watch-verdict.mjs` 文件头原写「**打开页面即触发**」。已加一节校正：
+`acquire` 是「进程拿到 profile 锁」，页面加载是它的下游；
+下面所有「打开页面即触发」应读作「**开 profile 即触发**」。
+并给出同一 cookie 的两个实测对照（受控实验 +10s / round 16 `phaseS=1`），
+说明 **acquire 晚于页面加载** ⇒ `phaseS` 答不了「开页后多久」。
+
+| 项 | 值 |
+|---|---|
+| `npm test` | **841/841** |
+| 新增变异锚 | **2 条**（口径字段 / 常量），均被杀死 |
+| 传播到 | 旧审计报告顶部、`token-watch-offline.mjs` 注释与数据、`token-watch-verdict.mjs` 文件头 |
+
+
 
 
 
