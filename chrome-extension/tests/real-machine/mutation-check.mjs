@@ -2188,6 +2188,44 @@ const MUTATIONS = [
     testFile: "token-watch-verdict.test.mjs",
     expectTest: "★★ 只有 1 个被动事件 ⇒ **只给「方向明确」，不给「坐实」**（2026-11-21 加）",
   },
+  {
+    name: "N71 关联器退回「点窗口」模型（看不见长会话中的写入）",
+    why:
+      "旧关联器只找 `acquire` 这一个**瞬间**（±120s）。实测：chatglm 的 token " +
+      "写在一个 197 秒长会话的**第 192 秒**，acquire 距写入 192.5s > 120s " +
+      "⇒ 关联器算出「没有候选」⇒ 判定器只看到一个「晚 39 秒」的事件 " +
+      "⇒ 误判成「因果倒置」。真实情况不是「我们没到场」，而是「**我们一直在场**」。" +
+      "锚守的就是「区间覆盖优先于近邻事件」这一条。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "      const inside = c.coverage && c.coverage.fromAt ? c.coverage : null;",
+    replace: "      const inside = null;",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★★ 写入落在**长会话中间** ⇒ 算对齐（旧的点窗口看不到它）",
+  },
+  {
+    name: "N71 把「从未 release 的会话」也当成覆盖证据",
+    why:
+      "实测有 4 个会话从 acquire 之后再没有 release（日志里出现 `stolen` = 锁被抢）。" +
+      "把它们也当覆盖 ⇒ 当天之后**每一笔**写入都能被它们「解释」掉 " +
+      "⇒ 区间模型退化成「什么都对得上」，比没有模型更糟。",
+    target: "real-machine/token-watch-offline.mjs",
+    find: "    .filter((s) => s.closed && t >= s.from && t <= s.to)",
+    replace: "    .filter((s) => t >= s.from && (s.to === null || t <= s.to))",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★ 未关闭会话**不算覆盖**（否则整天每一笔都能被「解释」掉）",
+  },
+  {
+    name: "N71 去掉「登录相位」判据（会话开头的写入也算被动证据）",
+    why:
+      "13 条 `browser-attach` 变化的 phaseS 全部 ≤2 秒（会话第 1–2 秒 ⇒ 登录那一刻），" +
+      "而唯一的被动事件 phaseS=192（会话共 198 秒）。" +
+      "去掉相位判据 ⇒ 「登录动作」会被当成「打开页面即触发」的证据。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "      const deepInSession = inside !== null && (inside.phaseS ?? 0) > LOGIN_PHASE_MAX_S;",
+    replace: "      const deepInSession = true;",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★ 相位判据：会话**开头**的写入不算被动证据（可能是登录那一刻）",
+  },
 ];
 
 /**

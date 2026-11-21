@@ -65,6 +65,28 @@ export const ALIGN_WINDOW_S = 120;
 export const ALIGN_PRE_TOLERANCE_S = 10;
 
 /**
+ * 「登录那一刻」的时间上限（秒）：会话开始后这么久**之内**发生的写入，
+ * 有可能就是**登录动作本身**造成的。
+ *
+ * ## 它解决什么问题
+ *
+ * `browser-attach` 这个 purpose 是「分不清」的（登录 / 跑批 / 探针都记成它）。
+ * 但**发生位置**能帮忙分：登录的产物总在**会话开头**，
+ * 而「打开页面即触发」的换票可能发生在会话**中途**。
+ *
+ * ⚠️ 实测样例：chatglm 的 token 写在会话的**第 192 秒**（会话共 197 秒）
+ *   ⇒ 已经开了 3 分钟，**不可能是扫码登录那一刻**。
+ *
+ * ## 这个门槛的局限（必须如实说）
+ *
+ * 60 秒只是一个**宽松的**「登录窗口」估计：真人扫码 + 跳转 + 落 cookie 通常在 1 分钟内；
+ * 但它**不能证明**「60 秒后发生的事一定与登录无关」——
+ * 比如某个站点登录后延迟很久才下发 token。
+ * ⇒ 所以本门槛只用来**放宽**判定，不放宽的那部分仍记为「不确定」。
+ */
+export const LOGIN_PHASE_MAX_S = 60;
+
+/**
  * 阴性对照窗口（小时）：连续这么久「无人干预」且凭据不变 ⇒ 排除「服务端自行失效」。
  *
  * ⚠️ 为什么是 **1.5 小时**而不是 2：
@@ -196,8 +218,19 @@ export function judgeObservation(rounds) {
       const bucket = kind === "reissued" ? reissued : rewritten;
       bucket.total += 1;
       const writeAt = ts(c.to);
-      const { best, bestGap, kind: alignKind } = pickCausalEvent(c.candidates || [], writeAt);
-      if (alignKind === "aligned") {
+      // ★★★ ① 先看**区间覆盖**（2026-11-21 加）：写入落在某个已关闭会话内 ⇒ 最硬的证据。
+      //   ⚠️ 为什么它要排在「近邻事件」前面：长会话里的写入，
+      //   `acquire` 可能早于写入好几分钟 ⇒ 近邻窗口根本看不到它（实测 192.5s）。
+      const inside = c.coverage && c.coverage.fromAt ? c.coverage : null;
+      const { best, bestGap, kind: pointKind } = pickCausalEvent(
+        c.candidates || [],
+        writeAt,
+      );
+      const alignKind = inside ? "inside-session" : pointKind;
+      if (alignKind === "inside-session") {
+        bucket.aligned += 1;
+        gaps.push(ts(inside.fromAt) == null ? 0 : (writeAt - ts(inside.fromAt)) / 1000);
+      } else if (alignKind === "aligned") {
         bucket.aligned += 1;
         gaps.push(bestGap);
       } else {
@@ -206,9 +239,11 @@ export function judgeObservation(rounds) {
           name: c.name,
           kind,
           writtenAt: c.to,
-          // ★ 新增：为什么判不上（aligned/after/too-early/none）
+          // ★ 新增：为什么判不上（inside-session/aligned/after/too-early/none）
           alignKind,
           nearestEvent: best ? { at: best.at, event: best.event, gapS: bestGap } : null,
+          // 只有「未关闭会话」覆盖它 ⇒ 不算证据，但这个数说明数据质量有问题
+          pseudoCoverage: c.pseudoCoverage || 0,
         });
       }
     }
@@ -269,11 +304,14 @@ export function judgeObservation(rounds) {
       if (c.kind === "reissued") continue; // 重新签发 = 登录的产物，单独看
       const writeAt = ts(c.to);
       // ★ 复用同一个方向判据（2026-11-21）：**在写入之后的事件不能当因**
-      const { best: near, bestGap, kind: alignKind } = pickCausalEvent(
+      const { best: near, bestGap, kind: pointKind } = pickCausalEvent(
         c.candidates || [],
         writeAt,
       );
-      const purpose = String(near?.purpose || near?.event || "");
+      const inside = c.coverage && c.coverage.fromAt ? c.coverage : null;
+      const alignKind = inside ? "inside-session" : pointKind;
+      // ★ 区间覆盖时，purpose 取**那个会话**的（比「最近的瞬间事件」更贴近现场）
+      const purpose = String(inside?.purpose || near?.purpose || near?.event || "");
       // ★ 「人工干预」的识别（2026-11-21）
       //   - `human-login`        ⇒ login-one-site.mjs（人扫码登录）
       //   - `clear-site-cookies` ⇒ clear-site-cookies.mjs（人清 cookie）
@@ -287,7 +325,14 @@ export function judgeObservation(rounds) {
       //   ⇒ ⇒ 历史数据里**分不出**「人工登录」与「只是开了 profile」
       //   ⇒ ⇒ 这些变化**不能**算「被动」的证据（它们可能全是人登录）
       //   ⇒ ⇒ 判定必须**保守**：把它们归为「**不确定**」⇒ 证据不足。
-      const ambiguous = /browser-attach/.test(purpose) && !isLoginish;
+      //
+      // ★★★ 2026-11-21 补一条**下位判据**：`browser-attach` 里，
+      //   如果写入发生在会话的**第 60 秒之后**（`LOGIN_PHASE_MAX_S`），
+      //   那就**不可能是扫码登录那一刻** ⇒ 可以从「不确定」升级为「被动」。
+      //   实测样例：chatglm 的写入在会话第 192 秒 / 会话共 197 秒。
+      const browserAttach = /browser-attach/.test(purpose) && !isLoginish;
+      const deepInSession = inside !== null && (inside.phaseS ?? 0) > LOGIN_PHASE_MAX_S;
+      const ambiguous = browserAttach && !deepInSession;
       const rec = {
         host: c.host,
         name: c.name,
@@ -295,15 +340,18 @@ export function judgeObservation(rounds) {
         nearestPurpose: purpose,
         nearestEvent: near?.at,
         gapS: bestGap,
-        // ★ 为什么这条进不了「被动」：aligned / after / too-early / none
+        // ★ 为什么这条进不了「被动」：inside-session / aligned / after / too-early / none
         alignKind,
+        // ★ 写入发生在会话内第几秒（区分「登录那一刻」与「会话中途」）
+        phaseS: inside?.phaseS ?? null,
+        sessionS: inside?.sessionS ?? null,
       };
       rec.ambiguous = ambiguous;
       if (isLoginish) active.push(rec);
       else if (ambiguous) ambiguousRecs.push(rec);
-      // ⚠️ ★★★ 只有 **aligned** 才能进 passive（2026-11-21 修正）
+      // ⚠️ ★★★ 只有 **inside-session** 或 **aligned** 才能进 passive（2026-11-21）
       //   `after`（事件在写入之后）⇒ **因果倒置，不能算被动证据**
-      else if (alignKind === "aligned") passive.push(rec);
+      else if (alignKind === "inside-session" || alignKind === "aligned") passive.push(rec);
       else {
         rec.ambiguous = true; // 时间对不上的也算「不确定」，不丢弃
         ambiguousRecs.push(rec);
@@ -317,6 +365,21 @@ export function judgeObservation(rounds) {
   const rewrittenAligned = rewritten.aligned;
   const quietUnchanged = quietWindows.filter((w) => !w.changed);
   const longestQuiet = quietUnchanged.reduce((m, w) => Math.max(m, w.hours), 0);
+
+  // ── ③.5 ★ 相位分布（2026-11-21 加）────────────────────────────
+  //
+  // ⚠️ 这一栏是**给读的人看证据长什么样的**：
+  //   「会话开头写」与「会话中途写」是两类完全不同的现象，
+  //   但旧的报告只给一个总数 ⇒ 看不出这个区别。
+  //
+  //   实测：13 条「不确定」全部 phaseS ≤ 2（会话第 1–2 秒 ⇒ 登录那一刻），
+  //        而唯一的被动事件 phaseS = 192（会话共 198 秒 ⇒ 中途）。
+  const phaseBuckets = { nearStart: 0, deep: 0, unknown: 0 };
+  for (const r of [...passive, ...active, ...ambiguousRecs]) {
+    if (r.phaseS == null) phaseBuckets.unknown += 1;
+    else if (r.phaseS <= LOGIN_PHASE_MAX_S) phaseBuckets.nearStart += 1;
+    else phaseBuckets.deep += 1;
+  }
 
   // ── ④ ★ 被动证据的**样本量**（2026-11-21 加）────────────────────
   //
@@ -382,6 +445,7 @@ export function judgeObservation(rounds) {
       gaps,
       passive,
       passiveEvents,
+      phaseBuckets,
       active,
       ambiguous: ambiguousRecs,
     };
@@ -400,6 +464,7 @@ export function judgeObservation(rounds) {
       gaps,
       passive,
       passiveEvents,
+      phaseBuckets,
       active,
       ambiguous: ambiguousRecs,
     };
@@ -418,13 +483,19 @@ export function judgeObservation(rounds) {
       (afterWrite.length
         ? `（其中 ${afterWrite.length} 条未对齐的原因是**事件发生在写入之后**` +
           `—— 我们到场了，但**来得比变化晚** ⇒ 这些事件不能当因）`
-        : ""),
+        : "") +
+      (passiveEvents.length
+        ? `｜被动事件 ${passiveEvents.length} 个（需 ≥${ENOUGH_PASSIVE_EVENTS} 个才坐实）`
+        : "") +
+      `｜相位分布：会话开头(≤${LOGIN_PHASE_MAX_S}s) ${phaseBuckets.nearStart} 条` +
+      `（多半是登录那一刻）、**会话中途** ${phaseBuckets.deep} 条、相位未知 ${phaseBuckets.unknown} 条`,
     rewritten,
     reissued,
     quietWindows,
     gaps,
     passive,
     passiveEvents,
+    phaseBuckets,
     active,
     ambiguous: ambiguousRecs,
   };
@@ -435,7 +506,31 @@ if (isMain) {
   const path =
     process.argv[2] ||
     `${process.env.HOME}/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/token-watch-offline.jsonl`;
-  const rounds = readObservationRounds(path);
+  let rounds = readObservationRounds(path);
+  // ★★★ 读时补算「会话区间覆盖」（2026-11-21）
+  //
+  // ⚠️ 为什么不直接把 `coverage` 写回 jsonl：
+  //   那 15 轮是**区间模型存在之前**写的。证据文件记的是「当时看到了什么」，
+  //   补算只是「现在怎么解读」⇒ 只在这里（读时）推导，**不回写证据**。
+  const eventsPath =
+    (process.argv.find((a) => a.startsWith("--events=")) || "").split("=")[1] ||
+    `${process.env.HOME}/Library/Application Support/rm-qianwen-l2-profile/.ai-collab-profile-events.jsonl`;
+  try {
+    const { readProfileEvents } = await import("./profile-lock.mjs");
+    const { attachSessionCoverage, buildSessions } = await import("./token-watch-offline.mjs");
+    const events = readProfileEvents(
+      eventsPath.replace("/.ai-collab-profile-events.jsonl", ""),
+    );
+    const sessions = buildSessions(events);
+    rounds = attachSessionCoverage(rounds, events);
+    const leaked = sessions.filter((x) => !x.closed).length;
+    console.log(
+      `事件日志：${events.length} 条 / 会话区间 ${sessions.length} 个` +
+        (leaked ? `（⚠️ 其中 ${leaked} 个**从未 release** ⇒ 锁泄漏，不参与覆盖判定）` : ""),
+    );
+  } catch (err) {
+    console.log(`⚠️ 读不到事件日志（跳过区间覆盖）：${err.message}`);
+  }
   const j = judgeObservation(rounds);
   console.log(`观测轮数：${rounds.length}`);
   console.log(`\n★ 判定：${j.verdict}`);

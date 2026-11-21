@@ -33,8 +33,14 @@ import {
   readObservationRounds,
   ALIGN_WINDOW_S,
   ALIGN_PRE_TOLERANCE_S,
+  LOGIN_PHASE_MAX_S,
   QUIET_WINDOW_H,
 } from "./real-machine/token-watch-verdict.mjs";
+import {
+  buildSessions,
+  correlateWithEvents,
+  attachSessionCoverage,
+} from "./real-machine/token-watch-offline.mjs";
 
 /** 造一条观测轮次。 */
 function round(at, items, changes = [], correlated = []) {
@@ -290,4 +296,111 @@ test("★ 坏行不能让整个判定崩掉", () => {
   ];
   const j = judgeObservation(rounds.filter(Boolean));
   assert.ok(j.verdict);
+});
+
+
+// ─────────────────────────────────────────────────────────────
+// ★★★ 会话**区间**模型（2026-11-21）
+//
+// 背景：旧关联器只找 `acquire` 这一个**瞬间**（±120s）。实测踩到 ——
+// chatglm 的 token 写在一个 **197 秒长**的会话的**第 192 秒**，
+// 而 acquire 距写入 192.5s > 120s ⇒ 关联器算出「没有候选」
+// ⇒ 判定器只看到一个「晚 39 秒」的事件 ⇒ 误判成「因果倒置」。
+// 真实情况不是「我们没到场」，而是「**我们一直在场**」。
+// ─────────────────────────────────────────────────────────────
+
+test("★ `buildSessions` 把 acquire/release 配成区间；没 release 的标 `closed:false`", () => {
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 1, event: "acquire", purpose: "l2-platform-auto" },
+    { at: "2026-01-01T00:03:00.000Z", pid: 1, event: "release", purpose: "l2-platform-auto" },
+    { at: "2026-01-01T01:00:00.000Z", pid: 2, event: "acquire", purpose: "probe-guest" },
+    // ↑ pid 2 从未 release（锁泄漏）
+  ];
+  const s = buildSessions(events);
+  assert.equal(s.length, 2);
+  const a = s.find((x) => x.pid === 1);
+  assert.equal(a.closed, true);
+  assert.equal(a.sessionS ?? (a.to - a.from) / 1000, 180);
+  const b = s.find((x) => x.pid === 2);
+  assert.equal(b.closed, false, "没 release 的会话必须标成未关闭");
+});
+
+test("★★★ 写入落在**长会话中间** ⇒ 算对齐（旧的点窗口看不到它）", () => {
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 7, event: "acquire", purpose: "l2-platform-auto" },
+    { at: "2026-01-01T00:05:00.000Z", pid: 7, event: "release", purpose: "l2-platform-auto" },
+  ];
+  // 写入在 acquire 之后 192 秒 —— 远超 120s 点窗口
+  const [c] = correlateWithEvents(
+    [{ kind: "rewritten", host: "chatglm.cn", name: "chatglm_token", to: "2026-01-01T00:03:12.000Z" }],
+    events,
+  );
+  assert.equal(c.candidates.length, 0, "点窗口确实看不到（这就是旧模型的盲区）");
+  assert.ok(c.coverage, "但区间模型能覆盖到它");
+  assert.equal(c.coverage.phaseS, 192, "写入发生在会话内第 192 秒");
+  assert.equal(c.coverage.sessionS, 300);
+
+  // 判定器要据此判「对齐」
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM]),
+    round("2026-01-01T03:00:00.000Z", [ITEM]), // 阴性对照
+    { ...round("2026-01-01T04:00:00.000Z", [{ ...ITEM, createdAt: "2026-01-01T00:03:12.000Z" }]), correlated: [c] },
+  ];
+  const j = judgeObservation(rounds);
+  assert.equal(j.rewritten.aligned, 1, j.headline);
+  assert.equal(j.passive.length, 1, "会话中途的写入 = 被动证据");
+});
+
+test("★★ 未关闭会话**不算覆盖**（否则整天每一笔都能被「解释」掉）", () => {
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 9, event: "acquire", purpose: "browser-attach" },
+    // 从未 release
+  ];
+  const [c] = correlateWithEvents(
+    [{ kind: "rewritten", host: "x.com", name: "tok", to: "2026-01-01T06:00:00.000Z" }],
+    events,
+  );
+  assert.equal(c.coverage, null, "泄漏的会话不能当覆盖证据");
+  assert.equal(c.pseudoCoverage, 1, "但要把它数出来，作为数据质量信号");
+});
+
+test("★★ 相位判据：会话**开头**的写入不算被动证据（可能是登录那一刻）", () => {
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 3, event: "acquire", purpose: "browser-attach" },
+    { at: "2026-01-01T00:10:00.000Z", pid: 3, event: "release", purpose: "browser-attach" },
+  ];
+  // 会话开始第 1 秒就写 ⇒ purpose 又是分不清的 browser-attach ⇒ 不能算被动
+  const [c] = correlateWithEvents(
+    [{ kind: "rewritten", host: "chatglm.cn", name: "chatglm_token", to: "2026-01-01T00:00:01.000Z" }],
+    events,
+  );
+  assert.equal(c.coverage.phaseS, 1);
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM]),
+    round("2026-01-01T03:00:00.000Z", [ITEM]),
+    { ...round("2026-01-01T04:00:00.000Z", [ITEM]), correlated: [c] },
+  ];
+  const j = judgeObservation(rounds);
+  assert.equal(j.passive.length, 0, "会话开头的写入可能是登录 ⇒ 不算被动");
+  assert.equal((j.ambiguous || []).length, 1);
+  assert.equal(LOGIN_PHASE_MAX_S, 60);
+});
+
+test("★ `attachSessionCoverage` 是**纯函数**：不改原 rounds（证据不回写）", () => {
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM], [], [
+      { kind: "rewritten", host: "h", name: "n", to: "2026-01-01T00:03:12.000Z", candidates: [] },
+    ]),
+  ];
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 5, event: "acquire", purpose: "p" },
+    { at: "2026-01-01T00:05:00.000Z", pid: 5, event: "release", purpose: "p" },
+  ];
+  const out = attachSessionCoverage(rounds, events);
+  assert.equal(out[0].correlated[0].coverage.phaseS, 192, "补算出覆盖");
+  assert.equal(
+    rounds[0].correlated[0].coverage,
+    undefined,
+    "原数组必须保持原样 —— 证据记的是「当时看到了什么」",
+  );
 });

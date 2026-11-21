@@ -162,7 +162,112 @@ export function diffCookieMeta(before = [], after = []) {
 }
 
 /**
+ * 把 `acquire` / `release` / `stolen` 事件配对成**会话区间**。
+ *
+ * ## 为什么必须有「区间」这个概念（2026-11-21 加）
+ *
+ * ⚠️ ★★★ 原来的关联器只找 `acquire` 这一个**瞬间**（±120s 窗口）
+ *   ⇒ ⇒ **看不见「cookie 是在一个会话开着的时候被写的」**。
+ *
+ *   实测踩到：chatglm 的两条 token 在 `07:10:28.668Z` 被重写，
+ *   而那个会话是 `07:07:16.183Z` acquire、`07:10:33.717Z` release（**197 秒**）
+ *   ⇒ 写入点落在**会话内的第 192 秒**。
+ *   但 acquire 距写入 **192.5 秒 > 120 秒窗口** ⇒ 旧关联器算出 `candidates: []`
+ *   ⇒ 判定器只能看到一个「晚 39 秒」的事件 ⇒ 误判成「因果倒置」。
+ *
+ *   ⇒ 真实情况不是「我们没到场」，而是「**我们一直在场**」。
+ *   会话是有**长度**的，用「瞬间」去对账，长会话里的写入天然对不上。
+ *
+ * ## 为什么「没配对到 release 的会话」要单独标成 `closed: false`
+ *
+ * 实测有 4 个会话（pid 29549 / 78792 / 92739 / 42334）**从 acquire 之后再没有 release**
+ * （日志里出现 `stolen` = 锁被抢，说明持有者没释放）。
+ * ⇒ 如果把它们也当「覆盖」，那么**当天之后的所有写入都会被它们「解释」掉**
+ *   ⇒ 区间模型退化成「什么都对得上」⇒ 比没有模型更糟。
+ * ⇒ ⇒ 所以只有 **`closed: true`** 的会话能当证据；
+ *   未关闭的单独计数（`pseudoCoverage`）作为**数据质量信号**暴露出来。
+ *
+ * @param {object[]} events - profile 事件日志
+ * @returns {Array<{pid:number, purpose:string, from:number, fromAt:string,
+ *   to:number|null, toAt:string|null, closed:boolean, stolen:boolean}>}
+ */
+export function buildSessions(events = []) {
+  // ⚠️ 默认参数只管 `undefined`，**不管 `null`** ——
+  //   `correlateWithEvents(changes, null)` 是真实调用（测试钉着「没有 events 也不会崩」）。
+  const list = Array.isArray(events) ? events : [];
+  const open = new Map();
+  const sessions = [];
+  for (const e of list) {
+    const t = e?.at ? Date.parse(e.at) : NaN;
+    if (!Number.isFinite(t)) continue;
+    if (e.event === "acquire") {
+      open.set(e.pid, {
+        pid: e.pid,
+        purpose: e.purpose || "",
+        from: t,
+        fromAt: e.at,
+        to: null,
+        toAt: null,
+        closed: false,
+        stolen: false,
+      });
+    } else if (e.event === "release" || e.event === "stolen") {
+      const s = open.get(e.pid);
+      if (!s) continue; // 没有对应 acquire 的孤儿事件 ⇒ 忽略
+      s.to = t;
+      s.toAt = e.at;
+      s.closed = true;
+      s.stolen = e.event === "stolen";
+      sessions.push(s);
+      open.delete(e.pid);
+    }
+  }
+  // 剩下的 = 从未 release 的会话（锁泄漏）
+  for (const s of open.values()) sessions.push(s);
+  return sessions;
+}
+
+/**
+ * 给每条变化算「它是否落在某个会话区间内」。
+ *
+ * @param {object} ch - 一条变化
+ * @param {Array<object>} sessions - `buildSessions` 的输出
+ * @returns {{coverage: object|null, pseudoCoverage: number}}
+ */
+function coverageOf(ch, sessions) {
+  const t = ch.to ? Date.parse(ch.to) : NaN;
+  if (!Number.isFinite(t)) return { coverage: null, pseudoCoverage: 0 };
+  // 只认**已关闭**的会话；多个命中时取**最短**的那个（最贴近、最不容易是背景长会话）
+  const covering = sessions
+    .filter((s) => s.closed && t >= s.from && t <= s.to)
+    .sort((a, b) => a.to - a.from - (b.to - b.from));
+  const pseudo = sessions.filter((s) => !s.closed && t >= s.from);
+  if (!covering.length) return { coverage: null, pseudoCoverage: pseudo.length };
+  const s = covering[0];
+  return {
+    coverage: {
+      pid: s.pid,
+      purpose: s.purpose,
+      fromAt: s.fromAt,
+      toAt: s.toAt,
+      sessionS: Math.round((s.to - s.from) / 1000),
+      /** 写入发生在会话内第几秒 —— ★ 用来区分「登录那一刻」与「会话中途」 */
+      phaseS: Math.round((t - s.from) / 1000),
+    },
+    pseudoCoverage: pseudo.length,
+  };
+}
+
+/**
  * 把「cookie 的变化时刻」与「谁开过 profile」对齐。
+ *
+ * ## 两条腿（2026-11-21 起）
+ *
+ * ① **区间覆盖**（`coverage`）：写入落在某个**已关闭**会话的区间内 ⇒ 最硬的证据。
+ * ② **近邻事件**（`candidates`）：±`windowMs` 内的 `acquire`/`stolen` 瞬间 ⇒ 兜底。
+ *
+ * ⚠️ 为什么保留 ②：短会话/瞬时操作（例如直接清 cookie）可能没有区间可言；
+ *   而且**历史数据**里没有 ① 这一栏，保留 ② 才不至于让旧回执失去意义。
  *
  * @param {Array<object>} changes - `diffCookieMeta` 的输出
  * @param {object[]} events - profile 事件日志
@@ -170,6 +275,7 @@ export function diffCookieMeta(before = [], after = []) {
  * @returns {Array<object>}
  */
 export function correlateWithEvents(changes = [], events = [], windowMs = 120_000) {
+  const sessions = buildSessions(events);
   const out = [];
   for (const ch of changes) {
     const t = ch.to ? new Date(ch.to).getTime() : null;
@@ -179,9 +285,39 @@ export function correlateWithEvents(changes = [], events = [], windowMs = 120_00
       .map((e) => ({ ...e, deltaMs: Math.abs(new Date(e.at).getTime() - t) }))
       .filter((e) => e.deltaMs <= windowMs)
       .sort((a, b) => a.deltaMs - b.deltaMs);
-    out.push({ ...ch, candidates: near });
+    const { coverage, pseudoCoverage } = coverageOf(ch, sessions);
+    out.push({ ...ch, candidates: near, coverage, pseudoCoverage });
   }
   return out;
+}
+
+/**
+ * 给**已落盘的历史轮次**补算「会话区间覆盖」（只读推导，不回写证据文件）。
+ *
+ * ## 为什么是「读时推导」而不是「重写 jsonl」
+ *
+ * 那 15 轮是在**区间模型存在之前**写的，里面没有 `coverage` 字段。
+ * 事件日志是**累积**的（当天 218 条），所以覆盖关系**可以事后算出来**
+ * ⇒ 但**不能把推导结果写回证据文件** —— 证据是「当时看到了什么」，
+ * 补算只是「现在怎么解读」。
+ *
+ * ⇒ ⇒ 本函数返回**新的** rounds 数组，原文件一个字节都不动。
+ *
+ * @param {Array<object>} rounds
+ * @param {object[]} events
+ * @returns {Array<object>}
+ */
+export function attachSessionCoverage(rounds = [], events = []) {
+  const sessions = buildSessions(events);
+  return rounds.map((r) => {
+    if (!r || !Array.isArray(r.correlated)) return r;
+    const correlated = r.correlated.map((c) => {
+      if (c.coverage !== undefined) return c; // 新数据已经有了
+      const { coverage, pseudoCoverage } = coverageOf(c, sessions);
+      return { ...c, coverage, pseudoCoverage };
+    });
+    return { ...r, correlated };
+  });
 }
 
 /**
