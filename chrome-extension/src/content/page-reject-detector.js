@@ -49,29 +49,45 @@
 /**
  * 明确的服务端拒答句式。
  *
- * ## 为什么这么窄
+ * ## 为什么这么窄（**只收有磁盘证据的**）
  *
- * 每一条都必须是「**整句**明确表示服务端拒绝了这次请求」，
- * 而不是「含有某个词」。
+ * 每一条都必须有**真机工件或历史回执**支撑，
+ * 而不是「按惯例猜的」。
  *
  * ⚠️ **反例（不许加进来）**：
  * - 「出错了」—— 可能出现在任何地方（网络面板、加载失败、图片）
  * - 「请稍后重试」—— 出现在「重试」按钮上时是**按钮文案**，不是拒答
  * - 「服务异常」—— 也可能是页面加载失败
  *
- * ⇒ 只收**明确指向"这次回答"的**句子。
+ * ### 2026-11-21 收窄的记录（重要）
+ *
+ * 原表里还有「生成失败 / 回答生成失败 / 本次生成失败 / 输出生成失败 /
+ * 本次回答失败」**五条** —— **全仓库搜过，没有任何一条有站点侧证据**：
+ * - 「生成失败」只出现在 **ACK 生成**（我们自己的 CLI，见
+ *   `TASK-P1-CLI-EXITCODE-001.md`）与**扩展 UI 的错误行**
+ *   （`extension-wiring.test.mjs`）⇒ **不是站点文案**；
+ * - 「回答失败」只有 1 次，且在同一类上下文里。
+ *
+ * ⇒ 按「**宁可漏判，不可误判**」⇒ **这五条全部删掉**。
+ *   留着它们 = 用「猜的文案」去判「真的拒答」⇒ 误判风险白担。
+ *
+ * ### 有证据的（保留）
+ *
+ * | 文案 | 证据 |
+ * |---|---|
+ * | `服务出错啦，请稍后再试。` | **longcat** 真机截图（`L2-longcat-auto-2026-11-11.fix3.png`）+ **deepseek** 验收判据（`ab5-gate-a-verdict-2026-11-14.json` 的 visualGate 原文：「末条 AI 回复不得是『服务出错啦，请稍后再试。』」）|
+ *
+ * ⇒ **多个站共用同一句**（longcat 与 deepseek 都用它）⇒
+ *   这一句**跨站通用**，不是某站专属。
  */
 export const REJECT_TEXT_PATTERNS = [
-  // longcat 实测（2026-11-11，evidence/L2-longcat-auto-2026-11-11.fix3.png）
+  // ★ longcat（2026-11-11 真机截图）+ deepseek（2026-11-14 验收判据）——
+  //   两站共用的拒答句式。注意「请稍后再试试」也算（子串匹配）。
   "服务出错啦",
+  // 同族的明确表述（「服务出错」「服务出错了」）—— 同一后端的不同措辞。
+  "服务出错",
   "服务出错了",
   "服务出现错误",
-  // 常见的「本次生成失败」表述
-  "生成失败",
-  "回答生成失败",
-  "本次生成失败",
-  "输出生成失败",
-  "本次回答失败",
 ];
 
 /**
@@ -139,6 +155,51 @@ export function matchRejectText(text) {
 // ─────────────────────────────────────────────────────────────────────
 
 /**
+ * ★★ 拒答提示**不在 AI 回复气泡里**（2026-11-21 真机实测加的判据）
+ *
+ * ## 为什么必须有这条
+ *
+ * 真机实测（longcat 历史会话）：会话里唯一含「出错」的文本是
+ * **AI 正文里的一句话** ——
+ * ```
+ * 智能体：真的打开工具，把录音转成文字、排好版、发邮件，中间出错还会退回来重试。
+ * ```
+ * 它的 DOM 链是：
+ * ```
+ * <p> → .mt-markdown-body.result-streaming → .md-show-container
+ *      → .v-chat-assistant-message → .assistant-main
+ *      → .head-content → .assistant-wrapper → .assistant-message
+ * ```
+ * ⇒ 它在 **`.assistant-message`（AI 回复）** 里面。
+ *
+ * ⚠️ 若只按文案匹配 ⇒ **这句正文会被误判成拒答**
+ *   ⇒ 该重试的不重试 ⇒ 白白放弃一次可能成功的请求。
+ *
+ * ⇒ 所以：**拒答提示必须落在 AI 回复容器之外**。
+ *   站点自己的错误提示是**独立于对话流**的（长猫是裸文本，
+ *   没有独立的 error/toast 容器 —— 实测确认过）。
+ *
+ * ## 判据
+ *
+ * 命中文案后，若该文本的祖先链里**有** AI 回复容器
+ * （`.mt-markdown-body` / `.md-show-container` / `.markdown` /
+ * `.assistant-message` / `.v-chat-assistant-message`）⇒ **不判**（那是 AI 说的话）。
+ *
+ * @param {Element} el - 文本节点的父元素
+ * @returns {{insideReply: boolean, container?: string}}
+ */
+export function isInsideReplyContainer(el) {
+  if (!el || typeof el.closest !== "function") return { insideReply: false };
+  // ⚠️ 顺序要紧：先查**最内层**的（`.mt-markdown-body` 在 `.assistant-message` 里面）
+  const sel =
+    ".mt-markdown-body, .md-show-container, .markdown, .assistant-message, .v-chat-assistant-message";
+  const hit = el.closest(sel);
+  if (!hit) return { insideReply: false };
+  return { insideReply: true, container: String(hit.className || "").slice(0, 60) };
+}
+
+
+/**
  * 在页面里找拒答文案。
  *
  * ## 扫描范围为什么这么窄
@@ -199,6 +260,11 @@ export function findPageRejectText(document, opts = {}) {
     if (style) {
       if (style.visibility === "hidden" || style.display === "none") continue;
       if (Number(style.opacity || "1") < 0.05) continue;
+
+      // ★★ 必须在 AI 回复容器**之外** —— 否则 AI 正文里恰好提到「出错」就被误判
+      //   （2026-11-21 真机实测：长猫会话里就有这么一句正文）
+      const inReply = isInsideReplyContainer(el);
+      if (inReply.insideReply) continue;
     }
 
     return {
@@ -247,7 +313,11 @@ export function snapshotRejectTexts(document) {
     scanned++;
     const text = (node.nodeValue || "").trim();
     if (!text || text.length > MAX_REJECT_TEXT_LEN) continue;
-    if (matchRejectText(text).matched) before.add(text);
+    if (!matchRejectText(text).matched) continue;
+    // ★ 同理：AI 回复里的正文不算「页面拒答」
+    const el = node.parentElement;
+    if (el && isInsideReplyContainer(el).insideReply) continue;
+    before.add(text);
   }
   return { before };
 }

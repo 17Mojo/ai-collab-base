@@ -737,6 +737,39 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
       if (state.ready && !isTyping()) {
         clearInterval(interval);
         overlayGuard.stop();
+
+        // ★★★ 拿到的「回复」可能**根本不是回复** —— 而是站点的拒答文案。
+        //
+        // 2026-11-21 补（longcat 归因的连带发现）：
+        //   超时分支有页面拒答检测，但**这条「拿到回复」的路径没有**。
+        //   ⇒ 若站点**立刻**回了拒答（不等满 4×180s），我们的等待逻辑会
+        //     判定「有回复了」⇒ **把错误文案当成 AI 的回复读走**
+        //   ⇒ 产物里混进「服务出错啦，请稍后再试。」
+        //   ⇒ 上层完全看不出这是失败（回执 success=true）。
+        //
+        // ⇒ 这里补一次检测：命中 ⇒ 当**失败**处理，并挂上 serverError
+        //   ⇒ 后台据此判「不重试」（重发完全无效）。
+        const pageRejectOnReady = detectNewRejectText(rejectSnapshotBeforeSend, document);
+        if (pageRejectOnReady.found && pageRejectOnReady.isNew) {
+          const error = new Error(
+            `站点明确写了拒答（${pageRejectOnReady.text}）——这不是回复，重发无效。`,
+          );
+          error.code = "PAGE_REJECTED";
+          error.serverError = {
+            code: "page_rejected",
+            reason: pageRejectOnReady.text,
+            api: null,
+            httpStatus: null,
+            at: new Date().toISOString(),
+            source: "page-text",
+          };
+          error.sendOutcome = "submitted";
+          error.baselineCount = initialCount;
+          error.baselineContent = initialContent;
+          reject(error);
+          return;
+        }
+
         resolve({
           messageCount: currentCount,
           content,

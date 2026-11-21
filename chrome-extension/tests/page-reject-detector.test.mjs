@@ -41,9 +41,14 @@ test("★ longcat 实测那句被判为拒答", () => {
   assert.equal(m.pattern, "服务出错啦");
 });
 
-test("生成失败 / 本次生成失败 等表述也算", () => {
-  assert.equal(matchRejectText("生成失败").matched, true);
-  assert.equal(matchRejectText("本次生成失败").matched, true);
+test("★ 「生成失败」类**不判**（2026-11-21 收窄：全仓库无站点侧证据）", () => {
+  // ⚠️ 「生成失败」在全仓库只出现在 **ACK 生成**（我们自己的 CLI）与
+  //   **扩展 UI 的错误行** ⇒ **不是站点文案** ⇒ 留着它 = 用猜的文案
+  //   去判真的拒答 ⇒ 误判风险白担。
+  assert.equal(matchRejectText("生成失败").matched, false);
+  assert.equal(matchRejectText("本次生成失败").matched, false);
+  assert.equal(matchRejectText("输出生成失败").matched, false);
+  assert.equal(matchRejectText("回答失败").matched, false);
 });
 
 // ─────────────────────────────────────────────────────────────────────
@@ -54,9 +59,8 @@ test("★ 泛泛的词**不许**当拒答", () => {
   // 「出错了」不在白名单 ⇒ 不认（页面上可能出现在任何地方）
   assert.equal(matchRejectText("出错了").matched, false);
   assert.equal(matchRejectText("加载失败").matched, false);
-  // 「生成失败，请重试」**应该**判为拒答 —— 它明确指向「这次生成」，
-  // 与 longcat 那句同性质。（「请重试」不是否决词：按钮文案另有形态。）
-  assert.equal(matchRejectText("生成失败，请重试").matched, true);
+  // 「生成失败，请重试」同样**不判** —— 同上：没有站点侧证据。
+  assert.equal(matchRejectText("生成失败，请重试").matched, false);
 });
 
 test("★ 「重试」按钮文案本身**不许**当拒答（它不是错误提示）", () => {
@@ -192,6 +196,93 @@ test("★ 端到端：longcat 那句拒答 ⇒ notRetryable=true", async () => {
   assert.equal(error.notRetryable, true);
 });
 
+// ─────────────────────────────────────────────────────────────────────
+// 4 · ★★ 拒答提示必须在 AI 回复容器**之外**
+//
+// 2026-11-21 真机实测（longcat 历史会话）：会话里唯一含「出错」的文本是
+// **AI 正文里的一句话** ——
+//   「智能体：真的打开工具，把录音转成文字、排好版、发邮件，中间出错还会退回来重试。」
+// 它的 DOM 链：
+//   <p> → .mt-markdown-body.result-streaming → .md-show-container
+//        → .v-chat-assistant-message → .assistant-main
+//        → .head-content → .assistant-wrapper → .assistant-message
+//
+// ⚠️ 若只按文案匹配 ⇒ **这句正文会被误判成拒答**
+//   ⇒ 该重试的不重试 ⇒ 白白放弃一次可能成功的请求。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 带 `closest` 支持的假元素（模拟祖先链）。 */
+function fakeEl(chain) {
+  const el = { parentElement: null };
+  el.closest = (sel) => {
+    const parts = sel.split(",").map((x) => x.trim());
+    for (let i = 0; i < chain.length; i++) {
+      const cls = chain[i];
+      if (parts.some((p) => p === "." + cls || p === cls)) {
+        return { className: cls };
+      }
+    }
+    return null;
+  };
+  return el;
+}
+
+test("★ AI 回复正文里的「出错」**不许**判成拒答（长猫真机实测形态）", async () => {
+  const { isInsideReplyContainer } = await import("../src/content/page-reject-detector.js");
+  const chain = [
+    "mt-markdown-body",
+    "md-show-container",
+    "v-chat-assistant-message",
+    "assistant-main",
+    "head-content",
+    "assistant-wrapper",
+    "assistant-message",
+  ];
+  const el = fakeEl(chain);
+  const r = isInsideReplyContainer(el);
+  assert.equal(r.insideReply, true);
+  assert.match(r.container, /mt-markdown-body|md-show-container|assistant-message/);
+});
+
+test("★ 站点自己的裸文本提示（在 AI 回复之外）⇒ 算拒答", async () => {
+  const { isInsideReplyContainer } = await import("../src/content/page-reject-detector.js");
+  // 不在任何 AI 回复容器里（长猫的拒答是裸文本，实测无独立 error 容器）
+  const el = fakeEl(["some-wrapper", "other"]);
+  assert.equal(isInsideReplyContainer(el).insideReply, false);
+});
+
+test("★ 端到端：AI 正文含「出错」时，**检不出**拒答", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { snapshotRejectTexts, detectNewRejectText } = await import(
+    "../src/content/page-reject-detector.js"
+  );
+  const html =
+    "<body><div class='assistant-message'>" +
+    "<div class='md-show-container'><div class='mt-markdown-body'>" +
+    "<p>智能体：中间出错还会退回来重试。</p>" +
+    "</div></div></div></body>";
+  const dom = new JSDOM(html, { pretendToBeVisual: true });
+  const before = snapshotRejectTexts(dom.window.document);
+  const r = detectNewRejectText(before, dom.window.document);
+  assert.equal(r.found, false, "AI 正文里的「出错」**不许**被当成拒答");
+});
+
+test("★ 端到端：站点裸文本的拒答 ⇒ **仍能检出**", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { snapshotRejectTexts, detectNewRejectText } = await import(
+    "../src/content/page-reject-detector.js"
+  );
+  const before = new JSDOM("<body><div>正常内容</div></body>", { pretendToBeVisual: true });
+  const after = new JSDOM(
+    "<body><div>正常内容</div><div>服务出错啦，请稍后再试。</div></body>",
+    { pretendToBeVisual: true },
+  );
+  const snap = snapshotRejectTexts(before.window.document);
+  const r = detectNewRejectText(snap, after.window.document);
+  assert.equal(r.found, true);
+  assert.equal(r.isNew, true);
+});
+
 test("★ 端到端：响应体错误码**优先于**页面文案（错误码更可信）", async () => {
   const { JSDOM } = await import("jsdom");
   const { serverErrorAdvice } = await import("../src/background/pack-executor.js");
@@ -213,4 +304,61 @@ test("★ 端到端：响应体错误码**优先于**页面文案（错误码更
   const advice = serverErrorAdvice(final);
   assert.equal(advice.retryable, false);
   assert.match(advice.hint, /服务端拒绝服务/);
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 6 · ★★ 「拿到回复」那条路径也必须检查（2026-11-21 补）
+//
+// longcat 归因的**连带发现**：
+//   超时分支**有**页面拒答检测，但「拿到回复」的路径**没有**。
+//   ⇒ 若站点**立刻**回拒答（不等满 4×180s），等待逻辑会判定「有回复了」
+//   ⇒ **把错误文案当成 AI 的回复读走**
+//   ⇒ 产物里混进「服务出错啦，请稍后再试。」
+//   ⇒ 上层完全看不出这是失败（回执 success=true）。
+//
+// ⇒ 内容脚本现在在 `state.ready` 分支也做一次检测 ⇒ 命中即当**失败**处理。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 后台认 PAGE_REJECTED 这个码，并给出「别重试」的提示", async () => {
+  const { serverErrorAdvice } = await import("../src/background/pack-executor.js");
+  const advice = serverErrorAdvice({
+    code: "page_rejected",
+    reason: "服务出错啦，请稍后再试。",
+    source: "page-text",
+  });
+  assert.equal(advice.retryable, false, "页面拒答**绝不**该重试");
+  assert.match(advice.hint, /页面明确写了拒答/);
+  assert.match(advice.hint, /完全无效/);
+});
+
+test("★ PAGE_REJECTED 走 serverError 通道 ⇒ notRetryable 会被设上", async () => {
+  const { serverErrorAdvice } = await import("../src/background/pack-executor.js");
+  const serverError = {
+    code: "page_rejected",
+    reason: "服务出错啦，请稍后再试。",
+    source: "page-text",
+  };
+  const advice = serverErrorAdvice(serverError);
+  const error = { message: "站点明确写了拒答" };
+  error.serverError = serverError;
+  if (advice && advice.retryable === false) error.notRetryable = true;
+  assert.equal(error.notRetryable, true);
+});
+
+test("★ 内容脚本在「拿到回复」路径上也查拒答（静态核对接线）", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const src = readFileSync(
+    fileURLToPath(new URL("../src/content/content-script.js", import.meta.url)),
+    "utf8",
+  );
+  // 「拿到回复」的分支里必须有拒答检测
+  const readyIdx = src.indexOf("if (state.ready && !isTyping())");
+  assert.ok(readyIdx > 0, "找不到「拿到回复」的分支");
+  const branch = src.slice(readyIdx, readyIdx + 2200);
+  assert.ok(
+    branch.includes("detectNewRejectText"),
+    "「拿到回复」分支**必须**查页面拒答 —— 否则错误文案会被当成 AI 的回复读走",
+  );
+  assert.ok(branch.includes("PAGE_REJECTED"), "命中后必须当失败处理并带出这个码");
 });
