@@ -1,0 +1,277 @@
+{
+  "generatedAt": "2026-11-21T07:34:09.147Z",
+  "platform": "stepfun",
+  "platformUrl": "https://studio.stepfun.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "AI 智能体（Agent）到底是什么",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785696506,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-21T07:33:09.137Z",
+    "ageMs": 60010,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 1,
+      "enter": 0,
+      "total": 1,
+      "since": "2026-11-21T07:33:09.137Z",
+      "sinceAgeMs": 60010,
+      "expectedSends": 7,
+      "matchesExpected": false
+    },
+    "serverError": {
+      "code": null,
+      "reason": "HTTP 404",
+      "api": "/api/step.recsys.abtest.ABTestService/AssignAllVariant",
+      "httpStatus": 404,
+      "at": 1795246388870
+    },
+    "serverErrors": [
+      {
+        "code": null,
+        "reason": "HTTP 404",
+        "api": "/api/step.recsys.abtest.ABTestService/AssignAllVariant",
+        "httpStatus": 404,
+        "at": 1795246388870
+      }
+    ]
+  },
+  "exec": {
+    "success": false,
+    "error": "Step step_2_hook failed: 标签页 1785696506没能完成这次发送：消息数停在 0 且输入框里仍留着原文 —— 没有发出去。**页面被浮层挡住了**（fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex lef，里面有按钮「Toggle Sidebar」「切换到旧版对话入口」「新建任务」「定时任务即将上线」）——这才是消息没发出去的真正原因：按钮的 click() 事件派发了，但站点收不到真实点击。",
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "AI 智能体（Agent）到底是什么",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785696506,
+      "startTime": 1795246388850,
+      "status": "failed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795246388850,
+          "success": true,
+          "output": {
+            "topic": "AI 智能体（Agent）到底是什么",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795246388850,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795246388850,
+          "success": false,
+          "output": null,
+          "error": "标签页 1785696506没能完成这次发送：消息数停在 0 且输入框里仍留着原文 —— 没有发出去。**页面被浮层挡住了**（fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex lef，里面有按钮「Toggle Sidebar」「切换到旧版对话入口」「新建任务」「定时任务即将上线」）——这才是消息没发出去的真正原因：按钮的 click() 事件派发了，但站点收不到真实点击。",
+          "delivery": "precise",
+          "serverError": {
+            "code": null,
+            "reason": "HTTP 404",
+            "api": "/api/step.recsys.abtest.ABTestService/AssignAllVariant",
+            "httpStatus": 404,
+            "at": 1795246388870
+          },
+          "overlay": {
+            "overlayClass": "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex lef",
+            "zIndex": "10",
+            "buttons": [
+              "Toggle Sidebar",
+              "切换到旧版对话入口",
+              "新建任务",
+              "定时任务即将上线"
+            ],
+            "text": "Toggle Sidebar切换到旧版对话入口新建任务资产库网站定时任务即将上线更多项目还没有项目会话它才是普通人最近离钱最近的风口AI智能体到底是什么新会话 2026-11-20 13:15:33判断AI是不是智能体的实用指南AI 智能体",
+            "selectorHint": "div.fixed > div.group > div.group/sidebar-wrapper",
+            "structure": "div.fixed.inset-y-0 < div.group.peer < div.group/sidebar-wrapper.flex | buttons: button.inline-flex.items-center, button.w-fit.max-w-full, button.peer/menu-button.flex, button.peer/menu-button.flex, button.peer/menu-button.flex, button.flex.size-6"
+          },
+          "endTime": 1795246449142,
+          "duration": 60292
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "AI 智能体（Agent）到底是什么",
+          "target_audience_level": "普通上班族"
+        }
+      },
+      "errors": [
+        {
+          "message": "Step step_2_hook failed: 标签页 1785696506没能完成这次发送：消息数停在 0 且输入框里仍留着原文 —— 没有发出去。**页面被浮层挡住了**（fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex lef，里面有按钮「Toggle Sidebar」「切换到旧版对话入口」「新建任务」「定时任务即将上线」）——这才是消息没发出去的真正原因：按钮的 click() 事件派发了，但站点收不到真实点击。",
+          "timestamp": 1795246449142
+        }
+      ],
+      "extractedData": {},
+      "sessionResets": [],
+      "stepIndex": {},
+      "endTime": 1795246449142,
+      "duration": 60292
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 66,
+    "sessionCount": 1,
+    "byHost": {
+      ".baidu.com": 7,
+      ".hm.baidu.com": 1,
+      ".www.kimi.com": 1,
+      ".longcat.chat": 2,
+      ".meituan.com": 9,
+      ".tencent.com": 9,
+      "www.kimi.com": 4,
+      "longcat.chat": 2,
+      "chatglm.cn": 4,
+      "agentmore.chatglm.cn": 1,
+      "chat.deepseek.com": 1,
+      "www.stepfun.com": 1,
+      "account.stepfun.com": 3,
+      ".passport.baidu.com": 14,
+      "passport.baidu.com": 1,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      "studio.stepfun.com": 3,
+      ".stepfun.com": 1
+    },
+    "byName": {
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:10:28.668Z"
+        ],
+        "expiresAt": [
+          "2027-05-20T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:10:28.668Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T07:20:04.015Z",
+          "2026-11-21T07:20:05.306Z"
+        ],
+        "expiresAt": [
+          "2027-09-17T05:22:38.713Z",
+          "2027-09-17T07:20:04.015Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T07:17:21.190Z",
+          "2026-11-21T07:19:33.172Z"
+        ],
+        "expiresAt": [
+          "2027-09-17T05:22:38.713Z",
+          "2027-09-17T07:20:04.015Z"
+        ],
+        "persistent": true
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:20:55.828Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:20:55.828Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T07:21:39.423Z",
+          "2026-11-21T07:21:39.838Z",
+          "2026-11-21T07:21:42.684Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".hm.baidu.com",
+      ".www.kimi.com",
+      ".longcat.chat",
+      ".meituan.com",
+      ".tencent.com",
+      "www.kimi.com",
+      "longcat.chat",
+      "chatglm.cn",
+      "agentmore.chatglm.cn",
+      "chat.deepseek.com",
+      "www.stepfun.com",
+      "account.stepfun.com",
+      ".passport.baidu.com",
+      "passport.baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      "studio.stepfun.com",
+      ".stepfun.com"
+    ],
+    "credCreatedSpanMs": 1556791,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}

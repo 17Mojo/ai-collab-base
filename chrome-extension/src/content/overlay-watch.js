@@ -94,6 +94,38 @@ export function isLoginWall(overlay) {
  * @param {Document} [doc]
  * @returns {{selectorHint: string, overlayClass: string, zIndex: string, buttons: string[], text: string}|null}
  */
+/**
+ * 这个元素**是不是真的挡在** target **前面**。
+ *
+ * ## 判据
+ *
+ * 取 target 的**中心点** ⇒ `document.elementFromPoint(cx, cy)`
+ * ⇒ 命中的元素在 el **内部**（或就是 el）⇒ 说明 el 盖住了那个点 ⇒ **真的挡住**。
+ *
+ * ⚠️ 中心点可能落在 target 的**子元素**上（如 textarea 里的文字节点）⇒
+ *   所以判据是「命中元素**被 el 包含**」，不是「命中元素 === el」。
+ *
+ * @param {Element} el - 候选浮层
+ * @param {Element} target - 目标（输入框）
+ * @param {Window} win
+ * @returns {boolean}
+ */
+export function actuallyBlocks(el, target, win) {
+  if (!el || !target || !win?.elementFromPoint) return true; // 判不了 ⇒ 不拦（保守）
+  const rect = target.getBoundingClientRect?.();
+  if (!rect || !rect.width || !rect.height) return true;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const top = win.elementFromPoint(cx, cy);
+  if (!top) return true;
+  // 命中的是 target 自己或它的后代 ⇒ 没被挡
+  if (top === target || target.contains?.(top)) return false;
+  // 命中的是 el 或 el 的后代 ⇒ **真的挡住**
+  if (top === el || el.contains?.(top)) return true;
+  // 命中的是别的东西（另一个浮层）⇒ 也不能算 el 挡的 ⇒ 不算
+  return false;
+}
+
 export function findBlockingOverlay(target, doc = document) {
   if (!target) return null;
 
@@ -126,6 +158,20 @@ export function findBlockingOverlay(target, doc = document) {
 
     // 排除「自己就是目标」或目标的祖先 / 后代
     if (el === target || el.contains(target) || target.contains(el)) continue;
+
+    // ★★★ 必须**真的挡在目标前面**（2026-11-21 实测踩到 ⇒ 这是**误判**）
+    //
+    //   实测（stepfun）：侧边栏 `fixed inset-y-0 z-10 h-svh w-(--sidebar-width)`
+    //   —— `position:fixed` ✔ `z-index:10` ✔ 尺寸 248×813 ✔ 含按钮 ✔
+    //   ⇒ **完全符合**上面所有条件 ⇒ 被判成「浮层挡住了」
+    //   ⇒ 但它在**左边**，而输入框在 `417,356`（中间偏右）
+    //   ⇒ 实测 `elementFromPoint(输入框中心)` **就是 TEXTAREA 自己**
+    //   ⇒ **根本没挡** ⇒ 错误消息在骗人 ⇒ 人会去关侧边栏，
+    //     而真正的原因在别处。
+    //
+    // ⇒ 补判据：取目标中心点 ⇒ `elementFromPoint` 命中的是不是这个浮层
+    //   ⇒ 是 ⇒ 才算真的挡住。
+    if (!actuallyBlocks(el, target, win)) continue;
 
     const buttons = [...el.querySelectorAll("button, [role='button']")]
       .map((b) => (b.textContent || "").replace(/\s+/g, " ").trim())

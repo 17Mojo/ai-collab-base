@@ -97,6 +97,15 @@ const SHOT = process.env.SHOT || OUT.replace(/\.json$/, ".png");
 const TOPIC = process.env.TOPIC || "AI 智能体（Agent）到底是什么";
 const LEVEL = process.env.LEVEL || "普通上班族";
 const LOGIN_WAIT = Number(process.env.LOGIN_WAIT || 15);
+/**
+ * 凭据在且是真凭据时，给页面加载的**宽限轮数**（每轮 5 秒）。
+ *
+ * ⚠️ 2026-11-21 实测（yiyan）：站点会**跳转**（`yiyan.baidu.com` → `wenxin.baidu.com`）
+ *   ⇒ 第 1 轮采样时输入框还没渲染 ⇒ 判「未登录」；
+ *   而凭据判据说 `present` ⇒ 若立刻收场 ⇒ 报「登录未完成」⇒ **假失败**。
+ * ⇒ 宽限 6 轮（30 秒）足够覆盖站点跳转。
+ */
+const PRESENT_GRACE_ROUNDS = Number(process.env.PRESENT_GRACE_ROUNDS || 6);
 const PACK_ID = "xiaohongshu-knowledge-creator";
 
 const COMPOSER =
@@ -343,6 +352,8 @@ async function runOne(context, extId, spec, platformPolicy) {
   //   - `present`（凭据在且真）⇒ **不等**，该查服务端会话（不是喊人能解决的）
   let credVerdict = null;
   let credFacts = null;
+  // ★ 凭据在且是真凭据时，给页面加载的宽限轮数（每轮 5 秒）
+  let presentGraceRounds = 0;
   const deadline = Date.now() + LOGIN_WAIT * 60 * 1000;
   while (Date.now() < deadline) {
     lastState = await probeLogin(page);
@@ -368,10 +379,32 @@ async function runOne(context, extId, spec, platformPolicy) {
     // ⚠️ 只对**游客版**与「凭据在但是真凭据」两种提前结束；
     //   `absent`（凭据不在）⇒ 继续等（该等人扫码）。
     if (
-      credVerdict.disposition === CREDENTIAL_DISPOSITION.GUEST_COVERED ||
-      credVerdict.disposition === CREDENTIAL_DISPOSITION.PRESENT
+      credVerdict.disposition === CREDENTIAL_DISPOSITION.GUEST_COVERED
     ) {
       break;
+    }
+    // ⚠️ ★★ 2026-11-21 实测踩到：`PRESENT`（凭据在且真）**不等于**「页面永远不会就绪」
+    //
+    //   实测（yiyan）：第 1 轮采样时页面**还在跳转**（`yiyan.baidu.com`
+    //   → `wenxin.baidu.com`）⇒ 输入框还没渲染 ⇒ 判「未登录」；
+    //   而凭据判据说 `present` ⇒ **立刻 break** ⇒ 报「登录未完成」。
+    //   但同一时刻用探针等 8 秒再看 ⇒ `loggedIn: true`（输入框可见 + 有账号信号）
+    //   ⇒ **页面只是还没加载完**，不是「没戏」。
+    //
+    // ⇒ 所以 `PRESENT` 时**给页面加载宽限几轮**（宽限期内仍判定为已登录就收工）
+    // ⇒ 超过宽限期仍未就绪 ⇒ 才按「等下去没用」收场（那时候才是真没戏）。
+    if (credVerdict.disposition === CREDENTIAL_DISPOSITION.PRESENT) {
+      if (presentGraceRounds >= PRESENT_GRACE_ROUNDS) {
+        log(
+          `  ↳ 宽限 ${PRESENT_GRACE_ROUNDS} 轮后仍未就绪 ⇒ 判定「等下去没用」`,
+        );
+        break;
+      }
+      presentGraceRounds++;
+      log(
+        `  ↳ 凭据在且是真凭据 ⇒ 可能是页面还在跳转/加载` +
+          `⇒ 再宽限 ${PRESENT_GRACE_ROUNDS - presentGraceRounds} 轮`,
+      );
     }
     await new Promise((r) => setTimeout(r, 5000));
   }

@@ -472,3 +472,69 @@ test("★ 但含「同意」的登录墙仍算登录墙（登录语义优先）"
     true,
   );
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ 浮层必须**真的挡在**目标前面（2026-11-21 实测踩到 ⇒ 原判据会**误判**）
+//
+// 实测（stepfun）：侧边栏 `fixed inset-y-0 z-10 h-svh w-(--sidebar-width)`
+// —— `position:fixed` ✔ `z-index:10` ✔ 尺寸 248×813 ✔ 含按钮 ✔
+// ⇒ **完全符合**原来所有条件 ⇒ 被判成「浮层挡住了」
+// ⇒ 但它在**左边**，输入框在 `417,356`（中间偏右）
+// ⇒ 实测 `elementFromPoint(输入框中心)` **就是 TEXTAREA 自己**
+// ⇒ **根本没挡** ⇒ 错误消息在骗人 ⇒ 人会去关侧边栏，而真正原因在别处。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 不在目标前面的浮层**不算**遮挡（stepfun 侧边栏形态）", async () => {
+  const { actuallyBlocks } = await import("../src/content/overlay-watch.js");
+  // 假浮层：在左边，含按钮，尺寸够大
+  const overlay = {
+    contains: () => true,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 248, height: 813 }),
+  };
+  // 目标：在中间偏右
+  const target = {
+    contains: () => false,
+    getBoundingClientRect: () => ({ left: 417, top: 356, width: 854, height: 74 }),
+  };
+  // elementFromPoint 命中的是 target 自己 ⇒ 没被挡
+  const win = { elementFromPoint: () => target };
+  assert.equal(actuallyBlocks(overlay, target, win), false, "侧边栏不该被判成遮挡");
+});
+
+test("★ 真的盖住目标中心的浮层 ⇒ 算遮挡", async () => {
+  const { actuallyBlocks } = await import("../src/content/overlay-watch.js");
+  const overlay = {
+    contains: (n) => n === overlay,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 800 }),
+  };
+  const target = {
+    contains: () => false,
+    getBoundingClientRect: () => ({ left: 417, top: 356, width: 854, height: 74 }),
+  };
+  // elementFromPoint 命中的是 overlay ⇒ 真挡住
+  const win = { elementFromPoint: () => overlay };
+  assert.equal(actuallyBlocks(overlay, target, win), true);
+});
+
+test("★ 命中的是 overlay 的**后代**也算挡住（模态框内部结构常见）", async () => {
+  const { actuallyBlocks } = await import("../src/content/overlay-watch.js");
+  const child = { tagName: "BUTTON" };
+  const overlay = {
+    contains: (n) => n === child || n === overlay,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 800 }),
+  };
+  const target = {
+    contains: () => false,
+    getBoundingClientRect: () => ({ left: 417, top: 356, width: 854, height: 74 }),
+  };
+  const win = { elementFromPoint: () => child };
+  assert.equal(actuallyBlocks(overlay, target, win), true);
+});
+
+test("★ 判不了时**保守放行**（不许因为判不了就乱判遮挡）", async () => {
+  const { actuallyBlocks } = await import("../src/content/overlay-watch.js");
+  const overlay = { contains: () => true };
+  const target = { contains: () => false, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) };
+  // 没有 elementFromPoint ⇒ 判不了
+  assert.equal(actuallyBlocks(overlay, target, {}), true, "判不了时保持原行为（保守）");
+});

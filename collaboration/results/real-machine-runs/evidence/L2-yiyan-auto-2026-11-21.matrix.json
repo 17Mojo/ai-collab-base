@@ -1,0 +1,326 @@
+{
+  "generatedAt": "2026-11-21T07:32:47.666Z",
+  "platform": "yiyan",
+  "platformUrl": "https://yiyan.baidu.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "AI 智能体（Agent）到底是什么",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785696380,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-21T07:32:30.158Z",
+    "ageMs": 17508,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-21T07:30:54.801Z",
+      "sinceAgeMs": 112865,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": null,
+    "serverErrors": []
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "AI 智能体（Agent）到底是什么",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785696380,
+      "startTime": 1795246254492,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795246254492,
+          "success": true,
+          "output": {
+            "topic": "AI 智能体（Agent）到底是什么",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795246254492,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795246254492,
+          "success": true,
+          "output": "你不用一步步下指令，它就能自己跑完一整件事的全流程。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246267863,
+          "duration": 13371
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795246267863,
+          "success": true,
+          "output": "普通AI就像刚入职的实习生，你不说下一步做什么，它就停在原地不动。你让它整理订单，它只会先给你出一堆原始数据，你得再补一句“按店铺分类”，它才会接着往下做，每一步都得你盯着推进。\nAI智能体更像已经熟门熟路的老助理，你只需要说一句目标，剩下的查资料、筛信息、整理成能用的结果，它会自己串起来做完。比如你说“把这堆订单截图整理成今日对账表”，它不会反复问你细节，直接就把分类、核对、汇总的全流程跑完。\n日常里很多重复琐事，用它能省不少力气。开社区小店的老板不用对着十几张外卖截图挨个抄数，做电商兼职的学生也不用花几小时把零散的用户评价一条条归进不同标签，这类机械性的串联工作，智能体都能直接接过去。\n它也不是什么能解决所有问题的超级工具，核心的判断和决策还是得靠人来做。它的作用，更多是帮你把那些本来要一步步手动推进的细碎琐事，一次性跑完，把你从重复劳动里抽出身来。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246288177,
+          "duration": 20314
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795246288177,
+          "success": true,
+          "output": "开社区生鲜店的老板，在每天打烊后对着十几个平台的外卖订单截图对账，用它是为了不用手动挨个抄数核对，一次性把所有订单自动分类汇总成当日营收表。\n做电商运营兼职的大学生，在大促结束后整理全平台上千条用户评价，用它是为了不用逐条手动打标签分类，自动把评价按物流、产品、服务维度归好类并提炼核心反馈。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246305572,
+          "duration": 17395
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795246305572,
+          "success": true,
+          "output": "平时每天要处理大量规则明确、步骤固定的重复琐事的人，非常适合用AI智能体来分担工作量；需要做核心决策、涉及复杂人情判断、信息模糊且没有明确规则的工作场景，它完全帮不上忙，目前它跨系统操作的权限还很有限，很多高价值功能也需要手动授权校验，远没到能替代人自主完成所有复杂任务的程度，别把它当成能解决所有问题的万能工具。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246321490,
+          "duration": 15918
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795246321490,
+          "success": true,
+          "output": "你现在随手把手机里3张不同平台的订单截图发给手里在用的AI，只说一句“帮我把这些订单整理成一张带金额、来源平台的汇总表”，如果它不用你反复补指令，自己就能把图里的信息全部提取、分类、合并成完整表格，那它就是具备基础能力的AI智能体。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246334803,
+          "duration": 13313
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795246334803,
+          "success": true,
+          "output": "AI智能体到底是什么\n不用一步步下指令\n普通AI=刚入职实习生\n你不说下一步，它就停在原地\nAI智能体=熟门老助理\n只说目标，它自己跑完全流程\n两类人直接省出半天空闲\n社区店主自动汇总多平台订单\n电商学生自动批量整理评价\n它不是万能工具\n核心决策依然要靠你自己\n只适合规则明确的机械琐事\n10秒测出你身边的AI智能体\n发3张不同平台订单截图\n只说一句“整理带金额和平台的汇总表”\n能一次性做完，就是真智能体\n记住这3点就够了\n不用逐句指令、只接规则琐事、发截图自测\n你最想让它帮你分担哪件重复小事？",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246349570,
+          "duration": 14767
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795246349570,
+          "success": true,
+          "output": "你不用一步步下指令，它就能自己跑完一整件事的全流程。\n普通AI就像刚入职的实习生，你不说下一步做什么，它就停在原地不动。你让它整理订单，它只会先给你出一堆原始数据，你得再补一句“按店铺分类”，它才会接着往下做，每一步都得你盯着推进。\nAI智能体更像已经熟门熟路的老助理，你只需要说一句目标，剩下的查资料、筛信息、整理成能用的结果，它会自己串起来做完。比如你说“把这堆订单截图整理成今日对账表”，它不会反复问你细节，直接就把分类、核对、汇总的全流程跑完。\n日常里很多重复琐事，用它能省不少力气。开社区生鲜店的老板，每天打烊后不用对着十几个平台的外卖订单截图挨个抄数核对，用它就能一次性把所有订单自动分类汇总成当日营收表；做电商运营兼职的大学生，大促结束后也不用花几小时把全平台上千条零散的用户评价逐条手动打标签，它能自动把评价按物流、产品、服务维度归好类，还能直接提炼出核心反馈，这类机械性的串联工作，智能体都能直接接过去。\n它也不是什么能解决所有问题的超级工具，核心的判断和决策还是得靠人来做。平时每天要处理大量规则明确、步骤固定的重复琐事的人，非常适合用AI智能体来分担工作量；但需要做核心决策、涉及复杂人情判断、信息模糊且没有明确规则的工作场景，它完全帮不上忙，目前它跨系统操作的权限还很有限，很多高价值功能也需要手动授权校验，远没到能替代人自主完成所有复杂任务的程度，别把它当成能解决所有问题的万能工具。它的作用，更多是帮你把那些本来要一步步手动推进的细碎琐事，一次性跑完，把你从重复劳动里抽出身来。\n你现在随手把手机里3张不同平台的订单截图发给手里在用的AI，只说一句“帮我把这些订单整理成一张带金额、来源平台的汇总表”，如果它不用你反复补指令，自己就能把图里的信息全部提取、分类、合并成完整表格，那它就是具备基础能力的AI智能体。\n你最想让它帮你分担哪件天天都要做的重复琐事？\n#AI智能体 #AI科普 #打工人效率神器 #实用AI工具",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246367660,
+          "duration": 18090
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "AI 智能体（Agent）到底是什么",
+          "target_audience_level": "普通上班族"
+        },
+        "hook_statement": "你不用一步步下指令，它就能自己跑完一整件事的全流程。",
+        "explanation_text": "普通AI就像刚入职的实习生，你不说下一步做什么，它就停在原地不动。你让它整理订单，它只会先给你出一堆原始数据，你得再补一句“按店铺分类”，它才会接着往下做，每一步都得你盯着推进。\nAI智能体更像已经熟门熟路的老助理，你只需要说一句目标，剩下的查资料、筛信息、整理成能用的结果，它会自己串起来做完。比如你说“把这堆订单截图整理成今日对账表”，它不会反复问你细节，直接就把分类、核对、汇总的全流程跑完。\n日常里很多重复琐事，用它能省不少力气。开社区小店的老板不用对着十几张外卖截图挨个抄数，做电商兼职的学生也不用花几小时把零散的用户评价一条条归进不同标签，这类机械性的串联工作，智能体都能直接接过去。\n它也不是什么能解决所有问题的超级工具，核心的判断和决策还是得靠人来做。它的作用，更多是帮你把那些本来要一步步手动推进的细碎琐事，一次性跑完，把你从重复劳动里抽出身来。",
+        "use_cases": "开社区生鲜店的老板，在每天打烊后对着十几个平台的外卖订单截图对账，用它是为了不用手动挨个抄数核对，一次性把所有订单自动分类汇总成当日营收表。\n做电商运营兼职的大学生，在大促结束后整理全平台上千条用户评价，用它是为了不用逐条手动打标签分类，自动把评价按物流、产品、服务维度归好类并提炼核心反馈。",
+        "boundary_notes": "平时每天要处理大量规则明确、步骤固定的重复琐事的人，非常适合用AI智能体来分担工作量；需要做核心决策、涉及复杂人情判断、信息模糊且没有明确规则的工作场景，它完全帮不上忙，目前它跨系统操作的权限还很有限，很多高价值功能也需要手动授权校验，远没到能替代人自主完成所有复杂任务的程度，别把它当成能解决所有问题的万能工具。",
+        "takeaway_content": "你现在随手把手机里3张不同平台的订单截图发给手里在用的AI，只说一句“帮我把这些订单整理成一张带金额、来源平台的汇总表”，如果它不用你反复补指令，自己就能把图里的信息全部提取、分类、合并成完整表格，那它就是具备基础能力的AI智能体。",
+        "visual_content": "AI智能体到底是什么\n不用一步步下指令\n普通AI=刚入职实习生\n你不说下一步，它就停在原地\nAI智能体=熟门老助理\n只说目标，它自己跑完全流程\n两类人直接省出半天空闲\n社区店主自动汇总多平台订单\n电商学生自动批量整理评价\n它不是万能工具\n核心决策依然要靠你自己\n只适合规则明确的机械琐事\n10秒测出你身边的AI智能体\n发3张不同平台订单截图\n只说一句“整理带金额和平台的汇总表”\n能一次性做完，就是真智能体\n记住这3点就够了\n不用逐句指令、只接规则琐事、发截图自测\n你最想让它帮你分担哪件重复小事？",
+        "final_content": "你不用一步步下指令，它就能自己跑完一整件事的全流程。\n普通AI就像刚入职的实习生，你不说下一步做什么，它就停在原地不动。你让它整理订单，它只会先给你出一堆原始数据，你得再补一句“按店铺分类”，它才会接着往下做，每一步都得你盯着推进。\nAI智能体更像已经熟门熟路的老助理，你只需要说一句目标，剩下的查资料、筛信息、整理成能用的结果，它会自己串起来做完。比如你说“把这堆订单截图整理成今日对账表”，它不会反复问你细节，直接就把分类、核对、汇总的全流程跑完。\n日常里很多重复琐事，用它能省不少力气。开社区生鲜店的老板，每天打烊后不用对着十几个平台的外卖订单截图挨个抄数核对，用它就能一次性把所有订单自动分类汇总成当日营收表；做电商运营兼职的大学生，大促结束后也不用花几小时把全平台上千条零散的用户评价逐条手动打标签，它能自动把评价按物流、产品、服务维度归好类，还能直接提炼出核心反馈，这类机械性的串联工作，智能体都能直接接过去。\n它也不是什么能解决所有问题的超级工具，核心的判断和决策还是得靠人来做。平时每天要处理大量规则明确、步骤固定的重复琐事的人，非常适合用AI智能体来分担工作量；但需要做核心决策、涉及复杂人情判断、信息模糊且没有明确规则的工作场景，它完全帮不上忙，目前它跨系统操作的权限还很有限，很多高价值功能也需要手动授权校验，远没到能替代人自主完成所有复杂任务的程度，别把它当成能解决所有问题的万能工具。它的作用，更多是帮你把那些本来要一步步手动推进的细碎琐事，一次性跑完，把你从重复劳动里抽出身来。\n你现在随手把手机里3张不同平台的订单截图发给手里在用的AI，只说一句“帮我把这些订单整理成一张带金额、来源平台的汇总表”，如果它不用你反复补指令，自己就能把图里的信息全部提取、分类、合并成完整表格，那它就是具备基础能力的AI智能体。\n你最想让它帮你分担哪件天天都要做的重复琐事？\n#AI智能体 #AI科普 #打工人效率神器 #实用AI工具"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "adapter-selector",
+          "messageCountBefore": 6,
+          "messageCountAfter": 0,
+          "durationMs": 320
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795246367660,
+      "duration": 113168
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 65,
+    "sessionCount": 0,
+    "byHost": {
+      ".baidu.com": 7,
+      ".hm.baidu.com": 1,
+      ".www.kimi.com": 1,
+      ".longcat.chat": 2,
+      ".meituan.com": 9,
+      ".tencent.com": 9,
+      "www.kimi.com": 4,
+      "longcat.chat": 2,
+      "chatglm.cn": 4,
+      "agentmore.chatglm.cn": 1,
+      "chat.deepseek.com": 1,
+      "www.stepfun.com": 1,
+      "account.stepfun.com": 3,
+      ".passport.baidu.com": 14,
+      "passport.baidu.com": 1,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      "studio.stepfun.com": 2,
+      ".stepfun.com": 1
+    },
+    "byName": {
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:10:28.668Z"
+        ],
+        "expiresAt": [
+          "2027-05-20T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:10:28.668Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T07:20:04.015Z",
+          "2026-11-21T07:20:05.306Z"
+        ],
+        "expiresAt": [
+          "2027-09-17T06:33:35.187Z",
+          "2027-09-17T07:20:04.015Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T07:17:21.190Z",
+          "2026-11-21T07:19:33.172Z"
+        ],
+        "expiresAt": [
+          "2027-09-17T06:33:35.187Z",
+          "2027-09-17T07:20:04.015Z"
+        ],
+        "persistent": true
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:20:55.828Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:20:55.828Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T07:21:39.423Z",
+          "2026-11-21T07:21:39.838Z",
+          "2026-11-21T07:21:42.684Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".hm.baidu.com",
+      ".www.kimi.com",
+      ".longcat.chat",
+      ".meituan.com",
+      ".tencent.com",
+      "www.kimi.com",
+      "longcat.chat",
+      "chatglm.cn",
+      "agentmore.chatglm.cn",
+      "chat.deepseek.com",
+      "www.stepfun.com",
+      "account.stepfun.com",
+      ".passport.baidu.com",
+      "passport.baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      "studio.stepfun.com",
+      ".stepfun.com"
+    ],
+    "credCreatedSpanMs": 1343721,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}

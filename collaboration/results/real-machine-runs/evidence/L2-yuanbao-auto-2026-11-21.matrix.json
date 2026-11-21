@@ -1,0 +1,356 @@
+{
+  "generatedAt": "2026-11-21T07:29:49.523Z",
+  "platform": "yuanbao",
+  "platformUrl": "https://yuanbao.tencent.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "AI 智能体（Agent）到底是什么",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785695886,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-21T07:29:34.014Z",
+    "ageMs": 15509,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-21T07:28:23.573Z",
+      "sinceAgeMs": 85950,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": {
+      "code": "0",
+      "reason": null,
+      "api": "/api/msg/reddot/pull-list",
+      "httpStatus": 200,
+      "at": 1795246181267
+    },
+    "serverErrors": [
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/pull-list",
+        "httpStatus": 200,
+        "at": 1795246181267
+      },
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/reset",
+        "httpStatus": 200,
+        "at": 1795246180972
+      },
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/pull-list",
+        "httpStatus": 200,
+        "at": 1795246180786
+      }
+    ]
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "AI 智能体（Agent）到底是什么",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785695886,
+      "startTime": 1795246103224,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795246103224,
+          "success": true,
+          "output": {
+            "topic": "AI 智能体（Agent）到底是什么",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795246103224,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795246103224,
+          "success": true,
+          "output": "别再把能聊天的模型当成智能体——真正的智能体是会自己定目标、拆步骤、调工具、做决策的闭环系统。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246114076,
+          "duration": 10852
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795246114076,
+          "success": true,
+          "output": "普通聊天模型像你问“晚上吃啥”，它给菜谱；智能体像你甩一句“帮我搞定今晚聚餐”，它自己看人数、订餐厅、发地址、还提醒谁不吃辣。\n拆步骤就是它不会愣着，而是把“搞定聚餐”变成：先定预算，再选餐厅，再发消息，再确认到场——像行政同事接了个活儿，脑子里先列待办清单。\n调工具也不是嘴上说，而是真去用日历、外卖、地图、邮件这些“手和脚”；就像你朋友不光说“我帮你订”，而是真打开 App 把位子锁了。\n做决策就是中间出岔子它会改路：餐厅满座，它不是回你“没位子”就完事，而是换一家、调时间、再把新方案发群里——活儿没干完，它不下班。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246126343,
+          "duration": 12267
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795246126343,
+          "success": true,
+          "output": "职场打工人周一早上要在 30 分钟内整理完上周 5 场会议的重点、待办和跟进人——不想再翻录音、翻聊天记录、手动写周报，就让智能体自己听会议、摘重点、建任务、发消息给对应同事。\n开淘宝店的小老板每天要回售前咨询、写商品标题、盯库存、整理差评原因——一个人忙不过来又请不起运营团队，就让智能体盯着店铺后台，有人问就答、该补货就提醒、差评来了先归类再给处理话术。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246137612,
+          "duration": 11269
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795246137612,
+          "success": true,
+          "output": "适合：有明确目标但懒得一步步动手的人（比如“把本周客户留言分类+回复草稿写好”）、重复流程多的人（电商客服/运营/销售/项目助理）、愿意把“找资料—判断—执行—复盘”交给系统跑一遍的人。不适合：指望它替你拍板担责（签合同、定战略、医疗诊断、孤注一掷的投资）、业务全靠人情世故和线下关系、数据不能出内网还不愿接系统权限的人。现在它还不是“装上就变超级员工”——会跑流程，但容易在权限不够、规则模糊、现实突变时翻车；本质是“能动手的实习生”，不是“懂你公司的老总”。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246149379,
+          "duration": 11767
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795246149379,
+          "success": true,
+          "output": "一个判断标准：当你想用AI时，别问“它能回答我什么”，先问“我能不能给它一个明确目标，让它自己跑完全程”——能跑完的就是智能体，跑不完的只是聊天模型；下次提需求，试着把“帮我写个方案”换成“帮我调研竞品、列大纲、写初稿、发到邮箱”，看它能不能自己动手干到底。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246160654,
+          "duration": 11275
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795246160654,
+          "success": true,
+          "output": "别再把能聊天的模型当成智能体\n真正的智能体是会自己定目标、拆步骤、调工具、做决策的闭环系统\n普通聊天模型：你问“晚上吃啥”，它给菜谱\n智能体：你甩一句“搞定今晚聚餐”\n它自己看人数、订餐厅、发地址、提醒谁不吃辣\n拆步骤：它不会愣着\n把“搞定聚餐”变成：\n定预算→选餐厅→发消息→确认到场\n像行政同事接活儿，先列待办清单\n调工具：不是嘴上说\n是真去用日历、外卖、地图、邮件这些“手和脚”\n像朋友不光说“我帮你订”\n而是真打开App把位子锁了\n做决策：中间出岔子它会改路\n餐厅满座，它不回你“没位子”就完事\n而是换一家、调时间、再把新方案发群里\n活儿没干完，它不下班\n记住这3点就够了：\n1.智能体=自己干活的闭环，不是只动嘴的聊天框\n2.能拆步骤、调工具、做决策才算真智能体\n3.判断标准：给它一个目标，看它能不能自己跑完全程\n你用AI时，是让它“回答”还是让它“干活”？评论区聊聊～",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246173433,
+          "duration": 12779
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795246173433,
+          "success": true,
+          "output": "别再把能聊天的模型当成智能体——真正的智能体是会自己定目标、拆步骤、调工具、做决策的闭环系统。普通聊天模型就像你问“晚上吃啥”，它给你一份菜谱；而智能体更像你甩一句“帮我搞定今晚聚餐”，它自己看人数、订餐厅、发地址，还会提醒谁不吃辣。拆步骤意味着它不会愣在原地，而是把“搞定聚餐”变成先定预算、再选餐厅、接着发消息、最后确认到场，像行政同事接了个活儿，脑子里先列好待办清单。调工具也不是嘴上说说，而是真去用日历、外卖、地图、邮件这些“手和脚”，就像你朋友不光说“我帮你订”，而是真打开 App 把位子锁了。做决策则是中间出岔子它会改路：餐厅满座，它不是回你“没位子”就完事，而是换一家、调时间、再把新方案发群里——活儿没干完，它不下班。\n放到真实场景里，职场打工人周一早上要在 30 分钟内整理完上周 5 场会议的重点、待办和跟进人，不想再翻录音、翻聊天记录、手动写周报，就可以让智能体自己听会议、摘重点、建任务、发消息给对应同事。开淘宝店的小老板每天要回售前咨询、写商品标题、盯库存、整理差评原因，一个人忙不过来又请不起运营团队，也能让智能体盯着店铺后台，有人问就答、该补货就提醒、差评来了先归类再给处理话术。\n不过它也有清晰的边界。适合有明确目标但懒得一步步动手的人（比如“把本周客户留言分类+回复草稿写好”）、重复流程多的人（电商客服、运营、销售、项目助理），以及愿意把“找资料—判断—执行—复盘”交给系统跑一遍的人。但不适合指望它替你拍板担责的场景（签合同、定战略、医疗诊断、孤注一掷的投资），也不适合业务全靠人情世故和线下关系，或者数据不能出内网却不愿接系统权限的情况。现在它还不是“装上就变超级员工”——会跑流程，但容易在权限不够、规则模糊、现实突变时翻车；本质是“能动手的实习生”，不是“懂你公司的老总”。\n最后给你一个判断标准：当你想用AI时，别问“它能回答我什么”，先问“我能不能给它一个明确目标，让它自己跑完全程”——能跑完的就是智能体，跑不完的只是聊天模型。下次提需求，试着把“帮我写个方案”换成“帮我调研竞品、列大纲、写初稿、发到邮箱”，看它能不能自己动手干到底。\n你平时用AI时，是停留在聊天阶段，还是已经让它帮你跑过完整任务了？来评论区聊聊～",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795246189517,
+          "duration": 16084
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "AI 智能体（Agent）到底是什么",
+          "target_audience_level": "普通上班族"
+        },
+        "hook_statement": "别再把能聊天的模型当成智能体——真正的智能体是会自己定目标、拆步骤、调工具、做决策的闭环系统。",
+        "explanation_text": "普通聊天模型像你问“晚上吃啥”，它给菜谱；智能体像你甩一句“帮我搞定今晚聚餐”，它自己看人数、订餐厅、发地址、还提醒谁不吃辣。\n拆步骤就是它不会愣着，而是把“搞定聚餐”变成：先定预算，再选餐厅，再发消息，再确认到场——像行政同事接了个活儿，脑子里先列待办清单。\n调工具也不是嘴上说，而是真去用日历、外卖、地图、邮件这些“手和脚”；就像你朋友不光说“我帮你订”，而是真打开 App 把位子锁了。\n做决策就是中间出岔子它会改路：餐厅满座，它不是回你“没位子”就完事，而是换一家、调时间、再把新方案发群里——活儿没干完，它不下班。",
+        "use_cases": "职场打工人周一早上要在 30 分钟内整理完上周 5 场会议的重点、待办和跟进人——不想再翻录音、翻聊天记录、手动写周报，就让智能体自己听会议、摘重点、建任务、发消息给对应同事。\n开淘宝店的小老板每天要回售前咨询、写商品标题、盯库存、整理差评原因——一个人忙不过来又请不起运营团队，就让智能体盯着店铺后台，有人问就答、该补货就提醒、差评来了先归类再给处理话术。",
+        "boundary_notes": "适合：有明确目标但懒得一步步动手的人（比如“把本周客户留言分类+回复草稿写好”）、重复流程多的人（电商客服/运营/销售/项目助理）、愿意把“找资料—判断—执行—复盘”交给系统跑一遍的人。不适合：指望它替你拍板担责（签合同、定战略、医疗诊断、孤注一掷的投资）、业务全靠人情世故和线下关系、数据不能出内网还不愿接系统权限的人。现在它还不是“装上就变超级员工”——会跑流程，但容易在权限不够、规则模糊、现实突变时翻车；本质是“能动手的实习生”，不是“懂你公司的老总”。",
+        "takeaway_content": "一个判断标准：当你想用AI时，别问“它能回答我什么”，先问“我能不能给它一个明确目标，让它自己跑完全程”——能跑完的就是智能体，跑不完的只是聊天模型；下次提需求，试着把“帮我写个方案”换成“帮我调研竞品、列大纲、写初稿、发到邮箱”，看它能不能自己动手干到底。",
+        "visual_content": "别再把能聊天的模型当成智能体\n真正的智能体是会自己定目标、拆步骤、调工具、做决策的闭环系统\n普通聊天模型：你问“晚上吃啥”，它给菜谱\n智能体：你甩一句“搞定今晚聚餐”\n它自己看人数、订餐厅、发地址、提醒谁不吃辣\n拆步骤：它不会愣着\n把“搞定聚餐”变成：\n定预算→选餐厅→发消息→确认到场\n像行政同事接活儿，先列待办清单\n调工具：不是嘴上说\n是真去用日历、外卖、地图、邮件这些“手和脚”\n像朋友不光说“我帮你订”\n而是真打开App把位子锁了\n做决策：中间出岔子它会改路\n餐厅满座，它不回你“没位子”就完事\n而是换一家、调时间、再把新方案发群里\n活儿没干完，它不下班\n记住这3点就够了：\n1.智能体=自己干活的闭环，不是只动嘴的聊天框\n2.能拆步骤、调工具、做决策才算真智能体\n3.判断标准：给它一个目标，看它能不能自己跑完全程\n你用AI时，是让它“回答”还是让它“干活”？评论区聊聊～",
+        "final_content": "别再把能聊天的模型当成智能体——真正的智能体是会自己定目标、拆步骤、调工具、做决策的闭环系统。普通聊天模型就像你问“晚上吃啥”，它给你一份菜谱；而智能体更像你甩一句“帮我搞定今晚聚餐”，它自己看人数、订餐厅、发地址，还会提醒谁不吃辣。拆步骤意味着它不会愣在原地，而是把“搞定聚餐”变成先定预算、再选餐厅、接着发消息、最后确认到场，像行政同事接了个活儿，脑子里先列好待办清单。调工具也不是嘴上说说，而是真去用日历、外卖、地图、邮件这些“手和脚”，就像你朋友不光说“我帮你订”，而是真打开 App 把位子锁了。做决策则是中间出岔子它会改路：餐厅满座，它不是回你“没位子”就完事，而是换一家、调时间、再把新方案发群里——活儿没干完，它不下班。\n放到真实场景里，职场打工人周一早上要在 30 分钟内整理完上周 5 场会议的重点、待办和跟进人，不想再翻录音、翻聊天记录、手动写周报，就可以让智能体自己听会议、摘重点、建任务、发消息给对应同事。开淘宝店的小老板每天要回售前咨询、写商品标题、盯库存、整理差评原因，一个人忙不过来又请不起运营团队，也能让智能体盯着店铺后台，有人问就答、该补货就提醒、差评来了先归类再给处理话术。\n不过它也有清晰的边界。适合有明确目标但懒得一步步动手的人（比如“把本周客户留言分类+回复草稿写好”）、重复流程多的人（电商客服、运营、销售、项目助理），以及愿意把“找资料—判断—执行—复盘”交给系统跑一遍的人。但不适合指望它替你拍板担责的场景（签合同、定战略、医疗诊断、孤注一掷的投资），也不适合业务全靠人情世故和线下关系，或者数据不能出内网却不愿接系统权限的情况。现在它还不是“装上就变超级员工”——会跑流程，但容易在权限不够、规则模糊、现实突变时翻车；本质是“能动手的实习生”，不是“懂你公司的老总”。\n最后给你一个判断标准：当你想用AI时，别问“它能回答我什么”，先问“我能不能给它一个明确目标，让它自己跑完全程”——能跑完的就是智能体，跑不完的只是聊天模型。下次提需求，试着把“帮我写个方案”换成“帮我调研竞品、列大纲、写初稿、发到邮箱”，看它能不能自己动手干到底。\n你平时用AI时，是停留在聊天阶段，还是已经让它帮你跑过完整任务了？来评论区聊聊～"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "adapter-selector",
+          "messageCountBefore": 12,
+          "messageCountAfter": 0,
+          "durationMs": 307
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795246189517,
+      "duration": 86293
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 65,
+    "sessionCount": 0,
+    "byHost": {
+      ".baidu.com": 7,
+      ".hm.baidu.com": 1,
+      ".www.kimi.com": 1,
+      ".longcat.chat": 2,
+      ".meituan.com": 9,
+      ".tencent.com": 9,
+      "www.kimi.com": 4,
+      "longcat.chat": 2,
+      "chatglm.cn": 4,
+      "agentmore.chatglm.cn": 1,
+      "chat.deepseek.com": 1,
+      "www.stepfun.com": 1,
+      "account.stepfun.com": 3,
+      ".passport.baidu.com": 14,
+      "passport.baidu.com": 1,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      "studio.stepfun.com": 2,
+      ".stepfun.com": 1
+    },
+    "byName": {
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:10:28.668Z"
+        ],
+        "expiresAt": [
+          "2027-05-20T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:10:28.668Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T07:20:04.015Z",
+          "2026-11-21T07:20:05.306Z"
+        ],
+        "expiresAt": [
+          "2027-09-17T06:33:35.187Z",
+          "2027-09-17T07:20:04.015Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T07:17:21.190Z",
+          "2026-11-21T07:19:33.172Z"
+        ],
+        "expiresAt": [
+          "2027-09-17T06:33:35.187Z",
+          "2027-09-17T07:20:04.015Z"
+        ],
+        "persistent": true
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:20:55.828Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T07:20:55.828Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T07:21:39.423Z",
+          "2026-11-21T07:21:39.838Z",
+          "2026-11-21T07:21:42.684Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".hm.baidu.com",
+      ".www.kimi.com",
+      ".longcat.chat",
+      ".meituan.com",
+      ".tencent.com",
+      "www.kimi.com",
+      "longcat.chat",
+      "chatglm.cn",
+      "agentmore.chatglm.cn",
+      "chat.deepseek.com",
+      "www.stepfun.com",
+      "account.stepfun.com",
+      ".passport.baidu.com",
+      "passport.baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      "studio.stepfun.com",
+      ".stepfun.com"
+    ],
+    "credCreatedSpanMs": 1272597,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [
+      "hy_user"
+    ],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}
