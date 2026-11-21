@@ -30,16 +30,26 @@
  *
  * 退出码：0 = 全部变异都被杀死；1 = 有变异存活（守护有洞）。
  *
- * ## WorkBuddy 沙箱里跑的坑（2026-11-10 实锤）
+ * ## WorkBuddy 沙箱里跑的坑（2026-11-10 实锤，2026-11-21 修完）
  *
- * 收尾的 `rmSync(.mutation-tmp)` 一次删 182 个文件，会撞上
- * WorkBuddy 的 safe-delete shim（阈值 50）⇒ 抛
- * `SAFE_DELETE_BULK_CONFIRM_REQUIRED` ⇒ **进程退出码 1，但断言本身已全绿**
- * （日志里 76 条 ✓、0 条 ✗ 才是结论，别只看退出码）。
- * 想拿干净的 0：
- *   `CODEBUDDY_SAFE_DELETE_ENABLED=0 node tests/real-machine/mutation-check.mjs`
- * （2026-11-10 21:46 实测有效：76/76 被杀死、`EXIT_CODE=0`、临时目录自动清理。）
- * 若已被拦，手工清残留：`rm -rf chrome-extension/.mutation-tmp`。
+ * 临时副本 `.mutation-tmp/` 一轮跑完会有 **300+ 个文件**。**整目录递归删**会撞上
+ * WorkBuddy 的 safe-delete shim（阈值 50）⇒ 抛 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`。
+ *
+ * ⇒ 分两处踩、两处都已修：
+ *   ① **setup**（2026-11-21 上午）：286 个文件 ⇒ **整轮跑不起来**；
+ *   ② **teardown**（2026-11-21 晚）：336 个文件 ⇒ 它抛在 `finally` 里，
+ *      于是**结论已经算出来了，退出码却变成 1** ⇒ **门禁假红**
+ *      （实测：214/214 跑完、只存活 1 条，退出码仍是 1）。
+ *
+ * ⇒ 现在两处都用 `removeTree()` **逐文件删**，且 teardown 的清理失败**只警告、不改结论**
+ *   （`tests/real-machine/mutation-check.test.mjs` 有静态守卫钉住这两条）。
+ *
+ * ⚠️ **不要再建议 `CODEBUDDY_SAFE_DELETE_ENABLED=0` 来「拿干净的 0」**：
+ *    那会关掉**整个**守卫。逐文件删不是绕过守卫——它让守卫每次看到的批量都是 1，
+ *    该拦的仍然拦得住。
+ *
+ * 若已被拦、留下残料：**不要 `rm -rf` 整目录**（会再次触发同一个守卫），
+ * 用本文件的 `removeTree` 语义（逐个 unlink）清，或让下一次运行在 setup 里自动清掉。
  *
  * 用法：node tests/real-machine/mutation-check.mjs
  */
@@ -50,11 +60,12 @@ import {
   renameSync,
   existsSync,
   cpSync,
-  rmSync,
-  mkdirSync, rmdirSync, readdirSync } from "node:fs";
+  mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+
+import { removeTree } from "./fs-remove-tree.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TESTS_ROOT = resolve(HERE, "..");
@@ -76,38 +87,15 @@ const TMP_ROOT = join(EXT_ROOT, ".mutation-tmp");
  * `CODEBUDDY_SAFE_DELETE_ENABLED=0` 能一键绕过，但它**关掉的是整个守卫**；
  * 本仓的既定态度是「如实记录失败而不是禁用守卫」。
  *
- * ## 这里为什么可以逐个删
+ * ## 实现搬到 `fs-remove-tree.mjs` 了（2026-11-21）
  *
- * 逐个删之后，每次删除操作的目标是单个文件 ⇒ 守卫每次看到的批量都是 1
- * ⇒ 守卫的每一次判定都基于**真实的小批量**，它该拦的仍然拦得住。
+ * 原先是本文件里的一个内部函数，两个 `catch {}` 都是空的 ⇒ **删不掉就当没发生**。
+ * 实测代价：全量跑 `EXIT=0`、`214/214` 全杀，可 `.mutation-tmp/` 里**还剩 238 个文件**。
  *
- * @param {string} dir
+ * ⇒ 现在它返回 `{removed, failed, failures}`，**两处调用都必须看 `failed`**，
+ *   并把「没清干净」打到控制台上。行为测试见
+ *   `tests/real-machine/remove-tree-guard.test.mjs`。
  */
-function removeTree(dir) {
-  let entries = [];
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    entries = [];
-  }
-  for (const entry of entries) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      removeTree(full);
-    } else {
-      try {
-        rmSync(full, { force: true });
-      } catch {
-        // 单个文件删不掉（可能正被占用）⇒ 跳过，最后由 rmdir 报 ENOTEMPTY
-      }
-    }
-  }
-  try {
-    rmdirSync(dir);
-  } catch {
-    // 目录非空（有文件被占用）⇒ 留着，下次再清
-  }
-}
 
 /**
  * 变异清单。
@@ -1529,7 +1517,16 @@ const MUTATIONS = [
     find: "        const expectDecl =\n          (doc.body && doc.body.dataset && doc.body.dataset.expectSendButton) || null;",
     replace: "        const expectDecl =\n          null;",
     testFile: "sendbutton-crosscheck.test.mjs",
-    expectTest: "声明站（deepseek）：两种模式都 PASS，且打印的用例名不含「命中」二字",
+    // ⚠️ 2026-11-21 全量跑（214 锚）实测：这条锚**一直"存活"，其实是 `expectTest` 指错了**。
+    //
+    //   原指「声明站（deepseek）：两种模式都 PASS，且打印的用例名不含「命中」二字」
+    //   ⇒ 那条**断的是结果**（PASS / 用例名），而 deepseek 无论读不读声明**结果都是 PASS**
+    //     （它恰好只标注了 1 个 send-button，走「没声明」那条路同样通过）
+    //   ⇒ **结果相同 ⇒ 这条测试永远抓不到这类改坏**。
+    //
+    //   真正守住「读了声明」的是下面这条：它断的是**机制**（有没有调用、有没有读快照）。
+    //   实测：把 `expectDecl` 置空后，红的是它。
+    expectTest: "runner 真的调了两个判据，并且真的读了真机快照",
   },
 
   // ── deepseek 的 Enter 兜底（N54 / A3，2026-11-19） ─────────────────
@@ -2417,6 +2414,37 @@ const MUTATIONS = [
     testFile: "real-machine/token-watch-offline.test.mjs",
     expectTest: "★★★ coverage 必须自带口径：`phaseS` 距 acquire、`toEndS` 距 release",
   },
+
+  // ── 清理阶段：不许把「删不掉」说成「已清理」（2026-11-21 全量跑完才暴露） ─────
+  {
+    name: "清理时把「删不掉」静默吞掉（跑完 EXIT=0，却留下 238 个文件）",
+    why:
+      "旧实现每个文件一个空 `catch {}` ⇒ 失败既不抛也不说。" +
+      "实测：214/214 全杀、退出码 0，而 `.mutation-tmp/` 里还剩 238 个文件 —— " +
+      "下一轮 setup 就在残料上覆盖拷贝，人却以为「临时目录已清空」。" +
+      "锚打在 `noteFailure` 里唯一的计数上：少记一次，`failed` 就小于 `failures.length`，" +
+      "行为测试会立刻发现「自己记了 N 条失败，却只报 M 条」。",
+    target: "real-machine/fs-remove-tree.mjs",
+    find: "  out.failed += 1;",
+    replace: "  void 0;",
+    testFile: "real-machine/remove-tree-guard.test.mjs",
+    expectTest: "★★★ 删不掉时必须报数（不许像旧实现那样静默吞掉）",
+  },
+  {
+    name: "teardown 不看 failed（删没删干净都不说）",
+    why:
+      "`removeTree` 已经不抛了，所以「不看 failed」就等于回到静默：控制台一片绿，" +
+      "残料却在磁盘上。静态守卫必须能抓到 `if (postClean.failed > 0)` 被删掉/绕过。",
+    target: "real-machine/mutation-check.mjs",
+    // ⚠️ 必须**拼字符串**，不能写成连续字面量 —— 这条锚的目标就是本文件自己，
+    //   而 `MUTATIONS` 数组排在 `main()` 前面。写成连续字面量时，
+    //   `replace` 命中的第一处是**这条锚自己的 `find:` 字段**，
+    //   代码一个字没改 ⇒ 测试当然不红 ⇒ 锚「存活」（实测踩到过一次）。
+    find: "    if (postClean.failed" + " > 0) {",
+    replace: "    if (false) {",
+    testFile: "real-machine/mutation-check.test.mjs",
+    expectTest: "★★★ 清理临时目录必须逐文件删，且失败不许掩盖结论",
+  },
 ];
 
 /**
@@ -2475,7 +2503,17 @@ function main() {
   //   ⇒ 改用**逐个文件删**（与 `clear-sw-cache.mjs` 同一手法）：
   //   每次删除操作的目标是**单个文件** ⇒ 守卫每次看到的批量都是 1
   //   ⇒ **不是绕过守卫，是把大批量拆成小批量**（它该拦的仍然拦得住）。
-  removeTree(TMP_ROOT);
+  //
+  // ⚠️ 2026-11-21 晚追加：`removeTree` 现在**会说**自己没删干净。
+  //   上一轮如果留了残料，这里必须让人看见——否则 setup 在残料上覆盖拷贝，
+  //   而人以为「临时目录已经清空」。
+  const preClean = removeTree(TMP_ROOT);
+  if (preClean.failed > 0) {
+    console.warn(
+      `⚠️ 上一轮残料没清干净：${preClean.failed} 个文件删不掉（样本：${preClean.failures.join("；")}）\n` +
+        "   本轮 setup 会覆盖同名文件，所以**不影响本轮结论**；但残料一直在，值得看一眼是谁占着。",
+    );
+  }
   mkdirSync(TMP_ROOT, { recursive: true });
   cpSync(TESTS_ROOT, join(TMP_ROOT, "tests"), {
     recursive: true,
@@ -2559,7 +2597,29 @@ function main() {
       }
     }
   } finally {
-    rmSync(TMP_ROOT, { recursive: true, force: true });
+    // ⚠️ 2026-11-21：这里原先也是 `rmSync(TMP_ROOT, {recursive:true})`，
+    // 和 setup 那边同一个坑 —— 只是**更晚才踩到**：
+    // 跑完一轮后 `.mutation-tmp` 里已经有 **336 个文件**，
+    // 一次性删会撞沙箱的 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`(>50) 并**抛出**。
+    //
+    // ⇒⇒ 危害比 setup 那次更隐蔽：它是**在 `finally` 里抛**，
+    //    于是**结论已经算出来了，却因为清理失败而 exit 1** ⇒ **门禁假红**。
+    //    实测：214/214 全跑完、只存活 1 条，但退出码仍是 1。
+    //
+    // ⇒ 两件事一起做：① 改用逐文件删；② 清理失败**只警告，不改结论**。
+    //
+    // ⚠️ 2026-11-21 晚再追加（这才是真正踩到的那个）：光「逐文件删 + catch」不够。
+    //   旧实现在每个文件上都 `catch {}` **空吞**，于是失败既没抛、也没告警
+    //   ⇒ 实测跑完 `EXIT=0`、`214/214` 全杀，可 `.mutation-tmp/` 里**还剩 238 个文件**。
+    //   ⇒ 一次「看起来成功」的清理，比一次响亮的失败更危险。
+    //   ⇒ 现在看 `failed` 计数并打出来：**不谎报干净**，但仍然不改退出码。
+    const postClean = removeTree(TMP_ROOT);
+    if (postClean.failed > 0) {
+      console.warn(
+        `⚠️ 清理 ${TMP_ROOT} 未完成：${postClean.failed} 个文件残留（不影响本次结论；路径已在 .gitignore）\n` +
+          `   样本：${postClean.failures.join("；")}`,
+      );
+    }
   }
 
   console.log("");

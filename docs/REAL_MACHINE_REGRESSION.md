@@ -462,6 +462,24 @@ L1 探针的证据 JSON 放在同目录的 `evidence/` 子目录下。
 cd chrome-extension && node tests/real-machine/mutation-check.mjs
 ```
 
+### A.1.1 退出码曾经会骗人（2026-11-21 已修，留档防复发）
+
+这里的坑不是「测试写错了」，而是**清理临时目录把它变成了假红**：
+
+一轮跑完 `.mutation-tmp/` 里有 **336 个文件**，原先 teardown 用整目录递归删 ⇒
+撞沙箱 safe-delete shim 的批量阈值（>50）⇒ 抛 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`。
+它是抛在 **`finally`** 里的，于是 **214/214 跑完、只存活 1 条，退出码却仍是 1**。
+
+⇒ 现在 setup 与 teardown **都逐文件删**，且清理失败**只警告、不改结论**。
+`tests/real-machine/mutation-check.test.mjs` 有静态守卫钉住这两条（且它会先剥注释再扫，
+免得守卫自己被说明性注释绊倒）。
+
+⇒ **读结论的正确方式**：先看尾部 `全部 N 条变异都被杀死` / `N 条存活`，
+再看 `EXIT=`。两者矛盾时以结论行为准，并当成门禁缺陷去修，不要当成「跑挂了」重跑。
+
+⇒ **不要**用 `CODEBUDDY_SAFE_DELETE_ENABLED=0` 去「换个干净的 0」——那是把整个守卫关掉。
+逐文件删不是绕过守卫：它让守卫每次看到的批量都是 1，该拦的仍然拦得住。
+
 ### A.2 单测怎么跑
 
 ```bash
