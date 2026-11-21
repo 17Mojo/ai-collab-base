@@ -103,17 +103,30 @@ const MINUTES = Number(argOf("minutes", 12));
 const INTERVAL_S = Number(argOf("interval", 30));
 /** 距关闭多久之内算「尾段」。与观测侧的 `toEnd` 中位（7s）留了余量。 */
 const TAIL_WINDOW_S = Number(argOf("tail-window", 15));
+/**
+ * 会话中途要不要做**一个**动作。第五轮的结论是「时间/关闭都不触发」，
+ * 所以剩下的假设是「某个动作触发」——这里只加**一个**动作，测它是否必要。
+ * `none` = 纯空闲对照组（第五轮的基线）。
+ */
+const ACTION = argOf("action", "none");
+/** 动作发生在会话的第几秒（默认 1/3 处：离两头都远，免得与「尾段」混淆）。 */
+const ACTION_AT_S = Number(argOf("action-at", 0)) || Math.round((MINUTES * 60) / 3);
 const OUT = argOf(
   "out",
-  // ⚠️ 文件名必须带 `minutes`：锚点结论**依赖会话长度**（这正是本实验要测的自变量）。
-  // 不带它，一次 2 分钟冒烟会把一次 6 分钟正式实验**静默覆盖**
-  // ⇒ 事后只剩一个数字，却分不清它是哪个参数下得出的。
-  `${EVIDENCE_DIR}/token-anchor-experiment-${new Date().toISOString().slice(0, 10)}.${PLATFORM}.${MINUTES}min.json`,
+  // ⚠️ 文件名必须带 `minutes` + `action`：锚点结论**依赖会话长度**（这是自变量），
+  // 而「空闲」与「有动作」是**两个不同的实验**。
+  // 不带它们，一次冒烟会把一次正式实验**静默覆盖** ⇒ 事后只剩一个数字，
+  // 却分不清它是哪个参数、哪种条件下得出的。
+  `${EVIDENCE_DIR}/token-anchor-experiment-${new Date().toISOString().slice(0, 10)}.${PLATFORM}.${MINUTES}min.${ACTION}.json`,
 );
 
 const URL_OF = SITE_URLS[PLATFORM];
 if (!URL_OF) {
   console.error(`未知平台 ${PLATFORM}；可选：${Object.keys(SITE_URLS).join(" / ")}`);
+  process.exit(2);
+}
+if (!["none", "reload"].includes(ACTION)) {
+  console.error(`未知动作 ${ACTION}；可选：none / reload`);
   process.exit(2);
 }
 
@@ -183,6 +196,8 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
           name: cur.name,
           kind: "appeared",
           atMs: samples[i].atMs,
+          // 带上采样标签：有它才能回答「变化出现在**哪个区间**」（动作前后）
+          tag: samples[i].tag,
           toEndS,
         });
       } else if (p.fp !== cur.fp) {
@@ -191,6 +206,7 @@ export function judgeAnchor(samples = [], closeMs = 0, tailWindowS = 15) {
           name: cur.name,
           kind: "value-changed",
           atMs: samples[i].atMs,
+          tag: samples[i].tag,
           toEndS,
           lenFrom: p.len,
           lenTo: cur.len,
@@ -257,12 +273,18 @@ async function main() {
   );
 
   const samples = [];
+  const actions = [];
   let closeMs = null;
   try {
     const page = await context.newPage();
     await page.goto(URL_OF, { waitUntil: "domcontentloaded", timeout: 60_000 });
     const openMs = Date.now();
-    log(`页面已打开，开始采样（不点任何控件、不发任何消息）`);
+    log(
+      `页面已打开，开始采样（${
+        ACTION === "none" ? "不点任何控件、不发任何消息" : `只做一次动作「${ACTION}」，其余一概不交互`
+      }）`,
+    );
+    if (ACTION !== "none") log(`  计划：第 ${ACTION_AT_S}s 做一次动作「${ACTION}」`);
 
     const sample = async (tag) => {
       const cookies = await context.cookies();
@@ -275,9 +297,24 @@ async function main() {
 
     await sample("open+0");
     const totalMs = MINUTES * 60_000;
+    let actionDone = ACTION === "none";
     while (Date.now() - openMs < totalMs) {
       await new Promise((r) => setTimeout(r, INTERVAL_S * 1000));
       if (Date.now() - openMs >= totalMs) break;
+
+      // ── 唯一的动作 ──
+      // ⚠️ 动作**先做、后采样**：这样「动作导致的写入」会落在**下一个**采样标签上，
+      //    不会因为顺序反了而被算到动作**之前**的区间里。
+      if (!actionDone && Date.now() - openMs >= ACTION_AT_S * 1000) {
+        const atS = Math.round((Date.now() - openMs) / 1000);
+        if (ACTION === "reload") {
+          await page.reload({ waitUntil: "domcontentloaded", timeout: 60_000 });
+        }
+        actions.push({ type: ACTION, atMs: Date.now(), atS });
+        log(`  >>> 动作「${ACTION}」@ +${atS}s`);
+        actionDone = true;
+      }
+
       await sample(`open+${Math.round((Date.now() - openMs) / 1000)}s`);
     }
 
@@ -307,6 +344,10 @@ async function main() {
     closeAfterMs,
     sampleCount: samples.length,
     samples,
+    // ★ 本场做了哪个动作（`none` = 第五轮的纯空闲基线）
+    action: ACTION,
+    actionAtS: ACTION === "none" ? null : ACTION_AT_S,
+    actions,
     verdict: judged.verdict,
     why: judged.why,
     changes: judged.changes,
@@ -320,9 +361,14 @@ async function main() {
   log2(`\n★ 判定：${judged.verdict}`);
   log2(`  ${judged.why}`);
   if (judged.changes.length) {
-    log2(`\n  变化明细（toEnd = 距关闭还有几秒）`);
+    log2(`\n  变化明细（toEnd = 距关闭还有几秒；rel = 距动作几秒，负数表示在动作之前）`);
+    const act = actions[0] || null;
     for (const c of judged.changes) {
-      log2(`    ${String(c.toEndS).padStart(4)}s  ${c.kind.padEnd(14)} ${c.host}:${c.name}`);
+      const rel = act ? `${c.atMs - act.atMs >= 0 ? "+" : ""}${Math.round((c.atMs - act.atMs) / 1000)}s` : "—";
+      log2(
+        `    ${String(c.toEndS).padStart(4)}s  ${c.kind.padEnd(14)} ` +
+          `${c.host}:${c.name}  [${c.tag}]  rel=${rel}`,
+      );
     }
   }
   log2(`\n  证据：${OUT}`);

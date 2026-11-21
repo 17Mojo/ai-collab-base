@@ -113,3 +113,14 @@ test("★★ 判定用「距关闭」做分界 —— 换 `minutes` 不换结论
   assert.equal(judgeAnchor(mk(190_000), 190_000, 15).verdict, "anchor-tail");
   assert.equal(judgeAnchor(mk(600_000), 600_000, 15).verdict, "anchor-open");
 });
+
+test("★★ 每条变化都带采样标签（回答「变化落在动作前还是动作后」）", () => {
+  // 「动作触发」这个假设只能靠「变化发生在动作之后」来验，
+  // ⇒ 变化记录里必须有 tag；没有 tag 就只能看 toEnd，看不出它跟动作的先后。
+  const s = [
+    { tag: "open+0", atMs: 0, items: [{ host: "h", name: "tok", fp: "aaaaaaaa", len: 10 }] },
+    { tag: "open+90s", atMs: 90_000, items: [{ host: "h", name: "tok", fp: "bbbbbbbb", len: 10 }] },
+  ];
+  const j = judgeAnchor(s, 200_000, 15);
+  assert.equal(j.changes[0].tag, "open+90s");
+});
