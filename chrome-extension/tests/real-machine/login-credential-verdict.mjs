@@ -52,7 +52,14 @@ export const PLATFORM_CREDENTIALS = {
   yiyan: ["BDUSS", "hy_token"],
   stepfun: ["Oasis-Token", "Oasis-Webid"],
   yuanbao: ["yb_token", "yb_user_id"],
-  kimi: ["ds_session_id"],
+  // ⚠️ 2026-11-21 更正：kimi 站点**改了 cookie 名** ⇒ 原来的 `ds_session_id` 已经不在了。
+  //   实证（`auth-surface-2026-11-19.json` 的 `credLikeKeys` / `raw.cookieNames`）：
+  //     deepseek ⇒ `ds_session_id(S)`（(S) = 会话型）
+  //     kimi     ⇒ `HMACCOUNT(S)`（(S) = 会话型）← **它才是 kimi 的凭据样 cookie**
+  //   ⇒ 两者处在**同一位置**：该站**唯一**的「像凭据」的 cookie，且都是会话型。
+  //   ⇒ 旧清单会让「凭据在不在」判错 ⇒ **等扫码白等**（今天实测：kimi 明明已登录，
+  //     驱动却报「凭据判据[absent]：没有登录凭据 —— 需要人扫码」）。
+  kimi: ["HMACCOUNT", "ds_session_id"],
   deepseek: ["ds_session_id"],
 };
 

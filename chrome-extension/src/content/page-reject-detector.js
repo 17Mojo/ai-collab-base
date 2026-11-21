@@ -88,6 +88,11 @@ export const REJECT_TEXT_PATTERNS = [
   "服务出错",
   "服务出错了",
   "服务出现错误",
+  // ★ kimi（2026-11-21 真机截图）：「和Kimi聊天的人太多了，订阅会员可进入优先队列」
+  //   ⇒ **服务端过载**（与「服务出错啦」同性质，只是多一个引导升级的入口）。
+  //   ⚠️ 只取「优先队列」这 4 个字 —— 不取整句（「人太多」太口语，
+  //   而 AI 正文里完全可能出现「排队」相关的正常内容）。
+  "优先队列",
 ];
 
 /**
@@ -262,7 +267,14 @@ export function classifyRejectHost(el) {
   return empty;
 }
 
-/** 站点的**错误/拒答专用容器**（强信号）。 */
+/**
+ * 站点的**错误/拒答专用容器**（强信号）。
+ *
+ * ⚠️ `.mask` / `.next-sidebar__top-mask` 的依据（kimi，2026-11-21 真机）：
+ *   截图实锤「和Kimi聊天的人太多了，订阅会员可进入优先队列」是一个
+ *   **遮罩弹窗**（挡住了输入框 ⇒ 发送失败），页面里对应的容器类名是 `.mask`。
+ *   ⇒ 遮罩上的文案 = 站点在**打断用户**的提示 ⇒ 属于「站点侧干扰」这一类。
+ */
 export const ERROR_BOX_SELECTORS = [
   ".error-text",
   ".error-message",
@@ -270,6 +282,9 @@ export const ERROR_BOX_SELECTORS = [
   "[class*='error-text']",
   "[class*='error-msg']",
   "[class*='error_box']",
+  // kimi 的遮罩弹窗（2026-11-21 真机截图）
+  ".mask",
+  ".next-sidebar__top-mask",
 ];
 
 /** markdown 正文容器（AI 说的话，弱信号 ⇒ 不判）。 */

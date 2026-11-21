@@ -184,3 +184,58 @@ test("★ 任何脚本都不许自己抄一份凭据名单（只能 import）", 
       `改法：从 login-credential-verdict.mjs import ALL_CREDENTIALS`,
   );
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ 凭据清单不许漂移（2026-11-21 加）
+//
+// ## 它挡的是什么
+//
+// 站点会**改 cookie 名**。实测：kimi 的凭据样 cookie 已从 `ds_session_id`
+// 变成 `HMACCOUNT`（实证见 `auth-surface-2026-11-19.json` 的
+// `raw.cookieNames`：`HMACCOUNT(S)`；(S) = 会话型）。
+//
+// ⇒ 清单没跟上 ⇒ 「凭据在不在」判错 ⇒ 驱动报
+//   「凭据判据[absent]：没有登录凭据 —— 需要人扫码」
+//   ⇒ **kimi 明明已登录，却被判成没登录** ⇒ 等人扫码白等。
+//
+// ⇒ 守护：清单里每个名字都必须**在某份实证工件里出现过**
+//   （工件记录的是真机 cookie 名，不是我们抄的清单）
+//   ⇒ 清单与现实漂移 ⇒ 这条守护变红 ⇒ 有人去核。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 凭据清单里的每个名字都必须在**真机实证工件**里出现过（防漂移）", async () => {
+  const { readFileSync, readdirSync, existsSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { join } = await import("node:path");
+  const { PLATFORM_CREDENTIALS } = await import("./login-credential-verdict.mjs");
+
+  // 实证工件目录：记录了**真机上的** cookie 名（不是我��抄的清单）
+  const dir = fileURLToPath(
+    new URL("../../../collaboration/results/real-machine-runs/evidence/", import.meta.url),
+  );
+  assert.ok(existsSync(dir), `找不到实证工件目录 ${dir}`);
+
+  // ⚠️ 扫**所有**工件，不只一份 ——
+  //   一份工件未必覆盖全部站（2026-11-21 实测：`auth-surface-2026-11-19.json`
+  //   里有 deepseek / kimi，没有 yiyan / stepfun ⇒ 用单份工件判会误报）。
+  const known = new Set();
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+    const raw = readFileSync(join(dir, f), "utf-8");
+    for (const m of raw.matchAll(/"([A-Za-z0-9_\-]+)\(S\)"/g)) known.add(m[1]);
+    for (const m of raw.matchAll(/"([A-Za-z0-9_\-]+)"/g)) known.add(m[1]);
+  }
+
+  const missing = [];
+  for (const [platform, names] of Object.entries(PLATFORM_CREDENTIALS)) {
+    for (const n of names) {
+      if (!known.has(n)) missing.push(`${platform}: ${n}`);
+    }
+  }
+  assert.deepEqual(
+    missing,
+    [],
+    `这些凭据名在实证工件（auth-surface-2026-11-19.json）里查不到\n` +
+      `⇒ 清单可能已漂移（站点改 cookie 名了）⇒ 「凭据在不在」会判错 ⇒ 等扫码白等\n` +
+      `⇒ 去真机核一次并更新清单（工件也要更新）`,
+  );
+});

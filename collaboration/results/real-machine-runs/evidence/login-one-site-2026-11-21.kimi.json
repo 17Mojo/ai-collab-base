@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-21T05:41:31.003Z",
+  "mode": "human-login",
+  "platform": "kimi",
+  "url": "https://www.kimi.com/",
+  "loggedIn": true,
+  "last": {
+    "checkedAt": "2026-11-21T05:41:30.756Z",
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false,
+    "userId": null,
+    "asideText": "新建会话 ⌘ K 我的 Kimi 插件 定时任务 灵感库 PPT 3D Make 更多 项目 新建项目 对话 查看全部 AI智能体开场 大模型添手，工作更利 AI智能体揭秘 AI助手适用场景 智能体：大模型+手 大模型+工具办公利器 AI智能体到底是什么 AI智能体误区 AI智能体解读 你好 你好 今天日期 今天日期 AI智能体一句话 AI智能体到底是什么 AI协作：停一下才算 AI Collab",
+    "present": [],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "credentialDisposition": "absent"
+  },
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/login-one-site-kimi-2026-11-21.png",
+  "note": "自己开的实例：已正常 close()，cookie 已 flush 到磁盘"
+}
