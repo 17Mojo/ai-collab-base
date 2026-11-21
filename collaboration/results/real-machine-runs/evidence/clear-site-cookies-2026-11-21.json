@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-11-21T07:07:11.970Z",
+  "mode": "clear-site-cookies",
+  "domains": [
+    "chatglm.cn"
+  ],
+  "cleared": [
+    {
+      "domain": "chatglm.cn",
+      "name": "chatglm_token"
+    },
+    {
+      "domain": "chatglm.cn",
+      "name": "chatglm_refresh_token"
+    },
+    {
+      "domain": ".chatglm.cn",
+      "name": "_c_WBKFRo"
+    }
+  ],
+  "clearedCount": 3,
+  "beforeTotal": 41,
+  "afterTotal": 32,
+  "keptDomains": [
+    ".hm.baidu.com",
+    "www.kimi.com",
+    ".baidu.com",
+    ".tencent.com",
+    ".longcat.chat",
+    ".meituan.com",
+    "longcat.chat",
+    "www.stepfun.com",
+    "chat.deepseek.com",
+    ".www.kimi.com"
+  ],
+  "note": "只清指定域；其它站的 cookie 一条没动。⚠️ 清掉之后该站**登不上了** ⇒ 必须重新登录（用 login-one-site.mjs）。"
+}

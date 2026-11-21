@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-11-21T07:10:33.786Z",
+  "mode": "human-login",
+  "platform": "chatglm",
+  "url": "https://chatglm.cn/",
+  "loggedIn": true,
+  "last": {
+    "checkedAt": "2026-11-21T07:10:33.302Z",
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+    "accountUnverified": true,
+    "userId": null,
+    "asideText": "",
+    "present": [
+      "chatglm_token",
+      "chatglm_refresh_token"
+    ],
+    "chatglmToken": {
+      "present": true,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": "access",
+      "iat": "2026-11-21T07:10:28.000Z"
+    },
+    "credentialDisposition": "present"
+  },
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/login-one-site-chatglm-2026-11-21.png",
+  "note": "自己开的实例：已正常 close()，cookie 已 flush 到磁盘"
+}
