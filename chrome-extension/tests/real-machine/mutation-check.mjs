@@ -2269,6 +2269,28 @@ const MUTATIONS = [
     testFile: "token-watch-verdict.test.mjs",
     expectTest: "★★ `reissued` **不参与对齐**（它的 `to` 是有效期，不是写入时刻）",
   },
+  {
+    name: "N71 锚点分析只用 `phase`、丢掉「距会话结束」这条腿",
+    why:
+      "只报「距会话开始多久」会把人引向「打开页面 N 分钟后定时刷新」这一个解释；" +
+      "实测 toEnd 中位 7s、4/5 条在 10 秒内 ⇒ 另一头的解释「关闭前收尾触发」同样成立。" +
+      "砍掉 toEnd 这条腿 = 把一个未定的问题报成已定的问题。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "    toEndSpread <= 10",
+    replace: "    false",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★★ `toEnd` 紧（极差 ≤10s）⇒ 判「锚在会话结尾」",
+  },
+  {
+    name: "N71 锚点分析把「会话开头的写入」也算进来（toEnd 恒≈会话长度）",
+    why:
+      "会话开头的写入 toEnd ≈ 整个会话长度 ⇒ 混进来会把「锚在结尾」稀释成「分不清」。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "  const deep = list.filter((x) => x.phaseS != null && x.phaseS > LOGIN_PHASE_MAX_S);",
+    replace: "  const deep = list.filter((x) => x.phaseS != null);",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★ 会话**开头**的写入不参与锚点分析（否则 toEnd 恒≈会话长度）",
+  },
 ];
 
 /**

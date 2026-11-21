@@ -250,6 +250,80 @@ export function clusterEvents(list = []) {
 }
 
 /**
+ * 判断「换票的**锚点**在哪一头」：会话**开头**（打开页面 N 分钟后定时刷新）
+ * 还是会话**结尾**（关闭前的收尾动作触发）。
+ *
+ * ## 为什么必须分开这两种
+ *
+ * 它们的**动作含义完全相反**：
+ * - 锚在**开头** ⇒ 掉登录是「页面开着」的时候发生的 ⇒ 该延长会话 / 改采样
+ * - 锚在**结尾** ⇒ 掉登录是「**关掉的那一刻**」发生的 ⇒ 该查关闭流程（flush / unload 钩子）
+ *
+ * ## 判据
+ *
+ * 只看**深入会话**（`phaseS > LOGIN_PHASE_MAX_S`）那些写入 ——
+ * 会话开头的写入本就 `toEndS ≈ 会话长度`，放进来会把结论带偏。
+ *
+ * - `toEnd` 的离散度（max-min）**明显小于** `phase` 的离散度 ⇒ 锚在**结尾**
+ * - 反之 ⇒ 锚在**开头**
+ * - 样本 < 2 或两者都散 ⇒ `inconclusive`
+ *
+ * ⚠️ 这里的「离散度」用的是**极差**（max-min）而不是标准差：
+ *   样本只有几条，标准差在小样本上没有意义，极差至少**能被逐条核对**。
+ *
+ * @param {Array<{phaseS:number|null, toEndS:number|null}>} list
+ * @returns {{anchor:"session-tail"|"open-time"|"inconclusive", n:number,
+ *   phaseSpread:number|null, toEndSpread:number|null, rows:Array}}
+ */
+export function anchoringOf(list = []) {
+  const deep = list.filter((x) => x.phaseS != null && x.phaseS > LOGIN_PHASE_MAX_S);
+  if (deep.length < 2) {
+    return { anchor: "inconclusive", n: deep.length, phaseSpread: null, toEndSpread: null, rows: deep };
+  }
+  const phases = deep.map((x) => x.phaseS);
+  const tails = deep.map((x) => x.toEndS ?? 0);
+  const spread = (a) => Math.max(...a) - Math.min(...a);
+  const median = (a) => {
+    const b = [...a].sort((x, y) => x - y);
+    const m = Math.floor(b.length / 2);
+    return b.length % 2 ? b[m] : Math.round((b[m - 1] + b[m]) / 2);
+  };
+  const phaseSpread = spread(phases);
+  const toEndSpread = spread(tails);
+  /**
+   * 判定规则（按优先级）：
+   * 1. 某一头**极差 ≤ 10 秒** ⇒ 那一头就是锚（极紧，单条离群也压不住）
+   * 2. 一头**明显更紧**（极差差 2 倍以上）⇒ 那一头是锚
+   * 3. 否则 `inconclusive` —— **宁可说不清，也不要把离群点当模式**
+   *
+   * ⚠️ 极差对**单个离群值**极度敏感（实测：5 条里 4 条 toEnd 在 5–9s，
+   *   第 5 条 35s ⇒ 极差 30s，被判「分不清」）。
+   *   这不是缺陷，是刻意的保守：样本只有 5 条时，**一条离群就足以推翻「紧」**。
+   *   ⇒ 报告里同时给出 `toEndMedian` 与 `within10s`，让人自己看形状。
+   */
+  const anchor =
+    toEndSpread <= 10
+      ? "session-tail"
+      : phaseSpread <= 10
+        ? "open-time"
+        : toEndSpread * 2 < phaseSpread
+          ? "session-tail"
+          : phaseSpread * 2 < toEndSpread
+            ? "open-time"
+            : "inconclusive";
+  return {
+    anchor,
+    n: deep.length,
+    phaseSpread,
+    toEndSpread,
+    phaseMedian: median(phases),
+    toEndMedian: median(tails),
+    within10s: tails.filter((t) => t <= 10).length,
+    rows: deep,
+  };
+}
+
+/**
  * 判定「cookie 变化是否由开 profile 触发」。
  *
  * @param {Array<object>} rounds - `readObservationRounds` 的结果
@@ -412,6 +486,7 @@ export function judgeObservation(rounds) {
         // ★ 写入发生在会话内第几秒（区分「登录那一刻」与「会话中途」）
         phaseS: inside?.phaseS ?? null,
         sessionS: inside?.sessionS ?? null,
+        toEndS: inside?.toEndS ?? null,
         // ★ 哪个会话干的 —— 用来把「同一次换票」的多条 cookie 归成一群
         sessionPid: inside?.pid ?? null,
       };
@@ -449,6 +524,13 @@ export function judgeObservation(rounds) {
     else if (r.phaseS <= LOGIN_PHASE_MAX_S) phaseBuckets.nearStart += 1;
     else phaseBuckets.deep += 1;
   }
+
+  // ── ③.6 ★ 锚点分析（2026-11-21 加）────────────────────────────
+  //
+  // ⚠️ 这一栏是把两种**动作含义相反**的解释分开：
+  //   锚在开头 = 页面开着的时候掉的 ⇒ 查采样/会话时长
+  //   锚在结尾 = 关掉那一刻掉的 ⇒ 查关闭流程
+  const anchoring = anchoringOf([...passive, ...active, ...ambiguousRecs]);
 
   // ── ④ ★ 被动证据的**样本量**（2026-11-21 加）────────────────────
   //
@@ -521,6 +603,7 @@ export function judgeObservation(rounds) {
       passive,
       passiveEvents,
       phaseBuckets,
+      anchoring,
       active,
       ambiguous: ambiguousRecs,
     };
@@ -540,6 +623,7 @@ export function judgeObservation(rounds) {
       passive,
       passiveEvents,
       phaseBuckets,
+      anchoring,
       active,
       ambiguous: ambiguousRecs,
     };
@@ -571,6 +655,7 @@ export function judgeObservation(rounds) {
     passive,
     passiveEvents,
     phaseBuckets,
+    anchoring,
     active,
     ambiguous: ambiguousRecs,
   };
@@ -627,6 +712,26 @@ if (isMain) {
       `    ${w.from.slice(0, 19)} → ${w.to.slice(0, 19)}（${w.hours}h）${w.changed ? "⚠️ 有变化" : "✔ 未变"}`,
     );
     if (w.changed) for (const c of w.changedItems) console.log(`        ${c}`);
+  }
+  const anc = j.anchoring || {};
+  if (anc.n) {
+    const label =
+      anc.anchor === "session-tail"
+        ? "★ **锚在会话结尾**（关闭前的收尾动作）"
+        : anc.anchor === "open-time"
+          ? "★ **锚在会话开头**（打开页面 N 分钟后定时刷新）"
+          : "无法区分（样本不足或两头都散）";
+    console.log(`\n  换票锚点：${label}`);
+    console.log(
+      `    深入会话的写入 ${anc.n} 条 ｜ phase 极差 ${anc.phaseSpread}s（中位 ${anc.phaseMedian}s）` +
+        ` ｜ toEnd 极差 ${anc.toEndSpread}s（中位 ${anc.toEndMedian}s）` +
+        ` ｜ 距结束 ≤10s 的有 ${anc.within10s}/${anc.n} 条`,
+    );
+    for (const r of anc.rows) {
+      console.log(
+        `    ${String(r.host).padEnd(22)} phase=${String(r.phaseS).padStart(4)}s  toEnd=${String(r.toEndS).padStart(3)}s`,
+      );
+    }
   }
   if (j.gaps.length) {
     const gs = [...j.gaps].sort((a, b) => a - b);

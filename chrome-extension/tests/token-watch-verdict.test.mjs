@@ -36,6 +36,7 @@ import {
   LOGIN_PHASE_MAX_S,
   CLUSTER_WINDOW_S,
   clusterEvents,
+  anchoringOf,
   QUIET_WINDOW_H,
 } from "./real-machine/token-watch-verdict.mjs";
 import {
@@ -539,4 +540,80 @@ test("★★ `reissued` **不参与对齐**（它的 `to` 是有效期，不是�
   assert.equal(j.reissued.aligned, 0);
   assert.equal(j.reissued.unaligned.length, 0, "不许把它塞进「未对齐」——那是不同的意思");
   assert.equal((j.reissued.notApplicable || []).length, 1, "要标成「不适用」");
+});
+
+// ─────────────────────────────────────────────────────────────
+// ★★★ 换票「锚点」：锚在会话**开头**还是**结尾**（2026-11-21）
+//
+// 两种解释的动作含义**相反**：
+// - 锚在开头（打开页面 N 分钟后定时刷新）⇒ 该改采样/会话时长
+// - 锚在结尾（关闭前收尾触发）        ⇒ 该查关闭流程（flush / unload 钩子）
+// ─────────────────────────────────────────────────────────────
+
+test("★ `coverage.toEndS` = 写入点距会话结束还有几秒", () => {
+  const events = [
+    { at: "2026-01-01T00:00:00.000Z", pid: 1, event: "acquire", purpose: "p" },
+    { at: "2026-01-01T00:05:00.000Z", pid: 1, event: "release", purpose: "p" },
+  ];
+  const [c] = correlateWithEvents(
+    [{ kind: "rewritten", host: "h", name: "n", to: "2026-01-01T00:04:54.000Z" }],
+    events,
+  );
+  assert.equal(c.coverage.phaseS, 294);
+  assert.equal(c.coverage.toEndS, 6, "距会话结束 6 秒");
+});
+
+test("★★★ `toEnd` 紧（极差 ≤10s）⇒ 判「锚在会话结尾」", () => {
+  // ⚠️ 数据必须**只能靠「极差 ≤10」这条规则**判出来：
+  //   phase 极差 12s、toEnd 极差 9s ⇒「差 2 倍」那条规则不够（9*2=18 > 12）
+  //   ⇒ 只有规则 1 能给出 session-tail。
+  //   （用 192/245/247 那组测不出东西：它的 toEnd 极差也是 3s，
+  //     砍掉规则 1 仍会被「差 2 倍」救回来 —— 变异检查实测发现的。）
+  const r = anchoringOf([
+    { phaseS: 190, toEndS: 6 },
+    { phaseS: 202, toEndS: 15 },
+  ]);
+  assert.equal(r.phaseSpread, 12);
+  assert.equal(r.toEndSpread, 9);
+  assert.equal(r.anchor, "session-tail", JSON.stringify(r));
+  assert.equal(r.within10s, 1);
+});
+
+test("★★ `phase` 紧（极差 ≤10s）⇒ 判「锚在会话开头」", () => {
+  const r = anchoringOf([
+    { phaseS: 180, toEndS: 6 },
+    { phaseS: 185, toEndS: 45 },
+    { phaseS: 183, toEndS: 100 },
+  ]);
+  assert.equal(r.anchor, "open-time", JSON.stringify(r));
+});
+
+test("★★★ 一头有**离群值** ⇒ 宁可说「分不清」，也不要把离群点当模式", () => {
+  // 实测就是这个形状：5 条里 4 条 toEnd 在 5–9s，第 5 条 35s
+  const r = anchoringOf([
+    { phaseS: 192, toEndS: 5 },
+    { phaseS: 192, toEndS: 5 },
+    { phaseS: 245, toEndS: 9 },
+    { phaseS: 247, toEndS: 7 },
+    { phaseS: 219, toEndS: 35 },
+  ]);
+  assert.equal(r.anchor, "inconclusive", JSON.stringify(r));
+  assert.equal(r.within10s, 4, "但形状要如实报出来：4/5 在 10 秒内");
+  assert.equal(r.toEndMedian, 7);
+});
+
+test("★ 会话**开头**的写入不参与锚点分析（否则 toEnd 恒≈会话长度）", () => {
+  const r = anchoringOf([
+    { phaseS: 1, toEndS: 60 },
+    { phaseS: 2, toEndS: 1 },
+    { phaseS: 190, toEndS: 6 },
+    { phaseS: 246, toEndS: 9 },
+  ]);
+  assert.equal(r.n, 2, "只算深入会话的两条");
+  assert.equal(r.anchor, "session-tail");
+});
+
+test("★ 深入会话的样本 <2 ⇒ `inconclusive`（不硬凑）", () => {
+  assert.equal(anchoringOf([{ phaseS: 200, toEndS: 6 }]).anchor, "inconclusive");
+  assert.equal(anchoringOf([]).anchor, "inconclusive");
 });

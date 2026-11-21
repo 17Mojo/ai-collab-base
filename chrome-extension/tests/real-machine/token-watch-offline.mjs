@@ -282,6 +282,20 @@ function coverageOf(ch, sessions) {
       sessionS: Math.round((s.to - s.from) / 1000),
       /** 写入发生在会话内第几秒 —— ★ 用来区分「登录那一刻」与「会话中途」 */
       phaseS: Math.round((t - s.from) / 1000),
+      /**
+       * 写入点距**会话结束**还有几秒（2026-11-21 加）。
+       *
+       * ## 它回答的是「换票的锚点在哪一头」
+       *
+       * 同一个现象有两种完全不同的解释：
+       * - **锚在开头**（「打开页面 N 分钟后定时刷新」）⇒ `phaseS` 稳定、`toEndS` 随会话长度变化
+       * - **锚在结尾**（「关闭前的收尾动作触发换票」）⇒ `toEndS` 稳定、`phaseS` 随会话长度变化
+       *
+       * 实测：chatglm `phase=192/session=198`（toEnd=6）、
+       *       stepfun `phase=245/254`（toEnd=9）、`247/254`（toEnd=7）
+       * ⇒ **phase 相差 55 秒，toEnd 只在 6–9 秒** ⇒ 锚点在**尾段**，不在开头。
+       */
+      toEndS: Math.round((s.to - t) / 1000),
     },
     pseudoCoverage: pseudo.length,
   };
