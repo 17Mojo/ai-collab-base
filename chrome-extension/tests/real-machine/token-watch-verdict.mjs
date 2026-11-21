@@ -31,9 +31,10 @@
  * ⇒ ⇒ 统计对齐率时**必须分开算**，否则会把「人登录」误当成「打开页面触发」。
  */
 
-import { readFileSync } from "node:fs";
 
 /** 时差窗口（秒）：变化时刻落在事件前后这个范围内 ⇒ 算「对齐」。 */
+import { readFileSync } from "node:fs";
+
 export const ALIGN_WINDOW_S = 120;
 
 /**
