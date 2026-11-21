@@ -50,7 +50,7 @@ import {
   installMainWorldBridge,
   getLastServerError,
   getRecentServerErrors,
-  getServerErrorNear,
+  getConversationServerError,
 } from "./server-error-watch.js";
 import {
   detectNewRejectText,
@@ -675,7 +675,20 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
             structure: ov.structure,
           };
         }
-        const srv = getServerErrorNear(lastSendAt) || getLastServerError();
+        // ★★ 必须**过滤掉站点常驻接口的失败**（2026-11-21 实测，stepfun）
+        //
+        //   页面**一打开**就有一个常驻 404：
+        //   `/api/step.recsys.abtest.ABTestService/AssignAllVariant`（分流实验）
+        //   ⇒ 原来的兜底 `getLastServerError()` **不看时间、不看接口**
+        //   ⇒ **只要最近有一条错误就拿来当拒答**
+        //   ⇒ ⇒ 分流 404 被当成了「这次发送被服务端拒答」
+        //   ⇒ ⇒ 错误消息写「**服务端返回了错误**（HTTP 404）——这是服务端拒答」⇒ **完全误导**
+        //
+        //   现象：stepfun **连续 6 轮**在 step_2 挂掉，每次都报 404，
+        //   而那个接口是 **abtest（分流）**，跟对话毫无关系。
+        //
+        // ⇒ 只把「**对话接口**的失败」当拒答（分流/埋点/监控/配置一律不算）。
+        const srv = getConversationServerError(lastSendAt) || getConversationServerError();
         if (srv) {
           error.serverError = {
             code: srv.code,

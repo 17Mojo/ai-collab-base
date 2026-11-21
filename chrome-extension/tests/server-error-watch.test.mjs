@@ -217,3 +217,66 @@ test("记录里只有错误码/reason，不含响应体全文", async () => {
   const dumped = JSON.stringify(getRecentServerErrors());
   assert.ok(!dumped.includes(secret), "响应体内容不许进记录");
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ 「服务端拒答」必须**只**来自对话接口
+//
+// ⚠️ 2026-11-21 实测（stepfun）：页面**一打开**就有一个常驻 404：
+//   `/api/step.recsys.abtest.ABTestService/AssignAllVariant`（分流实验）
+// ⇒ 原来的兜底 `getLastServerError()` **不看时间、不看接口**
+// ⇒ **只要最近有一条错误就拿来当拒答**
+// ⇒ ⇒ 错误消息写「**服务端返回了错误**（HTTP 404）——这是服务端拒答」⇒ **完全误导**
+//
+// ⇒ 现象：stepfun **连续 6 轮**在 step_2 挂掉，每次都报 404，
+//   而那个接口是 **abtest（分流）**，跟对话毫无关系。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 分流/埋点/监控接口的失败**不算**对话接口的失败", async () => {
+  const { isConversationApiError } = await import("../src/content/server-error-watch.js");
+  // ★ 这就是 stepfun 那个常驻 404 的真实路径
+  assert.equal(
+    isConversationApiError("/api/step.recsys.abtest.ABTestService/AssignAllVariant"),
+    false,
+    "分流接口的 404 不是「服务端拒答我们的对话」",
+  );
+  assert.equal(isConversationApiError("/monitor_web/collect?did=1"), false);
+  assert.equal(isConversationApiError("/frontend/chatglm/track"), false);
+  assert.equal(isConversationApiError("/service/2/abtest_config/"), false);
+});
+
+test("★ 对话接口的失败**算**拒答", async () => {
+  const { isConversationApiError } = await import("../src/content/server-error-watch.js");
+  assert.equal(isConversationApiError("/chatglm/mainchat-api/v3/conversation/list"), true);
+  assert.equal(isConversationApiError("/apiv2/kimi.gateway.chat.v1.ChatService/Chat"), true);
+  assert.equal(isConversationApiError("/v1/chat/completions"), true);
+  assert.equal(isConversationApiError("/api/generate"), true);
+});
+
+test("★ 没有接口信息时**保守算**（宁可多报也别漏报真拒答）", async () => {
+  const { isConversationApiError } = await import("../src/content/server-error-watch.js");
+  assert.equal(isConversationApiError(null), true);
+  assert.equal(isConversationApiError(""), true);
+  assert.equal(isConversationApiError(undefined), true);
+});
+
+test("★ `getConversationServerError` 必须**跳过**常驻接口的失败", async () => {
+  const mod = await import("../src/content/server-error-watch.js");
+  mod.resetServerErrorWatch();
+  // 模拟：先来一条分流 404，再来一条对话接口 500
+  const { installServerErrorWatch, getConversationServerError } = mod;
+  const fakeWindow = {
+    fetch: async () => ({
+      status: 404,
+      clone: () => ({ text: async () => "" }),
+    }),
+  };
+  installServerErrorWatch({ windowObj: fakeWindow });
+  await fakeWindow.fetch("/api/step.recsys.abtest.ABTestService/AssignAllVariant");
+  // 这时候「最近一条错误」是分流 404
+  const last = mod.getLastServerError();
+  assert.ok(last, "分流 404 仍然被记录（诊断需要它）");
+  assert.equal(last.httpStatus, 404);
+  // ⇒ 但「对话接口的错误」**不该**是它
+  const conv = getConversationServerError();
+  assert.equal(conv, null, "分流 404 不该被当成对话接口的拒答");
+});

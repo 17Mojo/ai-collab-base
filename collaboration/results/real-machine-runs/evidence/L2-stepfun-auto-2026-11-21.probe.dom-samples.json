@@ -1,0 +1,960 @@
+{
+  "platform": "stepfun",
+  "samples": [
+    {
+      "t": 2,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 2008,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 4014,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 6020,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 8025,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 10030,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 12035,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 14041,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 16047,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 18051,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 20056,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 22062,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 24067,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 26072,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 28078,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 30084,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 32088,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 34094,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 36099,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 38103,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 40109,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 42114,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 44119,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 46124,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 48130,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 50136,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 52141,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 54148,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 56151,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [
+        [
+          "flex border-input transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus",
+          "relative min-w-0 flex-1 agent-composer-viewport",
+          "relative flex shrink-0 items-start gap-2.5",
+          "flex min-w-0 flex-col rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion",
+          "relative",
+          "mx-auto w-full max-w-240 px-8 pt-8 max-md:px-5 max-md:pt-6",
+          "studio-paper sticky top-0 z-20 isolate overscroll-y-none"
+        ]
+      ],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 58156,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 60161,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 62165,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 64172,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 66177,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 68181,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 70185,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 72190,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 74194,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 76199,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 78205,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 80211,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 82216,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 84221,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 86227,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    },
+    {
+      "t": 88232,
+      "counts": {
+        "[data-conv-speaker]": 0,
+        ".hyc-content-md-done": 0,
+        ".answer-content-wrap": 0,
+        ".conversation-item": 0,
+        ".conversation": 0,
+        ".chat-message": 0,
+        "[class*=\"message\"]": 0,
+        "[class*=\"answer\"]": 0
+      },
+      "chains": [],
+      "url": "https://studio.stepfun.com/"
+    }
+  ]
+}

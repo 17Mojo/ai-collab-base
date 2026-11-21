@@ -1601,6 +1601,22 @@
         "chrome-extension/src/content/page-reject-detector.js（findPageRejectText / classifyRejectHost）",
         "collaboration/results/real-machine-runs/evidence/L2-longcat-auto-2026-11-21.shortfusion.json（本轮成功回执）"
       ]
+    },
+    {
+      "id": "N78",
+      "title": "stepfun 的 `messageList` 选择器不匹配 ⇒ 「消息数停在 0」会**误报**（即使消息真发出去了也算不到）",
+      "status": "open",
+      "priority": "P1",
+      "category": "选择器",
+      "reader": "任何看到「消息数停在 0」就断定「消息没发出去」的人 —— **这个判据在 stepfun 上是坏的**，别据此下结论；以及任何要改 stepfun adapter 的人 —— 改之前先看这条：**消息容器到底是哪个还没查出来**。",
+      "detail": "## 2026-11-21 · 查 stepfun 的 404 时发现\n\n### 现象\nstepfun 连续 6 轮失败，每轮都报「消息数停在 0 且输入框里仍留着原文 —— 没有发出去」。\n\n### ★ 但 DOM 采样显示：消息计数选择器**全都数不到**\n`PROBE_DURING=1` 跑批落盘的 DOM 采样（`L2-stepfun-auto-2026-11-21.probe.dom-samples.json`）：\n```\ncounts: [data-conv-speaker]:0  .hyc-content-md-done:0  .answer-content-wrap:0\n        .conversation-item:0  .conversation:0  .chat-message:0\n        [class*=\"message\"]:0  [class*=\"answer\"]:0        ← 全 0\n```\n⇒ 当前用的 `messageList` 选择器\n`[data-split-pane=\"chat\"] div[class=\"flex flex-col gap-6\"] > div`\n**匹配不到任何东西**。\n\n⇒ ⇒ **「消息数停在 0」这个判据在 stepfun 上是坏的**\n⇒ ⇒ 即使消息**真的发出去了**，我们也算不到消息数 ⇒ **会误报「没发出去」**。\n\n### ★ 同期查明的其它事实（都有真机证据）\n```\n发送接口: POST /api/step.openapi.devcenter.AIStudio/StartStudioWorkspaceRun  200 ✔\n流式:     GET  /api/stdhttp/v1/studio/workspaces/.../messages/.../events   200 ✔（SSE）\n发送按钮: button[aria-label=\"发送\"]（空态 disabled=true，注入后变 false）\n手动发送: 完全正常（输入框残留 \"\"，消息数 2）\n```\n⇒ 站点侧与我们的注入/点击路径**都没问题**。\n\n### ★★ 真因是登录态过期（401），不是选择器\n```\n发送路径: path=\"button\" clicked=true enterDispatched=false   ← 按钮路径**走通了**\nserverError: code=\"unauthenticated\" httpStatus=401\n             api=/api/step.openapi.devcenter.AIStudio/ListStudioWorkspaces\n```\n⇒ `Oasis-Token` 是 2026-11-20 签发的 ⇒ **已过期** ⇒ 服务端 401 ⇒ 对话发不出去。\n⇒ ⚠️ 这与选择器问题是**两个独立缺陷**，都要修。\n\n### 要做什么\n1. 查清 stepfun **真实**的消息容器选择器（抓发送后的真实 DOM）\n2. 用「清站点 cookie 再登录」刷新 stepfun 的 `Oasis-Token`（已验证这条对\n   chatglm 的游客版 token 有效 ⇒ 对过期 token 应同样有效）\n",
+      "where": [
+        "chrome-extension/src/platforms/stepfun-adapter.js（messageList 选择器）",
+        "collaboration/results/real-machine-runs/evidence/L2-stepfun-auto-2026-11-21.probe.dom-samples.json（DOM 采样证据）"
+      ],
+      "fix": "（待办）抓 stepfun 发送后的真实 DOM → 定出消息容器选择器 → 改 adapter → 重登 stepfun → 重跑。",
+      "created_at": "2026-11-21",
+      "closed_at": null
     }
   ]
 }

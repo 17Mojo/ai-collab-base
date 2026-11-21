@@ -384,6 +384,82 @@ export function getRecentServerErrors(n = 3) {
   return recent.slice(0, Math.max(1, n));
 }
 
+// ─────────────────────────────────────────────────────────────────────
+// ★ 这个失败**算不算**「对话接口的失败」
+//
+// ## 它挡的是什么
+//
+// ⚠️ 2026-11-21 实测（stepfun）：页面**一打开**就有一个常驻 404：
+//   `/api/step.recsys.abtest.ABTestService/AssignAllVariant`（分流实验）
+// ⇒ 而 `content-script.js` 的兜底是
+//   `getServerErrorNear(lastSendAt) || getLastServerError()`
+//   ⇒ **`getLastServerError()` 不看时间、不看接口** ⇒ **只要最近有一条错误就拿来当拒答**
+//   ⇒ ⇒ 页面加载时的**分流 404** 被当成了「这次发送被服务端拒答」
+//   ⇒ ⇒ 错误消息写「**服务端返回了错误**（HTTP 404）——这是服务端拒答」
+//   ⇒ ⇒ **完全是误导**（真因是别的：stepfun 那次连对话都没发出去）
+//
+// ⇒ 现象：stepfun **连续 6 轮**都在 step_2 挂掉，每次都报 404
+//   ⇒ 而 404 的接口是 **abtest（分流）**，跟对话毫无关系。
+//
+// ## 判据
+//
+// - **命中「对话特征」**（chat / conversation / completion / message /
+//   generate / stream / ask / reply）⇒ **算**对话接口的失败
+// - **命中「站点常驻特征」**（abtest / recsys / track / monitor / collect /
+//   stat / report / log / config / banner / upload）⇒ **不算**
+// - 两者都没命中 ⇒ **算**（保守：宁可多报也别漏报真拒答）
+//
+// ⚠️ 路径特征是**启发式**的 —— 各站接口命名不同 ⇒ 宁可放宽（命中常驻特征就排除，
+//   其余都算对话接口）⇒ 宁可多报一次，也不要把真拒答漏成「超时」。
+//
+// @param {string|null|undefined} api
+// @returns {boolean}
+export function isConversationApiError(api) {
+  const u = String(api || "").toLowerCase();
+  if (!u) return true; // 没有接口信息 ⇒ 保守算
+  // 站点常驻（分流/埋点/监控/配置…）⇒ 不算对话接口
+  const RESIDENT = [
+    "abtest",
+    "recsys",
+    "track",
+    "monitor",
+    "collect",
+    "stat",
+    "report",
+    "log",
+    "config",
+    "banner",
+    "upload",
+    "beacon",
+    "analytics",
+    "slardar",
+    "sentry",
+  ];
+  for (const k of RESIDENT) {
+    if (u.includes(k)) return false;
+  }
+  return true;
+}
+
+/**
+ * 取**最近一条「对话接口」的**服务端错误（诊断用）。
+ *
+ * ⚠️ 与 {@link getLastServerError} 的区别：**过滤掉站点常驻接口的失败**
+ *   （分流/埋点/监控…）⇒ 那些不是「服务端拒答我们的对话」。
+ *
+ * @param {number|null} [sinceMs]
+ * @param {number} [windowMs]
+ */
+export function getConversationServerError(sinceMs = null, windowMs = 10_000) {
+  const list = sinceMs == null ? recent : recent.filter((r) => r.at >= sinceMs - 1000);
+  for (const r of list) {
+    if (!isConversationApiError(r.api)) continue;
+    if (sinceMs == null) return r;
+    if (r.at >= sinceMs - 1000 && r.at <= sinceMs + windowMs) return r;
+  }
+  return null;
+}
+
 /** 清空（仅供测试使用） */
 export function resetServerErrorWatch() {
   lastServerError = null;

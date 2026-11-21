@@ -1,26 +1,46 @@
 {
-  "generatedAt": "2026-11-21T07:07:11.970Z",
+  "generatedAt": "2026-11-21T08:24:40.128Z",
   "mode": "clear-site-cookies",
   "domains": [
-    "chatglm.cn"
+    "stepfun.com"
   ],
   "cleared": [
     {
-      "domain": "chatglm.cn",
-      "name": "chatglm_token"
+      "domain": "www.stepfun.com",
+      "name": "_ward"
     },
     {
-      "domain": "chatglm.cn",
-      "name": "chatglm_refresh_token"
+      "domain": ".stepfun.com",
+      "name": "stepfun-theme"
     },
     {
-      "domain": ".chatglm.cn",
-      "name": "_c_WBKFRo"
+      "domain": "studio.stepfun.com",
+      "name": "Oasis-Webid"
+    },
+    {
+      "domain": "account.stepfun.com",
+      "name": "Oasis-Webid"
+    },
+    {
+      "domain": "account.stepfun.com",
+      "name": "Oasis-Token"
+    },
+    {
+      "domain": "account.stepfun.com",
+      "name": "sso_optout"
+    },
+    {
+      "domain": "studio.stepfun.com",
+      "name": "INGRESSCOOKIE"
+    },
+    {
+      "domain": "studio.stepfun.com",
+      "name": "Oasis-Token"
     }
   ],
-  "clearedCount": 3,
-  "beforeTotal": 41,
-  "afterTotal": 32,
+  "clearedCount": 8,
+  "beforeTotal": 67,
+  "afterTotal": 58,
   "keptDomains": [
     ".hm.baidu.com",
     "www.kimi.com",
@@ -29,9 +49,14 @@
     ".longcat.chat",
     ".meituan.com",
     "longcat.chat",
-    "www.stepfun.com",
+    "chatglm.cn",
     "chat.deepseek.com",
-    ".www.kimi.com"
+    ".passport.baidu.com",
+    "passport.baidu.com",
+    ".yoojia.com",
+    ".apollo.auto",
+    ".www.kimi.com",
+    "agentmore.chatglm.cn"
   ],
   "note": "只清指定域；其它站的 cookie 一条没动。⚠️ 清掉之后该站**登不上了** ⇒ 必须重新登录（用 login-one-site.mjs）。"
 }
