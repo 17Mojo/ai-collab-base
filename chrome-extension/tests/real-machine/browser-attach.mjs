@@ -31,6 +31,9 @@ export async function attachOrLaunch({
   log = () => {},
   platform = null,
   sites = null,
+  // ★ purpose：写进 profile 事件日志 ⇒ 事后能区分「人工登录」与「普通跑批」
+  //   （2026-11-21 加，N71 判定器需要它）
+  purpose = "browser-attach",
 } = {}) {
   // ── 冻结闸门（2026-11-20 补）────────────────────────────────────
   //
@@ -94,8 +97,16 @@ export async function attachOrLaunch({
   // ⇒ 后写的覆盖先写的 ⇒ 登录态被无声抹掉（BDUSS 直接消失）。
   //
   // 退出码 3 刻意与其他退出码区分 ⇒ 一眼看出「是锁挡住了，不是环境坏了」。
+  // ★ purpose 要能区分「**人工登录**」与「普通跑批」（2026-11-21 加）。
+  //
+  //   为什么要分：N71 要判「cookie 变化是**开页面**触发的，还是**人登录**触发的」。
+  //   事件日志里原先**所有**走本模块的进程都记 `browser-attach`
+  //   ⇒ ⇒ **人工登录与普通跑批长得一模一样** ⇒ 判定器分不出「被动变化」与「人工干预」。
+  //
+  //   ⇒ 所以：**调用方显式声明**自己是干什么的
+  //   （`login-one-site.mjs` 传 `human-login` ⇒ 判定器据此把变化归为「人工干预」）。
   const lock = acquireProfileLock(profile, {
-    purpose: "browser-attach",
+    purpose,
     force: process.env.PROFILE_LOCK_FORCE === "1",
   });
   if (!lock.acquired) {

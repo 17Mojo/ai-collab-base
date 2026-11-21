@@ -100,6 +100,10 @@ async function main() {
     log,
     platform: PLATFORM,
     sites: PLATFORMS_ARG,
+    // ★ 声明「这是**人工登录**」⇒ 写进 profile 事件日志
+    //   ⇒ N71 的判定器据此把 cookie 变化归为「人工干预」而不是「被动掉登录」
+    //   （2026-11-21 加）
+    purpose: "human-login",
   });
 
   // ── 逐站登录 ──────────────────────────────────────────────────────

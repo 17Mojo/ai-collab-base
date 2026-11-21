@@ -139,6 +139,8 @@ async function main() {
     log,
     platform: platformIds[0],
     sites: platformIds,
+    // ★ 「清 cookie」也是**人工干预** ⇒ 事件日志要能认出来
+    purpose: "clear-site-cookies",
   });
   const { context } = session;
 
