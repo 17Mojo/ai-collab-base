@@ -18,6 +18,8 @@ import {
   sampleWaitState,
   shouldTrackBaselineContent,
 } from "../utils/wait-policy.js";
+// ★「站点生成卡住」检测（2026-11-21 stepfun 真机实证）
+import { findGenerationStuckSignal } from "./generation-stuck-detector.js";
 // 失败语义：超时必须「续等」而不是重发（台账 N21）
 import {
   RESPONSE_TIMEOUT_CODE,
@@ -766,10 +768,15 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         overlayGuard.stop();
         // 先分辨「慢」「没发出去」「看不见」—— 这三件事此前全叫 Response timeout（N70）。
         // 判据只有两条，都是页面自身的事实：消息多了没有、输入框空了没有。
+        // ★★ 先问「站点自己有没有说它还没准备好」
+        //   （2026-11-21 stepfun：消息发出去了，但页面显示「正在准备资源」，
+        //    32 秒 / 180 秒都不变 ⇒ **站点生成卡住**，不是我们的问题）
+        const generationStuck = findGenerationStuckSignal(document);
         const verdict = classifySendOutcome({
           initialCount,
           currentCount: findElements(currentConfig.messageList).length,
           composerText: composerTextOrNull(),
+          generationStuck,
         });
         // 只有「真的发出去了」才沿用 Response timeout（后台据此续等而不是重发）。
         // 另外两种都换成专属错误码：重发治不好它们，只会把同一句话再发一遍。

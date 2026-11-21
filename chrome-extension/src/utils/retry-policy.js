@@ -54,6 +54,12 @@ const NON_RETRYABLE_CODES = new Set([
   // 字面量与下方 SEND_NOT_SUBMITTED_CODE 一致；这里用字面量是因为
   // 常量声明在文件末尾，写引用会踩 TDZ。
   "SEND_NOT_SUBMITTED",
+  // ★ 站点生成卡住（2026-11-21 stepfun 真机实证）：
+  //   消息**已经发出去了**，是站点的生成一直没结束
+  //   ⇒ 重发仍是同样的卡住 ⇒ 只烧额度、还在会话里留重复提问
+  //   ⇒ 与服务端拒答同理：**不重试**，等站点恢复。
+  //   字面量与 SITE_GENERATION_STUCK_CODE 一致（同上，避开 TDZ）。
+  "SITE_GENERATION_STUCK",
 ]);
 
 /**
@@ -145,6 +151,18 @@ export function resolveBaselineContent(baselineContent) {
 /** 发送后**没有**新消息，且输入框里原文还在 ⇒ 消息根本没发出去 */
 export const SEND_NOT_SUBMITTED_CODE = "SEND_NOT_SUBMITTED";
 
+/**
+ * ★ 站点「生成卡住」的错误码（2026-11-21 加，stepfun 真机实证）。
+ *
+ * ⚠️ 为什么单独一档（而不是塞进「没发出去」或「已发出只是慢」）：
+ *   - 说「**没发出去**」⇒ **完全错误**（消息确实发出去了，输入框已清空，
+ *     `StartStudioWorkspaceRun` 返回 200，SSE 也连上了）⇒ 会让人去查错方向。
+ *   - 说「**已发出只是慢**」⇒ 也**不准确**（站点页面明明白白写着「正在准备资源」，
+ *     而且 32 秒 / 180 秒都不变 ⇒ 它不是"在慢慢生成"，它是**卡住了**）。
+ *   ⇒ 所以第三档不够用 ⇒ 第四档：**站点自己说它还没准备好，而且一直没好**。
+ */
+export const SITE_GENERATION_STUCK_CODE = "SITE_GENERATION_STUCK";
+
 /** 超时那一刻能做出的三种结论。**故意只有三种**，见 {@link classifySendOutcome} 里「不猜」那段。 */
 export const SEND_OUTCOME = {
   /** 有新消息 ⇒ 真的发出去了，只是还没等到完成的回复 */
@@ -153,6 +171,11 @@ export const SEND_OUTCOME = {
   NOT_SUBMITTED: "not-submitted",
   /** 证据不足，沿用原来的通用超时结论 */
   UNKNOWN: "unknown",
+  /**
+   * ★ 站点**自己**说它还在准备/生成中，且消息已发出 ⇒ **站点生成卡住**。
+   * ⇒ 不是我们的问题 ⇒ **重发无效**（还烧额度、留重复提问）。
+   */
+  SITE_STUCK: "site-stuck",
 };
 
 /**
@@ -181,13 +204,34 @@ export const SEND_OUTCOME = {
  * @param {{initialCount: number, currentCount: number, composerText: string|null|undefined}} p
  * @returns {{outcome: string, code: string|null, why: string}}
  */
-export function classifySendOutcome({ initialCount, currentCount, composerText }) {
+export function classifySendOutcome({ initialCount, currentCount, composerText, generationStuck = null }) {
   const grew = Number.isInteger(initialCount) && currentCount > initialCount;
   if (grew) {
     return {
       outcome: SEND_OUTCOME.SUBMITTED,
       code: null,
       why: `消息数 ${initialCount} → ${currentCount}，已发出，只是没等到完成的回复`,
+    };
+  }
+
+  // ★★ 站点「生成卡住」优先于其它两档（2026-11-21 stepfun 真机实证）。
+  //
+  //   实测：消息**确实发出去了**（输入框已清空、发送接口 200、SSE 连上了），
+  //   但页面显示「**正在准备资源**」，且 32 秒 / 180 秒都不变。
+  //   ⇒ 若按「没发出去」报 ⇒ **完全错误**（会让人去查链路）
+  //   ⇒ 若按「已发出只是慢」报 ⇒ 也不准（它不是慢，是**卡住**）
+  //   ⇒ 所以这里给专属措辞 + 专属错误码 ⇒ **重发无效**（归 FAIL，不是 RETRY）
+  if (generationStuck) {
+    const detail = generationStuck.text
+      ? `站点显示「${generationStuck.text}」`
+      : "站点一直在准备资源";
+    return {
+      outcome: SEND_OUTCOME.SITE_STUCK,
+      code: SITE_GENERATION_STUCK_CODE,
+      why:
+        `**站点生成卡住**（${detail}）——消息**已经发出去了**（不是我们没发出去），` +
+        `但站点的生成一直没结束 ⇒ 这是**站点侧**的问题，` +
+        `**重发没用**（还是同样的卡住），等站点恢复再试。`,
     };
   }
 

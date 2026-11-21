@@ -1,0 +1,255 @@
+{
+  "generatedAt": "2026-11-21T09:43:04.382Z",
+  "platform": "stepfun",
+  "platformUrl": "https://studio.stepfun.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "AI 智能体（Agent）到底是什么",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785704581,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-21T09:40:04.182Z",
+    "ageMs": 180200,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 1,
+      "enter": 0,
+      "total": 1,
+      "since": "2026-11-21T09:40:04.182Z",
+      "sinceAgeMs": 180200,
+      "expectedSends": 7,
+      "matchesExpected": false
+    },
+    "serverError": {
+      "code": null,
+      "reason": "HTTP 404",
+      "api": "/api/step.recsys.abtest.ABTestService/AssignAllVariant",
+      "httpStatus": 404,
+      "at": 1795254003921
+    },
+    "serverErrors": [
+      {
+        "code": null,
+        "reason": "HTTP 404",
+        "api": "/api/step.recsys.abtest.ABTestService/AssignAllVariant",
+        "httpStatus": 404,
+        "at": 1795254003921
+      }
+    ]
+  },
+  "exec": {
+    "success": false,
+    "error": "Step step_2_hook failed: 标签页 1785704581没能完成这次发送：**站点生成卡住**（站点显示「正在准备资源」）——消息**已经发出去了**（不是我们没发出去），但站点的生成一直没结束 ⇒ 这是**站点侧**的问题，**重发没用**（还是同样的卡住），等站点恢复再试。。",
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "AI 智能体（Agent）到底是什么",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785704581,
+      "startTime": 1795254003909,
+      "status": "failed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795254003909,
+          "success": true,
+          "output": {
+            "topic": "AI 智能体（Agent）到底是什么",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795254003909,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795254003909,
+          "success": false,
+          "output": null,
+          "error": "标签页 1785704581没能完成这次发送：**站点生成卡住**（站点显示「正在准备资源」）——消息**已经发出去了**（不是我们没发出去），但站点的生成一直没结束 ⇒ 这是**站点侧**的问题，**重发没用**（还是同样的卡住），等站点恢复再试。。",
+          "delivery": "precise",
+          "endTime": 1795254184376,
+          "duration": 180467
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "AI 智能体（Agent）到底是什么",
+          "target_audience_level": "普通上班族"
+        }
+      },
+      "errors": [
+        {
+          "message": "Step step_2_hook failed: 标签页 1785704581没能完成这次发送：**站点生成卡住**（站点显示「正在准备资源」）——消息**已经发出去了**（不是我们没发出去），但站点的生成一直没结束 ⇒ 这是**站点侧**的问题，**重发没用**（还是同样的卡住），等站点恢复再试。。",
+          "timestamp": 1795254184376
+        }
+      ],
+      "extractedData": {},
+      "sessionResets": [],
+      "stepIndex": {},
+      "endTime": 1795254184376,
+      "duration": 180467
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 67,
+    "sessionCount": 2,
+    "byHost": {
+      "chat.deepseek.com": 1,
+      ".baidu.com": 7,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      ".passport.baidu.com": 14,
+      ".hm.baidu.com": 1,
+      ".www.kimi.com": 1,
+      ".longcat.chat": 2,
+      ".meituan.com": 9,
+      ".tencent.com": 9,
+      "agentmore.chatglm.cn": 1,
+      "chatglm.cn": 4,
+      "www.kimi.com": 4,
+      "longcat.chat": 2,
+      "passport.baidu.com": 1,
+      "account.stepfun.com": 4,
+      "studio.stepfun.com": 4,
+      ".stepfun.com": 1
+    },
+    "byName": {
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-05-20T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:10:28.000Z"
+        ],
+        "persistent": true
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-20T07:20:55.828Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T08:37:09.461Z",
+          "2026-11-21T09:21:14.772Z"
+        ],
+        "expiresAt": [
+          "2027-09-16T23:11:13.773Z",
+          "2027-09-17T08:37:09.461Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 2,
+        "createdAt": [
+          "2026-11-21T08:24:41.398Z",
+          "2026-11-21T08:36:43.340Z"
+        ],
+        "expiresAt": [
+          "2027-09-16T23:11:13.773Z",
+          "2027-09-17T08:37:09.461Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      "chat.deepseek.com",
+      ".baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      ".passport.baidu.com",
+      ".hm.baidu.com",
+      ".www.kimi.com",
+      ".longcat.chat",
+      ".meituan.com",
+      ".tencent.com",
+      "agentmore.chatglm.cn",
+      "chatglm.cn",
+      "www.kimi.com",
+      "longcat.chat",
+      "passport.baidu.com",
+      "account.stepfun.com",
+      "studio.stepfun.com",
+      ".stepfun.com"
+    ],
+    "credCreatedSpanMs": 3394937,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}
