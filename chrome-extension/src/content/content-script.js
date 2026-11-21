@@ -52,6 +52,10 @@ import {
   getRecentServerErrors,
   getServerErrorNear,
 } from "./server-error-watch.js";
+import {
+  detectNewRejectText,
+  snapshotRejectTexts,
+} from "./page-reject-detector.js";
 // 遮挡诊断（N73）：模态框盖住输入框时，`el.click()` 仍会"派发成功"，
 // 但站点收不到真实点击 ⇒ 消息没发出去 ⇒ 报「Response timeout」，
 // 而服务端错误码是 null ⇒ 三个信号同时骗人。
@@ -153,6 +157,9 @@ let currentPlatformId = null;
  * MessageCenter 401 会盖掉发送后 0.2s 的 Chat resource_exhausted）。
  */
 let lastSendAt = null;
+// ★ 发送前的「页面拒答文案」快照（N56）——用来区分
+//   「页面一直就有这句」与「这次发送后才出现这句」。
+let rejectSnapshotBeforeSend = null;
 
 /**
  * 最近一次发送时检测到的遮挡浮层（N73）。
@@ -393,6 +400,12 @@ async function handleClickSend() {
   //   真机实测（kimi）：发送 +0.2s 是 Chat 的 resource_exhausted，
   //   +176.5s 是无关的 MessageCenter 401 —— 只看「最近一条」会指错原因。
   lastSendAt = Date.now();
+
+  // ★ 发送**前**的页面拒答文案快照（N56）。
+  //
+  // 为什么需要：页面里**可能一直**有某句拒答文案（折叠面板里的说明等），
+  // ⇒ 只看「发送后有没有」会误判 ⇒ 只认「**发送前没有、发送后才出现**」的。
+  rejectSnapshotBeforeSend = snapshotRejectTexts(document);
 
   const result = await clickSendCore({
     document,
@@ -671,6 +684,31 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
             httpStatus: srv.httpStatus,
             at: srv.at,
           };
+        }
+
+        // ★★ 页面拒答文案（N56）：longcat 实测的失败形态是
+        //   「服务出错啦，请稍后再试。」—— **纯页面文案，没有错误码**
+        //   ⇒ 上面那个采集器（只认响应体里的 error.code）**采不到**
+        //   ⇒ 判成 Response timeout ⇒ 重发 3 次 ⇒ 每次等满 4×180s。
+        //
+        // ⇒ 这里补一个来源：**发送后新出现**的拒答文案。
+        //   ⚠️ 必须用「发送前快照」对比，否则页面里一直有的说明文字会误判。
+        const pageReject = detectNewRejectText(rejectSnapshotBeforeSend, document);
+        if (pageReject.found && pageReject.isNew) {
+          // ⚠️ 不覆盖已有的 serverError —— 错误码比文案**更可信**
+          //   （错误码是结构化的，文案可能是巧合命中）。
+          if (!error.serverError) {
+            error.serverError = {
+              // 没有结构化错误码 ⇒ 用一个**明确的**自定义码，
+              // 让后台知道这是「页面上写着的拒答」而不是「响应体里的错误码」。
+              code: "page_rejected",
+              reason: pageReject.text,
+              api: null,
+              httpStatus: null,
+              at: new Date().toISOString(),
+              source: "page-text",
+            };
+          }
         }
         // 续等**再超时**时也要把基准带下去。此前这里没挂，第二次续等
         // 就会拿不到 baselineCount → 后台直接抛 RESUME_WAIT_NO_BASELINE，
