@@ -16,7 +16,35 @@ import {
 /** LongCat 平台选择器配置 */
 const SELECTORS = {
   chatInput: ['div[role="textbox"]', 'div[contenteditable="true"]'],
-  sendButton: ['button[type="submit"]', 'img[cursor="pointer"]'],
+  // ★ 2026-11-21 真机实测（N59③ 的最后一站）：旧的两条**都不命中**。
+  //
+  //   实测（长猫已登录会话页）：
+  //     button[type="submit"]  → 0 命中
+  //     img[cursor="pointer"]  → 0 命中
+  //   真正的发送控件是：
+  //     DIV.send-wrap              （外层包装）
+  //     DIV.send-btn.send-btn-disabled  （内层，空态带 disabled 标记）
+  //
+  //   ⇒ 旧的 2026-11-19 台账结论（「真没有 `<button>`」⇒ 是 div」）**成立**，
+  //   但选择器**一直没改** ⇒ ⇒ 今天跑批 7 次全部走 Enter 兜底
+  //   （`sendPath.path="enter"`、`reason="no-button"`）。
+  //
+  //   ⚠️ 为什么必须**两条都写**：
+  //   - `.send-btn`  是真正的可点元素
+  //   - `.send-wrap` 是它的包装层（万一站点改版只留包装层，还能命中）
+  //   ⇒ 两条都写 ⇒ 一条失效另一条还在。
+  //
+  //   ⚠️ 「禁用态」怎么判：`send-btn-disabled` 的 `-disabled` 结尾**命中**
+  //   `DISABLED_TOKEN = /(?:^|[-_])disabled(?:__[A-Za-z0-9]+)?$/`
+  //   ⇒ 空态会正确判成 disabled ⇒ 走 Enter 兜底（不点空按钮）。
+  //
+  //   ⚠️ ★ **故意不写 `div.send-wrap`**（2026-11-21）：
+  //   `.send-wrap` 是**外层包装**，它**没有** `disabled` 类名
+  //   ⇒ 空态时 `isDisabled(wrap)` 恒为 false ⇒ 会**点一个不确定能不能点的包装层**
+  //   ⇒ ⇒ 拿不到真正的禁用信号 ⇒ 可能白点一次。
+  //   ⇒ 只留 `.send-btn`（它带禁用类名，是真控件，实测点击能发出去：
+  //   `taLen:0` + `msgs:2`）。
+  sendButton: ['div.send-btn', 'button[type="submit"]', 'img[cursor="pointer"]'],
   // 🔧 2026-11-11 真机实测（evidence/L2-longcat-selector-count-2026-11-11.json）：
   // 旧三件套 `.message` / `[class*="response"]` / `[class*="chat-item"]` 在已登录
   // 会话页分别 **0 / 0 / 0** 命中 ⇒ getMessageList() 返回空 ⇒ `countGrew` 恒 false

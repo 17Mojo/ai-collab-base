@@ -191,9 +191,26 @@ function buildCases(spec, mod) {
           realMeta,
           id: spec.id,
         });
-        if (decl.status === "pass") return; // 三方一致，PASS
-        if (decl.status === "no-witness") return { skip: decl.reason };
-        if (decl.status !== "no-declaration") throw new Error(decl.reason);
+        // ⚠️ ★★ 2026-11-21 修一条**存活的变异锚**（N59 的「自证循环」另一面）
+        //
+        //   原写法：`if (decl.status === "pass") return;`（三方一致，PASS）
+        //   ⇒ ★★★ **直接 return** ⇒ 后面的**真机对账**（cross-check）**根本走不到**
+        //   ⇒ ⇒ 对**声明站**（deepseek：`data-expect-send-button="role-button"`）来说，
+        //   **「真机快照」这条腿是隐形的** ⇒
+        //   ⇒ 变异锚「runner 不读 fixture 的 data-expect-send-button 声明」**存活**
+        //   ⇒ ★ 这正是本条说的**自证循环的另一半**：
+        //   不只是「选择器命中在自己身上闭环」，
+        //   还有「**三方一致时，声明这条腿是隐形的**」。
+        //
+        // ⇒ 修法：声明判据 pass 时**不直接返回** ⇒ **继续做真机对账**
+        //   （真机说没有、mock 说有 ⇒ contradiction ⇒ SKIP；真机说没有、mock 也说没有 ⇒ 继续）。
+        if (decl.status === "pass") {
+          // ↓ 不 return ⇒ 落到下面的 cross-check（真机对账）
+        } else if (decl.status === "no-witness") {
+          return { skip: decl.reason };
+        } else if (decl.status !== "no-declaration") {
+          throw new Error(decl.reason);
+        }
 
         // ── 情况 2：没声明 ⇒ 必须标注恰好 1 个，且要与真机快照对账（N59 ①）──
         // 🔧 2026-11-19：这条此前只用 mock，而 mock 是照着 adapter 的选择器写的，
