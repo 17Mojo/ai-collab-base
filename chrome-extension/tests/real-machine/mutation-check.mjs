@@ -2150,6 +2150,44 @@ const MUTATIONS = [
     testFile: "multiplatform-unwired.test.mjs",
     expectTest: "标记与接线现状必须互相印证",
   },
+  {
+    name: "N71 判定器把「事后事件」当成原因（因果方向倒置）",
+    why:
+      "`pickCausalEvent` 一旦接受「事件发生在写入之后」，就把**结果当原因**：" +
+      "2026-11-21 实测 chatglm 的 token 在 07:10:28.668 被写，" +
+      "最近的 probe-guest 事件是 07:11:08.033（**晚 39.4s**）⇒ 旧的双向判据 " +
+      "`|gap| <= 120` 把它当「对齐」⇒ 判定器输出「坐实『打开页面即触发』」" +
+      "⇒ ⇒ 一个**在变化之后才开始**的探针不可能造成那次变化。" +
+      "锚守的就是这条单向性：事件在前才算因。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "    if (gap < -ALIGN_PRE_TOLERANCE_S) {",
+    replace: "    if (false) {",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★★ 事件发生在写入**之后** 39 秒 ⇒ **不算对齐**（不能把结果当原因）",
+  },
+  {
+    name: "N71 判定器把同一秒的多条 cookie 数成多个样本（虚增证据量）",
+    why:
+      "同一个事件往往一次改写多条 cookie（chatglm 的 chatglm_token 与 " +
+      "chatglm_refresh_token 是**同一秒**写进去的）⇒ 不去重就会把「1 次事件」" +
+      "数成「2 条样本」，让「坐实」的门槛被悄悄绕过。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "  const passiveEvents = [...new Set(passive.map((p) => p.writtenAt))];",
+    replace: "  const passiveEvents = passive.map((p) => p.writtenAt);",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★ 同一秒写的多条 cookie 只算 **1 个事件**（不是 2 条样本）",
+  },
+  {
+    name: "N71 判定器把「坐实」的门槛降回 1 个事件",
+    why:
+      "1 次偶发事件分不清「站点换票 / 第三方请求 / 我们的探针」⇒ 它只能说" +
+      "「方向明确」，不能说「坐实」。门槛降回 1 就是让一次巧合拿到结论的措辞。",
+    target: "real-machine/token-watch-verdict.mjs",
+    find: "  const enough = passiveEvents.length >= ENOUGH_PASSIVE_EVENTS;",
+    replace: "  const enough = passiveEvents.length >= 1;",
+    testFile: "token-watch-verdict.test.mjs",
+    expectTest: "★★ 只有 1 个被动事件 ⇒ **只给「方向明确」，不给「坐实」**（2026-11-21 加）",
+  },
 ];
 
 /**

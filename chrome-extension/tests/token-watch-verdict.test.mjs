@@ -32,6 +32,7 @@ import {
   judgeObservation,
   readObservationRounds,
   ALIGN_WINDOW_S,
+  ALIGN_PRE_TOLERANCE_S,
   QUIET_WINDOW_H,
 } from "./real-machine/token-watch-verdict.mjs";
 
@@ -55,10 +56,40 @@ function ch(kind, host, name, to, events) {
 
 const ITEM = { host: "chatglm.cn", name: "chatglm_token", createdAt: "2026-01-01T00:00:00.000Z" };
 
-test("★ 被动变化（只是开 profile，没人登录）⇒ 坐实「打开页面即触发」", () => {
+/**
+ * 造一组「3 次被动变化 + 1 条 browser-attach（不确定）」的数据。
+ *
+ * 时间线：00:00（初始）→ 03:00（未变 ⇒ 阴性对照）→ 04:00 / 05:00 / 06:00 各变一次。
+ * 每次变化的事件都在写入**之前** 2 秒（`l2-platform-auto` = 被动）。
+ */
+function threePassiveRounds() {
+  const at = (h) => `2026-01-01T0${h}:00:00.000Z`;
+  const before = (h) => `2026-01-01T0${h}:59:58.000Z`;
+  const mk = (h, purpose) =>
+    ch("rewritten", "chatglm.cn", "chatglm_token", at(h), [{ at: before(h - 1), purpose }]);
+  return [
+    round(at(0), [ITEM]),
+    round(at(3), [ITEM]), // 3 小时没变 ⇒ 阴性对照
+    round(at(4), [{ ...ITEM, createdAt: at(4) }], [], [mk(4, "l2-platform-auto")]),
+    round(at(5), [{ ...ITEM, createdAt: at(5) }], [], [mk(5, "probe-guest")]),
+    round(at(6), [{ ...ITEM, createdAt: at(6) }], [], [mk(6, "l2-platform-auto")]),
+  ];
+}
+
+test("★ 3 个被动事件（只是开 profile，没人登录）⇒ 坐实「打开页面即触发」", () => {
+  const rounds = threePassiveRounds();
+  const j = judgeObservation(rounds);
+  assert.equal(j.verdict, "TRIGGERED_BY_PROFILE_OPEN", j.headline);
+  assert.equal(j.passiveEvents.length, 3, "应有 3 个不同时刻的被动事件");
+  assert.match(j.headline, /被动事件/);
+});
+
+test("★★ 只有 1 个被动事件 ⇒ **只给「方向明确」，不给「坐实」**（2026-11-21 加）", () => {
+  // ⚠️ 这条是旧行为的反转：旧判据 `passive.length >= 1` ⇒ 1 条就能写「坐实」。
+  //   1 次偶发事件分不清「站点换票 / 第三方请求 / 我们的探针」⇒ 不够。
   const rounds = [
     round("2026-01-01T00:00:00.000Z", [ITEM]),
-    round("2026-01-01T03:00:00.000Z", [ITEM]),   // 3 小时后：没变 ⇒ 阴性对照
+    round("2026-01-01T03:00:00.000Z", [ITEM]),
     round(
       "2026-01-01T04:00:00.000Z",
       [{ ...ITEM, createdAt: "2026-01-01T04:00:00.000Z" }],
@@ -68,9 +99,94 @@ test("★ 被动变化（只是开 profile，没人登录）⇒ 坐实「打开�
     ),
   ];
   const j = judgeObservation(rounds);
+  assert.equal(j.verdict, "DIRECTIONAL_EVIDENCE", j.headline);
+  assert.match(j.headline, /样本不足/);
+  assert.equal(j.passiveEvents.length, 1, "1 个事件");
+  // ⚠️ 不能用 `doesNotMatch(/坐实/)` —— headline 里**应当**出现「不足以坐实」这种话；
+  //   要钉的是它**不以「坐实」开头**（那才是下结论的句式）。
+  assert.doesNotMatch(j.headline, /^坐实/);
+});
+
+test("★★ 同一秒写的多条 cookie 只算 **1 个事件**（不是 2 条样本）", () => {
+  // chatglm 实测就是两条 token 同一秒（07:10:28.668）一起被重写
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM]),
+    round("2026-01-01T03:00:00.000Z", [ITEM]),
+    round(
+      "2026-01-01T04:00:00.000Z",
+      [{ ...ITEM, createdAt: "2026-01-01T04:00:00.000Z" }],
+      [],
+      [
+        ch("rewritten", "chatglm.cn", "chatglm_token", "2026-01-01T04:00:00.000Z",
+           [{ at: "2026-01-01T03:59:58.000Z", purpose: "l2-platform-auto" }]),
+        ch("rewritten", "chatglm.cn", "chatglm_refresh_token", "2026-01-01T04:00:00.000Z",
+           [{ at: "2026-01-01T03:59:58.000Z", purpose: "l2-platform-auto" }]),
+      ],
+    ),
+  ];
+  const j = judgeObservation(rounds);
+  assert.equal(j.passive.length, 2, "2 条变化");
+  assert.equal(j.passiveEvents.length, 1, "但只有 1 个事件");
+  assert.equal(j.verdict, "DIRECTIONAL_EVIDENCE", j.headline);
+});
+
+test("★★★ 事件发生在写入**之后** 39 秒 ⇒ **不算对齐**（不能把结果当原因）", () => {
+  // ★ 2026-11-21 实测：chatglm token 在 07:10:28.668 被写，
+  //   最近的 probe-guest 事件是 07:11:08.033 ⇒ **晚 39.4 秒**。
+  //   旧的双向判据 `|gap| <= 120` 把它当「对齐」⇒ 判定器输出「坐实」。
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM]),
+    round("2026-01-01T03:00:00.000Z", [ITEM]),
+    round(
+      "2026-01-01T04:00:00.000Z",
+      [{ ...ITEM, createdAt: "2026-01-01T04:00:00.000Z" }],
+      [],
+      [ch("rewritten", "chatglm.cn", "chatglm_token", "2026-01-01T04:00:00.000Z",
+          [{ at: "2026-01-01T04:00:39.000Z", purpose: "probe-guest" }])],
+    ),
+  ];
+  const j = judgeObservation(rounds);
+  assert.equal(j.rewritten.aligned, 0, "事后事件不能算对齐");
+  assert.equal(j.rewritten.unaligned[0].alignKind, "after", "要标成 after，不能悄悄归为 unaligned");
+  assert.equal(j.passive.length, 0, "事后事件不能当被动证据");
+  assert.equal(j.verdict, "INSUFFICIENT_DATA", j.headline);
+  assert.match(j.headline, /来得比变化晚/);
+});
+
+test("★ 事件比写入晚 ≤10s（时钟误差内）仍算对齐", () => {
+  const rounds = [
+    round("2026-01-01T00:00:00.000Z", [ITEM]),
+    round("2026-01-01T03:00:00.000Z", [ITEM]),
+    round(
+      "2026-01-01T04:00:00.000Z",
+      [{ ...ITEM, createdAt: "2026-01-01T04:00:00.000Z" }],
+      [],
+      [ch("rewritten", "chatglm.cn", "chatglm_token", "2026-01-01T04:00:00.000Z",
+          [{ at: "2026-01-01T04:00:05.000Z", purpose: "l2-platform-auto" }])],
+    ),
+  ];
+  const j = judgeObservation(rounds);
+  assert.equal(j.rewritten.aligned, 1, "5s 时钟误差要容忍");
+  assert.equal(ALIGN_PRE_TOLERANCE_S, 10);
+});
+
+test("★★ 「分不清」的变化必须出现在 headline 里（不能因为结论成立就隐形）", () => {
+  // ★ 2026-11-21：`ambiguousNote` 原先只拼在「证据不足」分支
+  //   ⇒ 一旦判成「坐实」，13 条 `browser-attach` 就**从报告里消失了**。
+  const rounds = threePassiveRounds();
+  rounds.push(
+    round(
+      "2026-01-01T07:00:00.000Z",
+      [{ ...ITEM, createdAt: "2026-01-01T07:00:00.000Z" }],
+      [],
+      [ch("rewritten", "chatglm.cn", "chatglm_token", "2026-01-01T07:00:00.000Z",
+          [{ at: "2026-01-01T06:59:58.000Z", purpose: "browser-attach" }])],
+    ),
+  );
+  const j = judgeObservation(rounds);
   assert.equal(j.verdict, "TRIGGERED_BY_PROFILE_OPEN", j.headline);
-  assert.equal(j.passive.length, 1, "应有 1 条被动变化");
-  assert.match(j.headline, /被动/);
+  assert.equal(j.ambiguous.length, 1, "返回值里必须带 ambiguous");
+  assert.match(j.headline, /不计入被动证据/, "结论成立时也要如实说出被排除的条数");
 });
 
 test("★ ★ 全部是人工登录 ⇒ **不下结论**（零证据量）", () => {
@@ -141,6 +257,7 @@ test("★ 变化与任何事件都不对齐且窗口内未变 ⇒ 证据不足�
 test("★ 阴性对照窗口的门槛是 1.5 小时（实测轮次间隔 0.97–1.99h）", () => {
   assert.equal(QUIET_WINDOW_H, 1.5, "2 小时会恰好漏掉 1.99h 的窗口");
   assert.equal(ALIGN_WINDOW_S, 120);
+  assert.equal(ALIGN_PRE_TOLERANCE_S, 10, "事件可以比写入晚一点，但只能一点点");
 });
 
 test("★ `readObservationRounds` 能读真实文件（坏行跳过）", () => {

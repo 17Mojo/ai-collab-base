@@ -38,6 +38,33 @@ import { readFileSync } from "node:fs";
 export const ALIGN_WINDOW_S = 120;
 
 /**
+ * 「事件可以比写入晚多少秒」的容差（**因果方向修正在 2026-11-21**）。
+ *
+ * ## 为什么必须有这个容差，而且必须**很小**
+ *
+ * cookie 的 `creation_utc` 是**服务端**写的，而 `acquire` 事件的 `at` 是**本机**写的
+ * ⇒ 两边时钟有偏差，允许事件**晚于**写入一点点。
+ *
+ * ## 为什么不能沿用 `ALIGN_WINDOW_S`（120s）的双向窗口
+ *
+ * ⚠️ ★★★ **2026-11-21 实测踩到**：chatglm 的两个 token 在 `07:10:28.668Z` 被重写，
+ * 而最近的事件 `probe-guest` 是 `07:11:08.033Z` —— **晚 39.4 秒**。
+ * 旧的双向判据 `|gap| <= 120` 把这条**当成「对齐」**，于是判定器输出
+ * `TRIGGERED_BY_PROFILE_OPEN`（坐实「打开页面即触发」）。
+ *
+ * ⇒ ⇒ **但因果上讲不通**：一个**在写入之后 39 秒才开始**的探针，
+ *   **不可能**是这次写入的原因。旧判据等于**把结果当原因**。
+ *
+ * ⇒ ⇒ 判据必须是**单向**的：`event.at` 必须 **≤** `write.at`（允许 10s 时钟误差）。
+ *   事件在写入之后 ⇒ **不算对齐**（记为 `afterWrite`，单独暴露，不悄悄丢掉）。
+ *
+ * ⚠️ 为什么是 10 秒：实测本机与站点服务端的时钟差在**秒级**（同一批数据里
+ * `deltaMs` 最小的是 509ms）；10s 足以吸收时钟抖动，又远小于
+ * 39.4s 那种「明显在后」的量级 ⇒ **不会把倒置的因果关系放回来**。
+ */
+export const ALIGN_PRE_TOLERANCE_S = 10;
+
+/**
  * 阴性对照窗口（小时）：连续这么久「无人干预」且凭据不变 ⇒ 排除「服务端自行失效」。
  *
  * ⚠️ 为什么是 **1.5 小时**而不是 2：
@@ -88,11 +115,66 @@ function ts(s) {
 }
 
 /**
+ * 从候选事件里挑出**可能是这次写入的原因**的那一个。
+ *
+ * ## 三种情形必须分开（2026-11-21 加）
+ *
+ * 设 `gap = (写入时刻 - 事件时刻) / 1000`（**正 = 事件在前**）：
+ *
+ * | gap 区间 | 含义 | 判定 |
+ * |---|---|---|
+ * | `[-ALIGN_PRE_TOLERANCE_S, ALIGN_WINDOW_S]` | 事件在写入前（容差内） | **aligned**（可能是因） |
+ * | `< -ALIGN_PRE_TOLERANCE_S` | 事件**在写入之后** | **after**（★ **不可能是因** —— 结果当原因） |
+ * | `> ALIGN_WINDOW_S` | 事件太早 | **too-early**（时间对不上） |
+ *
+ * ⚠️ `after` 这一档**必须单独暴露**，不能并进 unaligned 了事：
+ *   它的含义是「**我们确实到场了，但来得比变化晚**」——
+ *   这和「我们压根没到场」是两件不同的事，混在一起会让人误以为
+ *   「只要把采样加频就能对齐」，而真正的问题是**判据方向错了**。
+ *
+ * @param {Array<object>} cands
+ * @param {number|null} writeAt
+ * @returns {{best: object|null, bestGap: number|null, kind: "aligned"|"after"|"too-early"|"none"}}
+ */
+function pickCausalEvent(cands, writeAt) {
+  if (writeAt == null) return { best: null, bestGap: null, kind: "none" };
+  let aligned = null;
+  let alignedGap = null;
+  let after = null;
+  let afterGap = null;
+  let tooEarly = null;
+  let tooEarlyGap = null;
+  for (const ev of cands) {
+    const evAt = ts(ev.at);
+    if (evAt == null) continue;
+    const gap = (writeAt - evAt) / 1000;
+    if (gap < -ALIGN_PRE_TOLERANCE_S) {
+      if (after === null || Math.abs(gap) < Math.abs(afterGap)) {
+        after = ev;
+        afterGap = gap;
+      }
+    } else if (gap <= ALIGN_WINDOW_S) {
+      if (aligned === null || Math.abs(gap) < Math.abs(alignedGap)) {
+        aligned = ev;
+        alignedGap = gap;
+      }
+    } else if (tooEarly === null || gap < tooEarlyGap) {
+      tooEarly = ev;
+      tooEarlyGap = gap;
+    }
+  }
+  if (aligned !== null) return { best: aligned, bestGap: alignedGap, kind: "aligned" };
+  if (after !== null) return { best: after, bestGap: afterGap, kind: "after" };
+  if (tooEarly !== null) return { best: tooEarly, bestGap: tooEarlyGap, kind: "too-early" };
+  return { best: null, bestGap: null, kind: "none" };
+}
+
+/**
  * 判定「cookie 变化是否由开 profile 触发」。
  *
  * @param {Array<object>} rounds - `readObservationRounds` 的结果
  * @returns {{
- *   verdict: "TRIGGERED_BY_PROFILE_OPEN"|"SERVICE_SIDE_EXPIRY"|"INSUFFICIENT_DATA",
+ *   verdict: "TRIGGERED_BY_PROFILE_OPEN"|"DIRECTIONAL_EVIDENCE"|"SERVICE_SIDE_EXPIRY"|"INSUFFICIENT_DATA",
  *   headline: string,
  *   rewritten: {total: number, aligned: number, unaligned: Array},
  *   reissued: {total: number, aligned: number, unaligned: Array},
@@ -114,19 +196,8 @@ export function judgeObservation(rounds) {
       const bucket = kind === "reissued" ? reissued : rewritten;
       bucket.total += 1;
       const writeAt = ts(c.to);
-      const cands = c.candidates || [];
-      let best = null;
-      let bestGap = null;
-      for (const ev of cands) {
-        const evAt = ts(ev.at);
-        if (writeAt == null || evAt == null) continue;
-        const gap = (writeAt - evAt) / 1000;
-        if (bestGap === null || Math.abs(gap) < Math.abs(bestGap)) {
-          bestGap = gap;
-          best = ev;
-        }
-      }
-      if (best !== null && Math.abs(bestGap) <= ALIGN_WINDOW_S) {
+      const { best, bestGap, kind: alignKind } = pickCausalEvent(c.candidates || [], writeAt);
+      if (alignKind === "aligned") {
         bucket.aligned += 1;
         gaps.push(bestGap);
       } else {
@@ -135,6 +206,8 @@ export function judgeObservation(rounds) {
           name: c.name,
           kind,
           writtenAt: c.to,
+          // ★ 新增：为什么判不上（aligned/after/too-early/none）
+          alignKind,
           nearestEvent: best ? { at: best.at, event: best.event, gapS: bestGap } : null,
         });
       }
@@ -194,19 +267,12 @@ export function judgeObservation(rounds) {
   for (const r of rounds) {
     for (const c of r?.correlated || []) {
       if (c.kind === "reissued") continue; // 重新签发 = 登录的产物，单独看
-      const cands = c.candidates || [];
       const writeAt = ts(c.to);
-      let near = null;
-      let bestGap = null;
-      for (const ev of cands) {
-        const evAt = ts(ev.at);
-        if (writeAt == null || evAt == null) continue;
-        const gap = Math.abs(writeAt - evAt) / 1000;
-        if (bestGap === null || gap < bestGap) {
-          bestGap = gap;
-          near = ev;
-        }
-      }
+      // ★ 复用同一个方向判据（2026-11-21）：**在写入之后的事件不能当因**
+      const { best: near, bestGap, kind: alignKind } = pickCausalEvent(
+        c.candidates || [],
+        writeAt,
+      );
       const purpose = String(near?.purpose || near?.event || "");
       // ★ 「人工干预」的识别（2026-11-21）
       //   - `human-login`        ⇒ login-one-site.mjs（人扫码登录）
@@ -229,11 +295,19 @@ export function judgeObservation(rounds) {
         nearestPurpose: purpose,
         nearestEvent: near?.at,
         gapS: bestGap,
+        // ★ 为什么这条进不了「被动」：aligned / after / too-early / none
+        alignKind,
       };
       rec.ambiguous = ambiguous;
       if (isLoginish) active.push(rec);
       else if (ambiguous) ambiguousRecs.push(rec);
-      else passive.push(rec);
+      // ⚠️ ★★★ 只有 **aligned** 才能进 passive（2026-11-21 修正）
+      //   `after`（事件在写入之后）⇒ **因果倒置，不能算被动证据**
+      else if (alignKind === "aligned") passive.push(rec);
+      else {
+        rec.ambiguous = true; // 时间对不上的也算「不确定」，不丢弃
+        ambiguousRecs.push(rec);
+      }
     }
   }
 
@@ -244,33 +318,72 @@ export function judgeObservation(rounds) {
   const quietUnchanged = quietWindows.filter((w) => !w.changed);
   const longestQuiet = quietUnchanged.reduce((m, w) => Math.max(m, w.hours), 0);
 
+  // ── ④ ★ 被动证据的**样本量**（2026-11-21 加）────────────────────
+  //
+  // ⚠️ 为什么不能数 `passive.length`：
+  //   同一个**事件**往往一次改写**多条** cookie（chatglm 的
+  //   `chatglm_token` + `chatglm_refresh_token` 是**同一秒**写进去的）
+  //   ⇒ 数条数会把「1 次事件」数成「2 条样本」⇒ **虚增证据量**。
+  //
+  // ⇒ 按**写入时刻**去重，得到「被动**事件**数」。
+  const passiveEvents = [...new Set(passive.map((p) => p.writtenAt))];
+  /**
+   * 判「坐实」所需的**被动事件**下限。
+   *
+   * ⚠️ 为什么不是 1（旧值是 `passive.length >= 1`，2026-11-21 改）：
+   *   1 次偶发事件就能拿到「**坐实**」这个词，而 N71 要的是一个**可复现的机制**。
+   *   单次事件分不清「站点换票」「某个第三方请求」「我们的探针」——
+   *   而这三种的可能性在 1 个样本上完全无法区分。
+   * ⇒ **3 次不同时刻的被动事件**才算「机制可复现」。
+   *   1–2 次 ⇒ 只给「方向明确」(`DIRECTIONAL_EVIDENCE`)，**不给「坐实」**。
+   */
+  const ENOUGH_PASSIVE_EVENTS = 3;
+  const enough = passiveEvents.length >= ENOUGH_PASSIVE_EVENTS;
+  const directional = passiveEvents.length > 0 && !enough;
+  const ambiguousNote = ambiguousRecs.length
+    ? `（另有 ${ambiguousRecs.length} 条变化**不计入被动证据**：` +
+      `其中 ${ambiguousRecs.filter((a) => a.alignKind === "after").length} 条是` +
+      `**事件发生在写入之后**（因果倒置，不能当因）、` +
+      `${ambiguousRecs.filter((a) => /browser-attach/.test(a.nearestPurpose)).length} 条 purpose 是` +
+      ` \`browser-attach\`（分不清人工登录与开 profile））`
+    : "";
+
   if (rewritten.total > 0 && rewrittenAligned === rewritten.total && quietUnchanged.length > 0) {
-    // ⚠️ ★★ 结论强度**取决于被动变化的条数** —— 全部是人工干预时**不能**说"坐实"
-    const enough = passive.length >= 1;
-    const ambiguousNote = ambiguousRecs.length
-      ? `（另有 ${ambiguousRecs.length} 条变化的 purpose 是 \`browser-attach\` ⇒ ` +
-        `**分不清**是人工登录还是只是开了 profile ⇒ 不计入被动证据）`
-      : "";
     return {
-      verdict: enough ? "TRIGGERED_BY_PROFILE_OPEN" : "INSUFFICIENT_DATA",
+      verdict: enough
+        ? "TRIGGERED_BY_PROFILE_OPEN"
+        : directional
+          ? "DIRECTIONAL_EVIDENCE"
+          : "INSUFFICIENT_DATA",
       headline: enough
         ? `坐实「**打开页面即触发**」：` +
-          `${passive.length} 条**被动**变化（只是开了 profile、**没有人登录**）` +
-          `全部对齐到 profile 事件（±${ALIGN_WINDOW_S}s），` +
+          `${passiveEvents.length} 个**被动事件**（只是开了 profile、**没有人登录**）` +
+          `全部对齐到 profile 事件（-${ALIGN_PRE_TOLERANCE_S}s ~ +${ALIGN_WINDOW_S}s 内、**事件在前**），` +
           `且有 ${longestQuiet.toFixed(1)} 小时**无人干预**窗口里凭据纹丝不动` +
-          `⇒ 排除「该时长内的**服务端自行失效**」。`
-        : `**证据不足（被动变化 0 条）**：` +
-          `${rewritten.total} 条 rewritten 变化虽然**全部**对齐到 profile 事件，` +
-          `但它们**全部**是「人主动登录/清 cookie」造成的（${active.length} 条）` +
-          `⇒ ⇒ 证明的是「**登录动作**会改 cookie」，` +
-          `**不是**「只是打开页面就会改 cookie」⇒ 对 N71 的问题**零证据量**。` +
-          `⇒ 需要**无人干预**时发生的被动变化才能定案。` + ambiguousNote,
+          `⇒ 排除「该时长内的**服务端自行失效**」。` +
+          ambiguousNote
+        : directional
+          ? `**方向明确但样本不足**：只有 ${passiveEvents.length} 个被动事件` +
+            `（需要 ≥${ENOUGH_PASSIVE_EVENTS} 个不同时刻的事件才算「坐实」），` +
+            `且有 ${longestQuiet.toFixed(1)} 小时**无人干预**窗口里凭据纹丝不动。` +
+            `⇒ 证据**指向**「打开页面即触发」，但**不足以坐实**` +
+            `（1–2 次事件分不清「站点换票 / 第三方请求 / 我们的探针」）。` +
+            ambiguousNote
+          : `**证据不足（被动变化 0 个）**：` +
+            `${rewritten.total} 条 rewritten 变化虽然**全部**对齐到 profile 事件，` +
+            `但它们**全部**是「人主动登录/清 cookie」造成的（${active.length} 条）` +
+            `⇒ ⇒ 证明的是「**登录动作**会改 cookie」，` +
+            `**不是**「只是打开页面就会改 cookie」⇒ 对 N71 的问题**零证据量**。` +
+            `⇒ 需要**无人干预**时发生的被动变化才能定案。` +
+            ambiguousNote,
       rewritten,
       reissued,
       quietWindows,
       gaps,
       passive,
+      passiveEvents,
       active,
+      ambiguous: ambiguousRecs,
     };
   }
 
@@ -286,11 +399,14 @@ export function judgeObservation(rounds) {
       quietWindows,
       gaps,
       passive,
+      passiveEvents,
       active,
       ambiguous: ambiguousRecs,
     };
   }
 
+  // ★ 未对齐的 5 条里有几条是「事件在写入之后」—— 这个数最有诊断价值
+  const afterWrite = rewritten.unaligned.filter((u) => u.alignKind === "after");
   return {
     verdict: "INSUFFICIENT_DATA",
     headline:
@@ -298,12 +414,17 @@ export function judgeObservation(rounds) {
       `rewritten ${rewritten.aligned}/${rewritten.total} 对齐；` +
       `无人干预且未变化的窗口：${quietUnchanged.length} 个` +
       `（最长 ${longestQuiet.toFixed(1)} 小时）` +
-      `⇒ 两个判据**没有同时成立** ⇒ 不下结论。`,
+      `⇒ 两个判据**没有同时成立** ⇒ 不下结论。` +
+      (afterWrite.length
+        ? `（其中 ${afterWrite.length} 条未对齐的原因是**事件发生在写入之后**` +
+          `—— 我们到场了，但**来得比变化晚** ⇒ 这些事件不能当因）`
+        : ""),
     rewritten,
     reissued,
     quietWindows,
     gaps,
     passive,
+    passiveEvents,
     active,
     ambiguous: ambiguousRecs,
   };
