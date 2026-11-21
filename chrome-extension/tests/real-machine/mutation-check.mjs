@@ -1225,13 +1225,13 @@ const MUTATIONS = [
 
   // ── 平台冻结守卫（用户 2026-11-11 红线的代码级落地）──────────
   {
-    name: "把 longcat 悄悄加进活跃白名单（未授权放宽）",
-    why: "白名单被放宽就等于替用户解冻；冻结平台会被真机驱动照跑，红线形同虚设。2026-11-19 deepseek 已获授权解冻，这条锚改用仍然冻结的 longcat",
+    name: "把 qianwen 悄悄加进活跃白名单（未授权放宽）",
+    why: "白名单被放宽就等于替用户解冻；冻结平台会被真机驱动照跑，红线形同虚设。⚠️ 2026-11-21：原锚用 longcat 做样例，而 longcat 当日已获授权解冻 ⇒ 锚失去原义 ⇒ 改用**仍未授权**的 qianwen",
     target: "real-machine/platform-freeze.mjs",
     find: 'export const ACTIVE_PLATFORM_IDS = Object.freeze([\n  "stepfun",',
-    replace: 'export const ACTIVE_PLATFORM_IDS = Object.freeze([\n  "longcat",\n  "stepfun",',
+    replace: 'export const ACTIVE_PLATFORM_IDS = Object.freeze([\n  "qianwen",\n  "stepfun",',
     testFile: "platform-freeze.test.mjs",
-    expectTest: "白名单恰好是 6 个活跃站",
+    expectTest: "白名单恰好是 7 个活跃站",
   },
   {
     name: "冻结平台不再被硬闸门拒绝（默认放行）",
@@ -1311,10 +1311,16 @@ const MUTATIONS = [
   // ── 「命令可原样执行」：防第一版 PACK_PATH 占位符缺陷回潮 ────────
   {
     name: "计划命令退回 PACK_PATH=<variant-pack.json> 占位符",
-    why: "2026-11-11 实锤：第一版 4 条命令看着齐备，实际是占位符，两个变体文件从未生成，根本跑不了；这条锚守的就是这个具体缺口",
+    // ⚠️ 2026-11-21 解冻 longcat ⇒ `AB_PLATFORMS` 清空 ⇒ `runMatrix` 为空
+    //   ⇒ 原锚（在 L2 命令模板里）注入后**没有任何命令带占位符** ⇒ 变异**存活**
+    //   ⇒ 守护有洞，**而且不报错**（本 change 第三次撞上同一类病）。
+    //
+    // ⇒ 锚改到**永远存在**的「预检命令」上（它不依赖实验对象名单）
+    //   ⇒ 无论实验对象有几个，占位符都能被注入并被检出。
+    why: "2026-11-11 实锤：第一版 4 条命令看着齐备，实际是占位符，两个变体文件从未生成，根本跑不了；这条锚守的就是这个具体缺口。⚠️ 2026-11-21 解冻 longcat 后原锚（挂在 L2 命令模板上）随实验对象清空而失效 ⇒ 改挂预检命令",
     target: "real-machine/session-wall-ab.mjs",
-    find: "          `PACK_PATH=${variantPackPath(r.variant, opts.outDir || EVIDENCE_DIR, opts.date || TODAY)} ` +",
-    replace: '          `PACK_PATH=<variant-pack.json> ` +',
+    find: '        `OUT=${EVIDENCE_DIR}/${precheckOutputPath({ evidenceDir: EVIDENCE_DIR, date: TODAY, candidates: platforms }).split("/").pop()} ` +',
+    replace: '        `OUT=<variant-pack.json> ` +',
     testFile: "session-wall-ab.test.mjs",
     expectTest: "计划命令里不许再出现 <...> 占位符",
   },
@@ -1469,10 +1475,10 @@ const MUTATIONS = [
   },
   {
     name: "runner 不读 fixture 的 data-expect-send-button 声明",
-    why: "声明读了却不生效 = 等于没有；deepseek 会掉回「既没标注也没声明」的硬错，说明这条路真的在走",
+    why: "声明读了却不生效 = 等于没有；deepseek 会掉回「既没标注也没声明」的硬错，说明这条路真的在走。。⚠️ 2026-11-21 实测：原 replace 把整个表达式删成 null; ⇒ 语法错误 ⇒ 测试文件加载失败 ⇒ 期望的测试「没红」⇒ 变异被误判成存活。修法：replace 保持语法合法，这样声明读取真的失效 ⇒ 期望的测试必须红",
     target: "adapter-matrix/adapter-test-runner.js",
-    find: "(doc.body && doc.body.dataset && doc.body.dataset.expectSendButton) || null;",
-    replace: "null;",
+    find: "          (doc.body && doc.body.dataset && doc.body.dataset.expectSendButton) || null;",
+    replace: "          null;",
     testFile: "sendbutton-crosscheck.test.mjs",
     expectTest: "声明站（deepseek）：两种模式都 PASS，且打印的用例名不含「命中」二字",
   },
@@ -1543,10 +1549,11 @@ const MUTATIONS = [
     why:
       "div[role=button] 没有 .disabled，`!button.disabled` 恒真 ⇒ 空态照样去点禁用控件，" +
       "点不动就 return，连 Enter 兜底都走不到。失败形态是「消息没发出去 + 等回复超时」，" +
-      "而调用方看到的只是 Response timeout——又一次错误的归因方向",
-    target: "src/content/send-control.js",
-    find: "  if (button && !isDisabled(button)) {",
-    replace: "  if (button && !button.disabled) {",
+      "而调用方看到的只是 Response timeout——又一次错误的归因方向。" +
+      "⚠️ 2026-11-21 实测：N65 修复把判据从 `!isDisabled(button)` 改成了 `isDisabled(button)`" +
+      "（空输入守卫）⇒ 原 find 串过时 ⇒ 变异**存活**且**不报错**",
+    find: "  if (button && isDisabled(button)) {",
+    replace: "  if (button && !isDisabled(button)) {",
     testFile: "send-control.test.mjs",
     expectTest: "生产路径：空态（带 ds-button--disabled）回落 Enter，绝不点禁用控件",
   },
@@ -1630,10 +1637,10 @@ const MUTATIONS = [
   // 解耦的价值全在「有人改错时会不会红」：不红，就只是把耦合换了个名字。
   {
     name: "A/B 实验对象越出冻结样本集（把活跃站 qianwen 塞进去）",
-    why: "红线是「不许拿活跃站当 A/B 实验对象」——活跃站是交付源，实验会扰动它；越界必须当场红，不许静默通过",
+    why: "红线是「不许拿活跃站当 A/B 实验对象」——活跃站是交付源，实验会扰动它；越界必须当场红，不许静默通过。⚠️ 2026-11-21 解冻 longcat 后 AB_PLATFORMS 变成空数组（A/B 命题已有反证 ⇒ 退役）⇒ 原锚的 find 串已不存在 ⇒ 变异会存活且不报错（deepseek 那次同款坑）⇒ 锚改成往空名单里塞 qianwen",
     target: "real-machine/platform-freeze.mjs",
-    find: 'export const AB_PLATFORMS = Object.freeze(["longcat"]);',
-    replace: 'export const AB_PLATFORMS = Object.freeze(["longcat", "qianwen"]);',
+    find: "export const AB_PLATFORMS = Object.freeze([]);",
+    replace: 'export const AB_PLATFORMS = Object.freeze(["qianwen"]);',
     testFile: "session-wall-ab.test.mjs",
     expectTest: "A/B 实验对象必须是冻结样本的子集（不许拿活跃站做实验）",
   },

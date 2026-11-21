@@ -58,10 +58,18 @@ export const ACTIVE_PLATFORM_IDS = Object.freeze([
   "yiyan",
   "kimi",
   "deepseek",
+  // ⚠️ 2026-11-21 用户授权解冻 longcat（**只跑只读探针**，不含 8 步 Pack / A/B）。
+  //   解冻的唯一实际用途：让 `conv-id-probe.mjs` 能连上站、让人能登录一次
+  //   （longcat 没有 cookie ⇒ 不登录探针给不出结论）。
+  //   见 `openspec/changes/unfreeze-longcat/` 与
+  //   `collaboration/results/RESULT-UNFREEZE-LONGCAT-2026-11-21.md`。
+  "longcat",
 ]);
 
 /** 本轮 A/B 待验证、但当前**冻结**的样本（写进方案，不许跑）。 */
-export const FROZEN_AB_PLATFORMS = Object.freeze(["longcat"]);
+// ⚠️ 2026-11-21：longcat 获用户授权解冻（只读探针范围）⇒ 从冻结样本集移除。
+//   治理事实：它已不是「冻结但曾是 A/B 样本」的站。
+export const FROZEN_AB_PLATFORMS = Object.freeze([]);
 
 /**
  * 本轮真机 A/B 的**实验对象**——与上面的「冻结样本集」是两件事，别再混用。
@@ -107,7 +115,18 @@ export const FROZEN_AB_PLATFORMS = Object.freeze(["longcat"]);
  *   - 解冻某站：先把它从**这里**移出，再改 `FROZEN_AB_PLATFORMS` 与 `ACTIVE_PLATFORM_IDS`。
  *   - 顺序反了会红——这正是要的效果：让「实验对象变了」成为一次**显式决定**。
  */
-export const AB_PLATFORMS = Object.freeze(["longcat"]);
+// ⚠️ 2026-11-21 解冻 longcat 后清空：**A/B 命题已有反证** ⇒ 退役。
+//
+// 证据（`L2-longcat-auto-2026-11-12.ab4-with-boundary.json`）：
+//   sessionResets[0] = {available:true, strategy:"adapter-selector",
+//                        messageCountBefore:6 → messageCountAfter:0, durationMs:307}
+//   ⇒ **会话重置确实成功了**，可 step_8 **照样失败**（724.3s）
+// ⇒ 「加了会话边界就不撞墙」这条命题**为假**（不只是「没验成」）。
+//
+// ⇒ 实验对象集合清空 ⇒ A/B 计划随之退役。
+// ⚠️ 退役 ≠ 删掉：`session-wall-ab.test.mjs` 里「实验设计只能来自 AB_PLATFORMS」
+//   的结构性守护要保留（它守的是「解冻一个站 = 悄悄改掉实验设计」）。
+export const AB_PLATFORMS = Object.freeze([]);
 
 export function isPlatformActive(id) {
   return ACTIVE_PLATFORM_IDS.includes(id);

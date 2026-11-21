@@ -223,15 +223,42 @@ test("计划命令里不许再出现 <...> 占位符", () => {
     2 + AB_PLATFORMS.length * 2,
     "1 条注释 + 1 条预检 + 每站 2 轮 L2（从 AB_PLATFORMS 推导）",
   );
+
+  // ⚠️ 2026-11-21 解冻 longcat ⇒ `AB_PLATFORMS` 清空 ⇒ L2 命令数为 0
+  //   ⇒ 变异「计划命令退回 PACK_PATH=<variant-pack.json> 占位符」注入到
+  //   **不存在的 L2 命令**里 ⇒ 下面的循环扫不到 ⇒ **变异存活**
+  //   ⇒ 守护有洞，**而且不报错**（本 change 第三次撞上同一类病）。
+  //
+  // ⇒ 修法：**扫全部命令**（不止 L2 命令）⇒ 不依赖实验对象名单。
+  //   任何命令里出现 <...> 形式的路径占位符 ⇒ 都该红。
   for (const c of cmds) {
     assert.ok(!c.includes("<variant-pack.json>"), "占位符会让命令无法原样执行");
     assert.ok(!/<[a-z-]+\.json>/i.test(c), "任何 <...> 形式的路径占位符都不许出现");
+  }
+
+  // ⇒ 另外**独立**验一次「变体 Pack 路径本身不是占位符」——
+  //   这条不依赖名单，也不依赖命令数量。
+  for (const variant of ["no-boundary", "with-boundary"]) {
+    const p = variantPackPath(variant);
+    assert.ok(p.startsWith("/"), `${variant} 的 Pack 路径必须是绝对路径`);
+    assert.ok(!p.includes("<"), `${variant} 的 Pack 路径不许含占位符`);
+    assert.ok(/\.json$/.test(p), `${variant} 的 Pack 路径必须指向真实文件`);
   }
 });
 
 test("每条 L2 命令的 PACK_PATH 指向真实绝对路径，且 A/B 各用各的文件", () => {
   const cmds = buildAbPlan().commands.filter((c) => c.startsWith("PLATFORM="));
   assert.equal(cmds.length, AB_PLATFORMS.length * 2, "每站 2 轮（2 变体）");
+
+  // ⚠️ 2026-11-21 解冻 longcat ⇒ `AB_PLATFORMS` 清空（A/B 命题已有反证 ⇒ 退役）
+  //   ⇒ `cmds` 为空 ⇒ 原来的循环体**一次都不执行** ⇒ 这条断言**静默失去意义**
+  //   （`notEqual(undefined, undefined)` 恰好会红，但那是**巧合**，不是它本来的作用）。
+  //
+  // ⇒ 拆成两条：
+  //   ① 「A/B 两变体不许共用一个文件」—— 改成**不依赖名单**的等价断言
+  //      （直接问 `variantPackPath` 两个变体）；
+  //   ② 「命令必须显式给出绝对路径与对应变体 Pack」—— 保留遍历，
+  //      但**名单为空时也不能什么都不查** ⇒ 显式断言「空名单 ⇒ 零命令」。
   const byVariant = {};
   for (const c of cmds) {
     const m = c.match(/PACK_PATH=(\S+)/);
@@ -242,9 +269,25 @@ test("每条 L2 命令的 PACK_PATH 指向真实绝对路径，且 A/B 各用各
     assert.ok(m[1].includes(variant), `${variant} 必须用对应变体的 Pack`);
     byVariant[variant] = m[1];
   }
-  assert.notEqual(byVariant["no-boundary"], byVariant["with-boundary"], "A/B 不许共用一个文件");
-  assert.equal(variantPackPath("no-boundary"), byVariant["no-boundary"]);
-  assert.equal(variantPackPath("with-boundary"), byVariant["with-boundary"]);
+
+  // ① 不依赖名单：A/B 两个变体的 Pack 路径必须不同
+  assert.notEqual(
+    variantPackPath("no-boundary"),
+    variantPackPath("with-boundary"),
+    "A/B 不许共用一个文件（这条不依赖实验对象名单，名单空了也照样守）",
+  );
+
+  // ② 名单为空 ⇒ 必须**显式**是零命令（不许悄悄生成别的命令）
+  if (AB_PLATFORMS.length === 0) {
+    assert.equal(
+      cmds.length,
+      0,
+      "实验对象已退役 ⇒ 不该再生成任何 L2 命令（A/B 命题已有反证，见 N56）",
+    );
+  } else {
+    assert.equal(byVariant["no-boundary"], variantPackPath("no-boundary"));
+    assert.equal(byVariant["with-boundary"], variantPackPath("with-boundary"));
+  }
 });
 
 test("预检命令也要显式解冻（打开冻结站页面本身受守卫拦截）", () => {

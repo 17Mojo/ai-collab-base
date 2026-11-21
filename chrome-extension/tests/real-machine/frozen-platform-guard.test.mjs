@@ -155,9 +155,11 @@ test("回归锚：sendbtn-discover.mjs 必须过冻结闸门", () => {
 // 3 · 闸门本身：冻结站必须被拒
 // ─────────────────────────────────────────────────────────────────────
 
-test("闸门对冻结站确实抛错（longcat / gemini）", async () => {
+test("闸门对冻结站确实抛错（qianwen / gemini）", async () => {
   const { assertPlatformAllowed, ACTIVE_PLATFORM_IDS } = await import("./platform-freeze.mjs");
-  for (const id of ["longcat", "gemini"]) {
+  // ⚠️ 样例：longcat 已于 2026-11-21 获授权解冻（只读探针范围）⇒ 不再是冻结站。
+  //   换样例而不是删断言——这道门守的是「闸门确实拦得住」，与具体站点无关。
+  for (const id of ["qianwen", "gemini"]) {
     assert.throws(
       () => assertPlatformAllowed(id, { allowFrozen: false }),
       /冻结/,
