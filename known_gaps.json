@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-22",
+  "updated_at": "2026-11-22T16:07:01",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -786,13 +786,13 @@
         "判据收紧（2026-11-18 变异过程中发现）：初版用 `implRaw.includes(\"@unwired\")` 判定标记，但文件头「启用三件事」正文里也引用了一次该 token ⇒ 只删标记行、留下正文提及，绊线仍认为「标记在」，即最该响的时候不响。已改为只认行首标记行 `/^\\s*\\*\\s*@unwired\\b/m`。",
         "🔧 2026-11-22 接线落地：`node --test tests/multiplatform-unwired.test.mjs tests/multiplatform-executor.test.mjs` → 8/8 pass；`npm run build` 成功，`dist/service-worker.js` 命中 `executeFullWorkflow`，翻转绊线的产物探测用例 pass。",
         "🔧 2026-11-22 绊线翻转：`multiplatform-unwired.test.mjs` 从「必须带 @unwired」改为「四路入口必须同时存在」；变异锚同步改为「拆 service-worker 分支 / popup 改发错误 type / 目标白名单混入 stepfun / 零真实回复回落 mock」。旧的三条 N36 变异锚因 find 字符串已随代码退役，不做静默保留。",
-    "🔧 2026-11-22 行为守护：`multiplatform-executor.test.mjs` 证明①冻结站标签页开着也不进目标；②并发消息类型是生产 `SEND_TO_AI`；③真实回复原样进入 `real_responses`；④零真实回复直接失败，不许 mock 回落。",
-    "🔧 2026-11-22 最终 D3 回执：`collaboration/results/RESULT-EXAMPLE2-MULTI-2026-11-22.md` + `collaboration/results/real-machine-runs/evidence/EXAMPLE2-MULTI-2026-11-22.json`：`ui_click=true`、realResponseCount=3、failedPlatformCount=0、`consensus.mode=real_chrome`、风格注入 11764 字、`problems=[]`、`verdict=PASS`。三站 yuanbao/chatglm/yiyan 真实回复逐条入 JSON，冻结站零出现。N36 closed 的最终含义升级为「入口已接 + D3 回执存在」。",
-    "🔧 2026-11-22 门禁复跑：成果已提交为 HEAD `c41626191ae8eeac12cb13496d312a4632ae1df2`（52 文件），在该干净树重跑 `npm test` **862/862、受跟踪 75/75、未跟踪 0（commit 级）**；适配器矩阵 109/125 / 0 failed / 16 skipped；治理 pytest 3 份 14 passed；`openspec validate --all` 6 passed；变异锚单文件预检 1/1 杀死；全量变异 223/223 全杀、0 存活、EXIT=0（锚撞车修复后复跑；收尾 `.mutation-tmp/` 残留 245 文件为沙箱 safe-delete 阈值所致，gitignore 内，不影响结论）。真机回执的 `git_head=a9430c4` 是跑前基线，其代码树与 c416261 一致。",
-    "🔧 2026-11-22 变异锚自纠：`mutation-check.mjs` 第 4 条新锚的 find 原写旧变量名 `platformResults?.aiResponses.length`，重写后的执行器实际变量名为 `platformExecution.aiResponses.length`；检查器对找不到片段会报错并计入 survivors（非静默跳过），已修正并单文件预检确认有效。",
-    "🔧 2026-11-22 变异锚撞车自纠（首次全量复跑发现）：新增 `setMultiPlatformStatus()` 后 popup.js 出现两处同名 `item.textContent = text;`；旧 N20 锚用 `String.replace` 只替换第一处，变异打到新代码而 N20 守护用例测的是 Studio 状态区 ⇒ 锚存活。已给两条锚各带 `studioStatusEl.appendChild(item)` / `multiPlatformStatusEl.appendChild(item)` 上下文使其唯一，并新增多平台状态区测试 + 专属锚；`MUTATION_TESTFILE=extension-wiring.test.mjs` 单文件复检 30/30 全杀。",
-    "🔧 2026-11-22 文档同步：`docs/EXAMPLE-ACCEPTANCE-MATRIX.md` 与 `docs/APPLICATION-EXAMPLES.md` 的范例二行均改为 D3，四范例跑通数由 2 更新为 3。"
-  ],
+        "🔧 2026-11-22 行为守护：`multiplatform-executor.test.mjs` 证明①冻结站标签页开着也不进目标；②并发消息类型是生产 `SEND_TO_AI`；③真实回复原样进入 `real_responses`；④零真实回复直接失败，不许 mock 回落。",
+        "🔧 2026-11-22 最终 D3 回执：`collaboration/results/RESULT-EXAMPLE2-MULTI-2026-11-22.md` + `collaboration/results/real-machine-runs/evidence/EXAMPLE2-MULTI-2026-11-22.json`：`ui_click=true`、realResponseCount=3、failedPlatformCount=0、`consensus.mode=real_chrome`、风格注入 11764 字、`problems=[]`、`verdict=PASS`。三站 yuanbao/chatglm/yiyan 真实回复逐条入 JSON，冻结站零出现。N36 closed 的最终含义升级为「入口已接 + D3 回执存在」。",
+        "🔧 2026-11-22 门禁复跑：成果已提交为 HEAD `c41626191ae8eeac12cb13496d312a4632ae1df2`（52 文件），在该干净树重跑 `npm test` **862/862、受跟踪 75/75、未跟踪 0（commit 级）**；适配器矩阵 109/125 / 0 failed / 16 skipped；治理 pytest 3 份 14 passed；`openspec validate --all` 6 passed；变异锚单文件预检 1/1 杀死；全量变异 223/223 全杀、0 存活、EXIT=0（锚撞车修复后复跑；收尾 `.mutation-tmp/` 残留 245 文件为沙箱 safe-delete 阈值所致，gitignore 内，不影响结论）。真机回执的 `git_head=a9430c4` 是跑前基线，其代码树与 c416261 一致。",
+        "🔧 2026-11-22 变异锚自纠：`mutation-check.mjs` 第 4 条新锚的 find 原写旧变量名 `platformResults?.aiResponses.length`，重写后的执行器实际变量名为 `platformExecution.aiResponses.length`；检查器对找不到片段会报错并计入 survivors（非静默跳过），已修正并单文件预检确认有效。",
+        "🔧 2026-11-22 变异锚撞车自纠（首次全量复跑发现）：新增 `setMultiPlatformStatus()` 后 popup.js 出现两处同名 `item.textContent = text;`；旧 N20 锚用 `String.replace` 只替换第一处，变异打到新代码而 N20 守护用例测的是 Studio 状态区 ⇒ 锚存活。已给两条锚各带 `studioStatusEl.appendChild(item)` / `multiPlatformStatusEl.appendChild(item)` 上下文使其唯一，并新增多平台状态区测试 + 专属锚；`MUTATION_TESTFILE=extension-wiring.test.mjs` 单文件复检 30/30 全杀。",
+        "🔧 2026-11-22 文档同步：`docs/EXAMPLE-ACCEPTANCE-MATRIX.md` 与 `docs/APPLICATION-EXAMPLES.md` 的范例二行均改为 D3，四范例跑通数由 2 更新为 3。"
+      ],
       "closed_at": "2026-11-18"
     },
     {
@@ -1682,6 +1682,55 @@
       "fix": "解冻条件（逐站裁定，不批量）：① 项目全流程跑通后；② 站点侧故障已恢复且有真机证据（stepfun 404 消失 / kimi 额度恢复 / longcat 具备全量 8/8 能力）；③ 用户给出点名平台 + 允许范围 + 时间的裁定原文；④ 按既有解冻流程同步常量、测试断言、变异锚、文档与规格，并补一次真机实证。四条缺一不可。",
       "created_at": "2026-11-22",
       "closed_at": "2026-11-22"
+    },
+    {
+      "id": "N82",
+      "title": "一致性审计把状态头 in_progress 误判为 unparseable_result_header（下划线先被剥掉）",
+      "status": "open",
+      "priority": "P2",
+      "category": "治理 / 审计门禁",
+      "reader": "① 写 RESULT 结果文件的人 —— 状态头写 in_progress 会被误判为「产物无法解析」，不是产物缺失；② 改一致性审计判据的人 —— 根因在 normalize_task_status 的归一化顺序；③ 看到 unparseable=1 就当成流程错误的人 —— 先判是解析缺陷还是文件真的坏。",
+      "where": [
+        "ai_collab/result_consistency_audit.py (_clean_status_token / normalize_task_status / parse_result_header_status)",
+        "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-003.md (F9 复现留痕)"
+      ],
+      "detail": "## 复现（2026-11-22）\n\n`parse_result_header_status('- **状态**: in_progress')` 返回 `''`，审计报 `type=unparseable_result_header`，21 条中 consistent=20 / unparseable=1。\n\n## 根因链\n\n1. `_clean_status_token()` 先执行 `re.sub(r\"[*_~`]+\", \"\", token)` 剥掉下划线（本意是去 markdown 强调）；\n2. `in_progress` → `inprogress`；\n3. `normalize_task_status()` 随后匹配的却是字面量 `\"in_progress\"` / `\"in progress\"` / `\"进行中\"`，该分支**永远不可达**；\n4. 函数落到底部 `return \"\"`，被上层判为「缺可解析的状态头」。\n\n## 影响\n\n任何状态头写 `in_progress` 的终态结果文件都会被误判，而不是进入「状态是否与任务终态一致」的正常比对。与 F2（文档缺步）不同，这是实现缺陷。\n\n## 本轮处理\n\nRESULT-EXAMPLE3-ACK-E2E-003.md 的状态头按已收口的任务状态同步为 `completed`（流程正确做法），复审 audited=21 / consistent=21 / unparseable=0。解析缺陷单独登记，不在本轮改门禁代码。",
+      "fix": "在 `_clean_status_token()` 归一化前先识别 `in_progress` 语义，或让匹配分支兼容 `inprogress`（去下划线后的形态）；补单测覆盖 `- **状态**: in_progress` → `in_progress`，并确认不把 `in progress` / `进行中` 回归掉。",
+      "created_at": "2026-11-22T16:07:01"
+    },
+    {
+      "id": "N83",
+      "title": "真机浏览器扩展 service worker 静默不加载：Playwright 默认 --disable-extensions + Chrome 137+ 未打包扩展需开发者模式",
+      "status": "closed",
+      "priority": "P1",
+      "category": "真机基础设施",
+      "reader": "① 跑真机回归却报「没等到扩展 service worker」的人 —— 先看这里，别先怀疑站点或登录态；② 以为扩展 DOM 里存在就等于 SW 在跑的人 —— 必须查 context.serviceWorkers()；③ 用 CDP 连接诊断的人 —— 关闭连接会连带关掉常驻 host。",
+      "where": [
+        "chrome-extension/tests/real-machine/browser-host.mjs (launchPersistentContext 参数)",
+        "chrome-extension/tests/real-machine/browser-attach.mjs (launchOptions 参数)",
+        "chrome-extension/tests/real-machine/injection-path-probe.mjs:155 (已有同类处理)",
+        "~/Library/Application Support/rm-qianwen-l2-profile (开发者模式持久化位置)"
+      ],
+      "detail": "## 症状（2026-11-22）\n\n四站真机全部在同一处失败：`FAIL: 没等到扩展 service worker`，发生在 attachOrLaunch 之后、打开站点之前。既不是站点侧故障，也不是登录态问题。\n\n## 排查链\n\n1. CDP `/json/list` 只有 about:blank —— 但 CDP 本就不列扩展 SW，这个证据不足以定性；\n2. 改用 `context.serviceWorkers()` 实测为 `[]`，确认 SW 真没起来；\n3. chrome://extensions 显示扩展在列表里，但提示「此扩展程序可能已损坏。开启开发者模式即可使用此扩展程序」；\n4. `injection-path-probe.mjs:155` 早有注释：Playwright 默认注入 `--disable-extensions`，会废掉 `--load-extension`；\n5. 当前 Chrome 147，未打包扩展还需显式开发者模式。\n\n## 修复\n\n- `browser-host.mjs` / `browser-attach.mjs` 的启动参数补 `ignoreDefaultArgs: [\"--disable-extensions\"]`，并加 Chrome 137+ 的 `--enable-unsafe-extension-debugging`（与 injection-path-probe 同一处理）。\n- 在 chrome://extensions 打开开发者模式（Chrome 持久化进 profile），随后 `context.serviceWorkers()` 返回 `chrome-extension://npganfoeb…/service-worker.js`，SW 自检 `hasGate/hasStatusSelector/hasMin50` 全 true。\n\n## 附带教训\n\n用 `connectOverCDP` 连接常驻 host 后调用 `browser.close()` 会连带关掉 host（日志显示收到 SIGTERM），正在跑的 Pack 中断在 `page.evaluate`。诊断完不要关连接；需要稳定托管时用 launchd，但当前沙箱下 `launchctl bootstrap` 报 I/O error，只能后台 `serve`。\n\n## 门禁\n\nnpm test 862/862，受跟踪 75/75、未跟踪 0。",
+      "fix": "已修（代码参数 + profile 开发者模式）；launchd 托管在沙箱下不可用，后台 serve 为当前可行方式。",
+      "created_at": "2026-11-22T16:07:01",
+      "closed_at": "2026-11-22T16:07:01"
+    },
+    {
+      "id": "N84",
+      "title": "取证文档里的 ack-watchdog CLI 子命令已失效（当前 CLI 只有 ack / ack-remediation）",
+      "status": "open",
+      "priority": "P3",
+      "category": "文档口径",
+      "reader": "① 照 RESULT-EXAMPLE3-ACK-E2E-001.md 命令段复现的人 —— 那条 ack-watchdog 会直接报 invalid choice；② 以为看门狗功能被删的人 —— 只是命令入口改名/收编。",
+      "where": [
+        "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-001.md (执行命令段)",
+        "ai_collab/cli/_cli_main.py (子命令表)",
+        "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-003.md (F8 复现留痕)"
+      ],
+      "detail": "2026-11-22 复测执行 `python3 -m ai_collab.cli ack-watchdog` 报 `argument command: invalid choice: 'ack-watchdog'`。当前 CLI 子命令表里只有 `ack`、`ack-remediation`（支持 --dry-run / --task-id）与 `run`（串联 dispatch/receipt/benefit）。属历史取证文档命令陈旧，不是看门狗功能消失；协议主链 register → dispatch → ack → receipt 不受影响。",
+      "fix": "把 E2E-001 历史 RESULT 的命令段改为 `ack-remediation` 或 `run`，并注明旧命令失效时间；不追溯改历史结论。",
+      "created_at": "2026-11-22T16:07:01"
     }
   ]
 }

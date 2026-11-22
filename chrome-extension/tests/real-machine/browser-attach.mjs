@@ -80,8 +80,19 @@ export async function attachOrLaunch({
   const launchOptions = {
     headless: false,
     viewport: null,
+    // Playwright 默认注入 --disable-extensions，会直接废掉 --load-extension。
+    // 与 injection-path-probe.mjs 同一处理；不加则扩展 SW 永远起不来。
+    ignoreDefaultArgs: ["--disable-extensions"],
     args: [
-      ...(existsSync(extDir) ? [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`] : []),
+      ...(existsSync(extDir)
+        ? [
+            // Chrome 137+ 起 --load-extension 在正式版默认被忽略，
+            // 必须同时带这个开关，否则扩展 SW 静默不加载（2026-11-22 实测 Chrome 147）。
+            "--enable-unsafe-extension-debugging",
+            `--disable-extensions-except=${extDir}`,
+            `--load-extension=${extDir}`,
+          ]
+        : []),
       "--no-first-run",
       "--no-default-browser-check",
     ],

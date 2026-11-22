@@ -1,0 +1,335 @@
+{
+  "generatedAt": "2026-11-22T08:09:57.015Z",
+  "platform": "chatglm",
+  "platformUrl": "https://chatglm.cn/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "为什么雨后空气闻起来特别清新？",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785709216,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-22T08:09:42.503Z",
+    "ageMs": 14512,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-22T08:08:09.639Z",
+      "sinceAgeMs": 107376,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": null,
+    "serverErrors": []
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "为什么雨后空气闻起来特别清新？",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785709216,
+      "startTime": 1795334889380,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795334889380,
+          "success": true,
+          "output": {
+            "topic": "为什么雨后空气闻起来特别清新？",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795334889380,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795334889380,
+          "success": true,
+          "output": "雨后的“清新味”其实不是氧气变多了，而是泥土里的放线菌被雨水激活，释放出的土臭素撞上了你的嗅觉。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795334900644,
+          "duration": 11264
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795334900644,
+          "success": true,
+          "output": "思考结束Write 3-4 short paragraphs, plain language.\n雨后的那股“清新味”，其实不是空气里的氧气变多了，而是土壤里的一种小微生物——放线菌——被雨水一激，放出来一种叫“土臭素”的气味分子。你就把它想象成：土壤是个大仓库，平时藏着一批“香水”，雨点一砸下来，就像有人踹开了仓库门，香味全飘出来了。\n为什么偏偏是雨后才闻得到？因为平时这些味道都被“压”在干燥的土里，像压缩饼干一样封着。雨水一来，一方面把气味分子溅起来、送到空气里，另一方面雨停后地面湿润、空气流动慢，这些味道就停留在低处，正好凑到你鼻子跟前。有点像办公室刚拖完地，那股水汽味会一直萦绕在脚边散不掉。\n再补一个冷知识：这股味道对人来说是“清新”，对放线菌来说其实是“副产品”——它们是土壤里的“分解工人”，专门把落叶、枯草这些垃圾处理成养分。土臭素只是它们干活时顺手排出的“废气”。所以你闻到的清新，本质上是土壤在你脚下悄悄打扫卫生的味道。\n下次下雨别急着关窗，雨停后那一小段时间是味道最浓的时候，站在阳台深吸一口，等于免费闻了一场土壤的“加班现场”。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795334920905,
+          "duration": 20261
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795334920905,
+          "success": true,
+          "output": "场景一：遛狗的人。雨停后带狗下楼散步，闻到那股熟悉的“土腥味”，想知道这味道到底是什么、对人有没有影响。\n场景二：准备拍雨后视频发朋友圈的人。想配一句有格调的文案，不想只会写“雨后空气真清新”，需要知道这味道背后的讲究。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795334933165,
+          "duration": 12260
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795334933165,
+          "success": true,
+          "output": "这段内容适合对日常现象好奇、喜欢给生活细节找答案的人看，也适合想给雨后照片配点有内容文案的人。如果你是化学、微生物相关专业的读者，这里的解释做了大幅简化，省略了挥发性有机物的具体成分和浓度机制，可能会显得太浅；如果你期待的是“雨后空气真的更干净、能净化PM2.5”这类健康功效的结论，这里给不了——目前研究只解释了气味的来源，它对空气质量、对呼吸健康到底有没有实际好处，还没有足够成熟的证据支撑。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795334947423,
+          "duration": 14258
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795334947423,
+          "success": true,
+          "output": "思考结束Give one actionable: the timing tip.\n一个可立即尝试的小动作：抓住“雨停后15分钟”的闻味窗口期。\n雨刚停、地还湿、风还小的那段时间，是土臭素浓度最高的时刻——再过一会儿，味道就随风散光了。具体做法：下次雨停后别急着关窗或继续低头玩手机，走到阳台或楼下的泥土地旁（草地、花坛、树根附近效果最好，别站在水泥路上，那里没有土壤“仓库”），慢慢深吸两三口。闻的时候可以留意一个细节：这种味道带一点湿润的土腥感，和闻花香的“甜”完全不同——能分辨出这个区别，说明你真的闻到了放线菌的“废气”，而不是想象中的“新鲜空气”。就试一次，下次再闻到这股味道，你脑子里会自动跳出“土壤在打扫卫生”这个画面，这就是属于你的、别人拿不走的知识点。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795334964183,
+          "duration": 16760
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795334964183,
+          "success": true,
+          "output": "思考结束Write 5 image texts, no numbering.\n雨后的清新味，不是氧气变多了\n而是泥土里的小微生物\n被雨水一激，放出的\"土臭素\"\n撞上了你的鼻子\n雨水一来\n就像踹开了土壤仓库的门\n平时被封在干土里的\"香水\"\n一下全飘出来了\n为什么只有雨后才闻到？\n味道平时像压缩饼干一样压在土里\n雨停后地面湿润、空气流动慢\n味道停在低处，正好凑到你鼻子跟前\n冷知识：\n这股\"清新\"，是土壤的\"废气\"\n放线菌是土壤里的分解工人\n你闻到的，是它们在你脚下打扫卫生的味道\n记住这3点就够了\n① 清新味=土臭素，不是氧气\n② 雨停后15分钟，味道最浓\n③ 去草地花坛闻，别站水泥路\n你闻过雨后的这股味道吗？评论区聊聊👇",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795334981942,
+          "duration": 17759
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795334981942,
+          "success": true,
+          "output": "雨后的那股“清新味”，其实不是空气里的氧气变多了，而是土壤里的一种小微生物——放线菌——被雨水一激，释放出一种叫“土臭素”的气味分子。你可以把土壤想象成一个大仓库，平时藏着一批“香水”，雨点一砸下来，就像有人踹开了仓库门，香味全飘出来了。\n为什么偏偏雨后才闻得到？平时这些味道都被“压”在干燥的土里，雨水一来，一方面把气味分子溅起来送进空气，另一方面雨停后地面湿润、空气流动慢，味道就停留在低处，正好凑到你鼻子跟前——有点像办公室刚拖完地，水汽味一直萦绕在脚边散不掉。\n再补一个冷知识：这股味道对人来说是“清新”，对放线菌来说其实是“副产品”。它们是土壤里的“分解工人”，专门把落叶、枯草处理成养分，土臭素只是干活时顺手排出的“废气”。所以你闻到的清新，本质上是土壤在你脚下悄悄打扫卫生的味道。\n想要免费闻一场土壤的“加班现场”，可以抓住雨停后15分钟的窗口期——地还湿、风还小，是土臭素浓度最高的时刻，再过一会儿味道就随风散光了。走到阳台或楼下的泥土地旁（草地、花坛、树根附近效果最好，别站水泥路上），慢慢深吸两三口，留意那种带湿润土腥感的味道，和花香的“甜”完全不同。\n下次下雨别急着关窗，去闻闻看吧～你最近一次注意到这股味道，是什么时候？评论区聊聊👇",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795334997006,
+          "duration": 15064
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "为什么雨后空气闻起来特别清新？",
+          "target_audience_level": "普通上班族"
+        },
+        "hook_statement": "雨后的“清新味”其实不是氧气变多了，而是泥土里的放线菌被雨水激活，释放出的土臭素撞上了你的嗅觉。",
+        "explanation_text": "思考结束Write 3-4 short paragraphs, plain language.\n雨后的那股“清新味”，其实不是空气里的氧气变多了，而是土壤里的一种小微生物——放线菌——被雨水一激，放出来一种叫“土臭素”的气味分子。你就把它想象成：土壤是个大仓库，平时藏着一批“香水”，雨点一砸下来，就像有人踹开了仓库门，香味全飘出来了。\n为什么偏偏是雨后才闻得到？因为平时这些味道都被“压”在干燥的土里，像压缩饼干一样封着。雨水一来，一方面把气味分子溅起来、送到空气里，另一方面雨停后地面湿润、空气流动慢，这些味道就停留在低处，正好凑到你鼻子跟前。有点像办公室刚拖完地，那股水汽味会一直萦绕在脚边散不掉。\n再补一个冷知识：这股味道对人来说是“清新”，对放线菌来说其实是“副产品”——它们是土壤里的“分解工人”，专门把落叶、枯草这些垃圾处理成养分。土臭素只是它们干活时顺手排出的“废气”。所以你闻到的清新，本质上是土壤在你脚下悄悄打扫卫生的味道。\n下次下雨别急着关窗，雨停后那一小段时间是味道最浓的时候，站在阳台深吸一口，等于免费闻了一场土壤的“加班现场”。",
+        "use_cases": "场景一：遛狗的人。雨停后带狗下楼散步，闻到那股熟悉的“土腥味”，想知道这味道到底是什么、对人有没有影响。\n场景二：准备拍雨后视频发朋友圈的人。想配一句有格调的文案，不想只会写“雨后空气真清新”，需要知道这味道背后的讲究。",
+        "boundary_notes": "这段内容适合对日常现象好奇、喜欢给生活细节找答案的人看，也适合想给雨后照片配点有内容文案的人。如果你是化学、微生物相关专业的读者，这里的解释做了大幅简化，省略了挥发性有机物的具体成分和浓度机制，可能会显得太浅；如果你期待的是“雨后空气真的更干净、能净化PM2.5”这类健康功效的结论，这里给不了——目前研究只解释了气味的来源，它对空气质量、对呼吸健康到底有没有实际好处，还没有足够成熟的证据支撑。",
+        "takeaway_content": "思考结束Give one actionable: the timing tip.\n一个可立即尝试的小动作：抓住“雨停后15分钟”的闻味窗口期。\n雨刚停、地还湿、风还小的那段时间，是土臭素浓度最高的时刻——再过一会儿，味道就随风散光了。具体做法：下次雨停后别急着关窗或继续低头玩手机，走到阳台或楼下的泥土地旁（草地、花坛、树根附近效果最好，别站在水泥路上，那里没有土壤“仓库”），慢慢深吸两三口。闻的时候可以留意一个细节：这种味道带一点湿润的土腥感，和闻花香的“甜”完全不同——能分辨出这个区别，说明你真的闻到了放线菌的“废气”，而不是想象中的“新鲜空气”。就试一次，下次再闻到这股味道，你脑子里会自动跳出“土壤在打扫卫生”这个画面，这就是属于你的、别人拿不走的知识点。",
+        "visual_content": "思考结束Write 5 image texts, no numbering.\n雨后的清新味，不是氧气变多了\n而是泥土里的小微生物\n被雨水一激，放出的\"土臭素\"\n撞上了你的鼻子\n雨水一来\n就像踹开了土壤仓库的门\n平时被封在干土里的\"香水\"\n一下全飘出来了\n为什么只有雨后才闻到？\n味道平时像压缩饼干一样压在土里\n雨停后地面湿润、空气流动慢\n味道停在低处，正好凑到你鼻子跟前\n冷知识：\n这股\"清新\"，是土壤的\"废气\"\n放线菌是土壤里的分解工人\n你闻到的，是它们在你脚下打扫卫生的味道\n记住这3点就够了\n① 清新味=土臭素，不是氧气\n② 雨停后15分钟，味道最浓\n③ 去草地花坛闻，别站水泥路\n你闻过雨后的这股味道吗？评论区聊聊👇",
+        "final_content": "雨后的那股“清新味”，其实不是空气里的氧气变多了，而是土壤里的一种小微生物——放线菌——被雨水一激，释放出一种叫“土臭素”的气味分子。你可以把土壤想象成一个大仓库，平时藏着一批“香水”，雨点一砸下来，就像有人踹开了仓库门，香味全飘出来了。\n为什么偏偏雨后才闻得到？平时这些味道都被“压”在干燥的土里，雨水一来，一方面把气味分子溅起来送进空气，另一方面雨停后地面湿润、空气流动慢，味道就停留在低处，正好凑到你鼻子跟前——有点像办公室刚拖完地，水汽味一直萦绕在脚边散不掉。\n再补一个冷知识：这股味道对人来说是“清新”，对放线菌来说其实是“副产品”。它们是土壤里的“分解工人”，专门把落叶、枯草处理成养分，土臭素只是干活时顺手排出的“废气”。所以你闻到的清新，本质上是土壤在你脚下悄悄打扫卫生的味道。\n想要免费闻一场土壤的“加班现场”，可以抓住雨停后15分钟的窗口期——地还湿、风还小，是土臭素浓度最高的时刻，再过一会儿味道就随风散光了。走到阳台或楼下的泥土地旁（草地、花坛、树根附近效果最好，别站水泥路上），慢慢深吸两三口，留意那种带湿润土腥感的味道，和花香的“甜”完全不同。\n下次下雨别急着关窗，去闻闻看吧～你最近一次注意到这股味道，是什么时候？评论区聊聊👇"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "text-match",
+          "messageCountBefore": 6,
+          "messageCountAfter": 0,
+          "durationMs": 302
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795334997006,
+      "duration": 107626
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 70,
+    "sessionCount": 0,
+    "byHost": {
+      ".baidu.com": 7,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      ".passport.baidu.com": 14,
+      ".hm.baidu.com": 1,
+      ".meituan.com": 9,
+      ".longcat.chat": 3,
+      ".tencent.com": 9,
+      "longcat.chat": 2,
+      "www.kimi.com": 4,
+      "passport.baidu.com": 1,
+      "account.stepfun.com": 3,
+      "studio.stepfun.com": 3,
+      "chat.stepfun.com": 3,
+      "chatapi.stepfun.com": 1,
+      ".stepfun.com": 1,
+      ".www.kimi.com": 1,
+      "chat.deepseek.com": 1,
+      "agentmore.chatglm.cn": 1,
+      "chatglm.cn": 4
+    },
+    "byName": {
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:37:09.461Z",
+          "2026-11-21T15:55:47.046Z",
+          "2026-11-22T01:43:37.019Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:41.398Z",
+          "2026-11-21T08:36:43.340Z",
+          "2026-11-21T15:45:46.812Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-05-21T08:06:26.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-22T08:06:26.411Z"
+        ],
+        "expiresAt": [
+          "2026-12-22T08:06:26.000Z"
+        ],
+        "persistent": true
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-22T08:06:43.828Z"
+        ],
+        "expiresAt": [
+          "2027-01-21T08:06:43.978Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-21T08:06:43.978Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      ".passport.baidu.com",
+      ".hm.baidu.com",
+      ".meituan.com",
+      ".longcat.chat",
+      ".tencent.com",
+      "longcat.chat",
+      "www.kimi.com",
+      "passport.baidu.com",
+      "account.stepfun.com",
+      "studio.stepfun.com",
+      "chat.stepfun.com",
+      "chatapi.stepfun.com",
+      ".stepfun.com",
+      ".www.kimi.com",
+      "chat.deepseek.com",
+      "agentmore.chatglm.cn",
+      "chatglm.cn"
+    ],
+    "credCreatedSpanMs": 85394981,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [
+      "chatglm_token",
+      "chatglm_refresh_token"
+    ],
+    "chatglmToken": {
+      "present": true,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": "access",
+      "iat": "2026-11-22T08:06:26.000Z"
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}

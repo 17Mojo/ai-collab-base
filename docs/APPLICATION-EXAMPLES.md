@@ -50,6 +50,12 @@
 >   翻转绊线四路入口落地，阶段 1 复用生产 `SEND_TO_AI`，零真实回复拒绝 mock 回落。
 >   三站真机 E2E PASS（`RESULT-EXAMPLE2-MULTI-2026-11-22.md`），范例二阶段 1 从 D1 升至 D3。
 >   四范例现为 **3 个 D3 + 范例四 D0**。
+> - **第八轮（2026-11-22，新主题全量真机复跑）**：用户「再全量真机进行范例一、二、三测试，主题自己重新选」，
+>   主题换为**为什么雨后空气闻起来特别清新？**。4 站白名单全量重跑：范例一 4/4 PASS（32/32 步、
+>   每站 7 次真实 button 发送）；范例二首次按 4 站并发，PASS、`consensus.mode=real_chrome`；
+>   范例三 ACK 链复测 `completed_count=1`、一致性审计 21/21 consistent。
+>   证据与环境修复见 `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md`（N83）、
+>   `RESULT-EXAMPLE3-ACK-E2E-003.md`（N82 / N84）。三范例仍为 D3，档位不变。
 
 > 口径：**实测成立**（真机验证过）/ **代码层成立**（源码实证，未跑端到端）/ **规划态**（尚不存在，勿照抄）。
 > **机器判定 ≠ 人工验收**：`success:true` 只证明链路跑通且产出非空。
@@ -481,9 +487,9 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 
 | 范例 | 核心能力 | 实测判档 | 2026-11-22 核实 |
 |---|---|---|---|
-| 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；**当前 4 站白名单 4/4 PASS** @ `a9430c4`） | 冷冻后「全量」= 4 站，不必再追站点；三站暂冻（N81）adapter 保留；11 站全绿不作为验收口径 |
-| 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；历史为阶段 1 = D1 / 阶段 2-3 = D2） | `RESULT-EXAMPLE2-MULTI-2026-11-22.md`：popup 点按 → 3 站真实回复 → `mode=real_chrome` → 风格注入 11764 字；N36 closed 含义已升级；成果已提交 `c416261`，门禁在该 HEAD 重跑为 commit 级（862/862、受跟踪 75/75） |
-| 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证） | N43/N44/N45 均 closed；本轮未重跑链路 |
+| 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；4 站 4/4 @ `a9430c4`；**新主题 4 站 4/4 @ `01f3ce1`**） | `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md` §2.1：新主题 32/32 步、每站 7 次 button，四份 `.rain-scent.json` 回执；冷冻三站 adapter 保留；11 站全绿不作为验收口径 |
+| 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；**新主题按 4 站全量复跑 PASS**；历史为阶段 1 = D1 / 阶段 2-3 = D2） | 原证据 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（3 站）；新证据 `EXAMPLE2-MULTI-2026-11-22.rain-scent.json`（4 站、popup 点按、`real_chrome`、problems=[]、风格成品 9310 字）；成果 commit `c416261` |
+| 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证；**新主题轮已复跑**） | `RESULT-EXAMPLE3-ACK-E2E-003.md`：`completed_count=1`、审计 21/21 consistent；F2 文档缺步复现、F8 失效命令与 F9 审计解析缺陷分别登记 N84 / N82 |
 | 深度研究 | NotebookLM + 多源聚合 | **D0 明确不验收**（REAL 依赖宿主注入 MCP） | 11-22 结案，不列入验收清单；fallback / 多源聚合的组件级证据保留 |
 | Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入（D3 候选） | 11-18 已装四项 ON；本轮未复核宿主 `~/.claude/settings.json` |
 | Pack 管理 | 校验/评分/版本/兼容 | publish/install/upgrade 于 2026-11-05 落地实测成立 | 未变 |
@@ -498,7 +504,9 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 > `RESULT-MATRIX-REALSEND-2026-11-21.md`（活跃 7 站按钮路径 + 「11 站」回溯更正）、
 > `RESULT-N71-VERDICT-CALIBER-2026-11-21.md`（掉登录归因，N71 降 P3）、
 > `RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md`（当前 HEAD 六站重跑 4/6）、
-> `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（范例二接线 + 三站真机 E2E PASS D3）。
+> `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（范例二接线 + 三站真机 E2E PASS D3）、
+> `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md`（新主题三范例全量复跑 + 环境修复）、
+> `RESULT-EXAMPLE3-ACK-E2E-003.md`（ACK 链复测 + 审计缺陷 F9）。
 > 发现新漂移请开条目追加实测。
 
 > **范例一「全量」结案口径（2026-11-22）**：`docs/EXAMPLE-ACCEPTANCE-MATRIX.md` §2.1
