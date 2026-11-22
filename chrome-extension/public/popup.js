@@ -8,6 +8,102 @@ const refreshBtn = document.getElementById('refreshBtn');
 const statusEl = document.getElementById('status');
 const openEditorBtn = document.getElementById('openPackEditorBtn');
 
+// 2026-11-22 范例二接线：多平台勾选 UI。
+// 这里镜像生产白名单，tests/multiplatform-unwired.test.mjs 会把它与
+// tests/real-machine/platform-freeze.mjs 的 ACTIVE_PLATFORM_IDS 对账。
+const MULTI_PLATFORM_UI_TARGETS = Object.freeze([
+  { id: 'yuanbao', name: '腾讯元宝' },
+  { id: 'chatglm', name: '智谱清言' },
+  { id: 'yiyan', name: '文心一言' },
+  { id: 'deepseek', name: 'DeepSeek' },
+]);
+const multiPlatformOptions = document.getElementById('multi-platform-options');
+const multiPlatformTopic = document.getElementById('multi-platform-topic');
+const executeMultiPlatformBtn = document.getElementById('execute-multi-platform-btn');
+const multiPlatformStatusEl = document.getElementById('multi-platform-status');
+const multiPlatformResultEl = document.getElementById('multi-platform-result');
+
+/** 渲染活跃站勾选框。DOM 构建，不把平台名当 HTML。 */
+function renderMultiPlatformOptions() {
+  if (!multiPlatformOptions) return;
+  multiPlatformOptions.textContent = '';
+  for (const target of MULTI_PLATFORM_UI_TARGETS) {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = true;
+    cb.dataset.platform = target.id;
+    cb.addEventListener('change', updateMultiPlatformButtonState);
+    label.append(cb, document.createTextNode(target.name));
+    multiPlatformOptions.appendChild(label);
+  }
+}
+
+/** 触发按钮只在「有勾选 + 有 prompt」时可点。 */
+function updateMultiPlatformButtonState() {
+  if (!executeMultiPlatformBtn || !multiPlatformTopic) return;
+  const selected = multiPlatformOptions?.querySelectorAll('input[data-platform]:checked') || [];
+  executeMultiPlatformBtn.disabled = selected.length === 0 || !multiPlatformTopic.value.trim();
+}
+
+/** 往多平台状态区放一条纯文本状态行。 */
+function setMultiPlatformStatus(text, cls) {
+  if (!multiPlatformStatusEl) return;
+  multiPlatformStatusEl.textContent = '';
+  const item = document.createElement('div');
+  item.className = cls ? `artifact-item ${cls}` : 'artifact-item';
+  item.textContent = text;
+  multiPlatformStatusEl.appendChild(item);
+}
+
+/** 真实发起三阶段共创，回执写进 data-testid=multi-platform-result 供人工/自动核验。 */
+async function executeMultiPlatform() {
+  const platformIds = Array.from(
+    multiPlatformOptions?.querySelectorAll('input[data-platform]:checked') || [],
+  ).map((cb) => cb.dataset.platform);
+  const topic = multiPlatformTopic?.value?.trim() || '';
+  if (!platformIds.length || !topic) return;
+
+  executeMultiPlatformBtn.disabled = true;
+  executeMultiPlatformBtn.textContent = '并发执行中...';
+  setMultiPlatformStatus(`正在并发注入 ${platformIds.length} 个平台...`);
+  if (multiPlatformResultEl) {
+    multiPlatformResultEl.hidden = true;
+    multiPlatformResultEl.textContent = '';
+  }
+
+  try {
+    const response = await chrome.runtime.sendMessage({
+      type: "EXECUTE_MULTI_PLATFORM",
+      platformIds,
+      topic,
+      soulProfile: 'dongyuhui'
+    });
+    if (multiPlatformResultEl) {
+      multiPlatformResultEl.textContent = JSON.stringify(response, null, 2);
+      multiPlatformResultEl.hidden = false;
+    }
+    const count = response?.result?.realResponseCount ?? 0;
+    if (response?.success) {
+      setMultiPlatformStatus(`共创成功：${count} 站真实回复已用于共识与风格注入`, 'success');
+      updateStatus(`多平台共创成功，${count} 站真实回复`);
+    } else {
+      setMultiPlatformStatus(`共创失败：${response?.error || '未知错误'}`, 'error');
+      updateStatus(`多平台共创失败: ${response?.error || '未知错误'}`);
+    }
+  } catch (error) {
+    setMultiPlatformStatus(`通信错误：${error.message}`, 'error');
+    updateStatus('多平台共创通信失败');
+  } finally {
+    executeMultiPlatformBtn.textContent = '并发注入并共创';
+    updateMultiPlatformButtonState();
+  }
+}
+
+multiPlatformTopic?.addEventListener('input', updateMultiPlatformButtonState);
+executeMultiPlatformBtn?.addEventListener('click', executeMultiPlatform);
+renderMultiPlatformOptions();
+
 /**
  * 取用户当前所在的标签页 id
  *

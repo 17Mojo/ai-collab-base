@@ -48,10 +48,11 @@
  * 走 import 图意味着：**只有真的被 service-worker 引用到的模块**才算数，
  * 新加的模块自动进检查范围。
  *
- * 顺带说明 `src/background/multi-platform-executor.js`：它发的
- * `GET_LATEST_RESPONSE` 同样没人处理，但**没有任何模块 import 它**
- * ⇒ 它是死代码，不在检查范围内。一旦哪天有人把它接进 service-worker，
- * 本测试会立刻把它捞出来（那时才需要给它补 handler）。
+ * 顺带说明 `src/background/multi-platform-executor.js`：2026-11-18 时它发的
+ * `GET_LATEST_RESPONSE` 没人处理且零生产 import（N36 的死代码）；
+ * 2026-11-22 用户授权接线后已改为复用生产 `SEND_TO_AI`，并接进 service-worker。
+ * 该链路现在由翻转后的 `multiplatform-unwired.test.mjs` 与
+ * `tests/real-machine/multi-platform-e2e.mjs` 守护，不再属于本文件的死代码例外。
  */
 
 import { test } from "node:test";
@@ -875,6 +876,39 @@ test("N20：错误串（response.error / error.message）含 HTML 时不得被�
   doc.getElementById("generate-studio-btn").click();
   await new Promise((r) => setTimeout(r, 0));
   status = doc.getElementById("studio-status");
+  assert.equal(status.querySelector("img"), null, "error.message 里的 <img> 不许被解析成元素");
+  assert.ok(status.textContent.includes("通信错误"), "通信错误行还得显示出来");
+});
+
+test("N20：多平台状态区错误串含 HTML 时不得被解析（2026-11-22 接线新增）", async () => {
+  let call = 0;
+  const dom = await loadPopupWithPacks([], async (msg) => {
+    if (msg?.type === "EXECUTE_MULTI_PLATFORM") {
+      call += 1;
+      if (call === 1) {
+        return { success: false, error: '<img src=x data-evil="3">共创失败原因' };
+      }
+      throw new Error('<img src=x data-evil="4">通信崩了');
+    }
+    return { success: true };
+  });
+  const doc = dom.window.document;
+  const topic = doc.getElementById("multi-platform-topic");
+  assert.ok(topic, "多平台 prompt 输入框必须存在");
+  topic.value = "测试主题";
+  topic.dispatchEvent(new dom.window.Event("input"));
+  const btn = doc.getElementById("execute-multi-platform-btn");
+  assert.equal(btn.disabled, false, "有勾选 + 有 prompt 时触发按钮可点");
+
+  btn.click();
+  await new Promise((r) => setTimeout(r, 0));
+  let status = doc.getElementById("multi-platform-status");
+  assert.equal(status.querySelector("img"), null, "response.error 里的 <img> 不许被解析成元素");
+  assert.ok(status.textContent.includes("共创失败"), "错误行还得显示出来");
+
+  btn.click();
+  await new Promise((r) => setTimeout(r, 0));
+  status = doc.getElementById("multi-platform-status");
   assert.equal(status.querySelector("img"), null, "error.message 里的 <img> 不许被解析成元素");
   assert.ok(status.textContent.includes("通信错误"), "通信错误行还得显示出来");
 });

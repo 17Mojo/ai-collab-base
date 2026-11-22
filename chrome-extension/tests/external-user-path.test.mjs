@@ -159,16 +159,23 @@ test("manifest 必须盖住平台注册表声称支持的**全部**站点", () =
   );
 });
 
-test("host_permissions 与 content_scripts.matches 必须是同一份清单", () => {
+test("host_permissions 的站点部分与 content_scripts.matches 必须是同一份清单", () => {
   const manifest = JSON.parse(
     readFileSync(join(EXT_ROOT, "manifest.json"), "utf-8"),
   );
   const a = [...manifest.host_permissions].sort();
   const b = [...manifest.content_scripts[0].matches].sort();
-  assert.deepEqual(
-    a,
-    b,
-    "两份清单各写各的 ⇒ 迟早漂移（2026-10-26 实测：manifest.dist.json 就这样少了一个站点）",
+  const allowedBackend = new Set(["http://127.0.0.1:8000/*"]);
+  const missing = b.filter((p) => !a.includes(p));
+  const extra = a.filter((p) => !b.includes(p) && !allowedBackend.has(p));
+
+  assert.deepEqual(missing, [], "content_scripts 命中的站点必须同时有 host 权限");
+  // 唯一允许的额外 host 是本地后端：service-worker 要 POST 共识/风格 API，
+  // 但绝不能把 content script 注入到 localhost 页面（那不是 AI 站点）。
+  assert.deepEqual(extra, [], "两份清单出现计划外漂移");
+  assert.ok(
+    a.includes("http://127.0.0.1:8000/*"),
+    "多平台共创需要本地后端 host 权限，否则 service-worker fetch 会 Failed to fetch",
   );
 });
 

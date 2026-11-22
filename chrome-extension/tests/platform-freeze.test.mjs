@@ -31,27 +31,25 @@ const L2_DRIVER = fileURLToPath(
   new URL("./real-machine/l2-platform-auto.mjs", import.meta.url),
 );
 
-test("白名单恰好是 7 个活跃站：deepseek / longcat 已解冻，qianwen 仍不碰", () => {
+test("白名单恰好是 4 个活跃站：11-22 冷冻 stepfun / kimi / longcat，qianwen 仍不碰", () => {
+  // 🔧 2026-11-22 用户裁定「暂时冷冻掉队的站点，先把全流程跑通」。
+  // 保留的四站在当前 HEAD 上 4/4 PASS；三站冷冻的是真机白名单，adapter 全保留。
   assert.deepEqual(
     [...ACTIVE_PLATFORM_IDS].sort(),
-    ["chatglm", "deepseek", "kimi", "longcat", "stepfun", "yiyan", "yuanbao"],
+    ["chatglm", "deepseek", "yiyan", "yuanbao"],
   );
-  for (const id of [...FROZEN_AB_PLATFORMS, "qianwen"]) {
+  // 点名冷冻站，不依赖 FROZEN_AB_PLATFORMS 是否为空（空名单 ⇒ 遍历断言假绿的坑已踩过）
+  for (const id of [...FROZEN_AB_PLATFORMS, "qianwen", "stepfun", "kimi", "longcat"]) {
     assert.equal(isPlatformActive(id), false, `${id} 必须处于冻结/不碰状态`);
   }
   assert.equal(
     isPlatformActive("deepseek"),
     true,
-    "2026-11-19 授权解冻后 deepseek 必须真的活跃——不是 ALLOW_FROZEN 假放行",
-  );
-  assert.equal(
-    isPlatformActive("longcat"),
-    true,
-    "2026-11-21 授权解冻后 longcat 必须真的活跃——不是 ALLOW_FROZEN 假放行",
+    "deepseek 在 11-22 四站白名单内必须真活跃——不是 ALLOW_FROZEN 假放行",
   );
 });
 
-test("当前冻结平台默认被硬闸门拒绝（deepseek / longcat 已解冻）", () => {
+test("当前冻结平台默认被硬闸门拒绝（stepfun / kimi / longcat 暂冻）", () => {
   for (const id of FROZEN_AB_PLATFORMS) {
     assert.throws(
       () => assertPlatformAllowed(id),
@@ -80,7 +78,7 @@ test("不认识的平台 id 也一律视为冻结，不搞默认放行", () => {
   assert.throws(() => assertPlatformAllowed("some-new-site"), /已冻结/);
 });
 
-test("活跃 7 站默认放行，且不留解冻痕迹", () => {
+test("当前活跃站默认放行，且不留解冻痕迹", () => {
   for (const id of ACTIVE_PLATFORM_IDS) {
     const p = assertPlatformAllowed(id);
     assert.equal(p.allowed, true);
@@ -90,8 +88,7 @@ test("活跃 7 站默认放行，且不留解冻痕迹", () => {
 });
 
 test("只有 ALLOW_FROZEN=1 才放行仍冻结的平台，并在回执里留痕", () => {
-  // 样例换成 qianwen：deepseek（2026-11-19）与 longcat（2026-11-21）
-  // 都已获授权解冻，不再是冻结站。
+  // 样例用 qianwen：它从未获授权，11-22 后 stepfun / kimi / longcat 也进了冷冻名单。
   // 改样例而不是删断言——这道门守的是「例外开关必须留痕」，与具体站点无关。
   assert.equal(evaluatePlatformPolicy("qianwen").allowed, false);
   const p = evaluatePlatformPolicy("qianwen", { allowFrozen: true });
@@ -109,15 +106,16 @@ test("解冻后的 deepseek 默认放行且不留例外痕迹（不是 ALLOW_FRO
 });
 
 test("候选集里混进一个冻结站，整个预检都拒绝，不许跳过继续", () => {
-  // 样例换成 qianwen：longcat 已于 2026-11-21 获授权解冻，不再是冻结站。
+  // 冻结样例仍用 qianwen；活跃样例在 11-22 冷冻后改用 yuanbao
+  // （原用 stepfun，现已被冻结，样例不能再说谎）。
   assert.throws(
-    () => assertCandidatesAllowed(["stepfun", "chatglm", "qianwen"]),
+    () => assertCandidatesAllowed(["yuanbao", "chatglm", "qianwen"]),
     /候选集含冻结平台 \[qianwen\]/,
   );
 });
 
 test("候选集全活跃时放行，逐个可用的策略都写清楚", () => {
-  const rows = assertCandidatesAllowed(["stepfun", "kimi"]);
+  const rows = assertCandidatesAllowed(["yuanbao", "chatglm"]);
   assert.equal(rows.length, 2);
   assert.ok(rows.every((r) => r.allowed === true && r.unfrozenBy === null));
 });

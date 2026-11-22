@@ -39,9 +39,20 @@
 
 **只有 D3 才能对用户说「这个范例跑通了」。** D1/D2 只能说「零件成立」「链路曾转起来」。
 
-这条纪律的代价是诚实：按此口径，**范例一（白名单 5 站内）与范例三达到 D3**
-（范例三的 D3 早于 2026-10-23 就已成立，只是此前没有一份把四步骤串起来的取证文档），
-范例二停留在 D1+D2，范例四为 D0。
+这条纪律的代价是诚实：按此口径，**范例一、范例二与范例三达到 D3**
+（范例三的 D3 早于 2026-10-23 就已成立，只是此前没有一份把四步骤串起来的取证文档；
+范例二的 D3 是 2026-11-22 接线后新拿到的，见 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`），
+范例四为 D0。
+
+> **2026-11-22 范围校准**：上面的 D3 结论不变，但范例一的**白名单范围已两次扩容**——
+> 11-19 deepseek 解冻（5 → 6 站）、11-21 longcat 解冻（6 → 7 站，授权仅只读探针）。
+> 本表 §2 / §2.1 中的「5 站」是 **2026-11-18 的历史验收范围**，数字保留供追溯；
+> 当前范围与「全量」结案口径见 §2.1 末尾。
+> 2026-11-22 又在当前 HEAD `a9430c4` 重跑了一次：6 站 **4/6 PASS**，两站站点侧失败
+> （`RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md`）——历史 6/6 与本轮 4/6 不可混写。
+> **同日用户裁定冷冻掉队站点**：白名单 **7 → 4 站**（就是 4/4 PASS 的那四站），
+> 「全量」定义域随之收为 4 站；stepfun / kimi / longcat 暂冻但 adapter 全保留，
+> 解冻条件逐站写在 `known_gaps.json` N81。
 
 ---
 
@@ -49,17 +60,22 @@
 
 | 范例 | 「跑通」判据（必须全部满足） | 当前档位 | 磁盘证据 | 卡点 | 责任方 |
 |---|---|---|---|---|---|
-| **一** 小红书测评（单平台 Pack） | ① 白名单内**每一站** ② 8/8 步全有产出 ③ `exec.success===true` ④ `precise` 模式 ⑤ 首句为真实模型回复 ⑥ 截图落 PNG 且 >1KB ⑦ JSON 回执可机检 | **D3**（范围=白名单 5 站） | `collaboration/results/RESULT-L2-ACTIVE5-NOV18-2026-11-18.md` §1：stepfun 589,546 B / yuanbao 674,286 B / chatglm 607,022 B / yiyan 715,883 B / kimi 573,579 B，均 8/8 `precise`，无 fail/timeout/not-run | **「全量」定义域未定**：仓内 11 个平台 adapter，白名单只放 5 个 | 用户裁定范围；登录态部分需用户扫码 |
-| **二** 多平台共创（三阶段） | 阶段 1 点按触发并发注入 → 阶段 2 `POST /api/consensus/generate` 返回共识 → 阶段 3 风格注入落产物 | **阶段 1 = D1**（代码在、未接线）<br>**阶段 2/3 = D2**（后端 API 可独立调通） | 阶段 1：`multi-platform-executor.js:45` 定义 / `:461` 导出 / `executeAll` 类内自调 `:370`；`src/` 全仓无 import；`dist/service-worker.js`、`dist/content-script.js` 各 0 命中；`public/popup.*` 无多平台 UI；`service-worker.js` 消息 switch 无分支<br>阶段 2/3：`docs/APPLICATION-EXAMPLES.md:126-160` 实测成立的字段面 | **阶段 1 无入口，无法点按**。N36 已裁定「标注未实现」并 closed——**closed 只表示「已诚实标注且有人守」，不表示能力可用** | 用户裁定：接线（2–3 人日 + 真机实证）或从实测范围移除 |
-| **三** 多 Agent ACK 协议 | `tasks register` → `dispatch` → `ack --task-id ... --ai ... --status ok` → `tasks update --status testing` → `receipt` 产出回执 → 看门狗判候选 → 一致性审计判 consistent | **D3**（实质早于 2026-10-23 就已成立；2026-11-18 补取证文档 + 纠正一次误判） | `collaboration/results/RESULT-EXAMPLE3-ACK-E2E-001.md`：`dispatch dispatched_count=1` → `ack` 输出 `X.ACK\|task=...\|status=ok\|...` → `receipt completed_count=1 / state_updated=true` → 审计 `consistent=19`，并经「状态行写错→mismatch=1」「移走产物→missing_result=1」「恢复→consistent=19、cmp IDENTICAL」三次反证。历史侧：`agent_ack_bridge_state.json` 20/20 带 `source=cli-ack` + `bridged_at` + `receipt_completed_at`，最早 2026-10-23 | 已无阻塞；**发现的 4 条缺陷中 N41/N42/N43 已修**，剩余 N44 绑定矛盾待裁定；另有 N45（守护进程弱化副本）待裁定 | 我；缺陷修复待用户裁定 |
-| **四** NotebookLM 深度研究 | REAL 模式下 `health_check()` 返回 True，且 `deep_research` 返回真实源 URL | **D0** | `ai_collab/integrations/notebooklm.py:51-52`：`TOOL_NAME_GET_HEALTH = "mcp__plugin_notebooklm__get_health"` + `hasattr(builtins, ...)` 探测——普通 Python 进程无此属性，REAL 直接抛 `ConnectionError`<br>`ai_collab/config/integration_flags.py:22`：`"notebooklm": IntegrationMode.FALLBACK` | **REAL 通路设计上就依赖宿主注入 `builtins`**，不是「代码 bug 待修」；且 NotebookLM 不在活跃五站白名单 | 需在具备 NotebookLM MCP 的宿主进程中验收；或从可验收项中移除 |
+| **一** 小红书测评（单平台 Pack） | ① 白名单内**每一站** ② 8/8 步全有产出 ③ `exec.success===true` ④ `precise` 模式 ⑤ 首句为真实模型回复 ⑥ 截图落 PNG 且 >1KB ⑦ JSON 回执可机检 | **D3**（历史 5 站 → 6 站 48/48 → 当前 **4 站白名单 4/4 PASS**） | 11-18 五站：`RESULT-L2-ACTIVE5-NOV18-2026-11-18.md` §1；11-19 六站 @ HEAD `7c27337`：`RESULT-FULL-REGRESSION-2026-11-19.md` §2（48/48）；11-21 活跃 7 站发送路径：`RESULT-MATRIX-REALSEND-2026-11-21.md` §2；**11-22 当前 HEAD `a9430c4` 六站重跑 4/6，其中四站 8/8：`RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md` §0** | **已无当前阻塞**：四站白名单 4/4 PASS（同一轮回执，无需重跑）；stepfun / kimi / longcat 按 N81 暂冻，adapter 保留；11 站全绿不作为验收口径 | 结案口径见 §2.1；三站解冻按 N81 逐站裁定 |
+| **二** 多平台共创（三阶段） | 阶段 1 点按触发并发注入 → 阶段 2 `POST /api/consensus/generate` 返回共识 → 阶段 3 风格注入落产物 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；历史 11-18 为阶段 1 = D1 / 阶段 2-3 = D2） | `RESULT-EXAMPLE2-MULTI-2026-11-22.md`；回执 `EXAMPLE2-MULTI-2026-11-22.json`：`ui_click=true`、`realResponseCount=3`、`failedPlatformCount=0`、`consensus.mode=real_chrome`、风格注入产物 11764 字、`problems=[]`、`verdict=PASS`。四路入口：`popup.html/popup.js` 勾选触发、`service-worker.js` 的 `EXECUTE_MULTI_PLATFORM` 分支、`multi-platform-targets.js` 4 活跃站白名单、翻转后的 `multiplatform-unwired.test.mjs` | **已无当前阻塞**：三站真机全链 PASS，冻结站未进生产目标；后端 fallback 模式不影响 `real_chrome` 来源判定。注意结论为工作区级（含 1 个未跟踪测试），不是 commit 级 | N36 closed 含义已升级为「入口已接 + D3 回执存在」；11-18「标注未实现」只是历史裁定，不再描述现状 |
+| **三** 多 Agent ACK 协议 | `tasks register` → `dispatch` → `ack --task-id ... --ai ... --status ok` → `tasks update --status testing` → `receipt` 产出回执 → 看门狗判候选 → 一致性审计判 consistent | **D3**（实质早于 2026-10-23 就已成立；2026-11-18 补取证文档 + 纠正一次误判） | `collaboration/results/RESULT-EXAMPLE3-ACK-E2E-001.md`：`dispatch dispatched_count=1` → `ack` 输出 `X.ACK\|task=...\|status=ok\|...` → `receipt completed_count=1 / state_updated=true` → 审计 `consistent=19`，并经「状态行写错→mismatch=1」「移走产物→missing_result=1」「恢复→consistent=19、cmp IDENTICAL」三次反证。历史侧：`agent_ack_bridge_state.json` 20/20 带 `source=cli-ack` + `bridged_at` + `receipt_completed_at`，最早 2026-10-23 | 已无阻塞；N41/N42/N43/N44/N45 均 closed（11-22 复核台账）。阶段 4 的「站点侧失败不重试」由 N79 单独跟踪，不阻塞本范例 | 我；无待裁定项 |
+| **四** NotebookLM 深度研究 | REAL 模式下 `health_check()` 返回 True，且 `deep_research` 返回真实源 URL | **D0** | `ai_collab/integrations/notebooklm.py:51-52`：`TOOL_NAME_GET_HEALTH = "mcp__plugin_notebooklm__get_health"` + `hasattr(builtins, ...)` 探测——普通 Python 进程无此属性，REAL 直接抛 `ConnectionError`<br>`ai_collab/config/integration_flags.py:22`：`"notebooklm": IntegrationMode.FALLBACK` | **REAL 通路设计上就依赖宿主注入 `builtins`**，不是「代码 bug 待修」；11-22 已裁定为 **D0 明确不验收** | 已结案，不列入当前验收清单；若未来具备 NotebookLM MCP 宿主再重新立项 |
 
 ### 2.1 关于范例一的「全量」
 
 > **2026-11-19 更新**：用户已授权解冻 deepseek，活跃白名单 **5 → 6 站**
 > （见 `RESULT-DEEPSEEK-UNFREEZE-2026-11-19.md` §1）。本表与本节的「白名单 5 站」
 > 是 **2026-11-18 的历史验收范围**，数字不改写；deepseek 的首轮回归另记在 RESULT 里。
-> 「全量」的定义域因此也变了：当前是 6 站，不再是 5 站。
+> 「全量」的定义域因此也变了：当时是 6 站，不再是 5 站。
+>
+> **2026-11-22 更新**：11-21 用户授权解冻 longcat，白名单 **6 → 7 站**，但授权范围**仅限只读探针**
+> （见 `RESULT-UNFREEZE-LONGCAT-2026-11-21.md` §1）。`platform-freeze.mjs` 的
+> `ACTIVE_PLATFORM_IDS` 当前 7 站、`AB_PLATFORMS` 已清空（N25 的 A/B 命题退役）。
+> 下方表格的「当时白名单」指 11-18 的范围；结案口径见本节末尾。
 
 11 个 adapter 中，除**当时**白名单 5 站外的 6 站各有**不同性质**的阻塞，不能统一说「还没测」：
 
@@ -67,9 +83,9 @@
 |---|---|---|---|
 | qianwen | 用户裁定移出白名单 | **政策** | `platform-freeze.mjs:7-9`（有防范非人类操作机制，2026-11-18 改判换成 stepfun） |
 | deepseek | **已解冻的活跃站**（11-19 用户授权）；仍不是 A/B 实验对象 | **政策** | `platform-freeze.mjs` `ACTIVE_PLATFORM_IDS` 已含它、`FROZEN_AB_PLATFORMS` 已移除；`RESULT-DEEPSEEK-UNFREEZE-2026-11-19.md` §1。N25 的 A/B 收口结论不变 |
-| longcat | 冻结 A/B 样本，**仍是实验对象** | **政策** | `platform-freeze.mjs` `AB_PLATFORMS`（当前唯一在跑的 A/B 对象）；`FROZEN_AB_PLATFORMS`（现在只剩它） |
-| ChatGPT | `bot_check` HTTP 403 | **平台侧不可控** | `RESULT-REAL-MACHINE-REACHABILITY-2026-10-26.md:68` |
-| Claude.ai | `bot_check` HTTP 403 + 「安全验证」 | **平台侧不可控** | 同上 `:69` |
+| longcat | **已解冻的活跃站**（11-21 用户授权，**仅限只读探针**）；A/B 命题已退役 | **政策** | `platform-freeze.mjs` `ACTIVE_PLATFORM_IDS` 已含它，`FROZEN_AB_PLATFORMS` 与 `AB_PLATFORMS` 均已清空；`RESULT-UNFREEZE-LONGCAT-2026-11-21.md` §7.1 |
+| ChatGPT | `bot_check` HTTP 403；11-20 复核为 Cloudflare 人机验证，**零 L2 回执** | **平台侧不可控** | `RESULT-REAL-MACHINE-REACHABILITY-2026-10-26.md:68`；`known_gaps.json` N59 的 11-20 归类 |
+| Claude.ai | `bot_check` HTTP 403 + 「安全验证」，**零 L2 回执** | **平台侧不可控** | 同上 `:69`；N59 的 11-20 归类 |
 | gemini | 不在白名单，无近期真机记录 | **未排期** | `platform-freeze.mjs` 未提及；仅在历史 `fiveSites` 名单中出现 |
 
 > 上表行号 2026-11-19 校准过一次（B1 拆分 `AB_PLATFORMS` 时 `platform-freeze.mjs`
@@ -79,11 +95,18 @@
 > 名单、且确实做过 A/B），`AB_PLATFORMS` 记的是**这一轮的实验设计**。解冻某站会让前者
 > 缩表，但后者的增删由实验进度决定——两者混用一个常量，解冻时计划会静默缩水。
 
-**结论**：把「范例一全量跑通」理解成「11 站全绿」是**不可达**的——其中 2 站是平台侧 403，
-不是本项目能解的。可行的口径只有两种，**必须由用户选定一种**，否则这句话永远无法结案：
+**结论**：把「范例一全量跑通」理解成「11 站全绿」是**不可达**的——chatgpt / claude 卡
+Cloudflare 且一份 L2 回执都没有，gemini / qianwen 非活跃，不是本项目的待跑清单。
 
-- 口径 A（窄）：「全量」= 白名单 5 站 ⇒ **已达成 D3**，无需再跑；
-- 口径 B（宽）：「全量」= 白名单 5 站 + 用户可提供登录态的站（如 chatgpt/claude 登录后可能绕开 403）⇒ 需用户配合扫码/登录。
+> **2026-11-22 结案（替代原「口径 A / B 二选一」）**：白名单两次扩容后，原来的
+> 「5 站 / 追加登录站」二选一已过期。当前唯一可复核的说法是：
+> **11-22 用户裁定冷冻后，「全量」定义域收为 4 站白名单
+> （yuanbao / chatglm / yiyan / deepseek），4/4 PASS——就是当前 HEAD `a9430c4` 同一轮回执，
+> 无需重跑。** 历史口径全部保留但不混算：11-19 六站 48/48 @ `7c27337`、
+> 11-22 六站 4/6（stepfun 404 / kimi 额度耗尽）、longcat 仅只读探针授权。
+> 三站暂冻与逐站解冻条件见 `known_gaps.json` N81；11 站全绿不作为验收口径。
+> 离线门禁：扩展 857/857、矩阵 109/125 / 0 failed / 16 skipped、治理 pytest 14 passed、
+> openspec 6 passed、全量变异 221/221 全杀（冷冻后复跑结果见 §7）。
 
 ---
 
@@ -91,8 +114,8 @@
 
 | 范例 | `APPLICATION-EXAMPLES.md` 判档原文 | 本表口径 | 差异说明 |
 |---|---|---|---|
-| 一 | 「引擎能力成立」 | D3（5 站内） | 原表口径**偏低**：五站 5/5 PASS 已是端到端证据，不该只说「引擎能力成立」 |
-| 二 | 「幂等/策略链成立」 | 阶段 1 = D1，阶段 2/3 = D2 | 原表用「策略链成立」掩盖了阶段 1 无入口；已由 N36 修订注单独标注 |
+| 一 | 「引擎能力成立」（原文已改为 D3） | D3（历史 5 站 → 6 站 48/48 → 当前 7 站白名单） | 原表口径**偏低**：五站 5/5 PASS 已是端到端证据，不该只说「引擎能力成立」；11-22 已回填至主表 |
+| 二 | 「幂等/策略链成立」（原文已改为 D3） | **D3**（11-22 接线 + 三站真机回执） | 原表用「策略链成立」掩盖了阶段 1 无入口；11-18 先由 N36 修订注标注，11-22 接线后已回填至主表 |
 | 三 | 「看门狗/审计/补票成立」 | **D3**（早于 2026-10-23 成立） | 原表三个词都是**组件名**，不是链路结论——但这次不是原表口径偏低，而是**我最初误判为 D1**。误判根因见下 |
 | 三〔自纠〕 | — | — | 我最初判 D1 的理由是「18 条任务 `ai` 字段全 null ⇒ 无身份留痕」。**该字段根本不存在**（真名 `ai_type`，20/20 非空）；`dict.get()` 对不存在的键静默返回 `None`，我把「键名写错」读成了「数据为空」，**凭空造出一个缺陷**。复核后：历史闭环 20/20 完整，`agent_ack_bridge_state.json` 带 `source=cli-ack` / `bridged_at` / `receipt_completed_at`，最早 2026-10-23。已回溯修正 result 与 N43/N42 的叙述基础 |
 | 四 | 「fallback 与跨源验证成立；REAL 仍待 MCP 接入」 | D0 | 原表已如实说 REAL 待接入，本表补上**根因行号**并判定为 D0 而非「待办」 |
@@ -124,13 +147,16 @@
 | ~~1~~ | ~~**范例三端到端 ACK 流 + 回执**~~ | ~~无~~ | ✅ **已完成 2026-11-18**：补取证文档 `RESULT-EXAMPLE3-ACK-E2E-001.md`，跑出 4 条偏差（N41–N44）。**档位未变（D3 早已成立）**——本轮纠正的是我先前的 D1 误判 |
 | ~~2~~ | ~~修 N41（结果文件章节门禁互斥）~~ | ~~需先裁定以 PROTOCOL 还是以代码为准~~ | ✅ **已完成 2026-11-18**：以 PROTOCOL §7.4 为准，两处门禁收敛为 `ai_collab/result_file_contract.py` 一份判据；缺回滚现在两处都拦 |
 | ~~3~~ | ~~修 N42（cancelled 要产物 / ACK 后停 testing 双网漏）~~ | ~~无~~ | ✅ **已完成 2026-11-18**：产物要求按状态分流（只有 completed 强制），新增不依赖终态的 `ack_without_artifact` 扫描；8 条绊线 + 5 条变异全被杀死 |
-| 4 | 范例一口径裁定（口径 A / B） | 用户一句话 | 口径 A：结案；口径 B：追加登录站实测 |
-| 5 | 范例二去向裁定（接线 / 移出） | 用户决策 + 2–3 人日 | 接线：D1 → D3；移出：范围收缩 |
-| 6 | 范例四定性（可验收项 / 移出） | 需 NotebookLM MCP 宿主 | D0 维持，但改为「明确不验收」 |
-| 7 | N44（主执行者绑在 unavailable provider） | 用户裁定绑定策略 | 不改档位，但真正启用三 agent 前必须解决 |
+| ~~4~~ | ~~范例一口径裁定（口径 A / B）~~ | ~~用户一句话~~ | ✅ **2026-11-22 结案**：白名单先扩容后冷冻（7 → 4 站），二选一过期；按 §2.1 的历史范围 + 当前 4 站口径结案，11 站全绿不作为验收口径 |
+| ~~5~~ | ~~范例二去向裁定（接线 / 移出）~~ | ~~用户决策 + 2–3 人日~~ | ✅ **2026-11-22 结案**：用户授权接线后四路入口全部落地，三站真机 E2E PASS（`RESULT-EXAMPLE2-MULTI-2026-11-22.md`），**档位由 D1 升至 D3**；11-18「标注未实现」是当时的历史裁定 |
+| ~~6~~ | ~~范例四定性（可验收项 / 移出）~~ | ~~需 NotebookLM MCP 宿主~~ | ✅ **2026-11-22 裁定**：D0 = 条件不备（`notebooklm.py:51-52` 依赖宿主注入 `builtins`，`integration_flags.py:22` 为 FALLBACK），**明确不验收**；组件级 fallback 证据保留，不算缺陷、不再列为待办 |
+| ~~7~~ | ~~N44（主执行者绑在 unavailable provider）~~ | ~~用户裁定绑定策略~~ | ✅ **2026-11-22 复核台账**：N44 / N45 均 closed，不改档位 |
 
-> 排序理由：第 1 项是**唯一不依赖任何外部条件的**，已完成——「四范例全没跑通」这句话的
-> 适用范围已从 4 个缩到 3 个，且过程本身检验出 ACK 协议与文档描述的 4 处偏差（登记为 N41–N44）。
+> 排序理由：第 1 项是**唯一不依赖任何外部条件的**，已完成——过程检验出 ACK 协议与文档
+> 描述的 4 处偏差（N41–N44）。**2026-11-22 全表结案**，7 项均有结论：
+> 范例一 / 二 / 三 D3、范例四 D0（明确不验收）。
+> 按「只有 D3 支持说跑通」的口径，四范例里跑通的是 **3 个**，不是 4 个。
+> 范例二的 D3 是 11-22 用户授权接线后新拿到的，不是把 11-18 的 D1 改个说法。
 
 ---
 
@@ -155,3 +181,7 @@
 | 2026-11-18 | **N42 关闭**：审计的产物要求按状态分流（completed 必须、failed/blocked 允许但须留原因、cancelled 不要求），并新增「已 ok ACK 却无产物」的非终态扫描（报 `ack_without_artifact`）。顺带发现并修掉守护进程里一份会覆写同一报告的弱化副本（登记 N45，看门狗空壳仍待裁定） |
 | 2026-11-18 | **N41 关闭**：结果文件章节契约收敛为 `ai_collab/result_file_contract.py` 唯一实现，判据从「字面 `## ` 子串」改为「标题语义匹配」（H2–H4 / 允许编号 / 允许复合标题 / 须以同义词开头）；回执桥保留本地副本并由测试逐字对账。缺 `## 回滚` 从「两处放行」变为「两处报错」。三条变异全被杀死 |
 | 2026-11-18 | **自纠**：我最初把范例三判为 D1，理由是「18 条任务 `ai` 字段全 null」。该字段不存在（真名 `ai_type`，20/20 非空），`dict.get()` 静默返回 `None` 被我读成「无身份」。复核确认历史闭环 20/20 完整、最早 2026-10-23 ⇒ **范例三早就是 D3**，本轮不提档，只补取证文档与纠错 |
+| 2026-11-22 | **进展回填 + 全量核实 + 当前 HEAD 重跑 + 冷冻裁定**：范围 5 → 6 站（11-19 48/48）→ 7 站（11-21 longcat 只读探针）→ **4 站（11-22 冷冻裁定）**。按真机工件重建 kimi/yiyan fixture，矩阵由 2 failed 变 **0 failed / 16 skipped**（SKIP 不是 PASS）。真机重跑 4/6（`RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md`），四站 8/8；N81 登记冷冻与解冻条件。§5 第 4/5/7 项标完成，结案口径见 §2.1 |
+| 2026-11-22 | **冷冻落地**：`ACTIVE_PLATFORM_IDS` 7 → 4；白名单测试断言与候选样例同步（不删断言只换样例），变异锚注入点随首项改为 yuanbao、`expectTest` 改 4 站。白名单测试 16/16、扩展 857/857、矩阵 109/125 / 0 failed / 16 skipped、openspec 6 passed；全量变异冷冻后复跑 **221/221 全杀** |
+| 2026-11-22 | **全表结案**：§5 第 6 项裁定——范例四 D0 明确不验收（依赖宿主注入 MCP，非代码缺陷），组件级 fallback 证据保留。至此 7 项行动全部有结论；四范例按本表口径 D3 = 2 个 |
+| 2026-11-22 | **范例二接线提档（用户「授权接范例二」）**：四路入口落地（popup / SW 消息分支 / 4 活跃站生产目标 / 翻转绊线），阶段 1 复用生产 `SEND_TO_AI`，零真实回复拒绝 mock 回落。三站真机 E2E PASS：`RESULT-EXAMPLE2-MULTI-2026-11-22.md` + `EXAMPLE2-MULTI-2026-11-22.json`（`real_chrome`、3 真实回复、0 失败）。§1 / §2 主表 / §3 对账 / §5 第 5 项同步改为 D3，**跑通数 2 → 3**；N36 closed 含义升级为「入口已接 + D3 回执存在」 |

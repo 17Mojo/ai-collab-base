@@ -275,6 +275,18 @@
       <button id="export-output-btn" class="btn-primary" data-testid="export-output-btn">导出 JSON</button>
     </section>
 
+    <!-- 多平台共创面板（2026-11-22 接线，N36） -->
+    <section id="multi-platform-panel" class="panel" data-testid="multi-platform-panel" aria-labelledby="multi-platform-title">
+      <h3 id="multi-platform-title">多平台共创</h3>
+      <div id="multi-platform-options" class="studio-options" data-testid="multi-platform-options"></div>
+      <div class="studio-focus">
+        <input type="text" id="multi-platform-topic" data-testid="multi-platform-topic" placeholder="同一 prompt，并发注入所选平台" />
+      </div>
+      <button id="execute-multi-platform-btn" class="btn-primary" data-testid="execute-multi-platform-btn" disabled>并发注入并共创</button>
+      <div id="multi-platform-status" class="status-area" data-testid="multi-platform-status" role="status" aria-live="polite"></div>
+      <pre id="multi-platform-result" class="output-text" data-testid="multi-platform-result" hidden></pre>
+    </section>
+
     <!-- Studio 产物生成面板 -->
     <section id="studio-panel" class="panel" data-testid="studio-panel" aria-labelledby="studio-panel-title">
       <h3 id="studio-panel-title">Studio 产物生成</h3>

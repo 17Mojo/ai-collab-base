@@ -5,7 +5,7 @@
  *   1. `tests/adapter-matrix/adapter-test-runner.js` 的 PLATFORMS（模拟层）
  *   2. `tests/real-machine/dom-contract-probe.mjs` 的 PLATFORMS（真机层，**只 3 家**）
  *   3. `src/content/content-script.js` 的 PLATFORM_CONFIGS（生产层，16 个 hostname）
- *   4. `src/background/multi-platform-executor.js` 的 platformUrls（生产层，10 个）
+ *   4. `src/background/multi-platform-targets.js` 的 MULTI_PLATFORM_TARGETS（生产层，2026-11-22 起只列活跃站）
  *
  * 四份拷贝之间会漂移，而且**漂移是静默的**：真机探针那份只登记 3 家，
  * 于是 deepseek / kimi / longcat / qianwen / yiyan / yuanbao / chatglm
@@ -28,6 +28,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 
 import { PLATFORMS, allHostnames, getPlatform } from "./platforms.mjs";
+import { ACTIVE_PLATFORM_IDS } from "./real-machine/platform-freeze.mjs";
+import { MULTI_PLATFORM_TARGETS } from "../src/background/multi-platform-targets.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXT_ROOT = resolve(HERE, "..");
@@ -44,17 +46,6 @@ function parseContentScriptHostnames(source) {
   const block = source.match(/const PLATFORM_CONFIGS\s*=\s*\{([\s\S]*?)\n\};/);
   assert.ok(block, "content-script.js 里应能找到 PLATFORM_CONFIGS");
   return [...block[1].matchAll(/"([^"]+)"\s*:/g)].map((m) => m[1]);
-}
-
-/**
- * 从 `src/background/multi-platform-executor.js` 里解析 platformUrls 的键。
- * @param {string} source
- * @returns {string[]}
- */
-function parseExecutorHostnames(source) {
-  const block = source.match(/const platformUrls\s*=\s*\{([\s\S]*?)\n\s*\};/);
-  assert.ok(block, "multi-platform-executor.js 里应能找到 platformUrls");
-  return [...block[1].matchAll(/'([^']+)'\s*:/g)].map((m) => m[1]);
 }
 
 /**
@@ -114,25 +105,21 @@ test("登记表 hostname 与 content-script 的 PLATFORM_CONFIGS 完全一致", 
   assert.deepEqual(extra, [], `content-script.js 多出这些 hostname：${extra.join(", ")}`);
 });
 
-test("multi-platform-executor 的 platformUrls 不含登记表之外的域名", () => {
-  const source = readFileSync(join(EXT_ROOT, "src", "background", "multi-platform-executor.js"), "utf-8");
-  const actual = new Set(parseExecutorHostnames(source));
+test("多平台生产目标不含登记表之外的域名", () => {
+  const actual = new Set(MULTI_PLATFORM_TARGETS.flatMap((t) => t.hostnames));
   const expected = new Set(allHostnames());
-
   const extra = [...actual].filter((h) => !expected.has(h));
-  assert.deepEqual(extra, [], `multi-platform-executor.js 出现登记表之外的域名：${extra.join(", ")}`);
+  assert.deepEqual(extra, [], `multi-platform-targets.js 出现登记表之外的域名：${extra.join(", ")}`);
 });
 
-test("multi-platform-executor 的 platformUrls 未覆盖全部平台——如实记账，不假装齐全", () => {
-  // 该文件目前是**死代码**（无人 import），只覆盖 10/16 个 hostname。
-  // 本断言把这条既成事实钉住：如果将来有人补齐了它，本测试会提醒更新这条记账。
-  const source = readFileSync(join(EXT_ROOT, "src", "background", "multi-platform-executor.js"), "utf-8");
-  const actual = new Set(parseExecutorHostnames(source));
-  const missing = allHostnames().filter((h) => !actual.has(h));
-  assert.ok(
-    missing.length > 0,
-    "multi-platform-executor.js 现在覆盖了全部 hostname——请更新本测试的记账与相关文档",
-  );
+test("多平台生产目标只覆盖活跃站（冻结站不进执行器）", () => {
+  // 2026-11-22 接线后判据翻转：不再要求「未覆盖全部平台」，而是要求
+  // 「恰好等于活跃白名单」。多平台入口绝不能成为冻结站重新被碰的后门。
+  const actual = MULTI_PLATFORM_TARGETS.map((t) => t.id).sort();
+  assert.deepEqual(actual, [...ACTIVE_PLATFORM_IDS].sort());
+  for (const id of ["stepfun", "kimi", "longcat", "qianwen"]) {
+    assert.ok(!actual.includes(id), `冻结站 ${id} 不得出现在多平台生产目标里`);
+  }
 });
 
 // ---------------------------------------------------------------------------

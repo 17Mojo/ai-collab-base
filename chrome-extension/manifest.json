@@ -38,7 +38,8 @@
     "https://longcat.ai/*",
     "https://longcat.chat/*",
     "https://chat.deepseek.com/*",
-    "https://studio.stepfun.com/*"
+    "https://studio.stepfun.com/*",
+    "http://127.0.0.1:8000/*"
   ],
   "background": {
     "service_worker": "src/background/service-worker.js",

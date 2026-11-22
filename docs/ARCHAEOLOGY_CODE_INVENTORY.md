@@ -58,15 +58,19 @@
   - `on_error` / `on_timeout` 错误跳转
   - `_buildPrompt()`：模板替换，优先使用 runtime_overrides 白名单字段
 
-**`chrome-extension/src/background/multi-platform-executor.js`**（460 行 · ⚠️ **未接线**，见台账 N36）
-> 本清单描述的是它的**内部能力**，不是可用功能：`src/` 全仓 0 个 import、构建产物各 0 命中、
-> popup 无多平台勾选 UI、service-worker 无对应消息分支。文件头有 `@unwired` 标记块写明启用步骤。
-- `MultiPlatformExecutor` 类：多平台并发执行器（规划态）
-  - Phase 1：并发注入（`injectToAllPlatforms`），同时向所有 tab 发送 prompt，不等待响应
-  - Phase 2：轮询收集（`collectResponses`），每 2 秒检查 typing 状态，max 60 秒
-  - `executeAll()`：完整并发流程
-  - `executeFullWorkflow()`：多平台执行 → Backend consensus → Soul injection 三阶段
-  - 支持批量打开平台 tab（10 个平台 URL 已硬编码）
+**`chrome-extension/src/background/multi-platform-executor.js`**（353 行 · ✅ **2026-11-22 已接线**，见台账 N36 与 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`）
+> 本清单描述它的**当前能力**：popup 勾选触发 → `EXECUTE_MULTI_PLATFORM` 消息分支 → 本执行器 →
+> `/api/consensus/generate` → `/api/soul/inject`。四路入口（popup / service-worker / 4 活跃站白名单 /
+> 翻转后的绊线）同时存在；三站真机 E2E PASS 见 `EXAMPLE2-MULTI-2026-11-22.json`。
+> 〔历史〕11-18 时它还是 `@unwired` 规划态（`src/` 0 import、构建产物 0 命中、popup 无 UI），
+> 已由用户 11-22「授权接范例二」消解。
+- `MultiPlatformExecutor` 类：多平台并发执行器（可用）
+  - Phase 1：`injectToAllPlatforms()` 向活跃站标签并发发送生产消息 `SEND_TO_AI` 并等待真实响应（默认超时 180000 ms）；
+    旧实现自造的 `INJECT_TEXT + GET_LATEST_RESPONSE` 已删除（content-script 无该分支，是「代码在但跑不通」的根因之一）
+  - `collectResponses()`：把并发结果整理成后端 `real_responses` 形状（`platform` / `content` / `duration` / `messageCount`）
+  - `executeAll()`：完整并发流程；`findPlatformTabs()` 按生产目标白名单匹配活跃站域名
+  - `executeFullWorkflow()`：多平台执行 → Backend consensus → Soul injection 三阶段；零真实回复时直接抛错，**拒绝回落 mock 共识**
+  - 目标站来自 `multi-platform-targets.js` 的 4 个活跃站（yuanbao / chatglm / yiyan / deepseek），冻结站不进生产入口
 
 **`chrome-extension/src/background/notebooklm-packexecutor-bridge.js`**（748 行）
 - 桥接 NotebookLM MCP 与 Pack Executor

@@ -24,6 +24,11 @@ import StepFunAdapter from "../platforms/stepfun-adapter.js";
 import PackExecutor from "./pack-executor.js";
 import NotebookLMPackExecutorBridge from "./notebooklm-packexecutor-bridge.js";
 import { DEFAULT_PACKS } from "./default-packs.js";
+// 范例二接线（2026-11-22，用户授权）：多平台共创的三段流水线入口。
+// 目标白名单在 multi-platform-targets.js 里镜像当前活跃站，冻结站不进执行器。
+import MultiPlatformExecutor from "./multi-platform-executor.js";
+import MultiPlatformBackendClient from "./multi-platform-backend-client.js";
+import { resolvePlatformAdapters } from "./multi-platform-targets.js";
 
 // 平台适配器注册表 — 11 个平台全部注册
 // key: URL 中匹配的域名片段（用于 getAdapter() 的 url.includes(platform) 匹配）
@@ -50,6 +55,8 @@ const adapters = {
 
 // Pack 执行器实例
 let packExecutor = null;
+// 多平台共创执行器实例（与 PackExecutor 分开：一个发单站 Pack，一个并发注入多站）
+let multiPlatformExecutor = null;
 
 /**
  * 初始化扩展
@@ -59,6 +66,10 @@ function initialize() {
     `[Prompt Pack] Service Worker initialized — ${Object.keys(adapters).length} platform adapters registered`,
   );
   packExecutor = new PackExecutor();
+  multiPlatformExecutor = new MultiPlatformExecutor(
+    resolvePlatformAdapters(adapters),
+    new MultiPlatformBackendClient(),
+  );
   // Pack 的事实源是 storage，执行器得自己同步过去。
   // 失败不致命：storage 读不到时执行器就是空的，报 "Pack not found"，
   // 比静默用一个错的 Pack 强。
@@ -423,6 +434,34 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       console.log("[Prompt Pack] Settings updated:", Object.keys(message.settings || {}));
       sendResponse({ success: true });
       break;
+
+    // 范例二阶段 1 + 2 + 3 的生产入口（2026-11-22 接线）。
+    // 回执里的 platformExecution 带每站真实回复，consensus 的 mode 必须是 real_chrome；
+    // 任何一步失败都 success:false，不许只回「已触发」。
+    case "EXECUTE_MULTI_PLATFORM":
+      if (!multiPlatformExecutor) {
+        sendResponse({ success: false, error: "多平台执行器未初始化" });
+        break;
+      }
+      (async () => {
+        try {
+          const result = await multiPlatformExecutor.executeFullWorkflow(
+            message.topic || message.prompt,
+            {
+              platformIds: message.platformIds,
+              timeout: message.timeout,
+              soulProfile: message.soulProfile || "dongyuhui",
+            },
+          );
+          sendResponse({
+            success: result.failedPlatformCount === 0,
+            result,
+          });
+        } catch (error) {
+          sendResponse({ success: false, error: error.message });
+        }
+      })();
+      return true;
 
     default:
       sendResponse({ error: "Unknown message type" });

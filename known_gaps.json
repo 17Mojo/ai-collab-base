@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-21",
+  "updated_at": "2026-11-22",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -750,7 +750,8 @@
       "id": "N36",
       "priority": "P1",
       "status": "closed",
-      "title": "范例二「多平台并发注入」的执行器是死代码：无任何生产入口，popup 也没有多平台 UI",
+      "title": "🔧 2026-11-22 已接线：范例二多平台执行器历史缺陷（2026-11-18 零生产入口、popup 无 UI）",
+      "updated_at": "2026-11-22",
       "reader": "读 `docs/APPLICATION-EXAMPLES.md` 范例二并打算照做的人——文档阶段 1 写的是 `findPlatformTabs → Promise.allSettled 并发注入`，读者会去找「多平台执行模式」的勾选界面，找不到；以及任何对外说「AI Collab Base 支持多平台 AI 共创」的人——阶段 1 这一步在磁盘上完全没有入口，只有阶段 2/3 的后端 API 可独立调用。",
       "where": [
         "chrome-extension/src/background/multi-platform-executor.js:45（class MultiPlatformExecutor 定义；条目初记 :16，已按 2026-11-18 文件变长重核）",
@@ -761,11 +762,15 @@
         "chrome-extension/dist/service-worker.js / dist/content-script.js（MultiPlatformExecutor 命中数：各 0）",
         "chrome-extension/public/popup.html / popup.js（多平台勾选 UI 命中数：各 0）",
         "chrome-extension/tests/multiplatform-unwired.test.mjs（配套绊线，4 条用例）",
-        "docs/APPLICATION-EXAMPLES.md 范例二 阶段 1（〔修订注〕已改为「规划态」并指向本条）"
+        "docs/APPLICATION-EXAMPLES.md 范例二 阶段 1（〔修订注〕已改为「规划态」并指向本条）",
+        "🔧 2026-11-22 接线新增：chrome-extension/src/background/multi-platform-targets.js（活跃站镜像）",
+        "🔧 2026-11-22 接线新增：chrome-extension/src/background/multi-platform-backend-client.js（real_responses / soul 客户端）",
+        "🔧 2026-11-22 接线新增：chrome-extension/public/popup.html + popup.js 的多平台面板与 EXECUTE_MULTI_PLATFORM 消息",
+        "🔧 2026-11-22 接线新增：chrome-extension/tests/multiplatform-executor.test.mjs（行为测试）"
       ],
-      "detail": "四路证据一致指向「代码在、未接线」：① 类只在自身文件内定义（:45）与导出（:461）；② `executeAll` 唯一调用点在同一类的 :370，属类内自调用；③ `chrome-extension/src/` 下没有任何文件 import 它；④ 构建产物 `dist/service-worker.js`、`dist/content-script.js` 各 0 命中——打包器不会把未引用的模块打进产物，0 命中即证明它没进运行时。另查 popup：`popup.html` / `popup.js` 对 multi / 多平台 / checkbox / executeAll 的命中数均为 0，说明连触发界面都不存在。因此范例二的阶段 1 不是「跑不通」，是「没有入口」。",
-      "impact": "① 文档描述与磁盘能力不符，读者按文档去找多平台执行模式必然落空；② 对外若宣称「多平台 AI 共创」，属于无法点按验证的能力，与本项目 disk-truth 口径冲突；③ 这段代码会持续被误认为「现成能力」，后续维护者可能去修一个从未被调用的实现；④ 范例二整条链路的实证只能覆盖阶段 2/3，阶段 1 恒为空白。",
-      "fix": "已按裁定处置（2026-11-18，用户裁定方向 ②「标注未实现」：不删代码、暂不接线）：\n① **代码侧标记**：`multi-platform-executor.js` 文件头加 `@unwired` 标记块，内含四路现状证据、「多平台并发共创是规划态，不是可用功能」的显式结论、「要启用它必须同时做三件事」（service-worker 加消息分支 + popup 加勾选/触发 UI → 删标记并同步改文档与本条 → 跑绊线）、以及「为什么保留而不删除」的理由（阶段 2/3 是实盘能力，阶段 1 是它们的入口，删掉等于扔掉接线说明书）。\n② **文档侧降级**：`docs/APPLICATION-EXAMPLES.md` 范例二阶段 1 的〔修订注〕改为「已裁定，规划态」，写明标记位置、绊线与行号（:45/:461），保留「无法点按触发」的事实陈述；「涉及文件」小节给该文件加 ⚠️ 规划态标注。\n③ **绊线**：新增 `chrome-extension/tests/multiplatform-unwired.test.mjs`（4 条用例）。核心判据是**标记与现状必须互相印证**——未接线必须带 `@unwired`，已接线必须不带；任一方向不一致即红。另三条分别断言：标记块必须写明 N36、未接线时 src/ 零引用（防半接线）、范例二文档说法与代码现状一致。\n④ **变异验证**：4 个变异全部被对应用例杀死——接线但不删标记 → 用例 1/3/4 红；删标记但仍无入口 → 1/2 红；完整接线但文档未改 → 仅 4 红、2/3 正确 skip；文档谎称可用 → 仅 4 红。\n⑤ **顺带修掉一个自造的反向脆弱**：初版用例 2/3 无条件要求「标记在、零引用」，将来若正常接线并删标记会**永久红**——已改为接线时 skip，避免绊线变成拦路石。\n残余事实（裁定的代价，不是缺陷）：阶段 1 仍无法点按触发，「多平台 AI 共创」在磁盘上仍非可用能力；本条 closed 只表示「已诚实标注且有人守」，不表示能力可用。\n附属建议（未做，属 N38 范围）：范例二与两份 plan 里的门禁编号口径问题另见 N38。",
+      "detail": "【历史事实，2026-11-22 已回溯更正；以下旧证据仍保留供追溯】四路证据一致指向「代码在、未接线」：① 类只在自身文件内定义（:45）与导出（:461）；② `executeAll` 唯一调用点在同一类的 :370，属类内自调用；③ `chrome-extension/src/` 下没有任何文件 import 它；④ 构建产物 `dist/service-worker.js`、`dist/content-script.js` 各 0 命中——打包器不会把未引用的模块打进产物，0 命中即证明它没进运行时。另查 popup：`popup.html` / `popup.js` 对 multi / 多平台 / checkbox / executeAll 的命中数均为 0，说明连触发界面都不存在。因此范例二的阶段 1 不是「跑不通」，是「没有入口」。🔧 2026-11-22 用户授权接线后，四路入口已同时落地：popup 勾选/触发、service-worker 消息分支、生产目标白名单、翻转后的绊线；旧的「没有入口」结论只描述 2026-11-18 当时的磁盘状态，不是现状。",
+      "impact": "【历史影响；2026-11-22 接线后已消解】① 文档描述与磁盘能力不符，读者按文档去找多平台执行模式必然落空；② 对外若宣称「多平台 AI 共创」，属于无法点按验证的能力，与本项目 disk-truth 口径冲突；③ 这段代码会持续被误认为「现成能力」，后续维护者可能去修一个从未被调用的实现；④ 范例二整条链路的实证只能覆盖阶段 2/3，阶段 1 恒为空白。",
+      "fix": "已按裁定处置（2026-11-18，用户裁定方向 ②「标注未实现」：不删代码、暂不接线）：\n① **代码侧标记**：`multi-platform-executor.js` 文件头加 `@unwired` 标记块，内含四路现状证据、「多平台并发共创是规划态，不是可用功能」的显式结论、「要启用它必须同时做三件事」（service-worker 加消息分支 + popup 加勾选/触发 UI → 删标记并同步改文档与本条 → 跑绊线）、以及「为什么保留而不删除」的理由（阶段 2/3 是实盘能力，阶段 1 是它们的入口，删掉等于扔掉接线说明书）。\n② **文档侧降级**：`docs/APPLICATION-EXAMPLES.md` 范例二阶段 1 的〔修订注〕改为「已裁定，规划态」，写明标记位置、绊线与行号（:45/:461），保留「无法点按触发」的事实陈述；「涉及文件」小节给该文件加 ⚠️ 规划态标注。\n③ **绊线**：新增 `chrome-extension/tests/multiplatform-unwired.test.mjs`（4 条用例）。核心判据是**标记与现状必须互相印证**——未接线必须带 `@unwired`，已接线必须不带；任一方向不一致即红。另三条分别断言：标记块必须写明 N36、未接线时 src/ 零引用（防半接线）、范例二文档说法与代码现状一致。\n④ **变异验证**：4 个变异全部被对应用例杀死——接线但不删标记 → 用例 1/3/4 红；删标记但仍无入口 → 1/2 红；完整接线但文档未改 → 仅 4 红、2/3 正确 skip；文档谎称可用 → 仅 4 红。\n⑤ **顺带修掉一个自造的反向脆弱**：初版用例 2/3 无条件要求「标记在、零引用」，将来若正常接线并删标记会**永久红**——已改为接线时 skip，避免绊线变成拦路石。\n残余事实（裁定的代价，不是缺陷）：阶段 1 仍无法点按触发，「多平台 AI 共创」在磁盘上仍非可用能力；本条 closed 只表示「已诚实标注且有人守」，不表示能力可用。\n⑥ 🔧 2026-11-22 用户授权接线后的回溯处置：`popup.html` / `popup.js` 新增多平台勾选、prompt 输入与触发按钮；`service-worker.js` 新增 `EXECUTE_MULTI_PLATFORM` 分支并调用 `MultiPlatformExecutor.executeFullWorkflow()`；`multi-platform-targets.js` 镜像 4 个活跃站（`yuanbao/chatglm/yiyan/deepseek`），冻结站不进生产目标；`multi-platform-backend-client.js` 用 `real_responses` 与 `profile_name` 调后端；阶段 1 从自造 `INJECT_TEXT + GET_LATEST_RESPONSE` 改为复用生产 `SEND_TO_AI`。`@unwired` 已删除，绊线翻转为「四路入口必须同时存在」。本条 closed 的含义升级为「入口已接、绊线已翻转」，D3 仍以真机三阶段回执为准。\n附属建议（未做，属 N38 范围）：范例二与两份 plan 里的门禁编号口径问题另见 N38。",
       "found_at": "2026-11-18",
       "appended_evidence": [
         "import 计数：`grep -rn 'multi-platform-executor\\|MultiPlatformExecutor' chrome-extension/src/` 排除自身文件后为 0 条。",
@@ -778,8 +783,16 @@
         "变异清单与结果：M1 在 service-worker 追加 import 但保留标记 → not ok 1/3/4（接线未销标记被逮）；M2 删除 @unwired 但代码仍无入口 → not ok 1/2（谎称已接被逮）；M3 接线+删标记但文档未改 → 仅 not ok 4，2/3 正确 SKIP；M4 文档把「未接线」改成「已接线」而代码无入口 → 仅 not ok 4。四个变异无存活。",
         "变异过程中发现的测试缺陷（已修）：初版用例 2/3 无条件断言，若将来合规接线会永久红；改为 `t.skip()` 于 wired 分支后重跑，M3 下正确 skip 而非 fail。",
         "变异已固化进 `chrome-extension/tests/real-machine/mutation-check.mjs`（不再是一次性手工验证）：新增 3 条锚——service-worker 接 import 但保留标记 / popup 长出「多平台」UI 但无执行器 / 删掉标记行但无入口，全部由「标记与接线现状必须互相印证」杀死；`MUTATION_TESTFILE=multiplatform-unwired.test.mjs` 单跑 3/3，全量 `node tests/real-machine/mutation-check.mjs` → **159/159 被杀死**（原 156 + 本 3 条）。",
-        "判据收紧（2026-11-18 变异过程中发现）：初版用 `implRaw.includes(\"@unwired\")` 判定标记，但文件头「启用三件事」正文里也引用了一次该 token ⇒ 只删标记行、留下正文提及，绊线仍认为「标记在」，即最该响的时候不响。已改为只认行首标记行 `/^\\s*\\*\\s*@unwired\\b/m`。"
-      ],
+        "判据收紧（2026-11-18 变异过程中发现）：初版用 `implRaw.includes(\"@unwired\")` 判定标记，但文件头「启用三件事」正文里也引用了一次该 token ⇒ 只删标记行、留下正文提及，绊线仍认为「标记在」，即最该响的时候不响。已改为只认行首标记行 `/^\\s*\\*\\s*@unwired\\b/m`。",
+        "🔧 2026-11-22 接线落地：`node --test tests/multiplatform-unwired.test.mjs tests/multiplatform-executor.test.mjs` → 8/8 pass；`npm run build` 成功，`dist/service-worker.js` 命中 `executeFullWorkflow`，翻转绊线的产物探测用例 pass。",
+        "🔧 2026-11-22 绊线翻转：`multiplatform-unwired.test.mjs` 从「必须带 @unwired」改为「四路入口必须同时存在」；变异锚同步改为「拆 service-worker 分支 / popup 改发错误 type / 目标白名单混入 stepfun / 零真实回复回落 mock」。旧的三条 N36 变异锚因 find 字符串已随代码退役，不做静默保留。",
+    "🔧 2026-11-22 行为守护：`multiplatform-executor.test.mjs` 证明①冻结站标签页开着也不进目标；②并发消息类型是生产 `SEND_TO_AI`；③真实回复原样进入 `real_responses`；④零真实回复直接失败，不许 mock 回落。",
+    "🔧 2026-11-22 最终 D3 回执：`collaboration/results/RESULT-EXAMPLE2-MULTI-2026-11-22.md` + `collaboration/results/real-machine-runs/evidence/EXAMPLE2-MULTI-2026-11-22.json`：`ui_click=true`、realResponseCount=3、failedPlatformCount=0、`consensus.mode=real_chrome`、风格注入 11764 字、`problems=[]`、`verdict=PASS`。三站 yuanbao/chatglm/yiyan 真实回复逐条入 JSON，冻结站零出现。N36 closed 的最终含义升级为「入口已接 + D3 回执存在」。",
+    "🔧 2026-11-22 门禁复跑：`npm test` 862/862（受跟踪 74 / 运行 75 / 未跟踪 1，非 commit 级）；适配器矩阵 109/125 / 0 failed / 16 skipped；治理 pytest 3 份 14 passed；`openspec validate --all` 6 passed；变异锚单文件预检 1/1 杀死；全量变异 223/223 全杀、0 存活、EXIT=0（锚撞车修复后复跑；收尾 `.mutation-tmp/` 残留 245 文件为沙箱 safe-delete 阈值所致，gitignore 内，不影响结论）。",
+    "🔧 2026-11-22 变异锚自纠：`mutation-check.mjs` 第 4 条新锚的 find 原写旧变量名 `platformResults?.aiResponses.length`，重写后的执行器实际变量名为 `platformExecution.aiResponses.length`；检查器对找不到片段会报错并计入 survivors（非静默跳过），已修正并单文件预检确认有效。",
+    "🔧 2026-11-22 变异锚撞车自纠（首次全量复跑发现）：新增 `setMultiPlatformStatus()` 后 popup.js 出现两处同名 `item.textContent = text;`；旧 N20 锚用 `String.replace` 只替换第一处，变异打到新代码而 N20 守护用例测的是 Studio 状态区 ⇒ 锚存活。已给两条锚各带 `studioStatusEl.appendChild(item)` / `multiPlatformStatusEl.appendChild(item)` 上下文使其唯一，并新增多平台状态区测试 + 专属锚；`MUTATION_TESTFILE=extension-wiring.test.mjs` 单文件复检 30/30 全杀。",
+    "🔧 2026-11-22 文档同步：`docs/EXAMPLE-ACCEPTANCE-MATRIX.md` 与 `docs/APPLICATION-EXAMPLES.md` 的范例二行均改为 D3，四范例跑通数由 2 更新为 3。"
+  ],
       "closed_at": "2026-11-18"
     },
     {
@@ -1650,6 +1663,25 @@
       "fix": "（待办）查清 4 个泄漏会话的来源；`stolen` 时补写前一持有者的 release 记录。",
       "created_at": "2026-11-21",
       "closed_at": "2026-11-21"
+    },
+    {
+      "id": "N81",
+      "title": "站点冷冻治理：stepfun / kimi / longcat 暂时移出真机白名单，活跃站收至 4 站以先跑通全流程",
+      "status": "closed",
+      "priority": "P2",
+      "category": "治理 / 平台范围",
+      "reader": "① 跑真机回归的人 —— 白名单从 7 站变 4 站，别再把 stepfun/kimi/longcat 写进候选集；② 看到这三站不再出现就以为「adapter 已删 / 站点永久退役」的人 —— 生产支持全部保留，冻结的只是真机白名单；③ 未来要重新纳入这三站的人 —— 必须按本条的解冻条件逐站裁定，不能拿本条当通用授权。",
+      "where": [
+        "chrome-extension/tests/real-machine/platform-freeze.mjs (ACTIVE_PLATFORM_IDS)",
+        "chrome-extension/tests/platform-freeze.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs",
+        "docs/APPLICATION-EXAMPLES.md",
+        "docs/EXAMPLE-ACCEPTANCE-MATRIX.md"
+      ],
+      "detail": "## 2026-11-22 用户裁定原文（摘要）\n\n> 「暂行影响 项目进展的站点 可以采取 暂时冷冻 的处理方式，3 个以上的活跃站点 我认为就足够应付测试了，不要把推进项目全量范例测试和开发的事情 跑偏了，要先完成全流程，至于过程中掉队的 站点可以在全流程跑通后再慢慢根据条件解冻。」\n\n### 保留 / 冷冻的判定依据\n\n| 站 | 处置 | 依据 |\n|---|---|---|\n| yuanbao / chatglm / yiyan / deepseek | **保留（4 站）** | 11-22 当前 HEAD `a9430c4` 真机重跑 8/8 全 PASS，`RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md` |\n| stepfun | **暂时冷冻** | 站点 HTTP 404 `/api/step.recsys.abtest.ABTestService/AssignAllVariant`，1/2 步；N79 复现，站点侧 |\n| kimi | **暂时冷冻** | 服务端 `resource_exhausted / REASON_QUOTA_EXCEEDED`，1/2 步；额度耗尽，站点侧（N72 的检测机制正确工作） |\n| longcat | **暂时冷冻** | 无全量 8/8 能力；11-21 解冻授权**仅限只读探针**，本就不该进全量回归范围 |\n\n### 边界（必须连读）\n\n- 冷冻的是**真机白名单**，不是生产 adapter：7 个 `src/platforms/*-adapter.js` 一个不删。\n- 4 站满足用户「3 个以上」的下限；这是**范围收缩以先完成全流程**，不是永久退役。\n- 不许用 `ALLOW_FROZEN=1` 变相放宽：那会在回执里留下 `unfrozenBy`，与「真活跃」可区分。\n- N79（stepfun 站点侧）与 N71（掉登录归因）**不因冷冻而关闭**；事实仍在，只是不再阻塞当前全流程。\n\n### 落地与门禁\n\n- `ACTIVE_PLATFORM_IDS` 7 → 4；测试断言同步（白名单计数 / 候选样例），**不删断言只换样例**。\n- 变异锚「把 qianwen 悄悄加进活跃白名单」的注入点跟随首项由 stepfun 改为 yuanbao，\n  `expectTest` 同步为 4 站——锚的 `find` 串随名单变化失效是本项目踩过的坑，必须同步查。\n- 副本实测（`/tmp/freeze-dryrun-2026-11-22`，只改常量）：白名单测试 3 条红，其余 30 条是副本绝对路径假红；\n  落地后白名单测试 16/16、扩展 857/857、矩阵 0 failed / 16 skipped、openspec 6 passed、全量变异 221/221 全杀（锚注入点同步后未静默失效）。\n\n### 2026-11-22 解冻前置评估（全流程跑通后回填；**不构成解冻授权**）\n\n**条件①已满足**：`RESULT-EXAMPLE2-MULTI-2026-11-22.md` 拿到三站真机 E2E PASS，按 `docs/EXAMPLE-ACCEPTANCE-MATRIX.md` 口径四范例为 3 D3 + 范例四 D0 明确不验收，可验收项全部 D3——「全流程跑通」这一前置条件成立。\n\n**条件②③仍缺，三站维持冷冻**：\n\n| 站 | 冻结时失败形态（磁盘证据） | 条件②需要的真机证据 | 条件③需要用户裁定 |\n|---|---|---|---|\n| stepfun | 站点 HTTP 404 `ABTestService/AssignAllVariant`，1/2 步（N79，`RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md` §0） | 同一路径 404 消失 + 8/8 全步产出 | 点名 stepfun + 允许范围 + 时间 |\n| kimi | `resource_exhausted / REASON_QUOTA_EXCEEDED`，1/2 步（同上） | 服务端额度恢复 + 8/8 全步产出 | 同上 |\n| longcat | 无全量 8/8 能力；11-21 授权仅限只读探针（`RESULT-UNFREEZE-LONGCAT-2026-11-21.md` §1） | 具备全量 8/8 能力（只读探针不可替代） | 同上，且须明确扩大到全量 |\n\n**解冻执行仍按既有四步**：① 用户裁定三要素落档 → ② openspec change 立项并 validate → ③ 同步 `ACTIVE_PLATFORM_IDS` / `platform-freeze.test.mjs` / `mutation-check.mjs` 锚 / `multi-platform-targets.js` / 两份范例文档 / 本条 → ④ 真机实证。不许用 `ALLOW_FROZEN=1` 代替解冻（回执留 `unfrozenBy`，与真活跃可区分）。",
+      "fix": "解冻条件（逐站裁定，不批量）：① 项目全流程跑通后；② 站点侧故障已恢复且有真机证据（stepfun 404 消失 / kimi 额度恢复 / longcat 具备全量 8/8 能力）；③ 用户给出点名平台 + 允许范围 + 时间的裁定原文；④ 按既有解冻流程同步常量、测试断言、变异锚、文档与规格，并补一次真机实证。四条缺一不可。",
+      "created_at": "2026-11-22",
+      "closed_at": "2026-11-22"
     }
   ]
 }

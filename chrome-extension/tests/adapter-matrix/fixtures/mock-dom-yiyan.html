@@ -38,10 +38,18 @@
   <!-- Fallback input -->
   <input type="text" style="display:none;" />
 
-  <!-- Send Button -->
-  <button type="submit" aria-label="发送" class="send-btn" data-send" data-role="send-button">
-    <svg><!-- send icon --></svg>
-  </button>
+  <!-- Send Button — 🔧 2026-11-22 按真机工件重建（N68）
+       证据：evidence/sendbtn-discover-2026-11-20.yiyan.json 的 bottomRight/ranked。
+       真实发送键是 img#ci-submit-button-ai（父元素 span.ci-submit-button，
+       类名 ci-submit-button-ai-active，图标 send-icon_1750678058000.svg）。
+       本站两态签名一致、没有 disabled 类，禁用靠「输入框有没有字」兜。
+       旧模板 button.send-btn 真机 0 命中，保留在下方作为负例。 -->
+  <span class="ci-submit-button">
+    <img id="ci-submit-button-ai" class="ci-submit-button-ai-active"
+         src="https://psstatic.cdn.bcebos.com/basics/chat/send-icon_1750678058000.svg"
+         alt="" data-focus-input="noAgain" data-role="send-button">
+  </span>
+  <button type="submit" aria-label="发送" class="send-btn" data-send></button>
 
   <!-- Typing Indicator -->
   <div class="loading" style="display:none;">

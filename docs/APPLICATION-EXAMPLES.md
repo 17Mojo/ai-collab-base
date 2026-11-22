@@ -1,6 +1,6 @@
-# AI Collab Base — 项目应用范例与交互过程详解（2026-11-18 修订版）
+# AI Collab Base — 项目应用范例与交互过程详解（2026-11-22 修订版）
 
-> **修订说明**：本文是《项目应用范例与交互过程详解》的修订版。原稿经四轮对账，凡与实盘不符处已改写；
+> **修订说明**：本文是《项目应用范例与交互过程详解》的修订版。原稿经六轮对账，凡与实盘不符处已改写；
 > 关键更正以 **〔修订注〕** 标出。命令、URL、字段名均可照抄运行。
 >
 > - **第一轮（2026-11-05）**：文件/命令面对账，`collaboration/results/RESULT-PACK-REALTEST-2026-11-05.md`。
@@ -15,8 +15,44 @@
 >   本轮另登记三条缺陷：N34（登录判据假阳性）、N35（冻结守卫日志误报）、N36（多平台执行器未接线）。
 >   **处置状态（回填）：** N34 / N35 已修并关闭；N36 按裁定「标注未实现」关闭——代码保留并在文件头加
 >   `@unwired` 标记，范例二阶段 1 降级为规划态，配套绊线 `tests/multiplatform-unwired.test.mjs`。
+>   **〔2026-11-22 回溯更正〕** 用户已授权接线，四路入口全部落地、`@unwired` 已删、绊线已翻转，
+>   三站真机 E2E PASS 见 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`；上面这段只描述 11-18 当时的状态。
 >
+> - **第五轮（2026-11-19 ~ 11-22，进展回填 + 全量核实）**：
+>   - 白名单两次扩容：`RESULT-DEEPSEEK-UNFREEZE-2026-11-19.md` 授权 deepseek 解冻（5 → 6 站，含真机验收）；
+>     `RESULT-UNFREEZE-LONGCAT-2026-11-21.md` 授权 longcat 解冻（6 → 7 站，**仅限只读探针**，
+>     不含 8 步 Pack / A/B）。`chrome-extension/tests/real-machine/platform-freeze.mjs`
+>     的 `ACTIVE_PLATFORM_IDS` 当前是 **7 站**，本文件下方的「五站/六站」均指当时的历史范围。
+>   - `RESULT-FULL-REGRESSION-2026-11-19.md`：在 HEAD `7c27337` 上 6 站端到端 **48/48 步全绿**、
+>     `errors=[]`、净 1067s；同一轮回执暴露 4 站（yuanbao / yiyan / kimi / chatglm）
+>     发送全靠 Enter 兜底（N68，已闭）。
+>   - `RESULT-MATRIX-REALSEND-2026-11-21.md`：27 份 L2 真机回执逐份归类，**活跃 7 站全部走按钮路径**；
+>     N59 关闭。该文同时回溯更正「11 站全走按钮」这一错误说法——chatgpt / claude 一份回执都没有，
+>     gemini / qianwen 非活跃；**adapter 文件数 ≠ 有证据的站数**。
+>   - **2026-11-22 本轮磁盘核实**（当前 HEAD `a9430c4`）：扩展 `npm test` **857/857**、
+>     受跟踪 **74/74**；适配器矩阵最初 **109/125 / 2 failed / 14 skipped**
+>     （Kimi / Yiyan 的 `getSendButton()` 返回 null，**N59 closed 不等于矩阵全绿**）——
+>     随后按 11-20 真机工件重建这两站的 mock fixture，复跑变 **0 failed / 16 skipped**；
+>     治理 pytest **14 passed**（须 `--basetemp` 指向新目录；默认跑会撞沙箱
+>     `sitecustomize.py` 的 `FileExistsError`，14 errors 全是环境缺陷，非产品缺陷）；
+>     `openspec validate --all` **6 passed / 0 failed**；全量变异 **221/221 全部被杀死**。
+>   - **2026-11-22 当前 HEAD 真机重跑**（`RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md`）：
+>     6 站 **4/6 PASS、28/48 步**；stepfun 站点 HTTP 404（N79 复现）、kimi 服务端额度耗尽，
+>     两站都是站点侧失败；六站均有 `button-clicked` 当场证据。
+>     ⚠️ **不能说「当前 HEAD 6 站全绿」**——11-19 的 6/6 仍是历史 HEAD `7c27337` 的证据。
+> - **第六轮（2026-11-22，站点冷冻裁定）**：用户裁定「3 个以上活跃站足够，先把全流程跑通，
+>   掉队站点全流程跑通后再按条件解冻」。活跃白名单 **7 → 4 站**
+>   （yuanbao / chatglm / yiyan / deepseek——即本轮 8/8 全过的四站）；
+>   stepfun（N79 站点 404）、kimi（服务端额度耗尽）、longcat（无全量 8/8 能力）**暂时冷冻**，
+>   生产 adapter 一个不删。台账 **N81** 登记裁定、边界与逐站解冻条件。
+> - **第七轮（2026-11-22，范例二接线提档）**：用户「授权接范例二」后，
+>   `multi-platform-executor.js` 删除 `@unwired`，popup / service-worker / 4 活跃站生产目标 /
+>   翻转绊线四路入口落地，阶段 1 复用生产 `SEND_TO_AI`，零真实回复拒绝 mock 回落。
+>   三站真机 E2E PASS（`RESULT-EXAMPLE2-MULTI-2026-11-22.md`），范例二阶段 1 从 D1 升至 D3。
+>   四范例现为 **3 个 D3 + 范例四 D0**。
+
 > 口径：**实测成立**（真机验证过）/ **代码层成立**（源码实证，未跑端到端）/ **规划态**（尚不存在，勿照抄）。
+> **机器判定 ≠ 人工验收**：`success:true` 只证明链路跑通且产出非空。
 
 ---
 
@@ -24,7 +60,26 @@
 
 场景描述：美妆品牌运营人员需要为新品口红撰写小红书测评笔记。可加载的示例 Pack 是 **`xiaohongshu-beauty-review`**（小红书美妆测评文案生成包 v2.0.0）。
 
-〔实测状态 — 2026-11-18〕本范例的**链路形态**已在活跃五站（stepfun / yuanbao / chatglm / yiyan / kimi）真机点按验证：5/5 PASS，每站 8/8 步、`precise` 投递、真实送出并取回模型回复。**但要注意被测 Pack 不是本节举例的这一只** —— 真机用的 `xiaohongshu-knowledge-creator`（8 步），本节举例的 `xiaohongshu-beauty-review` 是 6 步。结论只覆盖「单平台 Pack 工作流能跑通」，不覆盖这一只 Pack 的每一步。证据：`collaboration/results/RESULT-L2-ACTIVE5-NOV18-2026-11-18.md`。
+〔实测状态 — 2026-11-22 回填〕本范例的**链路形态**已有四轮真机证据，范围先扩后收：
+
+| 轮次 | 范围 | 结果 | 证据 |
+|---|---|---|---|
+| 2026-11-18 | 活跃五站 stepfun / yuanbao / chatglm / yiyan / kimi | 5/5 PASS，每站 8/8 步、`precise` 投递 | `RESULT-L2-ACTIVE5-NOV18-2026-11-18.md` |
+| 2026-11-19 | 六站（加 deepseek），HEAD `7c27337` | **6/6 PASS，合计 48/48 步、`errors=[]`、净 1067s**；`sendPath` 当场可观测 | `RESULT-FULL-REGRESSION-2026-11-19.md` |
+| 2026-11-21 | 活跃七站（加 longcat） | 发送路径全量归类：**活跃 7 站全部走按钮路径**（longcat 修复后 7/7 按钮；deepseek 沿用 11-20 `n68` 回执） | `RESULT-MATRIX-REALSEND-2026-11-21.md` |
+| 2026-11-22 | 当前 HEAD `a9430c4`，六站重跑 | **4/6 PASS**（yuanbao/chatglm/yiyan/deepseek 8/8）、28/48 步；stepfun 站点 404、kimi 额度耗尽；六站全 button 路径 | `RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md` |
+| 2026-11-22 | **冷冻后新白名单 = 上表四站** | 4/4 PASS（就是同一轮回执，无需重跑）；三站暂冻，adapter 保留 | `known_gaps.json` N81 / `platform-freeze.mjs` `ACTIVE_PLATFORM_IDS` |
+
+〔边界，必须连读〕① 被测 Pack 是 **`xiaohongshu-knowledge-creator`（8 步）**，不是本节举例的
+`xiaohongshu-beauty-review`（6 步）——结论覆盖「单平台 Pack 工作流能跑通」，**不覆盖本节这只 Pack 的每一步**。
+② 11-19 的 6/6 是在当时 HEAD 上拿的；**当前 HEAD `a9430c4` 已于 11-22 重跑，4/6 PASS**
+（两站失败均为站点侧），详见 `RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md`。
+③ longcat 的 11-21 解冻**只授权只读探针**，它的 `L2-longcat-auto-2026-11-21.sendbtn.json`
+虽是 `success:true` / 8/8（选择器修复后的验证），但**不属于 11-19 那轮 6 站全量回归**；
+历史 `step_8` 撞墙归因见 N56 / N77，**不得据此宣称 longcat 已完成全量回归**。
+④ **当前「全量」= 冷冻后的 4 站白名单，4/4 PASS**（同一轮回执，不必重跑）。
+11 站全绿不追：chatgpt / claude 卡 Cloudflare（零 L2 回执），gemini / qianwen 非活跃；
+stepfun / kimi / longcat 已按 N81 暂时冷冻，全流程跑通后再逐站按条件解冻。
 
 〔修订注〕原稿三处硬伤已改：① Pack 文件在 **`packs/templates/`**（2026-11-03 目录拆分自 examples/ 迁入），不在 `packs/examples/`；② pack_id 是**连字符** `xiaohongshu-beauty-review`；③ 该 Pack 是 **6 步工作流且全步无 `prompt_template`**，不是 3 步 prompt_injection 剧本——引擎支持分支/模板注入（见下），但这只 Pack 不用。
 
@@ -105,18 +160,21 @@
   - multi-platform-executor.js: findPlatformTabs → Promise.allSettled 并发注入
   - 每 2 秒轮询 typing 状态直至全部完成（60s+ 超时策略以 wait-policy 为准，
     默认稳定窗 8 秒防思考停顿误判），收集各平台响应文本
-      〔修订注 — 2026-11-18 已裁定，查 N36〕上面这三行是「规划态」，不是可用功能。
-      `MultiPlatformExecutor` 在 `multi-platform-executor.js:45` 定义、`:461` 导出，
-      但 `src/` 全仓无任何 import，`dist/service-worker.js` 与 `dist/content-script.js`
-      各 0 命中，`public/popup.html` / `popup.js` 也没有多平台勾选 UI，
-      `service-worker.js` 的消息 switch 同样没有对应分支。
-      也就是说：阶段 1 目前无法点按触发，属于「代码在、未接线」。
-      代码不删（阶段 2 / 3 是实盘能力，阶段 1 是它们的入口），但已按裁定在文件头加
-      `@unwired` 显式标记，写明现状证据与「启用必须同时做三件事」；
-      `chrome-extension/tests/multiplatform-unwired.test.mjs` 是配套绊线，
-      「接线了但本文没改」或「标记删了但仍无入口」都会让它变红。
-      阶段 2 / 阶段 3 的后端 API 可独立调用（下面两段实测成立），
-      但「多平台并发注入」这一步走不通。读本文时请勿据此认为多平台共创已可用。
+      〔修订注 — 2026-11-22 已接线，查 N36〕2026-11-18 曾因零生产入口把上面三行标为占位描述；
+      用户 11-22 授权接线后已落地三件入口：
+      `public/popup.html` / `popup.js` 增加活跃站勾选、prompt 输入与「并发注入并共创」按钮；
+      `service-worker.js` 增加 `EXECUTE_MULTI_PLATFORM` 消息分支并调用 `MultiPlatformExecutor.executeFullWorkflow()`；
+      `multi-platform-targets.js` 把生产目标镜像为当前 4 个活跃站，冻结站不进入口。
+      阶段 1 改为复用生产 `SEND_TO_AI` 路径并发发送（原先自造的 `GET_LATEST_RESPONSE`
+      在内容脚本里没有分支，已删除），真实回复直接进入阶段 2 的 `real_responses`。
+      `@unwired` 标记已删除；`chrome-extension/tests/multiplatform-unwired.test.mjs`
+      从「必须带标记」翻转为「四路入口必须同时存在」，拆任一路都会红。
+      〔2026-11-22 核实〕当前 HEAD `a9430c4` 之后的工作区已完成接线；
+      N36 closed 的含义从「已诚实标注且有人守」升级为「入口已接、绊线已翻转」。
+      〔2026-11-22 D3 回执已落地〕三站真机 E2E PASS，见 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`
+      与 `EXAMPLE2-MULTI-2026-11-22.json`（`ui_click=true`、3 真实回复、`mode=real_chrome`、
+      风格注入 11764 字、`verdict=PASS`）。范例二整链按 `docs/EXAMPLE-ACCEPTANCE-MATRIX.md`
+      口径为 **D3**，四范例已有 3 个 D3。
 
 ┌─────────────────────────────────────────────────────────────┐
 │  阶段 2: 后端共识提取                                        │
@@ -159,8 +217,10 @@ Body: { "consensus": "<共识文本>", "profile_name": "dongyuhui" }
 ```
 
 ### 涉及文件
-- `chrome-extension/src/background/multi-platform-executor.js` — 多平台执行（⚠️ 规划态，`@unwired` 未接线，见 N36）
-- `chrome-extension/tests/multiplatform-unwired.test.mjs` — 上述「未接线」状态的绊线
+- `chrome-extension/src/background/multi-platform-executor.js` — 多平台执行（2026-11-22 已接线，见 N36）
+- `chrome-extension/src/background/multi-platform-targets.js` / `multi-platform-backend-client.js` — 活跃站镜像 / 共识与风格 API 客户端
+- `chrome-extension/public/popup.html` / `popup.js` — 多平台勾选与触发入口
+- `chrome-extension/tests/multiplatform-unwired.test.mjs` — 四路入口同时存在的翻转绊线
 - `local-backend/app/api/consensus.py` / `soul.py` — 共识/风格 API（前缀 `/api/consensus`、`/api/soul`）
 - `ai_collab/engines/consensus_engine.py` / `soul_injection_engine.py` — 双引擎
 - `local-backend/app/db/style_db.py` — 风格预设库（含 dongyuhui）
@@ -245,6 +305,8 @@ $ python3 -m ai_collab.cli orchestration status   # 绑定状态 + 角色 + 命�
     `python3 -m ai_collab.cli check`。把守护进程升格为 apply 需单独裁定。
     同文件 `--once` 路径（真实 CLI 入口）的一致性审计也已改为委托
     `result_consistency_audit.py`，不再自带弱化副本。
+  〔2026-11-22 核实〕台账 N43 / N44 / N45 均 closed；范例三 D3 档位维持，
+  证据仍是 `RESULT-EXAMPLE3-ACK-E2E-001.md` 的三次反证。本轮只核实台账状态，未重跑该链路。
   - result_consistency_audit.run_terminal_result_consistency_audit:
     终态任务 vs result_file 对账 + 「已 ACK 却无产物」扫描
     （默认产物路径 collaboration/results/RESULT_{task_id}.md，实测成立）
@@ -284,6 +346,10 @@ $ python3 -m ai_collab.cli orchestration status   # 绑定状态 + 角色 + 命�
    - IntegrationMode: MOCK / FALLBACK（生产默认）/ REAL
    - connect() 做 MCP 健康检查；不可用时 FALLBACK 回退 Mock（实测成立）
      〔修订注〕REAL 通路需 notebooklm-mcp 在线，未配好前请以 fallback 行为为准
+     〔2026-11-22 核实〕D0 未变，并已裁定为 **明确不验收**（不列入当前验收清单，
+     不再作为待办）：REAL 依赖宿主注入 MCP，当前环境不具备，属条件不备而非代码缺陷。
+     N59 收口时另查明 chatgpt / claude 卡 Cloudflare 人机验证、零 L2 回执——那是平台侧
+     环境限制，与 NotebookLM REAL 通路是两回事，不能互相顶替证据。
    - query_knowledge(topic, context?) → {query, response, sources, timestamp, mode}
      〔修订注〕mock 层返回固定假源（document1.pdf 等），原稿的 fragment_1/2/3
      真实片段是 REAL 通路的期望形态；`notebooklm_cache.py` 相似度缓存**不存在**
@@ -406,22 +472,38 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 
 ## 总结：六大范例 × 实测判档
 
-> ⚠️ **本表的「实测判档」列描述的是「组件各自成立」，不是「整条链路跑通」。**
-> 两者差距可以很大——本仓已有「文件在、符号在、单测在、零生产入口」的先例（N36 / N31）。
+> ⚠️ **本表的「实测判档」列自 2026-11-22 起采用 D0/D1/D2/D3 口径，不是 adjective 式的
+> 「组件成立」**——此前那套形容词式措辞会把「文件在、符号在、单测在、零生产入口」写成能力可用
+> （N36 / N31 就是先例）。注意 D1/D2 仍不等于「跑通」：
 > 要回答「这个范例到底跑通了没有」，请查 **`docs/EXAMPLE-ACCEPTANCE-MATRIX.md`**：
 > 那里把「跑通」拆成 D0 条件不备 / D1 组件级 / D2 链路级 / D3 端到端留回执四档，
 > 逐范例给出判据、磁盘证据、卡点与责任方。**只有 D3 支持说「跑通了」。**
 
-| 范例 | 核心能力 | 实测判档 |
-|---|---|---|
-| 小红书测评 | 单平台 Pack 工作流 | 引擎能力成立；示例 Pack 形态以本文为准（6 步无模板） |
-| 多平台共创 | 并发注入 → 共识 → 风格注入 | 幂等/策略链成立；共识=拼接合并，字段名以本文为准 |
-| 多 Agent 开发 | ACK 闭环 | 看门狗/审计/补票成立；A.RUN↔X.RUN 以本文映射为准 |
-| 深度研究 | NotebookLM + 多源聚合 | fallback 与跨源验证成立；REAL 已打通共识 provider（Ollama 真模型），NotebookLM REAL 仍待 MCP 接入 |
-| Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入；快照无哈希 |
-| Pack 管理 | 校验/评分/版本/兼容 | 校验/评分/版本比较成立；publish/install/upgrade 2026-11-05 落地实测成立 |
+| 范例 | 核心能力 | 实测判档 | 2026-11-22 核实 |
+|---|---|---|---|
+| 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；**当前 4 站白名单 4/4 PASS** @ `a9430c4`） | 冷冻后「全量」= 4 站，不必再追站点；三站暂冻（N81）adapter 保留；11 站全绿不作为验收口径 |
+| 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；历史为阶段 1 = D1 / 阶段 2-3 = D2） | `RESULT-EXAMPLE2-MULTI-2026-11-22.md`：popup 点按 → 3 站真实回复 → `mode=real_chrome` → 风格注入 11764 字；N36 closed 含义已升级；结论为工作区级，非 commit 级 |
+| 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证） | N43/N44/N45 均 closed；本轮未重跑链路 |
+| 深度研究 | NotebookLM + 多源聚合 | **D0 明确不验收**（REAL 依赖宿主注入 MCP） | 11-22 结案，不列入验收清单；fallback / 多源聚合的组件级证据保留 |
+| Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入（D3 候选） | 11-18 已装四项 ON；本轮未复核宿主 `~/.claude/settings.json` |
+| Pack 管理 | 校验/评分/版本/兼容 | publish/install/upgrade 于 2026-11-05 落地实测成立 | 未变 |
 
 > 更正溯源：`RESULT-PACK-REALTEST-2026-11-05.md`（文件/命令面）、
 > `RESULT-RUNTIME-REALTEST-2026-11-05.md`（运行时行为）、
-> `RESULT-REALPATH-MARKET-CLI-2026-11-05.md`（REAL 通路 + 市场 CLI 落地）。
+> `RESULT-REALPATH-MARKET-CLI-2026-11-05.md`（REAL 通路 + 市场 CLI 落地）、
+> `RESULT-L2-ACTIVE5-NOV18-2026-11-18.md`（五站首轮）、
+> `RESULT-DEEPSEEK-UNFREEZE-2026-11-19.md`（白名单 6 站）、
+> `RESULT-FULL-REGRESSION-2026-11-19.md`（6 站全量 + 发送路径发现）、
+> `RESULT-UNFREEZE-LONGCAT-2026-11-21.md`（白名单 7 站）、
+> `RESULT-MATRIX-REALSEND-2026-11-21.md`（活跃 7 站按钮路径 + 「11 站」回溯更正）、
+> `RESULT-N71-VERDICT-CALIBER-2026-11-21.md`（掉登录归因，N71 降 P3）、
+> `RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md`（当前 HEAD 六站重跑 4/6）、
+> `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（范例二接线 + 三站真机 E2E PASS D3）。
 > 发现新漂移请开条目追加实测。
+
+> **范例一「全量」结案口径（2026-11-22）**：`docs/EXAMPLE-ACCEPTANCE-MATRIX.md` §2.1
+> 曾要求用户在「口径 A（白名单 5 站）/ 口径 B（追加登录站）」中裁定。白名单已两次扩容，
+> 该二选一已过期。**用户 11-22 裁定冷冻后，当前「全量」= 4 站白名单，4/4 PASS**
+>（同一轮回执，无需重跑）；历史 6 站 48/48（11-19 @ `7c27337`）与六站 4/6（11-22 @ `a9430c4`）
+> 都保留作追溯，不再混算。三站暂冻的解冻条件逐站写在 `known_gaps.json` N81；
+> 11 站全绿不作为验收口径。

@@ -33,10 +33,15 @@
   <!-- Fallback textarea -->
   <textarea style="display:none;"></textarea>
 
-  <!-- Send Button -->
-  <button type="submit" aria-label="发送消息" class="send-btn" data-role="send-button">
-    <svg><!-- send icon --></svg>
-  </button>
+  <!-- Send Button — 🔧 2026-11-22 按真机工件重建（N68）
+       证据：evidence/sendbtn-discover-2026-11-20.kimi.json 的 transitions/ranked。
+       真实发送键是 div.send-button-container（36×36，内含 svg.iconify.send-icon[name=Send]），
+       空态带独立 disabled 类、生成中带 stop 类。旧模板 button.send-btn 真机 0 命中。
+       旧形状保留在下方作为负例，守护 adapter 不退回模板选择器。 -->
+  <div class="send-button-container" data-role="send-button">
+    <svg class="iconify send-icon" name="Send" role="img"><!-- send icon --></svg>
+  </div>
+  <button type="submit" aria-label="发送消息" class="send-btn"></button>
 
   <!-- Loading / Typing Indicator -->
   <div class="loading" style="display:none;">

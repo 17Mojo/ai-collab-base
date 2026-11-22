@@ -43,6 +43,11 @@
  * 生产平台清单 `tests/platforms.mjs` 管「有哪些平台」，本文件管
  * 「这一轮允许碰哪些」，两者刻意分离。
  *
+ * 2026-11-22 用户裁定（**覆盖上面 11-19 / 11-21 的历史状态**）：为免项目推进
+ * 被站点侧故障带偏，暂时冷冻 stepfun / kimi / longcat，活跃白名单收至 4 站。
+ * 保留站是当天真机 4/4 PASS 的站；三站冷冻的是真机白名单，不是生产 adapter。
+ * 解冻须逐站重新裁定，条件与流程见下方 ACTIVE_PLATFORM_IDS 注释。
+ *
  * ## 解冻
  *
  * 只有一个显式开关 `ALLOW_FROZEN=1`，且必须由**用户明确授权**后才能在
@@ -50,20 +55,24 @@
  * 「谁在什么时候解冻过」要能从磁盘复核，不能靠聊天记录。
  */
 
-/** 当前允许真机动作的 6 个活跃平台（顺序无关，别处不许复制）。 */
+/**
+ * 当前允许真机动作的 4 个活跃平台（顺序无关，别处不许复制）。
+ *
+ * ⚠️ 2026-11-22 用户裁定「暂时冷冻掉队的站点，先把全流程跑通」：
+ *   - 保留 yuanbao / chatglm / yiyan / deepseek —— 11-22 在当前 HEAD `a9430c4`
+ *     上四站全部 8/8 PASS（`RESULT-EXAMPLE-FULL-RERUN-2026-11-22.md`）；
+ *   - 移出 stepfun（站点 404，N79）、kimi（服务端额度耗尽）、
+ *     longcat（无全量 8/8 能力，11-21 解冻授权仅限只读探针）。
+ *   三站**暂时冷冻**，不是退役：生产 adapter 全部保留，冻结的是真机白名单。
+ *   解冻条件：全流程跑通后按各站自身条件重新裁定；必须逐站走显式授权，
+ *   不许用 `ALLOW_FROZEN=1` 变相放宽（那会在回执里留下 unfrozenBy 痕迹）。
+ *   历史裁定仍见 RESULT-DEEPSEEK-UNFREEZE-2026-11-19 / RESULT-UNFREEZE-LONGCAT-2026-11-21。
+ */
 export const ACTIVE_PLATFORM_IDS = Object.freeze([
-  "stepfun",
   "yuanbao",
   "chatglm",
   "yiyan",
-  "kimi",
   "deepseek",
-  // ⚠️ 2026-11-21 用户授权解冻 longcat（**只跑只读探针**，不含 8 步 Pack / A/B）。
-  //   解冻的唯一实际用途：让 `conv-id-probe.mjs` 能连上站、让人能登录一次
-  //   （longcat 没有 cookie ⇒ 不登录探针给不出结论）。
-  //   见 `openspec/changes/unfreeze-longcat/` 与
-  //   `collaboration/results/RESULT-UNFREEZE-LONGCAT-2026-11-21.md`。
-  "longcat",
 ]);
 
 /** 本轮 A/B 待验证、但当前**冻结**的样本（写进方案，不许跑）。 */

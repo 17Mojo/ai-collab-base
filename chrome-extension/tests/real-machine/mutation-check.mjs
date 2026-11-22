@@ -829,10 +829,21 @@ const MUTATIONS = [
     name: "N20：状态行渲染回退 innerHTML（错误串注入复辟）",
     why: "response.error / error.message 是消息层可控串——回 innerHTML 就是错误面注入复辟",
     target: "public/popup.js",
-    find: "  item.textContent = text;",
-    replace: "  item.innerHTML = text;",
+    find: "  item.textContent = text;\n  studioStatusEl.appendChild(item);",
+    replace: "  item.innerHTML = text;\n  studioStatusEl.appendChild(item);",
     testFile: "extension-wiring.test.mjs",
     expectTest: "错误串（response.error / error.message）含 HTML",
+  },
+  {
+    name: "N20：多平台状态区渲染回退 innerHTML（2026-11-22 接线新注入面）",
+    why:
+      "范例二接线新增的 multi-platform-status 同样渲染后端 error 与通信 error.message；" +
+      "回 innerHTML 等于新开一个注入面。find 带 appendChild 上下文，避免与 Studio 状态区的同名行撞车",
+    target: "public/popup.js",
+    find: "  item.textContent = text;\n  multiPlatformStatusEl.appendChild(item);",
+    replace: "  item.innerHTML = text;\n  multiPlatformStatusEl.appendChild(item);",
+    testFile: "extension-wiring.test.mjs",
+    expectTest: "多平台状态区错误串含 HTML 时不得被解析",
   },
   // ── N11：孤儿 pack_id 残留可见化（2026-11-09）──────────────────
   {
@@ -1274,12 +1285,12 @@ const MUTATIONS = [
   // ── 平台冻结守卫（用户 2026-11-11 红线的代码级落地）──────────
   {
     name: "把 qianwen 悄悄加进活跃白名单（未授权放宽）",
-    why: "白名单被放宽就等于替用户解冻；冻结平台会被真机驱动照跑，红线形同虚设。⚠️ 2026-11-21：原锚用 longcat 做样例，而 longcat 当日已获授权解冻 ⇒ 锚失去原义 ⇒ 改用**仍未授权**的 qianwen",
+    why: "白名单被放宽就等于替用户解冻；冻结平台会被真机驱动照跑，红线形同虚设。⚠️ 2026-11-22：11-21 后 longcat、11-22 后 stepfun/kimi 均已冷冻，锚的注入点必须跟随新白名单首项 yuanbao；qianwen 是唯一从未获授权的站，仍作放宽样例",
     target: "real-machine/platform-freeze.mjs",
-    find: 'export const ACTIVE_PLATFORM_IDS = Object.freeze([\n  "stepfun",',
-    replace: 'export const ACTIVE_PLATFORM_IDS = Object.freeze([\n  "qianwen",\n  "stepfun",',
+    find: 'export const ACTIVE_PLATFORM_IDS = Object.freeze([\n  "yuanbao",',
+    replace: 'export const ACTIVE_PLATFORM_IDS = Object.freeze([\n  "qianwen",\n  "yuanbao",',
     testFile: "platform-freeze.test.mjs",
-    expectTest: "白名单恰好是 7 个活跃站",
+    expectTest: "白名单恰好是 4 个活跃站",
   },
   {
     name: "冻结平台不再被硬闸门拒绝（默认放行）",
@@ -2121,44 +2132,52 @@ const MUTATIONS = [
     testFile: "platform-freeze.test.mjs",
     expectTest: "N35 回归：冻结但未解冻 ⇒ 不打（旧实现会在这里误报）",
   },
-  // ── 未接线状态绊线（N36：MultiPlatformExecutor 是规划态，不是可用功能）──
-  // 注意方向：这两条模拟的是「接线了但没销标记」，是绊线最该响的那个方向。
+  // ── 已接线状态绊线（N36：2026-11-22 用户授权接线后判据翻转）──
+  // 现在守护的是「四路入口同时存在」：service-worker / popup / 目标白名单 / 文档。
+  // 拆掉任一路都必须红，否则就是半接线——比明确未接线更坏。
   {
-    name: "把多平台执行器接进 service-worker，但保留 @unwired 标记（N36）",
+    name: "拆掉 service-worker 的 EXECUTE_MULTI_PLATFORM 消息分支（N36 半接线）",
     why:
-      "这就是「改了代码没改文档」的现场：功能已经有入口，文件头却还在说「没有任何生产入口」，" +
-      "读的人会以为不能用；绊线必须当场变红，逼人去做启用三件事里的后两步",
+      "popup 还能点、执行器还在，但后台不接消息 ⇒ 用户点了没有任何反应。" +
+      "这正是旧实现「代码在、没入口」的翻版，绊线必须当场变红",
     target: "src/background/service-worker.js",
-    find: 'import PlatformAdapter from "../platforms/adapter.js";',
-    replace:
-      'import PlatformAdapter from "../platforms/adapter.js";\n' +
-      'import MultiPlatformExecutor from "./multi-platform-executor.js";',
+    find: '    case "EXECUTE_MULTI_PLATFORM":',
+    replace: '    case "EXECUTE_MULTI_PLATFORM_DISABLED":',
     testFile: "multiplatform-unwired.test.mjs",
-    expectTest: "标记与接线现状必须互相印证",
+    expectTest: "service-worker 必须接上 EXECUTE_MULTI_PLATFORM 并调用执行器",
   },
   {
-    name: "popup 长出多平台勾选 UI，但代码仍无生产入口（N36 半接线）",
+    name: "popup 改发一个不存在的消息类型（N36 半接线）",
     why:
-      "只做界面不接执行器，是比完全没做更糟的状态：用户点得到、点下去没反应。" +
-      "绊线要能看出「某一面已接线」并强制整体复核",
+      "界面还在，但点下去发到后台的是另一个 type ⇒ 前端「看起来接好了」而链路已断。" +
+      "静态判据要能看出这一面被拆掉",
     target: "public/popup.js",
-    find: "const packList = document.getElementById('packList');",
-    replace:
-      'const multiPlatformModeLabel = "多平台并发执行";\n' +
-      "const packList = document.getElementById('packList');",
+    find: '      type: "EXECUTE_MULTI_PLATFORM",',
+    replace: '      type: "EXECUTE_MULTI_PLATFORM_DISABLED",',
     testFile: "multiplatform-unwired.test.mjs",
-    expectTest: "标记与接线现状必须互相印证",
+    expectTest: "popup 必须有多平台勾选 UI 并发送 EXECUTE_MULTI_PLATFORM",
   },
   {
-    name: "删掉 @unwired 标记行，但代码仍无任何入口（N36 谎称已接）",
+    name: "多平台生产目标白名单混入冻结站 stepfun（N81 红线）",
     why:
-      "最坏的状态：既没能力，又失去「读的人一眼知道它没生效」的保护。" +
-      "标记行是唯一判据，删了就必须有真入口兜着",
-    target: "src/background/multi-platform-executor.js",
-    find: " * @unwired 未接线",
-    replace: " * @wired 已接线",
+      "用户裁定冻结 stepfun / kimi / longcat；多平台入口一旦把冻结站加回生产目标，" +
+      "就会在没人点名的情况下重新碰到站点侧故障，把项目带偏",
+    target: "src/background/multi-platform-targets.js",
+    find: '    id: "yuanbao",',
+    replace: '    id: "stepfun",',
     testFile: "multiplatform-unwired.test.mjs",
-    expectTest: "标记与接线现状必须互相印证",
+    expectTest: "生产目标白名单必须与真机活跃站一致",
+  },
+  {
+    name: "零真实回复时允许回落到 mock 共识（N36 诚实性）",
+    why:
+      "把「没有任何平台回复」写成成功，是最隐蔽的假跑通：后端 mock 会给出看似正常的共识与风格文本。" +
+      "执行器必须在这一步直接失败",
+    target: "src/background/multi-platform-executor.js",
+    find: "    if (!platformExecution.aiResponses.length) {",
+    replace: "    if (false) {",
+    testFile: "multiplatform-executor.test.mjs",
+    expectTest: "零真实回复时直接失败，禁止回落到 mock 共识",
   },
   {
     name: "N71 判定器把「事后事件」当成原因（因果方向倒置）",
