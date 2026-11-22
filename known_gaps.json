@@ -1686,7 +1686,7 @@
     {
       "id": "N82",
       "title": "一致性审计把状态头 in_progress 误判为 unparseable_result_header（下划线先被剥掉）",
-      "status": "open",
+      "status": "closed",
       "priority": "P2",
       "category": "治理 / 审计门禁",
       "reader": "① 写 RESULT 结果文件的人 —— 状态头写 in_progress 会被误判为「产物无法解析」，不是产物缺失；② 改一致性审计判据的人 —— 根因在 normalize_task_status 的归一化顺序；③ 看到 unparseable=1 就当成流程错误的人 —— 先判是解析缺陷还是文件真的坏。",
@@ -1694,9 +1694,10 @@
         "ai_collab/result_consistency_audit.py (_clean_status_token / normalize_task_status / parse_result_header_status)",
         "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-003.md (F9 复现留痕)"
       ],
-      "detail": "## 复现（2026-11-22）\n\n`parse_result_header_status('- **状态**: in_progress')` 返回 `''`，审计报 `type=unparseable_result_header`，21 条中 consistent=20 / unparseable=1。\n\n## 根因链\n\n1. `_clean_status_token()` 先执行 `re.sub(r\"[*_~`]+\", \"\", token)` 剥掉下划线（本意是去 markdown 强调）；\n2. `in_progress` → `inprogress`；\n3. `normalize_task_status()` 随后匹配的却是字面量 `\"in_progress\"` / `\"in progress\"` / `\"进行中\"`，该分支**永远不可达**；\n4. 函数落到底部 `return \"\"`，被上层判为「缺可解析的状态头」。\n\n## 影响\n\n任何状态头写 `in_progress` 的终态结果文件都会被误判，而不是进入「状态是否与任务终态一致」的正常比对。与 F2（文档缺步）不同，这是实现缺陷。\n\n## 本轮处理\n\nRESULT-EXAMPLE3-ACK-E2E-003.md 的状态头按已收口的任务状态同步为 `completed`（流程正确做法），复审 audited=21 / consistent=21 / unparseable=0。解析缺陷单独登记，不在本轮改门禁代码。",
-      "fix": "在 `_clean_status_token()` 归一化前先识别 `in_progress` 语义，或让匹配分支兼容 `inprogress`（去下划线后的形态）；补单测覆盖 `- **状态**: in_progress` → `in_progress`，并确认不把 `in progress` / `进行中` 回归掉。",
-      "created_at": "2026-11-22T16:07:01"
+      "detail": "## 复现（2026-11-22）\n\n`parse_result_header_status('- **状态**: in_progress')` 返回 `''`，审计报 `type=unparseable_result_header`，21 条中 consistent=20 / unparseable=1。\n\n## 根因链\n\n1. `_clean_status_token()` 先执行 `re.sub(r\"[*_~`]+\", \"\", token)` 剥掉下划线（本意是去 markdown 强调）；\n2. `in_progress` → `inprogress`；\n3. `normalize_task_status()` 随后匹配的却是字面量 `\"in_progress\"` / `\"in progress\"` / `\"进行中\"`，该分支**永远不可达**；\n4. 函数落到底部 `return \"\"`，被上层判为「缺可解析的状态头」。\n\n## 影响\n\n任何状态头写 `in_progress` 的终态结果文件都会被误判，而不是进入「状态是否与任务终态一致」的正常比对。与 F2（文档缺步）不同，这是实现缺陷。\n\n## 本轮处理\n\nRESULT-EXAMPLE3-ACK-E2E-003.md 的状态头按已收口的任务状态同步为 `completed`（流程正确做法），复审 audited=21 / consistent=21 / unparseable=0。解析缺陷单独登记，不在本轮改门禁代码。\n\n## 修复（同日 17:45，closed）\n\n改在**清洗层**而不是在匹配层加特例：下划线是合法标识符字符，不能整体当强调剥掉，否则任何 snake_case 状态词都会被破坏（下一个受害者不一定叫 in_progress）。\n\n1. `_clean_status_token()`：`[*~`]` 仍全局清；`_` 改为只剥首尾包裹（`_x_` / `__x__`），词内 `_` 保留。\n2. `normalize_task_status()`：`in[\\s_-]*progress|进行中` 一个正则覆盖四种写法，返回值取状态机规范值 `implementing`——因为 `StateManager.TASK_STATUS_ALIASES` 本就把 `in_progress` 归一成 `implementing`，审计若返回 `in_progress`，状态头与 state 就会一直判 mismatch（这是修了 A 又长出 B 的典型陷阱）。\n\n## 验证\n\n- 4 条新测试先行变红再转绿（`tests/unit/test_result_consistency_audit.py`）；受影响测试集合 201 passed；全量 pytest 3040 passed / 1 skipped。\n- 真实工作区复审：audited=21 / consistent=21 / unparseable=0 / mismatch=0，与修复前一致（无回归）。\n- 语义边界：`implementing → testing` 这类迁移行仍返回 `\"\"`（不进比对）；`testing` / `implementing` 等既有分支优先级未变，`in progress (testing)` 仍判 `testing`。",
+      "fix": "已修。`_clean_status_token()` 不再把 `_` 当 markdown 强调全局剥（`[*~`]` 照旧清，`_` 只剥包裹首尾 `_x_` / `__x__`），标识符内的下划线保留；`normalize_task_status()` 用正则 `in[\\s_-]*progress|进行中` 兜住全部变体，并归到状态机规范值 `implementing`（对齐 `StateManager.TASK_STATUS_ALIASES`），使状态头与 state 走同一把尺子。补 4 条回归：`- **状态**: in_progress` → `implementing`、`in progress` / `in-progress` / `进行中` 同值、`_in_progress_` 与 `__completed__` / `**completed**` / `~~failed~~` 的强调剥离不回归、以及「已 completed 但头写 in_progress」必须判 `terminal_status_mismatch` 而非 `unparseable_result_header`。",
+      "created_at": "2026-11-22T16:07:01",
+      "closed_at": "2026-11-22T17:45:00"
     },
     {
       "id": "N83",
@@ -1745,10 +1746,27 @@
         "tests/unit/test_soul_injection_engine.py (三条回归测试)",
         "docs/APPLICATION-EXAMPLES.md (阶段 3 实测口径)"
       ],
-      "detail": "## 症状（2026-11-22）\n\n`POST /api/soul/styles` 建自定义风格返回 200，但 `POST /api/soul/inject` 用同一 profile_name 返回 400 `未找到灵魂画像`。\n\n## 根因\n\n两套风格源互不相通：\n\n- `/styles` CRUD 走 `local-backend/app/db/style_db.py`（sqlite，字段 prefix/suffix/tone/keywords）；\n- `/inject` 走 `SoulInjectionEngine._load_default_profiles()`（硬编码三画像，字段 method/viewpoint）；\n- `add_custom_profile()` 只是内存方法，API 从未接线调用。\n\n## 修复\n\n- `SoulProfile` 加可选 `prefix/suffix`，`to_dict()` 仅在非空时输出 ⇒ 内置三画像回执形态逐字不变。\n- `StyleInjectionStrategy` 优先用 prefix/suffix 包裹（内置画像两字段为空，仍走原硬编码分支）。\n- `MethodInjectionStrategy` / `ViewpointInjectionStrategy` 遇空值跳过，避免自定义风格出现「【方法论】」空标签。\n- 新增 `register_profile_from_style_db(name, style_db)`，`inject_soul(..., style_db=None)` 调用；`/inject` 传 `get_style_db()`。\n- 未知画像仍报 `ValueError`，不静默落默认。\n\n## 实证\n\n- 单测 20/20（三条新回归：自定义可注入 / 内置不被覆盖 / 未知仍拒绝）。\n- 真后端：建 `test_style_bridge_20261122` 前 inject=400，修后 inject=200，\n  content=`【桥接开头】…【桥接结尾】`，无空标签；内置 dongyuhui 回执逐字不变。\n\n## 边界\n\n本条只修「自定义风格能不能被用上」，**不改变风格层是 fallback 模板层的事实**。\nREAL 链路（方向 2）需 `SOUL_ENGINE_AVAILABLE=true` + `SOUL_AI_SERVICE_URL`，未在本条范围。",
+      "detail": "## 症状（2026-11-22）\n\n`POST /api/soul/styles` 建自定义风格返回 200，但 `POST /api/soul/inject` 用同一 profile_name 返回 400 `未找到灵魂画像`。\n\n## 根因\n\n两套风格源互不相通：\n\n- `/styles` CRUD 走 `local-backend/app/db/style_db.py`（sqlite，字段 prefix/suffix/tone/keywords）；\n- `/inject` 走 `SoulInjectionEngine._load_default_profiles()`（硬编码三画像，字段 method/viewpoint）；\n- `add_custom_profile()` 只是内存方法，API 从未接线调用。\n\n## 修复\n\n- `SoulProfile` 加可选 `prefix/suffix`，`to_dict()` 仅在非空时输出 ⇒ 内置三画像回执形态逐字不变。\n- `StyleInjectionStrategy` 优先用 prefix/suffix 包裹（内置画像两字段为空，仍走原硬编码分支）。\n- `MethodInjectionStrategy` / `ViewpointInjectionStrategy` 遇空值跳过，避免自定义风格出现「【方法论】」空标签。\n- 新增 `register_profile_from_style_db(name, style_db)`，`inject_soul(..., style_db=None)` 调用；`/inject` 传 `get_style_db()`。\n- 未知画像仍报 `ValueError`，不静默落默认。\n\n## 实证\n\n- 单测 8/8（`test_soul_injection_engine.py`，含三条新回归：自定义可注入 / 内置不被覆盖 / 未知仍拒绝）；全仓 soul/style 相关 25 passed / 1 skipped。\n- 真后端：建 `test_style_bridge_20261122` 前 inject=400，修后 inject=200，\n  content=`【桥接开头】…【桥接结尾】`，无空标签；内置 dongyuhui 回执逐字不变。\n\n## 边界\n\n本条只修「自定义风格能不能被用上」，**不改变风格层是 fallback 模板层的事实**。\nREAL 链路（方向 2）需 `SOUL_ENGINE_AVAILABLE=true` + `SOUL_AI_SERVICE_URL`，未在本条范围。",
       "fix": "已修（适配桥 + 三回归测试）；REAL 写手链路另行立项。",
       "created_at": "2026-11-22T17:03:35",
       "closed_at": "2026-11-22T17:03:35"
+    },
+    {
+      "id": "N86",
+      "title": "e2e 集成测试仍断言 manifest 只有 1 个 content_script，与 N72① 新增的 MAIN world 辅助脚本冲突（已修）",
+      "status": "closed",
+      "priority": "P2",
+      "category": "测试门禁 / 陈旧断言",
+      "reader": "① 跑 `pytest tests` 看到 TestChromeExtensionFiles 两条失败的人 —— 不是 manifest 坏了，是断言停在旧架构；② 以为「content_scripts 只能有一条」的人 —— 现在有一条 ISOLATED 主脚本 + 一条 MAIN world 辅助脚本；③ 想直接删掉这条断言的人 —— 正确做法是断言不变量（主脚本唯一、时序正确），不是取消检查。",
+      "where": [
+        "tests/e2e/test_integration.py (test_manifest_valid / test_content_script_initialization_order)",
+        "chrome-extension/manifest.json (content_scripts 两条)",
+        "chrome-extension/src/content/main-world-server-error.js (ef32f10 / N72① 引入)"
+      ],
+      "detail": "## 症状（2026-11-22 全量 pytest 发现）\n\n`pytest tests` 出现 2 条失败：`TestChromeExtensionFiles::test_manifest_valid`、`::test_content_script_initialization_order`，断言都是 `assert len(content_scripts) == 1`，实得 2。\n\n## 归因（先证「不是我改坏的」）\n\n用 `git worktree add` 拉出干净的 `2da03c7` 复跑，同样 2 failed ⇒ **既有陈账**，与 N82 改动无关。\n\n## 根因\n\n`ef32f10`（2026-11-20，N72① 回执承载服务端错误码）在 manifest 增加第二条 content_script：`src/content/main-world-server-error.js`，`world=MAIN`、`run_at=document_start`——因为服务端错误码必须在页面上下文里读。e2e 断言仍写着「单文件注入」，于是从那天起就红着。\n\n## 为什么之前没暴露\n\n该项目 `npm test`（862 条，扩展侧）不跑 pytest e2e；而历次治理 pytest 的口径是 `tests/unit` 等子集，`tests/e2e` 不在其中。于是「全量绿」与「e2e 红」长期并存。\n\n## 修复（断言改为不变量，不是放宽）\n\n- ISOLATED world 主脚本必须**唯一**，`js` 精确等于 `['src/content/content-script.js']`，`run_at == document_idle`；\n- MAIN world 辅助脚本允许并存，但必须 `run_at == document_start`，且不得与主脚本 js 重复（防止「用辅助脚本顶替主脚本」）。\n\n## 验证（新断言不是空断言）\n\n对 manifest 做两次临时变异，两次都被抓住（各 2 failed），随后 `git checkout` 还原、`git status` 干净：\n\n1. 再塞一条 ISOLATED 主脚本；\n2. 把 MAIN world 辅助脚本的 `run_at` 改成 `document_idle`。\n\n修后 `tests/e2e/test_integration.py` 21 passed。",
+      "fix": "已修：两条断言改为按 world 分类校验（主脚本唯一 + 时序/去重不变量），并用 manifest 变异反向验证断言有效。",
+      "created_at": "2026-11-22T17:50:00",
+      "closed_at": "2026-11-22T17:50:00"
     }
   ]
 }

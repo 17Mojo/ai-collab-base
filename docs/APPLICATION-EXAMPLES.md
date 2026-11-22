@@ -55,7 +55,7 @@
 >   每站 7 次真实 button 发送）；范例二首次按 4 站并发，PASS、`consensus.mode=real_chrome`；
 >   范例三 ACK 链复测 `completed_count=1`、一致性审计 21/21 consistent。
 >   证据与环境修复见 `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md`（N83）、
->   `RESULT-EXAMPLE3-ACK-E2E-003.md`（N82 / N84）。三范例仍为 D3，档位不变。
+>   `RESULT-EXAMPLE3-ACK-E2E-003.md`（N82 已修 / N84）。三范例仍为 D3，档位不变。
 
 > 口径：**实测成立**（真机验证过）/ **代码层成立**（源码实证，未跑端到端）/ **规划态**（尚不存在，勿照抄）。
 > **机器判定 ≠ 人工验收**：`success:true` 只证明链路跑通且产出非空。

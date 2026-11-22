@@ -95,12 +95,19 @@ Playwright 默认注入 `--disable-extensions` 废掉 `--load-extension`，且 C
 正在跑的 Pack 会断在 `page.evaluate`。本轮因此中断过一次，之后改为只用 HTTP 探测 host 存活。
 当前沙箱下 `launchctl bootstrap` 报 I/O error，launchd 托管不可用，后台 `serve` 为可行方式。
 
-### 3.2 审计误判（N82，open）
+### 3.2 审计误判（N82，已修）
 
 首次审计出现 `unparseable_result_header`。根因不在结果文件流程，而在
 `normalize_task_status()`：下划线先被 `_clean_status_token()` 剥掉，`in_progress` → `inprogress`，
 导致匹配字面量 `"in_progress"` 的分支永远不可达。结果文件状态头按已收口状态改为 `completed`
 后复审全绿；解析缺陷单独登记，未在本轮改门禁代码。
+
+**修复轮（同日，N82 closed）**：`_clean_status_token()` 不再全局剥下划线——`[*~`]` 照旧清，
+`_` 只剥「包裹强调」的首尾（`_x_` / `__x__`），标识符内的 `_` 保留；`in_progress / in progress /
+in-progress / inprogress / 进行中` 统一归到状态机规范值 `implementing`（对齐
+`StateManager.TASK_STATUS_ALIASES`），使状态头与 state 用同一把尺子比对。补 4 条回归测试
+（含「已 completed 但头写 in_progress」必须判 `terminal_status_mismatch` 而非「解析不了」）。
+本工作区复审 21/21 consistent、`unparseable=0`，与修复前一致（该文件状态头早已按流程改为 `completed`）。
 
 ### 3.3 失效命令（N84，open）
 

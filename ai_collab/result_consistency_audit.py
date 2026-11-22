@@ -72,10 +72,20 @@ def _load_result_text(workspace: Path, result_file: str) -> tuple[str, str]:
         return "", f"unable to read result_file: {result_file}; error={exc}"
 
 
+# markdown 强调符里**不含**下划线：`_` 同时是合法标识符字符，全局剥掉会把
+# `in_progress` 变成 `inprogress`（台账 N82）。下划线只在包裹位置另行处理。
+_MD_EMPHASIS_RE = re.compile(r"[*~`]+")
+# 包裹式强调 `_x_` / `__x__`：只剥首尾，不动中间。
+_WRAPPING_UNDERSCORE_RE = re.compile(r"^_+|_+$")
+# in_progress / in progress / in-progress / inprogress / 进行中 —— 同一阶段。
+_IN_PROGRESS_RE = re.compile(r"in[\s_-]*progress|进行中")
+
+
 def _clean_status_token(value: object) -> str:
     token = str(value or "").strip()
     token = token.strip("` ")
-    token = re.sub(r"[*_~`]+", "", token)
+    token = _MD_EMPHASIS_RE.sub("", token)
+    token = _WRAPPING_UNDERSCORE_RE.sub("", token)
     token = re.sub(r"\s+", " ", token)
     return token.lower()
 
@@ -98,8 +108,11 @@ def normalize_task_status(value: object) -> str:
         return "testing"
     if any(item in token for item in ("implementing", "implementation", "实现中", "开发中")):
         return "implementing"
-    if "in progress" in token or "in_progress" in token or "进行中" in token:
-        return "in_progress"
+    # 归到状态机的规范值 implementing，对齐 StateManager.TASK_STATUS_ALIASES
+    # （in_progress → implementing）。两边用同一把尺子，状态头写 in_progress 与
+    # state 里的 implementing 才会判为一致，而不是 terminal_status_mismatch（N82）。
+    if _IN_PROGRESS_RE.search(token):
+        return "implementing"
     if any(item in token for item in ("planning", "计划中")):
         return "planning"
     if any(item in token for item in ("pending", "待处理", "待执行")):

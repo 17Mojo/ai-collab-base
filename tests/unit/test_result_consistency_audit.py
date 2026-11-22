@@ -3,6 +3,7 @@ from pathlib import Path
 
 import ai_collab.state_manager as state_manager
 from ai_collab.result_consistency_audit import (
+    normalize_task_status,
     parse_result_header_status,
     run_terminal_result_consistency_audit,
 )
@@ -64,6 +65,69 @@ def test_parse_result_header_status_handles_current_status_variants():
 
 def test_parse_result_header_status_ignores_transition_history_lines():
     assert parse_result_header_status("**任务状态**: implementing → testing") == ""
+
+
+# ── 台账 N82：状态头 in_progress 被下划线清洗误伤 ──────────────────────────
+#
+# 症状：`- **状态**: in_progress` → 审计报 unparseable_result_header。
+# 根因：`_clean_status_token` 用 `[*_~`]+` 全局剥 markdown 强调，把标识符
+# 内部的 `_` 也剥了（in_progress → inprogress），而 normalize 分支只认字面量
+# `in_progress`，于是分支永不可达、函数落到 `return ""`。
+#
+# 判据：下划线只在「包裹强调」位置剥；in_progress 系列统一归到状态机的
+# 规范值 implementing（对齐 StateManager.TASK_STATUS_ALIASES），否则状态头的
+# in_progress 跟 state 里的 implementing 比会变成 mismatch。
+
+
+def test_parse_result_header_status_understands_in_progress_variants():
+    assert parse_result_header_status("- **状态**: in_progress") == "implementing"
+    assert parse_result_header_status("**Status**: in progress") == "implementing"
+    assert parse_result_header_status("**Status**: in-progress") == "implementing"
+    assert parse_result_header_status("**状态**: 进行中") == "implementing"
+
+
+def test_status_token_keeps_snake_case_but_still_strips_markdown_emphasis():
+    assert normalize_task_status("in_progress") == "implementing"
+    assert normalize_task_status("_in_progress_") == "implementing"  # 包裹式强调仍要剥
+    assert normalize_task_status("**completed**") == "completed"
+    assert normalize_task_status("__completed__") == "completed"
+    assert normalize_task_status("~~failed~~") == "failed"
+
+
+def test_in_progress_header_is_parsed_not_reported_unparseable(tmp_path: Path, monkeypatch):
+    """在办任务（legacy in_progress）已 ACK 且产物在：状态头必须解析成 implementing。"""
+    _patch_state_paths(monkeypatch, tmp_path)
+    _seed(
+        tmp_path,
+        {"T-LEGACY-ACK": _task("T-LEGACY-ACK", "in_progress", result_file="collaboration/results/RESULT-LEGACY.md")},
+        acked={"T-LEGACY-ACK": "ok"},
+    )
+    (tmp_path / "collaboration" / "results" / "RESULT-LEGACY.md").write_text(
+        "- **状态**: in_progress\n## 执行命令\nx\n", encoding="utf-8"
+    )
+    report = run_terminal_result_consistency_audit(workspace=tmp_path)
+    assert report["issue_count"] == 0
+    entry = report["tasks"][0]
+    assert entry["state_status"] == "implementing"  # StateManager 别名
+    assert entry["result_header_status"] == "implementing"  # 修复前是 ""
+
+
+def test_stale_in_progress_header_on_completed_task_is_mismatch_not_unparseable(tmp_path: Path, monkeypatch):
+    """状态已 completed、头还写着 in_progress：这是状态不一致，不是「解析不了」。"""
+    _patch_state_paths(monkeypatch, tmp_path)
+    _seed(
+        tmp_path,
+        {"T-STALE": _task("T-STALE", "completed", result_file="collaboration/results/RESULT-STALE.md")},
+    )
+    (tmp_path / "collaboration" / "results" / "RESULT-STALE.md").write_text(
+        "- **状态**: in_progress\n## 执行命令\nx\n", encoding="utf-8"
+    )
+    report = run_terminal_result_consistency_audit(workspace=tmp_path)
+    assert report["unparseable_count"] == 0
+    assert report["mismatch_count"] == 1
+    assert [i["issue_type"] for i in report["issues"]] == ["terminal_status_mismatch"]
+    assert report["issues"][0]["result_header_status"] == "implementing"
+
 
 
 def test_terminal_result_consistency_audit_reports_mismatch_and_takeover_ok(tmp_path: Path, monkeypatch):

@@ -124,9 +124,15 @@ class TestChromeExtensionFiles:
             assert required_perm in manifest["permissions"], f"缺少权限: {required_perm}"
         # background 是 service_worker (Manifest V3)
         assert manifest["background"]["service_worker"] == "src/background/service-worker.js"
-        # content_scripts 单文件注入
-        assert len(manifest["content_scripts"]) == 1
-        assert manifest["content_scripts"][0]["js"] == ["src/content/content-script.js"]
+        # content_scripts：主脚本单文件注入（ISOLATED world）
+        # 另允许 MAIN world 辅助脚本并存（N72① 服务端错误码必须在页面上下文里读）
+        content_scripts = manifest["content_scripts"]
+        isolated = [c for c in content_scripts if c.get("world", "ISOLATED") == "ISOLATED"]
+        assert len(isolated) == 1, "主 content script 必须唯一（ISOLATED world）"
+        assert isolated[0]["js"] == ["src/content/content-script.js"]
+        for aux in (c for c in content_scripts if c.get("world") == "MAIN"):
+            assert aux["run_at"] == "document_start", "MAIN world 辅助脚本须在 document_start 注入"
+            assert aux["js"] != isolated[0]["js"], "辅助脚本不得与主脚本重复注入"
 
     def test_content_script_exists(self):
         """测试 src/content/content-script.js 存在（ESM 入口）"""
@@ -212,18 +218,22 @@ class TestChromeExtensionFiles:
         assert "chrome.storage.local.set({packs:" in flat, "播种未写入 storage 的 packs 键"
 
     def test_content_script_initialization_order(self):
-        """测试 Content Script 注入配置正确（run_at + 单 content-script.js）"""
+        """注入时序：主脚本 document_idle 唯一；MAIN world 辅助脚本 document_start 先行。"""
         manifest_path = os.path.join(self._ext_root(), "manifest.json")
         with open(manifest_path, encoding="utf-8") as f:
             manifest = json.load(f)
 
         content_scripts = manifest.get("content_scripts", [])
-        assert len(content_scripts) == 1, "应只有一个 content_script 注入配置"
-        cs = content_scripts[0]
+        isolated = [c for c in content_scripts if c.get("world", "ISOLATED") == "ISOLATED"]
+        assert len(isolated) == 1, "应只有一个主 content_script 注入配置（ISOLATED world）"
+        cs = isolated[0]
         assert "src/content/content-script.js" in cs["js"]
         assert cs["run_at"] == "document_idle"
         # 必须覆盖至少 5 个 AI 平台域名
         assert len(cs["matches"]) >= 5, "matches 应覆盖至少 5 个平台域名"
+        for aux in (c for c in content_scripts if c.get("world") == "MAIN"):
+            assert aux["run_at"] == "document_start"
+            assert aux["js"] != cs["js"]
 
     def test_platform_adapter_registry(self):
         """测试 Service Worker 注册 10+ 平台适配器（新架构: adapters 字典 + getAdapter）"""
