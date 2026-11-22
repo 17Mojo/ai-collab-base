@@ -482,7 +482,7 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 | 范例 | 核心能力 | 实测判档 | 2026-11-22 核实 |
 |---|---|---|---|
 | 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；**当前 4 站白名单 4/4 PASS** @ `a9430c4`） | 冷冻后「全量」= 4 站，不必再追站点；三站暂冻（N81）adapter 保留；11 站全绿不作为验收口径 |
-| 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；历史为阶段 1 = D1 / 阶段 2-3 = D2） | `RESULT-EXAMPLE2-MULTI-2026-11-22.md`：popup 点按 → 3 站真实回复 → `mode=real_chrome` → 风格注入 11764 字；N36 closed 含义已升级；结论为工作区级，非 commit 级 |
+| 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；历史为阶段 1 = D1 / 阶段 2-3 = D2） | `RESULT-EXAMPLE2-MULTI-2026-11-22.md`：popup 点按 → 3 站真实回复 → `mode=real_chrome` → 风格注入 11764 字；N36 closed 含义已升级；成果已提交 `c416261`，门禁在该 HEAD 重跑为 commit 级（862/862、受跟踪 75/75） |
 | 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证） | N43/N44/N45 均 closed；本轮未重跑链路 |
 | 深度研究 | NotebookLM + 多源聚合 | **D0 明确不验收**（REAL 依赖宿主注入 MCP） | 11-22 结案，不列入验收清单；fallback / 多源聚合的组件级证据保留 |
 | Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入（D3 候选） | 11-18 已装四项 ON；本轮未复核宿主 `~/.claude/settings.json` |

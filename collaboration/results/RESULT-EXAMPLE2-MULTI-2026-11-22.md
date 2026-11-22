@@ -52,19 +52,23 @@
 截图工件（同回执目录）：`EXAMPLE2-popup-before/after-2026-11-22T05-47-52-018Z.png`、
 `EXAMPLE2-yuanbao-after-…png`、`EXAMPLE2-chatglm-after-…png`、`EXAMPLE2-yiyan-after-…png`。
 
-### 1.1 一个必须写清的边界
+### 1.1 关于 commit 归属（2026-11-22 补记）
 
-回执的 `git_head` 字段记录的是仓库 HEAD `a9430c4`，但**接线改动当时在工作区未提交**；
-E2E 加载的扩展是从工作区 `dist/` 构建产物，不是从该 commit 的干净树。
-`git_head` 只是基线 commit 号，**不能据此声称「a9430c4 这个提交已支持多平台共创」**。
-同理，`npm test` 的受跟踪清单里 `tests/multiplatform-executor.test.mjs` 仍是未跟踪文件，
-测试结论含工作区用例，**不是 commit 级结论**。若要 commit 级口径，需先暂存并提交后再重跑门禁。
+回执的 `git_head` 字段记录的是**跑测前的基线** `a9430c439330dca86252f44c8ac7eef6eefe6dea`；
+当时接线改动还在工作区，E2E 加载的是工作区 `dist/` 构建产物。所以这一字段**不能直接读成
+「a9430c4 已支持多平台共创」**。
+
+随后接线改动已提交为 **`c41626191ae8eeac12cb13496d312a4632ae1df2`**（52 文件，含全部生产代码、
+测试、文档与证据）。提交的工作区内容就是回执当时的代码状态，因此**回执对应的代码树 ==
+c416261 的树**。在该 HEAD 干净树上重跑门禁：`npm test` **862/862，受跟踪 75/75、未跟踪 0**，
+结论已是 commit 级。watcher 运行时产物 `token-watch-offline.jsonl` 按
+`tracked-artifact-hygiene` 排除在提交之外，不属于成果。
 
 ## 2 · 离线门禁（本轮改动后复跑）
 
 | 门禁 | 结果 |
 |---|---|
-| `npm test`（扩展全套） | **862/862 pass**，受跟踪 74 / 本次运行 75 / 未跟踪 1（见 §1.1） |
+| `npm test`（扩展全套） | **862/862 pass**，受跟踪 **75/75**、未跟踪 **0**（HEAD `c416261` 干净树，见 §1.1） |
 | 适配器矩阵 | **109/125 passed / 0 failed / 16 skipped**（SKIP 不是 PASS） |
 | 治理 pytest（3 份门禁，独立 `--basetemp`） | **14 passed** |
 | `openspec validate --all` | **6 passed / 0 failed** |
@@ -110,6 +114,9 @@ E2E 加载的扩展是从工作区 `dist/` 构建产物，不是从该 commit �
 首次全量曾因同名片段存活 1 条 N20 锚，已修。当前 223 条含 4 条范例二接线锚与
 1 条多平台状态区新锚。
 
+**提交后复核**：在成果 commit `c416261` 的干净树上重跑全量变异，仍为 **223/223 全杀、
+EXIT=0**，与提交前一致——锚与代码一起进了同一个 commit，结论可随 commit 复现。
+
 收尾仍报 `.mutation-tmp/` 残留 245 个文件的环境警告：沙箱 safe-delete 的 turn 批量阈值 50
 触发 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`；检查器如实报数、不改退出码，路径在 `.gitignore` 内。
 这是检查器自身 2026-11-21 修过的诚实性行为（删不掉必须报数，不许静默吞掉），**不影响变异结论**。
@@ -121,7 +128,8 @@ E2E 加载的扩展是从工作区 `dist/` 构建产物，不是从该 commit �
 - **共识/风格后端是 fallback 模式**：`backend.health.mode = fallback`、`soulInjection.mode = fallback`。这说的是**后端引擎**的模式，不影响共识的 `real_chrome` 来源判定——`real_responses` 确实来自三站真机。
 - **权限只加本地后端**：`http://127.0.0.1:8000/*` 仅进 host permissions，不进 content_scripts.matches，避免内容脚本注入本地后端页面。
 - **冻结站未碰**：本轮没有用 `ALLOW_FROZEN` 变相放宽；解冻条件仍逐站写在 `known_gaps.json` N81。
-- **未提交状态**：见 §1.1，本轮结论是工作区级，不是 commit 级。
+- **commit 归属**：见 §1.1，成果已提交为 `c416261`，门禁在该 HEAD 干净树上重跑为 commit 级；
+  真机回执的 `git_head=a9430c4` 是跑前基线，不是成果所在 commit。
 
 ## 6 · 回滚
 
