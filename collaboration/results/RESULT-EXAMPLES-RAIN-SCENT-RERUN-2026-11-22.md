@@ -63,7 +63,10 @@ PLATFORM_IDS='yuanbao,chatglm,yiyan,deepseek' \
 - `verdict=PASS`、`ui_click=true`、`platforms=[yuanbao, chatglm, yiyan, deepseek]`、`problems=[]`
 - `platformExecution.aiResponses` = 4 站真实回复
 - `consensus.mode=real_chrome`、共识文本 9255 字
-- 风格注入成品 `finalOutput` 9310 字
+- 风格注入成品 `finalOutput` 9310 字，但 **`soulInjection.mode=fallback`**：
+  注入前 9255 字 → 后 9310 字，**净增 55 字**（开头「就像」+ 结尾两段模板句 +
+  `【方法论】`/`【核心观点】`两标签），共识原文 99.4% 未动。不得表述为「AI 重写全文」；
+  REAL 链路需 `SOUL_ENGINE_AVAILABLE=true` + `SOUL_AI_SERVICE_URL`，本轮均未配置。
 - `git_head=01f3ce1`（执行时 HEAD）
 
 脚本运行时确认 SW 候选 `npganfoeb…` 源码与运行时都命中、长度 150748。

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-22T16:07:01",
+  "updated_at": "2026-11-22T17:03:35",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1731,6 +1731,24 @@
       "detail": "2026-11-22 复测执行 `python3 -m ai_collab.cli ack-watchdog` 报 `argument command: invalid choice: 'ack-watchdog'`。当前 CLI 子命令表里只有 `ack`、`ack-remediation`（支持 --dry-run / --task-id）与 `run`（串联 dispatch/receipt/benefit）。属历史取证文档命令陈旧，不是看门狗功能消失；协议主链 register → dispatch → ack → receipt 不受影响。",
       "fix": "把 E2E-001 历史 RESULT 的命令段改为 `ack-remediation` 或 `run`，并注明旧命令失效时间；不追溯改历史结论。",
       "created_at": "2026-11-22T16:07:01"
+    },
+    {
+      "id": "N85",
+      "title": "风格源分裂：/api/soul/styles 建的自定义风格 /api/soul/inject 不认（已接通）",
+      "status": "closed",
+      "priority": "P2",
+      "category": "引擎 / 风格注入",
+      "reader": "① 用 /api/soul/styles 建过自定义风格却注入失败的人 —— 已修，不是你操作错；② 维护 soul 引擎的人 —— 两套模型字段不同（style_db 用 prefix/suffix/tone，SoulProfile 用 method/viewpoint），适配桥不可省；③ 评估风格层能力的人 —— 本条只修「能不能用上自定义风格」，不改变 fallback 模板层本质。",
+      "where": [
+        "ai_collab/engines/soul_injection_engine.py (SoulProfile.prefix/suffix, register_profile_from_style_db, inject_soul(style_db=))",
+        "local-backend/app/api/soul.py (POST /inject 传 style_db)",
+        "tests/unit/test_soul_injection_engine.py (三条回归测试)",
+        "docs/APPLICATION-EXAMPLES.md (阶段 3 实测口径)"
+      ],
+      "detail": "## 症状（2026-11-22）\n\n`POST /api/soul/styles` 建自定义风格返回 200，但 `POST /api/soul/inject` 用同一 profile_name 返回 400 `未找到灵魂画像`。\n\n## 根因\n\n两套风格源互不相通：\n\n- `/styles` CRUD 走 `local-backend/app/db/style_db.py`（sqlite，字段 prefix/suffix/tone/keywords）；\n- `/inject` 走 `SoulInjectionEngine._load_default_profiles()`（硬编码三画像，字段 method/viewpoint）；\n- `add_custom_profile()` 只是内存方法，API 从未接线调用。\n\n## 修复\n\n- `SoulProfile` 加可选 `prefix/suffix`，`to_dict()` 仅在非空时输出 ⇒ 内置三画像回执形态逐字不变。\n- `StyleInjectionStrategy` 优先用 prefix/suffix 包裹（内置画像两字段为空，仍走原硬编码分支）。\n- `MethodInjectionStrategy` / `ViewpointInjectionStrategy` 遇空值跳过，避免自定义风格出现「【方法论】」空标签。\n- 新增 `register_profile_from_style_db(name, style_db)`，`inject_soul(..., style_db=None)` 调用；`/inject` 传 `get_style_db()`。\n- 未知画像仍报 `ValueError`，不静默落默认。\n\n## 实证\n\n- 单测 20/20（三条新回归：自定义可注入 / 内置不被覆盖 / 未知仍拒绝）。\n- 真后端：建 `test_style_bridge_20261122` 前 inject=400，修后 inject=200，\n  content=`【桥接开头】…【桥接结尾】`，无空标签；内置 dongyuhui 回执逐字不变。\n\n## 边界\n\n本条只修「自定义风格能不能被用上」，**不改变风格层是 fallback 模板层的事实**。\nREAL 链路（方向 2）需 `SOUL_ENGINE_AVAILABLE=true` + `SOUL_AI_SERVICE_URL`，未在本条范围。",
+      "fix": "已修（适配桥 + 三回归测试）；REAL 写手链路另行立项。",
+      "created_at": "2026-11-22T17:03:35",
+      "closed_at": "2026-11-22T17:03:35"
     }
   ]
 }

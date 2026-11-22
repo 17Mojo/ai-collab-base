@@ -232,7 +232,10 @@ async def inject_soul(request: SoulInjectRequest):
     try:
         engine = SoulInjectionEngine()
         result = await engine.inject_soul(
-            consensus=request.consensus, profile_name=request.profile_name, timeout=request.timeout
+            consensus=request.consensus,
+            profile_name=request.profile_name,
+            timeout=request.timeout,
+            style_db=get_style_db(),
         )
 
         if not result.get("success"):

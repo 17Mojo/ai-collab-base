@@ -68,15 +68,23 @@ class SoulProfile:
     method: str
     viewpoint: str
     keywords: list[str]
+    # 自定义风格（来自 style_db）用 prefix/suffix 包裹内容；
+    # 内置三画像保持空值，因此既有回执形态与内容完全不变。
+    prefix: str = ""
+    suffix: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result = {
             "name": self.name,
             "style": self.style,
             "method": self.method,
             "viewpoint": self.viewpoint,
             "keywords": self.keywords,
         }
+        if self.prefix or self.suffix:
+            result["prefix"] = self.prefix
+            result["suffix"] = self.suffix
+        return result
 
 
 class InjectionStrategy(Protocol):
@@ -92,6 +100,10 @@ class StyleInjectionStrategy:
 
     def apply(self, content: str, profile: SoulProfile) -> str:
         """应用风格转换"""
+        # 自定义风格：用 style_db 的 prefix/suffix 包裹，不写死画像名。
+        # 内置三画像 prefix/suffix 为空，行为与改动前完全一致。
+        if profile.prefix or profile.suffix:
+            return f"{profile.prefix}{content}{profile.suffix}"
         if profile.name == "罗永浩风格":
             return f"我跟你讲，{content}\n\n这才是真正的价值。"
         if profile.name == "刀姐商业方法":
@@ -105,7 +117,9 @@ class MethodInjectionStrategy:
     """方法论注入策略"""
 
     def apply(self, content: str, profile: SoulProfile) -> str:
-        """注入方法论"""
+        """注入方法论（自定义风格没有 method 时不注入空标签）"""
+        if not profile.method:
+            return content
         return f"{content}\n\n【方法论】{profile.method}"
 
 
@@ -113,7 +127,9 @@ class ViewpointInjectionStrategy:
     """观点注入策略"""
 
     def apply(self, content: str, profile: SoulProfile) -> str:
-        """表达核心观点"""
+        """表达核心观点（自定义风格没有 viewpoint 时不注入空标签）"""
+        if not profile.viewpoint:
+            return content
         return f"{content}\n\n【核心观点】{profile.viewpoint}"
 
 
@@ -142,6 +158,33 @@ class SoulInjectionEngine:
     def _check_engine_health(self) -> bool:
         """检查 REAL 链路可用性"""
         return os.getenv("SOUL_ENGINE_AVAILABLE", "false").lower() == "true"
+
+    def register_profile_from_style_db(self, name: str, style_db: Any) -> bool:
+        """把 style_db 里的自定义风格注册为可用画像。
+
+        修复「前台 /api/soul/styles 能建风格、后端 /api/soul/inject 不认」的分裂：
+        - 内置三画像已在 self.profiles 中，本方法不覆盖，既有行为不变；
+        - 自定义风格由 prefix/suffix/tone/keywords 适配成 SoulProfile；
+        - style_db 为 None 或查不到时返回 False，由调用方照旧报「未找到画像」。
+        """
+        if name in self.profiles or style_db is None:
+            return False
+        get_style = getattr(style_db, "get_style", None)
+        if not callable(get_style):
+            return False
+        style = get_style(name)
+        if not style:
+            return False
+        self.profiles[name] = SoulProfile(
+            name=str(style.get("display_name") or name),
+            style=str(style.get("tone") or ""),
+            method="",
+            viewpoint="",
+            keywords=list(style.get("keywords") or []),
+            prefix=str(style.get("prefix") or ""),
+            suffix=str(style.get("suffix") or ""),
+        )
+        return True
 
     def _generate_cache_key(self, consensus: str, profile_name: str) -> str:
         """生成缓存键 (幂等性保证)"""
@@ -179,6 +222,7 @@ class SoulInjectionEngine:
         profile_name: str = "luoyonghao",
         timeout: float = 30.0,
         max_retries: int = 3,
+        style_db: Any = None,
     ) -> dict[str, Any]:
         """
         统一注入入口：按模式路由到 mock/real (支持异步)
@@ -200,6 +244,8 @@ class SoulInjectionEngine:
         if not consensus or not consensus.strip():
             raise ValueError("consensus 不能为空")
 
+        # 先尝试从 style_db 注册自定义风格；内置画像不覆盖。
+        self.register_profile_from_style_db(profile_name, style_db)
         if profile_name not in self.profiles:
             raise ValueError(f"未找到灵魂画像: {profile_name}")
 

@@ -220,6 +220,14 @@ Body: { "consensus": "<共识文本>", "profile_name": "dongyuhui" }
   〔修订注〕原稿的输出样例「朋友们，让我们聊聊…」不复现；真实注入形态是
   「就像{原文}…你会发现，这背后有更深的含义。【方法论】…【核心观点】…」——
   模板句式改写，不是 LLM 温润重写
+  〔2026-11-22 实测口径〕新主题轮回执 `mode=fallback`，注入前 9255 字 → 后 9310 字，
+  **净增 55 字**（开头「就像」+ 结尾两段模板句 + 两个标签），共识原文 99.4% 未动。
+  REAL 链路需 `SOUL_ENGINE_AVAILABLE=true` 且 `SOUL_AI_SERVICE_URL` 指向真实 LLM 服务；
+  当前两项均未配置 ⇒ 默认 FALLBACK 走模板层。这是设计与配置结果，不是缺陷，
+  但不得把「风格注入」对外表述为「AI 重写全文」。
+  〔2026-11-22 风格源修复〕此前 `/api/soul/styles` 建的自定义风格 `/api/soul/inject` 不认
+  （两套风格源分裂，N85）。现由 `register_profile_from_style_db()` 适配进引擎，
+  内置三画像不覆盖、回执形态逐字不变；自定义风格用 prefix/suffix 包裹且不产生空标签。
 ```
 
 ### 涉及文件
@@ -488,7 +496,7 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 | 范例 | 核心能力 | 实测判档 | 2026-11-22 核实 |
 |---|---|---|---|
 | 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；4 站 4/4 @ `a9430c4`；**新主题 4 站 4/4 @ `01f3ce1`**） | `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md` §2.1：新主题 32/32 步、每站 7 次 button，四份 `.rain-scent.json` 回执；冷冻三站 adapter 保留；11 站全绿不作为验收口径 |
-| 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；**新主题按 4 站全量复跑 PASS**；历史为阶段 1 = D1 / 阶段 2-3 = D2） | 原证据 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（3 站）；新证据 `EXAMPLE2-MULTI-2026-11-22.rain-scent.json`（4 站、popup 点按、`real_chrome`、problems=[]、风格成品 9310 字）；成果 commit `c416261` |
+| 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；**新主题按 4 站全量复跑 PASS**；历史为阶段 1 = D1 / 阶段 2-3 = D2） | 原证据 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（3 站）；新证据 `EXAMPLE2-MULTI-2026-11-22.rain-scent.json`（4 站、popup 点按、`real_chrome`、problems=[]、风格成品 9310 字，但 `mode=fallback` 模板层、净增 55 字）；成果 commit `c416261` |
 | 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证；**新主题轮已复跑**） | `RESULT-EXAMPLE3-ACK-E2E-003.md`：`completed_count=1`、审计 21/21 consistent；F2 文档缺步复现、F8 失效命令与 F9 审计解析缺陷分别登记 N84 / N82 |
 | 深度研究 | NotebookLM + 多源聚合 | **D0 明确不验收**（REAL 依赖宿主注入 MCP） | 11-22 结案，不列入验收清单；fallback / 多源聚合的组件级证据保留 |
 | Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入（D3 候选） | 11-18 已装四项 ON；本轮未复核宿主 `~/.claude/settings.json` |
