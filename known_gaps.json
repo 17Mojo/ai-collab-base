@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23T19:20:00",
+  "updated_at": "2026-11-23T19:26:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -2015,6 +2015,23 @@
       "detail": "N92 让平台开关真正生效后，`executeAll` 会把停用平台从目标里剔除，并在两个 return 上都带 `skippedDisabledPlatforms`。但全仓只有 `executeFullWorkflow` 在「一个平台都不剩」时消费它（抛一句可执行的错误）。\n\n部分停用是**静默**的：用户选了 yuanbao/chatglm/yiyan/deepseek 四个，关掉 deepseek 后跑完只拿到 3 段回复，界面上没有任何一行说明「deepseek 因设置停用未参与」。\n\n这不是 N92 的回归——修复前是「关不掉」，修复后是「关掉了但不说」，后者明显更好，但仍留一个会被误读成故障的空档。\n\n修法（未做）：把 `skippedDisabledPlatforms` 一路带到 UI，在结果区加一行灰字「已按设置跳过：deepseek（可在设置页重新启用）」。",
       "fix": "",
       "created_at": "2026-11-23T19:20:00",
+      "closed_at": null
+    },
+    {
+      "id": "N101",
+      "status": "open",
+      "priority": "P3",
+      "category": "扩展 UI / 视觉一致性",
+      "title": "设置页两个同级的「打开」按钮一个绿一个红，且颜色写在内联 style 里",
+      "reader": "① 在设置页同时看到「打开风格编辑器」和「打开 Pack 编辑器」的人 —— 两个动作性质完全一样，颜色却暗示一个有风险另一个安全；② 以后想统一或换主题的人 —— 颜色写在 `style=` 里，改 CSS 改不动，只能逐个改标签。",
+      "where": [
+        "chrome-extension/public/settings.html:221（openStyleEditorBtn，内联 background:#4CAF50 绿）",
+        "chrome-extension/public/settings.html:233（openPackEditorBtn，内联 background:#e94560 红）",
+        "chrome-extension/public/settings.html:83-95（.save-btn #4285f4 蓝）"
+      ],
+      "detail": "截图核对（`.runtime/ui-audit/n95-settings.png`）：「打开风格编辑器」是 `#4CAF50` 绿，「打开 Pack 编辑器」是 `#e94560` 红，两者 padding / 圆角 / 文案完全一致，**差别只有颜色，而颜色没有对应任何语义差别**。\n\n两个按钮的样式都是标签内联 `style=\"padding: 8px 16px; background: ...\"`，没有共用 class ⇒ 既无法统一，也无法被主题或 `prefers-color-scheme` 覆盖。保存按钮又是第三种颜色（`#4285f4` 蓝）。\n\n同一批页面的 popup 里也有同类问题（N97：低频「刷新」与主操作同色），但那条是层级问题，这条是**同级不同色**——后者更容易被读成「红色那个有风险」。",
+      "fix": "",
+      "created_at": "2026-11-23T19:26:00",
       "closed_at": null
     }
   ]
