@@ -1807,6 +1807,25 @@
       "fix": "已修：两道门禁接线 describe_missing（文案两侧逐字一致 + 测试守）；新增 `tasks check-result --file` 预检（缺段 exit 1）；PROTOCOL §7.4.2 补最小骨架与误判表。",
       "created_at": "2026-11-23T17:50:00",
       "closed_at": "2026-11-23T18:05:00"
+    },
+    {
+      "id": "N89",
+      "title": "四段契约只查在收尾环节：缺段文件能一路提交进仓库，直到 receipt 才炸",
+      "status": "closed",
+      "priority": "P2",
+      "category": "治理 / 检查链",
+      "reader": "① 提交了缺段 RESULT 却在 receipt 才发现的人 —— 现在 commit 就拦；② 换机器/新克隆的人 —— 必须跑一次 `install_result_gate_hook.py`，`.git/hooks` 不进版本库；③ 嫌门禁碍事的人 —— 先确认自己是不是在拿 `in_progress` 当草稿用（草稿不拦），真要跳用 `--no-verify` 并自知绕过了全部门禁。",
+      "where": [
+        "ai_collab/result_gate.py (暂存区扫描 + 只拦 completed + 复用 describe_missing 文案)",
+        "scripts/install_result_gate_hook.py (幂等安装器，只维护带标记块，不覆盖既有 hook)",
+        ".git/hooks/pre-commit (安装后：memory 镜像检查 + result-gate 门禁，门禁在 exit 0 之前)",
+        "collaboration/PROTOCOL.md §7.4.2 (提交前自动拦的安装与语义)",
+        "tests/unit/test_result_gate.py (12 条，含真 git commit 端到端)"
+      ],
+      "detail": "## 问题\n\nN88 把提示修好了，但**检查时机仍然太晚**：四段契约原本只在两处生效——任务转 `completed` 时的写入门禁、`receipt` 时的回执门禁。也就是说，一份缺段的 RESULT 可以正常 `git add` / `git commit`，一路进仓库，直到收尾环节才炸。\n\n对一个「结果文件必须先合规再入库」的仓库来说，这是检查链上的空档：坏文件已经进了历史。\n\n## 为什么选 pre-commit 而不是 stage-docs\n\n`stage-safe` / `stage-docs` 只是「方便地暂存」，绕开它直接 `git add` 一样能入库。pre-commit 是所有提交路径的必经关卡，才是真正的「提交前」。\n\n## 关键设计：只拦「自称完成」的文件\n\n四段契约约束的是**交付声明**。写作中的草稿本来就不完整，拦草稿只会逼人写占位段、把门禁变成形式主义。判据取文件里的状态头：解析成 `completed` 才查章节；`in_progress` / 无状态头一律放行。\n\n## 实现要点\n\n1. `ai_collab/result_gate.py`：`git diff --cached --diff-filter=ACM` 取暂存文件 → 只挑 `collaboration/results/*.md` → 解析状态头 → 缺段则违规。文案复用 `describe_missing()`，与两道门禁同一套说法（N88）。\n2. `scripts/install_result_gate_hook.py`：幂等安装，用 `# >>> result-gate (N89) >>>` 标记块插入到 `exit 0` **之前**，既有 hook 逐行保留；`--check` 供 CI/新环境自检。\n3. hook 里带 `python3 -c \"import ai_collab\"` 守卫：在没有本包的仓库静默跳过，而不是永远 exit 1 把所有人堵死。\n\n## 验证\n\n- 12 条测试：判据 5 条（completed 缺段拦 / 合规放行 / 草稿放行 / include-drafts 可查草稿 / 非结果文件忽略 / 删除文件跳过）+ CLI 2 条 + 安装器幂等 1 条 + **真 git commit 端到端 3 条**（缺段被拒 / 合规通过 / 草稿通过）。\n- 负向对照（临时仓库）：正常 commit 被拒（提交数 0），`git commit --no-verify` 成功（提交数 1）⇒ 拦截确实来自 hook，不是 git 自身状态问题。\n- 本仓库已实装：`.git/hooks/pre-commit` 同时保留 memory 镜像检查与 result-gate 门禁。\n\n## 边界\n\n- `.git/hooks` 不进版本库 ⇒ 新克隆需手动跑一次安装器；已在 PROTOCOL §7.4.2 写明。\n- 只查「状态头可解析为 completed」的文件；状态头写错（例如 `in_progress` 却已交付）不在本条范围——那属于审计门禁的 `terminal_status_mismatch`（N82）。\n- 只看暂存区，不看工作区未暂存改动；意图明确：入库的必须合规。",
+      "fix": "已修：新增 `ai_collab/result_gate.py` + `scripts/install_result_gate_hook.py`，把门禁插进 pre-commit（在 exit 0 之前，保留既有 hook），只拦状态头 completed 的 RESULT；PROTOCOL §7.4.2 补安装说明。本仓库已实装。",
+      "created_at": "2026-11-23T18:20:00",
+      "closed_at": "2026-11-23T18:35:00"
     }
   ]
 }

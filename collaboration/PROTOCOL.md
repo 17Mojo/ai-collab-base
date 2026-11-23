@@ -463,6 +463,18 @@ python3 -m ai_collab.cli tasks check-result --file collaboration/results/RESULT_
 
 齐备返回 `0`，缺段返回 `1` 并列出缺哪组、每组可用哪些标题。可直接挂进交付前的检查链。
 
+**提交前自动拦**（推荐每个工作副本装一次）：
+
+```bash
+python3 scripts/install_result_gate_hook.py          # 装进 .git/hooks/pre-commit
+python3 scripts/install_result_gate_hook.py --check  # 检查是否已装
+```
+
+装完后，暂存区里**状态头为 `completed`** 的 `collaboration/results/*.md` 若缺四段，`git commit`
+会被拒；草稿（`in_progress` / 无状态头）照常放行——契约约束的是「交付声明」，不是写作过程。
+安装器幂等，且只维护自己那段带标记的块，不会覆盖既有 hook（如 memory 镜像检查）。
+在没有 `ai_collab` 包的仓库里自动跳过，不会把无关仓库堵死。应急跳过用 `git commit --no-verify`。
+
 **最小骨架**（照抄可过，四段齐全 + 状态行）：
 
 ```markdown
