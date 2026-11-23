@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23T19:07:00",
+  "updated_at": "2026-11-23T19:20:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1999,6 +1999,23 @@
       "fix": "门禁按写法选解析器：有顶层 `import`/`export` 的复制成 `.mjs` 交给 `node --check`（只解析不执行），其余仍走 `vm.Script` 快路径。同时补一条配套不变量：用 import/export 的 public 脚本必须以 `type=\"module\"` 被引入——否则浏览器里是白屏，而构建与语法门禁都看不出来。\n\n变异反证：往 `settings-shared.js` 尾部注入 `export const broken = (;`、并把 settings.html 的 `type=\"module\"` 摘掉，两条门禁分别转红；还原后复绿。",
       "created_at": "2026-11-23T19:05:00",
       "closed_at": "2026-11-23T19:07:00"
+    },
+    {
+      "id": "N100",
+      "status": "open",
+      "priority": "P3",
+      "category": "扩展 UI / 反馈缺口",
+      "title": "平台被设置停用后只是「少发了」，结果里没有任何提示：用户会以为那几个站挂了",
+      "reader": "① 关掉某个站点后跑并发共创、只拿到 3 段回复的人 —— 界面上看不出「第 4 个是你自己关掉的」，第一反应是那个站出故障；② 接着做多平台结果展示的人 —— `skippedDisabledPlatforms` 已经在返回值里，别再从头推。",
+      "where": [
+        "chrome-extension/src/background/multi-platform-executor.js:257（skippedDisabledPlatforms 已回报）",
+        "chrome-extension/src/background/multi-platform-executor.js:281-285（只有「全被停用」才用它报错）",
+        "chrome-extension/public/popup.js（多平台结果展示，未消费该字段）"
+      ],
+      "detail": "N92 让平台开关真正生效后，`executeAll` 会把停用平台从目标里剔除，并在两个 return 上都带 `skippedDisabledPlatforms`。但全仓只有 `executeFullWorkflow` 在「一个平台都不剩」时消费它（抛一句可执行的错误）。\n\n部分停用是**静默**的：用户选了 yuanbao/chatglm/yiyan/deepseek 四个，关掉 deepseek 后跑完只拿到 3 段回复，界面上没有任何一行说明「deepseek 因设置停用未参与」。\n\n这不是 N92 的回归——修复前是「关不掉」，修复后是「关掉了但不说」，后者明显更好，但仍留一个会被误读成故障的空档。\n\n修法（未做）：把 `skippedDisabledPlatforms` 一路带到 UI，在结果区加一行灰字「已按设置跳过：deepseek（可在设置页重新启用）」。",
+      "fix": "",
+      "created_at": "2026-11-23T19:20:00",
+      "closed_at": null
     }
   ]
 }
