@@ -1958,12 +1958,12 @@
       "status": "open",
       "priority": "P3",
       "category": "扩展 UI / 视觉层级",
-      "title": "popup 五个主按钮同一视觉权重，「运行 Pack」被两个次要按钮挤到列表之外",
+      "title": "popup 里低频的「刷新 Pack 列表」与主操作同色，「运行 Pack」被两个次要按钮挤到列表之外",
       "reader": "① 装完扩展不知道先点哪的人 —— 刷新/导入/运行/并发/生成全是同色同尺寸红按钮；② 后续加按钮的人 —— 先定层级规则，否则继续平铺。",
       "where": [
         "chrome-extension/public/popup.html:210-247（.btn / .btn-secondary / .btn-primary 样式）"
       ],
-      "detail": "380px 真实宽度下自上而下：Pack 卡片 → **刷新 Pack 列表** → **导入/管理 Pack** → Pack 输入 → **运行 Pack** → 多平台共创 → **并发注入并共创** → Studio → **生成 Studio 产物**。\n\n- 五个按钮同一高饱和红，`btn-primary` / `btn-secondary` 在视觉上几乎无差别 ⇒ 主操作不突出。\n- 「刷新」「导入」这两个低频/次要操作插在 Pack 列表与「运行 Pack」之间，把主操作推远。\n\n建议：刷新/导入降为文字按钮或图标；输入面板与运行按钮紧跟被选中的 Pack 卡片。",
+      "detail": "380px 真实宽度下自上而下：Pack 卡片 → **刷新 Pack 列表** → **导入/管理 Pack** → Pack 输入 → **运行 Pack** → 多平台共创 → **并发注入并共创** → Studio → **生成 Studio 产物**。\n\n样式实测（`public/popup.html`）：\n\n| 按钮 | 类 | 底色 | padding |\n|---|---|---|---|\n| 刷新 Pack 列表 | `.btn` | `#e94560` 红 | 12px |\n| 导入 / 管理 Pack | `.btn-secondary` | `#16213e` 深 | 12px |\n| 运行 Pack / 并发注入 / 生成 Studio | `.btn-primary` | `#e94560` 红 | 10px |\n\n于是「刷新」（最高频、几乎没有决策价值）与三个主操作**同色、只差 2px padding**，用户扫一眼分不出主次；而真正的主操作「运行 Pack」被「刷新/导入」挤到 Pack 列表下方，离刚选中的卡片最远。\n\n建议：刷新/导入降为文字按钮或图标；输入面板与运行按钮紧跟被选中的 Pack 卡片。",
       "fix": "",
       "created_at": "2026-11-23T18:40:00",
       "closed_at": null

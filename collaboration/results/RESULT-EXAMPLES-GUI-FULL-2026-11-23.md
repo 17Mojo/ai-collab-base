@@ -98,7 +98,7 @@ node .runtime/click-popup.mjs       # 点 Pack→输入面板→按钮门控（�
 | N94 | P2 | popup 的 Pack 项**不可键盘聚焦**（`tabIndex=-1`、无 `role`），`.pack-item:focus-visible` 是永不适用的死样式；且**无持久选中态**（点后 `selectedClassApplied=0`），只有底部状态行一句话提示 | `click-popup` 实测；`selectPack()` 只设变量不加 class |
 | N95 | P2 | 设置页数值**无校验**：`执行超时` 声明 `max=300`，实际填 999 直接保存并持久化（executor 会按 999×1000ms 等） | 实测 `timeoutAfter="999"` |
 | N96 | P3 | popup 直接显示 Pack 的**原始字段 key**（`topic`、`target_audience_level`），label 与 placeholder 重复，无显示名映射层 | `popup-380.png` |
-| N97 | P3 | popup 五个按钮同一视觉权重（刷新/导入/运行/并发/生成同为高饱和红），且「Pack 输入 + 运行」被夹在「刷新/导入」之后，主操作离包列表最远 | `popup-380.png` |
+| N97 | P3 | 「刷新 Pack 列表」（`.btn`，`#e94560`，padding 12）与「运行/并发/生成」（`.btn-primary`，同色，padding 10）视觉几乎一致；只有「导入」是深色 `.btn-secondary` ⇒ 低频操作与主操作同权重，且「运行 Pack」被刷新/导入挤到列表之外 | `popup-380.png` + `popup.html:83/157/108` |
 
 ### 6 · 三条「看着像缺陷、其实不是」（避免下一个人重复考古）
 
