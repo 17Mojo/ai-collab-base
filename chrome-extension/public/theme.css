@@ -148,7 +148,35 @@ input[type="radio"] {
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+
+/* 按下反馈：四类按钮同一手感。
+   ⚠️ N102 合并样式时漏掉了 popup.html 原有的
+      `.btn-primary:active:not(:disabled) { transform: scale(0.98) }`
+      ⇒ 按钮按下毫无视觉反馈。由 `tests/e2e/test_ui_accessibility.py`
+      的 `:active` 检查发现（它一直红着，只是当时只跑了 JS 门禁）。
+   现在提到基类：四个变体一起有，不再只覆盖主操作一种。
+   `:not(:disabled)` 是必须的 —— 禁用态按下去不该有任何反馈。 */
+.btn:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.btn-inline:active:not(:disabled),
+.header-btn:active:not(:disabled),
+.back-btn:active:not(:disabled),
+.io-btn:active:not(:disabled),
+.edit-btn:active:not(:disabled),
+.delete-btn:active:not(:disabled),
+.branch-btn:active:not(:disabled),
+.create-btn:active:not(:disabled),
+.add-branch-btn:active:not(:disabled),
+.btn-copy:active:not(:disabled),
+.regex-test-btn:active:not(:disabled),
+.save-btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 /* 主操作：填充品牌红（加深一档以过对比度） */

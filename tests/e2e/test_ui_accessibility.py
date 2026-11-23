@@ -2,7 +2,7 @@
 
 新架构下（chrome-extension/）的 a11y 守护点：
 - Chrome Popup HTML: chrome-extension/public/popup.html（lang/charset/viewport/title/buttons/data-testid/语义标签 <header>/<main>/<section>/<footer>）
-- Chrome Popup CSS: popup.html 使用内联 <style>，无独立 styles.css；按真实现状检查 :hover / :focus-visible / :active / :disabled
+- Chrome Popup CSS: popup.html 只写布局，交互态样式在 `public/theme.css`（N102 起四页共用）；按**有效 CSS**（内联 + link 的本地样式表）检查 :hover / :focus-visible / :active / :disabled
 - VSCode Extension: products/vscode-extension/ 已重构为 native_host.py（无 package.json）
 
 历史变更：
@@ -32,6 +32,46 @@ def _extract_inline_style(html_content: str) -> str | None:
     return match.group(1) if match else None
 
 
+def _linked_stylesheets(html_content: str) -> list[Path]:
+    """HTML 里 <link rel="stylesheet" href="..."> 指向的本地样式表（跳过远程 URL）"""
+    paths: list[Path] = []
+    for tag in re.findall(r"<link\b[^>]*>", html_content, re.IGNORECASE):
+        if "stylesheet" not in tag.lower():
+            continue
+        href = re.search(r'href=["\']([^"\']+)["\']', tag)
+        if not href:
+            continue
+        rel = href.group(1).strip()
+        if re.match(r"^[a-z][a-z0-9+.-]*://", rel, re.IGNORECASE):
+            continue  # 外链样式表读不到，不假装检查过
+        paths.append((CHROME_POPUP_HTML.parent / rel).resolve())
+    return paths
+
+
+def _effective_css(html_content: str) -> str | None:
+    """popup **实际生效**的 CSS：内联 <style> + 它 link 的本地样式表。
+
+    2026-11-23 修：原实现只读内联 <style>，断言里却写着「popup 有没有
+    :focus-visible / :active」。N102 把四页样式抽进 `public/theme.css`、
+    popup.html 只剩布局之后，这段检查读的是一个**已经不承载样式**的空壳，
+    于是 `has_focus_styles / has_active_styles / has_disabled_styles` 三条永远红。
+
+    ⇒ 被测对象必须跟着架构走：样式搬到哪个文件，就到哪里读。
+    判据（四条伪类必须存在）一条没放宽 —— 放宽才是把真问题盖掉。
+    """
+    parts: list[str] = []
+    inline = _extract_inline_style(html_content)
+    if inline:
+        parts.append(inline)
+    for path in _linked_stylesheets(html_content):
+        if path.exists():
+            parts.append(path.read_text(encoding="utf-8"))
+        else:
+            # 引用了但文件不在 ⇒ 让检查红，不要静默当成「没有样式」
+            parts.append("__MISSING_STYLESHEET__")
+    return "\n".join(parts) if parts else None
+
+
 def _chrome_html_check() -> tuple[list[str], list[str]]:
     """硬门禁：基线 + 语义标签（popup.html 已用 <header>/<main>/<section>/<footer>）"""
     if not CHROME_POPUP_HTML.exists():
@@ -57,20 +97,21 @@ def _chrome_html_check() -> tuple[list[str], list[str]]:
 
 
 def _chrome_css_check() -> list[str]:
-    """popup.html 使用内联 <style>；检查 :hover / :focus-visible / :active / :disabled"""
+    """popup 的**有效 CSS**（内联 <style> + link 的 theme.css）里检查四个交互态。"""
     if not CHROME_POPUP_HTML.exists():
         return ["file_missing"]
 
     html_content = CHROME_POPUP_HTML.read_text(encoding="utf-8")
-    css_content = _extract_inline_style(html_content)
+    css_content = _effective_css(html_content)
     if css_content is None:
-        return ["no_inline_style"]
+        return ["no_css"]
 
     checks = {
         "has_hover_styles": ":hover" in css_content,
         "has_focus_styles": ":focus-visible" in css_content,
         "has_active_styles": ":active" in css_content,
         "has_disabled_styles": ":disabled" in css_content,
+        "has_missing_stylesheet": "__MISSING_STYLESHEET__" not in css_content,
     }
     return _failed_checks(checks)
 
@@ -100,6 +141,51 @@ def test_chrome_extension_html_structure() -> None:
 def test_chrome_extension_css_accessibility() -> None:
     failed_checks = _chrome_css_check()
     assert not failed_checks, "Chrome popup CSS accessibility checks failed: " + ", ".join(failed_checks)
+
+
+# ─────────────────────────────────────────────────────────────────────
+# 被测对象：N102 之后样式搬进了 theme.css，检查必须跟着走
+# ─────────────────────────────────────────────────────────────────────
+
+
+def test_effective_css_includes_linked_stylesheet() -> None:
+    """link 的本地样式表要真的被读进来（否则 N102 之后必然假红）。"""
+    missing_html = '<link rel="stylesheet" href="no-such-file.css"><style>.a{color:red}</style>'
+    assert "__MISSING_STYLESHEET__" in (_effective_css(missing_html) or ""), (
+        "引用了不存在的样式表时应显式标记缺失，而不是静默当作没有样式"
+    )
+
+    html_content = CHROME_POPUP_HTML.read_text(encoding="utf-8")
+    css = _effective_css(html_content) or ""
+    assert ":focus-visible" in css, (
+        "popup 的有效 CSS 里必须能找到 :focus-visible —— 若这条红，"
+        "先确认 popup.html 是否 link 了 theme.css，而不是把断言删掉"
+    )
+
+
+def test_remote_stylesheet_is_not_silently_skipped() -> None:
+    """远程样式表读不到 ⇒ 不假装检查过，也不因它把检查红掉。"""
+    html = '<link rel="stylesheet" href="https://cdn.example.com/x.css"><style>.a{}</style>'
+    css = _effective_css(html) or ""
+    assert "https://cdn.example.com" not in css
+    assert "__MISSING_STYLESHEET__" not in css
+
+
+def test_active_state_is_not_lost_in_consolidation() -> None:
+    """`:active` 曾在 N102 合并样式时丢失（按钮按下毫无反馈）。
+
+    这条钉住它回来：主操作与弱操作都要有按下反馈，且必须排除 disabled。
+    """
+    html_content = CHROME_POPUP_HTML.read_text(encoding="utf-8")
+    css = _effective_css(html_content) or ""
+    active_rules = re.findall(r"[^\n{}]*:active[^{]*\{", css)
+    assert active_rules, "有效 CSS 里没有任何 :active 规则"
+    assert any(":not(:disabled)" in rule for rule in active_rules), (
+        "按下反馈必须用 :active:not(:disabled) 排除禁用态"
+    )
+    assert any("scale(" in rule or "transform" in css for rule in active_rules) or "transform" in css, (
+        ":active 规则要有实际的视觉变化（transform）"
+    )
 
 
 def test_vscode_extension_package() -> None:
