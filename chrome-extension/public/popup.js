@@ -46,14 +46,36 @@ function updateMultiPlatformButtonState() {
   executeMultiPlatformBtn.disabled = selected.length === 0 || !multiPlatformTopic.value.trim();
 }
 
-/** 往多平台状态区放一条纯文本状态行。 */
+/** 往多平台状态区放一条纯文本状态行（清空后放）。 */
 function setMultiPlatformStatus(text, cls) {
   if (!multiPlatformStatusEl) return;
   multiPlatformStatusEl.textContent = '';
+  addMultiPlatformStatus(text, cls);
+}
+
+/**
+ * 往多平台状态区**追加**一行（不清空）。
+ *
+ * 「共创成功」和「跳过哪些站」是两件事，都需要留下来：
+ * 清空重写会让先写的那条一闪而过。
+ * @param {string} text
+ * @param {string} [cls]
+ */
+function addMultiPlatformStatus(text, cls) {
+  if (!multiPlatformStatusEl) return;
   const item = document.createElement('div');
   item.className = cls ? `artifact-item ${cls}` : 'artifact-item';
   item.textContent = text;
   multiPlatformStatusEl.appendChild(item);
+}
+
+/**
+ * 平台 id → 用户能认的名字；没登记的 id 原样返回（不猜）。
+ * @param {string} id
+ * @returns {string}
+ */
+function platformDisplayName(id) {
+  return MULTI_PLATFORM_UI_TARGETS.find((t) => t.id === id)?.name || id;
 }
 
 /** 真实发起三阶段共创，回执写进 data-testid=multi-platform-result 供人工/自动核验。 */
@@ -84,8 +106,18 @@ async function executeMultiPlatform() {
       multiPlatformResultEl.hidden = false;
     }
     const count = response?.result?.realResponseCount ?? 0;
+    // N100：设置页停用的平台会被执行器剔除——不说明的话，用户看到「只回来 3 段」
+    // 会以为第 4 个站挂了。跳过名单已经在回执里（skippedDisabledPlatforms），
+    // 这里只负责把它翻成人话。
+    const skipped = response?.result?.platformExecution?.skippedDisabledPlatforms || [];
     if (response?.success) {
       setMultiPlatformStatus(`共创成功：${count} 站真实回复已用于共识与风格注入`, 'success');
+      if (skipped.length > 0) {
+        addMultiPlatformStatus(
+          `已按设置跳过：${skipped.map(platformDisplayName).join('、')}（可在设置页重新启用）`,
+          'warn',
+        );
+      }
       updateStatus(`多平台共创成功，${count} 站真实回复`);
     } else {
       setMultiPlatformStatus(`共创失败：${response?.error || '未知错误'}`, 'error');
@@ -247,6 +279,30 @@ const runPackBtn = document.getElementById('run-pack-btn');
 let selectedPackId = null;
 let selectedRequiredFields = [];
 
+/**
+ * 字段显示名表（`public/pack-field-labels.js` 提供）。
+ *
+ * 取不到也不能崩：popup 少了这个文件只是显示回退成 key，功能仍在——
+ * 比整页白屏好。所以这里用空对象兜底，不用 `??` 抛错。
+ */
+const FIELD_LABELS = globalThis.PACK_FIELD_LABELS || {};
+
+/**
+ * 把 Pack 声明的字段 key 翻译成「显示名 + 示例提示」。
+ *
+ * 未登记的 key **不猜中文**：直接显示原 key 并标注未登记。静默音译
+ * （比如把 `doc_brief` 猜成「文档简报」）会让 Pack 作者以为自己登记过了。
+ * @param {string} key
+ * @returns {{label: string, hint: string, registered: boolean}}
+ */
+function describeField(key) {
+  const entry = FIELD_LABELS[key];
+  if (entry && entry.label) {
+    return { label: entry.label, hint: entry.hint || '', registered: true };
+  }
+  return { label: key, hint: '', registered: false };
+}
+
 async function selectPack(packId) {
   selectedPackId = packId;
   markSelectedPack(packId);
@@ -266,26 +322,52 @@ async function selectPack(packId) {
     // innerHTML 拼接会把它当 HTML/属性解析——伪造输入框骗凭据的注入面。
     // 改走 DOM 构建：文本只走 textContent，属性只走 setAttribute/属性赋值，
     // 字段名永远是纯文本（含 `<` `"` 也只显示为字面量）。
+    //
+    // N96：label 用中文显示名（`pack-field-labels.js`），placeholder 只放示例值。
+    // 修复前两处都写字段 key，等于把 schema 摊给用户。
     packInputFields.replaceChildren();
-    for (const f of fields) {
+    fields.forEach((f, index) => {
       const required = selectedRequiredFields.includes(f);
+      const { label: displayName, hint, registered } = describeField(f);
+
       const label = document.createElement('label');
       label.style.cssText = 'display:block;font-size:13px;margin-bottom:6px';
-      label.appendChild(document.createTextNode(f));
+
+      const inputId = `pack-field-${index}`;
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = displayName;
+      label.appendChild(nameSpan);
+
       if (required) {
         const star = document.createElement('span');
         star.style.color = '#c00';
         star.textContent = ' *';
+        star.setAttribute('aria-hidden', 'true');
         label.appendChild(star);
       }
+
+      if (!registered) {
+        // 不假装认识它：标出来，作者才知道该往 pack-field-labels.js 补一条
+        const flag = document.createElement('span');
+        flag.className = 'field-unregistered';
+        flag.textContent = ' · 未登记字段';
+        label.appendChild(flag);
+      }
+
       const input = document.createElement('input');
       input.type = 'text';
+      input.id = inputId;
       input.setAttribute('data-field', f);
-      if (required) input.setAttribute('data-required', '1');
-      input.placeholder = f;
+      if (required) {
+        input.setAttribute('data-required', '1');
+        input.setAttribute('aria-required', 'true');
+      }
+      if (hint) input.placeholder = hint;
+      // label 与 input 关联：点文字能聚焦，读屏也能念出字段名
+      label.setAttribute('for', inputId);
       label.appendChild(input);
       packInputFields.appendChild(label);
-    }
+    });
     packInputPanel.hidden = fields.length === 0;
     updateStatus(fields.length ? `已选 ${packId}，填写输入后运行` : `已选 ${packId}`);
 

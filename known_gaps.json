@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23T19:26:00",
+  "updated_at": "2026-11-23T19:35:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1941,7 +1941,7 @@
     },
     {
       "id": "N96",
-      "status": "open",
+      "status": "closed",
       "priority": "P3",
       "category": "扩展 UI / 文案",
       "title": "popup 的 Pack 输入区直接显示原始字段 key（topic / target_audience_level），且 label 与 placeholder 重复",
@@ -1950,14 +1950,14 @@
         "chrome-extension/public/popup.js:264-281（label 文本 = 字段 key；placeholder 也 = key）",
         "packs/examples/xiaohongshu_knowledge_creator.json（input_fields 为英文 key）"
       ],
-      "detail": "选中 Pack 后输入区渲染为：\n\n```\ntopic *\n[ placeholder: topic ]\ntarget_audience_level\n[ placeholder: target_audience_level ]\n```\n\nlabel 与 placeholder 是同一个字符串，等于把 schema 直接摊给用户。缺一层「字段 → 显示名」映射（Pack 里若有 `input_labels` / `title` 之类可用之，否则至少做一次常见 key 的中文兜底表）。",
-      "fix": "",
+      "detail": "选中 Pack 后输入区渲染为：\n\n```\ntopic *\n[ placeholder: topic ]\ntarget_audience_level\n[ placeholder: target_audience_level ]\n```\n\nlabel 与 placeholder 是同一个字符串，等于把 schema 直接摊给用户。缺一层「字段 → 显示名」映射（Pack 里若有 `input_labels` / `title` 之类可用之，否则至少做一次常见 key 的中文兜底表）。\n\n## 收口时补的事实\n\n`draft_* / final_* / *_analysis / validation_results` 这些中间产物也出现在后续步骤的 `input_fields` 里（全仓 107 个 key），但 popup 只渲染第一个输入步骤（35 个），所以只登记后者。给中间字段编中文名是噪音，还会让「死条目」检查失去意义。",
+      "fix": "新增 `public/pack-field-labels.js`（**经典脚本**，挂 `globalThis.PACK_FIELD_LABELS`，35 条：`label` 中文名 + `hint` 示例值），popup.js 用它渲染：\n\n- label = 中文显示名；`placeholder` = 示例值（不再重复字段名）；\n- `label[for]` 与 `input#id` 关联（点文字能聚焦、读屏能念出字段名）；\n- 未登记的字段**不猜中文**：显示原 key + 红字「· 未登记字段」，让 Pack 作者知道该补哪一条。\n\n为什么是经典脚本而不是 ESM：`popup.js` 必须保持普通脚本——`tests/extension-wiring.test.mjs` 用 `dom.window.eval(popupJs)` 在 jsdom 里跑它，改成 module 那条链路就断了。\n\n防漂移做成门禁：`tests/pack-field-labels.test.mjs` 扫 `packs/**/*.json`，取每个 Pack **首个**有 `input_fields` 的步骤（popup 只渲染这一步），断言每个字段都有显示名、且表里没有死条目。仓内当前 35 个字段与表 35 条**恰好一一对应**。\n\n另外把 popup 的 jsdom 装载逻辑抽到 `tests/helpers/popup-harness.mjs`：按 popup.html 里 `<script src>` 的顺序加载。此前测试写死只 eval `popup.js`，页面多出前置脚本时测试会安静地跑生产里不存在的状态。",
       "created_at": "2026-11-23T18:40:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:35:00"
     },
     {
       "id": "N97",
-      "status": "open",
+      "status": "closed",
       "priority": "P3",
       "category": "扩展 UI / 视觉层级",
       "title": "popup 里低频的「刷新 Pack 列表」与主操作同色，「运行 Pack」被两个次要按钮挤到列表之外",
@@ -1966,9 +1966,9 @@
         "chrome-extension/public/popup.html:210-247（.btn / .btn-secondary / .btn-primary 样式）"
       ],
       "detail": "380px 真实宽度下自上而下：Pack 卡片 → **刷新 Pack 列表** → **导入/管理 Pack** → Pack 输入 → **运行 Pack** → 多平台共创 → **并发注入并共创** → Studio → **生成 Studio 产物**。\n\n样式实测（`public/popup.html`）：\n\n| 按钮 | 类 | 底色 | padding |\n|---|---|---|---|\n| 刷新 Pack 列表 | `.btn` | `#e94560` 红 | 12px |\n| 导入 / 管理 Pack | `.btn-secondary` | `#16213e` 深 | 12px |\n| 运行 Pack / 并发注入 / 生成 Studio | `.btn-primary` | `#e94560` 红 | 10px |\n\n于是「刷新」（最高频、几乎没有决策价值）与三个主操作**同色、只差 2px padding**，用户扫一眼分不出主次；而真正的主操作「运行 Pack」被「刷新/导入」挤到 Pack 列表下方，离刚选中的卡片最远。\n\n建议：刷新/导入降为文字按钮或图标；输入面板与运行按钮紧跟被选中的 Pack 卡片。",
-      "fix": "",
+      "fix": "popup 顶部加一行列表标题 `Pack` + 右侧 `.list-tools`，把「↻ 刷新」「📥 导入 / 管理」改成 `.btn-ghost`（透明底、1px 边、12px 字）。删除随之无人使用的 `.btn` / `.btn-secondary`（红底大按钮与深色次要按钮），主操作只剩 `.btn-primary`。\n\n效果（真机 380px）：列表与输入面板间距 12px，「运行 Pack」直接跟在输入框下方；`.btn-ghost` 计算背景 `rgba(0,0,0,0)`，主操作仍 `rgb(233,69,96)`。\n\n门禁：`tests/popup-ux.test.mjs` 按 class **词元**断言两个按钮只有 `btn-ghost`（不是子串匹配——`btn-ghost` 里也含 `btn`，第一版就是这么写错的）、`.btn`/`.btn-secondary` 规则已删、且列表与输入面板之间不许再有 `<button>`。",
       "created_at": "2026-11-23T18:40:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:35:00"
     },
     {
       "id": "N98",
@@ -2002,7 +2002,7 @@
     },
     {
       "id": "N100",
-      "status": "open",
+      "status": "closed",
       "priority": "P3",
       "category": "扩展 UI / 反馈缺口",
       "title": "平台被设置停用后只是「少发了」，结果里没有任何提示：用户会以为那几个站挂了",
@@ -2013,26 +2013,26 @@
         "chrome-extension/public/popup.js（多平台结果展示，未消费该字段）"
       ],
       "detail": "N92 让平台开关真正生效后，`executeAll` 会把停用平台从目标里剔除，并在两个 return 上都带 `skippedDisabledPlatforms`。但全仓只有 `executeFullWorkflow` 在「一个平台都不剩」时消费它（抛一句可执行的错误）。\n\n部分停用是**静默**的：用户选了 yuanbao/chatglm/yiyan/deepseek 四个，关掉 deepseek 后跑完只拿到 3 段回复，界面上没有任何一行说明「deepseek 因设置停用未参与」。\n\n这不是 N92 的回归——修复前是「关不掉」，修复后是「关掉了但不说」，后者明显更好，但仍留一个会被误读成故障的空档。\n\n修法（未做）：把 `skippedDisabledPlatforms` 一路带到 UI，在结果区加一行灰字「已按设置跳过：deepseek（可在设置页重新启用）」。",
-      "fix": "",
+      "fix": "popup 的 `executeMultiPlatform` 读 `response.result.platformExecution.skippedDisabledPlatforms`，在状态区**追加**一行：`已按设置跳过：腾讯元宝、DeepSeek（可在设置页重新启用）`（warn 橙色）。\n\n配套改 `setMultiPlatformStatus`：「共创成功」与「跳过说明」是两件事，都需要留住 ⇒ 拆出 `addMultiPlatformStatus` 追加，而 `setMultiPlatformStatus` 仍然先清空再写。清空重写会让先写的那条一闪而过。\n\n回执里没有 `platformExecution` 字段（老回执）也不报错，只是不显示该行。\n\n证据级别说明：这条在 **jsdom 单元测试**里验证（`tests/popup-ux.test.mjs` 三条：有跳过 / 跳过为空 / 无该字段），**没有真机端到端**——真机要走一次四站真实并发发送，成本与 N92 那次不同，本轮不做。字段来源（`executeAll` → `executeFullWorkflow` 的 `platformExecution`）由 `tests/settings-shared.test.mjs` 的行为测试覆盖。",
       "created_at": "2026-11-23T19:20:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:35:00"
     },
     {
       "id": "N101",
-      "status": "open",
+      "status": "closed",
       "priority": "P3",
       "category": "扩展 UI / 视觉一致性",
       "title": "设置页两个同级的「打开」按钮一个绿一个红，且颜色写在内联 style 里",
       "reader": "① 在设置页同时看到「打开风格编辑器」和「打开 Pack 编辑器」的人 —— 两个动作性质完全一样，颜色却暗示一个有风险另一个安全；② 以后想统一或换主题的人 —— 颜色写在 `style=` 里，改 CSS 改不动，只能逐个改标签。",
       "where": [
-        "chrome-extension/public/settings.html:221（openStyleEditorBtn，内联 background:#4CAF50 绿）",
-        "chrome-extension/public/settings.html:233（openPackEditorBtn，内联 background:#e94560 红）",
-        "chrome-extension/public/settings.html:83-95（.save-btn #4285f4 蓝）"
+        "chrome-extension/public/settings.html:100-118（.btn-inline）",
+        "chrome-extension/public/settings.html:226-236（两个「打开」按钮）",
+        "chrome-extension/tests/popup-ux.test.mjs（class 相等 + 无内联配色）"
       ],
       "detail": "截图核对（`.runtime/ui-audit/n95-settings.png`）：「打开风格编辑器」是 `#4CAF50` 绿，「打开 Pack 编辑器」是 `#e94560` 红，两者 padding / 圆角 / 文案完全一致，**差别只有颜色，而颜色没有对应任何语义差别**。\n\n两个按钮的样式都是标签内联 `style=\"padding: 8px 16px; background: ...\"`，没有共用 class ⇒ 既无法统一，也无法被主题或 `prefers-color-scheme` 覆盖。保存按钮又是第三种颜色（`#4285f4` 蓝）。\n\n同一批页面的 popup 里也有同类问题（N97：低频「刷新」与主操作同色），但那条是层级问题，这条是**同级不同色**——后者更容易被读成「红色那个有风险」。",
-      "fix": "",
+      "fix": "设置页新增 `.btn-inline`（`#f0f2f5` 底 / `#333` 字 / 1px `#d0d4da` 边），两个同级「打开」按钮改用该类并删掉内联 `style`；两处说明文字改用已有的 `.hint` 类；`label` 用 `for` 与按钮 id 关联。\n\n真机计算样式：两个按钮 `bg rgb(240,242,245) / color rgb(51,51,51) / border 1px rgb(208,212,218)` 完全一致；页面内联配色残留 **0** 处。\n\n门禁：`tests/popup-ux.test.mjs` 取两个按钮的 `class` 属性断言**字符串相等**（不是各自含 `btn-inline`——那样两个都写 `btn-inline btn-danger` 也能过），并断言设置页不存在带 `background`/`color` 的内联 style。",
       "created_at": "2026-11-23T19:26:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:35:00"
     }
   ]
 }

@@ -110,6 +110,28 @@
       margin: 8px 0 0;
       line-height: 1.5;
     }
+
+    /* N101：同一层级的「打开」按钮必须同款。
+       修复前一个绿 (#4CAF50)、一个红 (#e94560)，颜色没有任何语义差别，
+       红色那个反而像「有风险的操作」；而且颜色写在内联 style 里，改 CSS 改不动。 */
+    .btn-inline {
+      padding: 8px 16px;
+      background: #f0f2f5;
+      color: #333;
+      border: 1px solid #d0d4da;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-inline:hover {
+      background: #e4e7ec;
+    }
+
+    .btn-inline:focus-visible {
+      outline: 2px solid #4285f4;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
@@ -217,10 +239,10 @@
   <div class="setting-group" data-testid="style-group">
     <h2>风格管理</h2>
     <div class="setting-item">
-      <label>打开风格编辑器</label>
-      <button id="openStyleEditorBtn" data-testid="open-style-editor" style="padding: 8px 16px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">打开</button>
+      <label for="openStyleEditorBtn">打开风格编辑器</label>
+      <button id="openStyleEditorBtn" class="btn-inline" data-testid="open-style-editor">打开</button>
     </div>
-    <p style="font-size: 12px; color: #888; margin-top: 8px;">
+    <p class="hint">
       创建、编辑自定义灵魂注入风格
     </p>
   </div>
@@ -229,10 +251,10 @@
   <div class="setting-group" data-testid="pack-group">
     <h2>Pack 管理</h2>
     <div class="setting-item">
-      <label>打开 Pack 编辑器</label>
-      <button id="openPackEditorBtn" data-testid="open-pack-editor" style="padding: 8px 16px; background: #e94560; color: white; border: none; border-radius: 4px; cursor: pointer;">打开</button>
+      <label for="openPackEditorBtn">打开 Pack 编辑器</label>
+      <button id="openPackEditorBtn" class="btn-inline" data-testid="open-pack-editor">打开</button>
     </div>
-    <p style="font-size: 12px; color: #888; margin-top: 8px;">
+    <p class="hint">
       创建、编辑、导入导出 Pack
     </p>
   </div>

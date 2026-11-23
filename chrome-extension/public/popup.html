@@ -94,39 +94,55 @@
       border-top: 1px solid #0f3460;
     }
 
-    .btn {
-      width: 100%;
-      padding: 12px;
-      margin-top: 16px;
-      background: #e94560;
-      border: none;
-      border-radius: 8px;
-      color: white;
-      font-weight: 500;
+    /* N97：按钮层级。
+       「刷新」「导入 / 管理」是工具动作，不承载决策 —— 放在列表标题行右侧，
+       做成无底色的弱按钮。主操作（运行 Pack / 并发注入 / 生成 Studio）
+       统一用 .btn-primary 红底，只在各自面板内出现。
+       修复前刷新按钮用的是 .btn（红底 12px），和主操作同色只差 2px padding，
+       还占掉一行，把「运行 Pack」挤到离选中卡片更远的地方。 */
+    .list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .list-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #9aa4b2;
+      letter-spacing: 0.02em;
+    }
+
+    .list-tools {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      padding: 4px 8px;
+      background: transparent;
+      border: 1px solid #0f3460;
+      border-radius: 4px;
+      color: #9aa4b2;
+      font-size: 12px;
       cursor: pointer;
     }
 
-    .btn:hover {
-      background: #ff6b6b;
-    }
-
-    .btn:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
+    .btn-ghost:hover {
       background: #16213e;
-      border: 1px solid #0f3460;
       color: #eee;
     }
 
-    .btn-secondary:hover {
-      background: #0f3460;
+    .btn-ghost:focus-visible {
+      outline: 2px solid #e94560;
+      outline-offset: 2px;
+    }
+
+    /* N96：Pack 声明了但显示名表里没有的字段，明确标出来而不是假装认识 */
+    .field-unregistered {
+      font-size: 11px;
+      color: #e57373;
     }
 
     .panel {
@@ -220,6 +236,11 @@
       color: #f44336;
     }
 
+    /* N100：被设置停用而跳过的平台 —— 不是失败，但要被看见 */
+    .status-area .artifact-item.warn {
+      color: #ffb74d;
+    }
+
     .output-item {
       padding: 6px 0;
       border-bottom: 1px solid #0f3460;
@@ -265,16 +286,20 @@
   </header>
 
   <main class="content">
+    <div class="list-head">
+      <span class="list-title">Pack</span>
+      <div class="list-tools">
+        <button class="btn-ghost" id="refreshBtn" data-testid="refresh-btn">↻ 刷新</button>
+        <button class="btn-ghost" id="openPackEditorBtn" data-testid="open-pack-editor">📥 导入 / 管理</button>
+      </div>
+    </div>
+
     <ul class="pack-list" id="packList" data-testid="pack-list" role="listbox" aria-label="Pack 列表">
       <!-- Pack 列表将由 JS 动态填充 -->
       <li class="pack-item">
         <div class="pack-name">加载中...</div>
       </li>
     </ul>
-
-    <button class="btn" id="refreshBtn" data-testid="refresh-btn">刷新 Pack 列表</button>
-
-    <button class="btn btn-secondary" id="openPackEditorBtn" data-testid="open-pack-editor">📥 导入 / 管理 Pack</button>
 
     <section id="pack-input-panel" class="panel" data-testid="pack-input-panel" aria-labelledby="pack-input-title" hidden>
       <h3 id="pack-input-title">Pack 输入</h3>
@@ -321,6 +346,8 @@
     状态: 就绪
   </footer>
 
+  <!-- N96：字段显示名表必须先于 popup.js 加载（经典脚本，挂到 globalThis） -->
+  <script src="pack-field-labels.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

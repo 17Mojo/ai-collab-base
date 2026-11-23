@@ -68,6 +68,7 @@ import vm from "node:vm";
 
 import { loadServiceWorker } from "./helpers/service-worker-harness.mjs";
 import { installSlateSiteIfNeeded } from "./helpers/slate-site.mjs";
+import { loadPopup } from "./helpers/popup-harness.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXT_ROOT = resolve(HERE, "..");
@@ -658,30 +659,14 @@ test("popup 必填输入留空不放行（N3：空串出城会拼出残句提示
  * 用给定的 packs 起一份 popup（JSDOM），返回 dom。
  * chrome API 模拟与 N3 测试同款。
  */
-async function loadPopupWithPacks(packs, onMessage) {
-  const html = readFileSync(join(EXT_ROOT, "public", "popup.html"), "utf-8");
-  const dom = new JSDOM(html, {
-    url: "https://localhost/",
-    runScripts: "outside-only",
-  });
-  dom.window.chrome = {
-    storage: { local: { get: async () => ({ packs }) } },
-    runtime: {
-      sendMessage: async (msg) => {
-        if (onMessage) return onMessage(msg);
-        return { success: true };
-      },
-      getURL: (p) => `chrome-extension://fake-id/${p}`,
-    },
-    tabs: {
-      query: async () => [{ id: 7 }],
-      create: async () => ({ id: 8 }),
-    },
-  };
-  dom.window.eval(readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8"));
-  await new Promise((r) => setTimeout(r, 0));
-  return dom;
-}
+/**
+ * 装一个跑了 popup 脚本的窗口。
+ *
+ * 具体加载逻辑在 `tests/helpers/popup-harness.mjs`：它按 popup.html 里
+ * `<script src>` 的顺序 eval，而不是写死一句 popup.js —— 否则页面多出
+ * 前置脚本（N96 的 pack-field-labels.js）时，测试会安静地跑生产里不存在的状态。
+ */
+const loadPopupWithPacks = loadPopup;
 
 test("N2：输入字段名含 HTML 时不得被解析（只当文本）", async () => {
   const EVIL_FIELD = '"><img src=x data-evil="1"><i x="';

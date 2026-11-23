@@ -35,6 +35,7 @@ const STATIC_FILES = [
   "pack-editor.html",
   "style-editor.html",
   "popup.js",
+  "pack-field-labels.js",
   "settings.js",
   "settings-shared.js",
   "pack-editor.js",
