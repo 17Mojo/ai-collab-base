@@ -126,132 +126,138 @@
   </style>
 </head>
 <body>
-  <h1 data-testid="settings-title">⚙️ Prompt Pack 设置</h1>
+  <header>
+    <h1 data-testid="settings-title">⚙️ Prompt Pack 设置</h1>
+  </header>
 
-  <!-- 平台开关 -->
-  <div class="setting-group" data-testid="platform-group">
-    <h2>平台启用</h2>
-    <div class="setting-item">
-      <label>Claude.ai</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-claude" data-testid="platform-claude" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>ChatGPT</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-chatgpt" data-testid="platform-chatgpt" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>Gemini</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-gemini" data-testid="platform-gemini" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>Kimi (月之暗面)</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-kimi" data-testid="platform-kimi" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>千问 (阿里云)</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-qianwen" data-testid="platform-qianwen" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>ChatGLM (智谱AI)</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-chatglm" data-testid="platform-chatglm" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>LongCat AI</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-longcat" data-testid="platform-longcat" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>腾讯元宝</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-yuanbao" data-testid="platform-yuanbao" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="setting-item">
-      <label>文心一言</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-yiyan" data-testid="platform-yiyan" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <!-- N92：此前设置里没有 DeepSeek，而它是多平台共创的活跃目标之一 ⇒ 想关也关不掉 -->
-    <div class="setting-item">
-      <label>DeepSeek</label>
-      <label class="toggle">
-        <input type="checkbox" id="platform-deepseek" data-testid="platform-deepseek" checked>
-        <span class="slider"></span>
-      </label>
-    </div>
-    <p class="hint" data-testid="platform-scope-hint">
-      停用的平台不会进入「多平台共创」的自动目标。<br>
-      手动在当前标签页运行 Pack 不受此开关影响（那是你的明确操作）。
-    </p>
-  </div>
+  <main>
+    <!-- 平台开关 -->
+    <section class="setting-group" data-testid="platform-group">
+      <h2>平台启用</h2>
+      <div class="setting-item">
+        <label>Claude.ai</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-claude" data-testid="platform-claude" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>ChatGPT</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-chatgpt" data-testid="platform-chatgpt" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>Gemini</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-gemini" data-testid="platform-gemini" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>Kimi (月之暗面)</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-kimi" data-testid="platform-kimi" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>千问 (阿里云)</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-qianwen" data-testid="platform-qianwen" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>ChatGLM (智谱AI)</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-chatglm" data-testid="platform-chatglm" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>LongCat AI</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-longcat" data-testid="platform-longcat" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>腾讯元宝</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-yuanbao" data-testid="platform-yuanbao" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>文心一言</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-yiyan" data-testid="platform-yiyan" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <!-- N92：此前设置里没有 DeepSeek，而它是多平台共创的活跃目标之一 ⇒ 想关也关不掉 -->
+      <div class="setting-item">
+        <label>DeepSeek</label>
+        <label class="toggle">
+          <input type="checkbox" id="platform-deepseek" data-testid="platform-deepseek" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <p class="hint" data-testid="platform-scope-hint">
+        停用的平台不会进入「多平台共创」的自动目标。<br>
+        手动在当前标签页运行 Pack 不受此开关影响（那是你的明确操作）。
+      </p>
+    </section>
 
-  <!-- 执行设置 -->
-  <div class="setting-group" data-testid="execution-group">
-    <h2>执行设置</h2>
-    <div class="setting-item">
-      <label for="timeout">执行超时 (秒)</label>
-      <input type="number" id="timeout" data-testid="timeout" value="60" min="10" max="300">
-    </div>
-    <div class="setting-item">
-      <label for="retries">重试次数</label>
-      <input type="number" id="retries" data-testid="retries" value="3" min="0" max="10">
-    </div>
-    <div class="setting-item">
-      <label for="retry-delay">重试延迟 (毫秒)</label>
-      <input type="number" id="retry-delay" data-testid="retry-delay" value="1000" min="100" max="5000">
-    </div>
-  </div>
+    <!-- 执行设置 -->
+    <section class="setting-group" data-testid="execution-group">
+      <h2>执行设置</h2>
+      <div class="setting-item">
+        <label for="timeout">执行超时 (秒)</label>
+        <input type="number" id="timeout" data-testid="timeout" value="60" min="10" max="300">
+      </div>
+      <div class="setting-item">
+        <label for="retries">重试次数</label>
+        <input type="number" id="retries" data-testid="retries" value="3" min="0" max="10">
+      </div>
+      <div class="setting-item">
+        <label for="retry-delay">重试延迟 (毫秒)</label>
+        <input type="number" id="retry-delay" data-testid="retry-delay" value="1000" min="100" max="5000">
+      </div>
+    </section>
 
 
-  <!-- 风格管理 -->
-  <div class="setting-group" data-testid="style-group">
-    <h2>风格管理</h2>
-    <div class="setting-item">
-      <label for="openStyleEditorBtn">打开风格编辑器</label>
-      <button id="openStyleEditorBtn" class="btn-inline" data-testid="open-style-editor">打开</button>
-    </div>
-    <p class="hint">
-      创建、编辑自定义灵魂注入风格
-    </p>
-  </div>
+    <!-- 风格管理 -->
+    <section class="setting-group" data-testid="style-group">
+      <h2>风格管理</h2>
+      <div class="setting-item">
+        <label for="openStyleEditorBtn">打开风格编辑器</label>
+        <button id="openStyleEditorBtn" class="btn-inline" data-testid="open-style-editor">打开</button>
+      </div>
+      <p class="hint">
+        创建、编辑自定义灵魂注入风格
+      </p>
+    </section>
 
-  <!-- Pack 管理 -->
-  <div class="setting-group" data-testid="pack-group">
-    <h2>Pack 管理</h2>
-    <div class="setting-item">
-      <label for="openPackEditorBtn">打开 Pack 编辑器</label>
-      <button id="openPackEditorBtn" class="btn-inline" data-testid="open-pack-editor">打开</button>
-    </div>
-    <p class="hint">
-      创建、编辑、导入导出 Pack
-    </p>
-  </div>
+    <!-- Pack 管理 -->
+    <section class="setting-group" data-testid="pack-group">
+      <h2>Pack 管理</h2>
+      <div class="setting-item">
+        <label for="openPackEditorBtn">打开 Pack 编辑器</label>
+        <button id="openPackEditorBtn" class="btn-inline" data-testid="open-pack-editor">打开</button>
+      </div>
+      <p class="hint">
+        创建、编辑、导入导出 Pack
+      </p>
+    </section>
+  </main>
 
-  <button class="save-btn" id="save-btn" data-testid="save-btn">保存设置</button>
-  <div class="status" id="status" data-testid="settings-status"></div>
+  <footer>
+    <button class="save-btn" id="save-btn" data-testid="save-btn">保存设置</button>
+    <div class="status" id="status" data-testid="settings-status"></div>
+  </footer>
 
   <script type="module" src="settings.js"></script>
 </body>

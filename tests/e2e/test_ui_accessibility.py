@@ -2,6 +2,7 @@
 
 新架构下（chrome-extension/）的 a11y 守护点：
 - Chrome Popup HTML: chrome-extension/public/popup.html（lang/charset/viewport/title/buttons/data-testid/语义标签 <header>/<main>/<section>/<footer>）
+- Chrome 四页地标: popup / settings / pack-editor / style-editor 逐页按 `PAGE_LANDMARKS` 声明检查（2026-11-23 起，此前只查 popup）
 - Chrome Popup CSS: popup.html 只写布局，交互态样式在 `public/theme.css`（N102 起四页共用）；按**有效 CSS**（内联 + link 的本地样式表）检查 :hover / :focus-visible / :active / :disabled
 - VSCode Extension: products/vscode-extension/ 已重构为 native_host.py（无 package.json）
 
@@ -15,8 +16,11 @@ from __future__ import annotations
 import json
 import re
 from datetime import datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 CHROME_POPUP_HTML = Path("chrome-extension/public/popup.html")
 VSCODE_NATIVE_HOST = Path("products/vscode-extension/native_host.py")
@@ -188,6 +192,120 @@ def test_active_state_is_not_lost_in_consolidation() -> None:
     )
 
 
+# ─────────────────────────────────────────────────────────────────────
+# 四页覆盖：门禁此前只看 popup.html，另外三页是盲区
+#
+# 2026-11-23 实测：settings / pack-editor / style-editor 三页
+# **一个语义地标都没有**（全 div），而门禁从 2026-09 建起就只查 popup。
+# 这类盲区不会报错，只会安静地不成立。
+#
+# ⚠️ 不搞「四页必须四地标」的一刀切：style-editor 没有页面级 footer，
+# 一刀切会逼着给它造一个假的 <footer> —— 那是为过门禁而写的假语义。
+# 每页期望写在表里，**两个方向都查**：声明了必须有，有了必须声明。
+# ─────────────────────────────────────────────────────────────────────
+
+CHROME_PUBLIC = CHROME_POPUP_HTML.parent
+
+PAGE_LANDMARKS: dict[str, tuple[str, ...]] = {
+    "popup.html": ("header", "main", "section", "footer"),
+    "settings.html": ("header", "main", "section", "footer"),
+    "pack-editor.html": ("header", "main", "section", "footer"),
+    # 这一页 structurally 没有页面级 footer（Toast 是瞬时提示，不是 contentinfo），
+    # 如实不要求 —— 见 PAGE_LANDMARKS 的注释
+    "style-editor.html": ("header", "main", "section"),
+}
+
+
+class _LandmarkTree(HTMLParser):
+    """收集每个地标标签的祖先链，用来查嵌套错误（例如 header 被 main 罩住）。"""
+
+    VOID = {
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr",
+    }
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[str] = []
+        self.ancestors: dict[str, list[tuple[str, ...]]] = {}
+
+    def handle_starttag(self, tag: str, attrs) -> None:  # noqa: ANN001
+        if tag in self.VOID:
+            return
+        self.ancestors.setdefault(tag, []).append(tuple(self.stack))
+        self.stack.append(tag)
+
+    def handle_startendtag(self, tag: str, attrs) -> None:  # noqa: ANN001
+        return  # 自闭合，不入栈
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.VOID:
+            return
+        if tag not in self.stack:
+            return  # 容忍不严谨的闭合，不要因解析器洁癖误报
+        while self.stack:
+            if self.stack.pop() == tag:
+                break
+
+
+def _landmarks_of(page: str) -> tuple[_LandmarkTree, str]:
+    src = (CHROME_PUBLIC / page).read_text(encoding="utf-8")
+    tree = _LandmarkTree()
+    tree.feed(src)
+    return tree, src
+
+
+@pytest.mark.parametrize("page", sorted(PAGE_LANDMARKS))
+def test_page_has_a11y_baseline(page: str) -> None:
+    """四页共同的基线：lang / charset / viewport / title / 至少一个 button。"""
+    src = (CHROME_PUBLIC / page).read_text(encoding="utf-8")
+    checks = {
+        "lang": 'lang="' in src,
+        "charset": 'charset="UTF-8"' in src,
+        "viewport": 'name="viewport"' in src,
+        "title": "<title>" in src,
+        "button": "<button" in src,
+    }
+    failed = _failed_checks(checks)
+    assert not failed, f"{page} 缺 a11y 基线：{', '.join(failed)}"
+
+
+@pytest.mark.parametrize("page", sorted(PAGE_LANDMARKS))
+def test_landmarks_match_declared_expectations(page: str) -> None:
+    """声明了的地标必须存在；存在的地标也必须在表里（防止表过期）。"""
+    tree, _ = _landmarks_of(page)
+    expected = set(PAGE_LANDMARKS[page])
+    all_landmarks = {"header", "main", "section", "footer", "nav", "article"}
+    actual = {tag for tag in all_landmarks if tree.ancestors.get(tag)}
+
+    missing = expected - actual
+    undeclared = actual - expected
+    assert not missing, f"{page} 缺少地标：{sorted(missing)}"
+    assert not undeclared, (
+        f"{page} 出现了未在 PAGE_LANDMARKS 声明的地标 {sorted(undeclared)}；"
+        "请同步更新表（这张表是这份门禁的唯一事实源）"
+    )
+
+
+@pytest.mark.parametrize("page", sorted(PAGE_LANDMARKS))
+def test_header_is_not_nested_inside_main(page: str) -> None:
+    """`<header>` 落在 `<main>` 里就不再是 banner 地标 —— 这是 2026-11-23 真犯过的错。"""
+    tree, _ = _landmarks_of(page)
+    for chain in tree.ancestors.get("header", []):
+        assert "main" not in chain, f"{page} 的 <header> 被 <main> 罩住了（祖先链 {chain}）"
+    mains = tree.ancestors.get("main", [])
+    assert len(mains) <= 1, f"{page} 有 {len(mains)} 个 <main>，一个页面只该有一个"
+
+
+@pytest.mark.parametrize("page", sorted(PAGE_LANDMARKS))
+def test_page_exposes_automation_hook(page: str) -> None:
+    """自动化要有抓手：至少有 data-testid 或元素的 id。"""
+    tree, src = _landmarks_of(page)
+    has_testid = "data-testid=" in src
+    has_id = re.search(r'\bid="[^"]+"', src) is not None
+    assert has_testid or has_id, f"{page} 既无 data-testid 也无 id，真机脚本只能靠文本定位"
+
+
 def test_vscode_extension_package() -> None:
     failed_checks = _vscode_native_host_check()
     assert not failed_checks, "VSCode extension native_host accessibility checks failed: " + ", ".join(failed_checks)
@@ -206,7 +324,7 @@ def generate_accessibility_report() -> dict[str, Any]:
         "Implement visual regression tests with Playwright snapshots",
         "Add keyboard-only navigation test cases",
         "Run screen-reader regression checks in release checklist",
-        "Consider adding :focus-visible to interactive <li class='pack-item'> if/when they become focusable (currently <li> are not tab-focusable)",
+        "Add axe-core run on the three secondary pages (settings / pack-editor / style-editor)",
     ]
     if semantic_missing:
         recommendations.append(

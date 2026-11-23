@@ -379,14 +379,14 @@
   </style>
 </head>
 <body>
-  <div class="header">
+  <header class="header">
     <h1>📦 Pack 编辑器</h1>
     <button class="header-btn" id="backBtn">← 返回</button>
-  </div>
+  </header>
 
-  <div class="content">
+  <main class="content">
     <!-- Pack List Section -->
-    <div class="section" id="packListSection">
+    <section class="section" id="packListSection">
       <div class="section-header">
         <span class="section-title">可用 Pack</span>
         <div class="section-actions">
@@ -397,10 +397,10 @@
       <div class="pack-list" id="packList">
         <!-- Dynamic pack cards -->
       </div>
-    </div>
+    </section>
 
     <!-- Pack Editor Form -->
-    <div class="section editor-section" id="editorSection">
+    <section class="section editor-section" id="editorSection">
       <div class="section-header">
         <span class="section-title">编辑 Pack</span>
       </div>
@@ -463,10 +463,10 @@
           <button type="button" class="delete-btn" id="deleteBtn" style="display: none;">删除</button>
         </div>
       </form>
-    </div>
+    </section>
 
     <!-- Import/Export Section -->
-    <div class="section">
+    <section class="section">
       <div class="section-header">
         <span class="section-title">导入 / 导出</span>
       </div>
@@ -489,10 +489,10 @@
           <button class="btn-primary mt-8" id="confirmImportBtn">确认导入</button>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <div class="status-bar" id="statusBar">就绪</div>
+  <footer class="status-bar" id="statusBar">就绪</footer>
 
   <script src="pack-editor.js"></script>
 </body>

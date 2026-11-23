@@ -219,81 +219,83 @@
 </head>
 <body>
   <div class="container">
-    <div class="header">
+    <header class="header">
       <h1>🎭 风格编辑器</h1>
       <button class="back-btn" id="backBtn">← 返回设置</button>
-    </div>
+    </header>
 
-    <!-- 新建按钮 -->
-    <button class="create-btn" id="createBtn">+ 创建新风格</button>
+    <main>
+      <!-- 新建按钮 -->
+      <button class="create-btn" id="createBtn">+ 创建新风格</button>
 
-    <!-- 风格列表 -->
-    <div class="styles-section">
-      <div class="section-title">已有风格</div>
-      <div class="styles-grid" id="stylesGrid">
-        <!-- 动态生成 -->
-      </div>
-    </div>
+      <!-- 风格列表 -->
+      <section class="styles-section">
+        <div class="section-title">已有风格</div>
+        <div class="styles-grid" id="stylesGrid">
+          <!-- 动态生成 -->
+        </div>
+      </section>
 
-    <!-- 编辑器面板 -->
-    <div class="editor-panel" id="editorPanel">
-      <div class="editor-header">
-        <h2 class="editor-title" id="editorTitle">编辑风格</h2>
-        <span id="styleBadge"></span>
-      </div>
-
-      <form id="styleForm">
-        <div class="form-group">
-          <label class="form-label">风格名称</label>
-          <input type="text" class="form-input" id="styleName" placeholder="例如：tech-blogger">
-          <div class="form-hint">唯一标识，用于代码调用</div>
+      <!-- 编辑器面板 -->
+      <section class="editor-panel" id="editorPanel">
+        <div class="editor-header">
+          <h2 class="editor-title" id="editorTitle">编辑风格</h2>
+          <span id="styleBadge"></span>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">显示名称</label>
-          <input type="text" class="form-input" id="displayName" placeholder="例如：技术博主风格">
-        </div>
+        <form id="styleForm">
+          <div class="form-group">
+            <label class="form-label">风格名称</label>
+            <input type="text" class="form-input" id="styleName" placeholder="例如：tech-blogger">
+            <div class="form-hint">唯一标识，用于代码调用</div>
+          </div>
 
-        <div class="form-group">
-          <label class="form-label">前缀（开场白）</label>
-          <textarea class="form-input form-textarea" id="stylePrefix" placeholder="例如：我跟你讲，"></textarea>
-          <div class="form-hint">放在用户提问前面的文字</div>
-        </div>
+          <div class="form-group">
+            <label class="form-label">显示名称</label>
+            <input type="text" class="form-input" id="displayName" placeholder="例如：技术博主风格">
+          </div>
 
-        <div class="form-group">
-          <label class="form-label">后缀（结束语）</label>
-          <textarea class="form-input form-textarea" id="styleSuffix" placeholder="例如：\n\n别整那些虚的，直接说重点。"></textarea>
-          <div class="form-hint">放在用户提问后面的文字</div>
-        </div>
+          <div class="form-group">
+            <label class="form-label">前缀（开场白）</label>
+            <textarea class="form-input form-textarea" id="stylePrefix" placeholder="例如：我跟你讲，"></textarea>
+            <div class="form-hint">放在用户提问前面的文字</div>
+          </div>
 
-        <div class="form-group">
-          <label class="form-label">风格基调</label>
-          <input type="text" class="form-input" id="styleTone" placeholder="例如：直率、幽默、有态度">
-        </div>
+          <div class="form-group">
+            <label class="form-label">后缀（结束语）</label>
+            <textarea class="form-input form-textarea" id="styleSuffix" placeholder="例如：\n\n别整那些虚的，直接说重点。"></textarea>
+            <div class="form-hint">放在用户提问后面的文字</div>
+          </div>
 
-        <div class="form-group">
-          <label class="form-label">关键词（逗号分隔）</label>
-          <input type="text" class="form-input" id="styleKeywords" placeholder="例如：我跟你讲,这才是,别整虚的">
-        </div>
+          <div class="form-group">
+            <label class="form-label">风格基调</label>
+            <input type="text" class="form-input" id="styleTone" placeholder="例如：直率、幽默、有态度">
+          </div>
 
-        <div class="btn-group">
-          <button type="submit" class="btn btn-primary" id="saveBtn">保存风格</button>
-          <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
-          <button type="button" class="btn btn-danger" id="deleteBtn" style="display: none;">删除风格</button>
-        </div>
-      </form>
-    </div>
+          <div class="form-group">
+            <label class="form-label">关键词（逗号分隔）</label>
+            <input type="text" class="form-input" id="styleKeywords" placeholder="例如：我跟你讲,这才是,别整虚的">
+          </div>
 
-    <!-- 预览区 -->
-    <div class="editor-panel" id="previewPanel">
-      <div class="section-title">效果预览</div>
-      <div class="preview-box">
-        <div class="preview-label">原始提问：</div>
-        <div class="preview-text" id="previewOriginal">什么是AI发展趋势</div>
-        <div class="preview-label">风格化后：</div>
-        <div class="preview-out" id="previewStyled"></div>
-      </div>
-    </div>
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary" id="saveBtn">保存风格</button>
+            <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+            <button type="button" class="btn btn-danger" id="deleteBtn" style="display: none;">删除风格</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 预览区 -->
+      <section class="editor-panel" id="previewPanel">
+        <div class="section-title">效果预览</div>
+        <div class="preview-box">
+          <div class="preview-label">原始提问：</div>
+          <div class="preview-text" id="previewOriginal">什么是AI发展趋势</div>
+          <div class="preview-label">风格化后：</div>
+          <div class="preview-out" id="previewStyled"></div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <!-- Toast 提示 -->
