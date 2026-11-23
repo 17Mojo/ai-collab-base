@@ -66,16 +66,19 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: var(--pp-surface-2);
-      border: 1px solid var(--pp-line);
+      background-color: var(--pp-toggle-off);
+      border: 1px solid var(--pp-toggle-off);
       transition: 0.3s;
       border-radius: var(--pp-radius-pill);
     }
 
-    /* 「开」用产品里唯一的那支绿（与 .status.success 同色），不再另起一个绿 */
+    /* N106：「开」用品牌填充红，与主按钮同一支色。
+       原来用 `--pp-success-text`（通用绿）—— 同一个「勾选/启用」语义，
+       popup 的 checkbox 是品牌红、settings 的开关是绿，等于两套语义。
+       绿只留给「成功状态文字」（.status.success），那是状态不是控件。 */
     .toggle input:checked + .slider {
-      background-color: var(--pp-success-text);
-      border-color: var(--pp-success-text);
+      background-color: var(--pp-toggle-on);
+      border-color: var(--pp-toggle-on);
     }
 
     .toggle input:focus-visible + .slider {

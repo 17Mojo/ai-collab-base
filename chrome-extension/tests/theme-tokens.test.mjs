@@ -336,3 +336,79 @@ test("卡片内边距只取三档 token（同一种卡的疏密不因页面而�
     `卡片内边距要用 --pp-card-pad{,-sm,-lg}，别在页面里写死：${offenders.join("、")}`,
   );
 });
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * N106：开关与主操作层级
+ *
+ * 两条都是「语义」问题，不是纯审美：
+ *   1. 开关的「开」原来用通用绿（--pp-success-text），而 popup 的 checkbox
+ *      用品牌红（accent-color）—— 同一个「勾选/启用」语义两套颜色。
+ *   2. popup 四个面板都用 `.btn-primary{width:100%}`，于是「全宽」和
+ *      「主操作」被绑死，一屏出现多个同权重红块。
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/** 解析 token（支持 `--a: var(--b)` 这种间接引用）。 */
+function resolveToken(tokens, name) {
+  let value = tokens[name];
+  for (let i = 0; i < 5 && value; i += 1) {
+    const m = /^var\(\s*(--pp-[a-z0-9-]+)\s*\)$/.exec(value.trim());
+    if (!m) break;
+    value = tokens[m[1]];
+  }
+  return value;
+}
+
+/** WCAG 1.4.11 非文本对比：UI 组件与状态至少 3:1。 */
+function nonTextContrast(fg, bg, min = 3) {
+  return contrast(fg, bg) >= min;
+}
+
+test("开关两态都达非文本对比 3:1（WCAG 1.4.11），且「开」用品牌色", () => {
+  const t = themeTokens();
+  const on = resolveToken(t, "--pp-toggle-on");
+  const off = resolveToken(t, "--pp-toggle-off");
+  const knob = resolveToken(t, "--pp-on-accent");
+  const page = resolveToken(t, "--pp-bg");
+  const success = resolveToken(t, "--pp-success-text");
+
+  for (const [name, v] of [["--pp-toggle-on", on], ["--pp-toggle-off", off]]) {
+    assert.ok(/^#[0-9a-fA-F]{3,6}$/.test(v || ""), `${name} 必须能解析成 hex，实际 ${v}`);
+  }
+
+  const bad = [];
+  if (!nonTextContrast(knob, on)) bad.push(`旋钮 vs 开态轨道 ${contrast(knob, on).toFixed(2)}:1`);
+  if (!nonTextContrast(on, page)) bad.push(`开态轨道 vs 页面底 ${contrast(on, page).toFixed(2)}:1`);
+  if (!nonTextContrast(knob, off)) bad.push(`旋钮 vs 关态轨道 ${contrast(knob, off).toFixed(2)}:1`);
+  if (!nonTextContrast(off, page)) bad.push(`关态轨道 vs 页面底 ${contrast(off, page).toFixed(2)}:1`);
+  assert.deepEqual(bad, [], `开关有 ${bad.join("、")} 低于 3:1 —— 「开/关」要能被看出来`);
+
+  // 语义：开态必须来自品牌强调色族，不能回退到通用成功绿。
+  // 旧值 #66bb6a 的白旋钮只有 2.36:1，本身就不合格。
+  assert.notEqual(
+    on.toLowerCase(),
+    String(success).toLowerCase(),
+    "开关的「开」不该用 --pp-success-text：绿是状态色（.status.success），控件用品牌强调色",
+  );
+});
+
+test("popup 是单屏，只允许一个主操作（全宽不等于主操作）", () => {
+  const html = readFileSync(join(PUBLIC, "popup.html"), "utf-8");
+  const primaries = [...html.matchAll(/class="btn-primary[^"]*"/g)];
+  assert.equal(
+    primaries.length,
+    1,
+    `popup 一屏里出现了 ${primaries.length} 个 btn-primary —— 同权重动作超过一个，等于没有主操作`,
+  );
+
+  // 四个区块动作都要占满一行（.btn-block），但只有「运行 Pack」是主色
+  const blocks = [...html.matchAll(/class="[^"]*btn-block[^"]*"/g)];
+  assert.equal(blocks.length, 4, `四个面板动作都该用 .btn-block 占满一行，实际 ${blocks.length} 个`);
+
+  // 全宽必须来自 .btn-block，不许再靠 `.btn-primary { width: 100% }` 顺手取得
+  const css = stripComments(pageStyle(html));
+  const primaryBlock = /\.btn-primary\s*\{([^}]*)\}/.exec(css);
+  assert.ok(
+    !(primaryBlock && /width\s*:\s*100%/.test(primaryBlock[1])),
+    "别把「全宽」写进 .btn-primary —— 那会让「全宽」和「主操作」绑死",
+  );
+});

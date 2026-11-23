@@ -56,6 +56,17 @@
   --pp-warn-text: #ffb74d;
   --pp-link: #6cc5f0;
 
+  /* 开关两态（N106）。
+     改之前：ON 用 `--pp-success-text` 通用绿、OFF 用 `--pp-surface-2`
+     （#0f3460 对页面底 **1.36:1**，在深底上几乎看不见，也不满足
+     WCAG 1.4.11 非文本对比 3:1）。
+     现在：ON 用品牌**填充红**（与主按钮同一支，白旋钮 4.78:1、轨道对底 3.57:1），
+     OFF 用中性石板灰（对底 3.20:1、白旋钮 5.34:1）。
+     两态靠**色相 + 旋钮位置**区分，不再靠明度差。
+     这样「勾选/启用」全站只有一个颜色语义 —— popup 的 checkbox 也用品牌红。 */
+  --pp-toggle-on: var(--pp-accent-strong);
+  --pp-toggle-off: #5d6b8a;
+
   /* 圆角：三档，别再加 */
   --pp-radius-sm: 4px;
   --pp-radius: 6px;
@@ -271,6 +282,14 @@ input[type="radio"] {
 .regex-test-btn:hover {
   background: var(--pp-surface);
   color: var(--pp-text);
+}
+
+/* 「占满一行」是布局，不是配色 —— 单独一个工具类（N106）。
+   popup 四个面板原来都用 `.btn-primary{width:100%}` 顺手取得全宽，
+   于是「全宽」和「主操作」被绑死了：一屏四个红块。现在分开：
+   宽度用 .btn-block，主次仍由 .btn-primary / .btn-secondary 决定。 */
+.btn-block {
+  width: 100%;
 }
 
 /* 危险：描边红 + 红字。不用浅红实底 —— 那是 2.78:1，字会糊 */

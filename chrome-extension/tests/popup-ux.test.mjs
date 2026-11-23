@@ -52,8 +52,19 @@ test("旧的大红按钮样式已从 popup 删除（变体统一由 theme.css �
   // 已经没有任何按钮在用，留着只会被下次复用。
   assert.ok(!/\.btn\s*\{/.test(POPUP_HTML), ".btn（红底 12px）已无人使用");
   assert.ok(!/\.btn-secondary\s*\{/.test(POPUP_HTML), ".btn-secondary 已无人使用");
-  // 变体定义在 theme.css，popup 只覆盖宽度/间距（N102）
-  assert.match(POPUP_HTML, /\.btn-primary\s*\{[^}]*width:\s*100%/, "运行按钮仍应占满一行");
+  // 变体定义在 theme.css，popup 只覆盖间距（N102）
+  //
+  // N106：「占满一行」原来靠 `.btn-primary { width: 100% }` 顺手取得，
+  // 于是「全宽」和「主操作」被绑死 —— 一屏四个面板全是全宽红块。
+  // 现在宽度独立成 `.btn-block` 工具类，主次仍由变体决定。
+  // 判据随之改，**意图不变**：运行按钮仍然占满一行。
+  const runTag = /<button[^>]*id="run-pack-btn"[^>]*>/.exec(POPUP_HTML)?.[0] || "";
+  assert.ok(runTag, "应当能找到运行按钮");
+  assert.match(runTag, /class="[^"]*btn-block/, "运行按钮仍应占满一行（用 .btn-block，不是 width:100% 写在变体上）");
+  assert.ok(
+    !/\.btn-primary\s*\{[^}]*width:\s*100%/.test(POPUP_HTML),
+    "别把「全宽」写进 .btn-primary —— 那会让「全宽」和「主操作」重新绑死",
+  );
 });
 
 test("Pack 列表与输入面板之间不夹按钮：运行按钮紧贴被选中的卡片", () => {
