@@ -1,0 +1,373 @@
+{
+  "generatedAt": "2026-11-23T09:09:09.024Z",
+  "platform": "chatglm",
+  "platformUrl": "https://chatglm.cn/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "为什么雨后空气闻起来特别清新？",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785709400,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-23T09:08:52.009Z",
+    "ageMs": 17015,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-23T09:07:12.144Z",
+      "sinceAgeMs": 116880,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": {
+      "code": null,
+      "reason": "HTTP 401",
+      "api": "/chatglm/agent-api/project/list?page=1&page_size=30",
+      "httpStatus": 401,
+      "at": 1795424826914
+    },
+    "serverErrors": [
+      {
+        "code": null,
+        "reason": "HTTP 401",
+        "api": "/chatglm/agent-api/project/list?page=1&page_size=30",
+        "httpStatus": 401,
+        "at": 1795424826914
+      },
+      {
+        "code": null,
+        "reason": "HTTP 401",
+        "api": "/chatglm/agent-api/config/mcp_list",
+        "httpStatus": 401,
+        "at": 1795424826908
+      },
+      {
+        "code": null,
+        "reason": "HTTP 401",
+        "api": "/chatglm/member-api/paid_content/score_mode_list",
+        "httpStatus": 401,
+        "at": 1795424826891
+      }
+    ]
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "为什么雨后空气闻起来特别清新？",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785709400,
+      "startTime": 1795424831886,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795424831886,
+          "success": true,
+          "output": {
+            "topic": "为什么雨后空气闻起来特别清新？",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795424831886,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795424831886,
+          "success": true,
+          "output": "雨后那股清新味，其实是土壤里放线菌生产的土臭素，不是空气变干净了。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424843148,
+          "duration": 11262
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795424843148,
+          "success": true,
+          "output": "思考结束Write 2-4 short paragraphs, casual.\n雨后那股清新味，其实是土壤里放线菌生产的土臭素，不是空气变干净了。放线菌你可以理解成住 在土里的“微型酿酒师傅”，平时安安静静，一到下雨就被惊动了。\n平时土是干的，这些小家伙就“睡大觉”，不怎么干活。雨点砸在地上的瞬间，就像有人往安静的车间里扔了个闹钟——无数小气泡“啵”地炸开，把它们平时造好存在体内的一种物质，连带着一点碎屑，一起喷进了空气里。这种被喷出来的东西，就是那股“清新味”的真正来源，闻起来有点像雨后的泥土香。\n所以严格说，你闻到的不是“干净”，而是“泥土本味”。就像面包店飘出来的香味，不代表店里的空气比别处干净，只是有东西被“释放”出来了。雨前的闷、雨后的香，差别就在于这些东西有没有被雨点“摇”出来。\n还有个小彩蛋：正因为人鼻子对这种味道特别敏感，浓度极低都能闻到，所以雨一下，全世界都像是喷了同一款“泥土香水”。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424862910,
+          "duration": 19762
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795424862910,
+          "success": true,
+          "output": "场景一：家长给孩子讲故事\n当孩子指着窗外问“为什么下完雨外面闻着香香的”，家长就能用“土壤里的小师傅被雨点摇醒了”这个说法轻松回答，不用查资料也能接住孩子的好奇心，还显得特别有知识储备。\n场景二：文案策划写下雨主题内容\n广告、短视频、朋友圈文案要写雨天的氛围感，知道“清新味=泥土香不是空气变干净”这个冷知识，就能写出“原来你闻到的清新，是泥土本味”这种有反转感的句子，比干巴巴的“雨后空气真好”高级得多。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424877670,
+          "duration": 14760
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795424877670,
+          "success": true,
+          "output": "这段内容适合平时对生活现象有点好奇、想给朋友或孩子讲明白“雨后那股味道是怎么回事”的人看，也适合写天气、氛围类文案需要一个小知识点撑场面的人。它讲的是结论级的科普，知道“是什么”就够了。\n但如果你是想做正经的微生物研究、需要了解放线菌的具体种类和代谢机制，或者对土臭素的浓度检测、水质应用这类专业问题感兴趣，这段内容帮不上你——它刻意省掉了专业细节。另外，关于气味感受因人而异、相关研究也还在更新，这里的说法是简化版，当聊天素材用没问题，别当成严谨的科学依据。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424895428,
+          "duration": 17758
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795424895428,
+          "success": true,
+          "output": "一个可立即尝试的小动作：下次下雨，做一次“闻味实验”\n雨停后走到室外，先深吸一口气，然后在心里默默把“空气好清新”换成“泥土的味道被雨点摇出来了”。就这一步转换，你等于当了一次给自己科普的人。\n做完之后，随时可以用上：孩子问起来，直接讲“土里的小师傅被雨惊醒，把存好的香味喷了出来”；写雨天文案，就写“你闻到的不是干净，是泥土本味”。一句话在手，下次雨停就能用。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424910687,
+          "duration": 15259
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795424910687,
+          "success": true,
+          "output": "思考结束Write 5-6 cards, no labels, separated by blank lines.\n雨后空气为什么特别清新？\n不是空气变干净了\n是土里的小家伙被雨点摇醒了\n你闻到的其实是——泥土本味\n\n土里住着一群“微型酿酒师傅”\n学名叫放线菌，平时安安静静睡大觉\n它们的“作品”就存在体内，等着释放\n\n雨点砸到地上\n就像往安静车间里扔了个闹钟\n无数小气泡“啵”地炸开\n香味连着碎屑一起被喷进空气\n\n所以严格说\n你闻到的不是“干净”\n就像面包店飘出香味\n不代表店里的空气更干净\n只是有东西被“释放”出来了\n\n小彩蛋：\n人鼻子对这味道超级敏感\n浓度极低都能闻到\n一下雨，全世界像喷了同一款“泥土香水”\n\n记住这3点就够了\n① 清新味=土臭素，是泥土香不是空气变干净\n② 雨点砸地→气泡炸开→香味被“摇”进空气\n③ 鼻子对它超敏感，所以全世界一起闻到\n下次雨停，深吸一口气\n在心里说：泥土的味道被雨点摇出来了\n你闻到的雨后味道是什么样的？评论区聊聊👇",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424931449,
+          "duration": 20762
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795424931449,
+          "success": true,
+          "output": "雨后那股清新味，其实是土壤里放线菌生产的土臭素，不是空气变干净了。放线菌你可以理解成住在土里的“微型酿酒师傅”，平时安安静静，一到下雨就被惊动了。\n平时土是干的，这些小家伙就“睡大觉”，不怎么干活。雨点砸在地上的瞬间，就像有人往安静的车间里扔了个闹钟——无数小气泡“啵”地炸开，把它们平时造好存在体内的物质连带着一点碎屑，一起喷进了空气里。所以严格说，你闻到的不是“干净”，而是“泥土本味”。就像面包店飘出来的香味，不代表店里的空气比别处干净，只是有东西被释放出来了。雨前的闷、雨后的香，差别就在于这些东西有没有被雨点“摇”出来。\n还有个小彩蛋：人鼻子对这种味道特别敏感，浓度极低都能闻到，所以雨一下，全世界都像是喷了同一款“泥土香水”。\n下次下雨可以试试这个“闻味实验”：雨停后走到室外深吸一口气，把“空气好清新”默默换成“泥土的味道被雨点摇出来了”。以后孩子指着窗外问“为什么下完雨外面香香的”，你就能讲“土里的小师傅被雨惊醒，把存好的香味喷了出来”；写雨天文案时也可以来一句“原来你闻到的清新，是泥土本味”，比干巴巴的“雨后空气真好”高级多了～当然，这是简化版的聊天素材，当科学依据用就算啦。\n你第一次闻到雨后味道时，以为是什么？评论区聊聊👇",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424949012,
+          "duration": 17563
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "为什么雨后空气闻起来特别清新？",
+          "target_audience_level": "普通上班族"
+        },
+        "hook_statement": "雨后那股清新味，其实是土壤里放线菌生产的土臭素，不是空气变干净了。",
+        "explanation_text": "思考结束Write 2-4 short paragraphs, casual.\n雨后那股清新味，其实是土壤里放线菌生产的土臭素，不是空气变干净了。放线菌你可以理解成住 在土里的“微型酿酒师傅”，平时安安静静，一到下雨就被惊动了。\n平时土是干的，这些小家伙就“睡大觉”，不怎么干活。雨点砸在地上的瞬间，就像有人往安静的车间里扔了个闹钟——无数小气泡“啵”地炸开，把它们平时造好存在体内的一种物质，连带着一点碎屑，一起喷进了空气里。这种被喷出来的东西，就是那股“清新味”的真正来源，闻起来有点像雨后的泥土香。\n所以严格说，你闻到的不是“干净”，而是“泥土本味”。就像面包店飘出来的香味，不代表店里的空气比别处干净，只是有东西被“释放”出来了。雨前的闷、雨后的香，差别就在于这些东西有没有被雨点“摇”出来。\n还有个小彩蛋：正因为人鼻子对这种味道特别敏感，浓度极低都能闻到，所以雨一下，全世界都像是喷了同一款“泥土香水”。",
+        "use_cases": "场景一：家长给孩子讲故事\n当孩子指着窗外问“为什么下完雨外面闻着香香的”，家长就能用“土壤里的小师傅被雨点摇醒了”这个说法轻松回答，不用查资料也能接住孩子的好奇心，还显得特别有知识储备。\n场景二：文案策划写下雨主题内容\n广告、短视频、朋友圈文案要写雨天的氛围感，知道“清新味=泥土香不是空气变干净”这个冷知识，就能写出“原来你闻到的清新，是泥土本味”这种有反转感的句子，比干巴巴的“雨后空气真好”高级得多。",
+        "boundary_notes": "这段内容适合平时对生活现象有点好奇、想给朋友或孩子讲明白“雨后那股味道是怎么回事”的人看，也适合写天气、氛围类文案需要一个小知识点撑场面的人。它讲的是结论级的科普，知道“是什么”就够了。\n但如果你是想做正经的微生物研究、需要了解放线菌的具体种类和代谢机制，或者对土臭素的浓度检测、水质应用这类专业问题感兴趣，这段内容帮不上你——它刻意省掉了专业细节。另外，关于气味感受因人而异、相关研究也还在更新，这里的说法是简化版，当聊天素材用没问题，别当成严谨的科学依据。",
+        "takeaway_content": "一个可立即尝试的小动作：下次下雨，做一次“闻味实验”\n雨停后走到室外，先深吸一口气，然后在心里默默把“空气好清新”换成“泥土的味道被雨点摇出来了”。就这一步转换，你等于当了一次给自己科普的人。\n做完之后，随时可以用上：孩子问起来，直接讲“土里的小师傅被雨惊醒，把存好的香味喷了出来”；写雨天文案，就写“你闻到的不是干净，是泥土本味”。一句话在手，下次雨停就能用。",
+        "visual_content": "思考结束Write 5-6 cards, no labels, separated by blank lines.\n雨后空气为什么特别清新？\n不是空气变干净了\n是土里的小家伙被雨点摇醒了\n你闻到的其实是——泥土本味\n\n土里住着一群“微型酿酒师傅”\n学名叫放线菌，平时安安静静睡大觉\n它们的“作品”就存在体内，等着释放\n\n雨点砸到地上\n就像往安静车间里扔了个闹钟\n无数小气泡“啵”地炸开\n香味连着碎屑一起被喷进空气\n\n所以严格说\n你闻到的不是“干净”\n就像面包店飘出香味\n不代表店里的空气更干净\n只是有东西被“释放”出来了\n\n小彩蛋：\n人鼻子对这味道超级敏感\n浓度极低都能闻到\n一下雨，全世界像喷了同一款“泥土香水”\n\n记住这3点就够了\n① 清新味=土臭素，是泥土香不是空气变干净\n② 雨点砸地→气泡炸开→香味被“摇”进空气\n③ 鼻子对它超敏感，所以全世界一起闻到\n下次雨停，深吸一口气\n在心里说：泥土的味道被雨点摇出来了\n你闻到的雨后味道是什么样的？评论区聊聊👇",
+        "final_content": "雨后那股清新味，其实是土壤里放线菌生产的土臭素，不是空气变干净了。放线菌你可以理解成住在土里的“微型酿酒师傅”，平时安安静静，一到下雨就被惊动了。\n平时土是干的，这些小家伙就“睡大觉”，不怎么干活。雨点砸在地上的瞬间，就像有人往安静的车间里扔了个闹钟——无数小气泡“啵”地炸开，把它们平时造好存在体内的物质连带着一点碎屑，一起喷进了空气里。所以严格说，你闻到的不是“干净”，而是“泥土本味”。就像面包店飘出来的香味，不代表店里的空气比别处干净，只是有东西被释放出来了。雨前的闷、雨后的香，差别就在于这些东西有没有被雨点“摇”出来。\n还有个小彩蛋：人鼻子对这种味道特别敏感，浓度极低都能闻到，所以雨一下，全世界都像是喷了同一款“泥土香水”。\n下次下雨可以试试这个“闻味实验”：雨停后走到室外深吸一口气，把“空气好清新”默默换成“泥土的味道被雨点摇出来了”。以后孩子指着窗外问“为什么下完雨外面香香的”，你就能讲“土里的小师傅被雨惊醒，把存好的香味喷了出来”；写雨天文案时也可以来一句“原来你闻到的清新，是泥土本味”，比干巴巴的“雨后空气真好”高级多了～当然，这是简化版的聊天素材，当科学依据用就算啦。\n你第一次闻到雨后味道时，以为是什么？评论区聊聊👇"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "text-match",
+          "messageCountBefore": 6,
+          "messageCountAfter": 0,
+          "durationMs": 303
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795424949013,
+      "duration": 117127
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 72,
+    "sessionCount": 3,
+    "byHost": {
+      ".baidu.com": 7,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      ".passport.baidu.com": 13,
+      ".hm.baidu.com": 1,
+      ".meituan.com": 9,
+      ".longcat.chat": 3,
+      ".tencent.com": 9,
+      "longcat.chat": 2,
+      "www.kimi.com": 4,
+      "passport.baidu.com": 1,
+      "account.stepfun.com": 3,
+      "studio.stepfun.com": 3,
+      "chat.stepfun.com": 3,
+      "chatapi.stepfun.com": 1,
+      ".stepfun.com": 1,
+      ".www.kimi.com": 1,
+      "chat.deepseek.com": 4,
+      "agentmore.chatglm.cn": 1,
+      "chatglm.cn": 4
+    },
+    "byName": {
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:37:09.461Z",
+          "2026-11-21T15:55:47.046Z",
+          "2026-11-22T01:43:37.019Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:41.398Z",
+          "2026-11-21T08:36:43.340Z",
+          "2026-11-21T15:45:46.812Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "ds_session_id": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-22T08:11:54.089Z"
+        ],
+        "expiresAt": [
+          null
+        ],
+        "persistent": false
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-23T09:05:32.581Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.756Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.755Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-05-22T09:07:07.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-23T09:07:07.085Z"
+        ],
+        "expiresAt": [
+          "2026-12-23T09:07:07.000Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      ".passport.baidu.com",
+      ".hm.baidu.com",
+      ".meituan.com",
+      ".longcat.chat",
+      ".tencent.com",
+      "longcat.chat",
+      "www.kimi.com",
+      "passport.baidu.com",
+      "account.stepfun.com",
+      "studio.stepfun.com",
+      "chat.stepfun.com",
+      "chatapi.stepfun.com",
+      ".stepfun.com",
+      ".www.kimi.com",
+      "chat.deepseek.com",
+      "agentmore.chatglm.cn",
+      "chatglm.cn"
+    ],
+    "credCreatedSpanMs": 175348034,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [
+      "chatglm_token",
+      "chatglm_refresh_token"
+    ],
+    "chatglmToken": {
+      "present": true,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": "access",
+      "iat": "2026-11-23T09:07:07.000Z"
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}

@@ -1,0 +1,372 @@
+{
+  "generatedAt": "2026-11-23T09:07:05.730Z",
+  "platform": "yuanbao",
+  "platformUrl": "https://yuanbao.tencent.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "为什么雨后空气闻起来特别清新？",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785709396,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-23T09:06:51.714Z",
+    "ageMs": 14016,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-23T09:05:42.226Z",
+      "sinceAgeMs": 83504,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": {
+      "code": "0",
+      "reason": null,
+      "api": "/api/msg/reddot/pull-list",
+      "httpStatus": 200,
+      "at": 1795424817669
+    },
+    "serverErrors": [
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/pull-list",
+        "httpStatus": 200,
+        "at": 1795424817669
+      },
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/reset",
+        "httpStatus": 200,
+        "at": 1795424817588
+      },
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/pull-list",
+        "httpStatus": 200,
+        "at": 1795424817385
+      }
+    ]
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "为什么雨后空气闻起来特别清新？",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785709396,
+      "startTime": 1795424741891,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795424741891,
+          "success": true,
+          "output": {
+            "topic": "为什么雨后空气闻起来特别清新？",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795424741891,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795424741891,
+          "success": true,
+          "output": "雨后的“泥土香”其实不是水汽，而是一种放线菌分泌的土臭素。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424752729,
+          "duration": 10838
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795424752729,
+          "success": true,
+          "output": "雨后的“泥土香”其实不是水汽，而是一种放线菌分泌的土臭素。你可以把它理解成：泥土里住着一群肉眼看不见的“微型园丁”，它们平时在土里默默干活，雨滴一砸下来，就像有人突然掀开了高压锅盖子，把里面闷了很久的味道一下子全炸了出来。\n放线菌就是这群“园丁”的名字，你可以把它当成土壤里的“清洁工”，专门分解枯枝落叶。它们干活时会产生一种带气味的副产品，叫土臭素——你可以把它想象成厨房里炖肉时飘出的那种浓郁香气分子，量很少，但鼻子特别灵敏，一闻到就知道“哦，下雨了”。\n为什么偏偏是雨后闻得最清楚？因为雨滴砸进泥土的瞬间，就像你用手拍一下蓬松的沙发垫，灰尘和气味颗粒全被弹到了空气里。平时这些味道闷在土里散不出来，下雨时雨滴一搅动，它们就跟着水汽一起飘到你鼻子里，所以你才会觉得空气特别清新——其实是你闻到了一场“泥土的喷嚏”。\n下次下雨后你深吸一口气，就可以在心里偷偷笑一下：别人闻到的是“清新”，你闻到的是亿万微型园丁在集体开工。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424765002,
+          "duration": 12273
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795424765002,
+          "success": true,
+          "output": "早起赶地铁的上班族，在小区门口撑伞等车时深吸一口气，想靠这股“泥土香”把还没睡醒的脑袋强行开机。\n周末在家闷头赶PPT的自由职业者，推开阳台门拿快递时闻到一股湿土味，瞬间觉得这破班还能再上两小时。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424775279,
+          "duration": 10277
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795424775279,
+          "success": true,
+          "output": "适合平时容易忽略生活细节、想给日常感受找个科学说法的人，比如通勤路上总爱深吸气的上班族，或者写文案需要一点自然灵感的创作者。不适合期待用这招解决失眠、焦虑等实际健康问题的人——它目前只是个帮你在雨天多一层感知乐趣的小知识，离“治愈神器”还差得远，闻多了土腥味甚至有人会觉得像发霉的地下室。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424786558,
+          "duration": 11279
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795424786558,
+          "success": true,
+          "output": "下次下雨后深吸一口气时，试着在心里默念一句“泥土的喷嚏”——这个动作能帮你瞬间从“好清新”切换到“亿万微型园丁在开工”，把一次无意识的呼吸变成一个专属你的小彩蛋。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424798843,
+          "duration": 12285
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795424798843,
+          "success": true,
+          "output": "雨后泥土香 ≠ 水汽\n是放线菌分泌的土臭素\n泥土里住着“微型园丁”\n雨滴一砸像掀开高压锅\n闷了很久的味道炸出来\n放线菌是土壤“清洁工”\n分解落叶时产生土臭素\n像炖肉飘出的香气分子\n雨滴砸进泥土的瞬间\n像拍蓬松沙发垫\n灰尘和气味颗粒弹到空气里\n你闻到的“清新”\n其实是泥土的喷嚏\n亿万微型园丁在集体开工\n下次雨后深吸一口气\n默念“泥土的喷嚏”\n把无意识呼吸变成小彩蛋\n记住这3点就够了：\n1.香来自放线菌的土臭素\n2.雨滴把气味颗粒弹出来\n3.闻到的是“泥土的喷嚏”\n你雨后第一件事是深吸气吗？\n评论区告诉我你闻到的是清新还是“泥土的喷嚏”👇",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424811131,
+          "duration": 12288
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795424811131,
+          "success": true,
+          "output": "你以为雨后的“泥土香”是水汽？其实那是土壤里的放线菌分泌的土臭素。泥土里住着一群肉眼看不见的“微型园丁”，它们平时默默分解枯枝落叶，干活时会产生一种带气味的副产品——土臭素，就像厨房炖肉时飘出的香气分子，量很少但鼻子特别灵敏。雨滴一砸下来，就像突然掀开高压锅盖子，把闷了很久的味道全炸了出来；又像拍一下蓬松的沙发垫，灰尘和气味颗粒全被弹到空气里。平时这些味道散不出来，下雨一搅动，它们就跟着水汽飘进鼻子，所以你觉得空气特别清新，其实是闻到了一场“泥土的喷嚏”。早起赶地铁的上班族，在小区门口撑伞等车时深吸一口气，想靠这股味道把没睡醒的脑袋强行开机；周末闷头赶PPT的自由职业者，推开阳台门拿快递时闻到湿土味，瞬间觉得这破班还能再上两小时。这个冷知识适合容易忽略生活细节、想给日常感受找个科学说法的人，比如通勤路上总爱深吸气的上班族，或者写文案需要自然灵感的创作者。但它不是治愈神器，别指望靠闻土腥味解决失眠焦虑，闻多了甚至有人会觉得像发霉的地下室。下次下雨后你深吸一口气，试着在心里默念一句“泥土的喷嚏”，这个动作能帮你从“好清新”切换到“亿万微型园丁在集体开工”，把一次无意识的呼吸变成专属你的小彩蛋。你下雨天最爱闻泥土香，还是觉得那股味道像发霉的地下室？",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795424825721,
+          "duration": 14590
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "为什么雨后空气闻起来特别清新？",
+          "target_audience_level": "普通上班族"
+        },
+        "hook_statement": "雨后的“泥土香”其实不是水汽，而是一种放线菌分泌的土臭素。",
+        "explanation_text": "雨后的“泥土香”其实不是水汽，而是一种放线菌分泌的土臭素。你可以把它理解成：泥土里住着一群肉眼看不见的“微型园丁”，它们平时在土里默默干活，雨滴一砸下来，就像有人突然掀开了高压锅盖子，把里面闷了很久的味道一下子全炸了出来。\n放线菌就是这群“园丁”的名字，你可以把它当成土壤里的“清洁工”，专门分解枯枝落叶。它们干活时会产生一种带气味的副产品，叫土臭素——你可以把它想象成厨房里炖肉时飘出的那种浓郁香气分子，量很少，但鼻子特别灵敏，一闻到就知道“哦，下雨了”。\n为什么偏偏是雨后闻得最清楚？因为雨滴砸进泥土的瞬间，就像你用手拍一下蓬松的沙发垫，灰尘和气味颗粒全被弹到了空气里。平时这些味道闷在土里散不出来，下雨时雨滴一搅动，它们就跟着水汽一起飘到你鼻子里，所以你才会觉得空气特别清新——其实是你闻到了一场“泥土的喷嚏”。\n下次下雨后你深吸一口气，就可以在心里偷偷笑一下：别人闻到的是“清新”，你闻到的是亿万微型园丁在集体开工。",
+        "use_cases": "早起赶地铁的上班族，在小区门口撑伞等车时深吸一口气，想靠这股“泥土香”把还没睡醒的脑袋强行开机。\n周末在家闷头赶PPT的自由职业者，推开阳台门拿快递时闻到一股湿土味，瞬间觉得这破班还能再上两小时。",
+        "boundary_notes": "适合平时容易忽略生活细节、想给日常感受找个科学说法的人，比如通勤路上总爱深吸气的上班族，或者写文案需要一点自然灵感的创作者。不适合期待用这招解决失眠、焦虑等实际健康问题的人——它目前只是个帮你在雨天多一层感知乐趣的小知识，离“治愈神器”还差得远，闻多了土腥味甚至有人会觉得像发霉的地下室。",
+        "takeaway_content": "下次下雨后深吸一口气时，试着在心里默念一句“泥土的喷嚏”——这个动作能帮你瞬间从“好清新”切换到“亿万微型园丁在开工”，把一次无意识的呼吸变成一个专属你的小彩蛋。",
+        "visual_content": "雨后泥土香 ≠ 水汽\n是放线菌分泌的土臭素\n泥土里住着“微型园丁”\n雨滴一砸像掀开高压锅\n闷了很久的味道炸出来\n放线菌是土壤“清洁工”\n分解落叶时产生土臭素\n像炖肉飘出的香气分子\n雨滴砸进泥土的瞬间\n像拍蓬松沙发垫\n灰尘和气味颗粒弹到空气里\n你闻到的“清新”\n其实是泥土的喷嚏\n亿万微型园丁在集体开工\n下次雨后深吸一口气\n默念“泥土的喷嚏”\n把无意识呼吸变成小彩蛋\n记住这3点就够了：\n1.香来自放线菌的土臭素\n2.雨滴把气味颗粒弹出来\n3.闻到的是“泥土的喷嚏”\n你雨后第一件事是深吸气吗？\n评论区告诉我你闻到的是清新还是“泥土的喷嚏”👇",
+        "final_content": "你以为雨后的“泥土香”是水汽？其实那是土壤里的放线菌分泌的土臭素。泥土里住着一群肉眼看不见的“微型园丁”，它们平时默默分解枯枝落叶，干活时会产生一种带气味的副产品——土臭素，就像厨房炖肉时飘出的香气分子，量很少但鼻子特别灵敏。雨滴一砸下来，就像突然掀开高压锅盖子，把闷了很久的味道全炸了出来；又像拍一下蓬松的沙发垫，灰尘和气味颗粒全被弹到空气里。平时这些味道散不出来，下雨一搅动，它们就跟着水汽飘进鼻子，所以你觉得空气特别清新，其实是闻到了一场“泥土的喷嚏”。早起赶地铁的上班族，在小区门口撑伞等车时深吸一口气，想靠这股味道把没睡醒的脑袋强行开机；周末闷头赶PPT的自由职业者，推开阳台门拿快递时闻到湿土味，瞬间觉得这破班还能再上两小时。这个冷知识适合容易忽略生活细节、想给日常感受找个科学说法的人，比如通勤路上总爱深吸气的上班族，或者写文案需要自然灵感的创作者。但它不是治愈神器，别指望靠闻土腥味解决失眠焦虑，闻多了甚至有人会觉得像发霉的地下室。下次下雨后你深吸一口气，试着在心里默念一句“泥土的喷嚏”，这个动作能帮你从“好清新”切换到“亿万微型园丁在集体开工”，把一次无意识的呼吸变成专属你的小彩蛋。你下雨天最爱闻泥土香，还是觉得那股味道像发霉的地下室？"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "adapter-selector",
+          "messageCountBefore": 12,
+          "messageCountAfter": 0,
+          "durationMs": 309
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795424825721,
+      "duration": 83830
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 72,
+    "sessionCount": 3,
+    "byHost": {
+      ".baidu.com": 7,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      ".passport.baidu.com": 13,
+      ".hm.baidu.com": 1,
+      ".meituan.com": 9,
+      ".longcat.chat": 3,
+      ".tencent.com": 9,
+      "longcat.chat": 2,
+      "www.kimi.com": 4,
+      "passport.baidu.com": 1,
+      "account.stepfun.com": 3,
+      "studio.stepfun.com": 3,
+      "chat.stepfun.com": 3,
+      "chatapi.stepfun.com": 1,
+      ".stepfun.com": 1,
+      ".www.kimi.com": 1,
+      "agentmore.chatglm.cn": 1,
+      "chatglm.cn": 4,
+      "chat.deepseek.com": 4
+    },
+    "byName": {
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:37:09.461Z",
+          "2026-11-21T15:55:47.046Z",
+          "2026-11-22T01:43:37.019Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:41.398Z",
+          "2026-11-21T08:36:43.340Z",
+          "2026-11-21T15:45:46.812Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-05-21T08:06:26.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-22T08:06:26.411Z"
+        ],
+        "expiresAt": [
+          "2026-12-22T08:06:26.000Z"
+        ],
+        "persistent": true
+      },
+      "ds_session_id": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-22T08:11:54.089Z"
+        ],
+        "expiresAt": [
+          null
+        ],
+        "persistent": false
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-23T09:05:32.581Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.756Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.755Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      ".passport.baidu.com",
+      ".hm.baidu.com",
+      ".meituan.com",
+      ".longcat.chat",
+      ".tencent.com",
+      "longcat.chat",
+      "www.kimi.com",
+      "passport.baidu.com",
+      "account.stepfun.com",
+      "studio.stepfun.com",
+      "chat.stepfun.com",
+      "chatapi.stepfun.com",
+      ".stepfun.com",
+      ".www.kimi.com",
+      "agentmore.chatglm.cn",
+      "chatglm.cn",
+      "chat.deepseek.com"
+    ],
+    "credCreatedSpanMs": 175263419,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [
+      "hy_user"
+    ],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}

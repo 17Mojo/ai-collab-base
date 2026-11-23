@@ -1,0 +1,135 @@
+{
+  "generatedAt": "2026-11-23T09:05:36.511Z",
+  "mode": "precheck",
+  "candidates": [
+    "yuanbao"
+  ],
+  "platformPolicy": [
+    {
+      "id": "yuanbao",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    }
+  ],
+  "summary": {
+    "loggedIn": [
+      "yuanbao"
+    ],
+    "notLoggedIn": [],
+    "loginUnconfirmed": [],
+    "allConfirmed": true
+  },
+  "results": [
+    {
+      "platform": "yuanbao",
+      "url": "https://yuanbao.tencent.com/",
+      "finalUrl": "https://yuanbao.tencent.com/chat/naQivTmsDa",
+      "title": "元宝-腾讯旗下全能AI助手",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17Mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 9,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "yb-layout__content agent-layout__content",
+            "len": 174,
+            "attrs": [
+              "class=yb-layout__content agent-layout__content"
+            ]
+          },
+          {
+            "cls": "agent-dialogue",
+            "len": 174,
+            "attrs": [
+              "class=agent-dialogue"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content-wrapper",
+            "len": 174,
+            "attrs": [
+              "class=agent-dialogue__content-wrapper"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content",
+            "len": 162,
+            "attrs": [
+              "class=agent-dialogue__content"
+            ]
+          },
+          {
+            "cls": "SplitPane agent-dialogue__content-split-pane vertical ",
+            "len": 162,
+            "attrs": [
+              "class=SplitPane agent-dialogue__content-split-",
+              "style=display: flex; flex: 1 1 0%; height: 100"
+            ]
+          },
+          {
+            "cls": "Pane vertical Pane1  ",
+            "len": 162,
+            "attrs": [
+              "class=Pane vertical Pane1  ",
+              "style=flex: 0 0 auto; position: relative; outl"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content--common agent-dialogue__content--common-not-speaking agent-dialogue__content",
+            "len": 162,
+            "attrs": [
+              "class=agent-dialogue__content--common agent-di",
+              "data-task-mode-bg-motion=true"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content--common__content",
+            "len": 83,
+            "attrs": [
+              "class=agent-dialogue__content--common__content",
+              "id=chat-content"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
