@@ -1,0 +1,479 @@
+{
+  "generatedAt": "2026-11-23T10:16:42.347Z",
+  "mode": "precheck",
+  "candidates": [
+    "yuanbao",
+    "chatglm",
+    "yiyan",
+    "deepseek"
+  ],
+  "platformPolicy": [
+    {
+      "id": "yuanbao",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "chatglm",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "yiyan",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    },
+    {
+      "id": "deepseek",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    }
+  ],
+  "summary": {
+    "loggedIn": [
+      "yuanbao",
+      "chatglm",
+      "yiyan",
+      "deepseek"
+    ],
+    "notLoggedIn": [],
+    "loginUnconfirmed": [
+      "chatglm"
+    ],
+    "allConfirmed": false
+  },
+  "results": [
+    {
+      "platform": "yuanbao",
+      "url": "https://yuanbao.tencent.com/",
+      "finalUrl": "https://yuanbao.tencent.com/chat/naQivTmsDa",
+      "title": "元宝-腾讯旗下全能AI助手",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17Mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17Mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 9,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "yb-layout__content agent-layout__content",
+            "len": 174,
+            "attrs": [
+              "class=yb-layout__content agent-layout__content"
+            ]
+          },
+          {
+            "cls": "agent-dialogue",
+            "len": 174,
+            "attrs": [
+              "class=agent-dialogue"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content-wrapper",
+            "len": 174,
+            "attrs": [
+              "class=agent-dialogue__content-wrapper"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content",
+            "len": 162,
+            "attrs": [
+              "class=agent-dialogue__content"
+            ]
+          },
+          {
+            "cls": "SplitPane agent-dialogue__content-split-pane vertical ",
+            "len": 162,
+            "attrs": [
+              "class=SplitPane agent-dialogue__content-split-",
+              "style=display: flex; flex: 1 1 0%; height: 100"
+            ]
+          },
+          {
+            "cls": "Pane vertical Pane1  ",
+            "len": 162,
+            "attrs": [
+              "class=Pane vertical Pane1  ",
+              "style=flex: 0 0 auto; position: relative; outl"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content--common agent-dialogue__content--common-not-speaking agent-dialogue__content",
+            "len": 162,
+            "attrs": [
+              "class=agent-dialogue__content--common agent-di",
+              "data-task-mode-bg-motion=true"
+            ]
+          },
+          {
+            "cls": "agent-dialogue__content--common__content",
+            "len": 83,
+            "attrs": [
+              "class=agent-dialogue__content--common__content",
+              "id=chat-content"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "chatglm",
+      "url": "https://chatglm.cn/",
+      "finalUrl": "https://chatglm.cn/",
+      "title": "AgentMore - 智谱清言 | 多 Agent 云端协作平台",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+        "accountUnverified": true,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [],
+          "loginCta": [],
+          "nicks": [],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": false
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": false,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 9,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "",
+            "len": 159,
+            "attrs": [
+              "id=app",
+              "data-v-app="
+            ]
+          },
+          {
+            "cls": "app-shell-page h-screen",
+            "len": 159,
+            "attrs": [
+              "data-v-6db57ce5=",
+              "data-v-9fd0dc3c=",
+              "class=app-shell-page h-screen"
+            ]
+          },
+          {
+            "cls": "app-shell-scroll h-full overflow-auto",
+            "len": 159,
+            "attrs": [
+              "data-v-6db57ce5=",
+              "class=app-shell-scroll h-full overflow-auto"
+            ]
+          },
+          {
+            "cls": "app-shell-frame flex h-full min-h-full",
+            "len": 159,
+            "attrs": [
+              "data-v-6db57ce5=",
+              "class=app-shell-frame flex h-full min-h-full"
+            ]
+          },
+          {
+            "cls": "shell-workspace flex h-full min-w-0 flex-1",
+            "len": 159,
+            "attrs": [
+              "data-v-6db57ce5=",
+              "class=shell-workspace flex h-full min-w-0 flex"
+            ]
+          },
+          {
+            "cls": "flex min-h-0 min-w-0 flex-1 shell-workspace__desktop is-single",
+            "len": 159,
+            "attrs": [
+              "data-v-6db57ce5=",
+              "class=flex min-h-0 min-w-0 flex-1 shell-worksp"
+            ]
+          },
+          {
+            "cls": "app-shell-panel flex min-h-0 min-w-0 flex-1 flex-col",
+            "len": 159,
+            "attrs": [
+              "data-v-6db57ce5=",
+              "class=app-shell-panel flex min-h-0 min-w-0 fle",
+              "style=flex: 1 1 auto; min-width: 450px;"
+            ]
+          },
+          {
+            "cls": "layout-content min-h-0 flex-1 overflow-hidden",
+            "len": 159,
+            "attrs": [
+              "data-v-6db57ce5=",
+              "class=layout-content min-h-0 flex-1 overflow-h"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "yiyan",
+      "url": "https://yiyan.baidu.com/",
+      "finalUrl": "https://wenxin.baidu.com/?enter_type=yiyan_site",
+      "title": "百度文心助手 - 办公学习一站解决",
+      "composerVisible": true,
+      "composerCount": 2,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "17mojo"
+          ],
+          "loginCta": [],
+          "nicks": [
+            "17mojo"
+          ],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 8,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 67,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "\n                \n                \n                \n            ",
+            "len": 154,
+            "attrs": [
+              "class=\n                \n                \n     "
+            ]
+          },
+          {
+            "cls": "chat-side-list-item\n                chat-side-list-item-sample\n                \n                no-h",
+            "len": 154,
+            "attrs": [
+              "class=chat-side-list-item\n                chat"
+            ]
+          },
+          {
+            "cls": "history-item-content",
+            "len": 154,
+            "attrs": [
+              "class=history-item-content",
+              "data-show-ext={\"setype\":\"csaitab\",\"value\":\"catalogue_h",
+              "data-observered=true"
+            ]
+          },
+          {
+            "cls": "history-item-content-left _viewport_1wztz_1\n                _overflow_1wztz_7",
+            "len": 154,
+            "attrs": [
+              "class=history-item-content-left _viewport_1wzt"
+            ]
+          },
+          {
+            "cls": "_track_1wztz_16",
+            "len": 154,
+            "attrs": [
+              "class=_track_1wztz_16",
+              "style=--history-title-swiper-duration: 17938.8"
+            ]
+          },
+          {
+            "cls": "\n                \n                \n                \n            ",
+            "len": 286,
+            "attrs": [
+              "class=\n                \n                \n     "
+            ]
+          },
+          {
+            "cls": "chat-side-list-item\n                chat-side-list-item-sample\n                \n                no-h",
+            "len": 286,
+            "attrs": [
+              "class=chat-side-list-item\n                chat"
+            ]
+          },
+          {
+            "cls": "history-item-content",
+            "len": 286,
+            "attrs": [
+              "class=history-item-content",
+              "data-show-ext={\"setype\":\"csaitab\",\"value\":\"catalogue_h",
+              "data-observered=true"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "platform": "deepseek",
+      "url": "https://chat.deepseek.com/",
+      "finalUrl": "https://chat.deepseek.com/",
+      "title": "DeepSeek - 探索未至之境",
+      "composerVisible": true,
+      "composerCount": 1,
+      "looksLikeLogin": false,
+      "loggedIn": true,
+      "login": {
+        "verdict": "logged-in",
+        "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+        "accountUnverified": false,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [],
+          "loginCta": [],
+          "nicks": [],
+          "avatarCount": 1,
+          "logoutAffordance": false,
+          "confirmed": true
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": true,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 0,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "_3098d02",
+            "len": 86,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "c08e6e93",
+            "len": 41,
+            "attrs": [
+              "class=c08e6e93"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 51,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 48,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "c08e6e93",
+            "len": 41,
+            "attrs": [
+              "class=c08e6e93"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 58,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          },
+          {
+            "cls": "_3098d02",
+            "len": 48,
+            "attrs": [
+              "class=_3098d02"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

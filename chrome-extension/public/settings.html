@@ -43,7 +43,10 @@
       width: 0;
       height: 0;
     }
-    .toggle slider {
+    /* N91：这里原写成 `.toggle slider`（元素选择器），页面里只有 <span class="slider">，
+       规则永远匹配不到 ⇒ .slider 没有尺寸/底色（实测 0px 宽、position:static），
+       11 个开关全部不可见。少一个点，整页开关就「消失」。 */
+    .toggle .slider {
       position: absolute;
       cursor: pointer;
       top: 0;

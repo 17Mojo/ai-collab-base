@@ -1,0 +1,342 @@
+{
+  "generatedAt": "2026-11-23T10:22:08.668Z",
+  "platform": "yiyan",
+  "platformUrl": "https://yiyan.baidu.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "为什么冬天窗玻璃上会结出冰花？",
+    "target_audience_level": "城市白领"
+  },
+  "tabIdUsed": 1785709568,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-23T10:21:46.602Z",
+    "ageMs": 22066,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-23T10:20:15.946Z",
+      "sinceAgeMs": 112722,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": null,
+    "serverErrors": []
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "为什么冬天窗玻璃上会结出冰花？",
+        "target_audience_level": "城市白领"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785709568,
+      "startTime": 1795429215648,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795429215648,
+          "success": true,
+          "output": {
+            "topic": "为什么冬天窗玻璃上会结出冰花？",
+            "target_audience_level": "城市白领"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795429215648,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795429215648,
+          "success": true,
+          "output": "冰花不是从室外钻进玻璃缝隙，而是室内看不见的水汽在冷表面直接冻成的固态图案。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429228018,
+          "duration": 12370
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795429228018,
+          "success": true,
+          "output": "冰花不是从室外钻进玻璃缝隙，而是室内看不见的水汽在冷表面直接冻成的固态图案。\n你平时在公司泡完热茶没及时盖盖子，杯口飘出来的那层白汽，就是跑出来的小水珠。冬天家里开着暖气、煮着热饭，这些看不见的小水珠会飘得满屋子都是，飘到窗边的时候，刚好撞上被室外寒风冻得冰凉的玻璃。\n这些飘过来的小水珠根本来不及先变成水往下流，就像你把刚从冰箱拿出来的冰棍直接按进冻柜里，刚沾上去的水汽瞬间就被钉住了，直接变成了细碎的小冰晶。\n这些小冰晶会顺着玻璃上本来就有的细微划痕、灰尘印子往外爬，就像你在白纸上滴了一滴墨水，墨汁会顺着纸的纤维往四周慢慢晕开，最后连起来就变成了大家看到的、形状不一样的冰花。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429244438,
+          "duration": 16420
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795429244438,
+          "success": true,
+          "output": "家长在冬天清晨指着窗上的冰花给刚上小学的孩子做自然启蒙，用它解释身边看得见的物理现象。\n科普博主在整理冬季生活类小红书图文选题，用这个反常识知识点快速抓住普通读者的停留注意力。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429260327,
+          "duration": 15889
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795429260327,
+          "success": true,
+          "output": "这段冰花原理科普适合想给孩子做日常自然启蒙的家长、想做轻科普内容的普通创作者，以及冬天频繁遇到窗面结冰花、想安全除冰的北方住户；不适合需要严谨物态变化考试答题的学生、需要做专业大气物理研究的从业者，也不适合把它直接当成全屋玻璃防冻施工的唯一操作依据的装修人员，目前它只覆盖常规居家单层窗场景，对特殊真空玻璃、极寒地区特殊密封窗的细节适配还不够完善。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429277194,
+          "duration": 16867
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795429277194,
+          "success": true,
+          "output": "你现在就可以走到窗边，用手摸一下冰花所在的那一侧玻璃，凉的那面就是冰花真正附着的位置，瞬间就能验证“冰花从室内长出来”这个反常识结论。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429290101,
+          "duration": 12907
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795429290101,
+          "success": true,
+          "output": "冰花不是从室外钻进玻璃缝隙\n而是室内水汽直接冻成的固态图案\n热茶没盖盖子飘出的白汽\n就是家里满屋子乱跑的小水珠\n飘到窗边撞上零下的冷玻璃\n连变成水滴往下流的机会都没有\n冰晶顺着玻璃上的细微划痕爬\n晕开成每一扇窗独有的花纹\n记住这3点就够了\n现在去摸你家的冰花在玻璃哪一侧\n评论区说你摸出来的结果呀",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429305989,
+          "duration": 15888
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795429305989,
+          "success": true,
+          "output": "冰花不是从室外钻进玻璃缝隙，而是室内看不见的水汽在冷表面直接冻成的固态图案。\n你平时在公司泡完热茶没及时盖盖子，杯口飘出来的那层白汽，就是跑出来的小水珠。冬天家里开着暖气、煮着热饭，这些看不见的小水珠会飘得满屋子都是，飘到窗边的时候，刚好撞上被室外寒风冻得冰凉的玻璃。这些飘过来的小水珠根本来不及先变成水往下流，就像你把刚从冰箱拿出来的冰棍直接按进冻柜里，刚沾上去的水汽瞬间就被钉住了，直接变成了细碎的小冰晶。这些小冰晶会顺着玻璃上本来就有的细微划痕、灰尘印子往外爬，就像你在白纸上滴了一滴墨水，墨汁会顺着纸的纤维往四周慢慢晕开，最后连起来就变成了大家看到的、形状不一样的冰花。\n这个小知识点特别适合家长在冬天清晨指着窗上的冰花，给刚上小学的孩子做自然启蒙，用它解释身边看得见的物理现象；也适合科普博主整理进冬季生活类选题里，靠这个反常识点快速抓住普通读者的停留注意力。\n要说明的是，这段冰花原理科普更适配想给孩子做日常自然启蒙的家长、想做轻科普内容的普通创作者，以及冬天频繁遇到窗面结冰花、想安全除冰的北方住户；不适合需要严谨物态变化考试答题的学生、需要做专业大气物理研究的从业者，也不能直接当成全屋玻璃防冻施工的唯一操作依据，目前它只覆盖常规居家单层窗场景，对特殊真空玻璃、极寒地区特殊密封窗的细节适配还不够完善。\n你现在就可以走到窗边，用手摸一下冰花所在的那一侧玻璃，凉的那面就是冰花真正附着的位置，瞬间就能验证“冰花从室内长出来”这个反常识结论。\n你家今早的窗玻璃上，开出了什么样形状的冰花？",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429328660,
+          "duration": 22671
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "为什么冬天窗玻璃上会结出冰花？",
+          "target_audience_level": "城市白领"
+        },
+        "hook_statement": "冰花不是从室外钻进玻璃缝隙，而是室内看不见的水汽在冷表面直接冻成的固态图案。",
+        "explanation_text": "冰花不是从室外钻进玻璃缝隙，而是室内看不见的水汽在冷表面直接冻成的固态图案。\n你平时在公司泡完热茶没及时盖盖子，杯口飘出来的那层白汽，就是跑出来的小水珠。冬天家里开着暖气、煮着热饭，这些看不见的小水珠会飘得满屋子都是，飘到窗边的时候，刚好撞上被室外寒风冻得冰凉的玻璃。\n这些飘过来的小水珠根本来不及先变成水往下流，就像你把刚从冰箱拿出来的冰棍直接按进冻柜里，刚沾上去的水汽瞬间就被钉住了，直接变成了细碎的小冰晶。\n这些小冰晶会顺着玻璃上本来就有的细微划痕、灰尘印子往外爬，就像你在白纸上滴了一滴墨水，墨汁会顺着纸的纤维往四周慢慢晕开，最后连起来就变成了大家看到的、形状不一样的冰花。",
+        "use_cases": "家长在冬天清晨指着窗上的冰花给刚上小学的孩子做自然启蒙，用它解释身边看得见的物理现象。\n科普博主在整理冬季生活类小红书图文选题，用这个反常识知识点快速抓住普通读者的停留注意力。",
+        "boundary_notes": "这段冰花原理科普适合想给孩子做日常自然启蒙的家长、想做轻科普内容的普通创作者，以及冬天频繁遇到窗面结冰花、想安全除冰的北方住户；不适合需要严谨物态变化考试答题的学生、需要做专业大气物理研究的从业者，也不适合把它直接当成全屋玻璃防冻施工的唯一操作依据的装修人员，目前它只覆盖常规居家单层窗场景，对特殊真空玻璃、极寒地区特殊密封窗的细节适配还不够完善。",
+        "takeaway_content": "你现在就可以走到窗边，用手摸一下冰花所在的那一侧玻璃，凉的那面就是冰花真正附着的位置，瞬间就能验证“冰花从室内长出来”这个反常识结论。",
+        "visual_content": "冰花不是从室外钻进玻璃缝隙\n而是室内水汽直接冻成的固态图案\n热茶没盖盖子飘出的白汽\n就是家里满屋子乱跑的小水珠\n飘到窗边撞上零下的冷玻璃\n连变成水滴往下流的机会都没有\n冰晶顺着玻璃上的细微划痕爬\n晕开成每一扇窗独有的花纹\n记住这3点就够了\n现在去摸你家的冰花在玻璃哪一侧\n评论区说你摸出来的结果呀",
+        "final_content": "冰花不是从室外钻进玻璃缝隙，而是室内看不见的水汽在冷表面直接冻成的固态图案。\n你平时在公司泡完热茶没及时盖盖子，杯口飘出来的那层白汽，就是跑出来的小水珠。冬天家里开着暖气、煮着热饭，这些看不见的小水珠会飘得满屋子都是，飘到窗边的时候，刚好撞上被室外寒风冻得冰凉的玻璃。这些飘过来的小水珠根本来不及先变成水往下流，就像你把刚从冰箱拿出来的冰棍直接按进冻柜里，刚沾上去的水汽瞬间就被钉住了，直接变成了细碎的小冰晶。这些小冰晶会顺着玻璃上本来就有的细微划痕、灰尘印子往外爬，就像你在白纸上滴了一滴墨水，墨汁会顺着纸的纤维往四周慢慢晕开，最后连起来就变成了大家看到的、形状不一样的冰花。\n这个小知识点特别适合家长在冬天清晨指着窗上的冰花，给刚上小学的孩子做自然启蒙，用它解释身边看得见的物理现象；也适合科普博主整理进冬季生活类选题里，靠这个反常识点快速抓住普通读者的停留注意力。\n要说明的是，这段冰花原理科普更适配想给孩子做日常自然启蒙的家长、想做轻科普内容的普通创作者，以及冬天频繁遇到窗面结冰花、想安全除冰的北方住户；不适合需要严谨物态变化考试答题的学生、需要做专业大气物理研究的从业者，也不能直接当成全屋玻璃防冻施工的唯一操作依据，目前它只覆盖常规居家单层窗场景，对特殊真空玻璃、极寒地区特殊密封窗的细节适配还不够完善。\n你现在就可以走到窗边，用手摸一下冰花所在的那一侧玻璃，凉的那面就是冰花真正附着的位置，瞬间就能验证“冰花从室内长出来”这个反常识结论。\n你家今早的窗玻璃上，开出了什么样形状的冰花？"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "adapter-selector",
+          "messageCountBefore": 6,
+          "messageCountAfter": 0,
+          "durationMs": 329
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795429328660,
+      "duration": 113012
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 72,
+    "sessionCount": 3,
+    "byHost": {
+      ".baidu.com": 7,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      ".passport.baidu.com": 13,
+      ".hm.baidu.com": 1,
+      ".meituan.com": 9,
+      ".longcat.chat": 3,
+      ".tencent.com": 9,
+      "longcat.chat": 2,
+      "www.kimi.com": 4,
+      "passport.baidu.com": 1,
+      "account.stepfun.com": 3,
+      "studio.stepfun.com": 3,
+      "chat.stepfun.com": 3,
+      "chatapi.stepfun.com": 1,
+      ".stepfun.com": 1,
+      ".www.kimi.com": 1,
+      "chat.deepseek.com": 4,
+      "chatglm.cn": 4,
+      "agentmore.chatglm.cn": 1
+    },
+    "byName": {
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:37:09.461Z",
+          "2026-11-21T15:55:47.046Z",
+          "2026-11-22T01:43:37.019Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:41.398Z",
+          "2026-11-21T08:36:43.340Z",
+          "2026-11-21T15:45:46.812Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "ds_session_id": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-22T08:11:54.089Z"
+        ],
+        "expiresAt": [
+          null
+        ],
+        "persistent": false
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-23T09:05:32.581Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.756Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.755Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-05-22T09:07:07.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-23T09:07:07.085Z"
+        ],
+        "expiresAt": [
+          "2026-12-23T09:07:07.000Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      ".passport.baidu.com",
+      ".hm.baidu.com",
+      ".meituan.com",
+      ".longcat.chat",
+      ".tencent.com",
+      "longcat.chat",
+      "www.kimi.com",
+      "passport.baidu.com",
+      "account.stepfun.com",
+      "studio.stepfun.com",
+      "chat.stepfun.com",
+      "chatapi.stepfun.com",
+      ".stepfun.com",
+      ".www.kimi.com",
+      "chat.deepseek.com",
+      "chatglm.cn",
+      "agentmore.chatglm.cn"
+    ],
+    "credCreatedSpanMs": 179598035,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}

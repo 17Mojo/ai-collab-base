@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23T19:05:00",
+  "updated_at": "2026-11-23T18:50:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1851,6 +1851,122 @@
       "fix": "已修：新增 `ai_collab/hook_block.py` 把 pre-commit 改为按标记块维护（顺序无关、重复无害），`install_memory_sync_hooks.sh` 改成 shim 且带旧布局迁移；新增 `scripts/bootstrap.py` + `Makefile`，`make bootstrap` 一次装齐两块并同步 memory 镜像，`make check` 供 CI/新机自检。32 条测试 + 三次变异反证；本仓已实装。",
       "created_at": "2026-11-23T18:50:00",
       "closed_at": "2026-11-23T19:05:00"
+    },
+    {
+      "id": "N91",
+      "status": "closed",
+      "priority": "P1",
+      "category": "扩展 UI / CSS",
+      "title": "设置页 11 个开关全部不可见：`.toggle slider` 选择器少一个点，规则永不匹配",
+      "reader": "① 想把某站关掉的人 —— 打开设置页看不到任何开关，只能以为「没这个功能」；② 排查「为什么保存了没效果」的人 —— 先怀疑后端/存储，其实是控件宽 0px 点不到；③ 后续改 settings 样式的人 —— 别把这行再写回元素选择器。",
+      "where": [
+        "chrome-extension/public/settings.html:46（`.toggle slider` → `.toggle .slider`）",
+        "chrome-extension/dist/settings.html:49（重建后）",
+        "collaboration/results/RESULT-EXAMPLES-GUI-FULL-2026-11-23.md §5"
+      ],
+      "detail": "## 症状\n\n设置页「平台启用」9 个开关 + 「日志设置」2 个开关在浏览器里**完全看不见**，每行只有左侧文字、右侧空白。\n\n## 根因\n\n```css\n.toggle slider { position:absolute; ... background:#ccc; border-radius:10px }\n```\n\n这是**元素选择器**（找 `<slider>` 标签），而 DOM 里是 `<span class=\"slider\">`。整条规则永不匹配 ⇒ `.slider` 没有尺寸/定位/底色，只剩 inline span 的空内容。\n\n`input{opacity:0;width:0}` 是 iOS 风格开关的刻意隐藏，本体本应由 `.slider` 呈现 —— 本体规则一死，控件就彻底消失。\n\n## 实测（修复前 → 后）\n\n| 指标 | 前 | 后 |\n|---|---|---|\n| `.slider` 宽 | **0px** | 40px |\n| `position` | static | absolute |\n| 匹配 `.toggle slider` 的规则数 | 1（死规则） | 0 |\n| 可见开关数 | 0 / 11 | 11 / 11 |\n\n## 验证\n\n点按「腾讯元宝」开关 `.slider`：`true → false`；点「保存设置」得到「✅ 设置已保存」；重载页面仍 false（持久化正常）；再点回复原为 true。全程 0 控制台错误。\n\n## 边界\n\n- 仅此一处；`popup/pack-editor/style-editor` 无 `.toggle`（用了原生 checkbox）。\n- 修复不改任何 JS/存储语义，只让「本来就有的开关」显形。\n- 副作用：显形后暴露出 N92（开关点了也不生效），见该条。",
+      "fix": "已修：`.toggle slider` → `.toggle .slider`，并在 CSS 处留注释说明「少一个点整页开关消失」。`node build.js` 重建 dist，扩展测试 862/862。实测 11 个开关 40×20 可见、点按→保存→重载保持。",
+      "created_at": "2026-11-23T18:40:00",
+      "closed_at": "2026-11-23T18:44:00"
+    },
+    {
+      "id": "N92",
+      "status": "open",
+      "priority": "P2",
+      "category": "扩展 UI / 设置消费",
+      "title": "设置页的平台开关与日志开关没有任何消费方：点了保存也不生效",
+      "reader": "① 关了「腾讯元宝」却发现并发共创照样发给元宝的人 —— 以为设置丢失，其实无人读取；② 想加「按平台开关过滤」的人 —— 先知道 `isPlatformEnabled` 已写好但零调用，别重写一遍；③ 决定「要不要真的阻断」的产品决策者 —— 这是行为变更，不是 bug 修复。",
+      "where": [
+        "chrome-extension/src/background/settings-handler.js:72（isPlatformEnabled 定义）",
+        "chrome-extension/src/background/settings-handler.js:94（仅导出，无调用方）",
+        "chrome-extension/public/settings.js:38-46（写入 platforms.*）",
+        "chrome-extension/src/background/settings-handler.js:19-23（DEFAULT_SETTINGS.logging）"
+      ],
+      "detail": "## 事实\n\n- `isPlatformEnabled(platformId)` 全仓**只有定义与导出两处**，没有任何调用点 ⇒ 平台开关只写进 `chrome.storage.sync`，不参与任何判定。\n- `logging.enabled` / `logging.verbose` 全仓**零引用** ⇒ 两个日志开关同样无消费方。\n- 真正被消费的只有执行参数：`settings-handler.js:61-63` 把 `retries / retryDelay / timeout` 写进 `packExecutor.options`。\n- `platformKey` 推导本身也不可靠：`platformId.replace('.','').replace('com','').replace('google','')` —— 对 `chatglm.cn` 会得到 `chatglmcn`。因为零调用，目前是潜伏雷。\n\n## 为什么现在更危险\n\nN91 之前开关不可见，用户根本点不到；**N91 修好后开关显形可点**，于是变成「看起来能配、实际不生效」，比之前更容易误判。\n\n## 可能的修法（未采纳，需产品决策）\n\n1. 最小：在 `multi-platform-executor` / `pack-executor` 选目标前调 `isPlatformEnabled`，并修 `platformKey` 推导（用显式映射表）。\n2. 或者：把开关从设置页移除，避免「假开关」。\n\n两条差别很大：1 是行为变更（用户关掉某站后真的不再发送），2 是范围收缩。**本轮不擅自选**。",
+      "fix": "",
+      "created_at": "2026-11-23T18:40:00",
+      "closed_at": null
+    },
+    {
+      "id": "N93",
+      "status": "open",
+      "priority": "P2",
+      "category": "扩展 UI / 文案与行为不符",
+      "title": "Pack 编辑器「导出选中」实际导出全部自定义 Pack，且界面没有任何选择控件",
+      "reader": "① 以为只导出了勾选那几个包、结果拿到全部的人 —— 可能把不该外发的 Pack 一起导出去；② 想补「多选」的人 —— 注意函数注释已自认是占位实现。",
+      "where": [
+        "chrome-extension/public/pack-editor.js:392-395（getSelectedPackIds 注释：目前实现：返回所有自定义 Pack）",
+        "chrome-extension/public/pack-editor.html:662（按钮文案 📤 导出选中）"
+      ],
+      "detail": "`getSelectedPackIds()` 完全不看用户选择，直接 `cachedPacks.filter(p => !p.isDefault)`；而 Pack 列表项也没有 checkbox/多选态。于是：\n\n- 只有 1 个自定义 Pack 时，「导出选中」== 「导出全部自定义」，**看不出异常**；\n- 有多个自定义 Pack 时，用户无法只导其中一个，且文案仍在承诺「选中」。\n\n空态兜底是好的：0 个自定义时提示「请先选择 Pack」并中止。",
+      "fix": "",
+      "created_at": "2026-11-23T18:40:00",
+      "closed_at": null
+    },
+    {
+      "id": "N94",
+      "status": "open",
+      "priority": "P2",
+      "category": "扩展 UI / 可访问性与反馈",
+      "title": "popup 的 Pack 项既不能用键盘选中，也没有持久选中态",
+      "reader": "① 只用键盘的人 —— Tab 永远走不到 Pack 列表，功能等于不存在；② 有多个 Pack 的人 —— 点完不知道当前选的是哪个，只有底部一行状态文字；③ 维护 `.pack-item:focus-visible` 的人 —— 那条样式永远不会生效。",
+      "where": [
+        "chrome-extension/public/popup.js:186-192（创建 li，未设 tabindex/role）",
+        "chrome-extension/public/popup.js:245-246（selectPack 只设 selectedPackId，不加 class）",
+        "chrome-extension/public/popup.html:54（.pack-item:focus-visible 死样式）"
+      ],
+      "detail": "实测（Playwright 点按 + DOM 读取）：\n\n- `packItemKeyboard = { tabIndex: -1, role: null, tabbable: false }` ⇒ 键盘无法聚焦，`:focus-visible` 永不触发。\n- 点击 Pack 后 `.pack-item.selected` 计数 = **0** ⇒ 没有持久选中态；反馈只有 `#status` 的「已选 xxx，填写输入后运行」。\n- 其余流程正常：面板从 hidden 变可见、2 个输入框渲染、运行按钮由隐藏变可见、必填标记 `*` 正确（1 个必填）。\n\n修法很小：`li.tabIndex = 0` + `role=\"option\"` + `aria-selected`，`selectPack` 里切 class，配 `.pack-item.selected` 样式；键盘 Enter/Space 绑同一 handler。",
+      "fix": "",
+      "created_at": "2026-11-23T18:40:00",
+      "closed_at": null
+    },
+    {
+      "id": "N95",
+      "status": "open",
+      "priority": "P2",
+      "category": "扩展 UI / 输入校验",
+      "title": "设置页数值输入无校验：执行超时声明 max=300，填 999 照样保存并生效",
+      "reader": "① 手滑多打一位数的人 —— 一次 Pack 执行可能挂 16 分钟才超时；② 以为 `max` 属性等于校验的人 —— HTML 的 min/max 只影响步进与 :invalid，不拦提交。",
+      "where": [
+        "chrome-extension/public/settings.html:180-190（timeout/retries/retry-delay 的 min/max）",
+        "chrome-extension/public/settings.js:73-77（saveSettings 直接读 .value，无 clamp）",
+        "chrome-extension/src/background/settings-handler.js:63（timeout * 1000 直接进 executor）"
+      ],
+      "detail": "实测：`#timeout` 填 `999` → 点保存 → 重载页面 → 值仍为 `999`（已持久化到 chrome.storage.sync），无任何提示。\n\n`<input type=number max=300>` 只约束箭头步进与 `:invalid` 伪类，`saveSettings()` 既不查 `checkValidity()` 也不 clamp，于是 999 一路进到 `packExecutor.options.timeout = 999000`。\n\n同批字段：`retries` (0–10)、`retry-delay` (100–5000) 同样无校验。空值会写进 `Number('')→0`，等于「重试 0 次」这类静默降级。",
+      "fix": "",
+      "created_at": "2026-11-23T18:40:00",
+      "closed_at": null
+    },
+    {
+      "id": "N96",
+      "status": "open",
+      "priority": "P3",
+      "category": "扩展 UI / 文案",
+      "title": "popup 的 Pack 输入区直接显示原始字段 key（topic / target_audience_level），且 label 与 placeholder 重复",
+      "reader": "① 第一次用的人 —— 看到 `target_audience_level` 不知道要填什么；② 写 Pack 的人 —— 字段名同时充当显示名，想改文案只能改 key（会破坏已有 Pack）。",
+      "where": [
+        "chrome-extension/public/popup.js:264-281（label 文本 = 字段 key；placeholder 也 = key）",
+        "packs/examples/xiaohongshu_knowledge_creator.json（input_fields 为英文 key）"
+      ],
+      "detail": "选中 Pack 后输入区渲染为：\n\n```\ntopic *\n[ placeholder: topic ]\ntarget_audience_level\n[ placeholder: target_audience_level ]\n```\n\nlabel 与 placeholder 是同一个字符串，等于把 schema 直接摊给用户。缺一层「字段 → 显示名」映射（Pack 里若有 `input_labels` / `title` 之类可用之，否则至少做一次常见 key 的中文兜底表）。",
+      "fix": "",
+      "created_at": "2026-11-23T18:40:00",
+      "closed_at": null
+    },
+    {
+      "id": "N97",
+      "status": "open",
+      "priority": "P3",
+      "category": "扩展 UI / 视觉层级",
+      "title": "popup 五个主按钮同一视觉权重，「运行 Pack」被两个次要按钮挤到列表之外",
+      "reader": "① 装完扩展不知道先点哪的人 —— 刷新/导入/运行/并发/生成全是同色同尺寸红按钮；② 后续加按钮的人 —— 先定层级规则，否则继续平铺。",
+      "where": [
+        "chrome-extension/public/popup.html:210-247（.btn / .btn-secondary / .btn-primary 样式）"
+      ],
+      "detail": "380px 真实宽度下自上而下：Pack 卡片 → **刷新 Pack 列表** → **导入/管理 Pack** → Pack 输入 → **运行 Pack** → 多平台共创 → **并发注入并共创** → Studio → **生成 Studio 产物**。\n\n- 五个按钮同一高饱和红，`btn-primary` / `btn-secondary` 在视觉上几乎无差别 ⇒ 主操作不突出。\n- 「刷新」「导入」这两个低频/次要操作插在 Pack 列表与「运行 Pack」之间，把主操作推远。\n\n建议：刷新/导入降为文字按钮或图标；输入面板与运行按钮紧跟被选中的 Pack 卡片。",
+      "fix": "",
+      "created_at": "2026-11-23T18:40:00",
+      "closed_at": null
     }
   ]
 }

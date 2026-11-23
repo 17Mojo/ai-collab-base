@@ -1,0 +1,372 @@
+{
+  "generatedAt": "2026-11-23T10:18:10.438Z",
+  "platform": "yuanbao",
+  "platformUrl": "https://yuanbao.tencent.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "为什么冬天窗玻璃上会结出冰花？",
+    "target_audience_level": "城市白领"
+  },
+  "tabIdUsed": 1785709552,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-23T10:17:56.423Z",
+    "ageMs": 14014,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-23T10:16:49.475Z",
+      "sinceAgeMs": 80962,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": {
+      "code": "0",
+      "reason": null,
+      "api": "/api/msg/reddot/pull-list",
+      "httpStatus": 200,
+      "at": 1795429082490
+    },
+    "serverErrors": [
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/pull-list",
+        "httpStatus": 200,
+        "at": 1795429082490
+      },
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/reset",
+        "httpStatus": 200,
+        "at": 1795429082392
+      },
+      {
+        "code": "0",
+        "reason": null,
+        "api": "/api/msg/reddot/pull-list",
+        "httpStatus": 200,
+        "at": 1795429082232
+      }
+    ]
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "为什么冬天窗玻璃上会结出冰花？",
+        "target_audience_level": "城市白领"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785709552,
+      "startTime": 1795429009186,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795429009186,
+          "success": true,
+          "output": {
+            "topic": "为什么冬天窗玻璃上会结出冰花？",
+            "target_audience_level": "城市白领"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795429009186,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795429009186,
+          "success": true,
+          "output": "冬天窗玻璃上的冰花，其实是室内水蒸气遇冷直接凝华成冰晶，而不是水先结冰再长出来的。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429019979,
+          "duration": 10793
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795429019979,
+          "success": true,
+          "output": "冬天窗玻璃上的冰花，其实是室内水蒸气遇冷直接凝华成冰晶，而不是水先结冰再长出来的。\n你可以把这个过程想象成衣柜里的樟脑丸变小——它没变成液体，而是直接从固体“跑”成了气体。反过来，冬天玻璃特别冷，空气里看不见的水汽一碰到它，来不及变成水珠，就直接变成了小冰晶，这就是冰花。\n冰花的形状像树枝、像羽毛，是因为玻璃上总有细小的灰尘或划痕，冰晶会顺着这些“小路”往旁边长，就像你用指甲在肥皂上划一道，再滴水，水会顺着那道印子往两边渗开一样。\n所以冰花总是长在玻璃内侧——因为暖暖的、湿湿的空气在屋里，冷玻璃是它们的“终点站”。外面再冷，没有屋里这些水汽，也开不出花来。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429031744,
+          "duration": 11765
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795429031744,
+          "success": true,
+          "output": "1.早起赶地铁的上班族，在冬天清晨拉开窗帘时被窗玻璃上的冰花挡住了视线，想弄明白这花是怎么“画”上去的，好判断今天要不要提前擦窗。\n2.家里有小孩的家长，正陪孩子在暖气充足的屋里看窗户上长出冰花，孩子追着问“妈妈这花是谁画的”，需要用最直白的话讲清楚原理。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429042515,
+          "duration": 10771
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795429042515,
+          "success": true,
+          "output": "适合想给家里小孩、长辈或完全没理科基础的朋友讲清冰花原理的人，也适合自己一直好奇但没深究过的人。不适合需要精确了解凝华热力学参数、做物理题或写科研报告的人——这里只讲生活化的理解，不提供公式、数据和标准答案，目前也只覆盖最常见的室内玻璃结花情况，像双层真空玻璃、车玻璃起雾结冰这类特殊场景，暂时没展开讲。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429053287,
+          "duration": 10772
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795429053287,
+          "success": true,
+          "output": "下次看到窗上有冰花，用手指或卡片刮一下——如果冰花在玻璃内侧、一刮就掉还带水汽，说明是屋里暖湿空气凝华成的，擦掉就好；如果刮不动或在玻璃外侧，那多半是室外结霜，擦了也没用，今天不用提前擦窗。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429064067,
+          "duration": 10780
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795429064067,
+          "success": true,
+          "output": "冬天窗玻璃上的冰花\n其实是室内水蒸气遇冷直接变成冰晶\n不是水先结冰再长出来的！\n❌ 不是水结冰\n✅ 是水蒸气直接变冰晶\n就像樟脑丸变小\n没变成水，直接“跑”成气体\n反过来，水汽碰上冷玻璃\n来不及变水珠，直接变成小冰花\n冰花为什么像树枝、羽毛？\n玻璃上有细小灰尘或划痕\n冰晶顺着这些“小路”往旁边长\n就像指甲划肥皂再滴水\n水会顺着印子往两边渗开\n冰花为什么总在玻璃内侧？\n因为暖暖湿湿的空气在屋里\n冷玻璃是它们的“终点站”\n外面再冷，没有屋里的水汽\n也开不出花来\n记住这3点就够了\n❶ 冰花是水汽直接变冰晶\n❷ 形状靠玻璃上的灰尘划痕\n❸ 冰花总在玻璃内侧\n你家的冰花长什么样？拍照发评论区👇",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429075842,
+          "duration": 11775
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795429075842,
+          "success": true,
+          "output": "冬天早上拉开窗帘，窗玻璃上开满了冰花，很多人以为这是水先结成冰再慢慢长出来的，其实它是室内暖湿的水蒸气一碰到冰冷的玻璃，直接凝华成了冰晶。你可以回想一下衣柜里的樟脑丸，它会慢慢变小，但从来不会变成一滩液体，而是直接从固体跑成了气体；冰花正好反过来，玻璃冷到一定程度，空气里那些看不见的水汽还没来得及变成小水珠，就直接变成了小冰晶，这就是冰花诞生的过程。你仔细看冰花，有的像树枝、有的像羽毛，这是因为玻璃表面其实藏着细小的灰尘和划痕，冰晶会顺着这些“小路”往旁边生长，就像用指甲在肥皂上划一道再滴水，水会顺着那道印子往两边渗开一样。所以冰花总是长在玻璃内侧，因为暖暖的、湿湿的空气都在屋里，冷玻璃就是它们的“终点站”，外面再冷，没有屋里这些水汽，也开不出花来。这个原理特别适合讲给家里好奇的小朋友听，孩子追着问“妈妈这花是谁画的”，你就可以用樟脑丸和肥皂划痕这种最直白的话给他讲明白；也适合自己一直好奇却没深究过的人。不过要说明的是，这里只讲生活化的理解，不提供公式、数据和标准答案，目前也只覆盖最常见的室内玻璃结花情况，像双层真空玻璃、车玻璃起雾结冰这类特殊场景，暂时没展开讲。知道了原理，你还能直接用它来判断今天要不要提前擦窗：下次看到窗上有冰花，用手指或卡片刮一下，如果冰花在玻璃内侧、一刮就掉还带着水汽，说明是屋里暖湿空气凝华成的，擦掉就好；如果刮不动或者在玻璃外侧，那多半是室外结霜，擦了也没用，今天不用提前擦窗。你家的冰花长什么样？是像树枝还是像羽毛？来评论区晒一晒吧～",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795429090429,
+          "duration": 14587
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "为什么冬天窗玻璃上会结出冰花？",
+          "target_audience_level": "城市白领"
+        },
+        "hook_statement": "冬天窗玻璃上的冰花，其实是室内水蒸气遇冷直接凝华成冰晶，而不是水先结冰再长出来的。",
+        "explanation_text": "冬天窗玻璃上的冰花，其实是室内水蒸气遇冷直接凝华成冰晶，而不是水先结冰再长出来的。\n你可以把这个过程想象成衣柜里的樟脑丸变小——它没变成液体，而是直接从固体“跑”成了气体。反过来，冬天玻璃特别冷，空气里看不见的水汽一碰到它，来不及变成水珠，就直接变成了小冰晶，这就是冰花。\n冰花的形状像树枝、像羽毛，是因为玻璃上总有细小的灰尘或划痕，冰晶会顺着这些“小路”往旁边长，就像你用指甲在肥皂上划一道，再滴水，水会顺着那道印子往两边渗开一样。\n所以冰花总是长在玻璃内侧——因为暖暖的、湿湿的空气在屋里，冷玻璃是它们的“终点站”。外面再冷，没有屋里这些水汽，也开不出花来。",
+        "use_cases": "1.早起赶地铁的上班族，在冬天清晨拉开窗帘时被窗玻璃上的冰花挡住了视线，想弄明白这花是怎么“画”上去的，好判断今天要不要提前擦窗。\n2.家里有小孩的家长，正陪孩子在暖气充足的屋里看窗户上长出冰花，孩子追着问“妈妈这花是谁画的”，需要用最直白的话讲清楚原理。",
+        "boundary_notes": "适合想给家里小孩、长辈或完全没理科基础的朋友讲清冰花原理的人，也适合自己一直好奇但没深究过的人。不适合需要精确了解凝华热力学参数、做物理题或写科研报告的人——这里只讲生活化的理解，不提供公式、数据和标准答案，目前也只覆盖最常见的室内玻璃结花情况，像双层真空玻璃、车玻璃起雾结冰这类特殊场景，暂时没展开讲。",
+        "takeaway_content": "下次看到窗上有冰花，用手指或卡片刮一下——如果冰花在玻璃内侧、一刮就掉还带水汽，说明是屋里暖湿空气凝华成的，擦掉就好；如果刮不动或在玻璃外侧，那多半是室外结霜，擦了也没用，今天不用提前擦窗。",
+        "visual_content": "冬天窗玻璃上的冰花\n其实是室内水蒸气遇冷直接变成冰晶\n不是水先结冰再长出来的！\n❌ 不是水结冰\n✅ 是水蒸气直接变冰晶\n就像樟脑丸变小\n没变成水，直接“跑”成气体\n反过来，水汽碰上冷玻璃\n来不及变水珠，直接变成小冰花\n冰花为什么像树枝、羽毛？\n玻璃上有细小灰尘或划痕\n冰晶顺着这些“小路”往旁边长\n就像指甲划肥皂再滴水\n水会顺着印子往两边渗开\n冰花为什么总在玻璃内侧？\n因为暖暖湿湿的空气在屋里\n冷玻璃是它们的“终点站”\n外面再冷，没有屋里的水汽\n也开不出花来\n记住这3点就够了\n❶ 冰花是水汽直接变冰晶\n❷ 形状靠玻璃上的灰尘划痕\n❸ 冰花总在玻璃内侧\n你家的冰花长什么样？拍照发评论区👇",
+        "final_content": "冬天早上拉开窗帘，窗玻璃上开满了冰花，很多人以为这是水先结成冰再慢慢长出来的，其实它是室内暖湿的水蒸气一碰到冰冷的玻璃，直接凝华成了冰晶。你可以回想一下衣柜里的樟脑丸，它会慢慢变小，但从来不会变成一滩液体，而是直接从固体跑成了气体；冰花正好反过来，玻璃冷到一定程度，空气里那些看不见的水汽还没来得及变成小水珠，就直接变成了小冰晶，这就是冰花诞生的过程。你仔细看冰花，有的像树枝、有的像羽毛，这是因为玻璃表面其实藏着细小的灰尘和划痕，冰晶会顺着这些“小路”往旁边生长，就像用指甲在肥皂上划一道再滴水，水会顺着那道印子往两边渗开一样。所以冰花总是长在玻璃内侧，因为暖暖的、湿湿的空气都在屋里，冷玻璃就是它们的“终点站”，外面再冷，没有屋里这些水汽，也开不出花来。这个原理特别适合讲给家里好奇的小朋友听，孩子追着问“妈妈这花是谁画的”，你就可以用樟脑丸和肥皂划痕这种最直白的话给他讲明白；也适合自己一直好奇却没深究过的人。不过要说明的是，这里只讲生活化的理解，不提供公式、数据和标准答案，目前也只覆盖最常见的室内玻璃结花情况，像双层真空玻璃、车玻璃起雾结冰这类特殊场景，暂时没展开讲。知道了原理，你还能直接用它来判断今天要不要提前擦窗：下次看到窗上有冰花，用手指或卡片刮一下，如果冰花在玻璃内侧、一刮就掉还带着水汽，说明是屋里暖湿空气凝华成的，擦掉就好；如果刮不动或者在玻璃外侧，那多半是室外结霜，擦了也没用，今天不用提前擦窗。你家的冰花长什么样？是像树枝还是像羽毛？来评论区晒一晒吧～"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "adapter-selector",
+          "messageCountBefore": 12,
+          "messageCountAfter": 0,
+          "durationMs": 308
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795429090429,
+      "duration": 81243
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 72,
+    "sessionCount": 3,
+    "byHost": {
+      ".baidu.com": 7,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      ".passport.baidu.com": 13,
+      ".hm.baidu.com": 1,
+      ".meituan.com": 9,
+      ".longcat.chat": 3,
+      ".tencent.com": 9,
+      "longcat.chat": 2,
+      "www.kimi.com": 4,
+      "passport.baidu.com": 1,
+      "account.stepfun.com": 3,
+      "studio.stepfun.com": 3,
+      "chat.stepfun.com": 3,
+      "chatapi.stepfun.com": 1,
+      ".stepfun.com": 1,
+      ".www.kimi.com": 1,
+      "chat.deepseek.com": 4,
+      "chatglm.cn": 4,
+      "agentmore.chatglm.cn": 1
+    },
+    "byName": {
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Token": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:37:09.461Z",
+          "2026-11-21T15:55:47.046Z",
+          "2026-11-22T01:43:37.019Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "Oasis-Webid": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:41.398Z",
+          "2026-11-21T08:36:43.340Z",
+          "2026-11-21T15:45:46.812Z"
+        ],
+        "expiresAt": [
+          "2027-09-10T22:27:25.923Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true
+      },
+      "ds_session_id": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-22T08:11:54.089Z"
+        ],
+        "expiresAt": [
+          null
+        ],
+        "persistent": false
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-23T09:05:32.581Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.756Z"
+        ],
+        "persistent": true
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-22T09:05:32.755Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-05-22T09:07:07.000Z"
+        ],
+        "persistent": true
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-23T09:07:07.085Z"
+        ],
+        "expiresAt": [
+          "2026-12-23T09:07:07.000Z"
+        ],
+        "persistent": true
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      ".passport.baidu.com",
+      ".hm.baidu.com",
+      ".meituan.com",
+      ".longcat.chat",
+      ".tencent.com",
+      "longcat.chat",
+      "www.kimi.com",
+      "passport.baidu.com",
+      "account.stepfun.com",
+      "studio.stepfun.com",
+      "chat.stepfun.com",
+      "chatapi.stepfun.com",
+      ".stepfun.com",
+      ".www.kimi.com",
+      "chat.deepseek.com",
+      "chatglm.cn",
+      "agentmore.chatglm.cn"
+    ],
+    "credCreatedSpanMs": 179530787,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [
+      "hy_user"
+    ],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}
