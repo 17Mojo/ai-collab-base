@@ -4,30 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prompt Pack</title>
+  <!-- 统一 token 与共用组件：颜色、圆角、字号、按钮变体都在这里 -->
+  <link rel="stylesheet" href="theme.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    /* 本页只放布局。颜色 / 圆角 / 字号 / 按钮变体一律来自 theme.css。 */
 
     body {
       width: 320px;
       min-height: 400px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #1a1a2e;
-      color: #eee;
     }
 
     .header {
       padding: 16px;
-      background: #16213e;
-      border-bottom: 1px solid #0f3460;
-    }
-
-    .header h1 {
-      font-size: 18px;
-      font-weight: 600;
+      background: var(--pp-surface);
+      border-bottom: 1px solid var(--pp-line);
     }
 
     .content {
@@ -41,32 +31,29 @@
     .pack-item {
       padding: 12px;
       margin-bottom: 8px;
-      background: #16213e;
-      border-radius: 8px;
+      background: var(--pp-surface);
+      border: 1px solid transparent;
+      border-radius: var(--pp-radius-lg);
       cursor: pointer;
       transition: background 0.2s;
     }
 
     .pack-item:hover {
-      background: #0f3460;
-    }
-
-    .pack-item:focus-visible {
-      outline: 2px solid #e94560;
-      outline-offset: 2px;
+      background: var(--pp-surface-2);
     }
 
     /* N94：持久选中态。此前只设了 JS 变量、没有任何视觉反馈，
        有多个 Pack 时用户无法判断当前选的是哪个。 */
     .pack-item.selected {
-      background: #0f3460;
-      box-shadow: inset 3px 0 0 #e94560;
+      background: var(--pp-surface-2);
+      border-color: var(--pp-line-strong);
+      box-shadow: inset 3px 0 0 var(--pp-accent);
     }
 
     .pack-item.selected .pack-name::after {
       content: " · 已选";
-      color: #e94560;
-      font-size: 11px;
+      color: var(--pp-accent);
+      font-size: var(--pp-fs-xs);
       font-weight: 400;
     }
 
@@ -76,30 +63,18 @@
     }
 
     .pack-desc {
-      font-size: 12px;
-      color: #888;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
     }
 
     /* N11：旧格式残留（缺 metadata.pack_id）的可见警告行 */
     .pack-warn {
-      font-size: 11px;
-      color: #e57373;
+      font-size: var(--pp-fs-xs);
+      color: var(--pp-danger-text);
       margin-top: 4px;
     }
 
-    .status {
-      padding: 8px 16px;
-      font-size: 12px;
-      color: #888;
-      border-top: 1px solid #0f3460;
-    }
-
-    /* N97：按钮层级。
-       「刷新」「导入 / 管理」是工具动作，不承载决策 —— 放在列表标题行右侧，
-       做成无底色的弱按钮。主操作（运行 Pack / 并发注入 / 生成 Studio）
-       统一用 .btn-primary 红底，只在各自面板内出现。
-       修复前刷新按钮用的是 .btn（红底 12px），和主操作同色只差 2px padding，
-       还占掉一行，把「运行 Pack」挤到离选中卡片更远的地方。 */
+    /* N97：工具动作与列表标题同排，不占主操作的位置 */
     .list-head {
       display: flex;
       align-items: center;
@@ -108,9 +83,9 @@
     }
 
     .list-title {
-      font-size: 13px;
+      font-size: var(--pp-fs-md);
       font-weight: 600;
-      color: #9aa4b2;
+      color: var(--pp-text-dim);
       letter-spacing: 0.02em;
     }
 
@@ -119,48 +94,26 @@
       gap: 8px;
     }
 
-    .btn-ghost {
-      padding: 4px 8px;
-      background: transparent;
-      border: 1px solid #0f3460;
-      border-radius: 4px;
-      color: #9aa4b2;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover {
-      background: #16213e;
-      color: #eee;
-    }
-
-    .btn-ghost:focus-visible {
-      outline: 2px solid #e94560;
-      outline-offset: 2px;
-    }
-
     /* N96：Pack 声明了但显示名表里没有的字段，明确标出来而不是假装认识 */
     .field-unregistered {
-      font-size: 11px;
-      color: #e57373;
+      font-size: var(--pp-fs-xs);
+      color: var(--pp-danger-text);
     }
 
     .panel {
       margin-top: 12px;
       padding: 12px;
-      background: #16213e;
-      border-radius: 8px;
     }
 
     .panel h3 {
-      font-size: 14px;
+      font-size: var(--pp-fs-base);
       font-weight: 600;
       margin-bottom: 8px;
     }
 
     .studio-options label {
       display: block;
-      font-size: 13px;
+      font-size: var(--pp-fs-md);
       margin-bottom: 4px;
       cursor: pointer;
     }
@@ -170,119 +123,68 @@
     }
 
     .studio-focus input {
-      width: 100%;
       margin-top: 8px;
-      padding: 8px;
-      background: #0f3460;
-      border: 1px solid #e94560;
-      border-radius: 4px;
-      color: #eee;
-      font-size: 13px;
-    }
-
-    .studio-focus input::placeholder {
-      color: #666;
     }
 
     .btn-primary {
       width: 100%;
-      padding: 10px;
       margin-top: 8px;
-      background: #e94560;
-      border: none;
-      border-radius: 6px;
-      color: white;
-      font-weight: 500;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .btn-primary:hover {
-      background: #ff6b6b;
-    }
-
-    .btn-primary:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .btn-primary:disabled {
-      background: #555;
-      cursor: not-allowed;
     }
 
     .status-area {
       margin-top: 8px;
-      font-size: 12px;
-      color: #888;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
       max-height: 120px;
       overflow-y: auto;
     }
 
     .status-area .artifact-item {
       padding: 4px 0;
-      border-bottom: 1px solid #0f3460;
+      border-bottom: 1px solid var(--pp-line);
     }
 
     .status-area .artifact-item.success {
-      color: #4caf50;
+      color: var(--pp-success-text);
     }
 
     .status-area .artifact-item.error {
-      color: #f44336;
+      color: var(--pp-danger-text);
     }
 
     /* N100：被设置停用而跳过的平台 —— 不是失败，但要被看见 */
     .status-area .artifact-item.warn {
-      color: #ffb74d;
+      color: var(--pp-warn-text);
     }
 
     .output-item {
       padding: 6px 0;
-      border-bottom: 1px solid #0f3460;
+      border-bottom: 1px solid var(--pp-line);
     }
 
     .output-item summary {
       cursor: pointer;
-      font-size: 12px;
-      color: #4fc3f7;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-link);
     }
 
     .output-item .output-text {
       margin: 6px 0;
       padding: 6px;
-      background: #0f3460;
-      border-radius: 4px;
-      font-size: 12px;
+      background: var(--pp-surface-2);
+      border-radius: var(--pp-radius-sm);
+      font-size: var(--pp-fs-sm);
       line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
       max-height: 140px;
       overflow-y: auto;
     }
-
-    .btn-copy {
-      padding: 2px 8px;
-      font-size: 11px;
-      background: #16213e;
-      border: 1px solid #0f3460;
-      border-radius: 4px;
-      color: #eee;
-      cursor: pointer;
-    }
-
-    .btn-copy:hover {
-      background: #0f3460;
-    }
   </style>
 </head>
 <body>
   <header class="header">
-    <h1>Prompt Pack</h1>
+    <h1>🧩 Prompt Pack</h1>
   </header>
 
   <main class="content">

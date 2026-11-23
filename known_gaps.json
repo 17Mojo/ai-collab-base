@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23T19:35:00",
+  "updated_at": "2026-11-23T19:55:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -2033,6 +2033,26 @@
       "fix": "设置页新增 `.btn-inline`（`#f0f2f5` 底 / `#333` 字 / 1px `#d0d4da` 边），两个同级「打开」按钮改用该类并删掉内联 `style`；两处说明文字改用已有的 `.hint` 类；`label` 用 `for` 与按钮 id 关联。\n\n真机计算样式：两个按钮 `bg rgb(240,242,245) / color rgb(51,51,51) / border 1px rgb(208,212,218)` 完全一致；页面内联配色残留 **0** 处。\n\n门禁：`tests/popup-ux.test.mjs` 取两个按钮的 `class` 属性断言**字符串相等**（不是各自含 `btn-inline`——那样两个都写 `btn-inline btn-danger` 也能过），并断言设置页不存在带 `background`/`color` 的内联 style。",
       "created_at": "2026-11-23T19:26:00",
       "closed_at": "2026-11-23T19:35:00"
+    },
+    {
+      "id": "N102",
+      "status": "closed",
+      "priority": "P2",
+      "category": "扩展 UI / 设计系统",
+      "title": "四个页面各写一份 CSS：3 深 1 浅、9 种按钮底色、2.78:1 的「删除」按钮",
+      "reader": "① 觉得「设置页怎么突然变白」的人 —— 这不是 bug，是四份 CSS 各自演化；② 以后要调品牌色/加页面的人 —— 颜色只在 public/theme.css 一处，页面只写布局；③ 想「顺手改个红」的人 —— tests/theme-tokens.test.mjs 会算 WCAG 对比度，改到 4.5 以下直接红。",
+      "where": [
+        "chrome-extension/public/theme.css（新增，唯一 token 源 + 共用组件）",
+        "chrome-extension/public/popup.html（样式仅剩布局）",
+        "chrome-extension/public/settings.html（白底改深色）",
+        "chrome-extension/public/pack-editor.html（宽度改居中、去内联样式）",
+        "chrome-extension/public/style-editor.html（H1 红 24px → 20px、危险色统一）",
+        "chrome-extension/tests/theme-tokens.test.mjs（6 条门禁）"
+      ],
+      "detail": "## 巡检实测（Playwright 读计算样式，2026-11-23）\n\n| 维度 | 修复前 | 修复后 |\n|---|---|---|\n| 底色 | popup/pack-editor/style-editor `#1a1a2e`，**settings 白底黑字** | 四页统一 `#1a1a2e` + `#eef1f6` |\n| 按钮底色 | **9 种**（深蓝/品牌红/浅灰/绿/亮红/蓝/Bootstrap 红/`#555`） | **3 种**（透明 ghost / `#d92b4b` 主操作 / `#0f3460` 次要） |\n| 按钮字号 | 12 / 13 / **13.3333** / 14 | 12（ghost）/ 13（其余） |\n| 圆角 | 4px / 6px 混用 | 6px 一档 |\n| 内联样式 | pack-editor 10 处、style-editor 6 处 | 4 处，且全是 `display:none`（JS 切换显隐的行为，不是配色） |\n| 固定宽度 | 600px / 440px 靠左贴边 | `max-width` + `margin:0 auto` 居中 |\n| H1 | 18 / 20 / 24 三个尺寸 | 20px 一档 |\n\n## 对比度（WCAG AA 要求 4.5:1）\n\n| 位置 | 修复前 | 修复后 |\n|---|---|---|\n| 主操作红底白字 | 3.83:1 ✗ | 4.78:1 ✓（填充改 `#d92b4b`，品牌红 `#e94560` 留给描边） |\n| 主操作 hover | 2.78:1 ✗ | 5.76:1 ✓（hover 加深而非变亮） |\n| 「删除」浅红底白字 | **2.78:1** ✗ | 7.52:1 ✓（改描边红 + 红字） |\n| 绿底白字「+ 添加步骤」 | 2.78:1 ✗ | 改用次要按钮：12.6:1 ✓ |\n\n## 三个判断背后的理由（不是随手选的）\n\n1. **品牌红降一档做填充**：`#e94560` + 白字只有 3.83:1，而按钮字号是 13px（不是 WCAG 的「大字」），所以它天生不适合承载白字。填充改用同色系 `#d92b4b`（4.78:1），`#e94560` 继续用于描边/指示器/hover 边框——视觉上仍是同一个红。\n2. **危险操作改描边不填充**：深色底上「红字 + 红描边」比「浅红实底白字」既清楚（7.52:1）又不喧闹，删除不该是页面上最响的东西。\n3. **主操作禁用不用红色降透明度**：试过，结果是砖红色糊在深底上，比明确的灰更难看。禁用态首要任务是说清「现在不能点」。\n\n## 门禁（tests/theme-tokens.test.mjs，6 条）\n\n- 四页都必须 `<link href=\"theme.css\">`；\n- 页面 `<style>` 里不许出现 `#hex` / `rgb()` / `hsl()`（颜色只能来自 token）；\n- 页面引用的每个 `var(--pp-*)` 必须在 `:root` 定义过——**拼错的 token 不会报错，只会静默失效**；\n- 按钮变体的**颜色**只能在 theme.css 定义（页面可覆盖宽度/间距这类布局）；\n- 7 组关键配色的对比度直接算，低于 4.5 即红；\n- 页面不得覆盖 body 底色/文字色（防止再出现第二个白底页）。",
+      "fix": "新增 `public/theme.css` 作为唯一 token 源（底色/表面/描边/文字/强调/危险/成功/警告 + 圆角三档 + 字号五档 + 按钮内边距三档）与共用组件层（按钮四变体、表单控件、面板、状态栏）。四个页面改为只保留布局，`settings.html` 从白底改深色并居中，`pack-editor` 宽度改居中、`status-bar` 由 fixed 改 sticky，`style-editor` H1 由红色 24px 改 20px，两个编辑器的 16 处内联样式清到只剩 `display:none`。新增 6 条门禁（见 detail）。真机复测：按钮底色 9→3 种、字号 4→2 种、圆角 2→1 种、四页背景/文字色一致、0 控制台错误；`npm test` 902/902、`eslint .` 干净。",
+      "created_at": "2026-11-23T19:40:00",
+      "closed_at": "2026-11-23T19:55:00"
     }
   ]
 }

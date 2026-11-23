@@ -1,0 +1,338 @@
+/**
+ * 扩展统一主题（台账 N102）
+ *
+ * 一个源文件，四个页面共用：popup / settings / pack-editor / style-editor。
+ *
+ * ## 为什么要有这一层
+ *
+ * 修复前四个页面各写一份 `<style>`，于是同一个扩展里有：
+ *   - 3 个深色页 + 1 个白底页（settings），从 popup 点齿轮像换了个产品；
+ *   - 9 种按钮底色、3 种「危险红」、2 种「成功绿」的写法；
+ *   - 圆角 4px/6px 混用、按钮字号 12/13/13.3333/14 四种；
+ *   - 「删除」浅红底白字，对比度 **2.78:1**（AA 要求 4.5:1），字是糊的。
+ *
+ * 这一层只做三件事：定 token、给共用组件定格、把对比度拉到及格线。
+ * 页面自己的 `<style>` 只保留布局（宽高、间距、栅格）。
+ *
+ * ## 颜色口径（都按 WCAG 对比度算过，括号内为实测值）
+ *
+ * - 主操作填充 `--pp-accent-strong` + 白字：**4.78:1** ✓
+ *   （原始品牌红 `#e94560` + 白字只有 3.83:1，12–14px 白字不达标，
+ *   所以品牌红保留给描边/指示器，填充改用同色系更深的一档。）
+ * - 危险描边 `--pp-danger` + 文字 `--pp-danger-text`：**7.52:1** ✓
+ *   （原来是浅红实底白字 2.78:1。）
+ * - 正文 `--pp-text` 15.07:1；次要文字 `--pp-text-dim` 6.76:1 ✓
+ * - 成功/警告只用文字色，不做实底：`#66bb6a` 7.21:1 / `#ffb74d` 9.1:1 ✓
+ */
+
+:root {
+  /* 底色体系：深色一套，四页共用 */
+  --pp-bg: #1a1a2e;
+  --pp-surface: #16213e;
+  --pp-surface-2: #0f3460;
+  --pp-line: #22335c;
+  --pp-line-strong: #2d4470;
+
+  /* 文字 */
+  --pp-text: #eef1f6;
+  --pp-text-dim: #9aa4b2;
+  --pp-on-accent: #ffffff;
+
+  /* 强调 */
+  --pp-accent: #e94560; /* 描边 / 指示器 / hover 描边 */
+  --pp-accent-strong: #d92b4b; /* 填充按钮底色（白字 4.78:1） */
+  --pp-accent-strong-hover: #c01836;
+  --pp-danger: #ff6b6b; /* 描边 */
+  --pp-danger-text: #ff8a8a; /* 文字（7.52:1） */
+  --pp-danger-tint: rgb(255 107 107 / 12%); /* hover 淡底 */
+  --pp-success-text: #66bb6a;
+  --pp-warn-text: #ffb74d;
+  --pp-link: #6cc5f0;
+
+  /* 圆角：三档，别再加 */
+  --pp-radius-sm: 4px;
+  --pp-radius: 6px;
+  --pp-radius-lg: 8px;
+  --pp-radius-pill: 999px;
+
+  /* 字号：五档 */
+  --pp-fs-xs: 11px;
+  --pp-fs-sm: 12px;
+  --pp-fs-md: 13px;
+  --pp-fs-base: 14px;
+  --pp-fs-lg: 16px;
+  --pp-fs-h1: 20px;
+
+  /* 按钮内边距：三档 */
+  --pp-btn-pad-sm: 4px 8px;
+  --pp-btn-pad: 8px 16px;
+  --pp-btn-pad-lg: 10px 16px;
+
+  --pp-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pp-font-mono: "SF Mono", Monaco, Menlo, "Courier New", monospace;
+}
+
+/* ── 基础层 ───────────────────────────────────────────────────────── */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--pp-font);
+  background: var(--pp-bg);
+  color: var(--pp-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  font-size: var(--pp-fs-h1);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 13.3333px 的来源：按钮没声明 font-size 时继承浏览器默认 font-size: medium。
+   显式继承一次，四页按钮字号就都落在 token 上。 */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: var(--pp-fs-md);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--pp-accent);
+}
+
+::placeholder {
+  color: var(--pp-text-dim);
+  opacity: 0.85;
+}
+
+/* ── 按钮：一个基类 + 四种变体 ────────────────────────────────────── */
+
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-ghost,
+.btn-inline,
+.header-btn,
+.back-btn,
+.io-btn,
+.edit-btn,
+.delete-btn,
+.branch-btn,
+.create-btn,
+.add-branch-btn,
+.btn-copy,
+.regex-test-btn,
+.save-btn {
+  font: inherit;
+  font-size: var(--pp-fs-md);
+  padding: var(--pp-btn-pad);
+  border: 1px solid transparent;
+  border-radius: var(--pp-radius);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* 主操作：填充品牌红（加深一档以过对比度） */
+.btn-primary,
+.save-btn,
+.create-btn {
+  padding: var(--pp-btn-pad-lg);
+  background: var(--pp-accent-strong);
+  color: var(--pp-on-accent);
+  font-weight: 500;
+}
+
+.btn-primary:hover,
+.save-btn:hover,
+.create-btn:hover {
+  background: var(--pp-accent-strong-hover);
+}
+
+/* 次要：填充面板色 */
+.btn-secondary,
+.btn-inline,
+.header-btn,
+.back-btn,
+.io-btn,
+.edit-btn,
+.add-branch-btn {
+  background: var(--pp-surface-2);
+  border-color: var(--pp-line);
+  color: var(--pp-text);
+}
+
+.btn-secondary:hover,
+.btn-inline:hover,
+.header-btn:hover,
+.back-btn:hover,
+.io-btn:hover,
+.edit-btn:hover,
+.add-branch-btn:hover {
+  background: var(--pp-surface);
+  border-color: var(--pp-line-strong);
+}
+
+/* 弱操作：透明底描边，用于工具动作（刷新 / 导入 / 复制） */
+.btn-ghost,
+.btn-copy,
+.regex-test-btn {
+  padding: var(--pp-btn-pad-sm);
+  background: transparent;
+  border-color: var(--pp-line);
+  color: var(--pp-text-dim);
+  font-size: var(--pp-fs-sm);
+}
+
+.btn-ghost:hover,
+.btn-copy:hover,
+.regex-test-btn:hover {
+  background: var(--pp-surface);
+  color: var(--pp-text);
+}
+
+/* 危险：描边红 + 红字。不用浅红实底 —— 那是 2.78:1，字会糊 */
+.btn-danger,
+.delete-btn,
+.branch-btn {
+  background: transparent;
+  border-color: var(--pp-danger);
+  color: var(--pp-danger-text);
+}
+
+.btn-danger:hover,
+.delete-btn:hover,
+.branch-btn:hover {
+  background: var(--pp-danger-tint);
+  border-color: var(--pp-danger-text);
+}
+
+/* 「移除分支」是行内小按钮，和 .btn-ghost 一样用最小内边距 */
+.branch-btn {
+  padding: var(--pp-btn-pad-sm);
+  font-size: var(--pp-fs-sm);
+  border-radius: var(--pp-radius-sm);
+}
+
+button:disabled,
+.btn:disabled {
+  background: var(--pp-surface-2);
+  border-color: var(--pp-line);
+  color: var(--pp-text-dim);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+/* 主操作禁用也走同一条中性灰：试过「保留红色只降透明度」，实际是砖红色糊在
+   深底上，比明确的「不可用」更难看。禁用态的首要任务是说清「现在不能点」。 */
+
+/* ── 表单控件 ─────────────────────────────────────────────────────── */
+
+.form-input,
+.form-select,
+.form-textarea,
+.regex-test-input,
+.branch-input,
+.branch-select,
+input[type="text"],
+input[type="number"],
+input[type="url"],
+textarea,
+select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  color: var(--pp-text);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+.regex-test-input:focus,
+.branch-input:focus,
+.branch-select:focus,
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--pp-accent);
+}
+
+.form-textarea {
+  resize: vertical;
+  font-family: var(--pp-font-mono);
+  font-size: var(--pp-fs-md);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--pp-fs-sm);
+  color: var(--pp-text-dim);
+  margin-bottom: 4px;
+}
+
+.form-hint {
+  font-size: var(--pp-fs-sm);
+  color: var(--pp-text-dim);
+  margin-top: 4px;
+}
+
+/* ── 容器 ─────────────────────────────────────────────────────────── */
+
+.panel,
+.pack-card,
+.style-card,
+.editor-panel,
+.import-export-section,
+.branch-item {
+  background: var(--pp-surface);
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius-lg);
+}
+
+/* ── 状态栏 ───────────────────────────────────────────────────────── */
+
+.status-bar,
+.status {
+  padding: 8px 16px;
+  background: var(--pp-surface);
+  border-top: 1px solid var(--pp-line);
+  font-size: var(--pp-fs-sm);
+  color: var(--pp-text-dim);
+}
+
+.status-bar.success,
+.status.success {
+  color: var(--pp-success-text);
+}
+
+.status-bar.error,
+.status.error {
+  color: var(--pp-danger-text);
+}
+
+.status-bar.warn,
+.status.warn {
+  color: var(--pp-warn-text);
+}

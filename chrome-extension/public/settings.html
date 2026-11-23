@@ -4,45 +4,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prompt Pack - 设置</title>
+  <!-- 统一 token 与共用组件 -->
+  <link rel="stylesheet" href="theme.css">
   <style>
+    /* 本页只放布局。深色底、文字色、按钮与输入框外观都来自 theme.css —— 
+       修复前这里是白底黑字，和其它三个深色页放在一起像两个产品。 */
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       padding: 20px;
-      max-width: 400px;
+      max-width: 440px;
       margin: 0 auto;
     }
+
     h1 {
-      font-size: 18px;
       margin-bottom: 20px;
     }
+
     .setting-group {
       margin-bottom: 20px;
     }
+
     .setting-group h2 {
-      font-size: 14px;
+      font-size: var(--pp-fs-base);
+      font-weight: 600;
+      color: var(--pp-text-dim);
       margin-bottom: 10px;
-      color: #666;
     }
+
     .setting-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--pp-line);
     }
+
     .setting-item label {
-      font-size: 14px;
+      font-size: var(--pp-fs-base);
     }
+
+    /* ── 开关 ── */
     .toggle {
       position: relative;
       width: 40px;
       height: 20px;
     }
+
     .toggle input {
       opacity: 0;
       width: 0;
       height: 0;
     }
+
     /* N91：这里原写成 `.toggle slider`（元素选择器），页面里只有 <span class="slider">，
        规则永远匹配不到 ⇒ .slider 没有尺寸/底色（实测 0px 宽、position:static），
        11 个开关全部不可见。少一个点，整页开关就「消失」。 */
@@ -53,84 +66,62 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: #ccc;
+      background-color: var(--pp-surface-2);
+      border: 1px solid var(--pp-line);
       transition: 0.3s;
-      border-radius: 10px;
+      border-radius: var(--pp-radius-pill);
     }
+
+    /* 「开」用产品里唯一的那支绿（与 .status.success 同色），不再另起一个绿 */
     .toggle input:checked + .slider {
-      background-color: #4CAF50;
+      background-color: var(--pp-success-text);
+      border-color: var(--pp-success-text);
     }
+
+    .toggle input:focus-visible + .slider {
+      outline: 2px solid var(--pp-accent);
+      outline-offset: 2px;
+    }
+
     .toggle .slider:before {
       position: absolute;
       content: "";
       height: 16px;
       width: 16px;
-      left: 2px;
-      bottom: 2px;
-      background-color: white;
+      left: 1px;
+      top: 1px;
+      background-color: var(--pp-on-accent);
       transition: 0.3s;
       border-radius: 50%;
     }
+
     .toggle input:checked + .slider:before {
       transform: translateX(20px);
     }
+
     input[type="number"] {
-      width: 60px;
-      padding: 5px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
+      width: 76px;
+      text-align: right;
     }
+
+    /* 主操作占满一行：它是这一页唯一要做的事 */
     .save-btn {
       width: 100%;
-      padding: 10px;
-      background: #4285f4;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 20px;
     }
-    .save-btn:hover {
-      background: #3367d6;
-    }
+
     .status {
       text-align: center;
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 12px;
-      color: #666;
+      margin-top: 14px;
+      padding: 8px 0;
+      background: transparent;
+      border-top: none;
     }
-    .status.error {
-      color: #c62828;
-      font-weight: 500;
-    }
+
     .hint {
-      font-size: 12px;
-      color: #888;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
       margin: 8px 0 0;
-      line-height: 1.5;
-    }
-
-    /* N101：同一层级的「打开」按钮必须同款。
-       修复前一个绿 (#4CAF50)、一个红 (#e94560)，颜色没有任何语义差别，
-       红色那个反而像「有风险的操作」；而且颜色写在内联 style 里，改 CSS 改不动。 */
-    .btn-inline {
-      padding: 8px 16px;
-      background: #f0f2f5;
-      color: #333;
-      border: 1px solid #d0d4da;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .btn-inline:hover {
-      background: #e4e7ec;
-    }
-
-    .btn-inline:focus-visible {
-      outline: 2px solid #4285f4;
-      outline-offset: 2px;
+      line-height: 1.6;
     }
   </style>
 </head>

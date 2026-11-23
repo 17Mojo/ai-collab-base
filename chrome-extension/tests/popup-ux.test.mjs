@@ -47,11 +47,13 @@ test("刷新与导入是弱按钮，不再和主操作同色", () => {
   assert.deepEqual(classList(importer), ["btn-ghost"], "导入 / 管理只该用弱按钮样式");
 });
 
-test("主操作样式只剩 .btn-primary，旧的大红按钮样式已删除", () => {
-  assert.ok(!/\.btn\s*\{/.test(POPUP_HTML), ".btn（红底 12px）已无人使用，留着只会被下次复用");
+test("旧的大红按钮样式已从 popup 删除（变体统一由 theme.css 提供）", () => {
+  // popup 自己的样式只该剩布局；.btn / .btn-secondary 是修复前那套「同色大按钮」，
+  // 已经没有任何按钮在用，留着只会被下次复用。
+  assert.ok(!/\.btn\s*\{/.test(POPUP_HTML), ".btn（红底 12px）已无人使用");
   assert.ok(!/\.btn-secondary\s*\{/.test(POPUP_HTML), ".btn-secondary 已无人使用");
-  assert.match(POPUP_HTML, /\.btn-primary\s*\{/, "主操作样式必须还在");
-  assert.match(POPUP_HTML, /\.btn-ghost\s*\{/, "弱按钮样式必须定义");
+  // 变体定义在 theme.css，popup 只覆盖宽度/间距（N102）
+  assert.match(POPUP_HTML, /\.btn-primary\s*\{[^}]*width:\s*100%/, "运行按钮仍应占满一行");
 });
 
 test("Pack 列表与输入面板之间不夹按钮：运行按钮紧贴被选中的卡片", () => {
