@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-11-23T12:48:59.219Z",
+  "chrome_version": "147.0.7727.15",
+  "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+  "profile": "/Users/raymondna/Documents/AI-collab/ai-collab-base/chrome-extension/.tmp-kb-profile",
+  "viewport": {
+    "width": 380,
+    "height": 220
+  },
+  "packs_seeded": 2,
+  "steps": [
+    {
+      "step": "① 渲染出 2 个 Pack 且可聚焦",
+      "ok": true,
+      "detail": "{\"count\":2,\"tabIndex\":[0,0],\"role\":[\"option\",\"option\"]}"
+    },
+    {
+      "step": "② 阳性对照：失焦后按空格会滚动",
+      "ok": true,
+      "detail": "scroll 事件 17 个，scrollY 200（若为 0 说明本页不可滚动，③ 无检测能力）"
+    },
+    {
+      "step": "③ 空格选中甲 + preventDefault 生效（按键期间零滚动）",
+      "ok": true,
+      "detail": "selected=probe.pack.alpha aria=[\"true\",\"false\"] 本次按键新增 scroll 0 个（对照 17 个）"
+    },
+    {
+      "step": "④ 第二个 Pack 上按空格 ⇒ 选中态转移（N94 未覆盖项）",
+      "ok": true,
+      "detail": "selected=probe.pack.beta 标记数=1 aria=[\"false\",\"true\"]"
+    },
+    {
+      "step": "⑤ Enter 与空格等价（把选中态换回甲）",
+      "ok": true,
+      "detail": "selected=probe.pack.alpha 标记数=1"
+    },
+    {
+      "step": "⑥ Tab 在 Pack 之间移动焦点",
+      "ok": true,
+      "detail": "Tab 落点：[\"probe.pack.beta\",\"其他(INPUT)\"]"
+    }
+  ],
+  "problems": [],
+  "verdict": "PASS"
+}
