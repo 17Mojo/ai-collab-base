@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-11-23T14:07:36.683Z",
+  "tool": "ui-geometry",
+  "chrome_version": "147.0.7727.15",
+  "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+  "allow": {
+    "buttonHeight": [
+      28,
+      32,
+      38
+    ],
+    "fieldHeight": [
+      32,
+      36
+    ],
+    "cardPadding": [
+      0,
+      12,
+      16,
+      20
+    ]
+  },
+  "pages": [
+    {
+      "page": "popup.html（默认）",
+      "buttons": 4,
+      "buttonHeights": [
+        28,
+        38
+      ],
+      "controls": 9,
+      "controlHeights": [
+        36
+      ],
+      "cards": 2,
+      "cardPaddings": [
+        12
+      ],
+      "docHeight": 1200,
+      "violations": []
+    },
+    {
+      "page": "settings.html（默认）",
+      "buttons": 3,
+      "buttonHeights": [
+        38
+      ],
+      "controls": 3,
+      "controlHeights": [
+        36
+      ],
+      "cards": 0,
+      "cardPaddings": [],
+      "docHeight": 1256,
+      "violations": []
+    },
+    {
+      "page": "pack-editor.html（列表）",
+      "buttons": 8,
+      "buttonHeights": [
+        38
+      ],
+      "controls": 2,
+      "controlHeights": [],
+      "cards": 3,
+      "cardPaddings": [
+        12
+      ],
+      "docHeight": 1200,
+      "violations": []
+    },
+    {
+      "page": "pack-editor.html（编辑表单）",
+      "buttons": 9,
+      "buttonHeights": [
+        32,
+        38
+      ],
+      "controls": 11,
+      "controlHeights": [
+        32,
+        36
+      ],
+      "cards": 2,
+      "cardPaddings": [
+        12
+      ],
+      "docHeight": 1200,
+      "violations": []
+    },
+    {
+      "page": "style-editor.html（列表）",
+      "buttons": 2,
+      "buttonHeights": [
+        38
+      ],
+      "controls": 0,
+      "controlHeights": [],
+      "cards": 4,
+      "cardPaddings": [
+        16
+      ],
+      "docHeight": 1200,
+      "violations": []
+    },
+    {
+      "page": "style-editor.html（编辑表单）",
+      "buttons": 4,
+      "buttonHeights": [
+        38
+      ],
+      "controls": 6,
+      "controlHeights": [
+        36
+      ],
+      "cards": 6,
+      "cardPaddings": [
+        16,
+        20
+      ],
+      "docHeight": 1894,
+      "violations": []
+    }
+  ],
+  "violation_count": 0,
+  "verdict": "PASS"
+}

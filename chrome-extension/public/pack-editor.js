@@ -606,13 +606,13 @@ function createStepCard(step, index) {
         ${(step.branches || []).map((b, bi) => createBranchItem(index, bi, b)).join('')}
       </div>
     </div>
-    <div style="margin-top: 10px; display: flex; gap: 8px;">
-      <select class="field-input step-next-step-select" style="width: 150px;" data-step="${index}" data-field="next_step">
+    <div class="step-footer">
+      <select class="field-input step-next-step-select" data-step="${index}" data-field="next_step">
         <option value="">顺序执行</option>
         <option value="end" ${step.next_step === 'end' ? 'selected' : ''}>结束流程</option>
         ${currentSteps.map(s => `<option value="${s.id}" ${step.next_step === s.id ? 'selected' : ''}>跳转: ${s.name || s.id}</option>`).join('')}
       </select>
-      <select class="field-input step-on-error-select" style="width: 150px;" data-step="${index}" data-field="on_error">
+      <select class="field-input step-on-error-select" data-step="${index}" data-field="on_error">
         <option value="">无错误处理</option>
         ${currentSteps.map(s => `<option value="${s.id}" ${step.on_error === s.id ? 'selected' : ''}>错误: ${s.name || s.id}</option>`).join('')}
       </select>

@@ -64,10 +64,16 @@
     }
 
     .pack-card {
-      padding: 12px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      /* 勾选框对齐「Pack 名称」那一行，而不是整张卡的中线。
+         原来 align-items: center 会把 16px 的勾选框对到两行文字的中间，
+         看起来像「描述」的勾选框。按钮仍然自己居中。 */
+      align-items: flex-start;
+    }
+
+    .pack-card .pack-actions {
+      align-self: center;
     }
 
     .pack-info {
@@ -78,7 +84,7 @@
     .pack-select {
       width: 16px;
       height: 16px;
-      margin-right: 10px;
+      margin-right: 12px;
       cursor: pointer;
       flex: 0 0 auto;
     }
@@ -101,10 +107,10 @@
     /* 徽章：描边款，不用「绿底白字」——11px 白字在 #4CAF50 上只有 2.78:1 */
     .pack-badge {
       display: inline-block;
-      padding: 1px 6px;
+      padding: var(--pp-badge-pad);
       border-radius: var(--pp-radius-sm);
       font-size: var(--pp-fs-xs);
-      margin-top: 6px;
+      margin-top: 8px;
       border: 1px solid transparent;
     }
 
@@ -120,7 +126,7 @@
 
     .pack-actions {
       display: flex;
-      gap: 6px;
+      gap: 8px;
     }
 
     /* ── 编辑表单 ── */
@@ -143,10 +149,6 @@
     }
 
     /* ── 导入 / 导出 ── */
-    .import-export-section {
-      padding: 12px;
-    }
-
     .io-actions {
       display: flex;
       gap: 8px;
@@ -165,7 +167,7 @@
 
     .import-options label {
       display: block;
-      padding: 6px 0;
+      padding: 8px 0;
       font-size: var(--pp-fs-md);
     }
 
@@ -199,7 +201,7 @@
       padding: 8px;
       background: var(--pp-bg);
       border-radius: var(--pp-radius-sm);
-      margin-top: 6px;
+      margin-top: 8px;
       font-size: var(--pp-fs-sm);
       display: none;
     }
@@ -248,7 +250,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .branch-title {
@@ -257,7 +259,6 @@
     }
 
     .branch-item {
-      padding: 10px;
       margin-bottom: 8px;
     }
 
@@ -265,7 +266,7 @@
       display: flex;
       gap: 8px;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .branch-row:last-child {
@@ -273,12 +274,14 @@
     }
 
     .branch-select {
-      padding: 6px 10px;
+      height: var(--pp-field-h-sm);
+      padding: 0 var(--pp-field-pad-x);
       min-width: 100px;
     }
 
     .branch-input {
-      padding: 6px 10px;
+      height: var(--pp-field-h-sm);
+      padding: 0 var(--pp-field-pad-x);
       flex: 1;
     }
 
@@ -291,12 +294,12 @@
       background: var(--pp-bg);
       border-radius: var(--pp-radius-sm);
       padding: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .regex-row {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 4px;
     }
 
@@ -310,8 +313,8 @@
 
     /* ── 步骤 ── */
     .step-item {
-      padding: 12px;
-      margin-bottom: 10px;
+      padding: var(--pp-card-pad-sm);
+      margin-bottom: 12px;
     }
 
     .step-item.selected {
@@ -322,7 +325,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .step-name {
@@ -331,7 +334,7 @@
     }
 
     .step-type-badge {
-      padding: 1px 8px;
+      padding: var(--pp-badge-pad);
       border-radius: var(--pp-radius-sm);
       font-size: var(--pp-fs-xs);
       background: var(--pp-accent-strong);
@@ -344,9 +347,26 @@
       gap: 8px;
     }
 
-    .field-input {
-      padding: 6px 10px;
+    /* 紧凑档：步骤 / 分支行内字段必须同高，且与同行的「删除」按钮同高（32）。
+       写法要 `input.field-input` / `select.field-input`（0-1-1）而不是单个 `.field-input`（0-1-0）：
+       theme.css 里 `input[type="text"]` 也是 0-1-1，单类选择器压不住它 ——
+       实测第一版就是这样，同一个网格行里 select 32px、input 36px，差 4px。 */
+    input.field-input,
+    select.field-input {
+      height: var(--pp-field-h-sm);
+      padding: 0 var(--pp-field-pad-x);
       font-size: var(--pp-fs-sm);
+    }
+
+    /* 步骤底部那一行：两个「下一跳」下拉 + 删除按钮 */
+    .step-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .step-footer select {
+      width: 150px;
     }
 
     .caption {
@@ -367,7 +387,7 @@
     }
 
     .form-check {
-      margin-right: 6px;
+      margin-right: 8px;
     }
 
     /* ── 空态 ── */

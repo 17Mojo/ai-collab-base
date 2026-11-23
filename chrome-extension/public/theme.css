@@ -70,10 +70,33 @@
   --pp-fs-lg: 16px;
   --pp-fs-h1: 20px;
 
-  /* 按钮内边距：三档 */
-  --pp-btn-pad-sm: 4px 8px;
-  --pp-btn-pad: 8px 16px;
-  --pp-btn-pad-lg: 10px 16px;
+  /* 尺寸阶梯（N105）。
+     为什么从「padding 堆出来」改成「height 说了算」：这之前按钮高度是
+     `字体行高 + 上下 padding + 边框` 的副产品，于是同一行并排的两个按钮
+     高度不同 —— 实测 pack-editor 的「保存」(42) 与「取消」(38) 并排差 4px，
+     肉眼就是上下不齐。改成显式 height 之后，同行永远不会被内边距带偏。
+     同时把 42 那一档收掉：全宽提交按钮也用 38，全站只留两档
+     （常规 38 / 紧凑 28），少一档就少一种「差 4px」的机会。 */
+  --pp-btn-h-sm: 28px;
+  --pp-btn-h: 38px;
+  --pp-btn-pad-x-sm: 8px;
+  --pp-btn-pad-x: 16px;
+
+  /* 单行表单控件高度：input / select 必须同高。
+     实测这之前是 33（input）/ 35（select）/ 30（紧凑 select）三种，
+     差别来自 UA 对 `select` 的盒模型算法不同 + 三套 padding。
+     现在由 height 统一，textarea 单独 auto。 */
+  --pp-field-h: 36px;
+  --pp-field-h-sm: 32px;
+  --pp-field-pad-x: 10px;
+
+  /* 徽标内边距：三页三套（1px 6px / 1px 8px）→ 一档 */
+  --pp-badge-pad: 2px 8px;
+
+  /* 卡片内边距：三档，别再加（N105 之前是 10/12/15/20 四档） */
+  --pp-card-pad-sm: 12px;
+  --pp-card-pad: 16px;
+  --pp-card-pad-lg: 20px;
 
   --pp-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --pp-font-mono: "SF Mono", Monaco, Menlo, "Courier New", monospace;
@@ -148,7 +171,13 @@ input[type="radio"] {
 .save-btn {
   font: inherit;
   font-size: var(--pp-fs-md);
-  padding: var(--pp-btn-pad);
+  /* 高度由 token 定，padding 只管左右（N105）。display:inline-flex 让文字
+     在固定高度里垂直居中，不再依赖行高与 padding 相加的巧合。 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--pp-btn-h);
+  padding: 0 var(--pp-btn-pad-x);
   border: 1px solid transparent;
   border-radius: var(--pp-radius);
   cursor: pointer;
@@ -190,7 +219,6 @@ input[type="radio"] {
 .btn-primary,
 .save-btn,
 .create-btn {
-  padding: var(--pp-btn-pad-lg);
   background: var(--pp-accent-strong);
   color: var(--pp-on-accent);
   font-weight: 500;
@@ -230,7 +258,8 @@ input[type="radio"] {
 .btn-ghost,
 .btn-copy,
 .regex-test-btn {
-  padding: var(--pp-btn-pad-sm);
+  height: var(--pp-btn-h-sm);
+  padding: 0 var(--pp-btn-pad-x-sm);
   background: transparent;
   border-color: var(--pp-line);
   color: var(--pp-text-dim);
@@ -260,20 +289,27 @@ input[type="radio"] {
   border-color: var(--pp-danger-text);
 }
 
-/* 「移除分支」是行内小按钮，和 .btn-ghost 一样用最小内边距 */
+/* 「移除分支」是行内小按钮，和同行字段一样高（32）——
+   它永远与 branch-input / branch-select 并排，高度必须跟着字段走，
+   否则「输入框 32 / 按钮 28」在行里高矮不齐。 */
 .branch-btn {
-  padding: var(--pp-btn-pad-sm);
+  height: var(--pp-field-h-sm);
+  padding: 0 var(--pp-btn-pad-x-sm);
   font-size: var(--pp-fs-sm);
   border-radius: var(--pp-radius-sm);
 }
 
+/* 禁用态必须和「次要按钮」长得不一样。
+   实测问题：原样式给的是 `background: --pp-surface-2` —— 与 `.btn-secondary`
+   的底色**完全相同**，于是「这个按钮点不了」和「这个按钮是次要操作」在视觉上
+   分不出来。现在改成往下压一档（--pp-bg 比面板更深）+ 去掉 opacity
+   （叠 opacity 会把 dim 文字压到 5.2:1，离 4.5 太近）。 */
 button:disabled,
 .btn:disabled {
-  background: var(--pp-surface-2);
+  background: var(--pp-bg);
   border-color: var(--pp-line);
   color: var(--pp-text-dim);
   cursor: not-allowed;
-  opacity: 0.75;
 }
 
 /* 主操作禁用也走同一条中性灰：试过「保留红色只降透明度」，实际是砖红色糊在
@@ -293,11 +329,19 @@ input[type="url"],
 textarea,
 select {
   width: 100%;
-  padding: 8px 10px;
+  height: var(--pp-field-h);
+  padding: 0 var(--pp-field-pad-x);
   background: var(--pp-surface);
   border: 1px solid var(--pp-line);
   border-radius: var(--pp-radius);
   color: var(--pp-text);
+}
+
+/* 多行控件不能定高：auto 撑开，纵向内边距单独给 */
+.form-textarea,
+textarea {
+  height: auto;
+  padding: 8px var(--pp-field-pad-x);
 }
 
 .form-input:focus,
@@ -344,6 +388,25 @@ select:focus {
   background: var(--pp-surface);
   border: 1px solid var(--pp-line);
   border-radius: var(--pp-radius-lg);
+}
+
+/* 卡片内边距只从这三个 token 里取（N105）。
+   这之前是 10/12/15/20 四档散在各页里，于是「同一类卡片」在不同页上
+   疏密不同 —— 从 popup 跳到风格编辑器，卡片里的呼吸感就换了。
+   三档的语义：sm = 列表卡（信息密）、md = 内容卡（风格卡）、lg = 编辑面板。 */
+.panel,
+.pack-card,
+.import-export-section,
+.branch-item {
+  padding: var(--pp-card-pad-sm);
+}
+
+.style-card {
+  padding: var(--pp-card-pad);
+}
+
+.editor-panel {
+  padding: var(--pp-card-pad-lg);
 }
 
 /* ── 状态栏 ───────────────────────────────────────────────────────── */

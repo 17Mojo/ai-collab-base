@@ -29,24 +29,29 @@
     }
 
     .pack-item {
-      padding: 12px;
+      padding: var(--pp-card-pad-sm);
       margin-bottom: 8px;
       background: var(--pp-surface);
       border: 1px solid transparent;
       border-radius: var(--pp-radius-lg);
       cursor: pointer;
-      transition: background 0.2s;
+      transition:
+        background 0.2s,
+        border-color 0.2s;
     }
 
+    /* 悬停与选中用同一套「提亮 + 描边」语言（与风格编辑器一致）：
+       hover 描边走弱线，选中走强调色 —— 这样两者不会糊在一起。 */
     .pack-item:hover {
       background: var(--pp-surface-2);
+      border-color: var(--pp-line-strong);
     }
 
     /* N94：持久选中态。此前只设了 JS 变量、没有任何视觉反馈，
        有多个 Pack 时用户无法判断当前选的是哪个。 */
     .pack-item.selected {
       background: var(--pp-surface-2);
-      border-color: var(--pp-line-strong);
+      border-color: var(--pp-accent);
       box-shadow: inset 3px 0 0 var(--pp-accent);
     }
 
@@ -102,7 +107,6 @@
 
     .panel {
       margin-top: 12px;
-      padding: 12px;
     }
 
     .panel h3 {
@@ -114,12 +118,17 @@
     .studio-options label {
       display: block;
       font-size: var(--pp-fs-md);
-      margin-bottom: 4px;
+      /* 勾选项之间留 8px：4px 时 4 行挤成一坨，看不出是「可多选的清单」 */
+      margin-bottom: 8px;
       cursor: pointer;
     }
 
+    .studio-options label:last-child {
+      margin-bottom: 0;
+    }
+
     .studio-options input[type="checkbox"] {
-      margin-right: 6px;
+      margin-right: 8px;
     }
 
     .studio-focus input {
@@ -158,7 +167,7 @@
     }
 
     .output-item {
-      padding: 6px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--pp-line);
     }
 
@@ -169,8 +178,8 @@
     }
 
     .output-item .output-text {
-      margin: 6px 0;
-      padding: 6px;
+      margin: 8px 0;
+      padding: 8px;
       background: var(--pp-surface-2);
       border-radius: var(--pp-radius-sm);
       font-size: var(--pp-fs-sm);

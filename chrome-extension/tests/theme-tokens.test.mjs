@@ -218,3 +218,121 @@ test("四个页面的底色与文字色完全一致（不再有白底页）", ()
   }
   assert.ok(t["--pp-bg"], "--pp-bg 必须存在");
 });
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * N105：控件几何的门禁
+ *
+ * 为什么需要这一组：上面那些规则守的是**颜色**，所以四页配色统一了；
+ * 但「多大」没人守 —— 实测发现按钮三档高度（28/38/42）、单行控件四种高度
+ * （30/32/33/35）、卡片内边距四档（10/12/15/20），其中「保存(42) + 取消(38)」
+ * 并排，肉眼就是上下不齐。颜色不会自己漂，尺寸会 —— 因为每个页面都想
+ * 「这里紧一点/松一点」。
+ *
+ * 三条规则对应三个决定：
+ *   1. 间距只取 4px 网格（节奏靠台阶，不靠手感）；
+ *   2. 按钮高度由 --pp-btn-h 定，不再靠 padding 相加（相加就会差 4px）；
+ *   3. 卡片内边距只取三档 token（同一种卡的疏密，不因页面而变）。
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/** 4px 网格：允许的间距值（px）。2 留给徽章这类光学微调。 */
+const GRID = new Set([0, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 64]);
+
+/** 间距族属性：padding / margin 及其四向子属性，加上 gap 族。
+ *  ⚠️ 只写 `padding|margin|gap` 三个整属性会漏掉 `margin-bottom: 10px`
+ *     这类子属性 —— 第一次跑这条规则时就漏了 8 处，还以为已经干净。 */
+const SPACING_PROP =
+  /^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?$|^(?:row-|column-)?gap$/;
+
+function declarations(css) {
+  const out = [];
+  for (const m of stripComments(css).matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)) {
+    out.push([m[1].trim(), m[2].trim()]);
+  }
+  return out;
+}
+
+test("间距值只取 4px 网格（节奏靠台阶，不靠手感）", () => {
+  const sources = [["theme.css", THEME]];
+  for (const page of PAGES) {
+    sources.push([page, pageStyle(readFileSync(join(PUBLIC, page), "utf-8"))]);
+  }
+
+  const offenders = [];
+  for (const [name, css] of sources) {
+    for (const [prop, value] of declarations(css)) {
+      if (!SPACING_PROP.test(prop)) continue;
+      if (value.includes("var(")) continue; // token 化的值由 token 自己保证
+      for (const num of value.matchAll(/(-?\d+(?:\.\d+)?)px/g)) {
+        const px = Number(num[1]);
+        if (!GRID.has(px)) offenders.push(`${name} ${prop}: ${value}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    `这些间距不在 4px 网格上（要么改成台阶值，要么抽成 token）：\n  ${offenders.join("\n  ")}`,
+  );
+});
+
+test("按钮高度由 --pp-btn-h 决定，不靠 padding 相加", () => {
+  // 相加就会差 4px：主按钮 10px 上下 = 42，次要 8px 上下 = 38，
+  // 并排时一高一低（实测 pack-editor 的「保存/取消」）。
+  assert.match(
+    THEME,
+    /height:\s*var\(--pp-btn-h\)/,
+    "theme.css 的按钮基类必须用 height: var(--pp-btn-h) 定高",
+  );
+  assert.match(THEME, /--pp-btn-h-sm:\s*28px/, "--pp-btn-h-sm 必须存在（紧凑档）");
+  assert.match(THEME, /--pp-btn-h:\s*38px/, "--pp-btn-h 必须存在（常规档）");
+
+  // 页面里不许给按钮类再写数字高度（宽度可以，高度不行）
+  const BUTTON_CLASSES = /\.(btn|btn-primary|btn-secondary|btn-ghost|btn-danger|save-btn|create-btn|header-btn|back-btn|io-btn|edit-btn|delete-btn|branch-btn|btn-copy|regex-test-btn)\b/;
+  const offenders = [];
+  for (const page of PAGES) {
+    const css = stripComments(pageStyle(readFileSync(join(PUBLIC, page), "utf-8")));
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if (!BUTTON_CLASSES.test(m[1])) continue;
+      const bad = /(?:^|\s)height\s*:\s*\d+px/.exec(m[2]);
+      if (bad) offenders.push(`${page} ${m[1].trim().slice(0, 40)} → ${bad[0].trim()}`);
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    `按钮高度要跟着 token 走，别在页面里写死像素：${offenders.join("、")}`,
+  );
+});
+
+test("单行表单控件统一由 --pp-field-h 定高（input 与 select 必须同高）", () => {
+  assert.match(THEME, /--pp-field-h:\s*36px/, "--pp-field-h 必须存在（常规档）");
+  assert.match(THEME, /--pp-field-h-sm:\s*32px/, "--pp-field-h-sm 必须存在（紧凑档）");
+
+  // 常规档：那一组选择器里必须有 height: var(--pp-field-h)
+  const group = /\.form-input,[\s\S]*?select\s*\{([^}]*)\}/.exec(stripComments(THEME))?.[1] || "";
+  assert.match(
+    group,
+    /height:\s*var\(--pp-field-h\)/,
+    "theme.css 的表单控件组必须用 height: var(--pp-field-h)（否则 input 33 / select 35）",
+  );
+  assert.match(group, /padding:\s*0 var\(--pp-field-pad-x\)/, "水平 padding 走 token，纵向由 height 管");
+});
+
+test("卡片内边距只取三档 token（同一种卡的疏密不因页面而变）", () => {
+  const CARD_CLASSES = /\.(panel|pack-card|style-card|editor-panel|import-export-section|branch-item|step-item)\b/;
+  const offenders = [];
+  for (const page of PAGES) {
+    const css = stripComments(pageStyle(readFileSync(join(PUBLIC, page), "utf-8")));
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if (!CARD_CLASSES.test(m[1])) continue;
+      if (/(?:^|\s)padding\s*:\s*\d/.test(m[2])) {
+        offenders.push(`${page} ${m[1].trim().slice(0, 40)}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    `卡片内边距要用 --pp-card-pad{,-sm,-lg}，别在页面里写死：${offenders.join("、")}`,
+  );
+});

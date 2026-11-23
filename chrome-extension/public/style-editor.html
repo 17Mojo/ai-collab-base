@@ -26,13 +26,13 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
-      padding-bottom: 15px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--pp-line);
     }
 
     /* ── 风格列表 ── */
     .styles-section {
-      margin-bottom: 30px;
+      margin-bottom: 32px;
     }
 
     .section-title {
@@ -49,16 +49,18 @@
     }
 
     .style-card {
-      padding: 15px;
       cursor: pointer;
       transition:
-        border-color 0.2s,
-        transform 0.2s;
+        background 0.2s,
+        border-color 0.2s;
     }
 
+    /* 和 popup 的 .pack-item 同一套悬停语言：提亮 + 描边，不做位移。
+       原来这里有 `transform: translateY(-2px)` —— 网格里卡片上下浮动会让
+       相邻卡片看起来在抖，而且只有这一页有，另外两页没有。 */
     .style-card:hover {
-      border-color: var(--pp-accent);
-      transform: translateY(-2px);
+      background: var(--pp-surface-2);
+      border-color: var(--pp-line-strong);
     }
 
     .style-card.selected {
@@ -73,7 +75,7 @@
     .style-name {
       font-size: var(--pp-fs-lg);
       font-weight: 500;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .style-tone {
@@ -95,12 +97,12 @@
     /* 徽章：描边款，不用实底白字 */
     .style-badge {
       display: inline-block;
-      padding: 1px 6px;
+      padding: var(--pp-badge-pad);
       border: 1px solid var(--pp-accent);
       border-radius: var(--pp-radius-sm);
       font-size: var(--pp-fs-xs);
       color: var(--pp-accent-text);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .style-badge.custom {
@@ -110,7 +112,6 @@
 
     /* ── 编辑器面板 ── */
     .editor-panel {
-      padding: 20px;
       display: none;
     }
 
@@ -134,10 +135,6 @@
       margin-bottom: 16px;
     }
 
-    .form-input {
-      padding: 10px;
-    }
-
     .form-textarea {
       min-height: 80px;
       resize: vertical;
@@ -146,7 +143,7 @@
     /* ── 按钮组 ── */
     .btn-group {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-top: 20px;
     }
 
@@ -182,7 +179,7 @@
 
     /* ── 预览区（原先是一串内联样式） ── */
     .preview-box {
-      padding: 15px;
+      padding: 16px;
       background: var(--pp-bg);
       border-radius: var(--pp-radius);
     }
@@ -195,7 +192,7 @@
 
     .preview-label + .preview-label,
     .preview-text + .preview-label {
-      margin-top: 15px;
+      margin-top: 16px;
     }
 
     .preview-text {
@@ -203,7 +200,7 @@
     }
 
     .preview-out {
-      padding: 10px;
+      padding: 12px;
       background: var(--pp-surface);
       border-radius: var(--pp-radius-sm);
       color: var(--pp-text);
