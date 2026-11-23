@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23",
+  "updated_at": "2026-11-24",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1639,7 +1639,7 @@
     {
       "id": "N79",
       "title": "stepfun 服务端挂住：AI 永远停在「运行中…」（消息发出去了，但 32 秒内消息数恒定 2）",
-      "status": "open",
+      "status": "closed",
       "priority": "P2",
       "category": "站点侧",
       "reader": "任何看到 stepfun 跑批失败就以为「是我们发不出去」的人 —— **不是**：消息**确实发出去了**（输入框已清空），是**站点**的 AI 挂住了；以及任何想调 stepfun 的等待上限/选择器的人 —— **那不是根因**，调它们只会让失败来得更晚。⚠️ **2026-11-21 追加：stepfun 现在还有**另一层**失败——凭据失效（同源探针 `ListStudioWorkspaces` 返回 **401**），它跑批会直接失败，且**看起来像「我们的链路坏了」**。判据顺序：先看是不是 401（票失效，需重新登录），再看是不是「运行中…」（站点生成卡住，重发无用）。两者处置完全不同。",
@@ -1648,9 +1648,13 @@
         "chrome-extension/src/content/content-script.js（handleWaitForResponse / 错误措辞）",
         "collaboration/results/real-machine-runs/evidence/L2-stepfun-auto-2026-11-21.matrix12.json（180 秒超时回执）"
       ],
-      "fix": "**我们侧已完成**（2026-11-21 17:30–17:50，真机 matrix13→matrix14 验证过）：新增 `generation-stuck-detector.js` 识别「正在准备资源」/「运行中…」，措辞改为「站点侧生成卡住、消息已发出、重发无用」，并归 `SITE_STUCK` **不重试**；顺带删掉那句错误的兜底「请先登录」（它会诱发反复重登）。详见 detail ⑴⑵。**剩下的是站点侧**：等服务端恢复（或换时段/换模型）。⇒ 本条**不是「没人在修」，是「修完了，等站点」**。",
+      "fix": "**我们侧已完成**（2026-11-21 17:30–17:50，真机 matrix13→matrix14 验证过）：新增 `generation-stuck-detector.js` 识别「正在准备资源」/「运行中…」，措辞改为「站点侧生成卡住、消息已发出、重发无用」，并归 `SITE_STUCK` **不重试**；顺带删掉那句错误的兜底「请先登录」（它会诱发反复重登）。详见 detail ⑴⑵。**剩下的是站点侧**：等服务端恢复（或换时段/换模型）。⇒ 本条**不是「没人在修」，是「修完了，等站点」**。\n\n**站点侧已恢复，本条结案（2026-11-24）。** 用户明确授权「单站只读探针」后解除冷冻一次（`unfrozenBy=ALLOW_FROZEN=1` 写入回执，白名单常量未改），新建 `tests/real-machine/site-generation-probe.mjs` 真机取证：\n\n- `chat.stepfun.com` 返回 200 / 0.48s（前置信号）；\n- 真机发 1 条最简消息（「回答一个字：好」），时间线 `t=3s 运行中…` → `t=7s 已完成：5秒 好`，`messages 0→2`、`maxGrowth=8`、`settled=true`，判定 `generation_ok`；\n- 关键：**这次同样经历了「运行中…」，只是 5 秒就出来了** —— 同一状态两种结局，正是 N79 描述的现象在恢复后的样子。\n\n回执 `evidence/SITE-GEN-PROBE-2026-11-23.stepfun.json` + 三张截图；结论文档 `collaboration/results/real-machine-runs/SITE-GEN-STEPFUN-2026-11-24.md`。\n\n**边界（别读宽）**：① 一次采样，不是稳定性证明；② **不代表可以进白名单** —— 解冻属治理决定，须用户逐站重新裁定，`ACTIVE_PLATFORM_IDS` 一个字未改；③ 登录判据只能说明「看起来有人登录了」，但这一次发送成功本身已足够。",
       "created_at": "2026-11-21",
-      "closed_at": null
+      "closed_at": "2026-11-24",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/site-generation-probe.mjs",
+        "chrome-extension/src/content/content-script.js"
+      ]
     },
     {
       "id": "N80",
@@ -2159,6 +2163,72 @@
         "chrome-extension/public/theme.css",
         "chrome-extension/tests/theme-tokens.test.mjs",
         "chrome-extension/tests/real-machine/ui-geometry.mjs"
+      ]
+    },
+    {
+      "id": "N108",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "closed_at": "2026-11-24",
+      "title": "四个状态容器不在 live region 里：文字变了屏幕阅读器一句话都不说（axe 零告警）",
+      "reader": "改这条会让状态栏每次更新都被播报，属于行为变更而不是纯标注。判 P2 而非 P1 的理由：功能没坏，只有盲用户受影响；但它恰恰是「视觉用户看到、盲用户听不到」这一类，不能留。",
+      "where": [
+        "chrome-extension/public/popup.html（#status）",
+        "chrome-extension/public/settings.html（#status）",
+        "chrome-extension/public/pack-editor.html（#statusBar）",
+        "chrome-extension/public/style-editor.html（#toast）"
+      ],
+      "impact": "点「导入/运行/保存」后状态文字变化，视觉用户看到，屏幕阅读器不播报。axe 不查这类：它只验 `aria-live` 值合法，不查「该有的地方有没有」。#status 自改造以来就没有 live region（不是 N102 的回归，是从未有过）。",
+      "fix": "四处加 `role=\"status\" aria-live=\"polite\"`；style-editor 的 Toast 由 `showToast()` 按语义切换 `role`：错误 `alert`（隐式 assertive，立刻打断），普通 `status`（polite）。由运行时门禁 `ax-tree-audit.mjs` 的 X3 守住；声明了状态容器却命中 0 个元素会直接抛错（防「检查空转」的假绿）。",
+      "detail": "发现过程：新建 AX 树审计（CDP `Accessibility.getFullAXTree`，即屏幕阅读器消费的那棵树），首次跑出 7 条拦截，其中 4 条是这个。\n\n为什么 axe 漏：N104 把 axe 跑到违规 0，但 axe 的 `aria-live` 规则只判值合法性，不判必要性。\n\nstyle-editor 一度报 0 条 —— 真相是我的门禁在它身上空转了（声明的 `.status-bar` 本页不存在），修正声明为 `#toast` 后立刻报红。这条弯路已固化成守卫。\n\n变异反证：摘掉 popup 页脚的 role ⇒ 默认态 + 选中态同时转红（2 条）。",
+      "resolved_by": [
+        "chrome-extension/public/popup.html",
+        "chrome-extension/public/settings.html",
+        "chrome-extension/public/pack-editor.html",
+        "chrome-extension/public/style-editor.html",
+        "chrome-extension/public/style-editor.js",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs"
+      ]
+    },
+    {
+      "id": "N109",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "closed_at": "2026-11-24",
+      "title": "标题层级跳级：popup 与 pack-editor 都是 h1 之后直接 h3，靠「按标题跳转」导航的用户没有下一级可达",
+      "reader": "改的是标签语义，视觉零变化（样式规则随选择器一起改），但会让「h3」这个词在代码里消失 —— 别处若按 h3 找元素会失效。",
+      "where": [
+        "chrome-extension/public/popup.html（四个面板标题）",
+        "chrome-extension/public/pack-editor.js（createElement('h3') 生成卡片标题）",
+        "chrome-extension/public/pack-editor.html（.pack-info h3）"
+      ],
+      "impact": "屏幕阅读器的标题跳转列表里，h1 之后没有 h2，直接 h3。视觉上完全正常（字号由 CSS 定），所以人工看页面发现不了。pack-editor 那处是 JS 动态生成的，静态扫描同样看不见。",
+      "fix": "popup 四个面板标题 `h3 → h2`（CSS `.panel h3 → .panel h2`）；pack-editor 卡片标题 `createElement('h3') → 'h2'`（CSS `.pack-info h3 → .pack-info h2`）。由 `ax-tree-audit.mjs` 的 X2 守（跳级 + 多 h1），判据另由 6 条单测钉住正反两面。",
+      "detail": "pack-editor 的那处最容易被漏：HTML 里只有 h1，h3 是 `pack-editor.js:154` 用 `createElement` 造的。只看 HTML 会以为这页标题结构没问题。\n\n变异反证：把一个 h2 改回 h3 ⇒ 默认态 + 选中态各报一条 `X2-heading-skip`。\n\n几何复测：`audit:geometry` PASS 0 条，标题改动未造成任何尺寸/间距位移。",
+      "resolved_by": [
+        "chrome-extension/public/popup.html",
+        "chrome-extension/public/pack-editor.html",
+        "chrome-extension/public/pack-editor.js"
+      ]
+    },
+    {
+      "id": "N110",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "closed_at": "2026-11-24",
+      "title": "两个输入框的可访问名只来自 placeholder：名字取决于设计稿上的一行灰字",
+      "reader": "补 aria-label 会覆盖 placeholder 作为名字，属于语义层改动；不影响视觉，也不影响现有测试。",
+      "where": [
+        "chrome-extension/public/popup.html（#multi-platform-topic、#studio-focus-text）"
+      ],
+      "impact": "placeholder 本是视觉提示，把它当唯一可访问名「能用但不稳」：设计一改灰字，屏幕阅读器念出来的名字就变了；且与 N96 已建立的「字段中文显示名 + label[for]」口径不一致。",
+      "fix": "两处补 `aria-label`（「多平台共创的主题（同一 prompt 并发注入所选平台）」「Studio 产物主题焦点（可选）」），placeholder 保留作视觉提示。由 X8 记为**提示**（不拦截）—— 它不违规，只是不稳。",
+      "detail": "朗读稿里直接看出来的：\n\n```\n文本框 「同一 prompt，并发注入所选平台」\n```\n\n即 AX 的 name 来源是 placeholder。X8 用 `name.sources` 判来源，只来自 placeholder 才提示，来自 `aria-label` / `label` 不提示（有反例单测，防误报）。",
+      "resolved_by": [
+        "chrome-extension/public/popup.html"
       ]
     }
   ]

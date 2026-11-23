@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-11-23T22:29:00.447Z",
+  "mode": "site-generation-probe",
+  "platform": "stepfun",
+  "url": "https://studio.stepfun.com/",
+  "prompt": "回答一个字：好",
+  "timeoutSeconds": 90,
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "extensionLoaded": false,
+  "sends": 1,
+  "unfrozenBy": "ALLOW_FROZEN=1",
+  "timeline": [
+    {
+      "at": 3,
+      "count": 2,
+      "lastLen": 4,
+      "tail": "运行中…"
+    },
+    {
+      "at": 5,
+      "count": 2,
+      "lastLen": 4,
+      "tail": "运行中…"
+    },
+    {
+      "at": 7,
+      "count": 2,
+      "lastLen": 8,
+      "tail": "已完成：5秒 好"
+    },
+    {
+      "at": 9,
+      "count": 2,
+      "lastLen": 8,
+      "tail": "已完成：5秒 好"
+    },
+    {
+      "at": 11,
+      "count": 2,
+      "lastLen": 8,
+      "tail": "已完成：5秒 好"
+    },
+    {
+      "at": 13,
+      "count": 2,
+      "lastLen": 8,
+      "tail": "已完成：5秒 好"
+    },
+    {
+      "at": 15,
+      "count": 2,
+      "lastLen": 8,
+      "tail": "已完成：5秒 好"
+    },
+    {
+      "at": 17,
+      "count": 2,
+      "lastLen": 8,
+      "tail": "已完成：5秒 好"
+    }
+  ],
+  "login": {
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+    "accountUnverified": true
+  },
+  "messagesBefore": 0,
+  "messagesAfter": 2,
+  "composerCleared": true,
+  "maxGrowth": 8,
+  "settled": true,
+  "shots": [
+    "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/site-gen-2026-11-23.stepfun.start.png",
+    "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/site-gen-2026-11-23.stepfun.sent.png",
+    "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/site-gen-2026-11-23.stepfun.end.png"
+  ],
+  "result": {
+    "code": "generation_ok",
+    "ok": true,
+    "exit": 0,
+    "verdict": "新消息出现、文本增长后收敛 —— 站点生成能力已恢复",
+    "hint": "可以按站点自身条件重新裁定是否解冻进真机白名单（需用户逐站授权）。"
+  }
+}

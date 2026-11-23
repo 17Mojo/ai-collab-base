@@ -276,8 +276,14 @@ async function deleteStyle() {
 
 /**
  * 显示 Toast 提示
+ *
+ * `role` 随语义切换：错误用 `alert`（隐式 assertive，立刻打断朗读），
+ * 普通提示用 `status`（polite，等当前句子念完）。
+ * 只加 `aria-live="polite"` 的话，报错会排在一句话后面 —— 而报错恰恰是
+ * 「必须马上知道」的那一类。
  */
 function showToast(message, isError = false) {
+  toast.setAttribute('role', isError ? 'alert' : 'status');
   toast.textContent = message;
   toast.className = `toast ${isError ? 'error' : ''} show`;
 

@@ -12,7 +12,8 @@
     "host:status": "node tests/real-machine/browser-host.mjs status",
     "watch-token": "node tests/real-machine/token-watch.mjs",
     "audit:a11y": "node build.js && node tests/real-machine/axe-audit.mjs",
-    "audit:geometry": "node build.js && node tests/real-machine/ui-geometry.mjs"
+    "audit:geometry": "node build.js && node tests/real-machine/ui-geometry.mjs",
+    "audit:ax": "node build.js && node tests/real-machine/ax-tree-audit.mjs"
   },
   "devDependencies": {
     "@playwright/cli": "^0.1.8",

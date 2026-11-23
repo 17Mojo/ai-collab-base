@@ -151,7 +151,7 @@ function createPackCard(pack) {
   const info = document.createElement('div');
   info.className = 'pack-info';
 
-  const title = document.createElement('h3');
+  const title = document.createElement('h2');
   title.textContent = meta.pack_name || meta.name || packId;
   const desc = document.createElement('p');
   desc.textContent = meta.description || '无描述';
