@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-22T17:03:35",
+  "updated_at": "2026-11-23T19:05:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1826,6 +1826,31 @@
       "fix": "已修：新增 `ai_collab/result_gate.py` + `scripts/install_result_gate_hook.py`，把门禁插进 pre-commit（在 exit 0 之前，保留既有 hook），只拦状态头 completed 的 RESULT；PROTOCOL §7.4.2 补安装说明。本仓库已实装。",
       "created_at": "2026-11-23T18:20:00",
       "closed_at": "2026-11-23T18:35:00"
+    },
+    {
+      "id": "N90",
+      "title": "新环境初始化靠口口相传：两个 hook 安装器整文件覆盖、谁后装谁赢，且没一条命令能一次装齐",
+      "status": "closed",
+      "priority": "P2",
+      "category": "治理 / 环境初始化",
+      "reader": "① 新克隆仓库的人 —— 以前要翻文档找两个安装脚本，漏装一个就等于少一道门禁；现在 `make bootstrap` 一条命令，`make check` 能自证；② 同时维护两个 hook 的人 —— 旧 memory 安装器用 `cat >` 写整份 `pre-commit`，装它会把 result-gate 块抹掉且不报错，现在按标记块共存、顺序无关；③ CI / 换机排查「为什么我这边提交没被拦」的人 —— `scripts/bootstrap.py --check` 直接答，退出码非零即未就绪。",
+      "where": [
+        "ai_collab/hook_block.py (分块管理：render_block / strip_block / upsert_text / install / is_installed)",
+        "scripts/install_result_gate_hook.py (改为 hook_block 薄包装，公开 API 与输出保持逐字一致)",
+        "scripts/install_memory_sync_hook.py (新建：标记块 + 旧布局迁移 + 非阻断语义)",
+        "scripts/install_memory_sync_hooks.sh (旧路径保留为 shim，不再覆盖文件)",
+        "scripts/bootstrap.py (七步初始化：python / deps / 两个 hook 块 / hook 语法 / memory / extension)",
+        "Makefile (bootstrap / bootstrap-all / check / test / lint / extension / hooks-cron)",
+        "tests/unit/test_hook_block.py (15 条)",
+        "tests/unit/test_memory_sync_hook_installer.py (8 条)",
+        "tests/unit/test_bootstrap.py (9 条)",
+        "README.md 快速开始第 3 步",
+        "collaboration/PROTOCOL.md §7.4.2 注记"
+      ],
+      "detail": "## 症状\n\n新克隆的仓库有 5 件「不装就出事、但要翻文档才知道」的事：Python 版本、依赖、`pre-commit` 里的 memory 镜像检查、`pre-commit` 里的结果文件契约门禁（N89）、`memory/` 镜像同步。前两件 pip/版本会报错，后三件**不装也照常跑**——于是有人装、有人没装、有人只装了一个，而「为什么我这边没被拦」永远要现场考古。\n\n## 根因（设计层）\n\n`.git/hooks` 不进版本库 ⇒ 安装动作必须发生在每台机器上 ⇒ 但**没有单一的初始化入口**，只有两个各自独立的安装脚本。更糟的是 `scripts/install_memory_sync_hooks.sh` 用\n`cat > .git/hooks/pre-commit` **整文件覆盖**：N89 装上 result-gate 块之后，谁再跑一次\nmemory 安装器，门禁块就静默消失——零报错，等到某天没拦住才可能发现。\n\n这不是「注意安装顺序」能解决的：**顺序依赖本身就是缺陷**。\n\n## 实现\n\n1. `ai_collab/hook_block.py`：按标记块维护（`# >>> name >>>` … `# <<< name <<<`）。已有块原地替换（顺手清掉历史重复块），没有则插在最后一个 `exit 0` 之前，其余字节原样不动。于是**安装顺序无关、重复执行字节级不变**。\n2. `install_result_gate_hook.py` 改为薄包装，`render/install/is_installed/BEGIN_MARK` 公开 API 不变；重构后对本仓实跑「已是最新」且 `diff` 逐字无差异（N89 的 12 条测试全绿即回归闸门）。\n3. `install_memory_sync_hook.py` 新建；`.sh` 保留为 shim（历史文档引用过该路径）。带**旧布局迁移**：旧安装器留下的无标记裸文本会被识别并迁进标记块，不会在 hook 里跑两遍。**语义刻意不改**：这块只 `echo` 警告不阻断，镜像过期是常态，阻断会把大家逼向 `--no-verify`。\n4. `scripts/bootstrap.py` 七步：python 版本 → deps → hook:memory-sync → hook:result-gate → hook:syntax（`sh -n` + 执行位）→ memory 同步 → extension（可选）。`--check` 只验不写；`--with-deps` / `--with-extension` 才动网络与构建。\n5. `Makefile` 只做转发：Windows / 无 make 直接 `python3 scripts/bootstrap.py`，不少一条路。\n\n## 状态口径（关键）\n\n`OK` / `FIXED` / `SKIP` / `WARN` / `FAIL`，只有 `FAIL` 让退出码非零。新机器上没有 `~/.codeartsdoer/memory/<slug>/` 是**正常**的，判成失败会让「bootstrap 成功」变成靠运气；而 `WARN`（镜像过期）单独列，不混进失败。\n\n## 验证\n\n- 32 条新测试：hook_block 15 + memory 安装器 8 + bootstrap 9。\n- **三次变异反证全被咬住**：upsert 退回朴素追加 → 10 条红；memory 安装器退回整文件覆盖 → 2 条红；bootstrap 的 memory 步骤恒报 OK → 4 条红。还原后 32 passed。\n- 本仓实装：旧 hook（无标记裸 memory 检查 + N89 门禁块）经迁移后为两个标记块，两安装器交替执行三轮 `diff` 无差异。\n- 空白 `git init` 仓库：`--check` 退出 1 并指出未装；`bootstrap` 后两块齐备、`sh -n` 通过；再跑一次全部 `OK`、文件字节不变；`--check` 退出 0。\n\n## 边界\n\n- `bootstrap` 默认**不**装 pip 依赖、不构建扩展（默认路径要快且能在离线机器跑完）；缺依赖时报 `FAIL` 并给命令。\n- 不代跑 `orchestration cold-start`：那会写角色绑定配置，属于「配什么」而非「装没装」，交给人决定。\n- memory 步骤只认 `scripts/sync_agent_memory.py` 的退出码与「not found」字样，不复制它的路径推导逻辑。",
+      "fix": "已修：新增 `ai_collab/hook_block.py` 把 pre-commit 改为按标记块维护（顺序无关、重复无害），`install_memory_sync_hooks.sh` 改成 shim 且带旧布局迁移；新增 `scripts/bootstrap.py` + `Makefile`，`make bootstrap` 一次装齐两块并同步 memory 镜像，`make check` 供 CI/新机自检。32 条测试 + 三次变异反证；本仓已实装。",
+      "created_at": "2026-11-23T18:50:00",
+      "closed_at": "2026-11-23T19:05:00"
     }
   ]
 }

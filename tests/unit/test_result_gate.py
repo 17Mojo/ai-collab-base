@@ -16,8 +16,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from ai_collab import result_gate
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -29,9 +27,7 @@ DRAFT = "# R\n\n- **状态**: in_progress\n\n## 执行命令\nls\n"
 
 
 def _git(workspace: Path, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["git", *args], cwd=str(workspace), capture_output=True, text=True, env=env
-    )
+    return subprocess.run(["git", *args], cwd=str(workspace), capture_output=True, text=True, env=env)
 
 
 def _init_repo(workspace: Path) -> None:
@@ -151,9 +147,7 @@ def test_installer_preserves_existing_hook_and_is_idempotent(tmp_path: Path, mon
     hook = tmp_path / ".git" / "hooks" / "pre-commit"
     hook.parent.mkdir(parents=True, exist_ok=True)
     hook.write_text(
-        "#!/usr/bin/env sh\n"
-        'echo "[memory-sync] check"\n'
-        "exit 0\n",
+        '#!/usr/bin/env sh\necho "[memory-sync] check"\nexit 0\n',
         encoding="utf-8",
     )
 

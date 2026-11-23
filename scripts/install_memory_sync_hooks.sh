@@ -1,17 +1,5 @@
 #!/usr/bin/env sh
-set -e
-repo_root="$(cd "$(dirname "$0")/.." && pwd)"
-hooks_dir="$repo_root/.git/hooks"
-mkdir -p "$hooks_dir"
-cat > "$hooks_dir/pre-commit" <<'HOOK'
-#!/usr/bin/env sh
-if [ -f scripts/sync_agent_memory.py ]; then
-  python3 scripts/sync_agent_memory.py --check --quiet || \
-    echo "[memory-sync] memory/ mirror stale; run: python3 scripts/sync_agent_memory.py"
-fi
-exit 0
-HOOK
-chmod +x "$hooks_dir/pre-commit"
-echo "installed: $hooks_dir/pre-commit"
-echo "near-real-time cron:"
-echo "*/5 * * * * cd $repo_root && python3 scripts/sync_agent_memory.py --quiet"
+# 兼容入口（台账 N90）。真实实现已迁到 install_memory_sync_hook.py：
+# 旧版用 `cat > .git/hooks/pre-commit` 整文件覆盖，会把后装的 result-gate 块
+# （N89）一起抹掉。现在按标记块维护，安装顺序无关。
+exec python3 "$(cd "$(dirname "$0")" && pwd)/install_memory_sync_hook.py" "$@"

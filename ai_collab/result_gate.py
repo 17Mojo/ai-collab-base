@@ -38,9 +38,7 @@ class Violation:
     hint: str
 
 
-def list_staged_result_files(
-    workspace: Path, *, prefixes: tuple[str, ...] = DEFAULT_PREFIXES
-) -> list[str]:
+def list_staged_result_files(workspace: Path, *, prefixes: tuple[str, ...] = DEFAULT_PREFIXES) -> list[str]:
     """返回暂存区里新增/修改的结果文件（相对路径，已排序）。"""
     try:
         out = subprocess.run(
@@ -64,9 +62,7 @@ def list_staged_result_files(
     return sorted(files)
 
 
-def check_files(
-    workspace: Path, files: list[str] | tuple[str, ...], *, only_completed: bool = True
-) -> list[Violation]:
+def check_files(workspace: Path, files: list[str] | tuple[str, ...], *, only_completed: bool = True) -> list[Violation]:
     """逐个检查；只对「状态头解析为 completed」的文件要求四段齐备。"""
     violations: list[Violation] = []
     for rel in files:

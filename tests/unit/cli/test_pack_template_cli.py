@@ -30,15 +30,15 @@ class TestPackTemplateCLI:
             assert cli.library == mock_library
             assert cli.api == mock_api
             # ★ 2026-11-20：契约改成了「**目录已存在就不 mkdir**」。
-        #
-        # 原因：WorkBuddy 沙箱的 sitecustomize.py 把 `pathlib.Path.mkdir`
-        # 代理到宿主 broker 时**丢掉了 `exist_ok` 参数** ⇒ 目录已存在就抛
-        # `FileExistsError: [Errno 17] EEXIST`（实测 73 个测试因此假失败）。
-        #
-        # 旧契约（`mkdir(exist_ok=True)` 必须被调用一次）在沙箱里**必然失败**，
-        # 而且它断言的是**实现细节**而不是**行为**。
-        #
-        # ⇒ 新契约：目录存在 ⇒ 不调 mkdir；目录不存在 ⇒ mkdir(parents=True, exist_ok=True)。
+            #
+            # 原因：WorkBuddy 沙箱的 sitecustomize.py 把 `pathlib.Path.mkdir`
+            # 代理到宿主 broker 时**丢掉了 `exist_ok` 参数** ⇒ 目录已存在就抛
+            # `FileExistsError: [Errno 17] EEXIST`（实测 73 个测试因此假失败）。
+            #
+            # 旧契约（`mkdir(exist_ok=True)` 必须被调用一次）在沙箱里**必然失败**，
+            # 而且它断言的是**实现细节**而不是**行为**。
+            #
+            # ⇒ 新契约：目录存在 ⇒ 不调 mkdir；目录不存在 ⇒ mkdir(parents=True, exist_ok=True)。
             mock_path_instance.exists.return_value = True
             mock_path_instance.mkdir.assert_not_called()
 

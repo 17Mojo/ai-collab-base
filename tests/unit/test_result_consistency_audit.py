@@ -129,7 +129,6 @@ def test_stale_in_progress_header_on_completed_task_is_mismatch_not_unparseable(
     assert report["issues"][0]["result_header_status"] == "implementing"
 
 
-
 def test_terminal_result_consistency_audit_reports_mismatch_and_takeover_ok(tmp_path: Path, monkeypatch):
     _patch_state_paths(monkeypatch, tmp_path)
     manager = state_manager.StateManager(workspace_path=str(tmp_path))

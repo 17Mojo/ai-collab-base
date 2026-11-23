@@ -160,4 +160,3 @@ def test_apply_mode_does_write_ack_bridge_end_to_end(tmp_path: Path):
     cli._generate_reports_and_summaries(workspace=str(workspace), dry_run=False)
 
     assert _bridge_state_text(workspace) != "<不存在>", "非 dry-run 下也没写桥接，说明对照失效"
-

@@ -80,14 +80,35 @@ source venv/bin/activate  # Linux/Mac
 pip install -r requirements.txt
 ```
 
-#### 3. 冷启动配置（首次使用）
+#### 3. 一键初始化（新环境必做，幂等）
+
+```bash
+make bootstrap
+
+# 没有 make 也可以直接跑脚本
+python3 scripts/bootstrap.py
+```
+
+这一步做四件事：校验 Python 版本与核心依赖、给 `.git/hooks/pre-commit` 装上
+**memory 镜像检查**和**结果文件契约门禁**两个块、同步 `memory/` 镜像。
+`.git/hooks/` 不进版本库，所以**每台机器/每次新克隆都要跑一次**。
+
+```bash
+make check       # 只检查不改文件（CI / 排查环境问题）
+make bootstrap-all   # 顺带装依赖 + 构建 Chrome 扩展
+```
+
+> 两个 hook 块按标记维护、顺序无关，重复执行字节级不变。
+> 结果文件门禁只拦「状态头写 completed 却缺四段」的 RESULT，草稿不受影响。
+
+#### 4. 冷启动配置（首次使用）
 
 ```bash
 # CLI 方式配置角色绑定
 python3 -m ai_collab.cli orchestration cold-start
 ```
 
-#### 4. 启动后端服务
+#### 5. 启动后端服务
 
 ```bash
 cd local-backend
@@ -97,7 +118,7 @@ uvicorn app.main:app --reload --port 8000
 open http://127.0.0.1:8000/docs
 ```
 
-#### 5. 安装 Chrome 扩展
+#### 6. 安装 Chrome 扩展
 
 1. Chrome 浏览器访问 `chrome://extensions/`
 2. 开启 **开发者模式**
@@ -297,6 +318,9 @@ cd ai-collab-base
 
 # Install dependencies
 pip install -r requirements.txt
+
+# One-command bootstrap (git hooks + memory mirror; idempotent)
+python3 scripts/bootstrap.py
 
 # Cold start configuration
 python3 -m ai_collab.cli orchestration cold-start
