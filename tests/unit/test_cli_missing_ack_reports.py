@@ -81,7 +81,7 @@ def test_generate_reports_and_summaries_marks_codearts_missing_ack_as_residual(t
     )
     _write_result(workspace, "collaboration/results/RESULT_TASK-CLI-ACK-001.md")
 
-    cli._generate_reports_and_summaries(workspace=str(workspace))
+    cli._generate_reports_and_summaries(workspace=str(workspace), dry_run=False)
 
     missing_ack_report = json.loads((workspace / "logs" / "missing_ack_report.json").read_text(encoding="utf-8"))
     assert missing_ack_report["candidate_count"] == 0
@@ -143,7 +143,7 @@ def test_generate_reports_and_summaries_bridges_completed_task_without_receipt_s
     )
     _write_result(workspace, "collaboration/results/RESULT_TASK-CLI-ACK-002.md")
 
-    cli._generate_reports_and_summaries(workspace=str(workspace))
+    cli._generate_reports_and_summaries(workspace=str(workspace), dry_run=False)
 
     missing_ack_report = json.loads((workspace / "logs" / "missing_ack_report.json").read_text(encoding="utf-8"))
     assert missing_ack_report["candidate_count"] == 0

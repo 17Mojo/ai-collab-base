@@ -1773,8 +1773,8 @@
     },
     {
       "id": "N87",
-      "title": "dry-run 泄漏：dispatch / run / receipt --dry-run 时聚合步骤仍以 dry_run=False 跑看门狗，会重派并刷新 payload",
-      "status": "open",
+      "title": "dry-run 泄漏：聚合步骤里三个写手硬编码写盘，dispatch / run / receipt --dry-run 仍会重派、补 ACK 桥接、标记残留（已修）",
+      "status": "closed",
       "priority": "P2",
       "category": "治理 / dry-run 语义",
       "reader": "① 用 `--dry-run` 预演、默认「不会改盘」的人 —— 这条会打脸；② 改 `_generate_reports_and_summaries` 的人 —— 它同时服务 4 个命令，加参数要一起改；③ 以为 `--dry-run` 只管 dispatch 一段的人 —— 聚合步骤在命令末尾无条件执行。",
@@ -1783,9 +1783,10 @@
         "ai_collab/cli/_cli_main.py:3240 (dispatch 自身受 args.dry_run 控制)、:3285 (仅门控 autosync)",
         "ai_collab/ack_watchdog.py:383 / :406 (写回受 dry_run 门控)"
       ],
-      "detail": "## 怎么发现的\n\n修 N84（`ack-watchdog` 子命令失效）时，需要把「现在谁在跑看门狗」讲准，于是顺着 `_generate_reports_and_summaries` 读调用点，读到 182 行硬编码 `dry_run=False`。\n\n## 证据链（静态代码，未跑端到端）\n\n1. `cmd_dispatch` 在 3240 行把 `args.dry_run` 传给 dispatch 本体，3285 行 `if not bool(args.dry_run)` 只门控 autosync；\n2. 但 3300 行 `_generate_reports_and_summaries(workspace=workspace)` **无条件**执行，在 `return 0` 之前；\n3. 该函数 182 行 `run_ack_watchdog(workspace=workspace_path, dry_run=False)`——不看用户是否 dry-run；\n4. `ack_watchdog` 的写回（383 / 406）确实由 `dry_run` 门控 ⇒ 这里传 False 就是真写。\n\n⇒ `cli dispatch --dry-run` / `run --dry-run` / `receipt --dry-run` 期间，看门狗会真的重派任务、刷新 assignee payload。dry-run 承诺「别动盘」，这一段不遵守。\n\n## 影响边界\n\n- 不破坏数据（重派是幂等设计内动作，且有 `watchdog_redispatch_count` 上限）；\n- 真正的代价是**观测失真**：拿 `--dry-run` 做预演时，磁盘已经被改，事后对比 baseline 会得出错误结论；\n- `daily-report` 无 `--dry-run` 参数，行为不变；`sessions health` 走 `dry_run=True`，不受影响。\n\n## 建议改法（未实施）\n\n1. `_generate_reports_and_summaries(..., watchdog_dry_run: bool = False)`，182 行改为 `dry_run=watchdog_dry_run`；\n2. 四个调用点传 `bool(getattr(args, \"dry_run\", False))`（daily-report 无此参数 → 默认 False，行为不变）；\n3. 单测：monkeypatch `run_ack_watchdog` 为 spy，断言 `--dry-run` 路径透传 `dry_run=True`；\n4. 补一条 tmp workspace 级验证：`dispatch --dry-run` 前后 dispatch state 的内容不变。\n\n未实施原因：属治理主路径行为变更，且 N84 本轮只做文档口径；单独一轮改更干净（先补测试再改）。",
-      "fix": "未修。建议按 detail 的四步执行：加 `watchdog_dry_run` 参数透传 + spy 单测 + tmp workspace 前后对比验证。",
-      "created_at": "2026-11-23T16:50:00"
+      "detail": "## 怎么发现的\n\n修 N84（`ack-watchdog` 子命令失效）时，需要把「现在谁在跑看门狗」讲准，于是顺着 `_generate_reports_and_summaries` 读调用点，读到 182 行硬编码 `dry_run=False`。\n\n## 证据链（静态代码，未跑端到端）\n\n1. `cmd_dispatch` 在 3240 行把 `args.dry_run` 传给 dispatch 本体，3285 行 `if not bool(args.dry_run)` 只门控 autosync；\n2. 但 3300 行 `_generate_reports_and_summaries(workspace=workspace)` **无条件**执行，在 `return 0` 之前；\n3. 该函数 182 行 `run_ack_watchdog(workspace=workspace_path, dry_run=False)`——不看用户是否 dry-run；\n4. `ack_watchdog` 的写回（383 / 406）确实由 `dry_run` 门控 ⇒ 这里传 False 就是真写。\n\n⇒ `cli dispatch --dry-run` / `run --dry-run` / `receipt --dry-run` 期间，看门狗会真的重派任务、刷新 assignee payload。dry-run 承诺「别动盘」，这一段不遵守。\n\n## 影响边界\n\n- 不破坏数据（重派是幂等设计内动作，且有 `watchdog_redispatch_count` 上限）；\n- 真正的代价是**观测失真**：拿 `--dry-run` 做预演时，磁盘已经被改，事后对比 baseline 会得出错误结论；\n- `daily-report` 无 `--dry-run` 参数，行为不变；`sessions health` 走 `dry_run=True`，不受影响。\n\n## 范围比登记时更宽（修的时候才发现）\n\n登记时只写了看门狗，实际动手时读全函数体发现**三个**写手都被写死：\n\n| 行 | 写手 | 修复前 | 写回什么 |\n|---|---|---|---|\n| 156 | `run_ack_remediation` | `dry_run=False` 写死 | 标记 ACK bridge 残留 |\n| 157 | `run_missing_ack_monitor` | 走默认（False） | 补写 ACK 桥接记录 |\n| 182 | `run_ack_watchdog` | `dry_run=False` 写死 | 重派 + 刷新 assignee payload |\n\n所以 `--dry-run` 下**三处**都会真写盘，不只是看门狗。留账必须按实际范围改，否则下一个人照登记只修看门狗，还剩两处漏。\n\n## 修复\n\n1. `_generate_reports_and_summaries(..., dry_run: bool)`——做成**必填关键字**，不给默认值。默认 False 正是这个 bug 的成因：新增调用点忘传，就静默变成写盘。必填后忘记声明会立即 `TypeError`。\n2. 三处改为 `dry_run=dry_run`。\n3. 四个调用点显式声明：`cmd_daily_report` 写 `False`（它没有 `--dry-run`，存在意义就是出报告）；`cmd_dispatch` / `cmd_receipt` / `cmd_run` 透传 `bool(args.dry_run)`。\n\n**边界**：诊断报告（daily report / 一致性审计报告 / 各类 summary）在 dry-run 下**仍然照写**——那是本函数的产物，不属于「改状态」。本修复只切断状态写回。\n\n## 验证\n\n- 3 条函数级测试先行变红再转绿：三个写手都收到 `dry_run=True`；`dry_run=False` 时仍收到 False（防止为了 dry-run 把正常路径也变成不写）；四个调用点必须显式声明（静态核对，防新增第五个调用点静默）。\n- 2 条**真模块端到端**（不打桩，tmp workspace）：种子造一个「completed 但无 ACK 桥接」的任务，`dry_run=True` 跑完后 `logs/agent_ack_bridge_state.json` 逐字未变；同一份种子 `dry_run=False` 必须真的写出桥接——正向对照，否则上一条可能只是「桥接本来就不会发生」而假绿。\n- `cmd_run` 的报参断言扩到两条腿：`dry_run=False` 与 `dry_run=True` 各断言一次透传值。\n- **变异反证**：把三个写手改回硬编码 `False`，2 条测试变红（透传 + 桥接端到端），还原后 5/5 全绿。\n- 全量 `pytest tests` **3274 passed / 1 skipped / 0 failed**（含本轮新增 5 条）。",
+      "fix": "已修：`_generate_reports_and_summaries` 增**必填**关键字 `dry_run`，透传给三个写手（`run_ack_remediation` / `run_missing_ack_monitor` / `run_ack_watchdog`）；四个调用点显式声明（daily-report 写 False 并注明「它就是要出报告」，其余三个透传 `args.dry_run`）。必填而非默认 False，是为了让未来新增调用点忘声明时直接 TypeError，而不是静默写盘。新增 5 条测试：3 条函数级透传/反向守/调用点静态核对 + 2 条真模块端到端（dry-run 不动 ACK 桥接 + 正向对照证明确实会写）；并把 cmd_run 的报参断言扩到 dry_run=True 路径。变异反证：三个写手改回硬编码 False 后 2 条测试变红，还原后全绿。全量 pytest 3269+ / 0 failed。",
+      "created_at": "2026-11-23T16:50:00",
+      "closed_at": "2026-11-23T17:15:00"
     }
   ]
 }

@@ -2411,6 +2411,17 @@ class TestCmdRun:
         assert cli.cmd_run(args) == 0
         mock_generate_reports.assert_called_once_with(
             workspace=str(temp_workspace),
+            dry_run=False,
+            receipt_report_path="logs/custom_receipt_report.json",
+        )
+
+        # N87：--dry-run 必须透传进聚合步骤，否则看门狗会在预演里真重派
+        mock_generate_reports.reset_mock()
+        args.dry_run = True
+        assert cli.cmd_run(args) == 0
+        mock_generate_reports.assert_called_once_with(
+            workspace=str(temp_workspace),
+            dry_run=True,
             receipt_report_path="logs/custom_receipt_report.json",
         )
 

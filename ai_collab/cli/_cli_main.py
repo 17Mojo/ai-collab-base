@@ -117,10 +117,19 @@ def _report_health_line(*, name: str, path: Path, payload: dict, stale_after_min
 def _generate_reports_and_summaries(
     *,
     workspace: str,
+    dry_run: bool,
     manager: StateManager | None = None,
     receipt_report_path: str | None = None,
 ) -> None:
-    """Generate daily report and monitoring summaries."""
+    """Generate daily report and monitoring summaries.
+
+    `dry_run` 是**必填**关键字：内部有三处会写盘（ACK 残留标记、ACK 桥接补写、
+    看门狗重派 + 刷新 payload）。早先它们各自写死 `dry_run=False`，于是
+    `cli dispatch --dry-run` 照样真写盘（台账 N87）。做成必填后，新增调用点
+    若忘记声明意图会直接 TypeError，而不是静默写盘。
+    诊断报告本身（daily report / 审计报告 / 摘要）在 dry-run 下仍照写——
+    那是本函数的产物，不属于「改状态」。
+    """
     try:
         workspace_path = Path(workspace)
         if manager is None:
@@ -153,8 +162,8 @@ def _generate_reports_and_summaries(
             except (json.JSONDecodeError, OSError):
                 pass
 
-        remediation_report = run_ack_remediation(workspace=workspace_path, dry_run=False)
-        missing_ack_report = run_missing_ack_monitor(workspace=workspace_path)
+        remediation_report = run_ack_remediation(workspace=workspace_path, dry_run=dry_run)
+        missing_ack_report = run_missing_ack_monitor(workspace=workspace_path, dry_run=dry_run)
         result_consistency_report = run_terminal_result_consistency_audit(workspace=workspace_path)
         ack_stats.update(summarize_ack_bridge_state(workspace_path))
         missing_ack_stats = {
@@ -179,7 +188,7 @@ def _generate_reports_and_summaries(
             "ack_without_artifact_count": result_consistency_report.get("ack_without_artifact_count", 0),
             "issue_count": result_consistency_report.get("issue_count", 0),
         }
-        run_ack_watchdog(workspace=workspace_path, dry_run=False)
+        run_ack_watchdog(workspace=workspace_path, dry_run=dry_run)
 
         # Get no-op/pending conflict stats
         noop_pending_stats = get_noop_pending_stats().get_summary()
@@ -3201,6 +3210,7 @@ def cmd_daily_report(args):
     workspace = os.path.abspath(args.workspace or os.getcwd())
     _generate_reports_and_summaries(
         workspace=workspace,
+        dry_run=False,  # daily-report 没有 --dry-run：它存在的意义就是出报告
         receipt_report_path=getattr(args, "receipt_report", None),
     )
     print("\n日报已生成:")
@@ -3298,7 +3308,7 @@ def cmd_dispatch(args):
             print(f"  payload: {path}")
 
     # Generate reports and summaries
-    _generate_reports_and_summaries(workspace=workspace)
+    _generate_reports_and_summaries(workspace=workspace, dry_run=bool(args.dry_run))
 
     return 0
 
@@ -3628,6 +3638,7 @@ def cmd_receipt(args):
     # Generate reports and summaries
     _generate_reports_and_summaries(
         workspace=workspace,
+        dry_run=bool(getattr(args, "dry_run", False)),
         receipt_report_path=report_path,
     )
 
@@ -3696,6 +3707,7 @@ def cmd_run(args):
     # Generate reports and summaries
     _generate_reports_and_summaries(
         workspace=workspace,
+        dry_run=bool(getattr(args, "dry_run", False)),
         receipt_report_path=getattr(args, "receipt_report", None),
     )
 
