@@ -33,6 +33,26 @@
   --pp-line: #22335c;
   --pp-line-strong: #2d4470;
 
+  /* 表单控件的边框（N107）。
+     为什么要和 --pp-line 分开：`--pp-line` 对页面底只有 **1.38:1**、
+     对卡片底 **1.28:1**、对深卡片 **1.01:1** —— 而 WCAG 1.4.11 要求
+     「识别控件所必需」的视觉信息至少 3:1。
+     最要命的一处：`.editor-panel` 的底色就是 `--pp-surface`，输入框填充也是
+     `--pp-surface`（两者都是 #16213e，对比 1.00）⇒ 边框是**唯一**的分界线，
+     而它只有 1.28:1。
+     卡片边框 / 分割线**不跟着变** —— 卡片是容器，内容自身可辨，不在 1.4.11
+     的「控件边界」范围内；一起提亮会让整页变成线路图。
+     实测：#647293 vs 页面底 3.55 / vs 卡片底 3.31。
+
+     一处曾经写在这里的错话，留作警示：本来打算「顺带把 `.branch-config` 的底色
+     换成 --pp-bg，把 2.60 提到 3.31」。改完跑变异反证（再改回去）**门禁不转红**
+     —— 因为输入框根本不贴在 `.branch-config` 上，真实链是
+     `input → .regex-config(#1a1a2e) → .branch-item(#16213e) → .branch-config`。
+     那个 2.60 是拿 --pp-line 与 --pp-surface-2 两个 token 相除得到的**假想边界**，
+     运行时无对应对象。`.branch-config` 保持 --pp-surface-2 未动。
+     ⇒ **两个 token 的对比度是抽象色对，不是边界；边界只在运行时存在。** */
+  --pp-field-border: #647293;
+
   /* 文字 */
   --pp-text: #eef1f6;
   --pp-text-dim: #9aa4b2;
@@ -351,7 +371,7 @@ select {
   height: var(--pp-field-h);
   padding: 0 var(--pp-field-pad-x);
   background: var(--pp-surface);
-  border: 1px solid var(--pp-line);
+  border: 1px solid var(--pp-field-border);
   border-radius: var(--pp-radius);
   color: var(--pp-text);
 }

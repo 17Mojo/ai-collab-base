@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-23T22:00:51.183Z",
+  "generated_at": "2026-11-23T22:16:51.894Z",
   "tool": "ui-geometry",
   "chrome_version": "147.0.7727.15",
   "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
@@ -36,6 +36,8 @@
       "cardPaddings": [
         12
       ],
+      "fields": 2,
+      "minBoundaryContrast": 3.31,
       "docHeight": 1200,
       "violations": []
     },
@@ -51,12 +53,14 @@
       ],
       "cards": 0,
       "cardPaddings": [],
+      "fields": 3,
+      "minBoundaryContrast": 3.55,
       "docHeight": 1256,
       "violations": []
     },
     {
       "page": "pack-editor.html（列表）",
-      "buttons": 8,
+      "buttons": 9,
       "buttonHeights": [
         38
       ],
@@ -66,26 +70,52 @@
       "cardPaddings": [
         12
       ],
+      "fields": 0,
+      "minBoundaryContrast": null,
       "docHeight": 1200,
       "violations": []
     },
     {
       "page": "pack-editor.html（编辑表单）",
-      "buttons": 9,
+      "buttons": 14,
       "buttonHeights": [
         32,
         38
       ],
-      "controls": 11,
+      "controls": 23,
       "controlHeights": [
         32,
         36
       ],
-      "cards": 2,
+      "cards": 4,
       "cardPaddings": [
         12
       ],
-      "docHeight": 1200,
+      "fields": 22,
+      "minBoundaryContrast": 3.55,
+      "docHeight": 1610,
+      "violations": []
+    },
+    {
+      "page": "pack-editor.html（编辑表单+1分支）",
+      "buttons": 16,
+      "buttonHeights": [
+        28,
+        32,
+        38
+      ],
+      "controls": 28,
+      "controlHeights": [
+        32,
+        36
+      ],
+      "cards": 5,
+      "cardPaddings": [
+        12
+      ],
+      "fields": 26,
+      "minBoundaryContrast": 3.31,
+      "docHeight": 1758,
       "violations": []
     },
     {
@@ -100,6 +130,8 @@
       "cardPaddings": [
         16
       ],
+      "fields": 0,
+      "minBoundaryContrast": null,
       "docHeight": 1200,
       "violations": []
     },
@@ -118,6 +150,8 @@
         16,
         20
       ],
+      "fields": 6,
+      "minBoundaryContrast": 3.31,
       "docHeight": 1894,
       "violations": []
     }

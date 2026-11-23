@@ -73,6 +73,23 @@ const PAGES = [
           await p.waitForTimeout(400);
         },
       },
+      {
+        // N107 补的状态：分支为空时 `.branch-config` 里的输入框根本不渲染，
+        // 最差的那一处（嵌套容器底上的控件边框）就永远量不到。
+        label: "编辑表单+1分支",
+        open: async (p) => {
+          await p.locator("#packList .edit-btn").first().click();
+          await p.waitForTimeout(400);
+          // ⚠️ `.add-branch-btn` 是共用样式类：「添加步骤」按钮（#addStepBtn）也带着它，
+          // 且排在 DOM 前面 —— 只用类名会点到「添加步骤」，分支永远加不出来。
+          const add = p.locator(".add-branch-btn[data-add-branch]").first();
+          if ((await add.count()) === 0) throw new Error("找不到「添加分支」——N107 的最差场景会漏测");
+          await add.click();
+          await p.waitForTimeout(400);
+          const rows = await p.locator(".branch-row").count();
+          if (rows === 0) throw new Error("点了「添加分支」但没有 .branch-row —— 状态没生效");
+        },
+      },
     ],
   },
   {
@@ -124,6 +141,40 @@ function collect() {
     .map(box)
     .filter((b) => b.visible && b.w > 40);
 
+  // N107：表单控件的「边界」够不够看得见，只有运行时才知道 ——
+  // 同一个边框色，落在 --pp-bg / --pp-surface / 嵌套容器上对比度完全不同。
+  const parseRgb = (s) => {
+    const m = /rgba?\(([^)]+)\)/.exec(s || "");
+    if (!m) return null;
+    const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  /** 往上找第一个「不透明」的祖先背景 —— 边框实际贴在它上面。 */
+  const bgBehind = (el) => {
+    let n = el.parentElement;
+    while (n) {
+      const s = getComputedStyle(n);
+      const c = parseRgb(s.backgroundColor);
+      if (c && c.a > 0.99) return s.backgroundColor;
+      n = n.parentElement;
+    }
+    return getComputedStyle(document.body).backgroundColor;
+  };
+
+  const fields = [...document.querySelectorAll('input[type="text"], input[type="number"], input[type="url"], textarea, select')]
+    .filter((el) => el.getBoundingClientRect().width > 0)
+    .map((el) => {
+      const s = getComputedStyle(el);
+      return {
+        id: el.id || el.className,
+        border: s.borderTopColor,
+        fill: s.backgroundColor,
+        behind: bgBehind(el),
+        width: s.borderTopWidth,
+        style: s.borderTopStyle,
+      };
+    });
+
   // 同一行的判定：y 差 ≤ 2px 且不重叠横向
   const rows = (items) => {
     const groups = [];
@@ -139,11 +190,48 @@ function collect() {
     buttons,
     controls,
     cards,
+    fields,
     buttonRows: rows(buttons),
     controlRows: rows(controls),
     docHeight: document.documentElement.scrollHeight,
     overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
   };
+}
+
+/* ── WCAG 1.4.11 非文本对比 ─────────────────────────────────────────── */
+
+function parseCssRgb(text) {
+  const m = /rgba?\(([^)]+)\)/.exec(text || "");
+  if (!m) return null;
+  const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+  return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+}
+
+function relLuminance({ r, g, b }) {
+  const f = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrastRatio(a, b) {
+  const [hi, lo] = [relLuminance(a), relLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** 控件边界是否可辨：边框或填充，任一对「背后的底色」达到 3:1 即可。
+ *  这也是 WCAG 1.4.11 的口径 —— 要的是「能看出控件的边界」，
+ *  不是「边框本身必须 3:1」。 */
+function boundaryContrast(field) {
+  const behind = parseCssRgb(field.behind);
+  if (!behind) return null;
+  const border = parseCssRgb(field.border);
+  const fill = parseCssRgb(field.fill);
+  const cands = [];
+  if (border && border.a > 0.5) cands.push(contrastRatio(border, behind));
+  if (fill && fill.a > 0.99) cands.push(contrastRatio(fill, behind));
+  return cands.length ? Math.max(...cands) : null;
 }
 
 function judge(pageName, data) {
@@ -192,6 +280,17 @@ function judge(pageName, data) {
     }
   }
   if (data.overflowX) v.push(`${pageName}: 出现横向溢出`);
+
+  // N107：控件边界必须看得见（WCAG 1.4.11 要求 3:1）
+  for (const f of data.fields || []) {
+    const ratio = boundaryContrast(f);
+    if (ratio === null) continue; // 无色信息（如 UA 默认边框），不假装判过
+    if (ratio < 3) {
+      v.push(
+        `${pageName}: 控件 #${f.id} 边界只有 ${ratio.toFixed(2)}:1（边框 ${f.border} / 填充 ${f.fill} / 底 ${f.behind}）`,
+      );
+    }
+  }
   return v;
 }
 
@@ -242,6 +341,11 @@ async function main() {
           controlHeights: [...new Set(data.controls.filter((c) => c.tag !== "textarea" && c.type !== "checkbox" && c.type !== "radio").map((c) => c.h))].sort((a, b) => a - b),
           cards: data.cards.length,
           cardPaddings: [...new Set(data.cards.map((c) => Number(String(c.padTop).replace("px", ""))))].sort((a, b) => a - b),
+          fields: (data.fields || []).length,
+          minBoundaryContrast: (() => {
+            const rs = (data.fields || []).map(boundaryContrast).filter((r) => r !== null);
+            return rs.length ? Number(Math.min(...rs).toFixed(2)) : null;
+          })(),
           docHeight: data.docHeight,
           violations: bad,
         });
@@ -275,6 +379,7 @@ async function main() {
           `${r.page.padEnd(28)} 按钮 ${r.buttonHeights.join("/") || "-"}` +
             `  控件 ${r.controlHeights.join("/") || "-"}` +
             `  卡片内边距 ${r.cardPaddings.join("/") || "-"}` +
+            `  边框最低 ${r.minBoundaryContrast === null ? "-" : `${r.minBoundaryContrast}:1`}` +
             `  ${r.violations.length === 0 ? "OK" : `${r.violations.length} 条`}`,
         );
       }

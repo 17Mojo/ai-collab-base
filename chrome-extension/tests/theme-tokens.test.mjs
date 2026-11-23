@@ -412,3 +412,35 @@ test("popup 是单屏，只允许一个主操作（全宽不等于主操作）",
     "别把「全宽」写进 .btn-primary —— 那会让「全宽」和「主操作」绑死",
   );
 });
+
+test("表单控件边框达非文本对比 3:1（WCAG 1.4.11）", () => {
+  // N107：`--pp-line` 对页面底只有 1.38:1、对卡片底 1.28:1。
+  // 最要命的是 `.editor-panel` 底色与输入框填充**同为** `--pp-surface`
+  // （对比 1.00）⇒ 边框是唯一分界线，而它只有 1.28:1。
+  // 卡片边框/分割线不跟着提亮（卡片是容器，不在 1.4.11 的控件边界范围）。
+  const t = themeTokens();
+  const border = resolveToken(t, "--pp-field-border");
+  assert.ok(
+    /^#[0-9a-fA-F]{3,6}$/.test(border || ""),
+    "--pp-field-border 必须存在且是 hex —— 表单边框不能继续借 --pp-line",
+  );
+
+  const bad = [];
+  for (const [label, token] of [
+    ["页面底", "--pp-bg"],
+    ["卡片底", "--pp-surface"],
+  ]) {
+    const bg = resolveToken(t, token);
+    const ratio = contrast(border, bg);
+    if (ratio < 3) bad.push(`${label} ${ratio.toFixed(2)}:1`);
+  }
+  assert.deepEqual(bad, [], `--pp-field-border 对 ${bad.join("、")} 不足 3:1`);
+
+  // theme 的表单控件组必须真的用上它（不然 token 定义了也没人用）
+  const group = /\.form-input,[\s\S]*?select\s*\{([^}]*)\}/.exec(stripComments(THEME))?.[1] || "";
+  assert.match(
+    group,
+    /border:\s*1px solid var\(--pp-field-border\)/,
+    "表单控件组的 border 必须用 --pp-field-border，不能回退 --pp-line",
+  );
+});
