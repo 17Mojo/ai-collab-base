@@ -36,7 +36,12 @@ function stripComments(css) {
 
 /** `:root { --x: value; }` 里的 token 定义。 */
 function themeTokens() {
-  const root = /:root\s*\{([\s\S]*?)\}/.exec(THEME)?.[1] || "";
+  // ⚠️ 先剥注释再匹配：注释里出现花括号（例如记录
+  //    「`.style-card.preset{opacity:.85}` 把红压到 3.33」）会把
+  //    `:root\{([\s\S]*?)\}` 的非贪婪匹配提前截断，于是 theme.css 里
+  //    后半截 token 全被当成「未定义」——2026-11-23 真踩到，一次假红 50 条。
+  const clean = stripComments(THEME);
+  const root = /:root\s*\{([\s\S]*?)\}/.exec(clean)?.[1] || "";
   const out = {};
   for (const m of root.matchAll(/(--pp-[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
     out[m[1]] = m[2].trim();
@@ -131,6 +136,10 @@ test("关键配色的对比度不低于 4.5:1（WCAG AA）", () => {
     ["次要文字 vs 页面底色", t["--pp-text-dim"], t["--pp-bg"]],
     ["次要文字 vs 面板底色", t["--pp-text-dim"], t["--pp-surface"]],
     ["次要文字 vs 输入框底色", t["--pp-text-dim"], t["--pp-surface-2"]],
+    // 2026-11-23 axe 实测补的：品牌红当文字只有 4.15 ⇒ 另立文字版
+    ["强调文字 vs 面板底色", t["--pp-accent-text"], t["--pp-surface"]],
+    ["强调文字 vs 输入框底色", t["--pp-accent-text"], t["--pp-surface-2"]],
+    ["强调文字 vs 页面底色", t["--pp-accent-text"], t["--pp-bg"]],
   ];
 
   const bad = [];
@@ -141,6 +150,58 @@ test("关键配色的对比度不低于 4.5:1（WCAG AA）", () => {
     if (ratio < 4.5) bad.push(`${label} = ${ratio.toFixed(2)}:1`);
   }
   assert.deepEqual(bad, [], `这些组合没到 AA：${bad.join("、")}`);
+});
+
+test("强调色只做描边，不做文字（文字一律用 --pp-accent-text）", () => {
+  // 这条补的是 axe 的**盲区**：实测把 popup 的 `.pack-name::after` 颜色改回
+  // `--pp-accent`（4.15:1，11px 不合格），axe 仍报 0 违规 —— 说明 axe-core
+  // 不评估伪元素的颜色。伪元素里的文字一样受 WCAG 1.4.3 约束，
+  // 所以用静态规则兜住：任何 `color: var(--pp-accent)` 都算错。
+  const sources = [["theme.css", THEME]];
+  for (const page of PAGES) {
+    sources.push([page, pageStyle(readFileSync(join(PUBLIC, page), "utf-8"))]);
+  }
+
+  const offenders = [];
+  for (const [name, css] of sources) {
+    // 注意不能用 /color:\s*var\(--pp-accent\)/ —— 会误伤 `accent-color:`。
+    // 要求 `color` 前面是行首或空白，即属性名恰好是 color。
+    for (const m of stripComments(css).matchAll(/(?:^|\n)\s*color\s*:\s*var\(--pp-accent\)\s*;/g)) {
+      offenders.push(`${name}（偏移 ${m.index}）`);
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    `--pp-accent 是描边色（面板底上仅 4.15:1），不能当文字色：${offenders.join("、")}`,
+  );
+});
+
+test("preset 卡片降透明度后，徽标文字仍达 AA（合成色，不是 token 原色）", () => {
+  // 实测踩到：`.style-card.preset { opacity: .85 }` 把整张卡连文字一起变淡，
+  // 徽标红从 4.15 掉到 3.33。只算 token 原色的门禁**看不见这个**。
+  const t = themeTokens();
+  const css = stripComments(pageStyle(readFileSync(join(PUBLIC, "style-editor.html"), "utf-8")));
+  const m = /\.style-card\.preset\s*\{([^}]*)\}/.exec(css);
+  const alpha = m ? Number(/opacity\s*:\s*([\d.]+)/.exec(m[1])?.[1] ?? 1) : 1;
+
+  const toRgb = (hex) => {
+    const h = hex.replace("#", "");
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  };
+  const mix = (fg, bg, a) => fg.map((v, i) => Math.round(a * v + (1 - a) * bg[i]));
+  const hex = (rgb) => `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+
+  const page = toRgb(t["--pp-bg"]);
+  const fg = hex(mix(toRgb(t["--pp-accent-text"]), page, alpha));
+  const bg = hex(mix(toRgb(t["--pp-surface"]), page, alpha));
+  const ratio = contrast(fg, bg);
+
+  assert.ok(
+    ratio >= 4.5,
+    `preset 卡（opacity ${alpha}）里徽标文字合成后只有 ${ratio.toFixed(2)}:1` +
+      `（fg ${fg} on bg ${bg}）—— 降透明度会连文字一起压暗，改 opacity 前先算这笔账`,
+  );
 });
 
 test("四个页面的底色与文字色完全一致（不再有白底页）", () => {

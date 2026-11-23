@@ -10,10 +10,12 @@
     "host": "node tests/real-machine/browser-host.mjs serve",
     "host:stop": "node tests/real-machine/browser-host.mjs stop",
     "host:status": "node tests/real-machine/browser-host.mjs status",
-    "watch-token": "node tests/real-machine/token-watch.mjs"
+    "watch-token": "node tests/real-machine/token-watch.mjs",
+    "audit:a11y": "node build.js && node tests/real-machine/axe-audit.mjs"
   },
   "devDependencies": {
     "@playwright/cli": "^0.1.8",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-plugin-jsdoc": "^65.5.0",
     "jsdom": "^27.0.1",

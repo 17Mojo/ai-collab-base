@@ -39,7 +39,14 @@
   --pp-on-accent: #ffffff;
 
   /* 强调 */
-  --pp-accent: #e94560; /* 描边 / 指示器 / hover 描边 */
+  --pp-accent: #e94560; /* 描边 / 指示器 / hover 描边。**别拿它写文字** */
+  /* 强调色的**文字版**。
+     为什么必须分开：`#e94560` 在 `--pp-surface` 上只有 **4.15:1**，
+     正文/小字要 4.5 ⇒ 当文字用就是不合格（axe 实测 pack-badge 4.15、
+     style-badge 叠了 `.style-card.preset{opacity:.85}` 后掉到 3.33）。
+     沿同一色相提亮到 `#f18698`：surface 6.51 / surface-2 5.09 / body 6.99，
+     且在 preset 的 0.85 透明度下仍有 5.09 ⇒ 卡片变淡也守得住 AA。 */
+  --pp-accent-text: #f18698;
   --pp-accent-strong: #d92b4b; /* 填充按钮底色（白字 4.78:1） */
   --pp-accent-strong-hover: #c01836;
   --pp-danger: #ff6b6b; /* 描边 */
