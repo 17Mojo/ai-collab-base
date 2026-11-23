@@ -2230,6 +2230,22 @@
       "resolved_by": [
         "chrome-extension/public/popup.html"
       ]
+    },
+    {
+      "id": "N111",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-24",
+      "title": "Pack 列表声明 role=listbox/option，但不支持方向键：AT 用户按 ↓ 毫无反应（Tab 能走，故不算不可用）",
+      "reader": "改这条有两条互斥路线（补方向键 / 改回普通列表），选错会让朗读语义与现有测试一起改，所以先记账不擅自修。",
+      "where": [
+        "chrome-extension/public/popup.js（packList 的 role=listbox、li 的 role=option + tabIndex=0、keydown 只处理 Enter/Space）",
+        "chrome-extension/public/popup.html（.pack-list 容器）"
+      ],
+      "impact": "屏幕阅读器把该区域播报为「列表」，用户会按 listbox 的惯例按上下方向键 —— 实测焦点不动（因为无 roving tabindex、无 aria-activedescendant、无 ArrowUp/Down 处理）。可用性没断（每一项都 tabIndex=0，Tab 能逐个走到，Enter/Space 能选），但「宣告的角色」与「实际行为」不一致，AT 用户会以为列表坏了。WCAG 不直接要求方向键，所以不是合规缺陷，是 AT 体验缺陷。",
+      "fix": "两条路线，二选一：\n\n**A（推荐）补成真正的 listbox**：容器 `tabindex=0` + `aria-activedescendant` 指向当前项，项改 `tabIndex=-1`（roving），keydown 处理 ArrowUp/ArrowDown/Home/End，并把 `aria-selected` 与 activedescendant 同步。符合 ARIA APG 的 listbox 模式。\n\n**B（更省）改回普通列表**：`role=list` / `role=listitem`，项内放真正的 `<button>`。语义不再承诺方向键，Tab 行为维持现状。代价是选中态要靠 `aria-pressed` 表达。\n\n两条都要在 `ax-tree-audit.mjs` 里加一条对应判据（现无：X1–X8 只查树，不查交互），否则下次还是会漏。",
+      "detail": "## 怎么发现的（2026-11-24，回答「屏幕阅读器目前现状」时）\n\nAX 审计报 0 拦截，但我去看朗读稿时注意到：\n\n```\n列表 「Pack 列表」\n  选项 「知识问答 多平台并发查询 → 共识提取 → 灵魂注入」\n  选项 「文章写作 收集观点 → 共识整合 → 个性化输出」\n```\n\n它被宣告成 **listbox + option**。而 N94 只补了 Enter/Space。于是实测（`.runtime/arrow-probe.mjs`，一次性探针）：\n\n```\nlistRole=listbox  hasActivedescendant=false  itemTabIndex=[0,0]\nbefore    「知识问答…」\nafterDown 「知识问答…」   ← 焦点不动\nAfterUp   「知识问答…」   ← 焦点不动\nafterTab  「文章写作…」   ← Tab 能走\n```\n\n## 为什么门禁没抓到\n\n`ax-tree-audit.mjs` 查的是**树**（有没有名、状态报没报、地标／标题／播报区），\n**不查交互**。「role 承诺了方向键但没实现」这件事只在按键时才暴露，树里看不出来。\n这是本门禁的一条结构性边界，不是判据写漏了。\n\n## 边界\n\n只测了 popup 的 Pack 列表。settings 的 10 个开关、两个编辑器的列表项没逐一验方向键行为。",
+      "resolved_by": []
     }
   ]
 }
