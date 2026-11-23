@@ -1787,6 +1787,26 @@
       "fix": "已修：`_generate_reports_and_summaries` 增**必填**关键字 `dry_run`，透传给三个写手（`run_ack_remediation` / `run_missing_ack_monitor` / `run_ack_watchdog`）；四个调用点显式声明（daily-report 写 False 并注明「它就是要出报告」，其余三个透传 `args.dry_run`）。必填而非默认 False，是为了让未来新增调用点忘声明时直接 TypeError，而不是静默写盘。新增 5 条测试：3 条函数级透传/反向守/调用点静态核对 + 2 条真模块端到端（dry-run 不动 ACK 桥接 + 正向对照证明确实会写）；并把 cmd_run 的报参断言扩到 dry_run=True 路径。变异反证：三个写手改回硬编码 False 后 2 条测试变红，还原后全绿。全量 pytest 3269+ / 0 failed。",
       "created_at": "2026-11-23T16:50:00",
       "closed_at": "2026-11-23T17:15:00"
+    },
+    {
+      "id": "N88",
+      "title": "四段契约撞门禁时的提示缺位：describe_missing 早写好却零调用，只报缺段名不报怎么改",
+      "status": "closed",
+      "priority": "P2",
+      "category": "治理 / 门禁可用性",
+      "reader": "① 第一次写 RESULT、在 receipt 最后一步被 `result_file_invalid` 拦下的人 —— 现在报错会告诉你怎么改；② 改契约实现的人 —— 提示文案在权威实现与回执桥副本之间必须逐字一致，有测试守着；③ 以为「门禁报错本来就这样」的人 —— 只说缺什么等于把规则藏起来。",
+      "where": [
+        "ai_collab/result_file_contract.py (describe_missing 接线 + 文案含「须为 H2–H4 标题」)",
+        "scripts/agent_receipt_bridge.py (同名本地副本 + check_result_file 报错带提示)",
+        "ai_collab/state_manager.py:1918 (写入门禁报错带提示 + 指路 + 预检命令)",
+        "ai_collab/cli/_cli_main.py (cmd_tasks_check_result + tasks check-result 注册)",
+        "collaboration/PROTOCOL.md §7.4.2 (最小骨架 + 三个高频误判)",
+        "tests/unit/test_result_section_hints.py, tests/unit/test_result_file_contract.py"
+      ],
+      "detail": "## 怎么发现的（2026-11-23 R2 回归实测）\n\n复跑范例三时第一次 `receipt` 返回：\n\n```\nerror_count=1, category=result_file_invalid\nresult_file missing sections: ['验证结果', '风险', '回滚']\n```\n\n补全三段后立刻通过。**门禁是对的，提示不合格**：既没说「必须是 H2–H4 标题」，也没说「风险与回滚可以合并」，更没指向契约出处——执行者只能全仓搜。\n\n## 根因：好文案写了却没人用\n\n`ai_collab/result_file_contract.py` 里早就有 `describe_missing()`，docstring 明写「给错误信息用的一句话」，但全仓只有测试引用它，**两道门禁都没调用**，各自手动拼 `missing sections=[...]`。这是典型的「辅助函数写完忘接线」——功能齐全，只是没接到出口上。\n\n## 修复\n\n1. 两个门禁都接 `describe_missing()`：报错变成「缺哪组 + 须为标题 + 每组可用同义词 + 哪些已满足 + 契约出处」。\n2. 文案在权威实现与回执桥本地副本间**逐字一致**（回执桥要能单独拷走执行，不能 import），由测试强制。\n3. 新增预检入口 `tasks check-result --file <path>`：齐备返回 0、缺段返回 1 并给同样的提示——把「链路末端被拦」提前到「写作时自查」。\n4. PROTOCOL §7.4.2 补最小骨架 + 三个高频误判表（正文写风险不算 / 合并标题可以 / 编号标题可以 / 测试结论可替代验证结果）。\n\n## 验证\n\n- 新增 5 条测试先行变红：提示含「可用：」与已满足组、两道门禁报错都含提示与 `§7.4`、CLI 缺段返回 1、合规返回 0；另加 7 条两侧提示文案一致性参数化测试。\n- **变异反证**：把 state_manager 报错改回只报缺段名 → 对应测试变红；还原后 31/31 绿。\n- 真 CLI 实测：`tasks check-result --file /tmp/RESULT_BAD.md` → exit 1 并打印同款提示；对 `RESULT-EXAMPLE3-ACK-E2E-004.md` → exit 0。\n- 全量 pytest 见门禁行。\n\n## 教训\n\n门的正确性（判据）与门的可用性（提示）是两件事。只保证判据，会把规则成本转嫁给使用者；而这两类问题的修复成本往往差一个量级——判据要重写，提示只是把已写好的函数接上。",
+      "fix": "已修：两道门禁接线 describe_missing（文案两侧逐字一致 + 测试守）；新增 `tasks check-result --file` 预检（缺段 exit 1）；PROTOCOL §7.4.2 补最小骨架与误判表。",
+      "created_at": "2026-11-23T17:50:00",
+      "closed_at": "2026-11-23T18:05:00"
     }
   ]
 }

@@ -73,6 +73,14 @@ def test_implementations_agree_on_every_fixture(bridge, name):
     assert missing_sections(text) == bridge.missing_result_sections(text), f"两份实现在 {name!r} 上结论不同"
 
 
+@pytest.mark.parametrize("name", sorted(FIXTURES))
+def test_hint_text_is_identical_across_implementations(bridge, name):
+    """提示文案也必须两侧一致——否则同一个文件在两处门禁看到不同建议。"""
+    text = FIXTURES[name]
+    assert hasattr(bridge, "describe_missing"), "回执桥缺 describe_missing 本地副本"
+    assert describe_missing(text) == bridge.describe_missing(text), f"两份提示文案在 {name!r} 上不一致"
+
+
 def test_state_manager_compat_view_shares_the_same_groups():
     """`TASK_RESULT_REQUIRED_SECTION_GROUPS` 只是兼容视图，不得成为第二套判据。"""
     view = StateManager.TASK_RESULT_REQUIRED_SECTION_GROUPS

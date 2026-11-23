@@ -179,6 +179,23 @@ def missing_result_sections(text: str) -> list[str]:
     return missing
 
 
+def describe_missing(text: str) -> str:
+    """给错误信息用的一句话：缺哪组、可用什么标题、已满足哪组。
+
+    文案必须与 `ai_collab/result_file_contract.py` 的同名函数**逐字一致**
+    （tests/unit/test_result_file_contract.py 强制），否则同一个文件在写入门禁
+    和回执门禁会看到两套建议（台账 N88）。
+    """
+    headings = [_NUMBERING_RE.sub("", m.group(2).strip()).strip() for m in _HEADING_RE.finditer(text or "")]
+    parts = []
+    for label, keywords in SECTION_GROUPS:
+        if any(_heading_matches(h, keywords) for h in headings):
+            parts.append(f"{label}✓")
+        else:
+            parts.append(f"{label}✗（可用：{'/'.join(keywords[:3])}）")
+    return "须为 H2–H4 标题：" + "，".join(parts)
+
+
 def read_json(path: Path, default: Any) -> Any:
     if not path.exists():
         return default
@@ -222,7 +239,7 @@ def check_result_file(workspace: Path, task: dict[str, Any]) -> str | None:
         return f"result_file is empty: {rel}"
     missing = missing_result_sections(text)
     if missing:
-        return f"result_file missing sections: {missing}"
+        return f"result_file missing sections: {missing}; {describe_missing(text)}；契约见 PROTOCOL §7.4"
     return None
 
 

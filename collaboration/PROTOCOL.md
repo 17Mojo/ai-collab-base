@@ -453,6 +453,58 @@ python3 -m ai_collab.cli tasks migrate-identity   # 只读审计
 `ai_collab/state_manager.py` 的 `TASK_RESULT_REQUIRED_SECTION_GROUPS` 只是
 `SECTION_GROUPS` 的兼容视图，不再是独立判据。
 
+#### 7.4.2 撞上去了怎么办（2026-11-23 补，台账 N88）
+
+**写之前先自检**，别等 `receipt` 最后一步被拦：
+
+```bash
+python3 -m ai_collab.cli tasks check-result --file collaboration/results/RESULT_<TASK-ID>.md
+```
+
+齐备返回 `0`，缺段返回 `1` 并列出缺哪组、每组可用哪些标题。可直接挂进交付前的检查链。
+
+**最小骨架**（照抄可过，四段齐全 + 状态行）：
+
+```markdown
+# RESULT — <任务标题>
+
+- **状态**: completed
+
+## 执行命令
+
+（逐条列出实际执行的命令）
+
+## 验证结果
+
+（每条验收命令的真实输出）
+
+## 风险
+
+（遗留风险与影响面）
+
+## 回滚
+
+（出问题时的回退方式）
+```
+
+**两个门禁现在的报错长这样**（2026-11-23 起，此前只说缺什么）：
+
+```
+任务结果门禁失败: TASK-X; result_file missing sections=[风险,回滚];
+须为 H2–H4 标题：执行命令✓，验证结果✓，风险✗（可用：风险/risk），回滚✗（可用：回滚/rollback）；
+契约见 PROTOCOL §7.4（ai_collab/result_file_contract.py）；
+可先用 `python3 -m ai_collab.cli tasks check-result --file <path>` 预检
+```
+
+**三个高频误判**（判据形状见 7.4.1，这里只点人）：
+
+| 你以为 | 实际 |
+|---|---|
+| 正文写「风险：无」就算风险段 | ❌ 必须是 H2–H4 **标题** |
+| 必须写四个独立标题 | ✅ `## 风险与回滚` 一节同时满足两组 |
+| `## 4. 执行命令` 这种编号标题不算 | ✅ 算，前导编号会被剥掉再匹配 |
+| 「验证结果」和「测试结论」得分开写 | ✅ 两者任一即可，小节/独立段都行 |
+
 ---
 
 ## 八、任务流转

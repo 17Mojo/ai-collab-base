@@ -27,7 +27,7 @@ from .identity import (
     normalize_session_id,
     resolve_identity,
 )
-from .result_file_contract import SECTION_GROUPS
+from .result_file_contract import SECTION_GROUPS, describe_missing
 from .result_file_contract import missing_sections as missing_result_sections
 
 T = TypeVar("T")
@@ -1915,7 +1915,12 @@ class StateManager:
 
         if missing_sections:
             missing_label = ",".join(missing_sections)
-            raise ValueError(f"任务结果门禁失败: {task_id}; result_file missing sections=[{missing_label}]")
+            # N88：只报「缺什么」不够，还要报「怎么改」+ 去哪看规则。
+            raise ValueError(
+                f"任务结果门禁失败: {task_id}; result_file missing sections=[{missing_label}]; "
+                f"{describe_missing(content)}；契约见 PROTOCOL §7.4（ai_collab/result_file_contract.py）；"
+                f"可先用 `python3 -m ai_collab.cli tasks check-result --file {result_file}` 预检"
+            )
 
         # 否定信号判据与章节契约无关，仍用小写全文匹配。
         lowered = content.lower()

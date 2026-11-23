@@ -1079,6 +1079,44 @@ def cmd_check(args):
         return 0
 
 
+def cmd_tasks_check_result(args) -> int:
+    """预检结果文件四段契约（PROTOCOL §7.4，台账 N88）。
+
+    存在的理由：缺段的报错原本只在 `receipt` 最后一步出现，且只说缺什么、
+    不说怎么改。作者在写作时就能自查，比在链路末端被拦便宜得多。
+    """
+    from ..result_file_contract import describe_missing, missing_sections
+
+    raw = str(getattr(args, "file", "") or "").strip()
+    if not raw:
+        print("用法: python3 -m ai_collab.cli tasks check-result --file <path>")
+        return 1
+
+    target = Path(raw).expanduser()
+    if not target.is_absolute():
+        target = Path(os.path.abspath(getattr(args, "workspace", None) or os.getcwd())) / target
+    if not target.exists():
+        print(f"文件不存在: {target}")
+        return 1
+    try:
+        text = target.read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"无法读取: {target}; error={exc}")
+        return 1
+
+    missing = missing_sections(text)
+    if not missing:
+        print(f"结果文件契约检查通过: {target}")
+        print(f"  {describe_missing(text)}")
+        return 0
+
+    print(f"结果文件缺段: {', '.join(missing)}")
+    print(f"  {describe_missing(text)}")
+    print("  契约: PROTOCOL §7.4 / ai_collab/result_file_contract.py")
+    print("  提示: 「风险与回滚」合并成一节也算满足两组；「验证结果」可用「测试结论」替代")
+    return 1
+
+
 def cmd_tasks(args):
     """任务管理"""
     _set_workspace_env(args.workspace)
@@ -1354,6 +1392,9 @@ def cmd_tasks(args):
             print("  legacy branch eliminated: no")
         if report["invalid_after_migration_count"] > 0:
             return 1
+
+    elif cmd == "check-result":
+        return cmd_tasks_check_result(args)
 
     elif cmd == "update":
         if not args.task_id:
@@ -5248,6 +5289,7 @@ def main():
             "takeover",
             "repair-assignee",
             "validate-contract",
+            "check-result",
             "audit-result-consistency",
             "migrate-contract",
             "migrate-identity",
@@ -5294,6 +5336,7 @@ def main():
     tasks_parser.add_argument("--support-skills", nargs="*", help="支持技能列表")
     tasks_parser.add_argument("--acceptance-commands", nargs="*", help="验收命令列表")
     tasks_parser.add_argument("--result-file", help="结果文件路径")
+    tasks_parser.add_argument("--file", help="待预检的结果文件路径（check-result 专用，PROTOCOL §7.4）")
     tasks_parser.add_argument("--session-id", help="执行会话标识（PROTOCOL §7.3 身份字段）")
     tasks_parser.add_argument("--model-id", help="执行模型标识（PROTOCOL §7.3 身份字段）")
     tasks_parser.add_argument("--report", help="审计报告路径（audit-result-consistency 专用）")

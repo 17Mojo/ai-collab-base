@@ -106,7 +106,13 @@ def missing_sections(text: str) -> list[str]:
 
 
 def describe_missing(text: str) -> str:
-    """给错误信息用的一句话，含每组接受的同义词，便于执行者一次改对。"""
+    """给错误信息用的一句话：缺哪组、可用什么标题、已满足哪组。
+
+    **两个门禁都必须用它**（台账 N88）。此前它写好了却没人调用，于是撞门禁的人
+    只看到 `missing sections=[验证结果,风险,回滚]`——不知道「必须是标题」「风险可以
+    和回滚合并」「验证结果可用测试结论替代」，只能去全仓翻规则。
+    回执桥 `scripts/agent_receipt_bridge.py` 保留同名本地副本，文案必须逐字一致。
+    """
     got = satisfied_sections(text)
     parts = []
     for label, keywords in SECTION_GROUPS:
@@ -114,4 +120,4 @@ def describe_missing(text: str) -> str:
             parts.append(f"{label}✓")
         else:
             parts.append(f"{label}✗（可用：{'/'.join(keywords[:3])}）")
-    return "，".join(parts)
+    return "须为 H2–H4 标题：" + "，".join(parts)
