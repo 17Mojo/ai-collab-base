@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-23T18:50:00",
+  "updated_at": "2026-11-23T19:07:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -1871,41 +1871,43 @@
     },
     {
       "id": "N92",
-      "status": "open",
+      "status": "closed",
       "priority": "P2",
       "category": "扩展 UI / 设置消费",
       "title": "设置页的平台开关与日志开关没有任何消费方：点了保存也不生效",
       "reader": "① 关了「腾讯元宝」却发现并发共创照样发给元宝的人 —— 以为设置丢失，其实无人读取；② 想加「按平台开关过滤」的人 —— 先知道 `isPlatformEnabled` 已写好但零调用，别重写一遍；③ 决定「要不要真的阻断」的产品决策者 —— 这是行为变更，不是 bug 修复。",
       "where": [
-        "chrome-extension/src/background/settings-handler.js:72（isPlatformEnabled 定义）",
-        "chrome-extension/src/background/settings-handler.js:94（仅导出，无调用方）",
-        "chrome-extension/public/settings.js:38-46（写入 platforms.*）",
-        "chrome-extension/src/background/settings-handler.js:19-23（DEFAULT_SETTINGS.logging）"
+        "chrome-extension/public/settings-shared.js（新增，唯一事实源）",
+        "chrome-extension/src/background/settings-handler.js（normalizeSettings / applyExecutionSettings / isPlatformEnabled）",
+        "chrome-extension/src/background/multi-platform-executor.js:219-227（partitionByEnabled 剔除）",
+        "chrome-extension/src/background/service-worker.js:340（EXECUTE_MULTI_PLATFORM 传 platforms）",
+        "chrome-extension/public/settings.js（import 共享模块）"
       ],
-      "detail": "## 事实\n\n- `isPlatformEnabled(platformId)` 全仓**只有定义与导出两处**，没有任何调用点 ⇒ 平台开关只写进 `chrome.storage.sync`，不参与任何判定。\n- `logging.enabled` / `logging.verbose` 全仓**零引用** ⇒ 两个日志开关同样无消费方。\n- 真正被消费的只有执行参数：`settings-handler.js:61-63` 把 `retries / retryDelay / timeout` 写进 `packExecutor.options`。\n- `platformKey` 推导本身也不可靠：`platformId.replace('.','').replace('com','').replace('google','')` —— 对 `chatglm.cn` 会得到 `chatglmcn`。因为零调用，目前是潜伏雷。\n\n## 为什么现在更危险\n\nN91 之前开关不可见，用户根本点不到；**N91 修好后开关显形可点**，于是变成「看起来能配、实际不生效」，比之前更容易误判。\n\n## 可能的修法（未采纳，需产品决策）\n\n1. 最小：在 `multi-platform-executor` / `pack-executor` 选目标前调 `isPlatformEnabled`，并修 `platformKey` 推导（用显式映射表）。\n2. 或者：把开关从设置页移除，避免「假开关」。\n\n两条差别很大：1 是行为变更（用户关掉某站后真的不再发送），2 是范围收缩。**本轮不擅自选**。",
-      "fix": "",
+      "detail": "## 事实\n\n- `isPlatformEnabled(platformId)` 全仓**只有定义与导出两处**，没有任何调用点 ⇒ 平台开关只写进 `chrome.storage.sync`，不参与任何判定。\n- `logging.enabled` / `logging.verbose` 全仓**零引用** ⇒ 两个日志开关同样无消费方。\n- 真正被消费的只有执行参数：`settings-handler.js:61-63` 把 `retries / retryDelay / timeout` 写进 `packExecutor.options`。\n- `platformKey` 推导本身也不可靠：`platformId.replace('.','').replace('com','').replace('google','')` —— 对 `chatglm.cn` 会得到 `chatglmcn`。因为零调用，目前是潜伏雷。\n\n## 为什么现在更危险\n\nN91 之前开关不可见，用户根本点不到；**N91 修好后开关显形可点**，于是变成「看起来能配、实际不生效」，比之前更容易误判。\n\n## 可能的修法（未采纳，需产品决策）\n\n1. 最小：在 `multi-platform-executor` / `pack-executor` 选目标前调 `isPlatformEnabled`，并修 `platformKey` 推导（用显式映射表）。\n2. 或者：把开关从设置页移除，避免「假开关」。\n\n两条差别很大：1 是行为变更（用户关掉某站后真的不再发送），2 是范围收缩。**本轮不擅自选**。\n\n## 收口时补的事实\n\n- 日志开关组按 N91 记录的「零消费方」结论**直接删除**（而不是接上消费方）：它没有对应实现，留着仍是假开关。\n- 设置页新增一行 scope 提示（`data-testid=\"platform-scope-hint\"`）：说明开关只作用于「多平台共创的自动目标」，手动运行 Pack 不受影响——避免 A 线的行为变更被误读成 bug。",
+      "fix": "**走 A 线（开关真生效）**，改动四处：\n\n1. 新增 `chrome-extension/public/settings-shared.js` 作为唯一事实源：`EXECUTION_LIMITS` / `PLATFORM_TOGGLES`（10 个，含 deepseek）/ `DEFAULT_PLATFORM_FLAGS` / `normalizePlatformId`（显式 hostname 别名表）/ `isPlatformEnabled`（未知键 **fail-open** 放行）/ `partitionByEnabled` / `clampInt` / `validateExecutionInput`。设置页（页面侧直接 import）与 Service Worker（构建期内联）消费同一份。\n2. `settings-handler.js` 删掉自己那张 3 平台表，改从共享模块取；`normalizeSettings()` 补齐 platforms，`applyExecutionSettings()` 成为执行参数的**唯一**消费点。\n3. `multi-platform-executor.executeAll()` 在 `platformIds` 过滤之后追加 `partitionByEnabled` 剔除，并在两个 return 上都带 `skippedDisabledPlatforms`；`executeFullWorkflow` 遇「全被停用」时给出可执行的错误文案而不是「后端无响应」。\n4. `service-worker.js` 的 `EXECUTE_MULTI_PLATFORM` 显式传 `platforms`（修复前根本没传，执行器拿不到开关）。\n\n**刻意不动** `SEND_TO_AI` 手动路径：`pack-executor` 一条 SEND_TO_AI 会级联发所有已登录平台，在那里拦会让「关掉 A 站」变成「Pack 在 B 站也发不出去」。\n\n验证：真机设置页 `sliders=10 / visibleSliders=10 / deepseek=1 / loggingGroup=0 / errs=[]`；`tests/settings-shared.test.mjs` 19 条含 3 条行为测试（停用平台收不到任何消息、全停用零发送、未登记平台照常执行）。",
       "created_at": "2026-11-23T18:40:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:07:00"
     },
     {
       "id": "N93",
-      "status": "open",
+      "status": "closed",
       "priority": "P2",
       "category": "扩展 UI / 文案与行为不符",
       "title": "Pack 编辑器「导出选中」实际导出全部自定义 Pack，且界面没有任何选择控件",
       "reader": "① 以为只导出了勾选那几个包、结果拿到全部的人 —— 可能把不该外发的 Pack 一起导出去；② 想补「多选」的人 —— 注意函数注释已自认是占位实现。",
       "where": [
-        "chrome-extension/public/pack-editor.js:392-395（getSelectedPackIds 注释：目前实现：返回所有自定义 Pack）",
-        "chrome-extension/public/pack-editor.html:662（按钮文案 📤 导出选中）"
+        "chrome-extension/public/pack-editor.js:418-429（getSelectedPackIds 读勾选）",
+        "chrome-extension/public/pack-editor.js:130-150（createPackCard 前置勾选框）",
+        "chrome-extension/public/pack-editor.html:662（按钮文案：📤 导出选中）"
       ],
       "detail": "`getSelectedPackIds()` 完全不看用户选择，直接 `cachedPacks.filter(p => !p.isDefault)`；而 Pack 列表项也没有 checkbox/多选态。于是：\n\n- 只有 1 个自定义 Pack 时，「导出选中」== 「导出全部自定义」，**看不出异常**；\n- 有多个自定义 Pack 时，用户无法只导其中一个，且文案仍在承诺「选中」。\n\n空态兜底是好的：0 个自定义时提示「请先选择 Pack」并中止。",
-      "fix": "",
+      "fix": "`createPackCard()` 前置一个 `input.pack-select` 勾选框（默认 Pack 置灰并给 title 说明为什么不参与），`getSelectedPackIds()` 改为读 `.pack-select:checked` → `closest('.pack-card').dataset.packId`。\n\n验证（真机点按）：不勾选点「导出选中」→ `#statusBar` = 「请先选择 Pack」；勾选 1 个 → 导出的 JSON 里 `packs[].metadata.pack_id` 恰好等于勾上的那一个（截获 blob 比对，不是只看「导出成功」文案）。",
       "created_at": "2026-11-23T18:40:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:07:00"
     },
     {
       "id": "N94",
-      "status": "open",
+      "status": "closed",
       "priority": "P2",
       "category": "扩展 UI / 可访问性与反馈",
       "title": "popup 的 Pack 项既不能用键盘选中，也没有持久选中态",
@@ -1916,13 +1918,13 @@
         "chrome-extension/public/popup.html:54（.pack-item:focus-visible 死样式）"
       ],
       "detail": "实测（Playwright 点按 + DOM 读取）：\n\n- `packItemKeyboard = { tabIndex: -1, role: null, tabbable: false }` ⇒ 键盘无法聚焦，`:focus-visible` 永不触发。\n- 点击 Pack 后 `.pack-item.selected` 计数 = **0** ⇒ 没有持久选中态；反馈只有 `#status` 的「已选 xxx，填写输入后运行」。\n- 其余流程正常：面板从 hidden 变可见、2 个输入框渲染、运行按钮由隐藏变可见、必填标记 `*` 正确（1 个必填）。\n\n修法很小：`li.tabIndex = 0` + `role=\"option\"` + `aria-selected`，`selectPack` 里切 class，配 `.pack-item.selected` 样式；键盘 Enter/Space 绑同一 handler。",
-      "fix": "",
+      "fix": "`li.tabIndex=0` + `role=\"option\"` + `aria-selected`，`#packList` 加 `role=\"listbox\"`；`keydown` 绑 Enter/Space（`preventDefault` 防页面滚动），`markSelectedPack()` 统一切 `.selected` 与 `aria-selected`；`selectPack()` 入口即调用它，所以鼠标与键盘走同一条状态路径。新增 `.pack-item.selected` 样式（底色 + 左侧 3px 色条 + 名称后追加「· 已选」）。\n\n真机验证：`listRole=listbox / tabIndex=0 / role=option / aria-selected false→true / .pack-item.selected=1 / 输入面板打开`。\n\n**未覆盖**：真实 profile 里只有 1 个 Pack，所以「空格键在第二个 Pack 上转移选中态」这条没能实测（脚本分支因 `packs>1` 不成立而跳过）。代码路径与 Enter 完全一致，但没有真机证据，不当成已验证。",
       "created_at": "2026-11-23T18:40:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:07:00"
     },
     {
       "id": "N95",
-      "status": "open",
+      "status": "closed",
       "priority": "P2",
       "category": "扩展 UI / 输入校验",
       "title": "设置页数值输入无校验：执行超时声明 max=300，填 999 照样保存并生效",
@@ -1933,9 +1935,9 @@
         "chrome-extension/src/background/settings-handler.js:63（timeout * 1000 直接进 executor）"
       ],
       "detail": "实测：`#timeout` 填 `999` → 点保存 → 重载页面 → 值仍为 `999`（已持久化到 chrome.storage.sync），无任何提示。\n\n`<input type=number max=300>` 只约束箭头步进与 `:invalid` 伪类，`saveSettings()` 既不查 `checkValidity()` 也不 clamp，于是 999 一路进到 `packExecutor.options.timeout = 999000`。\n\n同批字段：`retries` (0–10)、`retry-delay` (100–5000) 同样无校验。空值会写进 `Number('')→0`，等于「重试 0 次」这类静默降级。",
-      "fix": "",
+      "fix": "三层，缺一层都会漏：\n\n1. **读入**：`loadSettings()` 用 `clampInt` 夹存量脏数据（历史存下的 999 不再显示成合法值），并给出「原值 999 超出允许区间，已修正为 300 秒（允许 10–300）」。\n2. **离开输入框**：`clampOnBlur()` 纠偏，并**说出来**——静默把 999 改成 300 比不改更糟。\n3. **保存**：`validateExecutionInput()` 拦住越界/非数字/空值，`未保存：…` 文案常驻（错误状态不再 3 秒自动消失）。\n\n纠偏文案用 `Map` 按字段去重：同一字段可能被纠两次（读入一次、blur 一次），拼在一起像在结巴，留最后一句。保存成功的提示会把未消费的纠偏说明带出来（`✅ 设置已保存（执行超时已调整为 300 秒…）`），否则「已保存」会把提示盖掉——第一版就是这个毛病。\n\n顺带修 `clampInt(\"\")`：`Number(\"\")===0`，清空「重试次数」会得到 0 次（=不重试）而不是回落默认值 3，与 `validateExecutionInput`「空串按没填处理」的口径打架。\n\n真机验证：存量 999 → 显示 300 + 提示；填 999 保存 → `✅ 设置已保存（执行超时已调整为 300 秒（允许 10–300））`，重载仍 300；`validateExecutionInput({999})` → `ok=false`。",
       "created_at": "2026-11-23T18:40:00",
-      "closed_at": null
+      "closed_at": "2026-11-23T19:07:00"
     },
     {
       "id": "N96",
@@ -1967,6 +1969,36 @@
       "fix": "",
       "created_at": "2026-11-23T18:40:00",
       "closed_at": null
+    },
+    {
+      "id": "N98",
+      "status": "closed",
+      "priority": "P2",
+      "category": "扩展 UI / 注入面",
+      "title": "Pack 编辑器用 innerHTML 拼 Pack 名称与描述：导入外部 Pack 即可注入标记",
+      "reader": "① 会收到别人给的 .json Pack 文件的人 —— 文件名/描述是外部输入，直接进 innerHTML 就能在里面放标记；② 之后在 pack-editor / popup 里继续写 innerHTML 的人 —— 先看这里的做法（createElement + textContent）。",
+      "where": [
+        "chrome-extension/public/pack-editor.js（createPackCard，已改为 DOM 构建）"
+      ],
+      "detail": "`createPackCard()` 原来拼模板字符串，`meta.pack_name` / `meta.description` 原样落进 `innerHTML`。Pack 可以从外部 JSON 导入（`IMPORT_PACKS` 没有对名称做转义约束），于是「导入一个别人给的 Pack」就等于让对方的字符串进 DOM 解析器。\n\n同一轮修 N93 时顺手改掉：卡片改为 `createElement` + `textContent` 组装，名称/描述不再经过 HTML 解析。",
+      "fix": "`createPackCard()` 全量改为 DOM 构建（`document.createElement` + `textContent`），勾选框、信息块、动作按钮都用 `append()` 组装；不再有 `innerHTML` 参与外部字符串。",
+      "created_at": "2026-11-23T19:05:00",
+      "closed_at": "2026-11-23T19:07:00"
+    },
+    {
+      "id": "N99",
+      "status": "closed",
+      "priority": "P1",
+      "category": "测试门禁 / 尺子口径",
+      "title": "public/ 语法门禁只用 CommonJS 解析器：任何 ES module 页面脚本都会假红",
+      "reader": "① 以后想把 public/ 下的页面脚本改成 ESM（import 共享模块）的人 —— 改完门禁就红，而红的原因不是写错，是门禁只认 CJS；② 反过来想「用门禁红不红判断代码对不对」的人 —— 这条就是「尺子不适用于被测对象」的实例。",
+      "where": [
+        "chrome-extension/tests/extension-wiring.test.mjs:1071-1094（语法门禁，已按写法选解析器）"
+      ],
+      "detail": "`new vm.Script(source)` 只按 CommonJS 解析。N92 把 `public/settings.js` 改成 ES module（要 import 与 Service Worker 共用的 `settings-shared.js`）之后，门禁报 `settings-shared.js: Unexpected token 'export'` / `settings.js: Cannot use import statement outside a module` —— **代码没错，是尺子用错了**。\n\n这类假红最坏的结果不是红，是让人为了变绿去退掉正确设计。",
+      "fix": "门禁按写法选解析器：有顶层 `import`/`export` 的复制成 `.mjs` 交给 `node --check`（只解析不执行），其余仍走 `vm.Script` 快路径。同时补一条配套不变量：用 import/export 的 public 脚本必须以 `type=\"module\"` 被引入——否则浏览器里是白屏，而构建与语法门禁都看不出来。\n\n变异反证：往 `settings-shared.js` 尾部注入 `export const broken = (;`、并把 settings.html 的 `type=\"module\"` 摘掉，两条门禁分别转红；还原后复绿。",
+      "created_at": "2026-11-23T19:05:00",
+      "closed_at": "2026-11-23T19:07:00"
     }
   ]
 }

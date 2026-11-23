@@ -56,6 +56,20 @@
       outline-offset: 2px;
     }
 
+    /* N94：持久选中态。此前只设了 JS 变量、没有任何视觉反馈，
+       有多个 Pack 时用户无法判断当前选的是哪个。 */
+    .pack-item.selected {
+      background: #0f3460;
+      box-shadow: inset 3px 0 0 #e94560;
+    }
+
+    .pack-item.selected .pack-name::after {
+      content: " · 已选";
+      color: #e94560;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
     .pack-name {
       font-weight: 500;
       margin-bottom: 4px;
@@ -251,7 +265,7 @@
   </header>
 
   <main class="content">
-    <ul class="pack-list" id="packList" data-testid="pack-list">
+    <ul class="pack-list" id="packList" data-testid="pack-list" role="listbox" aria-label="Pack 列表">
       <!-- Pack 列表将由 JS 动态填充 -->
       <li class="pack-item">
         <div class="pack-name">加载中...</div>

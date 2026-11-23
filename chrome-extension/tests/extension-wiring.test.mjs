@@ -57,7 +57,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -1079,16 +1080,66 @@ test("public/ 下的脚本必须语法正确（构建是原样复制的，语法
   assert.ok(files.length > 0, "public/ 下应当有脚本");
 
   const broken = [];
-  for (const file of files) {
-    const source = readFileSync(join(EXT_ROOT, "public", file), "utf-8");
-    try {
-      new vm.Script(source, { filename: file });
-    } catch (error) {
-      broken.push(`${file}: ${error.message}`);
+  // `vm.Script` 只按 CommonJS 解析。设置页从 N92 起是 ES module（要 import
+  // 与 Service Worker 共用的 `settings-shared.js`），用 CJS 解析器去查它
+  // 必然报 "Unexpected token 'export'"——那不是语法错，是尺子用错了。
+  // 所以按写法选解析器：有顶层 import/export 的复制成 .mjs 交给
+  // `node --check`（只解析、不执行），其余仍走 vm.Script 的快路径。
+  const scratch = mkdtempSync(join(tmpdir(), "public-syntax-"));
+  try {
+    for (const file of files) {
+      const source = readFileSync(join(EXT_ROOT, "public", file), "utf-8");
+      if (/^\s*(import|export)\b/m.test(source)) {
+        const temp = join(scratch, `${file}.mjs`);
+        writeFileSync(temp, source);
+        const run = spawnSync(process.execPath, ["--check", temp], { encoding: "utf-8" });
+        if (run.status !== 0) {
+          const line =
+            (run.stderr || "")
+              .split("\n")
+              .map((l) => l.trim())
+              .find((l) => /^[A-Za-z]*Error:/.test(l)) || "模块解析失败";
+          broken.push(`${file}: ${line.replace(/^[A-Za-z]*Error:\s*/, "")}`);
+        }
+        continue;
+      }
+      try {
+        new vm.Script(source, { filename: file });
+      } catch (error) {
+        broken.push(`${file}: ${error.message}`);
+      }
     }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
 
   assert.deepEqual(broken, [], "这些脚本语法有错：" + broken.join("；"));
+});
+
+test('用 import/export 的 public 脚本必须以 type="module" 引入', () => {
+  // 语法正确还不够：`<script src="settings.js">`（没写 type="module"）在
+  // 浏览器里是「Cannot use import statement outside a module」，
+  // 页面直接白屏——而构建、语法门禁都看不出来。
+  const htmls = readdirSync(join(EXT_ROOT, "public")).filter((f) => f.endsWith(".html"));
+  assert.ok(htmls.length > 0, "public/ 下应当有页面");
+
+  const problems = [];
+  for (const html of htmls) {
+    const text = readFileSync(join(EXT_ROOT, "public", html), "utf-8");
+    for (const tag of text.matchAll(/<script\b([^>]*)>/gi)) {
+      const attrs = tag[1];
+      const src = /src\s*=\s*"([^"]+)"/i.exec(attrs)?.[1];
+      if (!src || !src.endsWith(".js")) continue;
+      const file = join(EXT_ROOT, "public", src.split("/").pop());
+      if (!existsSync(file)) continue;
+      const isModule = /^\s*(import|export)\b/m.test(readFileSync(file, "utf-8"));
+      if (isModule && !/type\s*=\s*"module"/i.test(attrs)) {
+        problems.push(`${html} 引入 ${src} 时少了 type="module"`);
+      }
+    }
+  }
+
+  assert.deepEqual(problems, [], problems.join("；"));
 });
 
 // ─────────────────────────────────────────────────────────────────────

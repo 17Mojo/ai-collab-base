@@ -451,6 +451,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               platformIds: message.platformIds,
               timeout: message.timeout,
               soulProfile: message.soulProfile || "dongyuhui",
+              // N92：设置页的平台开关必须真的能拦住发送。这里显式传下去，
+              // 而不是让执行器去摸 globalThis —— 单一入口，可测。
+              platforms: (globalThis.settingsHandler?.get?.() || {}).platforms || {},
             },
           );
           sendResponse({

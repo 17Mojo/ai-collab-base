@@ -174,6 +174,11 @@ async function loadPacks() {
         const li = document.createElement('li');
         li.className = unrecognized ? 'pack-item pack-unrecognized' : 'pack-item';
         li.dataset.id = id;
+        // N94：列表项此前 tabIndex=-1、无 role ⇒ 键盘永远选不到 Pack，
+        // `.pack-item:focus-visible` 也就成了永不生效的死样式。
+        li.tabIndex = 0;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
         if (unrecognized) li.dataset.unrecognized = 'true';
         const nameEl = document.createElement('div');
         nameEl.className = 'pack-name';
@@ -244,6 +249,7 @@ let selectedRequiredFields = [];
 
 async function selectPack(packId) {
   selectedPackId = packId;
+  markSelectedPack(packId);
 
   try {
     const result = await chrome.storage.local.get('packs');
@@ -317,6 +323,24 @@ packList.addEventListener('click', (e) => {
     selectPack(item.dataset.id);
   }
 });
+
+// N94：同一动作要有键盘等价物（Enter / Space），否则「点按才算数」等于排除键盘用户
+packList.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const item = e.target.closest('.pack-item');
+  if (!item || !item.dataset.id) return;
+  e.preventDefault(); // Space 默认会滚动 popup
+  selectPack(item.dataset.id);
+});
+
+/** 把选中态同步到 DOM：一个 .selected，其余清掉。 */
+function markSelectedPack(packId) {
+  for (const item of packList.querySelectorAll('.pack-item')) {
+    const on = item.dataset.id === packId;
+    item.classList.toggle('selected', on);
+    item.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+}
 
 runPackBtn?.addEventListener('click', async () => {
   if (!selectedPackId) return;

@@ -21,6 +21,7 @@ import {
   resolvePlatformAdapters,
 } from "./multi-platform-targets.js";
 import MultiPlatformBackendClient from "./multi-platform-backend-client.js";
+import { partitionByEnabled } from "../../public/settings-shared.js";
 
 /** 单站默认等待上限：与慢站的 180s 例外表对齐，别再静默落回 60s。 */
 export const MULTI_PLATFORM_DEFAULT_TIMEOUT = 180000;
@@ -198,8 +199,13 @@ class MultiPlatformExecutor {
 
   /**
    * 阶段 1：并发注入 + 收集真实回复。
+   *
+   * 平台筛选有两道：`platformIds`（调用方明确要哪几个）与 `platforms`
+   * （设置页的平台开关）。后者是 N92 的修复点——修复前开关只被写进 storage、
+   * 没有任何消费方，用户关掉某站后照样会发过去。
+   *
    * @param {string} content
-   * @param {{timeout?: number, platformIds?: string[]}} [options]
+   * @param {{timeout?: number, platformIds?: string[], platforms?: Record<string, boolean>}} [options]
    * @param {Array<object>|null} [preFilteredTabs]
    * @returns {Promise<object>}
    */
@@ -209,6 +215,17 @@ class MultiPlatformExecutor {
       const wanted = new Set(options.platformIds);
       platformTabs = platformTabs.filter((t) => wanted.has(t.platformId));
     }
+
+    // 设置页停用的平台在这里被剔除，并单独回报，便于 UI 说清「为什么少了几个」
+    const { enabled, disabled } = partitionByEnabled(
+      options.platforms,
+      platformTabs.map((t) => t.platformId),
+    );
+    if (disabled.length > 0) {
+      const keep = new Set(enabled);
+      platformTabs = platformTabs.filter((t) => keep.has(t.platformId));
+    }
+
     if (!String(content || "").trim()) {
       throw new Error("多平台执行需要非空 prompt");
     }
@@ -219,6 +236,7 @@ class MultiPlatformExecutor {
         failed: 0,
         aiResponses: [],
         failedPlatforms: [],
+        skippedDisabledPlatforms: disabled,
       };
     }
 
@@ -236,6 +254,7 @@ class MultiPlatformExecutor {
       failed: failedPlatforms.length,
       aiResponses,
       failedPlatforms,
+      skippedDisabledPlatforms: disabled,
       duration: Date.now() - startTime,
       injectResult,
       _debug: Array.from(this.executionStatus.entries()).map(([tabId, status]) => ({
@@ -258,6 +277,12 @@ class MultiPlatformExecutor {
     const platformExecution = await this.executeAll(topic, config);
 
     if (!platformExecution.aiResponses.length) {
+      const disabled = platformExecution.skippedDisabledPlatforms || [];
+      if (disabled.length > 0 && platformExecution.totalPlatforms === 0) {
+        throw new Error(
+          `所选平台均已在设置页停用（${disabled.join("、")}）：要么在设置里重新启用，要么换一组平台再试`,
+        );
+      }
       const detail = platformExecution.failedPlatforms
         .map((f) => `${f.platform}: ${f.error}`)
         .join("；");

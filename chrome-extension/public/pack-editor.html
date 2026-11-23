@@ -93,6 +93,20 @@
       flex: 1;
     }
 
+    /* N93：每个自定义 Pack 一个勾选框，「导出选中」才有真实选择集 */
+    .pack-select {
+      width: 16px;
+      height: 16px;
+      margin-right: 10px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .pack-select:disabled {
+      cursor: not-allowed;
+      opacity: 0.35;
+    }
+
     .pack-info h3 {
       font-size: 14px;
       margin-bottom: 4px;

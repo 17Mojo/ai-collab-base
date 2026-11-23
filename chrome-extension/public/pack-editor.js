@@ -135,19 +135,45 @@ function createPackCard(pack) {
   card.className = 'pack-card';
   card.dataset.packId = packId;
 
-  card.innerHTML = `
-    <div class="pack-info">
-      <h3>${meta.pack_name || meta.name || packId}</h3>
-      <p>${meta.description || '无描述'}</p>
-      <span class="pack-badge ${isDefault ? 'default' : 'user'}">
-        ${isDefault ? '默认' : '自定义'}
-      </span>
-    </div>
-    <div class="pack-actions">
-      <button class="edit-btn">编辑</button>
-      ${!isDefault ? '<button class="delete-btn">删除</button>' : ''}
-    </div>
-  `;
+  // N93：自定义 Pack 带勾选框，「导出选中」才有真实的选中集合。
+  // 默认 Pack 不允许导出（与既有 getSelectedPackIds 的口径一致），勾选框置灰说明原因。
+  const select = document.createElement('input');
+  select.type = 'checkbox';
+  select.className = 'pack-select';
+  select.dataset.testid = `pack-select-${packId}`;
+  select.disabled = !!isDefault;
+  select.title = isDefault ? '默认 Pack 不参与「导出选中」' : '勾选后可「导出选中」';
+  // 点勾选框不该顺带触发编辑/删除
+  select.addEventListener('click', (e) => e.stopPropagation());
+
+  // N98：这里原来是 innerHTML 拼 pack_name/description —— 与 popup 的 N2 同类注入面
+  // （Pack 作者可控文本被当 HTML 解析）。一律 DOM 构建，文本只走 textContent。
+  const info = document.createElement('div');
+  info.className = 'pack-info';
+
+  const title = document.createElement('h3');
+  title.textContent = meta.pack_name || meta.name || packId;
+  const desc = document.createElement('p');
+  desc.textContent = meta.description || '无描述';
+  const badge = document.createElement('span');
+  badge.className = `pack-badge ${isDefault ? 'default' : 'user'}`;
+  badge.textContent = isDefault ? '默认' : '自定义';
+  info.append(title, desc, badge);
+
+  const actions = document.createElement('div');
+  actions.className = 'pack-actions';
+  const editBtnEl = document.createElement('button');
+  editBtnEl.className = 'edit-btn';
+  editBtnEl.textContent = '编辑';
+  actions.append(editBtnEl);
+  if (!isDefault) {
+    const delBtnEl = document.createElement('button');
+    delBtnEl.className = 'delete-btn';
+    delBtnEl.textContent = '删除';
+    actions.append(delBtnEl);
+  }
+
+  card.append(select, info, actions);
 
   // 编辑按钮事件
   const editBtn = card.querySelector('.edit-btn');
@@ -390,8 +416,16 @@ async function exportSelectedPacks() {
  * 获取选中的 Pack IDs
  */
 function getSelectedPackIds() {
-  // 目前实现：返回所有自定义 Pack
-  return cachedPacks.filter(p => !p.isDefault).map(p => p.metadata?.pack_id);
+  // N93：此前这里是占位实现——无视用户选择，直接返回**全部**自定义 Pack，
+  // 而按钮文案承诺的是「选中」。现在读列表里的勾选框，只导出真正勾上的。
+  const checked = packList.querySelectorAll('.pack-select:checked');
+  const ids = [];
+  for (const box of checked) {
+    const card = box.closest('.pack-card');
+    const id = card?.dataset.packId;
+    if (id) ids.push(id);
+  }
+  return ids;
 }
 
 /**
