@@ -1719,19 +1719,22 @@
     },
     {
       "id": "N84",
-      "title": "取证文档里的 ack-watchdog CLI 子命令已失效（当前 CLI 只有 ack / ack-remediation）",
-      "status": "open",
+      "title": "取证文档里的 ack-watchdog CLI 子命令已失效（看门狗功能仍在，已收编进聚合步骤）",
+      "status": "closed",
       "priority": "P3",
       "category": "文档口径",
-      "reader": "① 照 RESULT-EXAMPLE3-ACK-E2E-001.md 命令段复现的人 —— 那条 ack-watchdog 会直接报 invalid choice；② 以为看门狗功能被删的人 —— 只是命令入口改名/收编。",
+      "reader": "① 照 RESULT-EXAMPLE3-ACK-E2E-001.md 命令段复现的人 —— 那条 ack-watchdog 会直接报 invalid choice；② 以为看门狗功能被删的人 —— 功能在，只是子命令没了，且现在由 run/dispatch/receipt/daily-report 的聚合步骤自动跑；③ 想用 ack-remediation 顶替看门狗的人 —— 职责完全不同（它只标记 ACK bridge 残留，不重派、不刷新 payload）。",
       "where": [
-        "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-001.md (执行命令段)",
-        "ai_collab/cli/_cli_main.py (子命令表)",
-        "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-003.md (F8 复现留痕)"
+        "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-001.md (执行命令段 + 历史命令残留注记)",
+        "collaboration/results/RESULT-EXAMPLE3-ACK-E2E-003.md (F8 + 入口映射表补注)",
+        "collaboration/guides/CODEARTS_DISPATCH_GUIDE.md (流程图 + 看门狗入口说明)",
+        "ai_collab/cli/_cli_main.py (_generate_reports_and_summaries:182 调 run_ack_watchdog(dry_run=False))",
+        "ai_collab/ack_watchdog.py (run_ack_watchdog，redispatch + _refresh_assignee_payload 仍在)"
       ],
-      "detail": "2026-11-22 复测执行 `python3 -m ai_collab.cli ack-watchdog` 报 `argument command: invalid choice: 'ack-watchdog'`。当前 CLI 子命令表里只有 `ack`、`ack-remediation`（支持 --dry-run / --task-id）与 `run`（串联 dispatch/receipt/benefit）。属历史取证文档命令陈旧，不是看门狗功能消失；协议主链 register → dispatch → ack → receipt 不受影响。",
-      "fix": "把 E2E-001 历史 RESULT 的命令段改为 `ack-remediation` 或 `run`，并注明旧命令失效时间；不追溯改历史结论。",
-      "created_at": "2026-11-22T16:07:01"
+      "detail": "2026-11-22 复测执行 `python3 -m ai_collab.cli ack-watchdog` 报 `argument command: invalid choice: 'ack-watchdog'`。当前 CLI 子命令表里只有 `ack`、`ack-remediation`（支持 --dry-run / --task-id）与 `run`（串联 dispatch/receipt/benefit）。属历史取证文档命令陈旧，不是看门狗功能消失；协议主链 register → dispatch → ack → receipt 不受影响。\n\n## 修复轮补正（2026-11-23，closed）\n\n**上一版把两件事并列了**（「现入口是 ack-remediation 或 run」），容易被读成可互换，实际上职责不同。据代码核准的精确映射：\n\n| 想做的事 | 现入口 | 写回后果 |\n|---|---|---|\n| 真实重派 + 刷新 payload | `cli run` / `dispatch` / `receipt` / `daily-report` 的聚合步骤自动执行 `run_ack_watchdog(dry_run=False)`（`_cli_main.py:182`，命令主路径末尾，非 dry-run 专属分支） | 改 dispatch 状态 + `logs/ack_watchdog_report.json` |\n| 只观测不写回 | `cli sessions health`（`session_health.py:538` 以 `dry_run=True` 调用） | 进 session health 聚合，不改状态 |\n| 审计历史非显式 ACK 残留 | `cli ack-remediation [--dry-run] [--task-id]` | 标记 bridge 残留，**不重派** |\n\n同批命令其余各行实测有效（`ack` / `receipt` / `dispatch` / `sessions health` / `tasks audit-result-consistency`）——只此一条失效。\n\n## 处理原则\n\n历史取证文档**不改写原文命令**（那是当时的执行记录），只在命令块后就地加「历史命令残留」注记并给出精确现入口；活文档 `CODEARTS_DISPATCH_GUIDE.md` 直接改正流程图（活文档不该教死命令）。",
+      "fix": "已修：两份历史 RESULT 加「历史命令残留」注记（不改原文）+ F8 补入口映射表；活指南流程图由 `cli ack-watchdog` 改为「run/dispatch/receipt/daily-report 聚合步骤自动跑 ack watchdog」并注明 ack-remediation 不是替代。未动 `.claude/settings.json` 里的同名权限白名单（无害残留，属宿主工具配置）。",
+      "created_at": "2026-11-22T16:07:01",
+      "closed_at": "2026-11-23T16:55:00"
     },
     {
       "id": "N85",
@@ -1767,6 +1770,22 @@
       "fix": "已修：两条断言改为按 world 分类校验（主脚本唯一 + 时序/去重不变量），并用 manifest 变异反向验证断言有效。",
       "created_at": "2026-11-22T17:50:00",
       "closed_at": "2026-11-22T17:50:00"
+    },
+    {
+      "id": "N87",
+      "title": "dry-run 泄漏：dispatch / run / receipt --dry-run 时聚合步骤仍以 dry_run=False 跑看门狗，会重派并刷新 payload",
+      "status": "open",
+      "priority": "P2",
+      "category": "治理 / dry-run 语义",
+      "reader": "① 用 `--dry-run` 预演、默认「不会改盘」的人 —— 这条会打脸；② 改 `_generate_reports_and_summaries` 的人 —— 它同时服务 4 个命令，加参数要一起改；③ 以为 `--dry-run` 只管 dispatch 一段的人 —— 聚合步骤在命令末尾无条件执行。",
+      "where": [
+        "ai_collab/cli/_cli_main.py (_generate_reports_and_summaries:182 硬编码 run_ack_watchdog(dry_run=False)；调用点 3202 / 3301 / 3629 / 3697)",
+        "ai_collab/cli/_cli_main.py:3240 (dispatch 自身受 args.dry_run 控制)、:3285 (仅门控 autosync)",
+        "ai_collab/ack_watchdog.py:383 / :406 (写回受 dry_run 门控)"
+      ],
+      "detail": "## 怎么发现的\n\n修 N84（`ack-watchdog` 子命令失效）时，需要把「现在谁在跑看门狗」讲准，于是顺着 `_generate_reports_and_summaries` 读调用点，读到 182 行硬编码 `dry_run=False`。\n\n## 证据链（静态代码，未跑端到端）\n\n1. `cmd_dispatch` 在 3240 行把 `args.dry_run` 传给 dispatch 本体，3285 行 `if not bool(args.dry_run)` 只门控 autosync；\n2. 但 3300 行 `_generate_reports_and_summaries(workspace=workspace)` **无条件**执行，在 `return 0` 之前；\n3. 该函数 182 行 `run_ack_watchdog(workspace=workspace_path, dry_run=False)`——不看用户是否 dry-run；\n4. `ack_watchdog` 的写回（383 / 406）确实由 `dry_run` 门控 ⇒ 这里传 False 就是真写。\n\n⇒ `cli dispatch --dry-run` / `run --dry-run` / `receipt --dry-run` 期间，看门狗会真的重派任务、刷新 assignee payload。dry-run 承诺「别动盘」，这一段不遵守。\n\n## 影响边界\n\n- 不破坏数据（重派是幂等设计内动作，且有 `watchdog_redispatch_count` 上限）；\n- 真正的代价是**观测失真**：拿 `--dry-run` 做预演时，磁盘已经被改，事后对比 baseline 会得出错误结论；\n- `daily-report` 无 `--dry-run` 参数，行为不变；`sessions health` 走 `dry_run=True`，不受影响。\n\n## 建议改法（未实施）\n\n1. `_generate_reports_and_summaries(..., watchdog_dry_run: bool = False)`，182 行改为 `dry_run=watchdog_dry_run`；\n2. 四个调用点传 `bool(getattr(args, \"dry_run\", False))`（daily-report 无此参数 → 默认 False，行为不变）；\n3. 单测：monkeypatch `run_ack_watchdog` 为 spy，断言 `--dry-run` 路径透传 `dry_run=True`；\n4. 补一条 tmp workspace 级验证：`dispatch --dry-run` 前后 dispatch state 的内容不变。\n\n未实施原因：属治理主路径行为变更，且 N84 本轮只做文档口径；单独一轮改更干净（先补测试再改）。",
+      "fix": "未修。建议按 detail 的四步执行：加 `watchdog_dry_run` 参数透传 + spy 单测 + tmp workspace 前后对比验证。",
+      "created_at": "2026-11-23T16:50:00"
     }
   ]
 }

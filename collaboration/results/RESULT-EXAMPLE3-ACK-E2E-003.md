@@ -25,6 +25,9 @@ python3 -m ai_collab.cli ack-watchdog
 python3 -m ai_collab.cli tasks audit-result-consistency
 ```
 
+> ⚠️ 上面 `ack-watchdog` 这行本轮**就是失败点**（F8）：报 `invalid choice: 'ack-watchdog'`。
+> 现入口见 F8 补注——不是 `ack-remediation`，而是聚合步骤自动执行。原文命令按取证留痕保留。
+
 ## 验证结果
 
 ### 测试结论
@@ -67,6 +70,15 @@ F8/F9 是本轮新暴露的两个旁支问题，不影响 D3 结论，但需分�
 E2E-001 记录的 `python3 -m ai_collab.cli ack-watchdog` 在当前版本报
 `invalid choice: 'ack-watchdog'`；现有入口是 `ack-remediation`（支持 `--dry-run` / `--task-id`）
 与 `run`（串联 dispatch/receipt/benefit）。属取证文档命令陈旧，不是看门狗功能消失。
+
+**补注（2026-11-23，N84 closed）**：上面这句把两件事并列了，容易误读成「用 `ack-remediation` 顶替看门狗」，
+**两者职责不同**。精确入口关系是：
+
+| 想要 | 现在怎么触发 | 落盘/后果 |
+|---|---|---|
+| 真实重派 + 刷新 payload | 任跑 `cli run` / `cli dispatch` / `cli receipt` / `cli daily-report`——聚合步骤会自动执行 `run_ack_watchdog(dry_run=False)` | 写回 dispatch 状态 + `logs/ack_watchdog_report.json` |
+| 只观测不写回 | `cli sessions health`（内部 `dry_run=True`） | 进 session health 聚合，不改状态 |
+| 审计历史非显式 ACK 残留 | `cli ack-remediation [--dry-run] [--task-id]` | 标记 bridge 残留，**不重派** |
 
 ### F9〔代码缺陷·新发现〕状态头 `in_progress` 会被判 `unparseable_result_header`
 

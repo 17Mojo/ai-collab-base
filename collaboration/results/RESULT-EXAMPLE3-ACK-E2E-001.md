@@ -35,6 +35,16 @@ python3 -m ai_collab.cli ack-watchdog
 python3 -m ai_collab.cli tasks audit-result-consistency
 ```
 
+> ⚠️ **历史命令残留（2026-11-22 复测确认，N84；2026-11-23 补精确入口）**
+> 上面 `ack-watchdog` 这一行**现在会报 `invalid choice: 'ack-watchdog'`**，CLI 子命令表里已无此入口。
+> 看门狗本体没有消失（`ai_collab/ack_watchdog.py::run_ack_watchdog`），它被收编进聚合步骤：
+> `cli run` / `cli dispatch` / `cli receipt` / `cli daily-report` 执行时会**自动**跑一次
+> `run_ack_watchdog(dry_run=False)`，产物 `logs/ack_watchdog_report.json`。
+> 想只观测不写回：`cli sessions health`（内部 `dry_run=True`）。
+> `cli ack-remediation` **不是**看门狗的替代品——它审计并标记历史非显式 ACK bridge 残留，职责不同。
+> 同批命令里其余各行（`ack` / `receipt` / `dispatch` / `tasks audit-result-consistency`）实测仍有效。
+> 原文命令按历史留痕保留，不改写。
+
 ## 验证结果
 
 ### 测试结论

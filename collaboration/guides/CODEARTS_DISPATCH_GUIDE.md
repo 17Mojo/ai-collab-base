@@ -29,13 +29,21 @@
   │      └─ cli receipt ────────► testing → completed
   │
   └─ 若 120s 内无 ACK：
-        cli ack-watchdog ──────► 自动重派 + 刷新 payload
+        cli run / dispatch / receipt / daily-report
+        （聚合步骤自动跑 ack watchdog）
+                               ──► 自动重派 + 刷新 payload
         cli sessions health ───► 干预工单（intervention queue）
         cli sessions codearts-pull
                                ──► CODEARTS_PULL_EVENT_*.md
                                     └─ bridgeCommand（默认投递通道）
                                          └─ CodeArts Doer kernel 收到任务
 ```
+
+> **看门狗入口说明（2026-11-23 校准，台账 N84）**：`cli ack-watchdog` 子命令已不存在，
+> 直接执行会报 `invalid choice`。看门狗本体 `ai_collab/ack_watchdog.py::run_ack_watchdog` 仍在，
+> 由 `cli run` / `dispatch` / `receipt` / `daily-report` 的聚合步骤自动执行（`dry_run=False`，
+> 写 `logs/ack_watchdog_report.json`）；只观测不写回用 `cli sessions health`（内部 dry_run）。
+> `cli ack-remediation` 是审计历史非显式 ACK 残留，**不是**看门狗的替代入口。
 
 一键入口（dispatch + trigger 串起来）：
 
