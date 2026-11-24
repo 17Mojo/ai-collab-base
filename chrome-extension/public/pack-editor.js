@@ -8,6 +8,29 @@ const packList = document.getElementById('packList');
 const packListSection = document.getElementById('packListSection');
 const editorSection = document.getElementById('editorSection');
 const packForm = document.getElementById('packForm');
+
+/**
+ * 把任意值转成「可以安全放进 HTML 文本或属性值」的字符串（N122）
+ *
+ * Pack 内容来自用户导入的 JSON（`IMPORT_PACKS` 只校验 `pack_id` 存在性，不做 schema
+ * 校验），风格内容来自后端 —— 都不是本扩展能信任的输入。此前这些值被直接拼进
+ * `innerHTML` 的模板字符串，于是 `"><img src=x onerror=...>` 会被当 HTML 解析，
+ * **在扩展页面上下文里执行**（那里能读写 `chrome.storage` 与 `chrome.runtime`）。
+ *
+ * N2 修的是 popup 的输入面板、N98 修的是本页的 Pack 卡片，两次都是同类问题；
+ * 步骤区/分支区当时不在排查范围里，所以留到了现在。
+ *
+ * 只转义五个字符就够。`&` 必须**先**处理，否则会把后面转出来的实体再转一遍
+ * （`&lt;` 变成 `&amp;lt;`）。
+ */
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 const statusBar = document.getElementById('statusBar');
 
 const backBtn = document.getElementById('backBtn');
@@ -640,16 +663,16 @@ function createStepCard(step, index) {
 
   card.innerHTML = `
     <div class="step-header">
-      <span class="step-name">${step.name || step.id}</span>
-      <span class="step-type-badge">${stepTypeLabel}</span>
+      <span class="step-name">${esc(step.name || step.id)}</span>
+      <span class="step-type-badge">${esc(stepTypeLabel)}</span>
     </div>
     <div class="step-fields">
-      <input type="text" class="field-input step-id-input" placeholder="步骤 ID" value="${step.id}" data-step="${index}" data-field="id">
-      <input type="text" class="field-input step-name-input" placeholder="步骤名称" value="${step.name || ''}" data-step="${index}" data-field="name">
+      <input type="text" class="field-input step-id-input" placeholder="步骤 ID" value="${esc(step.id)}" data-step="${index}" data-field="id">
+      <input type="text" class="field-input step-name-input" placeholder="步骤名称" value="${esc(step.name || '')}" data-step="${index}" data-field="name">
       <select class="field-input step-type-select" data-step="${index}" data-field="type">
         ${STEP_TYPES.map(t => `<option value="${t.value}" ${step.type === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
       </select>
-      <input type="text" class="field-input step-output-input" placeholder="输出字段" value="${step.output_field || ''}" data-step="${index}" data-field="output_field">
+      <input type="text" class="field-input step-output-input" placeholder="输出字段" value="${esc(step.output_field || '')}" data-step="${index}" data-field="output_field">
     </div>
     <div class="branch-config">
       <div class="branch-header">
@@ -664,11 +687,11 @@ function createStepCard(step, index) {
       <select class="field-input step-next-step-select" data-step="${index}" data-field="next_step">
         <option value="">顺序执行</option>
         <option value="end" ${step.next_step === 'end' ? 'selected' : ''}>结束流程</option>
-        ${currentSteps.map(s => `<option value="${s.id}" ${step.next_step === s.id ? 'selected' : ''}>跳转: ${s.name || s.id}</option>`).join('')}
+        ${currentSteps.map(s => `<option value="${esc(s.id)}" ${step.next_step === s.id ? 'selected' : ''}>跳转: ${esc(s.name || s.id)}</option>`).join('')}
       </select>
       <select class="field-input step-on-error-select" data-step="${index}" data-field="on_error">
         <option value="">无错误处理</option>
-        ${currentSteps.map(s => `<option value="${s.id}" ${step.on_error === s.id ? 'selected' : ''}>错误: ${s.name || s.id}</option>`).join('')}
+        ${currentSteps.map(s => `<option value="${esc(s.id)}" ${step.on_error === s.id ? 'selected' : ''}>错误: ${esc(s.name || s.id)}</option>`).join('')}
       </select>
       <button class="branch-btn delete-step-btn" data-delete-step="${index}">删除步骤</button>
     </div>
@@ -692,13 +715,13 @@ function createBranchItem(stepIndex, branchIndex, branch) {
           ${CONDITION_TYPES.map(c => `<option value="${c.value}" ${branch.condition_type === c.value ? 'selected' : ''}>${c.label}</option>`).join('')}
         </select>
         <select class="branch-select target-step-select" data-step="${stepIndex}" data-branch="${branchIndex}" data-field="target_step">
-          ${currentSteps.map(s => `<option value="${s.id}" ${branch.target_step === s.id ? 'selected' : ''}>→ ${s.name || s.id}</option>`).join('')}
+          ${currentSteps.map(s => `<option value="${esc(s.id)}" ${branch.target_step === s.id ? 'selected' : ''}>→ ${esc(s.name || s.id)}</option>`).join('')}
         </select>
         <button class="branch-btn delete-branch-btn" data-step="${stepIndex}" data-branch="${branchIndex}">删除</button>
       </div>
       ${needsValue ? `
         <div class="branch-row">
-          <input type="text" class="branch-input condition-value-input" placeholder="匹配值" value="${branch.condition_value || ''}" data-step="${stepIndex}" data-branch="${branchIndex}" data-field="condition_value">
+          <input type="text" class="branch-input condition-value-input" placeholder="匹配值" value="${esc(branch.condition_value || '')}" data-step="${stepIndex}" data-branch="${branchIndex}" data-field="condition_value">
           <label style="font-size: 12px; color: var(--pp-text-dim); display: flex; align-items: center; gap: 4px;">
             <input type="checkbox" class="negate-checkbox" ${branch.negate ? 'checked' : ''} data-step="${stepIndex}" data-branch="${branchIndex}" data-field="negate">
             否定
@@ -709,9 +732,9 @@ function createBranchItem(stepIndex, branchIndex, branch) {
         <div class="regex-config">
           <div class="regex-row">
             <input type="text" class="branch-input regex-pattern" placeholder="正则模式 (如: ^SUCCESS:|完成)"
-              value="${branch.regex_config?.pattern || ''}"
+              value="${esc(branch.regex_config?.pattern || '')}"
               data-step="${stepIndex}" data-branch="${branchIndex}" data-regex="pattern">
-            <input type="text" class="branch-input regex-flags" placeholder="标志" value="${branch.regex_config?.flags || 'i'}"
+            <input type="text" class="branch-input regex-flags" placeholder="标志" value="${esc(branch.regex_config?.flags || 'i')}"
               data-step="${stepIndex}" data-branch="${branchIndex}" data-regex="flags">
             <button class="regex-test-btn" data-step="${stepIndex}" data-branch="${branchIndex}">测试</button>
           </div>
@@ -903,8 +926,8 @@ function showRegexTestResult(stepIndex, branchIndex) {
     resultDiv.className = 'regex-test-result visible match';
     outputDiv.innerHTML = `
       ✅ 匹配成功<br>
-      匹配内容: "${result.matchText}"<br>
-      ${Object.keys(result.groups).length > 0 ? `提取字段: ${JSON.stringify(result.groups)}` : ''}
+      匹配内容: "${esc(result.matchText)}"<br>
+      ${Object.keys(result.groups).length > 0 ? `提取字段: ${esc(JSON.stringify(result.groups))}` : ''}
     `;
   } else {
     resultDiv.className = 'regex-test-result visible nomatch';

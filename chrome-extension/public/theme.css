@@ -155,6 +155,49 @@ h1 {
   line-height: 1.3;
 }
 
+/* ── 页面骨架：四页共用（N123）────────────────────────────────────
+ *
+ * 修复前「页头」有四页三种长相：popup / pack-editor 是深色填充条 + 下边线 + 16px
+ * 内边距；style-editor 是文字 + 一条线（透明底）；settings 有一条 <header> 但
+ * 没有任何样式（透明、无边框、无内边距）。同一角色三种处理，并排看不像一个产品。
+ *
+ * 门禁为什么看不见：几何门禁量按钮/控件/卡片内边距，token 门禁查色值与对比度，
+ * AX 门禁查语义 —— **没有一条断言「同一个角色在不同页面要长得一样」**。
+ * 所以这类问题只能靠把四页截图并排看，看完再把结论固化成共享类。
+ *
+ * 统一到「应用外壳」这一形态（四页里已有两页是它，改动面最小）：
+ *   .page-shell   纵向撑满，让页头能贴住列的两边（宽度由各页自己声明 ——
+ *                 popup 320 / settings 440 / pack-editor 600 / style-editor 800，
+ *                 这属于布局，不属于 token）
+ *   .page-header  深色填充条：背景 + 下边线 + 16px 内边距
+ *   .page-body    内容区 16px 内边距（页头/内容的内边距不再由 body 承担）
+ *
+ * 三者的数值都是从 pack-editor 的既有实现搬过来的，不是新设计的值。
+ */
+
+.page-shell {
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-header {
+  padding: 16px;
+  background: var(--pp-surface);
+  border-bottom: 1px solid var(--pp-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-body {
+  padding: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
 /* 13.3333px 的来源：按钮没声明 font-size 时继承浏览器默认 font-size: medium。
    显式继承一次，四页按钮字号就都落在 token 上。 */
 button,

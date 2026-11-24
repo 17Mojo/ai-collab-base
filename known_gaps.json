@@ -2413,7 +2413,7 @@
     {
       "id": "N120",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "禁用按钮的「差什么」只写在 title 上，键盘与屏幕阅读器用户拿不到",
       "reader": "不摸鼠标的键盘用户，以及靠屏幕阅读器操作的人 —— 他们遇到的是灰掉的「并发注入并共创」「生成 Studio 产物」，hover 不存在，disabled 元素又不可聚焦，title 里的解释永远读不到。",
@@ -2422,9 +2422,14 @@
         "chrome-extension/public/popup.js:updateGenerateBtnState()（title = '请先勾选至少一种产物类型'）"
       ],
       "impact": "N118 修的是「灰着不说原因」，但给的手段只有 `title`：鼠标悬停可见，键盘和 AT 完全够不着。对鼠标用户是改善，对键盘用户等于没修 —— 和 N112（风格卡键盘不可达）是同一类「鼠标用户看不出任何异常」的问题，只是后果轻（按钮旁就有输入框，探索成本低）。",
-      "fix": "建议（未做，需先裁定交互语义）：把 `disabled` 换成 `aria-disabled=\"true\"` + 保持可聚焦可点击，点击时把原因写进已有的 `#multi-platform-status`（role=status）。代价是「看起来能点但不能用」，必须配可见说明才不误导。\n\n不走的方案：给 disabled 元素加 `aria-describedby` —— disabled 元素不可聚焦，ARIA 属性不会被 AT 读到，等于换了个地方藏。\n\n现状 `title` 保留：对鼠标用户仍有价值，且不影响其余行为。",
+      "fix": "建议（未做，需先裁定交互语义）：把 `disabled` 换成 `aria-disabled=\"true\"` + 保持可聚焦可点击，点击时把原因写进已有的 `#multi-platform-status`（role=status）。代价是「看起来能点但不能用」，必须配可见说明才不误导。\n\n不走的方案：给 disabled 元素加 `aria-describedby` —— disabled 元素不可聚焦，ARIA 属性不会被 AT 读到，等于换了个地方藏。\n\n现状 `title` 保留：对鼠标用户仍有价值，且不影响其余行为。\n\n**实际做法（与建议不同，记录理由）**：没有把 `disabled` 换成 `aria-disabled` —— 那会把「灰着不能点」变成「能点但没用」，需要额外的点击反馈才不误导，属于改交互语义。改的是「同一句话放在第二个地方」：`popup.html` 在按钮下方各加一个 `.action-hint` 的 `<p>`，`popup.js` 里 `setActionHint(el, text)` 与已有的 `title` 赋同一句 `reason`；`.action-hint:empty { display: none }` 保证条件满足后不留空白。\n\n**为什么不挂 `aria-live`**：这段文字随每次输入变化，做成播报区会让读屏用户在打字过程中被反复打断。它在正常阅读顺序里（按钮之后、状态区之前），需要的人按 Tab / 顺序朗读就能拿到，这就够了。\n\n**回归测试 3 条**（`tests/popup-ux.test.mjs`）：① 多平台 —— 初始「请先填写主题」、取消全部平台后变「请先勾选至少一个平台」、填完主题后清空且可点，并断言 `title === textContent`（两处文案不一致比没有更坏）；② Studio —— 初始「请先勾选至少一种产物类型」、勾选后清空；③ 结构 —— 两个提示都不是 live region，且 DOM 顺序必须是「按钮 → 提示 → 状态区」（提示若跑到按钮前面，因果关系就倒了）。\n\n**变异 4/4 咬住**：删多平台那句 `setActionHint` / 删 Studio 那句 / 给提示加 `aria-live` / 把提示挪到按钮之前 ⇒ 各自转红。\n\n**过程中自己踩的一个坑（值得记）**：变异 D（把提示挪到按钮前）第一次跑**没转红**，我以为判据太松，查下来是我的变异脚本 `replace` 没命中 —— 按钮与提示之间隔着一个注释块，`replace(b+h, h+b)` 改的是不存在的相邻串，`assert` 只校验了两段各自存在，于是「变异成功」是假的。这正是本仓库反复出现的「假绿」同源：**变异的落地与否必须单独断言，否则测的是没改过的代码**。\n\n顺带修正了判据本身：原先用 `POPUP_HTML.indexOf('id=\"X\"')` 定位元素，而这三个元素都带 `data-testid=\"同一串\"`，`indexOf` 会命中 `data-testid` 里那一段。改为 `(?<![-\\w])id=\"X\"` 并断言真实命中恰好一次。",
       "detail": "本轮（N114–N119）修完复测 30/30 通过，但这条是修的过程中自己看出来的残留：验收判据写的是「title 或文案」，title 满足字面判据、不满足无障碍意图。登记而不是硬改，因为改 enabled 会改变交互语义（灰按钮变可点），属于产品决策不只是实现细节。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/popup.js",
+        "chrome-extension/public/popup.html",
+        "chrome-extension/tests/popup-ux.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     },
     {
       "id": "N121",
@@ -2450,7 +2455,7 @@
     {
       "id": "N122",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "pack-editor / style-editor 仍用 innerHTML 拼接 Pack 与风格内容（N2/N98 同类的第三、第四处）",
       "reader": "导入他人分享的 Pack JSON 或后端返回的风格列表的人 —— 里面的 name / description / condition_value / regex pattern 会被当成 HTML 解析，而不是文本。",
@@ -2461,14 +2466,19 @@
         "chrome-extension/public/style-editor.js:79 style.display_name 插值进 innerHTML"
       ],
       "impact": "Pack 内容来自两个不受本扩展控制的来源：用户导入的 JSON（IMPORT_PACKS 只校验 pack_id 存在性，不做 schema 校验）与后端返回的风格列表。步骤名、分支匹配值、正则 pattern 里出现 `\"><img src=x onerror=...>` 时会被当 HTML 解析。后果不是页面花掉，而是在**扩展页面上下文**里执行脚本 —— 该上下文能读写 chrome.storage（含 Pack 列表与会话设置）并调用 chrome.runtime。N2 修的是 popup 的输入面板、N98 修的是 Pack 卡片，这两处都是 `innerHTML` 拼接同类数据；**步骤/分支渲染与风格卡片当时没在排查范围内，所以留下了。**",
-      "fix": "加一个 `esc()`（转义 `& < > \" '`），把 19 处数据插值（`${step.x}` / `${branch.x}` / `${s.name}` / `${style.display_name}`）逐个包起来；**静态常量表（STEP_TYPES / CONDITION_TYPES）不用包**，它们不是外部数据。\n\n配套回归测试（必须，否则下一个字段加回来没人知道）：在 jsdom 里喂一个 name 为 `\"><img src=x onerror=window.__pwned=1>` 的 Pack，断言 ① `#stepsList img` 数量为 0、② `window.__pwned` 未定义、③ 输入框的 `value` **原样等于**注入串（说明只是当文本显示，没有被吞掉也没有被解析）。\n\n变异反证：把 `esc()` 摘掉后该测试必须转红。",
+      "fix": "加一个 `esc()`（转义 `& < > \" '`），把 19 处数据插值（`${step.x}` / `${branch.x}` / `${s.name}` / `${style.display_name}`）逐个包起来；**静态常量表（STEP_TYPES / CONDITION_TYPES）不用包**，它们不是外部数据。\n\n配套回归测试（必须，否则下一个字段加回来没人知道）：在 jsdom 里喂一个 name 为 `\"><img src=x onerror=window.__pwned=1>` 的 Pack，断言 ① `#stepsList img` 数量为 0、② `window.__pwned` 未定义、③ 输入框的 `value` **原样等于**注入串（说明只是当文本显示，没有被吞掉也没有被解析）。\n\n变异反证：把 `esc()` 摘掉后该测试必须转红。\n\n**实际做法**：pack-editor.js / style-editor.js 各加一个 `esc()`（转义 & < > \" '，`&` 先处理），包裹 13 + 3 处数据插值；静态常量表（STEP_TYPES / CONDITION_TYPES）不包。新增 `tests/xss-injection.test.mjs` 4 条（步骤区 / 分支区 / 正常内容对照 / 风格卡片），每条三条判据：无 `img` 元素、`window.__pwned` 未定义、输入框 `value` 原样等于原始串（防转义过头）。\n\n**变异 3/3 咬住**：摘掉步骤名 / 分支匹配值 / 风格名的 `esc()` ⇒ 各自对应用例转红。",
       "detail": "为什么这一轮只登记不修：这不是替换几个颜色，是渲染层改造（19+ 处插值 + 两个文件），需要配套的注入回归测试与变异反证才算修完；塞进「答一个状态问题」的回合里做，验证强度不够。颜色那 5 处是顺手能修完且立刻可验的，已在本轮修掉并把门禁补到能扫 JS 注入样式。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/pack-editor.js",
+        "chrome-extension/public/style-editor.js",
+        "chrome-extension/tests/xss-injection.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     },
     {
       "id": "N123",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "三页页头三种处理（填充条 / 透明无边框 / 透明加下边线），视觉统一性到此为止",
       "reader": "四页都用过的人 —— popup 与 Pack 编辑器顶部是一条深色填充条，风格编辑器是「文字 + 一条横线」，设置页则什么都没有。同一角色，三种长相。",
@@ -2479,9 +2489,16 @@
         "chrome-extension/public/settings.html（有 <header> 但无任何 .header 样式：背景透明、边框 0、内边距 0）"
       ],
       "impact": "N102/N105/N106/N107 把颜色、尺寸档位、按钮层级、边框对比度都收进了 token 并加了门禁，但「页头长什么样」没有任何门禁覆盖 —— 于是四页里出现了三种处理。实测计算样式：popup 与 pack-editor 的 header 背景 rgb(22,33,62)、下边框 1px、内边距 16px；style-editor 背景透明、下边框 1px、内边距 `0 0 16px`；settings 背景透明、边框 0、内边距 0。视觉上最明显的是 style-editor：标题浮在背景上、下面一条线，与 Pack 编辑器的深色条并排看不像同一个产品。",
-      "fix": "建议统一到「填充条」这一形态（四页里已有两页是它，改动面最小）：把 `.header` 的 `background: var(--pp-surface); border-bottom: 1px solid var(--pp-line); padding: 16px` 提进 `theme.css` 作为基础规则，settings 与 style-editor 删掉各自的特例。\n\n**但不能盲改**：settings 是 440 宽居中列，给它加 16px 内边距 + 填充背景会改变它现在的对齐关系（标题左边缘会内缩 16px），必须先出 before/after 截图对照再定 —— 这正是 N107 的教训（先出对照再改，别偷偷改）。\n\n次级观察（可能是有意为之，待确认）：section 标题颜色不一致 —— settings 的 h2 是 `--pp-text-dim`（rgb(154,164,178)），popup / pack-editor 的 h2 是 `--pp-text`（rgb(238,241,246)）。但三者语义不完全同构（settings 是「区块标题」，popup 是「卡片标题」，pack-editor 的 h2 其实是 Pack 名称），所以这一条先只记录，不当作缺陷。",
+      "fix": "建议统一到「填充条」这一形态（四页里已有两页是它，改动面最小）：把 `.header` 的 `background: var(--pp-surface); border-bottom: 1px solid var(--pp-line); padding: 16px` 提进 `theme.css` 作为基础规则，settings 与 style-editor 删掉各自的特例。\n\n**但不能盲改**：settings 是 440 宽居中列，给它加 16px 内边距 + 填充背景会改变它现在的对齐关系（标题左边缘会内缩 16px），必须先出 before/after 截图对照再定 —— 这正是 N107 的教训（先出对照再改，别偷偷改）。\n\n次级观察（可能是有意为之，待确认）：section 标题颜色不一致 —— settings 的 h2 是 `--pp-text-dim`（rgb(154,164,178)），popup / pack-editor 的 h2 是 `--pp-text`（rgb(238,241,246)）。但三者语义不完全同构（settings 是「区块标题」，popup 是「卡片标题」，pack-editor 的 h2 其实是 Pack 名称），所以这一条先只记录，不当作缺陷。\n\n**实际做法**：把「页面骨架」提成三个基础类进 `theme.css`：`.page-shell`（min-height:100vh + 纵向 flex）、`.page-header`（bg var(--pp-surface) + border-bottom 1px var(--pp-line) + padding 16px + 两端对齐）、`.page-body`（padding 16px + flex:1 + min-width:0）。四页各自把本地 `.header` / `.content` / `.container` 覆盖删掉，改挂这三个类；各页原有宽度约束（popup 全宽、settings 440、pack-editor 600、style-editor 800）保留在各自 body/容器的 max-width 上，不进基础类 —— 宽度是版面决策，页头长相是统一性决策，两者不该绑在一起。\n\n**复核证据（两步，缺一不可）**：① 计算样式实测四页 `headerTop=0 / headerBg=rgb(22,33,62) / padding=16px / borderBottom=1px` 完全一致，宽度分别为 320 / 440 / 600 / 800（各按其容器）；② 我不会因为「看起来对」就收工 —— 截图里 settings 与 style-editor 的页头上方像是有一条更暗的带，怀疑被下推了 12px，于是直接读 PNG 顶部像素：四页 y=0 起就是 rgb(22,33,62)，与 headerBg 一致，那个「暗带」是缩放显示的错觉。\n\n**保留的差异（不是缺陷）**：页头高度 59（popup / settings，右侧无按钮）vs 71（pack-editor / style-editor，右侧有「返回」按钮）。差的是内容高度（38px 按钮 + 32px 内边距），padding / 背景 / 边框 / 对齐方式四项全同 —— 同一种页头装着不同内容，属于正常。",
       "detail": "怎么发现的：回答「统一性完成了吗」时不能只念门禁结论，于是按用户真实尺寸抓了四页截图（popup 320、其余 900）并肉眼比对，再用计算样式把差异量化。**门禁全绿但肉眼不一致**这件事本身值得记：`ui-geometry` 量按钮高度、`theme-tokens` 查色值与对比度、`gate:ax` 查语义 —— 没有任何一条断言「同一个角色在不同页面要长得一样」。\n\n另记两条**探针自身的缺陷**（避免把它的数字当门禁用）：① 按钮高度统计里出现 `0`，因为把 `style=\"display:none\"` 的删除按钮也算了进去，应过滤不可见元素；② style-editor 只报出 `[0]`，因为它的按钮是 `.style-card-open` 与裸 `.btn`，不在我的选择器清单里。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/theme.css",
+        "chrome-extension/public/popup.html",
+        "chrome-extension/public/settings.html",
+        "chrome-extension/public/pack-editor.html",
+        "chrome-extension/public/style-editor.html"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

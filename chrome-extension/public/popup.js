@@ -20,6 +20,9 @@ const MULTI_PLATFORM_UI_TARGETS = Object.freeze([
 const multiPlatformOptions = document.getElementById('multi-platform-options');
 const multiPlatformTopic = document.getElementById('multi-platform-topic');
 const executeMultiPlatformBtn = document.getElementById('execute-multi-platform-btn');
+/** N120：按钮下方那句「差什么」。title 之外必须还有一份可见/可读的。 */
+const multiPlatformHint = document.getElementById('multi-platform-hint');
+const studioHint = document.getElementById('studio-hint');
 const multiPlatformStatusEl = document.getElementById('multi-platform-status');
 const multiPlatformResultEl = document.getElementById('multi-platform-result');
 
@@ -45,13 +48,30 @@ function updateMultiPlatformButtonState() {
   const selected = multiPlatformOptions?.querySelectorAll('input[data-platform]:checked') || [];
   const noPlatform = selected.length === 0;
   const noTopic = !multiPlatformTopic.value.trim();
-  executeMultiPlatformBtn.disabled = noPlatform || noTopic;
-  // N118：按钮灰着不说原因，用户只能靠试。把「差什么」写在 title 上。
-  executeMultiPlatformBtn.title = noPlatform
-    ? '请先勾选至少一个平台'
-    : noTopic
-      ? '请先填写主题'
-      : '';
+  const reason = noPlatform ? '请先勾选至少一个平台' : noTopic ? '请先填写主题' : '';
+
+  executeMultiPlatformBtn.disabled = Boolean(reason);
+  // N118：按钮灰着不说原因，用户只能靠试。鼠标用户 hover 得到这句。
+  executeMultiPlatformBtn.title = reason;
+  // N120：**但 title 不是给所有人的**。`disabled` 元素不可聚焦、Tab 直接跳过，
+  // 键盘与屏幕阅读器用户永远看不到那句 title —— 等于「在最需要解释的人面前没有解释」。
+  // 所以同一句话也写成可见文字，放在按钮下面。
+  //
+  // 不挂 aria-live：这段随每次输入变化，做成播报区会把读屏用户灌爆；
+  // 它在正常浏览顺序里，需要的人念得到就够了。
+  setActionHint(multiPlatformHint, reason);
+}
+
+/**
+ * 把「差什么」写进按钮下方的可见提示（N120）。
+ *
+ * 空字符串时元素会因 `.action-hint:empty` 折叠，不留空白。
+ * @param {HTMLElement|null} el
+ * @param {string} text
+ */
+function setActionHint(el, text) {
+  if (!el) return;
+  el.textContent = text;
 }
 
 /** 往多平台状态区放一条纯文本状态行（清空后放）。 */
@@ -650,9 +670,11 @@ function getSelectedStudioTypes() {
  */
 function updateGenerateBtnState() {
   const none = getSelectedStudioTypes().length === 0;
-  generateStudioBtn.disabled = none;
-  // N118：同上，禁用时说明差什么
-  generateStudioBtn.title = none ? '请先勾选至少一种产物类型' : '';
+  const reason = none ? '请先勾选至少一种产物类型' : '';
+  generateStudioBtn.disabled = Boolean(reason);
+  // N118：鼠标用户 hover 得到原因；N120：同一句话也要给键盘/读屏用户看见
+  generateStudioBtn.title = reason;
+  setActionHint(studioHint, reason);
 }
 
 /**

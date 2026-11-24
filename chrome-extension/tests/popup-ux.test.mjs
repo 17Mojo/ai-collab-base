@@ -154,3 +154,100 @@ test("设置页不再用内联 style 给按钮上色", () => {
     `颜色应写在 class 里（改 CSS 才改得动），这些标签仍有内联配色：${colored.join(" | ")}`,
   );
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// N120：禁用按钮「差什么」不能只写在 title 上
+//
+// 成因很朴素：`disabled` 元素**不可聚焦**，Tab 直接跳过，读屏也不会念它。
+// 于是 N118 补的那句 `title` 对鼠标用户有效、对键盘与屏幕阅读器用户等于不存在 ——
+// 「在最需要解释的人面前没有解释」。
+//
+// 所以判据不是「有没有 title」（N118 已经测过），而是**同一句话有没有变成可见文字**。
+// 顺带钉死两条容易退化的细节：两处文案必须一致；提示清空后要能折叠（不留空白）。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 把多平台面板的平台勾选状态整体改掉。 */
+function setAllPlatforms(dom, checked) {
+  const doc = dom.window.document;
+  for (const cb of doc.querySelectorAll("#multi-platform-options input[data-platform]")) {
+    cb.checked = checked;
+    cb.dispatchEvent(new dom.window.Event("change"));
+  }
+}
+
+test("★ N120：多平台按钮的「差什么」有可见文字，与 title 同句", async () => {
+  const dom = await loadPopup([PACK_SIMPLE], async () => ({ success: true }));
+  const doc = dom.window.document;
+
+  const btn = doc.getElementById("execute-multi-platform-btn");
+  const hint = doc.getElementById("multi-platform-hint");
+  assert.ok(hint, "按钮下方必须有可见提示元素（N120）");
+
+  // 初始态：平台默认全勾，主题为空 ⇒ 缺的是主题
+  assert.equal(btn.disabled, true, "主题为空时按钮应当禁用");
+  assert.equal(hint.textContent, "请先填写主题", "原因必须可见，不能只躺在 title 里");
+  assert.equal(btn.title, hint.textContent, "title 与可见文字必须是同一句");
+
+  // 平台全取消 ⇒ 原因的优先级变成「先选平台」
+  setAllPlatforms(dom, false);
+  assert.equal(btn.disabled, true);
+  assert.equal(hint.textContent, "请先勾选至少一个平台");
+  assert.equal(btn.title, hint.textContent, "两处文案不一致比没有更坏");
+
+  // 恢复勾选 + 填主题 ⇒ 可点，且提示清空（`.action-hint:empty` 会折叠，不留空白）
+  setAllPlatforms(dom, true);
+  const topic = doc.getElementById("multi-platform-topic");
+  topic.value = "为什么冬天窗玻璃上会结冰花";
+  topic.dispatchEvent(new dom.window.Event("input"));
+  assert.equal(btn.disabled, false, "条件齐了就该能点");
+  assert.equal(hint.textContent, "", "能点了就别再留着上一句原因");
+  assert.equal(btn.title, "", "title 也要跟着清掉");
+});
+
+test("★ N120：Studio 生成按钮同样有可见原因，勾选后清空", async () => {
+  const dom = await loadPopup([PACK_SIMPLE], async () => ({ success: true }));
+  const doc = dom.window.document;
+
+  const btn = doc.getElementById("generate-studio-btn");
+  const hint = doc.getElementById("studio-hint");
+  assert.ok(hint, "Studio 面板也要有可见提示元素");
+
+  // 三个类型默认都不勾
+  assert.equal(btn.disabled, true);
+  assert.equal(hint.textContent, "请先勾选至少一种产物类型");
+  assert.equal(btn.title, hint.textContent);
+
+  const audio = doc.getElementById("studio-audio");
+  audio.checked = true;
+  audio.dispatchEvent(new dom.window.Event("change"));
+  assert.equal(btn.disabled, false);
+  assert.equal(hint.textContent, "", "勾了类型就该把原因撤掉");
+});
+
+test("N120：提示不做成 live region，且在 DOM 顺序上紧跟按钮", () => {
+  // 这一段随每次输入变化，挂 aria-live 会把读屏用户灌爆；
+  // 它在正常阅读顺序里、需要的人念得到就够了。
+  for (const id of ["multi-platform-hint", "studio-hint"]) {
+    const tag = new RegExp(`<p[^>]*id="${id}"[^>]*>`).exec(POPUP_HTML)?.[0] || "";
+    assert.ok(tag, `应当能找到 #${id}`);
+    assert.ok(!/aria-live/.test(tag), `#${id} 不该是 live region（每次输入都会变）`);
+  }
+
+  // 顺序：按钮 → 提示 → 状态区。提示若跑到按钮前面，读屏用户会先听到「缺什么」
+  // 再听到按钮，因果倒置。
+  //
+  // 定位用 `(?<![-\w])id="X"`：这三个元素都带 `data-testid="同一串"`，
+  // 直接找 `id="X"` 会同时命中 `data-testid` 里那一段（第一次踩到就是这里）。
+  const posOf = (id) => {
+    const hits = [...POPUP_HTML.matchAll(new RegExp(`(?<![-\\w])id="${id}"`, "g"))];
+    assert.equal(hits.length, 1, `#${id} 应当只出现一次真实 id 属性，实际 ${hits.length} 次`);
+    return hits[0].index;
+  };
+  const order = ["execute-multi-platform-btn", "multi-platform-hint", "multi-platform-status"];
+  const idx = order.map(posOf);
+  assert.deepEqual(
+    [...idx].sort((a, b) => a - b),
+    idx,
+    `DOM 顺序应当是 按钮 → 提示 → 状态区，实际下标 ${idx.join(" / ")}`,
+  );
+});

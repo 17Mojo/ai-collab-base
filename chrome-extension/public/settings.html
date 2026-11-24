@@ -10,14 +10,16 @@
     /* 本页只放布局。深色底、文字色、按钮与输入框外观都来自 theme.css —— 
        修复前这里是白底黑字，和其它三个深色页放在一起像两个产品。 */
 
+    /* N123：骨架改用 theme.css 的 .page-shell / .page-header / .page-body。
+       修复前 body 自带 20px 内边距、页头元素却没有任何样式 —— 四页里唯一一个
+       「页头什么都没有」的，和另两页的深色填充条并排看不像同一个产品。
+       （注释里刻意不写标签原文：脚本按字符串匹配标签时会被注释带偏。） */
     body {
-      padding: 20px;
       max-width: 440px;
-      margin: 0 auto;
     }
 
     h1 {
-      margin-bottom: 20px;
+      margin-bottom: 0;
     }
 
     .setting-group {
@@ -128,12 +130,12 @@
     }
   </style>
 </head>
-<body>
-  <header>
+<body class="page-shell">
+  <header class="page-header">
     <h1 data-testid="settings-title">⚙️ Prompt Pack 设置</h1>
   </header>
 
-  <main>
+  <main class="page-body">
     <!-- 平台开关 -->
     <section class="setting-group" data-testid="platform-group">
       <h2>平台启用</h2>

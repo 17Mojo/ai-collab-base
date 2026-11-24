@@ -9,27 +9,10 @@
   <style>
     /* 本页只放布局。颜色 / 圆角 / 字号 / 按钮外观都来自 theme.css。 */
 
+    /* N123：骨架与页头改用 theme.css 的 .page-shell / .page-header / .page-body，
+       本页只声明自己的宽度（修复前是 width:600px 靠左贴边，大窗口右侧留色差空带）。 */
     body {
       max-width: 600px;
-      min-height: 100vh;
-      margin: 0 auto;
-      /* 修复前是 width:600px 靠左贴边，大窗口右侧留一条色差空带 */
-      display: flex;
-      flex-direction: column;
-    }
-
-    .header {
-      padding: 16px;
-      background: var(--pp-surface);
-      border-bottom: 1px solid var(--pp-line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .content {
-      padding: 16px;
-      flex: 1;
     }
 
     .section {
@@ -398,13 +381,13 @@
     }
   </style>
 </head>
-<body>
-  <header class="header">
+<body class="page-shell">
+  <header class="page-header">
     <h1>📦 Pack 编辑器</h1>
     <button class="header-btn" id="backBtn">← 返回</button>
   </header>
 
-  <main class="content">
+  <main class="page-body">
     <!-- Pack List Section -->
     <section class="section" id="packListSection">
       <div class="section-header">

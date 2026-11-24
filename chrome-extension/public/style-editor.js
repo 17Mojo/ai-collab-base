@@ -7,6 +7,22 @@ const API_BASE = 'http://127.0.0.1:8000';
 
 // DOM 元素
 const stylesGrid = document.getElementById('stylesGrid');
+
+/**
+ * HTML 转义（N122）
+ *
+ * 风格名 / 基调 / 前缀后缀都来自后端或用户输入，此前直接拼进 `innerHTML`。
+ * 与 pack-editor.js 里的 `esc()` 同一职责、同一实现（两个经典脚本各自加载，
+ * 共用一份需要多引一个 <script>，收益不抵风险）。
+ */
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 const editorPanel = document.getElementById('editorPanel');
 const previewPanel = document.getElementById('previewPanel');
 const editorTitle = document.getElementById('editorTitle');
@@ -76,9 +92,9 @@ function renderStyleGrid(styles) {
 
     card.innerHTML = `
       ${badgeHtml}
-      <div class="style-name">${style.display_name}</div>
-      <div class="style-tone">${style.tone || '无基调描述'}</div>
-      <div class="style-preview">${previewText.slice(0, 50)}${previewText.length > 50 ? '...' : ''}</div>
+      <div class="style-name">${esc(style.display_name)}</div>
+      <div class="style-tone">${esc(style.tone || '无基调描述')}</div>
+      <div class="style-preview">${esc(previewText.slice(0, 50))}${previewText.length > 50 ? '...' : ''}</div>
     `;
 
     // N112：整张卡此前是 `div + click`，键盘完全进不来（tabIndex=-1、无 role、

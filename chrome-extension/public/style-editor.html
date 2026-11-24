@@ -11,23 +11,11 @@
        修复前这里是第三套配色：H1 红色 24px、危险色 #dc3545（Bootstrap 红）、
        「新建」绿底白字（2.78:1，小字不达标）。 */
 
-    body {
-      min-height: 100vh;
-    }
-
+    /* N123：骨架改用 theme.css 的 .page-shell / .page-header / .page-body。
+       修复前页头是「文字 + 一条线」（透明底），与 Pack 编辑器的深色填充条并排看
+       不像同一个产品 —— 四页里同一种角色出现了三种处理。 */
     .container {
       max-width: 800px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--pp-line);
     }
 
     /* ── 风格列表 ── */
@@ -235,13 +223,13 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
+  <div class="container page-shell">
+    <header class="page-header">
       <h1>🎭 风格编辑器</h1>
       <button class="back-btn" id="backBtn">← 返回设置</button>
     </header>
 
-    <main>
+    <main class="page-body">
       <!-- 新建按钮 -->
       <button class="create-btn" id="createBtn">+ 创建新风格</button>
 

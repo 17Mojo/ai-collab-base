@@ -14,15 +14,8 @@
       min-height: 400px;
     }
 
-    .header {
-      padding: 16px;
-      background: var(--pp-surface);
-      border-bottom: 1px solid var(--pp-line);
-    }
-
-    .content {
-      padding: 16px;
-    }
+    /* N123：页头与内容区改用 theme.css 的 .page-header / .page-body，
+       四页共用一套骨架（此前四页三种页头长相）。 */
 
     .pack-list {
       list-style: none;
@@ -114,6 +107,19 @@
     /* N114：无输入字段的 Pack 在字段区给一行说明（原来是「选中即执行」，
        用户既没看到运行入口、也没机会确认）。<p> 的默认外边距要去掉，
        否则字段区会凭空多出一段竖向空隙。 */
+    /* N120：禁用按钮的原因。写在这个位置（按钮下方）而不是 title 上，
+       才能被键盘用户看见、被屏幕阅读器按浏览顺序念到。
+       不设 aria-live：原因随每次输入变化，做成播报区会把读屏用户灌爆。 */
+    .action-hint {
+      margin: 8px 0 0;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
+    }
+
+    .action-hint:empty {
+      display: none;
+    }
+
     .pack-no-input {
       margin: 0 0 8px;
     }
@@ -239,11 +245,11 @@
   </style>
 </head>
 <body>
-  <header class="header">
+  <header class="page-header">
     <h1>🧩 Prompt Pack</h1>
   </header>
 
-  <main class="content">
+  <main class="page-body">
     <div class="list-head">
       <span class="list-title">Pack</span>
       <div class="list-tools">
@@ -280,6 +286,9 @@
         <input type="text" id="multi-platform-topic" data-testid="multi-platform-topic" placeholder="同一 prompt，并发注入所选平台" aria-label="多平台共创的主题（同一 prompt 并发注入所选平台）" />
       </div>
       <button id="execute-multi-platform-btn" class="btn-secondary btn-block" data-testid="execute-multi-platform-btn" disabled>并发注入并共创</button>
+      <!-- N120：按钮为什么灰着，写成可见文字。`title` 只在悬停时出现，
+           disabled 元素又不可聚焦 ⇒ 键盘与屏幕阅读器用户永远拿不到那个解释。 -->
+      <p class="action-hint" id="multi-platform-hint" data-testid="multi-platform-hint"></p>
       <div id="multi-platform-status" class="status-area" data-testid="multi-platform-status" role="status" aria-live="polite"></div>
       <pre id="multi-platform-result" class="output-text" data-testid="multi-platform-result" hidden></pre>
     </section>
@@ -296,6 +305,7 @@
         <input type="text" id="studio-focus-text" data-testid="studio-focus-text" placeholder="生成主题焦点（可选）" aria-label="Studio 产物主题焦点（可选）" />
       </div>
       <button id="generate-studio-btn" class="btn-secondary btn-block" data-testid="generate-studio-btn" disabled>生成 Studio 产物</button>
+      <p class="action-hint" id="studio-hint" data-testid="studio-hint"></p>
       <div id="studio-status" class="status-area" data-testid="studio-status" role="status" aria-live="polite"></div>
     </section>
   </main>
