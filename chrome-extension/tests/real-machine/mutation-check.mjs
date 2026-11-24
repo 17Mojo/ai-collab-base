@@ -2879,6 +2879,29 @@ const MUTATIONS = [
     expectTest: "HttpOnly 的凭据：present 空也判",
   },
   {
+    name: "判据不再看读失败（读不到被当成读到 0 ⇒ 喊人去扫不必扫的码）",
+    why:
+      "ABSENT 是一句肯定断言（「不在」），要两路读数都健康才配说。" +
+      "把 `readErrors` 判断去掉 ⇒ 两路都报错时也照说「没有登录凭据 —— 需要人扫码」" +
+      "⇒ 人白跑一趟，而真相是读数坏了。",
+    target: "real-machine/login-credential-verdict.mjs",
+    find: "    const readErrors = [facts.liveError, facts.staticError].filter(Boolean);",
+    replace: "    const readErrors = [];",
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "两路读数都失败",
+  },
+  {
+    name: "驱动把读错误丢掉（不递 liveError）",
+    why:
+      "判据写对了、接线没递 —— 与 storagePresent 那次同型。错误在驱动里被吞掉，" +
+      "判据只能看到空数组，于是「读不到」被当「不在」。",
+    target: "real-machine/l2-platform-auto.mjs",
+    find: "      liveError: live?.error || null,",
+    replace: "      // liveError 没递",
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "l2 驱动必须把 storagePresent 递给判据",
+  },
+  {
     name: "yiyan 的清单又混进元宝的 `hy_token`（别的站登录着就判 yiyan 有凭据）",
     why:
       "`hy_token` 的宿主是 `.tencent.com`，浏览器不会把它发给 `yiyan.baidu.com`。" +

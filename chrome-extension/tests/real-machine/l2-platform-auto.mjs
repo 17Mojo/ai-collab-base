@@ -403,6 +403,10 @@ async function runOne(context, extId, spec, platformPolicy) {
       storagePresent: live?.storagePresent || [],
       chatglmToken: live?.chatglmToken || null,
       staticFp: staticFp.ok ? staticFp : null,
+      // ★ 读失败要**带上去**（N150）：错误被丢掉，判据就只能看到「空」，
+      //   于是把「读不到」当成「读到 0」⇒ 判 absent ⇒ 喊人去扫一个可能不必扫的码。
+      liveError: live?.error || null,
+      staticError: staticFp.ok ? null : staticFp.reason || "cookie 库读取失败",
     };
     credVerdict = verdictOfCredentialFacts(credFacts);
 

@@ -261,6 +261,37 @@ export function credentialDisposition(facts = {}) {
   }
 
   if (!liveHas && !staticHas) {
+    // ── ①.9 读失败 ≠ 读到 0（N150）──
+    //
+    // ★ 这是同一把尺子的第三种错法，也是最笨的一种：
+    //   两路读数（页面 cookie / cookie 库）有一路**报错**时，调用方把错误丢掉、
+    //   把空数组递下来 ⇒ 这里看到的就是「什么都没有」⇒ 判 `[absent] 没有登录凭据
+    //   —— 需要人扫码` ⇒ **把人叫去扫一个可能根本不需要扫的码**。
+    //
+    //   ABSENT 是一句**肯定**的断言（「不在」），它需要两路读数都健康才配说。
+    //   任一路读失败 ⇒ 只能说 UNKNOWN：继续等（不提前结束），但不许下断言、不许喊人。
+    const readErrors = [facts.liveError, facts.staticError].filter(Boolean);
+    if (readErrors.length) {
+      return {
+        disposition: CREDENTIAL_DISPOSITION.UNKNOWN,
+        waitUseful: true,
+        headline: "读不到凭据事实 —— 不猜「没登录」，也不据此喊人扫码",
+        why:
+          `凭据读数失败：${readErrors.join("；")}` +
+          ` ⇒ 没有**正面证据**证明凭据不在（「读到空」与「读不到」是两件事）` +
+          ` ⇒ 不下「需要人扫码」的结论，本进程继续等到截止时间`,
+        nextActions: [
+          "先修读数：确认浏览器在跑、profile 路径对、cookie 库有读权限",
+          "**不要**据此让人去扫码 —— 扫码解决不了「读不到」",
+        ],
+        detail: {
+          presentNames: present,
+          staticHas: false,
+          storagePresent,
+          readErrors,
+        },
+      };
+    }
     return {
       disposition: CREDENTIAL_DISPOSITION.ABSENT,
       waitUseful: true,

@@ -366,6 +366,17 @@ test("★ l2 驱动必须把 storagePresent 递给判据（否则新分支永远
     !/localStorage\.getItem\(/.test(src),
     "不许读 localStorage 的**值**（与 auth-surface-probe 同一红线：只采键名）",
   );
+  // ★ 读失败也要递上去（N150）—— 丢错误等于把「读不到」当成「读到 0」
+  assert.match(
+    src,
+    /liveError:\s*live\?\.error/,
+    "credFacts 必须带 liveError —— 否则判据只能看到空数组，分不清「不在」与「读不到」",
+  );
+  assert.match(
+    src,
+    /staticError:\s*staticFp\.ok \? null/,
+    "credFacts 必须带 staticError —— cookie 库读失败不能被当成「库里没有」",
+  );
 });
 
 // ─────────────────────────────────────────────────────────────────────
@@ -476,4 +487,78 @@ test("★ 每个凭据名都得能被对应平台**看到**（宿主作用域，
       `判据会因为「别的站登录着」而误判「凭据在」⇒ 不喊人扫码 ⇒ 干等到超时。\n` +
       bad.join("\n"),
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 1.9 · 读失败 ≠ 读到 0（N150）
+//
+// 同一把尺子的第三种错法，也是最笨的一种：两路读数有一路**报错**时，
+// 调用方把错误丢掉、把空数组递下来 ⇒ 判据看到的全是「空」⇒ 判 `[absent]
+// 没有登录凭据 —— 需要人扫码` ⇒ **把人叫去扫一个可能根本不需要扫的码**。
+//
+// ABSENT 是一句**肯定**断言（「不在」），要两路都健康才配说；
+// 任一路读失败 ⇒ 只能说 UNKNOWN：继续等，但不下断言、不喊人。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 两路读数都失败 ⇒ UNKNOWN（不许判 absent 喊人去扫码）", () => {
+  const d = credentialDisposition({
+    platform: "yiyan",
+    present: [],
+    staticFp: null,
+    liveError: "读活凭据失败：Target page closed",
+    staticError: "读不到 …/Cookies: EACCES",
+  });
+  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.UNKNOWN);
+  assert.equal(d.waitUseful, true, "不知道就别提前结束 —— 交给截止时间");
+  assert.match(d.headline, /不猜/);
+  assert.match(d.why, /没有\*\*正面证据\*\*|正面证据/);
+  // ⚠️ 别断言「why 里不出现『需要人扫码』」—— 它正是在**否认**这句话，
+  //   子串一定命中。要断言的是「不许把 absent 的措辞当真」+「动作里明说别去扫」。
+  assert.ok(!/该等人扫码|需要人登录/.test(d.why), "读失败不许套用 absent 的处置措辞");
+  assert.ok(
+    d.nextActions.some((a) => /不要.*扫码/.test(a)),
+    "必须明说「不要据此让人去扫码」—— 否则读的人只会看到「等」",
+  );
+  assert.equal(d.detail.readErrors.length, 2);
+});
+
+test("★ 只有一路失败、另一路说「没有」⇒ 仍是 UNKNOWN（半个证据不足以断言「不在」）", () => {
+  const d = credentialDisposition({
+    platform: "yiyan",
+    present: [],
+    staticFp: { total: 20, byName: {} }, // 库里确实没有
+    liveError: "读活凭据失败：Target page closed",
+    staticError: null,
+  });
+  assert.equal(
+    d.disposition,
+    CREDENTIAL_DISPOSITION.UNKNOWN,
+    "页面那路没读到 ⇒ 不能说「两路都说没有」",
+  );
+  assert.ok(!/该等人扫码|需要人登录/.test(d.why));
+  assert.ok(d.nextActions.some((a) => /不要.*扫码/.test(a)));
+});
+
+test("★ 两路都健康且都说没有 ⇒ 才是 absent（别把这条也一起放宽了）", () => {
+  const d = credentialDisposition({
+    platform: "yiyan",
+    present: [],
+    staticFp: { total: 20, byName: {} },
+    liveError: null,
+    staticError: null,
+  });
+  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.ABSENT, "两路都读到了 ⇒ 有资格说「不在」");
+  assert.equal(d.waitUseful, true);
+});
+
+test("★ 一路失败但另一路**有**凭据 ⇒ 仍按凭据在处置（失败不掩盖已有证据）", () => {
+  const d = credentialDisposition({
+    platform: "yiyan",
+    present: [],
+    staticFp: { total: 20, byName: { BDUSS: { count: 1, httpOnlyCount: 1 } } },
+    liveError: "读活凭据失败：Target page closed",
+    staticError: null,
+  });
+  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.PRESENT);
+  assert.equal(d.waitUseful, false);
 });

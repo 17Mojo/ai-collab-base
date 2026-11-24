@@ -3046,6 +3046,28 @@
         "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N150",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "读失败被当成读到 0：两路凭据读数报错时，判据照说「没有登录凭据 —— 需要人扫码」",
+      "reader": "被叫去扫码的人 —— 读数坏了却要给他人一个「你去扫一下」的结论；以及任何看回执里 `present: []` 就下结论的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs（`readLiveCredentialFacts` 的 catch 返回 `{error}`，驱动把错误丢掉）",
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs（`CREDENTIAL_DISPOSITION.UNKNOWN` **定义了却从没返回过**）"
+      ],
+      "impact": "两路读数都失败时会发生什么（读代码即可确认，不必制造故障）：\n\n```\nreadLiveCredentialFacts → catch ⇒ { error: \"读活凭据失败：…\" }\n驱动：present: live?.present || []   ⇒ []          ← 错误被丢掉，只剩空数组\n      staticFp: staticFp.ok ? fp : null          ⇒ null（读不到 cookie 库时）\n判据：liveHas=false、staticHas=false ⇒ ABSENT ⇒「没有登录凭据 —— 需要人扫码」\n```\n\n⇒ 把**「读不到」当成「读到 0」**，并给出一个**肯定**的错误结论（「从来没登录过」），代价是让人白跑一趟扫码。\n\n更难看的是：`CREDENTIAL_DISPOSITION.UNKNOWN` 的注释写着「拿不到事实 ⇒ 不猜」，可它**一次都没被返回过** —— 一个写了却没用上的分支，比没写更危险：它让读代码的人以为「不猜」这件事已经处理了。",
+      "fix": "① 驱动把错误带上去：`credFacts.liveError = live?.error ?? null`、`staticError = staticFp.ok ? null : staticFp.reason`；② 判据在「数据看起来是空」时先看 `readErrors`：任一路失败 ⇒ 返回 `UNKNOWN`（`waitUseful: true`，继续等但**不下断言**、`nextActions` 明说「不要据此让人去扫码」）。只有两路都健康且都说没有，才配说 `ABSENT`。",
+      "detail": "测试 +4：两路都失败 ⇒ UNKNOWN；只有一路失败、另一路说「没有」⇒ 仍是 UNKNOWN（半个证据不足以断言「不在」）；两路都健康且都说没有 ⇒ 才是 ABSENT；一路失败但另一路**有**凭据 ⇒ 仍按 PRESENT（失败不掩盖已有证据）。变异 +2（删掉 `readErrors` 判断、驱动不递 `liveError`），定向 7/7 全杀。\n\n一个自己踩的坑，写进测试注释了：第一版断言写成 `!/需要人扫码/.test(why)`，而 UNKNOWN 的 `why` 正是在**否认**这句话（「不下『需要人扫码』的结论」）⇒ 子串必然命中 ⇒ 断言与文案打架。改成断言「不许套用 absent 的处置措辞」+「动作里明说别去扫」。**断言比事实更粗，就会误伤自己写对的文案。**\n\n⚠️ 边界：UNKNOWN 的 `waitUseful` 取 `true`（继续等），因为循环只在 GUEST_COVERED / PRESENT 上提前结束；取 false 会让「读不到」变成「提前收工」，那是另一种把不知道当知道的处置。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }
