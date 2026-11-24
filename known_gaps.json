@@ -3185,6 +3185,25 @@
         "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N156",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "两条「防猜」守护在变异沙箱里**恒红** —— 从未被验证过，而给它们加锚会得到「假杀死」",
+      "reader": "给变异锚挑 expectTest 的人；以及相信「变异全杀 ⇒ 守护有效」的人（先确认那条测试在沙箱里本来是不是红的）。",
+      "where": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs（「凭据清单里的每个名字都必须在真机实证工件里出现过」/「localStorage 凭据名都必须在真机实证工件里出现过」）"
+      ],
+      "impact": "这两条测试在**运行时**读 `collaboration/results/.../evidence/`，路径是 `new URL(\"../../../collaboration/...\")`。\n\n问题在**深度差一层**：\n\n```\n真实位置        chrome-extension/tests/real-machine/x.test.mjs\n  ../../../  →  <repo>/            ✓\n变异沙箱位置    chrome-extension/.mutation-tmp/tests/real-machine/x.test.mjs\n  ../../../  →  chrome-extension/  ✗  ⇒ chrome-extension/collaboration（不存在）\n```\n\n而两条测试都写了 `assert.ok(existsSync(dir))` ⇒ 在沙箱里 **恒红**。\n\n两种状态都不可靠：\n· **平时绿** ⇒ 看起来守住了；\n· **变异里恒红** ⇒ 一旦有人把它们选作某个锚的 `expectTest`，**任何**变异都会让它们红\n  ⇒ 变异检查报「杀死」⇒ 而它什么也没证明。\n\n⚠️ 这比 N155 的「假存活」更危险：假存活会让人去查；**假杀死让人放心**。\n\n查证结果：现有 260 条锚里**没有**一条以这两条测试为目标 ⇒ 目前没有谎报。但它们**从未被任何变异验证过** —— 一条不知道自己会在什么条件下变红的守护，和没有守护的区别只在心理上。",
+      "fix": "删除这两条，由 `credential-carrier.test.mjs` 接手。理由是**严格包含关系**：\n\n```\n防猜：清单名字 ∈ 任意工件的任意字符串\n载体：清单名字 ∈ **该平台**的**对应载体**的工件\n载体成立 ⇒ 防猜成立（更严）\n```\n\n而载体测试读**仓内快照**，不依赖运行位置；快照与真实 evidence 的一致性另有一条测试兜底。\n删掉的区间在文件里留了一段注释，写明「谁接手、为什么、以及原测试为什么不可靠」。",
+      "detail": "**沙箱复现方法**（怀疑某个守护依赖运行位置时用这招）：\n\n```bash\ncd chrome-extension\nmkdir -p .sbx-sim && cp -R tests .sbx-sim/tests\ncd .sbx-sim && node --test --test-reporter=tap tests/real-machine/<file>.test.mjs\n```\n\n`.sbx-sim/tests/real-machine/` 与 `.mutation-tmp/tests/real-machine/` **深度相同**，\n所以 `../../../` 的错位方式完全一致。\n\n修前后对比（同一命令、同一位置）：\n\n| | 修前 | 修后 |\n|---|---|---|\n| `login-credential-verdict.test.mjs` | 2 条**恒红** | 28 条全绿 |\n| `credential-carrier.test.mjs` | — | 3 绿 + 1 skip（漂移检查，沙箱无 evidence） |\n| 两文件合计 | 有 2 红 | **31 pass / 1 skip / 0 fail** |\n\n⚠️ 边界：删除两条测试后，`ALL_CREDENTIALS` 的「在任意工件里出现过」这一层覆盖**并入**载体检查。\n若将来某平台没有对应工件（如冷冻的 stepfun），载体检查会**显式 skip**，而旧测试会因为\n「扫所有工件」而仍然覆盖它 —— 这是**已知的覆盖收窄**，记在这里而不是假装没有。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
+        "chrome-extension/tests/real-machine/credential-carrier.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

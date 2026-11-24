@@ -355,80 +355,27 @@ test("★ 任何脚本都不许自己抄一份凭据名单（只能 import）", 
 //   ⇒ 清单与现实漂移 ⇒ 这条守护变红 ⇒ 有人去核。
 // ─────────────────────────────────────────────────────────────────────
 
-test("★ 凭据清单里的每个名字都必须在**真机实证工件**里出现过（防漂移）", async () => {
-  const { readFileSync, readdirSync, existsSync } = await import("node:fs");
-  const { fileURLToPath } = await import("node:url");
-  const { join } = await import("node:path");
-  const { PLATFORM_CREDENTIALS } = await import("./login-credential-verdict.mjs");
-
-  // 实证工件目录：记录了**真机上的** cookie 名（不是我��抄的清单）
-  const dir = fileURLToPath(
-    new URL("../../../collaboration/results/real-machine-runs/evidence/", import.meta.url),
-  );
-  assert.ok(existsSync(dir), `找不到实证工件目录 ${dir}`);
-
-  // ⚠️ 扫**所有**工件，不只一份 ——
-  //   一份工件未必覆盖全部站（2026-11-21 实测：`auth-surface-2026-11-19.json`
-  //   里有 deepseek / kimi，没有 yiyan / stepfun ⇒ 用单份工件判会误报）。
-  const known = new Set();
-  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
-    const raw = readFileSync(join(dir, f), "utf-8");
-    for (const m of raw.matchAll(/"([A-Za-z0-9_\-]+)\(S\)"/g)) known.add(m[1]);
-    for (const m of raw.matchAll(/"([A-Za-z0-9_\-]+)"/g)) known.add(m[1]);
-  }
-
-  const missing = [];
-  for (const [platform, names] of Object.entries(PLATFORM_CREDENTIALS)) {
-    for (const n of names) {
-      if (!known.has(n)) missing.push(`${platform}: ${n}`);
-    }
-  }
-  assert.deepEqual(
-    missing,
-    [],
-    `这些凭据名在实证工件（auth-surface-2026-11-19.json）里查不到\n` +
-      `⇒ 清单可能已漂移（站点改 cookie 名了）⇒ 「凭据在不在」会判错 ⇒ 等扫码白等\n` +
-      `⇒ 去真机核一次并更新清单（工件也要更新）`,
-  );
-});
-
 // ─────────────────────────────────────────────────────────────────────
-// ★ localStorage 侧的清单同样不许凭空写（N148）
+// 防猜 / 防漂移：**已由 credential-carrier.test.mjs 接手**（2026-11-24，N156）
 //
-// cookie 侧已有「名字必须在真机工件里出现过」的守护；localStorage 侧也要有，
-// 否则 `PLATFORM_STORAGE_CREDENTIALS` 会变成一份「我记得是这几个键」的猜测 ——
-// 而它一旦猜错，判据就会**在两个方向上都错**：
-//   · 键名写错 ⇒ 明明有 token 却判 absent ⇒ 白等人扫码
-//   · 多写一个通用键名（如 `theme`）⇒ 任何页面都能命中 ⇒ 永远判「凭据在」⇒ 永远不等人
+// 这里原有两条测试：
+//   · 「凭据清单里的每个名字都必须在真机实证工件里出现过（防漂移）」
+//   · 「localStorage 凭据名都必须在真机实证工件里出现过（防猜）」
+//
+// 它们都在**运行时**读 `collaboration/.../evidence/`，而 `mutation-check.mjs` 的沙箱
+// （`chrome-extension/.mutation-tmp/tests/...`）比真实位置**深一层** ⇒ `../../../`
+// 指向 `chrome-extension/collaboration`（不存在）⇒ `assert.ok(existsSync(dir))` **恒红**。
+//
+// ⇒ 两种状态都不可靠：平时绿（看起来守住了），变异里恒红（若拿它当锚目标，
+//   任何变异都会「杀死」它 —— 假杀死）。
+//
+// 接手者更严：`credential-carrier.test.mjs` 要求名字出现在**该平台的对应载体**里
+// （cookie 名进 cookie 集合、localStorage 键进 ls 集合），而这里只要求「在任意工件
+// 的任意字符串里出现」。严格包含关系：载体成立 ⇒ 这里成立。
+//
+// 而且它读**仓内快照**（`fixtures/credential-carrier-snapshot.json`），不依赖运行位置；
+// 快照与真实 evidence 的一致性另有一条测试兜底。
 // ─────────────────────────────────────────────────────────────────────
-
-test("★ localStorage 凭据名都必须在**真机实证工件**里出现过（防猜）", async () => {
-  const { readFileSync, readdirSync, existsSync } = await import("node:fs");
-  const { fileURLToPath } = await import("node:url");
-  const { join } = await import("node:path");
-  const { ALL_STORAGE_CREDENTIALS } = await import("./login-credential-verdict.mjs");
-
-  const dir = fileURLToPath(
-    new URL("../../../collaboration/results/real-machine-runs/evidence/", import.meta.url),
-  );
-  assert.ok(existsSync(dir), `找不到实证工件目录 ${dir}`);
-
-  const known = new Set();
-  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
-    const raw = readFileSync(join(dir, f), "utf-8");
-    for (const m of raw.matchAll(/"([A-Za-z0-9_\-@/.]+)"/g)) known.add(m[1]);
-  }
-
-  const missing = ALL_STORAGE_CREDENTIALS.filter((n) => !known.has(n));
-  assert.deepEqual(
-    missing,
-    [],
-    `这些 localStorage 键名在任何实证工件里都查不到：${missing.join(", ")}\n` +
-      `⇒ 凭据清单已经变成猜测。跑一次\n` +
-      `  SITES=<platform> OUT=... node tests/real-machine/auth-surface-probe.mjs\n` +
-      `把键名采下来、工件进仓，再更新清单。`,
-  );
-});
 
 // ─────────────────────────────────────────────────────────────────────
 // ★ 接线：localStorage 的读数必须真的**传进**判据（N148）
