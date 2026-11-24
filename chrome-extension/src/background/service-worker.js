@@ -550,6 +550,44 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       })();
       return true;
 
+    case "CLEANUP_DUPLICATE_PACKS":
+      (async () => {
+        try {
+          // 显式清理：由用户在设置页「数据维护」里点两次确认才走到这里。
+          //
+          // 为什么不自动清理：删数据这件事，**即使删的是重复项也不该静默发生**。
+          // 写路径（导入/保存/删除）本来就会顺手折叠（见 readPacks），但那只覆盖
+          // 「用户恰好又写过一次」的情况；只读不写的用户，storage 里的重复会一直留着。
+          // 所以给一个看得见、点得到、且要确认两次的入口。
+          //
+          // 保留第一份 —— 与 dedupePacks 的全部调用方一致：执行器 getPack() 与
+          // popup selectPack() 都 find 第一个命中，所以清理前后「跑的是哪一个」不变。
+          const raw = await chrome.storage.local.get("packs");
+          const before = raw.packs || [];
+          const { packs, duplicates } = dedupePacks(before);
+
+          if (duplicates.length === 0) {
+            sendResponse({ success: true, removed: [], removedCount: 0, total: before.length });
+            return;
+          }
+
+          const counts = new Map();
+          for (const id of duplicates) counts.set(id, (counts.get(id) || 0) + 1);
+
+          await chrome.storage.local.set({ packs });
+          // 执行器靠 chrome.storage.onChanged 自动跟随，不必在这里手动同步。
+          sendResponse({
+            success: true,
+            removed: [...counts.entries()].map(([pack_id, count]) => ({ pack_id, count })),
+            removedCount: duplicates.length,
+            total: packs.length,
+          });
+        } catch (error) {
+          sendResponse({ success: false, error: error.message, removed: [], removedCount: 0, total: 0 });
+        }
+      })();
+      return true;
+
     case "REFRESH_PACKS":
       (async () => {
         try {

@@ -184,10 +184,149 @@ function clampOnBlur(event) {
 /**
  * 初始化
  */
+// ─────────────────────────────────────────────────────────────────────
+// 数据维护：重复 Pack 的显式清理（N124）
+//
+// 写路径（导入 / 保存 / 删除）已经会顺手折叠同 id 重复条目，所以大多数用户
+// 不会看到这里有什么可清。但那只覆盖「恰好又写过一次」的人；只读不写的人，
+// storage 里的重复会一直留着。
+//
+// 设计上的三条底线：
+//   1. **不自动删**。即使删的是重复项，删数据也不该静默发生。
+//   2. **要两次点击**。第一下只是「进入确认态」，第二下才真的删；中间可以取消。
+//   3. **删之前说清楚删几条、保留哪一份**（第一份 —— 与执行器 find 第一个命中一致，
+//      所以清理前后「点运行跑的是哪一个」不变）。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 待清理的重复条数；0 表示还没进入确认态。 */
+let pendingCleanup = 0;
+/** 最近一次检查发现的重复条数（确认态要用它，不能靠 DOM 上的 dataset 转手） */
+let lastDuplicateTotal = 0;
+
+function setDuplicateStatus(text) {
+  const el = document.getElementById('duplicate-status');
+  if (el) el.textContent = text;
+}
+
+function setCleanupArmed(armed, total = 0) {
+  const btn = document.getElementById('cleanup-duplicates-btn');
+  const cancel = document.getElementById('cancel-cleanup-btn');
+  const actions = document.getElementById('duplicate-actions');
+  pendingCleanup = armed ? total : 0;
+  if (btn) {
+    btn.textContent = armed ? `确认清理 ${total} 条` : '清理重复条目';
+    // 确认态是**破坏性**操作，用 .btn-danger（危险描边 + 7.52:1 文字色）。
+    // 不这么做的话「确认清理 1 条」与「取消」长得一模一样 —— 用户点错那一下
+    // 是删数据，视觉上该有区别。
+    btn.classList.toggle('btn-danger', armed);
+  }
+  if (cancel) cancel.hidden = !armed;
+  if (actions && armed) actions.hidden = false;
+}
+
+/** 把后台给的 duplicates（被折叠掉的 id 列表）渲染成可读状态。 */
+function renderDuplicateState(duplicates) {
+  const counts = new Map();
+  for (const id of duplicates || []) counts.set(id, (counts.get(id) || 0) + 1);
+  const actions = document.getElementById('duplicate-actions');
+
+  if (counts.size === 0) {
+    lastDuplicateTotal = 0;
+    setCleanupArmed(false);
+    if (actions) actions.hidden = true;
+    setDuplicateStatus('未发现重复 Pack（同一个 pack_id 只保留一份）。');
+    return;
+  }
+
+  const total = (duplicates || []).length;
+  lastDuplicateTotal = total;
+  // `×N` 是这个 id 在 storage 里的**总份数**（重复数 + 保留的那一份），
+  // 与实际看到的现象对齐；括号里再说要删几条。
+  const detail = [...counts.entries()]
+    .map(([id, dupCount]) => `${id} ×${dupCount + 1}`)
+    .join('、');
+  setCleanupArmed(false);
+  if (actions) actions.hidden = false;
+  setDuplicateStatus(
+    `发现 ${total} 条重复（${detail}）：清理会保留每个 Pack 的第一份，删除多余的 ${total} 条。`,
+  );
+}
+
+/** 从后台读一次重复情况（REFRESH_PACKS 已带 duplicates）。 */
+async function refreshDuplicateState() {
+  try {
+    const resp = await chrome.runtime.sendMessage({ type: 'REFRESH_PACKS' });
+    renderDuplicateState(resp?.duplicates || []);
+  } catch (error) {
+    console.warn('检查重复 Pack 失败:', error);
+    setDuplicateStatus('无法检查重复 Pack（后台没有响应）。');
+  }
+}
+
+/** 第一下：进入确认态。 */
+function armCleanup() {
+  const total = lastDuplicateTotal;
+  setCleanupArmed(true, total);
+  setDuplicateStatus(
+    `确认后会删除多余的 ${total} 条，保留每个 Pack 的第一份。` +
+      '这一步不可撤销 —— 已导出的备份不受影响。',
+  );
+  document.getElementById('cleanup-duplicates-btn')?.focus();
+}
+
+/** 第二下：真的删。 */
+async function runCleanup() {
+  const btn = document.getElementById('cleanup-duplicates-btn');
+  const total = pendingCleanup;
+  if (btn) btn.disabled = true;
+  try {
+    const resp = await chrome.runtime.sendMessage({ type: 'CLEANUP_DUPLICATE_PACKS' });
+    if (!resp?.success) {
+      setDuplicateStatus('清理失败：' + (resp?.error || '未知错误'));
+      setCleanupArmed(false);
+      return;
+    }
+    if (!resp.removedCount) {
+      // 后台说没有可清的（可能另一端刚清过）——别报成功，直接刷新真实状态
+      await refreshDuplicateState();
+      return;
+    }
+    const detail = (resp.removed || []).map((r) => `${r.pack_id} 删 ${r.count} 条`).join('、');
+    setCleanupArmed(false);
+    const actions = document.getElementById('duplicate-actions');
+    if (actions) actions.hidden = true;
+    setDuplicateStatus(
+      `已清理 ${resp.removedCount} 条重复（${detail}），当前共 ${resp.total} 个 Pack。`,
+    );
+  } catch (error) {
+    setDuplicateStatus('清理失败：' + error.message);
+    setCleanupArmed(false);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 function init() {
   loadSettings();
 
   document.getElementById('save-btn').addEventListener('click', saveSettings);
+
+  // 数据维护：一个按钮承担两态（清理 → 确认清理），配一个取消。
+  const cleanupBtn = document.getElementById('cleanup-duplicates-btn');
+  if (cleanupBtn) {
+    cleanupBtn.addEventListener('click', () => {
+      if (pendingCleanup > 0) runCleanup();
+      else armCleanup();
+    });
+    document.getElementById('cancel-cleanup-btn')?.addEventListener('click', () => {
+      const actions = document.getElementById('duplicate-actions');
+      if (actions) actions.hidden = false;
+      setCleanupArmed(false);
+      cleanupBtn.focus();
+      refreshDuplicateState();
+    });
+  }
+  refreshDuplicateState();
 
   const packEditorBtn = document.getElementById('openPackEditorBtn');
   if (packEditorBtn) {

@@ -128,6 +128,17 @@
       margin: 8px 0 0;
       line-height: 1.6;
     }
+
+    /* ── 数据维护（N124 的显式清理入口）─────────────────────────
+       `display: flex` 与 `hidden` 的冲突（容器和里面的按钮都会中招）
+       统一在 theme.css 里用 `[hidden] { display: none !important }` 收口了，
+       这里不必再补一份 —— 补两份迟早只改一份。 */
+    .maintenance-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
   </style>
 </head>
 <body class="page-shell">
@@ -256,6 +267,20 @@
       <p class="hint">
         创建、编辑、导入导出 Pack
       </p>
+    </section>
+
+    <!-- 数据维护（N124：重复条目的显式清理入口）
+         自动折叠只在「用户恰好又写过一次」时发生；只读不写的人，storage 里的
+         重复条目会一直留着。所以给一个看得见、点得到、要确认两次的入口。 -->
+    <section class="setting-group" data-testid="maintenance-group">
+      <h2>数据维护</h2>
+      <p class="hint" id="duplicate-status" data-testid="duplicate-status" role="status" aria-live="polite">
+        正在检查重复 Pack…
+      </p>
+      <div class="maintenance-actions" id="duplicate-actions" data-testid="duplicate-actions" hidden>
+        <button id="cleanup-duplicates-btn" class="btn-inline" data-testid="cleanup-duplicates">清理重复条目</button>
+        <button id="cancel-cleanup-btn" class="btn-inline" data-testid="cancel-cleanup" hidden>取消</button>
+      </div>
     </section>
   </main>
 

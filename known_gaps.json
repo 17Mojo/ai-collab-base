@@ -2620,6 +2620,50 @@
         "docs/EXTERNAL_USER_ONBOARDING.md"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N130",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "设了 display 的类会覆盖 hidden 属性：`.btn-inline` 的「取消」按钮在未确认态照样显示",
+      "reader": "打开设置页「数据维护」的人 —— 还没点清理，就同时看到「清理重复条目」和「取消」两个按钮，不知道在确认什么。",
+      "where": [
+        "chrome-extension/public/theme.css:234（`.btn-inline { display: inline-flex }`）",
+        "chrome-extension/public/theme.css（原本没有任何 `[hidden]` 规则收口）",
+        "chrome-extension/public/settings.html:286（`<button id=\"cancel-cleanup-btn\" ... hidden>`）"
+      ],
+      "impact": "UA 的 `[hidden] { display: none }` 与 `.btn-inline` 同为 (0,1,0) 特异性，而作者样式在后 ⇒ `display: inline-flex` 赢 ⇒ 隐藏失效。JS 那一侧完全正确（`cancel.hidden = true` 确实执行了），所以**任何只看属性值的断言都会通过**。这类「属性对、渲染错」只有量可见性才抓得到。",
+      "fix": "theme.css 加 `[hidden] { display: none !important; }` 一次性收口，并在注释里写明为什么用 `!important`（hidden 是语义，不是样式偏好；要显示就移除属性，而不是用 display 盖住）。不逐处补 `.btn-inline[hidden]` —— 本项目里有十来个 display:inline-flex 的按钮类，逐处补迟早漏一个。",
+      "detail": "讽刺的是这块 UI 是本轮自己写的，而 CSS 注释里**已经写了**「flex 会覆盖 hidden」，我只是给容器补了规则、忘了里面的按钮 —— 同一个坑在同一段代码里踩第二次。抓它的是截图肉眼复核（「取消」提前出现），而走查脚本的 T10a 判据当时只断言了容器 `actions.hidden === false` 与文案，**没断言「取消按钮不可见」**。判据补上后做变异（删掉通用规则）⇒ T10a 转红，证明这次补的判据有效。",
+      "resolved_by": [
+        "chrome-extension/public/theme.css",
+        "chrome-extension/public/settings.html"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N131",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "重复 Pack 条目没有显式清理入口（只能靠「下次再写一次 storage」自愈）",
+      "reader": "升级前就有重复条目的老用户 —— 列表被折叠了，但 storage 里的多余条目要等到他恰好导入/保存一次才会被顺手清掉；只读不写的人永远清不掉。",
+      "where": [
+        "chrome-extension/src/background/service-worker.js（新增 CLEANUP_DUPLICATE_PACKS）",
+        "chrome-extension/public/settings.html（新增「数据维护」区块）",
+        "chrome-extension/public/settings.js（两态按钮 + 取消）"
+      ],
+      "impact": "N124 修完之后，写路径会自动折叠重复；但那只覆盖「恰好又写过一次」的人。缺一个用户主动、看得见、点得到的出口。",
+      "fix": "设置页新增「数据维护」：`REFRESH_PACKS` 的 duplicates 渲染成「发现 N 条重复（id ×k）」；按钮**两态**（清理 → 确认清理 N 条 + 取消），第二下才真删；确认态用 `.btn-danger`（破坏性操作要有视觉区别）；后台 `CLEANUP_DUPLICATE_PACKS` 只删同 id 的多余份、保留第一份（与执行器 find 第一个命中一致，清理前后「跑的是哪个」不变），缺 id 的旧格式残留不参与。",
+      "detail": "三条设计底线：① 不自动删（即使删的是重复项）；② 要两次点击且可取消；③ 删之前说清删几条、保留哪一份。\n\n判据四层（走查 T10a–T10d）：入口出现且文案说清 → **第一次点击不动 storage** → 取消也不动 → 两次点击才删且保留第一份。第二层是关键：只测「点了以后删掉了」的话，「一点就删」也能通过。",
+      "resolved_by": [
+        "chrome-extension/src/background/service-worker.js",
+        "chrome-extension/public/settings.html",
+        "chrome-extension/public/settings.js",
+        "chrome-extension/tests/pack-import-chain.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

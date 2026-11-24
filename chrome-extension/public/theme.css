@@ -516,3 +516,24 @@ select:focus {
 .status.warn {
   color: var(--pp-warn-text);
 }
+
+/* ── hidden 属性必须真的隐藏（2026-11-24 走查抓到）─────────────────────
+ *
+ * 起因：设置页「数据维护」的「取消」按钮 `<button ... hidden>` 在最该隐藏的
+ * 状态下**照样显示**。原因不是 JS 没设（`cancel.hidden = true` 确实执行了），
+ * 而是 UA 的 `[hidden] { display: none }` 与作者样式同特异性：
+ *
+ *     .btn-inline { display: inline-flex }   ← 在作者样式表里，赢
+ *     [hidden]    { display: none }          ← UA 样式表，输
+ *
+ * 于是任何「设了 display 的类 + hidden」组合都会静默失效。本项目里
+ * `display: inline-flex` 的按钮有十来个，今天只有一个是可隐藏的，
+ * 但下次再加一个就同样的坑 —— 所以这里一次性收口，而不是逐处补。
+ *
+ * 用 `!important` 是刻意的：`hidden` 表达的是**语义**（这段内容此刻不存在），
+ * 不是样式偏好，任何组件样式都不该凌驾于它之上。要让它显示，
+ * 正确做法是移除 hidden 属性，而不是用 display 盖住。
+ */
+[hidden] {
+  display: none !important;
+}

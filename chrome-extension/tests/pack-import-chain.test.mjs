@@ -287,3 +287,55 @@ test("整份 jsonData 都不能 parse 时也返回完整形状（不要只给 im
   assert.ok(Array.isArray(resp.skipped), "skipped 字段必须存在，否则前端 `response.skipped || []` 之外的读法会炸");
   assert.ok(resp.errors.length > 0);
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// 显式清理入口（设置页「数据维护」）
+//
+// 写路径会自动折叠，但那只覆盖「恰好又写过一次」的人。只读不写的人需要
+// 一个点得到的入口 —— 而「点得到」的前提是它只删该删的：同 id 的多余份。
+// 旧格式残留（缺 metadata.pack_id）不是重复，不许顺手清掉。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 显式清理：删掉多余份、保留第一份、返回每个 id 删了几条", async () => {
+  resetStore([
+    makePack("dup", "第一份"),
+    makePack("dup", "第二份"),
+    makePack("dup", "第三份"),
+    makePack("ok"),
+  ]);
+
+  const resp = await send({ type: "CLEANUP_DUPLICATE_PACKS" });
+
+  assert.equal(resp.success, true);
+  assert.equal(resp.removedCount, 2, "三份同 id ⇒ 删两份");
+  assert.deepEqual(resp.removed, [{ pack_id: "dup", count: 2 }], "要能说清删的是哪个 id、几条");
+  assert.equal(resp.total, 2, "清理后剩 2 个 Pack");
+  assert.deepEqual(idsInStorage(), ["dup", "ok"]);
+  assert.equal(
+    store.packs[0].metadata.pack_name,
+    "第一份",
+    "保留第一份：与执行器 find 第一个命中一致，清理前后「跑的是哪个」不变",
+  );
+});
+
+test("没有重复时清理是空操作（不报错、不改变条数）", async () => {
+  resetStore([makePack("a"), makePack("b")]);
+  const resp = await send({ type: "CLEANUP_DUPLICATE_PACKS" });
+  assert.equal(resp.success, true);
+  assert.equal(resp.removedCount, 0);
+  assert.deepEqual(resp.removed, []);
+  assert.equal(store.packs.length, 2, "没重复就别动它");
+});
+
+test("孤儿条目（缺 metadata.pack_id）不参与清理：它们不是「重复」", async () => {
+  resetStore([{ pack_id: "legacy-top-level" }, makePack("dup"), makePack("dup")]);
+
+  const resp = await send({ type: "CLEANUP_DUPLICATE_PACKS" });
+
+  assert.equal(resp.removedCount, 1, "只该删 dup 的那一份多余");
+  assert.equal(store.packs.length, 2);
+  assert.ok(
+    store.packs.some((p) => p.pack_id === "legacy-top-level"),
+    "旧格式残留要保留（N11：静默删用户数据比留着更难查）",
+  );
+});
