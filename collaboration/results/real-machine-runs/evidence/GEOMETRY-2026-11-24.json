@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T08:10:06.003Z",
+  "generated_at": "2026-11-24T23:23:23.410Z",
   "mode": "ui-geometry",
   "gate": false,
   "tool": "ui-geometry",
@@ -57,7 +57,7 @@
       "cardPaddings": [],
       "fields": 3,
       "minBoundaryContrast": 3.55,
-      "docHeight": 1256,
+      "docHeight": 1417,
       "violations": []
     },
     {
@@ -122,14 +122,14 @@
     },
     {
       "page": "style-editor.html（列表）",
-      "buttons": 6,
+      "buttons": 4,
       "buttonHeights": [
         38,
         155
       ],
       "controls": 0,
       "controlHeights": [],
-      "cards": 4,
+      "cards": 2,
       "cardPaddings": [
         16
       ],
@@ -140,7 +140,7 @@
     },
     {
       "page": "style-editor.html（编辑表单）",
-      "buttons": 8,
+      "buttons": 6,
       "buttonHeights": [
         38,
         155
@@ -149,14 +149,14 @@
       "controlHeights": [
         36
       ],
-      "cards": 6,
+      "cards": 4,
       "cardPaddings": [
         16,
         20
       ],
       "fields": 6,
       "minBoundaryContrast": 3.31,
-      "docHeight": 1894,
+      "docHeight": 1527,
       "violations": []
     }
   ],

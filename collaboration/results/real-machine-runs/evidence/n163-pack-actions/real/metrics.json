@@ -1,0 +1,89 @@
+{
+  "actionsMinWidth": 128,
+  "wide": {
+    "current": {
+      "title": "当前生产代码",
+      "css": "",
+      "editLefts": [
+        661,
+        661,
+        661,
+        661,
+        661
+      ],
+      "editWidths": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "actionsWidths": [
+        60,
+        60,
+        60,
+        128,
+        128
+      ],
+      "cardCount": 5,
+      "descHeights": [
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "infoWidths": [
+        454,
+        454,
+        454,
+        386,
+        386
+      ],
+      "statusText": ""
+    }
+  },
+  "narrow": {
+    "current": {
+      "title": "当前生产代码",
+      "css": "",
+      "editLefts": [
+        371,
+        371,
+        371,
+        371,
+        371
+      ],
+      "editWidths": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "actionsWidths": [
+        60,
+        60,
+        60,
+        128,
+        128
+      ],
+      "cardCount": 5,
+      "descHeights": [
+        18,
+        18,
+        18,
+        36,
+        18
+      ],
+      "infoWidths": [
+        314,
+        314,
+        314,
+        246,
+        246
+      ],
+      "statusText": ""
+    }
+  }
+}

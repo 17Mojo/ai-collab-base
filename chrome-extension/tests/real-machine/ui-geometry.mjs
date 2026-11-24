@@ -258,6 +258,20 @@ function collect() {
     fields,
     buttonRows: rows(buttons),
     controlRows: rows(controls),
+    // N163①：列表「操作列」成不成列。
+    //
+    // 为什么这条必须放在运行时：错位不是某条 CSS 写错了，而是
+    // `.pack-info{flex:1}` + `.pack-actions` 自适应宽度**共同**的结果 ——
+    // 任何一条单独看都合理，只有真布局量出来的 x 坐标能证明它们错开了。
+    // 判据只认「所有 .edit-btn 的 x 是否只有 1 种值」：同一个功能的按钮必须同一列。
+    actionColumns: (() => {
+      const edits = [...document.querySelectorAll(".edit-btn")].filter(
+        (el) => el.getBoundingClientRect().width > 0,
+      );
+      if (edits.length === 0) return { count: 0, lefts: [], spread: 0 };
+      const lefts = edits.map((el) => round(el.getBoundingClientRect().x));
+      return { count: edits.length, lefts, spread: Math.max(...lefts) - Math.min(...lefts) };
+    })(),
     docHeight: document.documentElement.scrollHeight,
     overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
   };
@@ -348,6 +362,20 @@ function judge(pageName, data) {
     }
   }
   if (data.overflowX) v.push(`${pageName}: 出现横向溢出`);
+
+  // N163①：列表「操作列」必须成列。
+  //
+  // ⚠️ 别把这条改成「允许 1 种以上 x」来放行 —— 它红的时候是真的有个按钮掉队了。
+  //    真出现两列（比如以后真有卡只有「删除」），应该是那条卡片自己有问题，
+  //    而不是这个判据太严。
+  const ac = data.actionColumns;
+  if (ac && ac.count > 1 && ac.spread > 0) {
+    v.push(
+      `${pageName}: 列表「编辑」没成列，左右差 ${ac.spread}px（left=${ac.lefts.join("/")}）\n` +
+        `      成因：.pack-actions 宽度随按钮数自适应 ⇒ 只有「编辑」的卡与「编辑+删除」的卡\n` +
+        `      错开一个删除按钮的宽度。修法在 pack-editor.js：先 append 删除、再 append 编辑。`,
+    );
+  }
 
   // N107：控件边界必须看得见（WCAG 1.4.11 要求 3:1）
   for (const f of data.fields || []) {

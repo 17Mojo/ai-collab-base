@@ -185,16 +185,27 @@ function createPackCard(pack) {
 
   const actions = document.createElement('div');
   actions.className = 'pack-actions';
-  const editBtnEl = document.createElement('button');
-  editBtnEl.className = 'edit-btn';
-  editBtnEl.textContent = '编辑';
-  actions.append(editBtnEl);
-  if (!isDefault) {
-    const delBtnEl = document.createElement('button');
+
+  // N163①：先放「删除」，再放「编辑」—— 让「编辑」永远贴着卡片右边界。
+  //
+  // 反过来的顺序（编辑在前）会造成：只有「编辑」的卡操作列宽 60，两按钮卡宽 128，
+  // 而 `.pack-info { flex: 1 }` 把操作列一路推到右边 ⇒ 两种卡的「编辑」左右错开
+  // **68px**（= 删除 60 + 间距 8）。同一个功能的按钮不在同一列，看着像两个层级。
+  // 2026-11-25 用真页面渲染四版比过：换序是唯一「默认包外观不变、且不挤压文字区」的改法。
+  //
+  // ⚠️ 别用 CSS `order` 反转：那会让 Tab 顺序与视觉顺序相反（从右往左跳），
+  //    比现在更糟。顺序在 DOM 里定，代价是键盘用户先停在「删除」上。
+  const delBtnEl = isDefault ? null : document.createElement('button');
+  if (delBtnEl) {
     delBtnEl.className = 'delete-btn';
     delBtnEl.textContent = '删除';
     actions.append(delBtnEl);
   }
+
+  const editBtnEl = document.createElement('button');
+  editBtnEl.className = 'edit-btn';
+  editBtnEl.textContent = '编辑';
+  actions.append(editBtnEl);
 
   card.append(select, info, actions);
 

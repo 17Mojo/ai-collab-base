@@ -3335,18 +3335,41 @@
     {
       "id": "N163",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "三处一致性观察：列表操作区宽度随按钮数漂移、id 命名驼峰/短横线混用、开启态开关与危险色同色相",
+      "title": "Pack 列表「操作列」宽度随按钮数漂移：只有「编辑」的卡与「编辑+删除」的卡错开 68px",
       "reader": "准备做视觉统一的人；以及把「不一致」一律当成缺陷、准备批量改名的人（先看成本与收益）。",
       "where": [
         "chrome-extension/public/pack-editor.html（.pack-card / .pack-actions）",
         "chrome-extension/public/popup.html",
         "chrome-extension/public/settings.html"
       ],
-      "impact": "**① 列表操作区宽度漂移**（`pack-editor.html`）：`.pack-card { display:flex }` + `.pack-info { flex:1 }` + `.pack-actions` 自适应宽度 ⇒ 只有「编辑」的卡与「编辑+删除」的卡，**「编辑」按钮的水平位置不同**（2026-11-25 实测 **68px** = 删除按钮 60px + 间距 8px；此前口径「约 60px」偏低）。同列按钮不对齐，视觉上像分属不同层级。\n\n**② id 命名混用**：`popup.html` 同页里既有 `refreshBtn` / `openPackEditorBtn`（驼峰），也有 `run-pack-btn` / `export-output-btn`（短横线）；`settings.html` 同样（`openStyleEditorBtn` vs `save-btn`）。`pack-editor.html` / `style-editor.html` 则全是驼峰。\n\n**③ 开启态开关用品牌红**（`--pp-accent-strong` 实底），而危险操作用 `--pp-danger` 描边。两者色相接近，同一页里「开关是开的」与「这是危险操作」共用一套红。",
-      "fix": "**本轮不改**，理由分别是：\n\n① 改法有两种且都涉及视觉取舍 —— 给 `.pack-actions` 定 `min-width`（窄屏会挤）或改 grid 固定列（卡片宽度分配变化）。**需要人目检确认**，不能由我单方面定。\n\n② 改 id 会牵动 CSS 选择器、JS 绑定、`data-testid` 与若干测试；收益只是「读起来整齐」。**收益 < 风险**。\n\n③ 这是品牌色决策（`--pp-accent-strong` 是主操作填充色），不是缺陷。真要分，得先有第二套语义色，属产品设计范畴。",
-      "detail": "判断依据：`ui-geometry` 门禁已覆盖**尺寸一致性**（按钮高度只允许 28/32/38、字段 32/36、卡片内边距 12/16/20，全页统一）—— 上面三条都在它管的范围**之外**（对齐位置、命名、色相语义）。\n\n⇒ 这三条**登记而不是修**，因为：\n- 它们不影响任何功能路径（按钮都绑上了、点击都有响应）；\n- 修它们需要视觉决策或大范围改名，收益不抵风险；\n- 但它们**真实存在且可见**，写在这里比「感觉还行」诚实。\n\n要动的时候从 ① 开始（唯一有实际观感收益的一条），并且**先出一版截图给人看**再改。\n\n## ① 的提案已出（2026-11-25）\n\n截图与实测见 `collaboration/results/real-machine-runs/N163-PACK-ACTIONS-PROPOSAL-2026-11-25.md`、证据 `evidence/n163-pack-actions/`（生成器 `tests/real-machine/pack-actions-preview.mjs`）。\n\n三个候选：**A1** 操作列定宽 + 左对齐（1 行 CSS，代价是单按钮卡右侧 68px 留白，且窄屏文字区 306→238 实测多一行）；**A2** 只改 DOM 顺序为「删除 + 编辑」，编辑永远贴右（零留白、零新增元素，默认包外观完全不变）；**D** 默认包也渲染置灰的删除（结构统一，但多一批灰按钮，同样挤压文字区）。\n\n**倾向 A2**，但未实施 —— 等视觉决策。改完的唯一验收数字是 `metrics.json` 里 `current.editSpread` 从 68 变 0。",
+      "impact": "`pack-editor.html` 的 `.pack-card { display:flex }` + `.pack-info { flex:1 }` + `.pack-actions` 宽度自适应 ⇒ **只有「编辑」的卡**（操作列 60px）与 **「编辑+删除」的卡**（128px），「编辑」的水平位置差 **68px**（= 删除 60 + 间距 8）。\n\n2026-11-25 真页面实测：`left = 661,661,661,593,593`（3 个默认包 + 2 个自定义包）。\n同一功能的两个按钮不在同一列，视觉上像分属两个层级。",
+      "fix": "**方案 A2**（2026-11-25 从 A1 / A2 / D 三候选中选定）：`pack-editor.js` 里**先 append「删除」、再 append「编辑」** ⇒「编辑」永远贴着卡片右边界，位置与「删除在不在」无关。\n\n- 默认包的观感与改前**完全一致**（它本来就只有「编辑」且贴右）；动的只有自定义包那一行。\n- 零新增元素、零留白、不挤压文字区（306px 不变）。\n- ⚠️ 不能用 CSS `order` 反转：那会让 Tab 顺序与视觉顺序相反（从右往左跳）。顺序定在 DOM 里，代价是键盘用户先停在「删除」上 —— 这是已知取舍。\n\n守护：`tests/pack-actions-order.test.mjs` 3 条（自定义包顺序 `[delete, edit]` / 默认包只有 edit / **所有卡最后一个按钮都是 edit**）+ 变异锚 2 条；`ui-geometry.mjs` 新增运行时断言「同一次渲染里所有 `.edit-btn` 的 x 只有 1 种值」。",
+      "detail": "## 决策过程（2026-11-25）\n\n台账原写「约 60px」是目测低估，实测 **68px**。提案文档：`collaboration/results/real-machine-runs/N163-PACK-ACTIONS-PROPOSAL-2026-11-25.md`，证据 `evidence/n163-pack-actions/`（手写复刻四版对比 + 真页面渲染）。\n\n三个候选在**真页面**上渲染后比出来的结论：\n\n| | 编辑对齐 | 右边缘 | 窄屏文字区 | 新增元素 |\n|---|---|---|---|---|\n| A1 `.pack-actions{min-width:128px}` | ✓（左端） | ✗ 单按钮卡留 68px 空 | **238px**（描述断在「平/台」） | 无 |\n| **A2 换序** | ✓（右端） | ✓ 全部贴边 | **306px** 不变 | 无 |\n| D 默认包补灰删除 | ✓（左端） | ✓ | **238px** | 5 个按钮（3 灰） |\n\nA1 还有一个隐性成本：`128` 是魔数（= 两按钮 + 间距），改 `--pp-btn-pad-x` 不会跟着变，失效表现只是「又错位了」。D 的灰按钮容易被读成「功能坏了」。\n\n## 门禁为什么必须放运行时\n\n错位不是某条 CSS 写错了，而是 `.pack-info{flex:1}` 与自适应宽度**共同**的结果 —— 任何一条单独看都合理，只有真布局量出来的 x 坐标能证明它们错开了。\n\n先红后绿的实际证据：加断言后跑 `ui-geometry` 在旧 `dist` 上报 `列表「编辑」没成列，左右差 68px（left=453/521）`；`npm run build` 后 PASS。\n\n## 提案脚本的边界（别搞混）\n\n`pack-actions-preview.mjs` 渲染的是**手写复刻**，代表「当时假设的形态」，不随生产代码变化 ⇒ 它能重现改前长什么样，不能当回归门禁。`pack-actions-render.mjs` 渲染**当前生产代码**，量的是现网的 x。两者职责不同。",
+      "resolved_by": [
+        "chrome-extension/public/pack-editor.js",
+        "chrome-extension/tests/pack-actions-order.test.mjs",
+        "chrome-extension/tests/real-machine/ui-geometry.mjs",
+        "chrome-extension/tests/real-machine/pack-actions-render.mjs"
+      ],
+      "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N164",
+      "priority": "P3",
+      "status": "wontfix",
+      "created_at": "2026-11-25",
+      "title": "id 命名驼峰/短横线混用 + 开启态开关与危险色同色相（N163 拆分出的 ②③）",
+      "reader": "准备做视觉/命名统一的人；以及把「不一致」一律当缺陷、准备批量改名的人（先看成本与收益）。",
+      "where": [
+        "chrome-extension/public/popup.html",
+        "chrome-extension/public/settings.html",
+        "chrome-extension/public/theme.css"
+      ],
+      "impact": "**② id 命名混用**：`popup.html` 同页既有 `refreshBtn` / `openPackEditorBtn`（驼峰），也有 `run-pack-btn` / `export-output-btn`（短横线）；`settings.html` 同样（`openStyleEditorBtn` vs `save-btn`）。`pack-editor.html` / `style-editor.html` 全是驼峰。\n\n**③ 开启态开关用品牌红**（`--pp-accent-strong` 实底），而危险操作用 `--pp-danger` 描边。两者色相接近，同一页里「开关是开的」与「这是危险操作」共用一套红。",
+      "fix": "**不改**，理由分别是：\n\n② 改 id 会牵动 CSS 选择器、JS 绑定、`data-testid` 与若干测试；收益只是「读起来整齐」。**收益 < 风险**。\n\n③ 这是品牌色决策（`--pp-accent-strong` 是主操作填充色），不是缺陷。真要分，得先有第二套语义色，属产品设计范畴。",
+      "detail": "从原 N163 拆出：① 已按方案 A2 修完并关闭（见 N163），这两条与 ① 没有依赖关系，只是当时合并登记在一起。\n\n两条都不影响任何功能路径（按钮都绑上了、点击都有响应）；修它们需要视觉决策或大范围改名，收益不抵风险。但它们**真实存在且可见**，写在这里比「感觉还行」诚实。",
       "resolved_by": []
     }
   ]

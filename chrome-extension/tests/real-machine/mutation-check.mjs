@@ -3108,6 +3108,34 @@ const MUTATIONS = [
     testFile: "pack-editor-refresh-feedback.test.mjs",
     expectTest: "刷新失败（后台回 success:false）",
   },
+
+  // ── N163① 操作列成列（2026-11-25）─────────────────────────────────
+  //
+  // 这两条守的不是「功能坏了」，而是**布局悄悄退化**：
+  // 顺序换回去、或者给默认包补个删除按钮，界面上都看不出「坏了」，
+  // 只会让「编辑」又错开 68px。没有任何报错会提醒你。
+  {
+    name: "操作按钮顺序换回去（「编辑」不再贴右）",
+    why:
+      "用 prepend 代替 append 就是老写法。默认包只有编辑 ⇒ 两种写法等价、测试全绿；" +
+      "自定义包变成「编辑 + 删除」⇒ 两种卡的「编辑」错开 68px，而页面上没有任何报错。",
+    target: "public/pack-editor.js",
+    find: "  actions.append(editBtnEl);",
+    replace: "  actions.prepend(editBtnEl);",
+    testFile: "pack-actions-order.test.mjs",
+    expectTest: "所有卡片的最后一个按钮都是「编辑」（对齐的结构前提）",
+  },
+  {
+    name: "默认包也渲染「删除」（等于偷偷选了方案 D）",
+    why:
+      "为了对齐而给默认包补删除按钮是当时的候选方案 D，最后没选（多一批灰按钮、且同样挤压文字区）。" +
+      "顺手改过来不会有任何功能问题，所以只有断言能拦住。",
+    target: "public/pack-editor.js",
+    find: "  const delBtnEl = isDefault ? null : document.createElement('button');",
+    replace: "  const delBtnEl = document.createElement('button');",
+    testFile: "pack-actions-order.test.mjs",
+    expectTest: "默认包只有「编辑」，且它最后",
+  },
 ];
 
 /**
