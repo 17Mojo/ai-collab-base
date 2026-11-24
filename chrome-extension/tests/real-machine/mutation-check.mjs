@@ -2948,6 +2948,28 @@ const MUTATIONS = [
     expectTest: "采样器必须把 localStorage 侧与读错误",
   },
   {
+    name: "cookie 清单里又混进 localStorage 键（N154 复发：名字放错载体，永不生效也不报错）",
+    why:
+      "`yb_token` 是 localStorage 键，登记到 cookie 清单后 `staticHas` 查 cookie 库永远查不到" +
+      " ⇒ 该条目从不生效、也从不报错，躺了三天才被对照探针照出来。",
+    target: "real-machine/login-credential-verdict.mjs",
+    find: '  yuanbao: ["hy_token", "hy_user"],',
+    replace: '  yuanbao: ["hy_token", "hy_user", "yb_token"],',
+    testFile: "real-machine/credential-carrier.test.mjs",
+    expectTest: "cookie 清单里的名字必须真的在 cookie 证据里出现过",
+  },
+  {
+    name: "localStorage 清单里混进 cookie 名（另一个方向的放错载体）",
+    why:
+      "把 cookie 名 `hy_user` 登记成 localStorage 键 ⇒ 采样器去 localStorage 找它，永远找不到" +
+      " ⇒ 判据以为凭据不在。方向与上一条相反，错法相同。",
+    target: "real-machine/login-credential-verdict.mjs",
+    find: '  yuanbao: ["yb_token", "yb_user_id"],',
+    replace: '  yuanbao: ["yb_token", "yb_user_id", "hy_user"],',
+    testFile: "real-machine/credential-carrier.test.mjs",
+    expectTest: "localStorage 清单里的名字必须真的在 localStorage 证据里出现过",
+  },
+  {
     name: "对照探针不过滤宿主（BDUSS 取到别站那条 ⇒ 可见性说反、条数失真）",
     why:
       "BDUSS 有 3 条（.apollo.auto 非 HttpOnly / .baidu.com HttpOnly / .yoojia.com HttpOnly），" +

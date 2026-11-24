@@ -1059,3 +1059,52 @@ N152 只验了 deepseek 一站。剩下三站是不是也有「游客态就满�
 「cookie 空 + storage 有 ⇒ PRESENT」就会变成假阳性。验证它要真的登出你的账号，没做。
 另外登录态还有 `LOCAL_AUTH_INFO_KEY_yuanbao.tencent.com`（30769 字符）—— **没有**加进清单：
 不知道它是什么、也不知道游客态有没有 ⇒ 不猜。
+
+### 16.8 把 N154 变成自动守护，然后发现「守护平时是绿的、在变异里等于不存在」（N155）
+
+N154 是人工发现的。补一条守护：**清单里的名字必须出现在它真实的载体的证据里**。
+
+第一版直接扫 `collaboration/results/.../evidence/*.json`。`node --test` 绿。一跑变异：
+
+```
+✗ cookie 清单里又混进 localStorage 键（N154 复发）
+    期望「…必须真的在 cookie 证据里出现过」变红，实际失败：
+    .../.mutation-tmp/tests/real-machine/credential-carrier.test.mjs
+变异存活 2 条——守护有洞
+```
+
+报错是「实际失败：<文件路径>」而不是某条断言 —— 那不是「没红」，是**整个文件没跑起来**：
+`mutation-check.mjs` 只把 `tests/ src/ public/ packs/` 拷进 `.mutation-tmp/`，**不拷 `collaboration/`**
+⇒ 相对路径指向不存在的目录 ⇒ `readdirSync` 抛错。
+
+两种误读都会发生：
+
+- 看「变异存活」的人以为**守护写得不够严** —— 于是去改断言，越改越偏；
+- 更危险的是**平时绿**这一层：它让人以为这件事已被守住，而它一进 CI、换台机器、换个工作目录就哑掉。
+
+处置：证据收成**仓内快照**（`tests/real-machine/fixtures/credential-carrier-snapshot.json`，只存名字不存值），
+扫描逻辑抽成 `credential-carrier-scan.mjs`（测试与生成共用一处实现，N151 的规矩），
+再加一条「快照不许与真实 evidence 漂移」的测试 —— 正常情况下比对，沙箱里 `t.skip()` 并说明原因。
+
+现在的判据（双向）：
+
+| 清单 | 必须出现在 |
+|---|---|
+| `PLATFORM_CREDENTIALS[p]` | 该平台的 **cookie** 名证据里 |
+| `PLATFORM_STORAGE_CREDENTIALS[p]` | 该平台的 **localStorage** 键证据里 |
+
+失败时它会**直接告诉你该搬到哪张表**：
+
+```
+`yb_token` 登记在 yuanbao 的 **cookie** 清单里，但没有任何工件的 cookie 名里出现过它。
+  ⚠️ 它出现在**localStorage** 证据里 —— 大概率就是 N154 那种「放错载体」
+```
+
+变异 +2，这次**真的被断言杀死**（不再是文件崩溃）。
+
+顺带修了一条假阳性：`mutation-check.mjs` 的锚里必然出现凭据名字面量，被「不许自己抄一份凭据名单」误判。
+豁免该文件，但加补偿断言「名字只许出现在 `find:` / `replace:` 行里」—— 豁免不能变成漏洞。
+
+⚠️ 一处**故意没改**：`mutation-check.mjs` 把「测试文件崩溃」也算成「变异存活」。
+方向是保守的（宁可说守护有洞，也不谎报杀死），但会误导人。改它要动 258 条锚共用的判定逻辑，
+需要单独一轮全量变异验证 —— 记在 N155，不在这轮塞。

@@ -3162,6 +3162,29 @@
         "collaboration/results/real-machine-runs/evidence/coldstart-once-yuanbao-2026-11-24T14-05-19.json"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N155",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "守护读仓外目录 ⇒ 在变异沙箱里崩溃 ⇒ 被判「存活」：平时是绿的，等于没有守护",
+      "reader": "任何写「读证据/工件目录然后下断言」的测试的人；以及看到变异检查报「存活」就以为守护有洞的人（先确认它是「没红」还是「没跑」）。",
+      "where": [
+        "chrome-extension/tests/real-machine/credential-carrier.test.mjs（第一版直接读 `collaboration/.../evidence/*.json`）",
+        "chrome-extension/tests/real-machine/mutation-check.mjs（沙箱只拷 `tests/ src/ public/ packs/`，判定只区分「红了」与「没红」）"
+      ],
+      "impact": "为 N154 补「名字必须出现在真实载体里」的守护时，第一版直接扫 `collaboration/results/.../evidence/`。\n\n平时 `node --test` **绿**。可一跑变异：\n\n```\n✗ cookie 清单里又混进 localStorage 键（N154 复发）\n    期望「…必须真的在 cookie 证据里出现过」变红，实际失败：\n    .../.mutation-tmp/tests/real-machine/credential-carrier.test.mjs\n✗ localStorage 清单里混进 cookie 名（另一个方向的放错载体）\n变异存活 2 条——守护有洞\n```\n\n报错是「实际失败：<文件路径>」而不是某条断言 —— 那不是「没红」，是**整个文件根本没跑起来**：\n`mutation-check.mjs` 只把 `tests/ tests/src/public/packs` 拷进 `.mutation-tmp/`，**不拷 `collaboration/`**\n⇒ 相对路径指向不存在的目录 ⇒ `readdirSync` 抛错。\n\n⇒ 两种误读都会发生：\n· 看「变异存活」的人以为守护写得不够严（其实是环境问题，去改断言只会越改越偏）；\n· 更危险的是**平时绿**这一层：它让人觉得「这件事已经被守住了」，而实际上它一进 CI 沙箱/换台机器/换工作目录就哑掉。\n\n**这是一类问题的通用形态**：守护的判据依赖「它在哪跑」，就不能算守护。",
+      "fix": "① 证据收成**仓内快照** `tests/real-machine/fixtures/credential-carrier-snapshot.json`（只存名字、不存值），测试自包含；\n② 扫描逻辑抽成 `credential-carrier-scan.mjs`（`collectSeen()` + `--write` 生成快照），测试与生成**共用一处实现**（N151 的规矩）；\n③ 另加一条「快照不许与真实 evidence 漂移」的测试 —— 正常情况下比对、沙箱里 `t.skip()` 并说明原因，防止快照腐化成「用旧世界判新清单」；\n④ 顺带修一条假阳性：`mutation-check.mjs` 的锚里必然出现凭据名字面量，被「不许自己抄一份凭据名单」误判 ⇒ 豁免该文件，并加补偿断言「名字只许出现在 `find:` / `replace:` 行里」。",
+      "detail": "载体守护本身（N154 的自动化）：\n\n| 清单 | 必须出现在 |\n|---|---|\n| `PLATFORM_CREDENTIALS[p]` | 该平台的 **cookie** 名证据里 |\n| `PLATFORM_STORAGE_CREDENTIALS[p]` | 该平台的 **localStorage** 键证据里 |\n\n失败信息会区分三种情况：名字根本没出现过 / 只出现在**另一个载体**里（直接提示「搬到哪张表」）/ 平台没有证据（显式 skip）。\n\n快照现状：356 份工件 ⇒ cookie 载体 6 个平台（chatglm 58 / deepseek 60 / kimi 9 / longcat 0 / yiyan 56 / yuanbao 60）、localStorage 载体 6 个平台（chatglm 17 / deepseek 31 / kimi 57 / longcat 0 / yiyan 11 / yuanbao 94）。\n\n变异 +2（cookie 清单混进 localStorage 键 / localStorage 清单混进 cookie 名），定向 2/2 全杀 —— 且**这次是真的被断言杀死**，不再是「文件崩溃」。\n\n⚠️ 已知未改的一处（故意留着）：`mutation-check.mjs` 把「测试文件崩溃」也算成「变异存活」。方向是**保守的**（宁可说守护有洞，也不说杀死了），但会误导人往错的方向改。改进方向：TAP 里找不到目标测试名且文件整体失败时，报「未运行（崩溃）」而不是「存活」。本轮没动 —— 那会改掉 258 条锚共用的判定逻辑，需要单独一轮全量变异验证。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/credential-carrier.test.mjs",
+        "chrome-extension/tests/real-machine/credential-carrier-scan.mjs",
+        "chrome-extension/tests/real-machine/fixtures/credential-carrier-snapshot.json",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

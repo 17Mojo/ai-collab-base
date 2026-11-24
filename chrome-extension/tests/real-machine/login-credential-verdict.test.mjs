@@ -304,6 +304,27 @@ test("★ 任何脚本都不许自己抄一份凭据名单（只能 import）", 
       .split("\n")
       .filter((ln) => !/^\s*(\/\/|\*|\/\*)/.test(ln))
       .join("\n");
+    // ── 豁免：变异工具（2026-11-24，N155）──────────────────────────
+    //
+    // `mutation-check.mjs` 的用途就是「把清单改坏，看守护红不红」——
+    // 它的 `find:` / `replace:` **必然**引用清单里的名字（那正是它要改的东西）。
+    // 不豁免的话，加一条「把 yb_token 加回 cookie 清单」的锚就会让这条守卫误报。
+    //
+    // ⚠️ 但豁免不能变成漏洞：**名字只许出现在 find:/replace: 锚里**。
+    //   若哪天有人在 mutation-check 里写一份名单拿去做运行时逻辑，那条补偿会红。
+    if (f === "mutation-check.mjs") {
+      const stray = src
+        .split("\n")
+        .filter((ln) => NAMES.some((n) => ln.includes(`"${n}"`) || ln.includes(`'${n}'`)))
+        .filter((ln) => !/^\s*(find|replace):/.test(ln));
+      assert.deepEqual(
+        stray,
+        [],
+        "mutation-check.mjs 里的凭据名只许出现在 `find:` / `replace:` 锚里 —— " +
+          `出现在别处就是又抄了一份名单：\n  ${stray.join("\n  ")}`,
+      );
+      continue;
+    }
     // 出现多个具体凭据名 ⇒ 大概率是抄了一份清单
     const hit = NAMES.filter((n) => src.includes(`"${n}"`) || src.includes(`'${n}'`));
     if (hit.length >= 3) offenders.push(`${f}（含 ${hit.join(",")}）`);
