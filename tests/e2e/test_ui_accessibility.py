@@ -311,6 +311,70 @@ def test_vscode_extension_package() -> None:
     assert not failed_checks, "VSCode extension native_host accessibility checks failed: " + ", ".join(failed_checks)
 
 
+A11Y_AXE_SCRIPT = Path("chrome-extension/tests/real-machine/axe-audit.mjs")
+A11Y_AX_SCRIPT = Path("chrome-extension/tests/real-machine/ax-tree-audit.mjs")
+PACKAGE_JSON = Path("chrome-extension/package.json")
+
+
+def _a11y_coverage(scripts: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    """a11y 改进项的真实状态，**每次现算**。
+
+    2026-11-24 之前这里是 5 条写死的建议字符串，其中 3 条早已落地（axe 运行时审计、
+    三个子页 axe 覆盖、屏幕阅读器进默认链），报告却每次都照抄「建议新增」——
+    报告在教人重复做已经做完的事，而读报告的人没有理由怀疑它。
+
+    现在每条都绑定一个**可检查的判据**（文件在不在、脚本接没接进默认链），
+    状态由磁盘推导：删掉脚本或摘掉接线，状态会自己翻回 OPEN，不需要谁记得改这里。
+
+    :param scripts: 覆盖用的 package.json scripts（测试注入用；None 则读磁盘）
+    """
+    if scripts is None:
+        scripts = {}
+        if PACKAGE_JSON.exists():
+            try:
+                scripts = json.loads(PACKAGE_JSON.read_text(encoding="utf-8")).get("scripts", {})
+            except json.JSONDecodeError:
+                scripts = {}
+    test_all = scripts.get("test:all", "")
+    gate_ax = scripts.get("gate:ax", "")
+
+    def item(name: str, done: bool, evidence: str, note: str) -> dict[str, Any]:
+        return {"item": name, "status": "DONE" if done else "OPEN", "evidence": evidence, "note": note}
+
+    return [
+        item(
+            "axe-core 运行时审计（含三个子页）",
+            A11Y_AXE_SCRIPT.exists(),
+            "chrome-extension/tests/real-machine/axe-audit.mjs（PAGES 覆盖 popup / settings / pack-editor / style-editor）",
+            "命令 npm run audit:a11y —— 不在 test:all 里，需单独跑",
+        ),
+        item(
+            "屏幕阅读器回归检查进默认链",
+            "ax-tree-audit" in gate_ax and "gate:ax" in test_all,
+            "chrome-extension/package.json：scripts.test:all ⊃ gate:ax ⊃ ax-tree-audit.mjs --gate",
+            "边界：AX 树是屏幕阅读器消费的平台侧镜像，不等于扬声器输出",
+        ),
+        item(
+            "键盘可达性：静态判定（有 click 无键盘路径）",
+            A11Y_AX_SCRIPT.exists(),
+            "ax-tree-audit.mjs 的 X9（CDP DOMDebugger.getEventListeners + cursor:pointer 防误报）",
+            "只判「键盘路径在不在 DOM 里」，不代替按键遍历",
+        ),
+        item(
+            "键盘可达性：真实 Tab 遍历自动化",
+            False,
+            "无。N111 / N112 用 .runtime/ 下的一次性探针实测（gitignored，未进版本库）",
+            "要自动化需 Playwright keyboard.press 逐页断言焦点序列",
+        ),
+        item(
+            "视觉回归（Playwright 快照）",
+            False,
+            "无",
+            "注意 PNG 字节不是布局尺子（同码连拍可差 27 字节，字体 AA 抖动）；布局用 ui-geometry 量，别用像素比",
+        ),
+    ]
+
+
 def generate_accessibility_report() -> dict[str, Any]:
     """Generate accessibility compliance report from live checks."""
     html_failed, semantic = _chrome_html_check()
@@ -319,13 +383,9 @@ def generate_accessibility_report() -> dict[str, Any]:
     overall_failed = bool(html_failed or css_failed or package_failed)
     semantic_missing = not semantic
 
-    recommendations = [
-        "Add automated axe-core tests for runtime accessibility checking",
-        "Implement visual regression tests with Playwright snapshots",
-        "Add keyboard-only navigation test cases",
-        "Run screen-reader regression checks in release checklist",
-        "Add axe-core run on the three secondary pages (settings / pack-editor / style-editor)",
-    ]
+    coverage = _a11y_coverage()
+    # 只把**还没做**的列成建议 —— 「已完成」写进 recommendations 会让人重复劳动。
+    recommendations = [c["item"] for c in coverage if c["status"] == "OPEN"]
     if semantic_missing:
         recommendations.append(
             "popup.html 缺少 <main>/<section>/<header>/<nav> 等语义标签；建议改造 .header/.content/.status 为语义标签以提升 a11y（不阻塞当前门禁）"
@@ -333,7 +393,7 @@ def generate_accessibility_report() -> dict[str, Any]:
 
     return {
         "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "version": "2.0.0",
+        "version": "2.1.0",
         "status": "FAIL" if overall_failed else "PASS",
         "checks": {
             "chrome_extension": {
@@ -349,6 +409,7 @@ def generate_accessibility_report() -> dict[str, Any]:
                 "native_host_failed_checks": package_failed,
             },
         },
+        "a11y_coverage": coverage,
         "recommendations": recommendations,
     }
 
@@ -366,6 +427,64 @@ def test_accessibility_baseline() -> None:
         + f"chrome_css={report['checks']['chrome_extension']['css_failed_checks']} "
         + f"vscode={report['checks']['vscode_extension']['native_host_failed_checks']}"
     )
+
+
+def test_a11y_coverage_reflects_disk_not_aspirations() -> None:
+    """已落地的项必须报 DONE —— 报告不能教人重复做已经做完的事。
+
+    这是 2026-11-24 那次失真的回归门禁：当时 `recommendations` 里写着
+    「Add automated axe-core tests」「Add axe-core run on the three secondary pages」
+    「Run screen-reader regression checks in release checklist」，三条全都早已落地。
+    """
+    coverage = {c["item"]: c for c in _a11y_coverage()}
+    done = [k for k, v in coverage.items() if v["status"] == "DONE"]
+
+    assert any("axe-core" in k and "运行时" in k for k in done), f"axe 审计已存在却没报 DONE：{coverage}"
+    assert "屏幕阅读器回归检查进默认链" in done, "gate:ax 已接进 test:all 却没报 DONE"
+    assert any(k.startswith("键盘可达性：静态判定") for k in done), "X9 已实现却没报 DONE"
+
+
+def test_a11y_coverage_flips_when_wiring_is_removed() -> None:
+    """摘掉默认链接线 ⇒ 状态必须自己翻回 OPEN（状态是算出来的，不是抄的）。"""
+    wired = {"test:all": "npm run lint && npm test && npm run gate:ax", "gate:ax": "node build.js && node tests/real-machine/ax-tree-audit.mjs --gate"}
+    broken = {"test:all": "npm run lint && npm test", "gate:ax": "node build.js && node tests/real-machine/ax-tree-audit.mjs --gate"}
+
+    name = "屏幕阅读器回归检查进默认链"
+    ok = {c["item"]: c["status"] for c in _a11y_coverage(scripts=wired)}
+    bad = {c["item"]: c["status"] for c in _a11y_coverage(scripts=broken)}
+    assert ok[name] == "DONE"
+    assert bad[name] == "OPEN", "摘掉 gate:ax 后仍报 DONE —— 说明状态是写死的，不是推导的"
+
+
+def test_a11y_recommendations_only_list_open_items() -> None:
+    """recommendations 只放未完成项，且每一项都得说清「缺什么、怎么补」。"""
+    report = generate_accessibility_report()
+    coverage = {c["item"]: c["status"] for c in report["a11y_coverage"]}
+
+    for name in report["a11y_coverage"]:
+        if name["status"] == "OPEN":
+            assert name["note"].strip(), f"未完成项「{name['item']}」没有写明缺口，读的人无从下手"
+
+    done_items = {k for k, v in coverage.items() if v == "DONE"}
+    overlap = done_items & set(report["recommendations"])
+    assert not overlap, f"已完成的项仍出现在建议里：{overlap}"
+
+
+def test_a11y_keyboard_traversal_is_not_overclaimed() -> None:
+    """真实 Tab 遍历这条不许被悄悄写成 DONE。
+
+    X9 只判「键盘路径在不在 DOM 里」；N111/N112 的按键验证用的是一次性探针
+    （`.runtime/`，gitignored）。把这两件事混为一谈，就等于宣布一个并不存在的覆盖。
+
+    这条**允许**将来真的自动化了 —— 只是那时证据不能还指向 `.runtime/` 的探针。
+    """
+    coverage = {c["item"]: c for c in _a11y_coverage()}
+    key = "键盘可达性：真实 Tab 遍历自动化"
+    assert key in coverage, f"缺了这条，覆盖表会显得比实际更完整：{list(coverage)}"
+    entry = coverage[key]
+    if entry["status"] == "DONE":
+        assert ".runtime/" not in entry["evidence"], "把一次性探针当成自动化覆盖了"
+        assert entry["evidence"].strip() not in ("", "无"), "标了 DONE 却没写证据"
 
 
 def main() -> int:

@@ -2274,6 +2274,26 @@
         "chrome-extension/tests/real-machine/ui-geometry.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N113",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "closed_at": "2026-11-24",
+      "title": "a11y 测试清单已失真：文档与测试报告都在列「建议新增」早已落地的门禁",
+      "reader": "读 TEST_IMPROVEMENT_PLAN.md 定排期的人，以及看 accessibility_baseline_report.json 的人 —— 他们会把已经做完的事再排一遍，或者反过来以为 a11y 还没覆盖而不去维护现有门禁。",
+      "where": [
+        "tests/playwright/TEST_IMPROVEMENT_PLAN.md §2.3（5 个 ❌ / 3 段伪代码）、§三 P1（可访问性测试列为待做）、§4.1（推荐的 axe 包与实际接入方式不符）",
+        "tests/e2e/test_ui_accessibility.py generate_accessibility_report()（recommendations 5 条写死字符串）"
+      ],
+      "impact": "§2.3 的 5 个 ❌ 里 4 项其实已有门禁（其中 3 项在默认链 `test:all` 上）；更糟的是 Python 报告把「建议新增 axe 运行时审计」「建议对三个子页跑 axe」「建议把屏幕阅读器检查放进发布清单」三条**已完成**的事项每次跑测试都打印一遍。报告失真比文档失真更危险：它有 PASS 背书，没人会怀疑报告里的清单。",
+      "fix": "两处分别治：\n\n**文档**（`TEST_IMPROVEMENT_PLAN.md`）改成三档并逐项绑判据文件：A 在默认链 / B 有门禁但要单独跑 / C 仍缺。原 5 项落位：屏幕阅读器、ARIA、焦点管理 = A；键盘导航 = A（X9 静态判定）+ C（真实遍历）；对比度 = A（静态 token）+ B（axe 运行时）+ B（非文本 1.4.11）。C 档两项写清为什么不是「忘了做」：真实 Tab 遍历只能引 Playwright 逐页断言焦点序列（未做）；真扬声器/转子做不成门禁（AX 树是平台侧镜像）。§三 P1 与 §4.1 同步订正（`@axe-core/playwright` 并未使用，实际是 `axe-core` 注入真 Chrome）。\n\n**代码**（`test_ui_accessibility.py`）把写死的 5 条 recommendations 换成 `_a11y_coverage()`：每条绑定可检查判据（脚本在不在、`package.json` 的 `test:all` 有没有接 `gate:ax`），状态由磁盘推导，`recommendations` 只输出 OPEN 项。删脚本或摘接线，状态自己翻回 OPEN。\n\n新增 4 条测试：已落地项必须报 DONE / 摘掉 `gate:ax` 必须翻 OPEN / recommendations 只含 OPEN 且每项都有 note / 真实 Tab 遍历不许被写成 DONE（这条允许将来真做完，只要求那时证据不指向 `.runtime/` 的一次性探针）。",
+      "detail": "## 怎么发现的（2026-11-24 收口 N111/N112 之后）\n\n我在上一轮结尾主动提了一句「§2.3 的 5 项 ❌ 里 4 项已有门禁」，用户回「改」。真正动手前先核对，结果发现失真不止一处：\n\n```\n§2.3   ❌ 键盘导航 / 屏幕阅读器 / 对比度 / ARIA / 焦点管理  → 4 项已有门禁\n§三 P1  可访问性测试仍列「待做」\n§4.1    建议 npm install @axe-core/playwright  → 实际只装了 axe-core，注入真 Chrome\nPython  recommendations 5 条 → 其中 3 条已完成（含「三个子页跑 axe」）\n```\n\nPython 那处最刺眼：它把「Add axe-core run on the three secondary pages (settings / pack-editor / style-editor)」当成待办打印，而 `axe-audit.mjs` 的 `PAGES` 常量第一个版本起就是那四页。\n\n## 为什么它不算「文档滞后」而是缺陷\n\nN84（cli 子命令文档写了个不存在的命令）与 N88（`describe_missing()` 写好但零调用）是同一类：**仓库里两处对同一事实的陈述互相矛盾，且没有任何机制会叫**。区别是这条的方向相反——不是「声称有、其实没有」，而是「声称没有、其实早就有」。后者更隐蔽：没人会因为「建议做 X」而去查 X 是不是已经做了。\n\n## 这次的防复发措施\n\n只改文档治不了根 —— 文档还会再次滞后。所以 Python 那份**改成从磁盘推导**：\n\n- 判据 1：`axe-audit.mjs` 存在\n- 判据 2：`package.json` 的 `test:all` 含 `gate:ax`，且 `gate:ax` 含 `ax-tree-audit`\n- 判据 3：`ax-tree-audit.mjs` 存在（X9）\n\n状态是算出来的，不是抄的。docstring 里写明了这次失真的经过，防止有人把它改回写死列表。实测变异：把 `axe-audit.mjs` 移走 ⇒ `test_a11y_coverage_reflects_disk_not_aspirations` 转红；注入一组没有 `gate:ax` 的 scripts ⇒ 状态翻 OPEN。\n\n文档那侧做不到自动，只能在 §2.3 顶部写「维护约定」：改判据文件必须同步改表。这条靠人，如实写。",
+      "resolved_by": [
+        "tests/playwright/TEST_IMPROVEMENT_PLAN.md",
+        "tests/e2e/test_ui_accessibility.py"
+      ]
     }
   ]
 }
