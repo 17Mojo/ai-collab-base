@@ -26,6 +26,15 @@
  * 用法：
  *   node build.js && node tests/real-machine/axe-audit.mjs [--json] [--all]
  *   `--all` 连 moderate/minor 一起列（默认只看 critical/serious 决定退出码）
+ *   `--gate` 门禁模式：证据写进 `.runtime/`（gitignored），不碰版本库里的取证文件
+ *
+ * ## 为什么有 `--gate`（与 `ax-tree-audit.mjs` 同一套理由）
+ *
+ * 2026-11-24 起本脚本进 `test:all`。每跑一次 `generated_at` / `evaluatedNodes` 都会变，
+ * 若门禁也写 `collaboration/results/.../evidence/AXE-<date>.json`，**每次跑门禁都会弄脏
+ * 工作区** —— 越勤跑 diff 噪音越大，最后没人愿意跑。判据完全相同，只差落盘位置。
+ *
+ * 退出码：0 = 无阻断级违规；1 = 有阻断级违规。
  */
 
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
@@ -44,10 +53,12 @@ const EXT_DIR = resolve(REPO_ROOT, "chrome-extension/dist");
 const AXE_SRC = resolve(REPO_ROOT, "chrome-extension/node_modules/axe-core/axe.min.js");
 const PROFILE = "/tmp/ai-collab-axe-profile";
 const TODAY = new Date().toISOString().slice(0, 10);
-const OUT = resolve(
-  REPO_ROOT,
-  `collaboration/results/real-machine-runs/evidence/AXE-${TODAY}.json`,
-);
+
+/** 门禁模式：证据落 `.runtime/`，不弄脏版本库里的取证文件。见文件头说明。 */
+const GATE_MODE = process.argv.includes("--gate");
+const OUT = GATE_MODE
+  ? resolve(REPO_ROOT, `chrome-extension/.runtime/axe-gate-${TODAY}.json`)
+  : resolve(REPO_ROOT, `collaboration/results/real-machine-runs/evidence/AXE-${TODAY}.json`);
 
 const PAGES = ["popup.html", "settings.html", "pack-editor.html", "style-editor.html"];
 
@@ -158,6 +169,8 @@ async function main() {
     const totalNodes = results.reduce((n, r) => n + r.evaluatedNodes, 0);
     const report = {
       generated_at: new Date().toISOString(),
+      mode: GATE_MODE ? "axe-gate" : "axe-audit",
+      gate: GATE_MODE,
       tool: "axe-core",
       axe_version: JSON.parse(
         readFileSync(resolve(REPO_ROOT, "chrome-extension/node_modules/axe-core/package.json"), "utf-8"),

@@ -23,6 +23,23 @@
  *
  * 用法：
  *   node build.js && node tests/real-machine/ui-geometry.mjs [--json]
+ *   `--gate` 门禁模式：证据写进 `.runtime/`（gitignored），不碰版本库里的取证文件
+ *
+ * ## 为什么有 `--gate`（与 `ax-tree-audit.mjs` 同一套理由）
+ *
+ * 2026-11-24 起本脚本进 `test:all`。每跑一次 `generated_at` 都会变，若门禁也写
+ * `collaboration/results/.../evidence/GEOMETRY-<date>.json`，**每次跑门禁都会弄脏
+ * 工作区**。判据完全相同，只差落盘位置。
+ *
+ * ## 它和 `ax-tree-audit.mjs` 有没有重叠（2026-11-24 核实）
+ *
+ * **没有，一条都不重叠。** 我一度以为「几何的一部分已经在 `gate:ax` 里」，
+ * 实测两边判据清单后否定：`ax-tree-audit` 只出 X1–X10（无障碍名、标题层级、
+ * live region、焦点、键盘可达性），它那两处 `getBoundingClientRect` 是用来判
+ * 「X9 有没有可聚焦后代」，不是尺寸断言；而本脚本 **0 处** 读 AX 树 / aria。
+ * ⇒ 尺寸一致性与 AX 语义是两套互不相干的判据，各自都需要独立门禁。
+ *
+ * 退出码：0 = 尺子自检通过且无违规；1 = 有违规或尺子坏了。
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -40,10 +57,12 @@ const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const EXT_DIR = resolve(REPO_ROOT, "chrome-extension/dist");
 const PROFILE = "/tmp/ai-collab-geometry-profile";
 const TODAY = new Date().toISOString().slice(0, 10);
-const OUT = resolve(
-  REPO_ROOT,
-  `collaboration/results/real-machine-runs/evidence/GEOMETRY-${TODAY}.json`,
-);
+
+/** 门禁模式：证据落 `.runtime/`，不弄脏版本库里的取证文件。见文件头说明。 */
+const GATE_MODE = process.argv.includes("--gate");
+const OUT = GATE_MODE
+  ? resolve(REPO_ROOT, `chrome-extension/.runtime/geometry-gate-${TODAY}.json`)
+  : resolve(REPO_ROOT, `collaboration/results/real-machine-runs/evidence/GEOMETRY-${TODAY}.json`);
 
 /** 允许的档位。改这些数字前先想清楚「为什么要多一档」。 */
 const ALLOW = {
@@ -455,6 +474,8 @@ async function main() {
 
     const report = {
       generated_at: new Date().toISOString(),
+      mode: GATE_MODE ? "ui-geometry-gate" : "ui-geometry",
+      gate: GATE_MODE,
       tool: "ui-geometry",
       chrome_version: chromeVersion,
       extension_id: extId,

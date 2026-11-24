@@ -331,7 +331,7 @@ cd .. && python3 -m pytest -q --basetemp=<仓库外>/pt-$(date +%s)
 
 ### 10.4 代价与边界
 
-- `test:all` 从 **32s → 34s**（探针本身 3.1s，浏览器启动占了绝大部分）。
+- `test:all` 从 **32s → 34s**（探针本身 3.1s，浏览器启动占了绝大部分）。**§11 又把 a11y 与几何接进来，当前 50s。**
 - 与 `gate:ax` 同一条边界：**从「纯 CPU」变成「必须有 Chrome + 显示环境」**。上无头 CI 时
   应加 headless 或拆独立 job，**不要改成「跑不起来就跳过」**。
 - 探针只用临时 profile（`/tmp`，跑完即删），**不碰金档登录态**；一个站点都不开。
@@ -343,3 +343,109 @@ npm run test:all    # lint=0 · tests 980/980 · fail 0 · gate:ax PASS · gate:
 ```
 
 台账 **121 条 = 118 closed + 2 wontfix + 1 open（N120）**。
+
+## 11. a11y 与几何也接进链（同日，续 §10）
+
+§10 之后我给的下一步建议是「a11y 收进 `test:all`、几何先保持手工」，理由写的是
+「几何那条在 `gate:ax` 里已经有一部分重叠」。**这个理由是错的，我先更正。**
+
+### 11.1 更正：几何与 AX 零重叠
+
+把两边的判据清单摆出来看：
+
+| 门禁 | 判据 | 读不读 AX 树 | 量不量尺寸 |
+|---|---|---|---|
+| `ax-tree-audit.mjs` | X1–X10：无名控件、标题跳级、状态不播报、焦点跳变、`click` 无键盘入口… | 是 | 否 |
+| `ui-geometry.mjs` | 按钮高度档位、同行控件同高、卡片内边距档位、边框对比度、4px 网格 | **0 处** | 是 |
+
+`ax-tree-audit` 里确实出现过 `getBoundingClientRect`（2 处），但那是判 **X9「有没有
+可聚焦后代」**用的，不是尺寸断言；而 `ui-geometry` 里 `Accessibility` / `aria` 出现 **0 次**。
+**一条都不重叠。**
+
+所以我原来「几何有部分被覆盖、可以缓一缓」的判断站不住。既然 §10 刚刚用整节论证过
+「写在链外 = 假的」（N121），再照着这个错误理由把几何留在链外，就是自己打自己。
+
+### 11.2 接入方式：两条门禁都加 `--gate`，判据一行没改
+
+`axe-audit.mjs` / `ui-geometry.mjs` 原本只会写 `collaboration/results/.../evidence/`。
+门禁要勤跑，落在那里就每次弄脏工作区 —— 与 `gate:ax` 当初加 `--gate` 是同一个理由，
+所以同样只加一个开关，**判据代码零改动**：
+
+```
+gate:a11y     = node build.js && axe-audit.mjs --gate       # → .runtime/axe-gate-<date>.json
+gate:geometry = node build.js && ui-geometry.mjs --gate     # → .runtime/geometry-gate-<date>.json
+test:all      = lint && test && gate:ax && gate:pack-select && gate:a11y && gate:geometry
+```
+
+两条脚本本来就以退出码表达结论（`process.exitCode = ... ? 0 : 1`），无需改。
+
+### 11.3 接链前先验稳定性（像素判据不能随便进默认链）
+
+几何量的是像素值，若它本身会抖，接进默认链就是把「随机红灯」制度化 —— 那比没有门禁更坏。
+所以连跑 3 次比对**测量值本身**（不是只看 verdict）：
+
+```
+run1 PASS 0    run2 PASS 0    run3 PASS 0
+diff 逐轮：1=2 完全一致，1=3 完全一致   # 七个页面状态的按钮档位/控件档位/内边距/边框对比度/文档高度逐项相同
+```
+
+a11y 同样连跑 3 次：五页节点数恒为 `69 / 92 / 90 / 80 / 70`，违规恒 0。
+**两条都稳，可以进链。**
+
+### 11.4 变异反证 6 条 + 一次端到端（全咬住）
+
+`gate-chain.test.mjs` 的 10 条守卫是**通用规则**（凡 `gate:*` 必在链上、必带 `--gate`、
+必先 build、必落 `.runtime/`、必声明空候选集、必给非零退出码、取证与门禁必须同脚本）。
+通用规则的价值必须用「新加一条门禁」来验，而不是逐条手写：
+
+| 变异 | 预期 | 实测 |
+|---|---|---|
+| A 加一条 `gate:nobody` 但不进 `test:all` | 规则 1 红 | ✅ 红 |
+| B `gate:a11y` 去掉 `--gate` | 规则 4 红 | ✅ 红 |
+| C `gate:geometry` 去掉先 build | 规则 5 红 | ✅ 红 |
+| D `audit:a11y` 指向另一个脚本 | 规则 7 红 | ✅ 红 |
+| E 摘掉 `axe-audit.mjs` 的 `assertCandidatesAllowed([])` | 规则 9 红 | ✅ 红 |
+| F 把几何的判定改成恒 `exit 0` | 规则 10 红 | ✅ 红（**第一次是假绿**，见下） |
+
+**F 的假绿**：第一版规则 10 是在**整份源码**里找 `process.exit(1)`，而每个脚本末尾都有
+
+```js
+if (isMain) { main().catch((err) => { console.error(err); process.exit(1); }); }
+```
+
+那段是「脚本自己崩了」的兜底，**不是「判定失败」**。于是把真正的判定改成恒 `exit 0` 之后，
+断言照样绿。修法：匹配前先切掉 `if (isMain) {` 之后的全部内容。
+**这是本轮第三个「尺子量错对象」，形态和前两个一样 —— 断言命中了长得像的东西，而不是它要的东西。**
+
+**端到端**（比变异更硬的一次）：把 `--pp-text-dim` 从 `#9aa4b2` 改成 `#232634`（真实对比度违规），
+`gate:a11y` 五页全部报 `违规 1（阻断级 1）`、`结论：FAIL（阻断级 5 条）`、退出码 1；还原后 PASS。
+⇒ 这条门禁不是只会打印，它真会让 `&&` 链断掉。
+
+### 11.5 代价
+
+| 时点 | `test:all` 耗时 | 含门禁 |
+|---|---|---|
+| §9 修复后 | 32s | `lint` + `test` + `gate:ax` |
+| §10 | 34s | + `gate:pack-select` |
+| **§11（当前）** | **50s** | + `gate:a11y`（6.7s）+ `gate:geometry`（9.1s） |
+
+四次 `build` 有冗余（每条门禁各自先 build，约 +2s），但**刻意保留**：单跑
+`npm run gate:geometry` 时若依赖外部 build，审的就是上一次的 dist —— 那正是假绿的来源。
+2 秒换「每条门禁独立可跑且不会审旧产物」，值得。
+
+### 11.6 边界（四条真机门禁之后）
+
+- 四条门禁都要求 **Chrome + 显示环境**。上无头 CI 时加 headless 或拆独立 job，
+  **不要改成「跑不起来就跳过」**——那是把假绿制度化。
+- 四条都只 goto 扩展自己的页面，`assertCandidatesAllowed([])` 已由 `gate-chain.test.mjs` 守。
+- 门禁证据全部落 `chrome-extension/.runtime/`（gitignored），`git status` 跑完仍然干净。
+
+### 11.7 门禁（接链后）
+
+```bash
+npm run test:all    # lint=0 · tests 990/990 · fail 0
+                    # gate:ax PASS · gate:pack-select PASS · gate:a11y PASS · gate:geometry PASS
+```
+
+台账不变：**121 条 = 118 closed + 2 wontfix + 1 open（N120）**。
+本轮没有发现产品缺陷，发现的是**我自己一条错误结论**（§11.1）。
