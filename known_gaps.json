@@ -2446,6 +2446,42 @@
         "chrome-extension/tests/real-machine/popup-keyboard-probe.test.mjs",
         "chrome-extension/package.json"
       ]
+    },
+    {
+      "id": "N122",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-24",
+      "title": "pack-editor / style-editor 仍用 innerHTML 拼接 Pack 与风格内容（N2/N98 同类的第三、第四处）",
+      "reader": "导入他人分享的 Pack JSON 或后端返回的风格列表的人 —— 里面的 name / description / condition_value / regex pattern 会被当成 HTML 解析，而不是文本。",
+      "where": [
+        "chrome-extension/public/pack-editor.js:641 createStepCard()（step.id / step.name / step.output_field / s.name 插值进 value 与文本）",
+        "chrome-extension/public/pack-editor.js:686 createBranchItem()（branch.condition_value / regex_config.pattern / regex_config.flags / s.name）",
+        "chrome-extension/public/pack-editor.js:610 renderSteps() 空态（无外部数据，仅内联样式）",
+        "chrome-extension/public/style-editor.js:79 style.display_name 插值进 innerHTML"
+      ],
+      "impact": "Pack 内容来自两个不受本扩展控制的来源：用户导入的 JSON（IMPORT_PACKS 只校验 pack_id 存在性，不做 schema 校验）与后端返回的风格列表。步骤名、分支匹配值、正则 pattern 里出现 `\"><img src=x onerror=...>` 时会被当 HTML 解析。后果不是页面花掉，而是在**扩展页面上下文**里执行脚本 —— 该上下文能读写 chrome.storage（含 Pack 列表与会话设置）并调用 chrome.runtime。N2 修的是 popup 的输入面板、N98 修的是 Pack 卡片，这两处都是 `innerHTML` 拼接同类数据；**步骤/分支渲染与风格卡片当时没在排查范围内，所以留下了。**",
+      "fix": "加一个 `esc()`（转义 `& < > \" '`），把 19 处数据插值（`${step.x}` / `${branch.x}` / `${s.name}` / `${style.display_name}`）逐个包起来；**静态常量表（STEP_TYPES / CONDITION_TYPES）不用包**，它们不是外部数据。\n\n配套回归测试（必须，否则下一个字段加回来没人知道）：在 jsdom 里喂一个 name 为 `\"><img src=x onerror=window.__pwned=1>` 的 Pack，断言 ① `#stepsList img` 数量为 0、② `window.__pwned` 未定义、③ 输入框的 `value` **原样等于**注入串（说明只是当文本显示，没有被吞掉也没有被解析）。\n\n变异反证：把 `esc()` 摘掉后该测试必须转红。",
+      "detail": "为什么这一轮只登记不修：这不是替换几个颜色，是渲染层改造（19+ 处插值 + 两个文件），需要配套的注入回归测试与变异反证才算修完；塞进「答一个状态问题」的回合里做，验证强度不够。颜色那 5 处是顺手能修完且立刻可验的，已在本轮修掉并把门禁补到能扫 JS 注入样式。",
+      "resolved_by": []
+    },
+    {
+      "id": "N123",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-24",
+      "title": "三页页头三种处理（填充条 / 透明无边框 / 透明加下边线），视觉统一性到此为止",
+      "reader": "四页都用过的人 —— popup 与 Pack 编辑器顶部是一条深色填充条，风格编辑器是「文字 + 一条横线」，设置页则什么都没有。同一角色，三种长相。",
+      "where": [
+        "chrome-extension/public/popup.html:12 .header（background: var(--pp-surface) + border-bottom + padding 16px）",
+        "chrome-extension/public/pack-editor.html:21 .header（同上）",
+        "chrome-extension/public/style-editor.html:24 .header（background 透明 + border-bottom + padding 仅下 16px）",
+        "chrome-extension/public/settings.html（有 <header> 但无任何 .header 样式：背景透明、边框 0、内边距 0）"
+      ],
+      "impact": "N102/N105/N106/N107 把颜色、尺寸档位、按钮层级、边框对比度都收进了 token 并加了门禁，但「页头长什么样」没有任何门禁覆盖 —— 于是四页里出现了三种处理。实测计算样式：popup 与 pack-editor 的 header 背景 rgb(22,33,62)、下边框 1px、内边距 16px；style-editor 背景透明、下边框 1px、内边距 `0 0 16px`；settings 背景透明、边框 0、内边距 0。视觉上最明显的是 style-editor：标题浮在背景上、下面一条线，与 Pack 编辑器的深色条并排看不像同一个产品。",
+      "fix": "建议统一到「填充条」这一形态（四页里已有两页是它，改动面最小）：把 `.header` 的 `background: var(--pp-surface); border-bottom: 1px solid var(--pp-line); padding: 16px` 提进 `theme.css` 作为基础规则，settings 与 style-editor 删掉各自的特例。\n\n**但不能盲改**：settings 是 440 宽居中列，给它加 16px 内边距 + 填充背景会改变它现在的对齐关系（标题左边缘会内缩 16px），必须先出 before/after 截图对照再定 —— 这正是 N107 的教训（先出对照再改，别偷偷改）。\n\n次级观察（可能是有意为之，待确认）：section 标题颜色不一致 —— settings 的 h2 是 `--pp-text-dim`（rgb(154,164,178)），popup / pack-editor 的 h2 是 `--pp-text`（rgb(238,241,246)）。但三者语义不完全同构（settings 是「区块标题」，popup 是「卡片标题」，pack-editor 的 h2 其实是 Pack 名称），所以这一条先只记录，不当作缺陷。",
+      "detail": "怎么发现的：回答「统一性完成了吗」时不能只念门禁结论，于是按用户真实尺寸抓了四页截图（popup 320、其余 900）并肉眼比对，再用计算样式把差异量化。**门禁全绿但肉眼不一致**这件事本身值得记：`ui-geometry` 量按钮高度、`theme-tokens` 查色值与对比度、`gate:ax` 查语义 —— 没有任何一条断言「同一个角色在不同页面要长得一样」。\n\n另记两条**探针自身的缺陷**（避免把它的数字当门禁用）：① 按钮高度统计里出现 `0`，因为把 `style=\"display:none\"` 的删除按钮也算了进去，应过滤不可见元素；② style-editor 只报出 `[0]`，因为它的按钮是 `.style-card-open` 与裸 `.btn`，不在我的选择器清单里。",
+      "resolved_by": []
     }
   ]
 }

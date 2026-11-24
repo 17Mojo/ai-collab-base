@@ -370,7 +370,10 @@ async function selectPack(packId) {
 
       if (required) {
         const star = document.createElement('span');
-        star.style.color = '#c00';
+        // 必填星号：用 token 而不是裸色值。
+        // 原来那个纯红在 --pp-bg 上只有 **2.90:1** —— 深底上的它既不合色板也不达标；
+        // --pp-danger-text 是同一语义的既定色（7.52:1），而且它本来就在 theme.css 里。
+        star.style.color = 'var(--pp-danger-text)';
         star.textContent = ' *';
         star.setAttribute('aria-hidden', 'true');
         label.appendChild(star);
@@ -687,7 +690,9 @@ function displayStudioStatus(artifacts) {
       link.href = a.download_url;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.style.color = '#4fc3f7';
+      // 下载链接：--pp-link 就是为这个场景定义的 token（6.4:1），
+      // 此前写的是另一支浅蓝近色，等于在色板外又开了一个颜色源。
+      link.style.color = 'var(--pp-link)';
       link.textContent = '下载';
       item.appendChild(link);
     }

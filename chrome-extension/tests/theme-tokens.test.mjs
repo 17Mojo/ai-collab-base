@@ -13,7 +13,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
@@ -89,6 +89,42 @@ test("页面样式里不许再出现硬编码颜色", () => {
     offenders,
     [],
     `颜色必须走 token（改主题才改得动）：${offenders.join("、")}`,
+  );
+});
+
+/**
+ * 剥掉 JS 注释，避免「注释里提到色值」被判成硬编码。
+ *
+ * 2026-11-24 的教训（N121 那轮）：静态断言最容易栽在**注释里出现同样的字**上 ——
+ * 当时一条守卫因为注释里也写了 `assertCandidatesAllowed([])` 而变成假绿。
+ * 所以这里先把注释拿掉再扫。
+ *
+ * `(?<!:)` 是为了不把 `https://` 当行注释；宁可多剥，也不要漏扫出假红。
+ */
+function stripJsComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+}
+
+test("★ JS 动态注入的样式也不许出现硬编码颜色（页面之外的第二个颜色来源）", () => {
+  // 为什么需要这条：上面那条只管 `.html` 里的 `<style>`。实测漏了 5 处
+  //   popup.js      必填星号 `#c00`（在 --pp-bg 上 2.90:1，不合色板也不达 AA）
+  //   popup.js      下载链接用了另一支浅蓝，而 `--pp-link` 早就定义好了
+  //   pack-editor.js 三处 `#888`（12px 小字，4.48:1，差 0.02 不达 AA）
+  // 它们的共同点是 `element.style.color = ...` 或 `innerHTML` 里的 inline style ——
+  // 静态门禁只读 HTML 的话，这一整类都看不见。
+  const offenders = [];
+  for (const file of readdirSync(PUBLIC).filter((f) => f.endsWith(".js"))) {
+    const src = stripJsComments(readFileSync(join(PUBLIC, file), "utf-8"));
+    for (const m of src.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g)) {
+      offenders.push(`${file}: ${m[0]}`);
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    `JS 里也要走 token（否则改主题时这里改不动，且对比度无人把关）：${offenders.join("、")}`,
   );
 });
 

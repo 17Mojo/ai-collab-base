@@ -611,7 +611,7 @@ function renderSteps() {
 
   if (currentSteps.length === 0) {
     stepsList.innerHTML = `
-      <div class="empty-state" style="padding: 20px; text-align: center; color: #888;">
+      <div class="empty-state" style="padding: 20px; text-align: center; color: var(--pp-text-dim);">
         <p>暂无步骤</p>
         <p style="font-size: 12px;">点击 "+ 添加步骤" 开始配置</p>
       </div>
@@ -699,7 +699,7 @@ function createBranchItem(stepIndex, branchIndex, branch) {
       ${needsValue ? `
         <div class="branch-row">
           <input type="text" class="branch-input condition-value-input" placeholder="匹配值" value="${branch.condition_value || ''}" data-step="${stepIndex}" data-branch="${branchIndex}" data-field="condition_value">
-          <label style="font-size: 12px; color: #888; display: flex; align-items: center; gap: 4px;">
+          <label style="font-size: 12px; color: var(--pp-text-dim); display: flex; align-items: center; gap: 4px;">
             <input type="checkbox" class="negate-checkbox" ${branch.negate ? 'checked' : ''} data-step="${stepIndex}" data-branch="${branchIndex}" data-field="negate">
             否定
           </label>
@@ -719,7 +719,7 @@ function createBranchItem(stepIndex, branchIndex, branch) {
             <input type="text" class="regex-test-input" placeholder="输入测试文本..." data-step="${stepIndex}" data-branch="${branchIndex}">
             <div class="regex-test-output"></div>
           </div>
-          <label style="font-size: 12px; color: #888; display: flex; align-items: center; gap: 4px; margin-top: 4px;">
+          <label style="font-size: 12px; color: var(--pp-text-dim); display: flex; align-items: center; gap: 4px; margin-top: 4px;">
             <input type="checkbox" class="negate-checkbox" ${branch.negate ? 'checked' : ''} data-step="${stepIndex}" data-branch="${branchIndex}" data-field="negate">
             否定 (匹配相反情况)
           </label>
