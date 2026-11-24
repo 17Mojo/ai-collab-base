@@ -65,9 +65,12 @@ const {
   RUN_HISTORY_KEY,
   MAX_RUN_HISTORY,
   MAX_RUN_RECORD_BYTES,
+  MAX_RUN_TOTAL_BYTES,
   buildRunRecord,
   capRecordSize,
   appendRunRecord,
+  enforceBudget,
+  historyBytes,
   readRunHistory,
   recordRun,
   clearRunHistory,
@@ -260,6 +263,105 @@ test("limit 非法时回退到默认上限，而不是变成「一条都不留�
 });
 
 // ─────────────────────────────────────────────────────────────────────
+// C2. enforceBudget：总数超预算时从最老的开始瘦身
+//
+// 这一段是同日返工（单条 32KB 硬截断 → 总量 2MB 预算）的守护。
+// 旧实现的问题是**尺子量错对象**：约束是总量，却按单条量 ——
+// 于是一次 60KB 的长回复被整条扔掉产出，而另外 19 条各 1KB。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 造 N 条各约 bytes 的记录（新的在前）。 */
+function seed(history, n, bytes, tag = "r") {
+  const out = history.slice();
+  for (let i = 0; i < n; i += 1) {
+    out.push(
+      buildRunRecord({
+        runId: `${tag}-${i}`,
+        packId: "p",
+        status: "success",
+        startedAt: new Date(Date.UTC(2026, 10, 24, 0, i)).toISOString(),
+        finishedAt: new Date(Date.UTC(2026, 10, 24, 0, i, 1)).toISOString(),
+        outputs: bigOutputs(bytes),
+      }),
+    );
+  }
+  return out;
+}
+
+test("预算内一条都不动（绝大多数真实情况）", () => {
+  const history = seed([], 20, 1024);
+  const before = historyBytes(history);
+  assert.ok(before < MAX_RUN_TOTAL_BYTES, "夹具本身要在预算内，否则这条测不到东西");
+  const { history: next, slimmed, bytes } = enforceBudget(history);
+  assert.deepEqual(slimmed, []);
+  assert.equal(bytes, before);
+  assert.deepEqual(next.map((r) => r.run_id), history.map((r) => r.run_id));
+});
+
+test("★ 超预算：总字节压回预算内，且最新那条产出**完整**", () => {
+  const history = seed([], 20, 150 * 1024); // 约 3MB > 2MB
+  const before = historyBytes(history);
+  assert.ok(before > MAX_RUN_TOTAL_BYTES, "夹具必须真的超预算");
+
+  const { history: next, slimmed, bytes } = enforceBudget(history);
+  assert.ok(bytes <= MAX_RUN_TOTAL_BYTES, `压缩后仍在预算外：${bytes}`);
+  assert.ok(slimmed.length > 0, "超了就必须真的瘦身，否则等于没做");
+  assert.equal(next.length, history.length, "瘦身不等于删记录");
+
+  // 最新那条（index 0）产出必须还在 —— 这是整个策略的目的
+  assert.deepEqual(
+    next[0].outputs,
+    history[0].outputs,
+    "刚跑完那次最有用，不许因为预算先砍它",
+  );
+  assert.equal(next[0].outputs_truncated, false);
+
+  // 被瘦身的必须是老的那批，且原大小被记下来
+  const slimmedIdx = next.map((r, i) => (slimmed.includes(r.run_id) ? i : -1)).filter((i) => i > 0);
+  assert.equal(slimmedIdx.length, slimmed.length, "只许动 index ≥ 1 的");
+  const oldest = next[next.length - 1];
+  assert.equal(oldest.outputs, null);
+  assert.equal(oldest.outputs_truncated, true);
+  assert.ok(oldest.outputs_bytes > 100 * 1024, "要记下原来多大，否则用户以为本来没产出");
+});
+
+test("★ 瘦身顺序：从最老往前，不是随便挑几条", () => {
+  const history = seed([], 20, 150 * 1024);
+  const { slimmed } = enforceBudget(history);
+  // history 末尾是最老的（seed 依时间递增 append）
+  const oldestFirst = history
+    .slice()
+    .reverse()
+    .map((r) => r.run_id)
+    .filter((id) => slimmed.includes(id));
+  assert.deepEqual(slimmed, oldestFirst, "被瘦身的顺序必须是「从最老开始」");
+});
+
+test("已经瘦过的条目不会被重复处理（outputs_bytes 不会被写成 0）", () => {
+  const history = seed([], 20, 150 * 1024);
+  const first = enforceBudget(history);
+  assert.ok(first.slimmed.length > 0);
+  const second = enforceBudget(first.history);
+  assert.deepEqual(second.slimmed, [], "第二遍不该再动，否则说明判据不稳");
+  const kept = second.history.filter((r) => r.outputs_bytes > 0);
+  assert.equal(kept.length, first.slimmed.length, "原大小必须留在记录里");
+});
+
+test("只有一条巨记录时也不会被预算瘦身（它靠单条硬上限管）", () => {
+  const one = [buildRunRecord({ runId: "only", packId: "p", outputs: bigOutputs(200 * 1024) })];
+  const { slimmed } = enforceBudget(one);
+  assert.deepEqual(slimmed, [], "单条在硬上限内 ⇒ 预算不该动它");
+});
+
+test("budget 参数非法时回退默认，不会变成「全瘦」", () => {
+  const history = seed([], 3, 1024);
+  for (const bad of [0, -1, NaN, null]) {
+    const { slimmed } = enforceBudget(history, bad);
+    assert.deepEqual(slimmed, [], `budget=${String(bad)}`);
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────
 // D. storage 层：落盘、淘汰、清空、写失败
 // ─────────────────────────────────────────────────────────────────────
 
@@ -317,6 +419,28 @@ test("storage 写失败时 recordRun 返回 error，且绝不抛（记账失败�
   } finally {
     chrome.storage.local.set = original;
   }
+});
+
+test("★ recordRun 真的会调预算：storage 里的总量超了就必须被压回来", async () => {
+  // enforceBudget 的单测只证明「函数对」，证明不了「记账时确实调了它」。
+  // 这一条从 storage 出发、经 recordRun、回到 storage。
+  resetStore();
+  const big = seed([], 20, 150 * 1024);
+  store[RUN_HISTORY_KEY] = big;
+  assert.ok(historyBytes(store[RUN_HISTORY_KEY]) > MAX_RUN_TOTAL_BYTES, "前置：storage 里已经超预算");
+
+  const info = await recordRun({ packId: "trigger", outputs: { out: "刚跑完的那次" } });
+
+  const stored = store[RUN_HISTORY_KEY];
+  assert.equal(stored.length, MAX_RUN_HISTORY, "总数仍被条数上限压着");
+  assert.ok(
+    historyBytes(stored) <= MAX_RUN_TOTAL_BYTES,
+    `写回后仍超预算：${historyBytes(stored)}`,
+  );
+  assert.equal(stored[0].pack_id, "trigger", "新的这条在最前");
+  assert.deepEqual(stored[0].outputs, { out: "刚跑完的那次" }, "刚跑完那次产出完整");
+  assert.ok(info.slimmed.length > 0, "回报里要能看出这次压掉了哪些");
+  assert.equal(info.bytes, historyBytes(stored), "回报的 bytes 要等于真实落盘量");
 });
 
 test("clearRunHistory 回报清了几条，并把 storage 真的清空", async () => {
@@ -562,4 +686,72 @@ test("连跑两次同一 Pack ⇒ 两条独立记录（run_id 不同），旧的
   assert.notEqual(history[0].run_id, history[1].run_id, "run_id 必须能区分两次");
   assert.deepEqual(history[0].outputs, { out: { topic: "第二次" } }, "新的在前");
   assert.deepEqual(history[1].outputs, { out: { topic: "第一次" } }, "旧的还在");
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// H. 批量导出：一次拿走全部（含「有几条产出没存」）
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ buildHistoryBundle：runs 里每一条都与单条导出**同形状**", () => {
+  const history = [
+    {
+      run_id: "run-b1",
+      pack_id: "knowledge-query",
+      pack_name: "知识问答",
+      status: "success",
+      started_at: "2026-11-24T09:15:03.000Z",
+      finished_at: "2026-11-24T09:15:04.000Z",
+      step_count: 3,
+      duration_ms: 1250,
+      outputs: { ai_reply: "你好" },
+    },
+  ];
+  const bundle = UI.buildHistoryBundle(history);
+
+  assert.equal(bundle.schema_version, 1);
+  assert.equal(bundle.source, "prompt-pack-extension");
+  assert.ok(bundle.exported_at);
+  assert.equal(bundle.runs.length, 1);
+
+  // 关键：打包里的这一项，必须与「单条导出」逐字段相等 ——
+  // 否则外部脚本要写两条解析路径（这是打包设计里唯一真正的取舍点）
+  assert.deepEqual(bundle.runs[0].ai_reply, "你好", "产出字段在顶层");
+  assert.equal(bundle.runs[0]._meta.run_id, "run-b1");
+  assert.equal(bundle.runs[0]._meta.pack_id, "knowledge-query");
+  assert.equal(bundle.runs[0]._meta.status, "success");
+});
+
+test("★ summary 要说清「有几条产出没存」—— 不说的话用户以为扩展记丢了", () => {
+  const history = [
+    { run_id: "a", pack_id: "p", status: "success", outputs: { out: "x" } },
+    { run_id: "b", pack_id: "p", status: "failed", outputs: null, outputs_truncated: true, error: "炸了" },
+    { run_id: "c", pack_id: "p", status: "failed", outputs: null, outputs_truncated: true, error: "又炸了" },
+  ];
+  const { summary } = UI.buildHistoryBundle(history);
+  assert.equal(summary.count, 3);
+  assert.equal(summary.truncated_count, 2);
+  assert.equal(summary.failed_count, 2);
+  assert.equal(summary.newest_at, history[0].started_at || "");
+});
+
+test("buildHistoryBundle 对空历史 / 脏输入不炸", () => {
+  for (const input of [[], null, undefined, "坏掉了"]) {
+    const bundle = UI.buildHistoryBundle(input);
+    assert.equal(bundle.runs.length, 0);
+    assert.equal(bundle.summary.count, 0);
+    assert.equal(bundle.summary.truncated_count, 0);
+  }
+});
+
+test("historyBundleFileName 带条数与时间，且不含路径分隔符", () => {
+  const name = UI.historyBundleFileName([{ run_id: "a" }, { run_id: "b" }]);
+  assert.match(name, /^pack-history-2runs-\d{8}-\d{4}\.json$/);
+  assert.ok(!name.includes("/"));
+});
+
+test("recordRun 的返回带 slimmed / bytes（设置页可据以提示「有几条只是元信息」）", async () => {
+  resetStore();
+  const info = await recordRun({ packId: "p", outputs: { out: "小" } });
+  assert.deepEqual(info.slimmed, [], "没超预算就不该有瘦身");
+  assert.ok(info.bytes > 0, "要回报当前总量，否则调预算时没有观测值");
 });

@@ -90,10 +90,53 @@ function trackedTestFiles() {
   return set;
 }
 
+/**
+ * 找出「看着像测试、其实不会跑」的文件。
+ *
+ * ## 为什么要有这一步（2026-11-24 对账时发现）
+ *
+ * 收集器只认 `.test.mjs`。于是 `tests/pack-executor.test.js` 与
+ * `tests/content-script.test.js` 这两个文件**在仓库里躺了很久、从来没进过门禁**——
+ * 它们长得和测试一模一样，`npm test` 的数字里也没有任何迹象。
+ * 更糟的是它们自带 `process.exit(0)`：任何「顺手一起跑」的写法都会立刻退出，
+ * 被收集器记成「这个文件通过了」。
+ *
+ * 这是一种**比没有测试更坏的假绿**：文件在那儿，读代码的人以为这块有守护。
+ * ⇒ 现在的规则很简单：`tests/` 下的测试文件只能叫 `*.test.mjs`。
+ *   真要留旧脚本就移进 `_archive/`（那里既不收集也不 lint）。
+ *
+ * @returns {string[]} 违规文件的相对路径
+ */
+function strayTestLikeFiles(dir, out = []) {
+  for (const entry of readdirSync(dir)) {
+    if (entry === "node_modules" || entry.startsWith(".") || entry === "_archive") continue;
+    const full = join(dir, entry);
+    const st = statSync(full);
+    if (st.isDirectory()) {
+      strayTestLikeFiles(full, out);
+    } else if (/\.(test|spec)\.[cm]?jsx?$/.test(entry) && !entry.endsWith(".test.mjs")) {
+      out.push(relative(TESTS_ROOT, full));
+    }
+  }
+  return out;
+}
+
 const files = collectTestFiles(TESTS_ROOT).sort();
 
 if (files.length === 0) {
   console.error("没有找到任何 *.test.mjs——这本身就是个问题：门禁会空跑。");
+  process.exit(1);
+}
+
+const stray = strayTestLikeFiles(TESTS_ROOT);
+if (stray.length > 0) {
+  console.error("以下文件看着像测试，但**不会被任何门禁执行**（收集器只认 *.test.mjs）：");
+  for (const f of stray) console.error(`  - ${f}`);
+  console.error(
+    "\n两个选择：改名成 *.test.mjs（真的进 gate），或者移进 tests/_archive/" +
+      "（旧脚本、手写 runner、process.exit 那一类）。\n" +
+      "留着不动的代价是：读代码的人以为这块有守护。",
+  );
   process.exit(1);
 }
 

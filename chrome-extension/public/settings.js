@@ -434,6 +434,50 @@ export function historyFileName(record) {
   return `pack-output-${safeId}-${stampForFilename(record?.started_at)}.json`;
 }
 
+/**
+ * 一次性导出**全部**历史的打包内容。
+ *
+ * ## 为什么不是「每条形如单条导出，只是塞进一个数组」
+ *
+ * 正是这样 —— `runs` 里每一条都是 `buildRunExport()` 的产物，和单条导出
+ * **逐字段同形状**（产出在顶层 + `_meta`）。这样读者只需要会解析一种文件格式：
+ * 拿到的单个文件能读，拿到的打包文件里每一项也能用同一段代码读。
+ * 换成 `{ meta, outputs }` 那种「更规整」的嵌套，等于逼外部脚本写两条解析路径。
+ *
+ * ## `summary` 是给「不想读 20 条」的人准备的
+ *
+ * 尤其是 `truncated_count`：产出被瘦身（太老或太大）的条数。不写出来的话，
+ * 用户拿到一个 20 条的包、打开发现有几条产出是空的，只会以为「扩展记丢了」。
+ *
+ * @param {object[]} history - 新的在前
+ * @returns {object}
+ */
+export function buildHistoryBundle(history) {
+  const list = Array.isArray(history) ? history : [];
+  return {
+    schema_version: 1,
+    source: 'prompt-pack-extension',
+    exported_at: new Date().toISOString(),
+    summary: {
+      count: list.length,
+      // 「产出没了」的条数。单条导出里每条的 _meta 也有这个标记，
+      // 但打包时先在头上说一遍 —— 免得打开文件才发现
+      truncated_count: list.filter((r) => r?.outputs_truncated === true).length,
+      failed_count: list.filter((r) => r?.status === 'failed').length,
+      newest_at: list[0]?.started_at || '',
+      oldest_at: list[list.length - 1]?.started_at || '',
+    },
+    runs: list.map((r) => buildRunExport(r)),
+  };
+}
+
+/** 打包文件名：`pack-history-<条数>runs-<yyyymmdd-hhmm>.json`。 */
+export function historyBundleFileName(history) {
+  const n = Array.isArray(history) ? history.length : 0;
+  return `pack-history-${n}runs-${stampForFilename(new Date().toISOString())}.json`;
+}
+
+
 function setHistoryStatus(text) {
   const el = document.getElementById('run-history-status');
   if (el) el.textContent = text;
@@ -468,6 +512,32 @@ function exportRun(runId) {
   a.click();
   URL.revokeObjectURL(url);
   setHistoryStatus(`已导出 ${a.download}`);
+}
+
+/**
+ * 一次性导出全部。
+ *
+ * 为什么不自动「打包下载 N 个文件」：浏览器的下载策略会弹 N 次确认
+ * （或者被静默拦截），用户拿到的是一堆文件而不是一次操作的结果。
+ * 打包成一个 JSON 更可预期，而且顺序就是列表顺序（新的在前）。
+ */
+function exportAllRuns() {
+  if (!runHistory.length) {
+    setHistoryStatus('还没有执行记录可导出。');
+    return;
+  }
+  const bundle = buildHistoryBundle(runHistory);
+  const json = JSON.stringify(bundle, null, 2);
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = historyBundleFileName(runHistory);
+  a.click();
+  URL.revokeObjectURL(url);
+  const note = bundle.summary.truncated_count
+    ? `（其中 ${bundle.summary.truncated_count} 条产出未存，文件里已标注）`
+    : '';
+  setHistoryStatus(`已导出全部 ${bundle.summary.count} 条${note}`);
 }
 
 /**
@@ -592,6 +662,8 @@ function initRunHistory() {
   });
 
   const clearBtn = document.getElementById('clear-history-btn');
+  const exportAllBtn = document.getElementById('export-all-history-btn');
+  if (exportAllBtn) exportAllBtn.addEventListener('click', exportAllRuns);
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
       if (pendingClearHistory > 0) runClearHistory();

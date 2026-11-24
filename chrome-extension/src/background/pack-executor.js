@@ -34,6 +34,25 @@ const ExecutionStatus = {
 };
 
 /**
+ * 执行器内存里最多留几条执行对象。
+ *
+ * ## 它和 `run-history.js` 是**两件不同的事**（2026-11-24 对账）
+ *
+ * | | 这里（`executionHistory`） | `chrome.storage.local["runHistory"]` |
+ * |---|---|---|
+ * | 是什么 | 本进程里跑过的 `execution` 对象引用 | 落盘的、给用户看的执行记录 |
+ * | 活多久 | service worker 一重启就没了 | 跨重启、有上限（20 条）与总量预算 |
+ * | 谁读 | 没有生产消费者（`getStatus().historyCount`，而那条消息通道零发送方） | 设置页「执行历史」 |
+ *
+ * 也就是说：**用户可见的历史只有 runHistory 那一份**，这里的数组纯粹是
+ * 执行器内部的滚动窗口。加界限不是为了「省配额」，是为了别在长命 SW 里
+ * 无限涨 —— 每次执行都存着完整 `steps`（含每步的提示词与回复）。
+ *
+ * 20 与 runHistory 的上限对齐：数量级一致，读代码时不用记两个数。
+ */
+const MAX_EXECUTION_HISTORY = 20;
+
+/**
  * 检查内容脚本对 SEND_TO_AI 的回话，失败就抛。
  *
  * ## 为什么必须有这一步
@@ -615,8 +634,11 @@ class PackExecutor {
       });
     }
 
-    // 保存历史
+    // 保存历史（滚动窗口：每次执行都存着完整 steps，长命 SW 里不设限会一直涨）
     this.executionHistory.push(execution);
+    if (this.executionHistory.length > MAX_EXECUTION_HISTORY) {
+      this.executionHistory.shift();
+    }
     this.currentExecution = null;
     this.status = ExecutionStatus.IDLE;
 
@@ -1255,21 +1277,11 @@ class PackExecutor {
     };
   }
 
-  /**
-   * 获取执行历史
-   * @param {number} limit
-   * @returns {Object[]}
-   */
-  getHistory(limit = 10) {
-    return this.executionHistory.slice(-limit);
-  }
-
-  /**
-   * 清除历史
-   */
-  clearHistory() {
-    this.executionHistory = [];
-  }
+  // 2026-11-24 删除了 `getHistory()` / `clearHistory()`：
+  // 两者**零调用**（生产代码与测试都没有），而「清空历史」现在有了真正的
+  // 用户入口（设置页 →「清空执行历史」→ `CLEAR_RUN_HISTORY`）。
+  // 留着两个同名的清空语义，下一个人一定会改错那一份 ——
+  // 这正是本项目 `loadPack()` 「定义了却没人调用」那一类。
 }
 
 export default PackExecutor;

@@ -395,12 +395,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       break;
 
-    case "GET_PACK_STATUS":
-      if (packExecutor) {
-        const status = packExecutor.getStatus();
-        sendResponse(status);
-      }
-      break;
+    // 2026-11-24 删除了 `case "GET_PACK_STATUS"`：**没有任何发送方**
+    // （popup / 编辑器 / 内容脚本 / 测试都搜不到一次 sendMessage 用它）。
+    // 一条只有接收端的消息通道比没有更糟 —— 它看上去像「状态是查得到的」，
+    // 实际永远没人查。执行进度需要暴露时再重开，并同时把发送方写进同一次改动里。
+    //
+    // `packExecutor.getStatus()` 本身保留（它有断言与排障价值），
+    // 只是暂时没有生产消费者。
 
     case "GENERATE_STUDIO_ARTIFACTS":
       (async () => {

@@ -2619,6 +2619,56 @@ const MUTATIONS = [
     testFile: "run-history.test.mjs",
     expectTest: "clearRunHistory 回报清了几条",
   },
+
+  // ── 执行历史：总量预算（同日返工）────────────────────────────
+  //
+  // 这一组守的是「约束的对象选对了没有」：单条 32KB 硬截断时代，
+  // 一次 60KB 的长回复会被整条扔掉产出，而另外 19 条各 1KB。
+  {
+    name: "执行历史：预算不生效（超了也不瘦身）",
+    why:
+      "`if (total <= lim) return` 是唯一的提前退出。把它改成恒真，所有「瘦身」逻辑就永远不执行 —— " +
+      "而记录照写、条数照对、`outputs` 照在，只有 storage 会一路涨到配额上限。",
+    target: "src/background/run-history.js",
+    find: "  if (total <= lim) return { history: list, slimmed: [], bytes: total };",
+    replace: "  if (true) return { history: list, slimmed: [], bytes: total };",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 超预算：总字节压回预算内",
+  },
+  {
+    name: "执行历史：瘦身顺序反了（先砍最新那条）",
+    why:
+      "整个策略的目的是「刚跑完那次最有用，越老越可以只剩元信息」。顺序反过来以后，" +
+      "总字节仍然压回预算内、条数仍然对 —— 只有「最新那条产出完整」会红。" +
+      "这条变异是这一组里最值钱的：它证明那个断言不是装饰。",
+    target: "src/background/run-history.js",
+    find: "  for (let i = list.length - 1; i >= 1; i -= 1) order.push(i);",
+    replace: "  for (let i = 1; i < list.length; i += 1) order.push(i);",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 瘦身顺序：从最老往前",
+  },
+  {
+    name: "执行历史：记账时不调预算（单测绿、实际不生效）",
+    why:
+      "enforceBudget 自己的单测跑得再绿也没用 —— 它们证明函数对，不证明 `recordRun` 调了它。" +
+      "这是「测了函数没测接线」的经典形态。",
+    target: "src/background/run-history.js",
+    find: "    const budgeted = enforceBudget(appended);",
+    replace: "    const budgeted = { history: appended, slimmed: [], bytes: 0 };",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ recordRun 真的会调预算",
+  },
+  {
+    name: "执行历史：打包导出的 truncated_count 恒 0",
+    why:
+      "用户拿到 20 条的包、发现有几条产出是空的，而 summary 说「0 条未存」—— " +
+      "他只会以为扩展记丢了。这个计数是那个包里唯一能解释「为什么空」的字段。",
+    target: "public/settings.js",
+    find: "      truncated_count: list.filter((r) => r?.outputs_truncated === true).length,",
+    replace: "      truncated_count: 0,",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ summary 要说清",
+  },
 ];
 
 /**

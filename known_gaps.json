@@ -2728,6 +2728,50 @@
         "docs/EXTERNAL_USER_ONBOARDING.md"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N135",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "执行器内存历史三处「看着有、其实没人用」：无上限 + getHistory/clearHistory 零调用 + GET_PACK_STATUS 零发送方",
+      "reader": "维护者 —— 想给「执行历史」加功能时会先撞上这三处，然后不确定该改哪一份。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js:435（`this.executionHistory = []`，无上限）",
+        "chrome-extension/src/background/pack-executor.js:1264（`getHistory()` 零调用）",
+        "chrome-extension/src/background/pack-executor.js:1271（`clearHistory()` 零调用）",
+        "chrome-extension/src/background/service-worker.js（`case \"GET_PACK_STATUS\"` 零发送方）"
+      ],
+      "impact": "对账时（本轮为「批量导出」做前置核验）发现：`executionHistory` 只被 push，读它的两个方法在生产和测试里都零调用；`getStatus().historyCount` 唯一的消费者 `GET_PACK_STATUS` 也没有任何发送方。于是同一件事（「执行历史」）在仓库里有三份表象：一个落盘的 runHistory、一个内存里只写不读的数组、一个没人查的状态通道。两个「清空历史」的语义并存 ⇒ 下一个人一定会改错那一份。",
+      "fix": "① `executionHistory` 加滚动窗口 `MAX_EXECUTION_HISTORY = 20`（每次执行都存完整 steps，长命 SW 里不设限会一直涨）；② 删掉 `getHistory()` / `clearHistory()`（零调用，且清空已有真实用户入口 `CLEAR_RUN_HISTORY`）；③ 删掉 `case \"GET_PACK_STATUS\"`（零发送方），并在注释里写明「要重开就同时把发送方写进同一次改动」。`getStatus()` 保留 —— 它有断言与排障价值。",
+      "detail": "判据不落返回值，而是「谁在读」：本轮用 `grep` 走遍 src/、public/、tests/ 三个目录确认零调用，再把跨文件的事实写成 `MAX_EXECUTION_HISTORY` 上方的对照表（内存 vs 落盘：活多久、谁读）。\n\n为什么不直接把设置页接到 `executionHistory` 上：它活在 service worker 内存里，SW 一重启就没了 —— 而「回看昨天的执行」正是这个功能的全部意义。",
+      "resolved_by": [
+        "chrome-extension/src/background/pack-executor.js",
+        "chrome-extension/src/background/service-worker.js"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N136",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "两个 *.test.js 从来没进过 gate：收集器只认 *.test.mjs，而它们自带 process.exit(0)",
+      "reader": "看测试数下结论的人 —— 「1062 条全绿」里从来不含这两个文件，而它们长得和测试一模一样。",
+      "where": [
+        "chrome-extension/tests/run-tests.mjs:collectTestFiles（只收 `.test.mjs`）",
+        "chrome-extension/tests/pack-executor.test.js（143 行，手写 runner + process.exit）",
+        "chrome-extension/tests/content-script.test.js（119 行，同上）"
+      ],
+      "impact": "两件事叠加成假绿：① 文件名看着像测试，但不进 gate；② 它们结尾 `process.exit(0)`，任何「顺手一起跑」的尝试都会让进程立刻退出、被记成通过（实测 `node --test tests/pack-executor.test.js` 报「1 test / 1 pass」，那 1 条就是整个文件）。而且它们内部各自**抄了一份**逻辑（`class TestPackExecutor`），连生产代码都没 import ⇒ 就算跑了也不守护任何东西。",
+      "fix": "把两个文件移进 `tests/_archive/`（那里的旧脚本既不收集也不 lint，`pack-executor-test.js` / `popup-test.js` 早已在此）；在收集器里加 `strayTestLikeFiles()` 守卫：`tests/` 下任何 `*.test.js` / `*.spec.js` / `*.test.cjs` 都直接让 `npm test` 失败，并提示「改名成 .test.mjs 或移进 _archive/」。",
+      "detail": "守卫本身做过变异：造一个 `tests/probe-stray.test.js`（内容只有 `process.exit(0)`）⇒ `npm test` 立即失败并点名该文件；删掉后恢复全绿。\n\n这条的价值不在那两个文件（它们的逻辑是抄的，本来也就抓不到东西），而在**把「文件名像测试」和「真的进 gate」这两件事绑死**。本项目已经有过 N39（未跟踪用例让结论变成工作区属性），这是同一个家族的另一半：跟踪了、但收集器不认。",
+      "resolved_by": [
+        "chrome-extension/tests/run-tests.mjs",
+        "chrome-extension/tests/_archive/pack-executor-unit-legacy.js",
+        "chrome-extension/tests/_archive/content-script-legacy.js"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

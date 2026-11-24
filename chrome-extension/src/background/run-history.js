@@ -40,13 +40,39 @@ export const RUN_HISTORY_KEY = "runHistory";
 export const MAX_RUN_HISTORY = 20;
 
 /**
- * 单条记录的大小上限（字节，UTF-8）。
+ * 单条记录的大小硬上限（字节，UTF-8）。
  *
- * 为什么是 32KB：一条正常记录（元信息 + 几个产出字段）在 1–8KB；
- * AI 回复偶尔会到几十 KB。32KB 能装下绝大多数完整产出，
- * 又让 20 条的总量封在 640KB —— 相对 10MB 配额留了足够余量给 Pack 本身。
+ * 这一刀只在**单条**荒唐地大时才落（整页 DOM 回执、几十万字的一次性输出）。
+ * 普通的「产出有点长」由下面的总量预算管，不靠这条。
+ *
+ * 255KB 的由来：`chrome.storage.local` 单条 item 没有单独限制，但一次
+ * `set` 的总量要走序列化；单条留 256KB 能给「一次超长 AI 回复」完整留档，
+ * 又不至于让一条记录独占预算的八分之一以上。
  */
-export const MAX_RUN_RECORD_BYTES = 32 * 1024;
+export const MAX_RUN_RECORD_BYTES = 256 * 1024;
+
+/**
+ * 整个历史的总量预算（字节，UTF-8）。
+ *
+ * ## 为什么从「单条 32KB」改成「总量 2MB」（2026-11-24 同日返工）
+ *
+ * 第一版是「每条 32KB 硬截断」。问题在**判据的对象选错了**：
+ *
+ *   - 它按「单条」量，而约束其实是**总量**（`chrome.storage.local` 默认配额 10MB）。
+ *     20 条 × 32KB = 640KB，离配额还有十几倍余量 —— 也就是说绝大多数情况下
+ *     这个上限**根本没在保护任何东西**，它只是在**丢数据**。
+ *   - 更糟的是丢法：一次超长回复（比如 60KB 的正文）会被整条扔掉产出，
+ *     而历史里另外 19 条可能各只有 1KB。用户最想看的那一条，恰好是唯一被砍的。
+ *
+ * ⇒ 现在：单条留 256KB 硬上限（只为挡荒唐值），**总量**用 2MB 预算，
+ *   超预算时**从最老的开始**把产出换成摘要，**最新那条永远优先保留完整**。
+ *   这才是「归档」该有的语义：刚跑完的那次最有用，越老越可以只剩元信息。
+ *
+ * 2MB 的由来：留 8MB 给 Pack 自身与其它键（配额 10MB），而 2MB 足够装下
+ * 「最近的几次完整产出 + 更早的元信息」这种真实使用形态。
+ */
+export const MAX_RUN_TOTAL_BYTES = 2 * 1024 * 1024;
+
 
 /**
  * UTF-8 字节长度（`String.length` 是 UTF-16 码元数，中文会算少一半）。
@@ -179,6 +205,66 @@ export function capRecordSize(record, maxBytes = MAX_RUN_RECORD_BYTES) {
 }
 
 /**
+ * 整个历史序列化后的总字节数。
+ *
+ * 为什么不用「各条 byteLength 相加」的近似：真实约束是 `chrome.storage.local`
+ * 要序列化**整个数组**，而数组本身有括号与逗号。差几十字节不影响判断，
+ * 但既然要断言「≤ 预算」，就按真实形态量。
+ *
+ * @param {object[]} history
+ * @returns {number}
+ */
+export function historyBytes(history) {
+  if (!Array.isArray(history) || history.length === 0) return byteLength("[]");
+  return byteLength(JSON.stringify(history));
+}
+
+/**
+ * 总预算超了就从**最老的**开始把产出换成摘要。
+ *
+ * ## 三条顺序规则
+ *
+ * 1. **从末尾往前**（末尾 = 最老）。刚跑完那次最有用，越老越可以只剩元信息。
+ * 2. **`history[0]` 最后才动**。只有在「其它所有条都瘦完了还不够」时才会轮到它 ——
+ *    在本仓的常量下（20 条 × 单条 ≤ 256KB = 5MB vs 预算 2MB）实际不会发生，
+ *    但把它写成显式顺序而不是「碰巧不会」，以后再调常量也不会悄悄改变语义。
+ * 3. **已经瘦过的不重复计数**（`outputs == null` 就跳过），否则 `outputs_bytes`
+ *    会被写成 0，把「原来多大」这条唯一的证据弄丢。
+ *
+ * @param {object[]} history - 新的在前
+ * @param {number} [budget] - 总字节预算
+ * @returns {{history: object[], slimmed: string[], bytes: number}} slimmed 是被瘦身的 run_id（顺序=被瘦身顺序）
+ */
+export function enforceBudget(history, budget = MAX_RUN_TOTAL_BYTES) {
+  const list = Array.isArray(history) ? history.slice() : [];
+  const lim = Number.isFinite(budget) && budget > 0 ? budget : MAX_RUN_TOTAL_BYTES;
+  let total = historyBytes(list);
+  if (total <= lim) return { history: list, slimmed: [], bytes: total };
+
+  const slimmed = [];
+  const order = [];
+  for (let i = list.length - 1; i >= 1; i -= 1) order.push(i);
+  order.push(0); // 最新那条最后才动
+
+  for (const i of order) {
+    if (total <= lim) break;
+    const rec = list[i];
+    if (!rec || rec.outputs == null) continue;
+    const saved = byteLength(JSON.stringify(rec.outputs));
+    list[i] = {
+      ...rec,
+      outputs: null,
+      outputs_truncated: true,
+      outputs_bytes: saved,
+    };
+    slimmed.push(rec.run_id);
+    total = historyBytes(list);
+  }
+
+  return { history: list, slimmed, bytes: total };
+}
+
+/**
  * 把新记录放到最前面，并按上限淘汰最老的。
  *
  * 顺序是**新的在前**（`history[0]` 是最近一次）：设置页从上往下读，
@@ -223,17 +309,29 @@ export async function recordRun(payload) {
     const record = buildRunRecord(payload);
     const capped = capRecordSize(record);
     const history = await readRunHistory();
-    const { history: next, dropped } = appendRunRecord(history, capped.record);
-    await chrome.storage.local.set({ [RUN_HISTORY_KEY]: next });
+    const { history: appended, dropped } = appendRunRecord(history, capped.record);
+    // 单条硬上限只管「荒唐值」；总量靠预算，顺序是「越老越先瘦」
+    const budgeted = enforceBudget(appended);
+    await chrome.storage.local.set({ [RUN_HISTORY_KEY]: budgeted.history });
     return {
-      record: capped.record,
-      kept: next.length,
+      record: budgeted.history[0] || null,
+      kept: budgeted.history.length,
       dropped,
       truncated: capped.truncated,
+      slimmed: budgeted.slimmed,
+      bytes: budgeted.bytes,
       error: "",
     };
   } catch (error) {
-    return { record: null, kept: 0, dropped: [], truncated: false, error: error.message };
+    return {
+      record: null,
+      kept: 0,
+      dropped: [],
+      truncated: false,
+      slimmed: [],
+      bytes: 0,
+      error: error.message,
+    };
   }
 }
 
