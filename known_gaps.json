@@ -2246,6 +2246,22 @@
       "fix": "两条路线，二选一：\n\n**A（推荐）补成真正的 listbox**：容器 `tabindex=0` + `aria-activedescendant` 指向当前项，项改 `tabIndex=-1`（roving），keydown 处理 ArrowUp/ArrowDown/Home/End，并把 `aria-selected` 与 activedescendant 同步。符合 ARIA APG 的 listbox 模式。\n\n**B（更省）改回普通列表**：`role=list` / `role=listitem`，项内放真正的 `<button>`。语义不再承诺方向键，Tab 行为维持现状。代价是选中态要靠 `aria-pressed` 表达。\n\n两条都要在 `ax-tree-audit.mjs` 里加一条对应判据（现无：X1–X8 只查树，不查交互），否则下次还是会漏。",
       "detail": "## 怎么发现的（2026-11-24，回答「屏幕阅读器目前现状」时）\n\nAX 审计报 0 拦截，但我去看朗读稿时注意到：\n\n```\n列表 「Pack 列表」\n  选项 「知识问答 多平台并发查询 → 共识提取 → 灵魂注入」\n  选项 「文章写作 收集观点 → 共识整合 → 个性化输出」\n```\n\n它被宣告成 **listbox + option**。而 N94 只补了 Enter/Space。于是实测（`.runtime/arrow-probe.mjs`，一次性探针）：\n\n```\nlistRole=listbox  hasActivedescendant=false  itemTabIndex=[0,0]\nbefore    「知识问答…」\nafterDown 「知识问答…」   ← 焦点不动\nAfterUp   「知识问答…」   ← 焦点不动\nafterTab  「文章写作…」   ← Tab 能走\n```\n\n## 为什么门禁没抓到\n\n`ax-tree-audit.mjs` 查的是**树**（有没有名、状态报没报、地标／标题／播报区），\n**不查交互**。「role 承诺了方向键但没实现」这件事只在按键时才暴露，树里看不出来。\n这是本门禁的一条结构性边界，不是判据写漏了。\n\n## 边界\n\n只测了 popup 的 Pack 列表。settings 的 10 个开关、两个编辑器的列表项没逐一验方向键行为。",
       "resolved_by": []
+    },
+    {
+      "id": "N112",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-11-24",
+      "title": "style-editor 的风格卡片键盘完全进不去：纯 div + click，无 tabindex 无 role 无内部按钮（Tab 序列命中 0/4）",
+      "reader": "修它要改卡片的 DOM 形态（加 role/tabindex 或塞真按钮），会牵动 hover/选中态样式与 prep 逻辑；先记账，别顺手改。判 P1 而非 P3：键盘用户不是体验差，是**完全用不了**这个功能。",
+      "where": [
+        "chrome-extension/public/style-editor.js（renderStyles：createElement('div') + addEventListener('click', () => openEditor(style))，无 tabIndex/role）",
+        "chrome-extension/public/style-editor.html（.style-card 样式与 hover）"
+      ],
+      "impact": "键盘用户与屏幕阅读器用户**无法进入任何风格编辑**：卡片 tabIndex=-1、无 role、内部没有按钮或链接，Tab 走完整页也落不到卡片上（实测 4 张卡，Tab 序列命中 0）。这违反 WCAG 2.1.1 Keyboard（Level A），属合规缺陷，不是「体验不够好」。鼠标用户不受影响 —— 所以人工肉眼巡检永远发现不了，只有按 Tab 才会撞上。",
+      "fix": "三条路线，与 N111 一并考虑（同一类「卡片列表」应有统一写法）：\n\n**A（推荐）**卡片内放一个真 `<button>`（覆盖式或「编辑」按钮），卡片本体仍可点。语义与鼠标行为都不变，键盘通过按钮进入 —— 与 pack-editor 的现有做法一致（那里的卡片内有「编辑」按钮，所以键盘能到）。\n\n**B** 卡片加 `role=\"button\" tabindex=\"0\"` + Enter/Space 处理。改动最小，但要自己维护「roving 还是全员可 Tab」，且 role=button 里再塞按钮会嵌套交互元素（不合法）。\n\n**C** 与 N111 合并：若确认「点卡片=进入编辑」是导航语义，全站统一成「列表 + 每项一个真按钮/链接」。\n\n修完必须在门禁里加一条能抓「有点击处理但没有键盘路径」的判据（见 detail 的 X9 设想），否则下次还会漏。",
+      "detail": "## 怎么发现的（2026-11-24，回答「listbox 还是 list-button 哪个更适合人操作」时）\n\n先查了 popup 的选中行为，确认它是「单选」；顺带把三处卡片列表一起量了一遍（`.runtime/kbd-cards-probe.mjs`）：\n\n```\npopup.html         .pack-item   tag=LI  role=option  tabIndex=[0,0]     Tab 命中 2/2\nstyle-editor.html  .style-card  tag=DIV role=null    tabIndex=[-1,-1,-1,-1] Tab 命中 0/4\npack-editor.html   .pack-card   tag=DIV role=null    tabIndex=[-1,-1]   Tab 命中 0/2（但卡内有 1 个「编辑」按钮，能到）\n```\n\n## 为什么三道门禁全绿还是漏了\n\n- **axe**：没有「div 绑 click 但不可键盘操作」这条规则（那是 eslint-plugin-jsx-a11y 的 `click-events-have-key-events`，本项目是原生 JS，没接）。\n- **ax-tree-audit**：查的是**树里有不有名**，这张卡在树里就是个 generic 容器，不违反任何一条（X1 只管可操作角色没名，它连可操作角色都不是）。\n- **ui-geometry**：量尺寸，不管交互。\n\n⇒ 这是第三类门禁盲区：**「DOM 有交互处理、树里没有可操作语义」**。\n\n## 可补的判据（X9 设想，未实现）\n\n用 CDP `DOMDebugger.getEventListeners` 枚举页面上绑了 `click` 的节点，凡是「非原生可交互标签（div/span/li）且没有 role/tabindex 且内部无可聚焦后代」的，判拦截。\n\n这是可实现的（CDP 能读到监听器），不是猜测。但它会引入「哪些 click 是无害的（如容器委托）」的噪音判断，需要先想清楚口径再写，别急着上门禁。",
+      "resolved_by": []
     }
   ]
 }
