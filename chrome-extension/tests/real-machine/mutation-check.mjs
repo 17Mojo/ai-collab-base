@@ -2856,6 +2856,28 @@ const MUTATIONS = [
     testFile: "real-machine/login-credential-verdict.test.mjs",
     expectTest: "l2 驱动必须把 storagePresent 递给判据",
   },
+  {
+    name: "静态指纹退回只认聚合形状（数组形状的调用方永远判「不在」）",
+    why:
+      "`byName[name]` 有两种形状：`readCookieFingerprint()` 给数组、" +
+      "`credentialFingerprint()` 给 `{count,…}`。只认一种 ⇒ 另一个调用方恒判 absent ⇒ 白等扫码。",
+    target: "real-machine/login-credential-verdict.mjs",
+    find: "    if (Array.isArray(v)) return v.length;",
+    replace: "    if (Array.isArray(v)) return 0;",
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "两种指纹形状都要认",
+  },
+  {
+    name: "不再点名 HttpOnly 盲区（present 空只剩一个说不清原因的空数组）",
+    why:
+      "回执里只有 `present: []` 时，读者分不清「不在」还是「页面读不到」。实测 BDUSS / hy_token /" +
+      "Oasis-Token / ds_session_id 都是 HttpOnly ⇒ yiyan / stepfun / deepseek 的空是结构性的。",
+    target: "real-machine/login-credential-verdict.mjs",
+    find: "  const liveBlindNames = relevant.filter(isBlind);",
+    replace: "  const liveBlindNames = [];",
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "HttpOnly 的凭据：present 空也判",
+  },
 ];
 
 /**

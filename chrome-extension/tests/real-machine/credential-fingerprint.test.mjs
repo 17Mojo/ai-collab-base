@@ -35,3 +35,30 @@ test("decodeJwtPayload 对垃圾输入返回 null（不抛）", () => {
   assert.equal(decodeJwtPayload(""), null);
   assert.equal(decodeJwtPayload(null), null);
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ HttpOnly 必须被采出来（N148）
+//
+// `document.cookie` 读不到 HttpOnly 的 cookie。指纹若不带这个字段，
+// 回执里的 `credentialLive.present: []` 就只能被读成「凭据不在」——
+// 而实测 BDUSS / hy_token / Oasis-Token / ds_session_id 都是 HttpOnly
+// ⇒ yiyan / stepfun / deepseek 的「空」是结构性的，不是「没有」。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 指纹必须带 httpOnly 标记（否则「页面读不到」会被读成「不在」）", () => {
+  const fp = credentialFingerprint();
+  if (!fp.ok) return;
+  const entries = Object.entries(fp.byName);
+  assert.ok(entries.length > 0, "一个关键凭据都没读到 ⇒ 这条守护变成空转，得先确认 profile");
+  for (const [name, agg] of entries) {
+    assert.equal(
+      typeof agg.httpOnlyCount,
+      "number",
+      `${name} 缺 httpOnlyCount —— 页面读不到它的时候没人说得清`,
+    );
+    assert.ok(agg.httpOnlyCount <= agg.count, `${name}: httpOnlyCount 不该超过 count`);
+  }
+  // 至少有一个是 HttpOnly（实测如此）—— 若全为 0，说明 sqlite 查询又漏了列
+  const anyBlind = entries.some(([, agg]) => agg.httpOnlyCount > 0);
+  assert.ok(anyBlind, "当前 profile 里所有关键凭据都不是 HttpOnly？先确认查询列没漏（实测 BDUSS=HttpOnly）");
+});

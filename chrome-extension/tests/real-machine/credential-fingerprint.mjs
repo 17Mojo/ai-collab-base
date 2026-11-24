@@ -75,7 +75,7 @@ export function readCookieFingerprint(profile = DEFAULT_PROFILE) {
         "-c",
         `import sqlite3,json,sys
 con=sqlite3.connect(sys.argv[1])
-rows=con.execute("select host_key,name,creation_utc,expires_utc,is_persistent,length(encrypted_value) from cookies").fetchall()
+rows=con.execute("select host_key,name,creation_utc,expires_utc,is_persistent,length(encrypted_value),is_httponly from cookies").fetchall()
 print(json.dumps(rows))`,
         tmp,
       ],
@@ -86,13 +86,17 @@ print(json.dumps(rows))`,
       if (!us) return null;
       return new Date(Date.UTC(1601, 0, 1) + us / 1000).toISOString();
     };
-    const cookies = rows.map(([host, name, creation, expires, persistent, encLen]) => ({
+    const cookies = rows.map(([host, name, creation, expires, persistent, encLen, httpOnly]) => ({
       host,
       name,
       createdAt: toTime(creation),
       expiresAt: toTime(expires),
       persistent: persistent === 1,
       encryptedLen: encLen,
+      // ★ HttpOnly 的 cookie 在页面里 document.cookie **读不到**（N148 补）。
+      //   不带这一个字段，`credentialLive.present: []` 就会被读成「凭据不在」，
+      //   而真相可能是「在，但页面看不见」。
+      httpOnly: httpOnly === 1,
     }));
     const byName = {};
     for (const c of cookies) {
@@ -172,6 +176,10 @@ export function credentialFingerprint(profile = DEFAULT_PROFILE) {
       createdAt: list.map((c) => c.createdAt).sort(),
       expiresAt: list.map((c) => c.expiresAt).sort(),
       persistent: list.every((c) => c.persistent),
+      // ★ HttpOnly 的 cookie 页面 `document.cookie` 读不到（N148）。
+      //   记条数而不是布尔：同一名字可能在不同域上有的 HttpOnly、有的不是
+      //   （实测 BDUSS：.baidu.com/.yoojia.com 是，.apollo.auto 不是）。
+      httpOnlyCount: list.filter((c) => c.httpOnly === true).length,
     };
   }
 

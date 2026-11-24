@@ -180,10 +180,17 @@ export function credentialDisposition(facts = {}) {
   //
   // 判据：**页面上**（能读到 cookie 的那些）与**库里**（静态指纹）都查。
   const liveHas = present.length > 0;
+  // ⚠️ 同样要认**两种形状**（数组 / 聚合对象）——
+  //   只认聚合形状的话，任何把 `readCookieFingerprint()` 的原始结果递进来的调用方
+  //   都会得到 `staticHas = false` ⇒ 「库里有」被读成「不在」⇒ 白等人扫码。
+  const staticCountOf = (n) => {
+    const v = staticFp?.byName?.[n];
+    if (Array.isArray(v)) return v.length;
+    if (v && typeof v === "object") return v.count ?? 0;
+    return 0;
+  };
   const staticHas =
-    relevant.length > 0 && staticFp?.byName
-      ? relevant.some((n) => (staticFp.byName[n]?.count ?? 0) > 0)
-      : false;
+    relevant.length > 0 ? relevant.some((n) => staticCountOf(n) > 0) : false;
 
   // ── ①.5 凭据不在 cookie 里，但在 localStorage 里（N148）──
   //
@@ -196,6 +203,26 @@ export function credentialDisposition(facts = {}) {
   const storageRelevant = PLATFORM_STORAGE_CREDENTIALS[platform] || [];
   const storagePresent = Array.isArray(facts.storagePresent) ? facts.storagePresent : [];
   const storageHas = storageRelevant.some((n) => storagePresent.includes(n));
+
+  // ★ 哪些关键凭据是 **HttpOnly** —— 页面 `document.cookie` **永远**读不到（N148 补）。
+  //
+  // 2026-11-24 实测（cookie 库直读 is_httponly）：
+  //   BDUSS(baidu) / hy_token(.tencent) / Oasis-Token / ds_session_id ⇒ HttpOnly = true
+  //   chatglm_token / chatglm_refresh_token / hy_user              ⇒ HttpOnly = false
+  //
+  // ⇒ `credentialLive.present: []` 在 yiyan / stepfun / deepseek 上是**结构性的**，
+  //   不是「凭据不在」。回执里必须能把这两件事分开，否则读者只能猜。
+  // ⚠️ `staticFp.byName[name]` 有**两种形状**，两种都要认：
+  //   · `readCookieFingerprint()`  → 这一名字下的 cookie **数组**（每项带 `httpOnly`）
+  //   · `credentialFingerprint()`  → **聚合对象** `{count, httpOnlyCount, …}`（L2 回执用的是这个）
+  //   只认一种 ⇒ 另一个调用方那边恒为 false ⇒ 「看不到」被读成「不在」。
+  const isBlind = (n) => {
+    const v = staticFp?.byName?.[n];
+    if (Array.isArray(v)) return v.some((c) => c.httpOnly === true);
+    if (v && typeof v === "object") return (v.httpOnlyCount ?? 0) > 0;
+    return false;
+  };
+  const liveBlindNames = relevant.filter(isBlind);
 
   if (!liveHas && !staticHas && storageHas) {
     return {
@@ -216,6 +243,7 @@ export function credentialDisposition(facts = {}) {
         staticHas: false,
         storagePresent,
         storageRelevant,
+        liveBlindNames,
       },
     };
   }
@@ -265,6 +293,8 @@ export function credentialDisposition(facts = {}) {
     detail: {
       presentNames: present,
       staticHas,
+      // present 为空但这几个在库里（HttpOnly）⇒ 页面读不到，不是不在
+      liveBlindNames,
       guestCovered: false,
       staticTotal: staticFp?.total ?? null,
       staticByHost: staticFp?.byHost ?? null,

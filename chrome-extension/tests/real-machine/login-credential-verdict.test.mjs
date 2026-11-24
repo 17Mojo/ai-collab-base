@@ -367,3 +367,59 @@ test("★ l2 驱动必须把 storagePresent 递给判据（否则新分支永远
     "不许读 localStorage 的**值**（与 auth-surface-probe 同一红线：只采键名）",
   );
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ HttpOnly 盲区必须说出来（N148 后半）
+//
+// `document.cookie` **读不到** HttpOnly 的 cookie。实测（cookie 库直读 is_httponly）：
+//   BDUSS(baidu) / hy_token(.tencent) / Oasis-Token / ds_session_id ⇒ HttpOnly
+//   chatglm_token / chatglm_refresh_token / hy_user              ⇒ 不是
+//
+// ⇒ yiyan / stepfun / deepseek 的 `credentialLive.present: []` 是**结构性的**。
+//   回执里若只有 `[]`，读者只能猜「不在」还是「看不见」——这两件事处置相反。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ HttpOnly 的凭据：present 空也判「凭据在」，并点名它是 HttpOnly", () => {
+  const d = credentialDisposition({
+    platform: "yiyan",
+    present: [],
+    chatglmToken: null,
+    // 聚合形状（L2 回执用的就是这种）
+    staticFp: { total: 20, byName: { BDUSS: { count: 3, httpOnlyCount: 2 } } },
+  });
+  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.PRESENT);
+  assert.deepEqual(
+    d.detail.liveBlindNames,
+    ["BDUSS"],
+    "必须点名「BDUSS 是 HttpOnly，页面读不到」—— 否则 present:[] 会被读成「不在」",
+  );
+});
+
+test("★ 两种指纹形状都要认（数组形状同样能判出 HttpOnly）", () => {
+  const d = credentialDisposition({
+    platform: "yiyan",
+    present: [],
+    chatglmToken: null,
+    // 原始形状（readCookieFingerprint 返回的）
+    staticFp: {
+      total: 20,
+      byName: { BDUSS: [{ host: ".baidu.com", httpOnly: true }] },
+    },
+  });
+  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.PRESENT);
+  assert.deepEqual(d.detail.liveBlindNames, ["BDUSS"]);
+});
+
+test("★ 不是 HttpOnly 的凭据不许被误报成「看不见」", () => {
+  const d = credentialDisposition({
+    platform: "chatglm",
+    present: ["chatglm_token"],
+    chatglmToken: { present: true, isGuest: false, hasGuestField: true },
+    staticFp: { total: 20, byName: { chatglm_token: { count: 1, httpOnlyCount: 0 } } },
+  });
+  assert.deepEqual(
+    d.detail.liveBlindNames,
+    [],
+    "chatglm_token 不是 HttpOnly（实测）⇒ 报成盲区会让人以为页面读不到它，那会误导排查",
+  );
+});
