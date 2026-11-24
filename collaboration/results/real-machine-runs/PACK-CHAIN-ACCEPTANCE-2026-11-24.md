@@ -1017,5 +1017,45 @@ N152 只验了 deepseek 一站。剩下三站是不是也有「游客态就满�
 两个顺手捡到的事实：
 
 - **chatglm 游客 token（467 B）比登录 token（403 B）还长** ⇒ 「长度」不能当判据（N152 拒绝长度阈值的旁证）。
-- chatglm 登录态 `isGuest` 是 **`null`**（没有该字段），不是 `false`；`yuanbao` 的 `yb_token` / `yb_user_id`
-  两边都 absent（仍是清单里的死名字，N149 已注明）。
+- chatglm 登录态 `isGuest` 是 **`null`**（没有该字段），不是 `false`。
+
+### 16.7 追那两个「死名字」时翻了个案：它们不在 cookie 里，因为它们是 localStorage 键（N154）
+
+§16.6 里我把 `yuanbao` 的 `yb_token` / `yb_user_id` 判成「两边都 absent，所以是死名字」，
+并据此建议清掉。用户点头之后我去动手，先查了引用面 —— 然后发现**这个判断是错的**。
+
+`RESULT-LOGIN-LOSS-AUDIT-2026-11-19.md` 的原文写着：
+
+> `| yuanbao | localStorage yb_token / yb_user_id | loggedIn=true，有账号信号 |`
+
+而今天的对照探针回执里有完整的 localStorage 采样：
+
+| 观测 | 游客 | 登录态 |
+|---|---|---|
+| `yb_token` | **无** | **有，600 字符** |
+| `yb_user_id` | **无** | **有，32 字符** |
+
+⇒ 它们是**有区分力的真凭据**，只是载体是 localStorage。`git log -S` 定位到源头：
+`7fd423c`（N71④「统一凭据名单」）建表时把这两个名字当 **cookie 名**抄了进去。
+
+这是**最安静的一种错**：
+
+- `staticHas` 查的是 cookie 库 ⇒ 永远查不到 ⇒ 这两个条目**从不生效**；
+- 但它们也**从不报错** —— 清单里多两个永不命中的名字，任何测试都不会红；
+- token-watch 连续十几轮把「缺席 yb_token / yb_user_id」写进日志，**把「查错地方」读成了「东西不存在」**。
+
+处置：从 cookie 清单**搬到** localStorage 清单（不是删）。真机验证：
+
+```
+冷启动前/后：loggedIn=true  disposition=present
+             present=[hy_user]  storagePresent=[yb_token, yb_user_id]
+结论：      ✅ 撑过冷启动（persisted），且**取到了账号信号**
+```
+
+⇒ 采样器确实读到了（改之前 `storagePresent` 对 yuanbao 永远是空）。
+而 yuanbao 的 `loggedIn` 判据比 deepseek **硬**：它有账号信号，不像 deepseek 只能靠「游客被重定向」。
+
+**边界（留着）**：「登出后 localStorage 是否清空」**未验证**。若站点登出时不清 `yb_token`，
+「cookie 空 + storage 有 ⇒ PRESENT」就会变成假阳性。验证它要真的登出你的账号，没做。
+另外登录态还有 `LOCAL_AUTH_INFO_KEY_yuanbao.tencent.com`（30769 字符）—— **没有**加进清单：
+不知道它是什么、也不知道游客态有没有 ⇒ 不猜。

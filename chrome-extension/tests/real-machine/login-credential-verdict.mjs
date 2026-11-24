@@ -60,10 +60,20 @@ export const PLATFORM_CREDENTIALS = {
   // ⚠️ 2026-11-21 更正：yuanbao 的凭据 cookie 也**改名了** ——
   //   实测（登录后读 cookie 库）：`yuanbao.tencent.com` 上只有
   //   `561553b295037d16` / `_TDID_CK`（**访客/埋点**），
-  //   真正的凭据在 **`.tencent.com`** 上：`hy_token` + `hy_user`
-  //   ⇒ 原来的 `yb_token` / `yb_user_id` **已经不存在**。
-  //   ⇒ 旧清单会让「凭据在不在」判错 ⇒ **等扫码白等**。
-  yuanbao: ["hy_token", "hy_user", "yb_token", "yb_user_id"],
+  //   真正的凭据在 **`.tencent.com`** 上：`hy_token` + `hy_user`。
+  //
+  // ⚠️ 2026-11-24 更正（N154）：上面那句「`yb_token` / `yb_user_id` 已经不存在」
+  //   **说错了一半** —— 它们不是不存在，是**从来不是 cookie**：
+  //   `2026-11-19` 的登录态审计原文就写着「yuanbao | **localStorage** `yb_token` / `yb_user_id`」，
+  //   而 `7fd423c`（N71④）建这张表时把它们当 cookie 名抄了进来。
+  //   ⇒ 后果是**静默失效**：`staticHas` 查的是 cookie 库，那里永远没有这两个名字，
+  //     于是它们既不起作用、也不会报错，就这样躺了三天。
+  //   实测（`credential-distinctiveness-yuanbao-2026-11-24T13-57-04.json`）：
+  //     游客 localStorage：无 `yb_token` / 无 `yb_user_id`
+  //     登录 localStorage：`yb_token` **600 字符**、`yb_user_id` **32 字符**
+  //   ⇒ 它们是**有区分力的真凭据**，只是载体是 localStorage ⇒ 已移到
+  //     `PLATFORM_STORAGE_CREDENTIALS.yuanbao`（见下方那张表）。
+  yuanbao: ["hy_token", "hy_user"],
   // ⚠️ 2026-11-21 更正：kimi 站点**改了 cookie 名** ⇒ 原来的 `ds_session_id` 已经不在了。
   //   实证（`auth-surface-2026-11-19.json` 的 `credLikeKeys` / `raw.cookieNames`）：
   //     deepseek ⇒ `ds_session_id(S)`（(S) = 会话型）
@@ -112,6 +122,13 @@ export const PLATFORM_CREDENTIALS = {
  */
 export const PLATFORM_STORAGE_CREDENTIALS = {
   deepseek: ["userToken", "settingsJwt"],
+  // ★ 2026-11-24（N154）：yuanbao 的 `yb_token` / `yb_user_id` **搬到这里** ——
+  //   它们一直是 localStorage 键，不是 cookie（`7fd423c` 建清单时抄错了载体，
+  //   于是 `staticHas` 查 cookie 库时永远查不到，静默失效三天）。
+  //   实测（`credential-distinctiveness-yuanbao-2026-11-24T13-57-04.json`）：
+  //     游客：两个键都**没有** ｜ 登录态：`yb_token` 600 字符、`yb_user_id` 32 字符
+  //   ⇒ 与 deepseek 的 `userToken`（游客也有）**不同**：这里键在不在本身就是区分。
+  yuanbao: ["yb_token", "yb_user_id"],
 };
 
 /** localStorage 侧凭据名并集（去重）。 */
@@ -297,14 +314,13 @@ export function credentialDisposition(facts = {}) {
   //   所以处置与 `PRESENT` 同档（不该喊人扫码、别干等），但措辞必须区分开。
   const storageHas = storageRelevant.some((n) => storagePresent.includes(n));
 
-  // ⚠️ 2026-11-24（N152）状态说明：**当前没有任何平台会走到下面那个 `storageHas` 分支**。
-  //   唯一登记了 localStorage 凭据的 deepseek 已被 ①.0 的 `PLATFORM_INDISTINCTIVE` 短路
-  //   ——因为它的键在游客态也有，判「在」是假阳性。
-  //   那为什么不删掉这个分支？因为 `PLATFORM_STORAGE_CREDENTIALS` 仍是公开契约
-  //   （采样器要据此决定采哪些键），而分支是这份契约唯一的判据落点。
-  //   删了它，契约就变成「采了但永远没人看」——那比留着更隐蔽。
-  //   ⇒ 结论：**留着，并在这里写明它当前不可达**。若长期无平台命中，此处应降级为
-  //     一句 detail 注释（不再返回 PRESENT），以免重演 N150「写了却从不返回」。
+  // ⚠️ 2026-11-24（N152）状态说明：这个分支**不是死代码，但命中面很窄**。
+  //   · deepseek 被 ①.0 的 `PLATFORM_INDISTINCTIVE` 短路（它的键游客态也有 ⇒ 判「在」是假阳性）；
+  //   · **yuanbao 会走到这里**（N154 把 `yb_token` / `yb_user_id` 从 cookie 清单搬到
+  //     localStorage 清单）—— 而它们的键在不在**确实能区分**（游客没有，登录有 600/32 字符），
+  //     所以这里判 PRESENT 是对的。
+  //   ⇒ 别因为「某站走不到」就删分支；先看有没有别的站走得到。
+  //     真要删，必须同时说清 `PLATFORM_STORAGE_CREDENTIALS` 这份契约由谁来兑现。
 
   // ★ 哪些关键凭据是 **HttpOnly** —— 页面 `document.cookie` **永远**读不到（N148 补）。
   //

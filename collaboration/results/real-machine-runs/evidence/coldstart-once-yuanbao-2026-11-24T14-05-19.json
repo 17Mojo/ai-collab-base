@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-11-24T14:05:19.866Z",
+  "mode": "coldstart-selfcheck",
+  "platform": "yuanbao",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "url": "https://yuanbao.tencent.com/",
+  "before": {
+    "checkedAt": "2026-11-24T14:05:17.005Z",
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false,
+    "userId": null,
+    "asideText": "",
+    "present": [
+      "hy_user"
+    ],
+    "storagePresent": [
+      "yb_token",
+      "yb_user_id"
+    ],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "credentialDisposition": "present"
+  },
+  "after": {
+    "checkedAt": "2026-11-24T14:05:19.776Z",
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号",
+    "accountUnverified": false,
+    "userId": null,
+    "asideText": "",
+    "present": [
+      "hy_user"
+    ],
+    "storagePresent": [
+      "yb_token",
+      "yb_user_id"
+    ],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "credentialDisposition": "present"
+  },
+  "survived": true,
+  "verdict": "persisted",
+  "why": "冷启动前后**都登录**（冷启动后：输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗 + 已取到账号信号）⇒ **凭据落盘了**，这次登录算数",
+  "nextActions": [],
+  "realColdStart": true,
+  "sideEffects": [
+    "打开了站点首页两次（launch → close → 再 launch）",
+    "未发送任何消息、未点按、未输入",
+    "静态指纹读到的是**跑之前**的磁盘状态；跑之后若要复核，请重新读库",
+    "打开页面可能让站点刷新 cookie（观测会改变被观测对象）"
+  ]
+}

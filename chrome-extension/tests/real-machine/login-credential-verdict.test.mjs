@@ -645,3 +645,58 @@ test("★ 一路失败但另一路**有**凭据 ⇒ 仍按凭据在处置（失�
   assert.equal(d.disposition, CREDENTIAL_DISPOSITION.PRESENT);
   assert.equal(d.waitUseful, false);
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// 1.6 · 凭据名必须放在**它真实的载体**里（N154）
+//
+// `7fd423c`（N71④）建 `PLATFORM_CREDENTIALS` 时，把 yuanbao 的
+// `yb_token` / `yb_user_id` 当成 **cookie 名**抄了进去 —— 而 2026-11-19 的审计原文
+// 写的是「yuanbao | **localStorage** yb_token / yb_user_id」。
+//
+// ⇒ 后果是**静默失效**：`staticHas` 查的是 cookie 库，那里永远没有这两个名字，
+//   于是它们既不起作用、也不报错，躺了三天，直到 2026-11-24 的对照探针才照出来
+//   （游客 localStorage 无、登录态 `yb_token` 600 字符 / `yb_user_id` 32 字符）。
+//
+// ⇒ 这两条测试守的不是"名字对不对"，而是**名字有没有放错载体**：
+//   放错 = 不生效且不报错，是这套清单里最安静的一种错。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ yb_token / yb_user_id 不许回到 cookie 清单（它们不是 cookie）", async () => {
+  const { PLATFORM_CREDENTIALS } = await import("./login-credential-verdict.mjs");
+  const cookies = PLATFORM_CREDENTIALS.yuanbao || [];
+  for (const n of ["yb_token", "yb_user_id"]) {
+    assert.ok(
+      !cookies.includes(n),
+      `\`${n}\` 又出现在 yuanbao 的 **cookie** 清单里 —— 它不是 cookie，` +
+        `放这里等于永不生效也不报错（N154）`,
+    );
+  }
+});
+
+test("★ yb_token / yb_user_id 必须留在 localStorage 清单（否则真凭据没人看）", async () => {
+  const { PLATFORM_STORAGE_CREDENTIALS, ALL_STORAGE_CREDENTIALS } = await import(
+    "./login-credential-verdict.mjs"
+  );
+  const storage = PLATFORM_STORAGE_CREDENTIALS.yuanbao || [];
+  for (const n of ["yb_token", "yb_user_id"]) {
+    assert.ok(storage.includes(n), `${n} 不在 yuanbao 的 localStorage 清单里`);
+    assert.ok(ALL_STORAGE_CREDENTIALS.includes(n), `${n} 没进并集 ⇒ 采样器不会采它`);
+  }
+});
+
+test("★ yuanbao：cookie 空但 localStorage 有 yb_token ⇒ PRESENT（这才是搬家的目的）", () => {
+  const d = credentialDisposition({
+    platform: "yuanbao",
+    present: [],
+    storagePresent: ["yb_token", "yb_user_id"],
+    chatglmToken: null,
+    staticFp: { total: 70, byName: {} },
+  });
+  assert.equal(
+    d.disposition,
+    CREDENTIAL_DISPOSITION.PRESENT,
+    "键在不在对 yuanbao 有区分力（游客没有）⇒ 判「在」成立",
+  );
+  assert.equal(d.waitUseful, false, "凭据在 ⇒ 别喊人扫码");
+  assert.deepEqual(d.detail.storagePresent, ["yb_token", "yb_user_id"]);
+});
