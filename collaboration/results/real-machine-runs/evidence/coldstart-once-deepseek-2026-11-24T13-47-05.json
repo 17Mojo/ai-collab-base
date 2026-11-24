@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-11-24T13:47:05.990Z",
+  "mode": "coldstart-selfcheck",
+  "platform": "deepseek",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "url": "https://chat.deepseek.com/",
+  "before": {
+    "checkedAt": "2026-11-24T13:47:03.142Z",
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+    "accountUnverified": true,
+    "userId": null,
+    "asideText": "",
+    "present": [],
+    "storagePresent": [
+      "userToken",
+      "settingsJwt"
+    ],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "credentialDisposition": "unknown"
+  },
+  "after": {
+    "checkedAt": "2026-11-24T13:47:05.890Z",
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+    "accountUnverified": true,
+    "userId": null,
+    "asideText": "",
+    "present": [],
+    "storagePresent": [
+      "userToken",
+      "settingsJwt"
+    ],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "credentialDisposition": "unknown"
+  },
+  "survived": true,
+  "verdict": "persisted",
+  "why": "冷启动前后**都登录**（冷启动后：输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」））⇒ **凭据落盘了**，这次登录算数",
+  "nextActions": [],
+  "realColdStart": true,
+  "sideEffects": [
+    "打开了站点首页两次（launch → close → 再 launch）",
+    "未发送任何消息、未点按、未输入",
+    "静态指纹读到的是**跑之前**的磁盘状态；跑之后若要复核，请重新读库",
+    "打开页面可能让站点刷新 cookie（观测会改变被观测对象）"
+  ]
+}

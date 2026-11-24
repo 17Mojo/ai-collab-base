@@ -3093,6 +3093,30 @@
         "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N152",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "凭据判据对 deepseek 恒为 PRESENT：游客态与登录态的读数形状完全相同（N148 修对了方向、落错了点）",
+      "reader": "在 deepseek 上看到「凭据判据[present]」就认为已登录的人；以及被 `waitUseful:false` 的「继续等没用」劝去查服务端会话、却本该去扫码的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs（`staticHas` 与 localStorage 分支都只看「键在不在」）",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs（原断言 deepseek + localStorage 有键 ⇒ PRESENT）"
+      ],
+      "impact": "2026-11-24 补冷启动自检时顺手做了对照：**全新临时 profile（干净、无任何凭据）首访 deepseek**，与真机 profile 并排采：\n\n| 观测 | 游客（干净 profile） | 登录态（真机 profile） | 可区分 |\n|---|---|---|---|\n| URL | `chat.deepseek.com/sign_in` | `chat.deepseek.com/` | ✅ |\n| cookie 库 `ds_session_id` | 有，`is_httponly=1`，加密 **83 B** | 有，`is_httponly=1`，加密 **83 B** | ❌ |\n| localStorage `userToken` | **有**，30 字符 | 有，92 字符 | ❌（键在不在都一样） |\n| localStorage `settingsJwt` | **有**，30 字符 | 有，419 字符 | ❌（同上） |\n\n⇒ 判据只看「键在不在」，而**键在不在两边完全相同** ⇒ 判据对 deepseek **恒为 PRESENT**，无论真登录还是游客。\n\n实际代价（不是理论推演，`l2-platform-auto.mjs` 的消费方式可查）：`waitUseful:false` 的唯一消费方在「页面判未登录」分支里 —— 它会**提前结束**并输出「继续等没用：请改走重新登录 / 服务端会话恢复」。⇒ 真掉线时，人被告知「别去扫码，去查会话」，而正确动作恰恰是去扫码。\n\n这是 N148 的另一面：N148 修「不要误判 absent」（假阴性），修完落到 PRESENT；而 PRESENT 对本站是**假阳性**。两个方向都错，正确答案是**不判**。",
+      "fix": "① 新增 `PLATFORM_INDISTINCTIVE`（带实测数字与证据指向），在 `credentialDisposition` **最前面**短路：命中即返回 `UNKNOWN`、`waitUseful:true`，文案明说「以页面判据为准」。放在最前面是关键 —— 否则 deepseek 会先命中 `staticHas` 分支（cookie 库里有 `ds_session_id`），永远走不到这个守卫。\n② 把 `storageRelevant` / `storagePresent` 的计算提到函数开头（短路分支要用，留在原位会踩 TDZ）。\n③ 测试：三条 deepseek 断言改为 UNKNOWN，并**新加一条**「游客形状与登录形状输出必须完全相同」—— 那把尺子分不清两者时，输出不一样才可疑。\n④ 变异锚：把 N148 那条（`if (!liveHas && !staticHas && storageHas)` → `if (false)`）改写成「删掉 N152 短路」—— 原锚指向的测试已改名，且它测的路径现在不可达。\n⑤ 新增 `probe-credential-distinctiveness.mjs` 并落盘回执：这类结论必须**可复现**，否则下次只能靠「我记得」。",
+      "detail": "真机链路（三份回执互证）：\n\n| 回执 | 内容 |\n|---|---|\n| `coldstart-once-deepseek-2026-11-24T13-39-14.json` | 改判据**前**：`disposition: present`（错的） |\n| `coldstart-once-deepseek-2026-11-24T13-47-05.json` | 改判据**后**：`disposition: unknown`（对的） |\n| `credential-distinctiveness-deepseek-2026-11-24T13-48-02.json` | 游客/登录并排：三项全部 `=`，`verdict: indistinctive` |\n\n冷启动自检本身：**撑过冷启动**（`verdict: persisted`，前后都 `loggedIn`）。这条结论**不依赖**凭据判据 —— 它靠页面判据，而游客会被重定向到 `/sign_in`（实测），所以「重启后仍不在认证页」确实能证明有持久凭据落盘。\n\n⚠️ 边界：\n· `loggedIn: true` 在本轮仍是**弱判据**（`accountUnverified: true`、`userId: null`、`asideText: \"\"` —— 没有账号信号）。它对 deepseek 有效，是因为**游客会被重定向**这个额外事实；不是因为「输入框可见」本身有说服力（N34 的老坑）。\n· localStorage 分支现在**没有任何平台能走到**（deepseek 是唯一登记项，已被短路）。已在代码里写明「当前不可达」及其理由（`PLATFORM_STORAGE_CREDENTIALS` 仍是采样契约，分支是它唯一的判据落点）。若长期无平台命中，应降级为 detail 注释以免重演 N150。\n· 值是能区分的（30 vs 92 / 419），但没有采用**长度阈值**做判据 —— 那是新的魔法数，且 `ds_session_id` 加密后长度相同（83 B），连阈值都拿不到。\n· 门禁：测试 1105/1105、lint 0、变异定向 8/8 全杀、全库 256 锚 0 重复。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs",
+        "chrome-extension/tests/real-machine/coldstart-once.mjs",
+        "chrome-extension/tests/real-machine/probe-credential-distinctiveness.mjs",
+        "collaboration/results/real-machine-runs/evidence/credential-distinctiveness-deepseek-2026-11-24T13-48-02.json"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

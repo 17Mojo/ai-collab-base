@@ -120,6 +120,53 @@ export const ALL_STORAGE_CREDENTIALS = [
 ];
 
 /**
+ * 这些凭据读数对**本平台**没有区分力 —— 因为**游客态也一模一样**（N152）。
+ *
+ * ## 这是同一个判据的另一个方向的错
+ *
+ * N148 修的是「凭据在、却被判 absent ⇒ 白喊人扫码」（**假阴性**）。
+ * 修完之后判据在 deepseek 上给出 `PRESENT`；2026-11-24 真机把它验成了
+ * **另一个方向**：游客态同样满足条件 ⇒ 判据**恒为 PRESENT**（**假阳性**）。
+ *
+ * ## 实测（2026-11-24，两件事都做了）
+ *
+ * `evidence/coldstart-once-deepseek-2026-11-24T13-39-14.json`（真机 profile）
+ * 与一个**全新临时 profile 首访**（干净、无任何凭据）对照：
+ *
+ * | 观测 | 游客（全新 profile 首访） | 登录态（真机 profile） |
+ * |---|---|---|
+ * | URL | `chat.deepseek.com/sign_in` | `chat.deepseek.com/` |
+ * | cookie 库 `ds_session_id` | **有**，`is_httponly=1`，加密值 **83 B** | 有，`is_httponly=1`，加密值 **83 B** |
+ * | localStorage `userToken` | **有**，30 字符 | 有，92 字符 |
+ * | localStorage `settingsJwt` | **有**，30 字符 | 有，419 字符 |
+ *
+ * ⇒ 判据只看「键在不在」，而键在不在**两边完全一样** ⇒ 它分不清登录与游客。
+ *   值是能区分的（30 vs 92 / 419），但那是**长度阈值**，属于新的魔法数；
+ *   而 `ds_session_id` 加密后长度相同（83 B），连阈值都拿不到。
+ * ⇒ 诚实的做法是**不判**：返回 `UNKNOWN`，并明确说「以页面判据为准」。
+ *
+ * ## 代价（为什么 UNKNOWN 比 PRESENT 便宜）
+ *
+ * `waitUseful: false` 的唯一消费方是 `l2-platform-auto.mjs` 的「页面判未登录」分支：
+ * 它据此**提前结束**并输出「继续等没用，请改走重新登录 / 服务端会话恢复」。
+ * ⇒ 真掉线时，假阳性会把用户引向「查服务端会话」，而**不提示去扫码**。
+ * 相比之下 `UNKNOWN` 只是「不下断言 + 继续等」——最坏是等满时限，不会指错路。
+ *
+ * ⚠️ 别把这张表当永久结论：站点一旦改了 token 形态（例如游客不再写 `userToken`），
+ *   这里就该删掉并补一条会咬的测试。每条都必须带**当时的实测数字**，否则无从复核。
+ */
+export const PLATFORM_INDISTINCTIVE = {
+  deepseek: {
+    cookie: ["ds_session_id"],
+    storage: ["userToken", "settingsJwt"],
+    evidence:
+      "2026-11-24：干净 profile 首访 /sign_in 时，cookie 库已有 ds_session_id（加密 83 B，" +
+      "与登录态相同）、localStorage 已有 userToken(30)/settingsJwt(30)（登录态为 92/419）",
+  },
+};
+
+
+/**
  * **全部**关键凭据 cookie 名（去重后的并集）。
  *
  * ## 为什么要集中在一处
@@ -156,6 +203,42 @@ export const ALL_CREDENTIALS = [
 export function credentialDisposition(facts = {}) {
   const { platform, present = [], chatglmToken = null, staticFp = null } = facts;
   const relevant = PLATFORM_CREDENTIALS[platform] || [];
+  // 这两项只依赖 `facts`，提到最前面：①.0 的短路分支也要用它们，
+  // 留在原位会踩 TDZ（`Cannot access 'storagePresent' before initialization`）。
+  const storageRelevant = PLATFORM_STORAGE_CREDENTIALS[platform] || [];
+  const storagePresent = Array.isArray(facts.storagePresent) ? facts.storagePresent : [];
+
+  // ── ①.0 这站的读数**分不清登录与游客** ⇒ 什么都不判（N152）──
+  //
+  // ⚠️ 必须在**所有**分支之前：别的分支都建立在「读到的东西能当证据」这个前提上，
+  //   而这个前提在本平台不成立。放在后面就会出现「守卫写了但绕得过」——
+  //   比如 deepseek 若先命中 ③（cookie 库里有 `ds_session_id`），就永远走不到这里。
+  const ind = PLATFORM_INDISTINCTIVE[platform];
+  if (ind) {
+    return {
+      disposition: CREDENTIAL_DISPOSITION.UNKNOWN,
+      waitUseful: true,
+      headline: "这站的凭据读数分不清「登录」与「游客」—— 以页面判据为准",
+      why:
+        `游客态与登录态的读数**形状相同**：cookie 库里的 ` +
+        `${ind.cookie.join(" / ")} 两边都有，localStorage 的 ` +
+        `${ind.storage.join(" / ")} 两边也都有` +
+        `（实测 ${ind.evidence}）` +
+        ` ⇒ 「键在」推不出「凭据在」，也推不出「不在」` +
+        ` ⇒ 本判据对这站**没有区分力**，不下任何断言`,
+      nextActions: [
+        "以**页面判据**（login-verdict：是否被重定向到 /sign_in、有无登录墙）为准",
+        "**不要**因为这里说「凭据在」就停止等人扫码 —— 也可能是游客态",
+        "若页面判未登录 ⇒ 那就是真掉线，按扫码流程走",
+      ],
+      detail: {
+        presentNames: present,
+        staticHas: false,
+        storagePresent,
+        indistinctive: ind,
+      },
+    };
+  }
 
   // ── ① 游客版 token：等���没用 ──
   //
@@ -212,9 +295,16 @@ export function credentialDisposition(facts = {}) {
   //
   // ⚠️ 这**不是**「已登录」的证明：键名只说明该站种过 token。
   //   所以处置与 `PRESENT` 同档（不该喊人扫码、别干等），但措辞必须区分开。
-  const storageRelevant = PLATFORM_STORAGE_CREDENTIALS[platform] || [];
-  const storagePresent = Array.isArray(facts.storagePresent) ? facts.storagePresent : [];
   const storageHas = storageRelevant.some((n) => storagePresent.includes(n));
+
+  // ⚠️ 2026-11-24（N152）状态说明：**当前没有任何平台会走到下面那个 `storageHas` 分支**。
+  //   唯一登记了 localStorage 凭据的 deepseek 已被 ①.0 的 `PLATFORM_INDISTINCTIVE` 短路
+  //   ——因为它的键在游客态也有，判「在」是假阳性。
+  //   那为什么不删掉这个分支？因为 `PLATFORM_STORAGE_CREDENTIALS` 仍是公开契约
+  //   （采样器要据此决定采哪些键），而分支是这份契约唯一的判据落点。
+  //   删了它，契约就变成「采了但永远没人看」——那比留着更隐蔽。
+  //   ⇒ 结论：**留着，并在这里写明它当前不可达**。若长期无平台命中，此处应降级为
+  //     一句 detail 注释（不再返回 PRESENT），以免重演 N150「写了却从不返回」。
 
   // ★ 哪些关键凭据是 **HttpOnly** —— 页面 `document.cookie` **永远**读不到（N148 补）。
   //

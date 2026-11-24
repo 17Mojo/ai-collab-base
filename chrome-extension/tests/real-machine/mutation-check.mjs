@@ -2834,16 +2834,16 @@ const MUTATIONS = [
   },
   // ── 凭据判据：localStorage 侧（N148）────────────────────────────
   {
-    name: "凭据判据不再看 localStorage（deepseek 会被判「需要人扫码」）",
+    name: "deepseek 的「读数无区分力」短路被删掉（游客态又被判成凭据在）",
     why:
-      "deepseek 的 `ds_session_id` 是会话型 cookie，关浏览器就没；真凭据在 localStorage。" +
-      "只看 cookie ⇒ 冷启动那轮判 absent ⇒ 报「需要人扫码」而人明明登录着 ⇒ 白等。" +
-      "2026-11-24 实证：那一轮 present=[] 但运行成功、22 字。",
+      "N148 把 deepseek 从「误判 absent」修成了「判 PRESENT」，而 2026-11-24 真机对照发现" +
+      "游客态也有同样的键（cookie 库 ds_session_id 加密 83 B 相同、userToken 30 vs 92 字符）" +
+      "⇒ 判据恒 PRESENT。删掉短路 ⇒ 真掉线时会提前收工并说「别去扫码」⇒ 把人引向错方向。",
     target: "real-machine/login-credential-verdict.mjs",
-    find: "  if (!liveHas && !staticHas && storageHas) {",
-    replace: "  if (false) {",
+    find: "  const ind = PLATFORM_INDISTINCTIVE[platform];",
+    replace: "  const ind = null; // 短路被删（游客态与登录态又不可区分了）",
     testFile: "real-machine/login-credential-verdict.test.mjs",
-    expectTest: "deepseek：cookie 没有但 localStorage 有 token",
+    expectTest: "读数分不清登录与游客",
   },
   {
     name: "驱动不再把 storagePresent 递给判据（新分支变成死代码）",

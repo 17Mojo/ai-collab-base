@@ -900,3 +900,86 @@ N133「数值合规、组内不一致」），所以补 **H13**：在真设置�
   本地已经把判据钉死了。
 - popup 那份导出**故意**没跟 `steps_planned`：它导出的是「刚跑完这一次」，
   失败现场用户当场就看得见；只有「事后翻历史」才需要靠 `3/8 步` 重建。口径记在 N142。
+
+## §16 真机补一次冷启动自检：它撑住了，而这一跑顺手把判据证伪了（N152）
+
+### 16.1 为什么要补这一跑
+
+§14.3 的第四处（N151）收口时留了一条边界：
+
+> deepseek 的修复**没有**用新的 L2 真跑验证（那会真的往账号发消息），
+> 判据是「真机采到的事实 + 单测 + 接线静态守护」。
+
+冷启动自检正好是**不需要发消息**就能拿到真机证据的那条路 —— 它只开首页、读 cookie 键名、
+关掉、重开、再读一遍。⇒ 用它把那条边界收掉一半。
+
+### 16.2 怎么跑的（以及为什么先补了一个入口）
+
+`coldstart-selfcheck.mjs` 是**库**，唯一的调用方是 `login-helper.mjs` ——
+也就是说「补一次自检」原本必须**走完整轮登录流程**（要扫码、会重写 token）。
+
+⇒ 新增 `coldstart-once.mjs`，只做三件事：解析参数 → 调 `runColdStartSelfCheck` → 落盘。
+判据与编排**一行都不重复**（N151 刚立过「同一件事不许两个实现」的规矩，不能自己先破）。
+它带 `isMain` 守卫（否则被 import 就会开浏览器 —— 这条被 `script-main-guard` 当场咬住过一次）。
+
+### 16.3 结果：撑住了
+
+```
+冷启动前： loggedIn=true  disposition=present→unknown  present=[]
+          storagePresent=[userToken, settingsJwt]  liveError=null  staticError=null
+冷启动后： 同上
+结论：    ✅ 撑过冷启动（verdict: persisted）
+```
+
+两次回执（改判据前 / 后各一份，路径带时间戳）：
+
+| 回执 | `disposition` | 说明 |
+|---|---|---|
+| `coldstart-once-deepseek-2026-11-24T13-39-14.json` | `present` | 改判据**前** —— 这一份现在是**错**的记录，留着当对照 |
+| `coldstart-once-deepseek-2026-11-24T13-47-05.json` | `unknown` | 改判据**后** |
+
+「撑过冷启动」这条结论**不依赖**凭据判据：它靠页面判据，而**游客会被重定向到 `/sign_in`**
+（下面实测）。⇒ 「重启后仍不在认证页」确实能证明有持久凭据落盘。
+但仍要如实说：`loggedIn` 在这一站是**弱判据**（`accountUnverified: true`、`userId: null`、
+`asideText: \"\"` —— 拿不到任何账号信号），它成立靠的是「游客会被踢到登录页」这个额外事实，
+不是「输入框可见」本身（那是 N34 的老坑）。
+
+### 16.4 顺手的对照：第四处的修法本身是错的（N152）
+
+跑完自检后问了一句「凭据判据说 PRESENT，可它凭什么」——
+于是用**全新临时 profile**（干净、无任何凭据）首访 deepseek，并排采：
+
+| 观测 | 游客（全新 profile） | 登录态（真机 profile） | 可区分 |
+|---|---|---|---|
+| URL | `chat.deepseek.com/sign_in` | `chat.deepseek.com/` | ✅ |
+| cookie 库 `ds_session_id` | 有，`is_httponly=1`，加密 **83 B** | 有，`is_httponly=1`，加密 **83 B** | ❌ |
+| localStorage `userToken` | **有**，30 字符 | 有，92 字符 | ❌（键在不在都一样） |
+| localStorage `settingsJwt` | **有**，30 字符 | 有，419 字符 | ❌（同上） |
+
+⇒ 判据只看「键在不在」，而**键在不在两边完全相同** ⇒ 判据对 deepseek **恒为 PRESENT**。
+
+这就是 N148 的另一面：N148 修的是「凭据在却被判 absent ⇒ 白喊人扫码」（**假阴性**），
+修完落到 `PRESENT`；而 `PRESENT` 在这一站是**假阳性**。两个方向都错，正确答案是**不判**。
+
+代价不是理论推演，`waitUseful:false` 的唯一消费方就在 `l2-platform-auto.mjs` 的
+「页面判未登录」分支里：它会**提前结束**并输出「继续等没用：请改走重新登录 / 服务端会话恢复」
+⇒ 真掉线时把人引向「查会话」，而正确动作是**去扫码**。
+
+修法：`PLATFORM_INDISTINCTIVE` 在 `credentialDisposition` **最前面**短路成 `UNKNOWN`
+（放在后面会被 `staticHas` 先命中，永远走不到）。并新增
+`probe-credential-distinctiveness.mjs` 落盘“游客/登录并排”回执 ——
+这类结论必须**可复现**，否则下次只能靠「我记得」。
+
+回执：`credential-distinctiveness-deepseek-2026-11-24T13-48-02.json`，三项全部 `=`，
+`verdict: indistinctive`。
+
+### 16.5 边界
+
+- **没做的**：真机上把 deepseek 的登录态**故意撤掉**再跑一次自检。那需要清 cookie，
+  清掉之后要真人重新扫码才能恢复 —— 不做，也就**没有**「撑不过冷启动」那一路的真机证据。
+  这一路仍只有本地注入用例（`judgeColdStart` 的 5 个分支）。
+- 值是能区分的（30 vs 92 / 419），但**没有**把它做成「长度阈值」判据：那是新的魔法数，
+  且 `ds_session_id` 加密后长度相同（83 B），连阈值都拿不到。
+- `localStorage` 分支现在**没有平台能走到**（deepseek 是唯一登记项，已被短路）。
+  已在代码里写明「当前不可达」及保留理由；若长期无平台命中，应降级成 detail 注释，
+  别重演 N150「写了却从不返回」。

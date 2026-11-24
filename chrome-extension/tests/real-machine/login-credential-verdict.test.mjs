@@ -65,37 +65,85 @@ test("★ 凭据不在 ⇒ 该等人扫码", () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────
-// 1.5 · 凭据不在 cookie 里，但在 localStorage 里（N148）
+// 1.5 · deepseek：读数**分不清登录与游客** ⇒ 不判（N152，推翻 N148 的结论一档）
 //
-// 2026-11-24 实测：deepseek 冷启动那一轮 `credentialLive.present = []`，
-// 而同一轮**跑成功了**（matchesExpected / 22 字）。单独采鉴权面：
-// `loggedIn = true`，cookie 只有会话型的 `ds_session_id(S)`，
-// 真凭据在 `localStorage` 的 `userToken` / `settingsJwt`。
+// ## 这段为什么改过两次
 //
-// ⇒ 「cookie 里没有」在 deepseek 上推不出「没登录」；
-//   旧判据会报 [absent]「需要人扫码」⇒ 人明明登录着 ⇒ 白等。
+// 2026-11-24 上午（N148）：真机看到 `credentialLive.present = []` 而流程跑成功了，
+// 于是认定「真凭据在 localStorage 的 userToken / settingsJwt」⇒ 判据改成
+// 「cookie 空 + localStorage 有 ⇒ PRESENT」。
+//
+// 2026-11-24 晚（N152）：补冷启动自检时顺手做了一个对照 —— **全新临时 profile**
+// （干净、无任何凭据）首访 deepseek：
+//
+//   | 观测 | 游客（干净 profile） | 登录态（真机 profile） |
+//   |---|---|---|
+//   | URL | `/sign_in` | `/` |
+//   | cookie 库 `ds_session_id` | 有，加密 83 B | 有，加密 83 B |
+//   | `userToken` | 有，30 字符 | 有，92 字符 |
+//   | `settingsJwt` | 有，30 字符 | 有，419 字符 |
+//
+// ⇒ **游客态也有这些键**。判据只看「键在不在」⇒ 它对 deepseek 恒为 PRESENT，
+//   分不清登录与游客。N148 的方向（不要误判 absent）是对的，
+//   但落点错了：正确答案不是 PRESENT（那是假阳性），而是 **UNKNOWN**（不判）。
+//
+// 代价不对称：`waitUseful: false` 会让真跑在「页面判未登录」时提前收工、
+// 并说「继续等没用，查服务端会话」⇒ 把人引向错的方向：
+// 真正该做的是去扫码。而 UNKNOWN 只是「不下断言 + 继续等」，最坏是等满时限。
 // ─────────────────────────────────────────────────────────────────────
 
-test("★ deepseek：cookie 没有但 localStorage 有 token ⇒ 不许判 absent（会白等人扫码）", () => {
+test("★ deepseek：读数分不清登录与游客 ⇒ 不判 PRESENT（曾误判，N152 纠正）", () => {
   const d = credentialDisposition({
     platform: "deepseek",
     present: [],
     storagePresent: ["userToken", "settingsJwt"],
     chatglmToken: null,
-    staticFp: { total: 66, byName: {} },
+    // 真机 profile 的静态指纹：ds_session_id 在库里（1 条、HttpOnly）
+    staticFp: { total: 66, byName: { ds_session_id: { count: 1, httpOnlyCount: 1 } } },
   });
   assert.equal(
     d.disposition,
-    CREDENTIAL_DISPOSITION.PRESENT,
-    "localStorage 里有凭据 ⇒ 不该被判成「没有登录凭据」",
+    CREDENTIAL_DISPOSITION.UNKNOWN,
+    "游客态也有同样的键 ⇒ 不能判「凭据在」，否则真掉线时不会让人去扫码",
   );
-  assert.equal(d.waitUseful, false, "等人扫码解决不了 localStorage 里的 token");
-  assert.match(d.headline, /localStorage/);
-  assert.match(d.why, /不以 cookie 为准/);
-  assert.deepEqual(d.detail.storagePresent, ["userToken", "settingsJwt"]);
+  assert.equal(d.waitUseful, true, "不下断言时继续等，别提前收工");
+  assert.match(d.headline, /分不清/);
+  assert.match(d.why, /localStorage/, "要说清 localStorage 那边也分不清");
+  assert.ok(
+    !/不该喊人扫码/.test(d.why + d.headline),
+    "不许套用 PRESENT 的处置措辞 —— 那句话会让流程停止等人",
+  );
+  assert.ok(
+    (d.nextActions || []).some((a) => /页面判据/.test(a)),
+    "必须把读者指向唯一还有区分力的那把尺子（页面判据）",
+  );
 });
 
-test("★ deepseek：cookie 与 localStorage 都没有 ⇒ 才是 absent（措辞要提两处都查了）", () => {
+test("★ deepseek：**游客形状与登录形状输出完全一样** —— 这就是「无区分力」的定义", () => {
+  const guestShaped = credentialDisposition({
+    platform: "deepseek",
+    present: [],
+    storagePresent: ["userToken", "settingsJwt"],
+    chatglmToken: null,
+    staticFp: { total: 64, byName: { ds_session_id: { count: 1, httpOnlyCount: 1 } } },
+  });
+  const loggedInShaped = credentialDisposition({
+    platform: "deepseek",
+    present: [],
+    storagePresent: ["userToken", "settingsJwt"],
+    chatglmToken: null,
+    staticFp: { total: 66, byName: { ds_session_id: { count: 1, httpOnlyCount: 1 } } },
+  });
+  assert.equal(guestShaped.disposition, loggedInShaped.disposition);
+  assert.equal(guestShaped.waitUseful, loggedInShaped.waitUseful);
+  assert.equal(
+    guestShaped.headline,
+    loggedInShaped.headline,
+    "一把分不清两者的尺子，输出必须一样 —— 不一样才是可疑的",
+  );
+});
+
+test("★ deepseek：连 localStorage 都空时也仍是 UNKNOWN（不是 absent）", () => {
   const d = credentialDisposition({
     platform: "deepseek",
     present: [],
@@ -103,10 +151,38 @@ test("★ deepseek：cookie 与 localStorage 都没有 ⇒ 才是 absent（措�
     chatglmToken: null,
     staticFp: { total: 66, byName: {} },
   });
-  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.ABSENT);
+  assert.equal(
+    d.disposition,
+    CREDENTIAL_DISPOSITION.UNKNOWN,
+    "尺子无效时不能改口说「从来没有登录过」",
+  );
   assert.equal(d.waitUseful, true);
-  assert.match(d.why, /localStorage/, "要说清也查过 localStorage —— 否则读的人会以为又漏了一处");
 });
+
+test("★ PLATFORM_INDISTINCTIVE 点名的键必须真是该平台登记的键（否则文案在描述不存在的东西）", async () => {
+  const { PLATFORM_INDISTINCTIVE, PLATFORM_CREDENTIALS, PLATFORM_STORAGE_CREDENTIALS } =
+    await import("./login-credential-verdict.mjs");
+  for (const [platform, ind] of Object.entries(PLATFORM_INDISTINCTIVE)) {
+    const cookies = PLATFORM_CREDENTIALS[platform] || [];
+    const storage = PLATFORM_STORAGE_CREDENTIALS[platform] || [];
+    for (const n of ind.cookie) {
+      assert.ok(
+        cookies.includes(n),
+        `${platform} 的 cookie 名 \`${n}\` 没在 PLATFORM_CREDENTIALS 里登记 —— ` +
+          `表里说它「分不清」，可判据根本不读它`,
+      );
+    }
+    for (const n of ind.storage) {
+      assert.ok(
+        storage.includes(n),
+        `${platform} 的 localStorage 键 \`${n}\` 没在 PLATFORM_STORAGE_CREDENTIALS 里登记`,
+      );
+    }
+    assert.ok(ind.evidence && ind.evidence.length > 20, "每条都必须带实测证据，否则无从复核");
+  }
+});
+
+
 
 test("★ 没登记 storage 凭据的平台：storagePresent 说了也不算（不许凭空造判据）", () => {
   const d = credentialDisposition({
