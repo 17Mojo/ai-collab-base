@@ -194,6 +194,7 @@ function createPackCard(pack) {
 function openEditor(pack = null) {
   editorSection.classList.add('visible');
   packListSection.style.display = 'none';
+  clearDirty(); // 刚打开时没有「未保存的改动」
 
   if (pack) {
     currentEditingPack = pack;
@@ -218,6 +219,7 @@ function closeEditor() {
   packListSection.style.display = 'block';
   clearForm();
   currentEditingPack = null;
+  clearDirty();
   updateStatus('就绪');
 }
 
@@ -319,6 +321,7 @@ async function savePack(event) {
     });
 
     if (response.success) {
+      clearDirty();
       updateStatus('保存成功!', 'success');
       closeEditor();
       await loadPacks();
@@ -523,9 +526,53 @@ async function confirmImport() {
 
 // ========== 事件监听 ==========
 
-backBtn.addEventListener('click', () => {
-  // 返回设置页面或关闭
+/**
+ * 返回设置页（N117）
+ *
+ * 按钮文案是「← 返回」，用户预期是回到列表/设置页，此前实现却是 `window.close()` ——
+ * 从设置页点进来的人，点完「返回」窗口直接没了，还得重新点开。文案承诺什么就做什么。
+ *
+ * 拿不到当前 tab（例如被别的窗口托管）时降级为关闭：有出口总比按钮没反应好。
+ */
+async function goBackToSettings() {
+  try {
+    const tab = await chrome.tabs.getCurrent();
+    if (tab?.id !== undefined && tab?.id !== null) {
+      await chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('settings.html') });
+      return;
+    }
+  } catch (error) {
+    console.warn('返回设置失败，降级为关闭窗口:', error);
+  }
   window.close();
+}
+
+/**
+ * 未保存改动追踪（N115）
+ *
+ * 此前编辑器没有任何 dirty 概念：改了名字点「← 返回」，页面直接关闭，改动无声消失。
+ * 这里用最朴素的办法 —— 任何输入/改动都置脏，保存成功或进出编辑器时清零。
+ * 不做深比较：漏报（该问却没问）比误报（多问一句）贵得多。
+ */
+let formDirty = false;
+function markDirty() {
+  formDirty = true;
+}
+function clearDirty() {
+  formDirty = false;
+}
+
+/** 离开编辑器前统一走这里：脏了先问一句。返回 true 表示可以走。 */
+function confirmLeaveIfDirty() {
+  if (!formDirty) return true;
+  const ok = confirm('有未保存的修改，确定离开？离开后这些修改会丢失。');
+  if (ok) clearDirty();
+  return ok;
+}
+
+backBtn.addEventListener('click', async () => {
+  if (!confirmLeaveIfDirty()) return;
+  await goBackToSettings();
 });
 
 refreshBtn.addEventListener('click', async () => {
@@ -537,6 +584,13 @@ refreshBtn.addEventListener('click', async () => {
 newPackBtn.addEventListener('click', () => openEditor());
 cancelBtn.addEventListener('click', closeEditor);
 packForm.addEventListener('submit', savePack);
+
+// N115：任何输入/改动都算「有未保存的修改」。用捕获阶段挂在表单上，
+// 步骤区、分支区、正则区里的控件全是它的后代，一处监听覆盖全部。
+// 程序化赋值（populateForm / clearForm）不触发 input 事件，所以不会误置脏。
+for (const evt of ['input', 'change']) {
+  packForm.addEventListener(evt, markDirty, true);
+}
 
 exportAllBtn.addEventListener('click', exportAllPacks);
 exportSelectedBtn.addEventListener('click', exportSelectedPacks);
@@ -689,6 +743,7 @@ function addStep() {
 
   currentSteps.push(newStep);
   renderSteps();
+  markDirty();
   updateStatus(`添加步骤: ${newStep.id}`, 'success');
 }
 
@@ -700,6 +755,7 @@ function deleteStep(index) {
 
   currentSteps.splice(index, 1);
   if (selectedStepIndex === index) selectedStepIndex = -1;
+  markDirty();
   renderSteps();
   updateStatus('步骤已删除', 'success');
 }

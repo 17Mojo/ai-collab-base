@@ -111,6 +111,13 @@
       color: var(--pp-text-dim);
     }
 
+    /* N114：无输入字段的 Pack 在字段区给一行说明（原来是「选中即执行」，
+       用户既没看到运行入口、也没机会确认）。<p> 的默认外边距要去掉，
+       否则字段区会凭空多出一段竖向空隙。 */
+    .pack-no-input {
+      margin: 0 0 8px;
+    }
+
     /* N11：旧格式残留（缺 metadata.pack_id）的可见警告行 */
     .pack-warn {
       font-size: var(--pp-fs-xs);

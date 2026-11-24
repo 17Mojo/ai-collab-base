@@ -181,6 +181,11 @@
       opacity: 0;
       transition: opacity 0.3s;
       z-index: 1000;
+      /* N116：状态提示不该吃点击。这个 Toast 是 fixed + top/right 20px，
+         正好压在右上角的「返回」按钮上（实测按钮 299,20 101×38），
+         以前它显示的那 2 秒里点返回毫无反应。
+         注意 opacity:0 不解除命中测试，所以隐藏态也在挡 —— 必须显式 none。 */
+      pointer-events: none;
     }
 
     .toast.error {

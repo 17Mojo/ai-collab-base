@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T06:09:47.772Z",
+  "generated_at": "2026-11-24T07:21:49.316Z",
   "tool": "axe-core",
   "axe_version": "4.14.1",
   "chrome_version": "147.0.7727.15",
@@ -10,7 +10,7 @@
     "wcag21a",
     "wcag21aa"
   ],
-  "evaluated_nodes_total": 400,
+  "evaluated_nodes_total": 401,
   "pages": [
     {
       "page": "popup.html",
@@ -39,7 +39,7 @@
     {
       "page": "popup.html（选中态）",
       "url": "/popup.html",
-      "evaluatedNodes": 69,
+      "evaluatedNodes": 70,
       "violations": []
     }
   ],

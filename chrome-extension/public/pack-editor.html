@@ -425,7 +425,14 @@
         <span class="section-title">编辑 Pack</span>
       </div>
 
-      <form id="packForm">
+      <!-- N119：novalidate —— 让校验只有一条路径。
+           表单是 type=submit + required，此前空表单点保存时**浏览器原生气泡**先拦下，
+           submit 事件根本不触发，应用自己的 validatePack() 一次没跑：
+           两套提示体系并存，文案还不受产品控制（跟着浏览器语言走）。
+           应用侧的校验是原生的超集（多查 ID 格式、步骤数、每步 id），
+           所以直接交给它，提示统一写进状态栏并给字段标红。
+           required/pattern 属性保留：读屏仍会念「必填」，只是不再由浏览器弹泡。 -->
+      <form id="packForm" novalidate>
         <div class="form-group">
           <label class="form-label">Pack ID *</label>
           <input type="text" class="form-input" id="packId" required pattern="[a-z0-9-]+" placeholder="例如: my-custom-pack">

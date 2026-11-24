@@ -109,6 +109,7 @@ function renderStyleGrid(styles) {
  */
 function openEditor(style = null) {
   currentEditingStyle = style;
+  formDirty = false; // 刚打开时没有「未保存的改动」
 
   // 设置编辑器标题
   if (style) {
@@ -190,6 +191,7 @@ function closeEditor() {
   previewPanel.classList.remove('active');
   currentEditingStyle = null;
   clearForm();
+  formDirty = false;
 }
 
 /**
@@ -252,6 +254,7 @@ async function saveStyle(e) {
       throw new Error(error.detail || '保存失败');
     }
 
+    formDirty = false;
     showToast('风格已保存');
     closeEditor();
     await loadStyles();
@@ -315,11 +318,48 @@ function showToast(message, isError = false) {
  */
 createBtn.addEventListener('click', () => openEditor(null));
 cancelBtn.addEventListener('click', closeEditor);
-backBtn.addEventListener('click', () => {
+/**
+ * 返回设置页（N117）—— 文案写「← 返回设置」，就真的回设置页。
+ * 此前是 `window.close()`：从设置页点进来的人，点完「返回」窗口直接没了。
+ * 拿不到 tab 时降级为关闭，保证按钮总有反应。
+ */
+async function goBackToSettings() {
+  try {
+    const tab = await chrome.tabs.getCurrent();
+    if (tab?.id !== undefined && tab?.id !== null) {
+      await chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('settings.html') });
+      return;
+    }
+  } catch (error) {
+    console.warn('返回设置失败，降级为关闭窗口:', error);
+  }
   window.close();
+}
+
+/**
+ * 未保存改动的追踪（N115 同类问题，本页此前也没管）。
+ *
+ * 与「取消」的区别：取消是**显式放弃**，不该再问；「返回」看起来像导航，
+ * 用户不一定意识到会丢改动，所以要问一句。
+ */
+let formDirty = false;
+
+function markDirty() {
+  formDirty = true;
+}
+
+backBtn.addEventListener('click', async () => {
+  if (formDirty && !confirm('有未保存的修改，确定离开？离开后这些修改会丢失。')) return;
+  formDirty = false;
+  await goBackToSettings();
 });
 deleteBtn.addEventListener('click', deleteStyle);
 styleForm.addEventListener('submit', saveStyle);
+
+// N115：表单里任何输入都算未保存。程序化赋值（openEditor 填充 / clearForm）不触发 input。
+for (const evt of ['input', 'change']) {
+  styleForm.addEventListener(evt, markDirty, true);
+}
 
 /**
  * 初始化

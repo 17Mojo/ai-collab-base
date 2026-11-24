@@ -21,6 +21,9 @@
 
 **有条件通过。**
 
+> **已被同日修复取代：见 §9。** 本节记录的是修之前（`5e13549`）的状态，保留原文是为了让「发现了什么」和「改了什么」可对账。
+> 修复后复测：**30 项全部通过（0 需改进 / 0 不通过）**，台账 open 归零。
+
 主流程都是通的，而且反馈质量不差：必填拦截会**指名缺哪个字段**、保存会说明**原值被夹到多少**、删除**有二次确认且点名是哪一条**、预设风格**明确只读**（标题写「查看风格」、保存禁用、删除不出现）。这几处比一般扩展做得好。
 
 但有 **3 项不通过**，其中 1 项是 P1：
@@ -131,6 +134,8 @@ N111 把 Pack 项从 `div` 改成原生 radio 之后，**方向键遍历也走�
 
 ## 5. 验证结果
 
+> **本节为修复前基线。修复后的复测（30 项全通过）见 §9。**
+
 ```bash
 cd chrome-extension
 node .runtime/acceptance-walkthrough.mjs       # 29 项走查，输出 JSON + 截图
@@ -150,7 +155,9 @@ node .runtime/acceptance-walkthrough.mjs       # 29 项走查，输出 JSON + �
 
 ## 7. 回滚
 
-本报告不涉及生产代码改动，回滚 = 删除本文件。
+**验收阶段**（本节语境）不涉及生产代码改动，回滚 = 删除本文件。
+
+**修复阶段**已改动 8 个文件（`popup.js/html`、`pack-editor.js/html`、`style-editor.js/html`、`extension-wiring.test.mjs`）与台账，逐条回滚点见 **§9.5**。
 
 若后续按本报告修缺陷，回滚点分别是：
 
@@ -160,9 +167,102 @@ node .runtime/acceptance-walkthrough.mjs       # 29 项走查，输出 JSON + �
 | E4：加未保存提示 | 还原 `pack-editor.js` 的 `backBtn` 监听与新增的 dirty 标记 |
 | Y9：Toast 不拦点击 | 删除 `style-editor.html` 的 `.toast { pointer-events: none; }` 一行 |
 
+> 三项均已修，完整的六条回滚表在 **§9.5**（本节三行是最初写下时的预估，保留以便对账）。
+
 ## 8. 建议的下一步（按性价比排序）
 
-1. **修 K1**：选中永远只做选中；无字段 Pack 也显示输入面板（内容是「该 Pack 无需输入」+「运行 Pack」按钮），执行必须显式点。约 10 行。
-2. **修 Y9**：`.toast { pointer-events: none; }` 一行；顺手把文案从「← 返回设置」改成「← 关闭」或真的 `chrome.tabs.update` 回设置页。
-3. **修 E4**：`backBtn` 点击时若有未保存改动则 `confirm`；或把文案改成「关闭」并说明。
-4. **沉淀门禁**：K1 这类「键盘动作触发副作用」只有拦截消息类型才看得见，建议做进 `ax-tree-audit.mjs` 或独立探针 —— 纯界面断言永远抓不到。
+1. ~~**修 K1**~~ ✅ 已修（N114，见 §9.1）
+2. ~~**修 Y9**~~ ✅ 已修（N116 + N117）
+3. ~~**修 E4**~~ ✅ 已修（N115 + N117）
+4. **沉淀门禁**：K1 这类「键盘动作触发副作用」只有拦截消息类型才看得见。**已部分落地** —— N114 沉进 `extension-wiring.test.mjs`（4 步断言 + 变异反证），但走查脚本本身仍在 `.runtime/`（gitignored），「方向键遍历 → 无外发」这个探针没有进 `ax-tree-audit.mjs`。**建议后者仍然做**：消息拦截型断言应该成为常驻门禁，而不是靠某一次手写脚本。
+
+## 9. 修复后复测（同日）
+
+> 修复对象：§3 的 3 项不通过 + §4 的 3 项需改进，外加复测中新发现 1 项（E3 的根因）。
+> 复测方式：**重跑同一份走查脚本**，不是推理。脚本落在 `.runtime/acceptance-walkthrough.mjs`（gitignored）。
+> 复测结果：**30 项全部通过（0 需改进 / 0 不通过）**。台账 open 由 6 降到 **1**（新增 N120，见 §9.6）。
+
+### 9.1 修了什么
+
+| 编号 | 原判 | 代码改动 | 复测实测证据 |
+|---|---|---|---|
+| **N114**（原 K1，P1） | ❌ | `popup.js`：删掉 `selectPack()` 里的 `if (fields.length === 0) await executePack(...)`；`packInputPanel.hidden = false` 常显；无字段时补一行「该 Pack 无需输入，确认后点「运行 Pack」」<br>`popup.html`：加 `.pack-no-input { margin: 0 0 8px; }`（`<p>` 默认外边距会凭空多出竖向空隙） | 只切选中、**本次新增 `EXECUTE_PACK` 0 次**；状态栏「已选 article-writing，可直接运行」；面板可见、运行按钮可点 |
+| **N115**（原 E4，P2） | ❌ | `pack-editor.js` / `style-editor.js`：`formDirty` 脏标记 + `markDirty()`；表单上以**捕获阶段**监听 `input`/`change`（一处覆盖步骤区/分支区/正则区）；步骤增删也置脏；`backBtn` 前置 `confirm('有未保存的修改，确定离开？离开后这些修改会丢失。')` | E4a：弹出确认，选取消后仍留在 `pack-editor.html`，`packName` 仍是「验收用的临时名字」<br>E4b：确认后落在 `settings.html` |
+| **N116**（原 Y9，P2） | ❌ | `style-editor.html`：`.toast { pointer-events: none; }` | 该点最上层由 `DIV#toast` 变 `BUTTON#backBtn.back-btn`；Toast 显示期间点击成功并落在 `settings.html` |
+| **N117**（E4/Y9 的共同文案问题） | ⚠️ | 两页新增 `goBackToSettings()`：`chrome.tabs.getCurrent()` → `chrome.tabs.update(id, {url: settings.html})`，失败才降级 `window.close()` | 两页「返回」都真的回设置页 |
+| **N118**（原 M1/M2，⚠️） | ⚠️ | `updateMultiPlatformButtonState()` / `updateGenerateBtnState()` 在禁用时写 `title`（「请先勾选至少一个平台」/「请先填写主题」/「请先勾选至少一种产物类型」）；**并在初始化时各调一次** | `title=请先填写主题` / `title=请先勾选至少一种产物类型` |
+| **N119**（复测中新发现） | — | `pack-editor.html`：`<form id="packForm" novalidate>` | `novalidate=true`；状态栏「验证失败: • Pack ID 不能为空 • Pack 名称不能为空」；2 个字段标红。`required`/`pattern` 属性保留（读屏仍念「必填」），只是不再由浏览器弹泡 |
+
+### 9.2 三处值得记下来的坑
+
+**① 「选中＝执行」不是新 bug，是 N111 把它放大了。**
+`if (fields.length === 0) await executePack(...)` 是 2026-11-03（`8e00270`）的既有设计，本意是「无输入字段的 Pack 点一下就跑到」。N111 把 Pack 项从 `<button>` 改成原生 radio 后，方向键遍历也走 `change → selectPack`，于是「按一次 ↑ 就往外发一次提示词」（实测按一次 ↑ 新增 1 次 `EXECUTE_PACK`，错误信息证明真的发到了标签页）。**上一轮只验了「方向键能否换项、change 是否触发」，没验「换项带出了什么副作用」—— 改代码的验收必须查副作用，不能只看目标行为。**
+
+**② 「重新赋值 ≠ 状态更新」（N118 第一次修完没生效）。**
+加了 `title` 却没生效，因为两个状态函数只在事件回调里被调用，初始禁用态是别处写死的 `disabled = true`。等于「在最需要解释的那一刻恰好没有解释」。补初始化调用后才对。
+
+**③ 「两套提示体系并存」是我上一次读错尺子才暴露的。**
+E3 一开始被判「没拦住」，实际是表单 `type=submit` + `required`，浏览器原生气泡先拦、`submit` 事件根本没触发，应用自己的 `validatePack()` 一次没跑。既是我的尺子读错对象，也是产品侧的真问题 —— 应用侧校验是原生的超集（多查 ID 格式、步骤数、每步 id），没有理由让原生先拦。`novalidate` 让校验只剩一条路径。
+
+### 9.3 回归测试（不是靠走查脚本兜）
+
+走查脚本是 gitignored 的一次性工具，下次不一定会跑。所以 N114 沉进了正式套件：
+
+`chrome-extension/tests/extension-wiring.test.mjs` 新增 1 条（4 步断言）：
+
+1. 点选「无输入字段」的 Pack → `EXECUTE_PACK` 计数为 0
+2. 面板必须出现且文案含「无需输入」，运行按钮可点
+3. 模拟方向键换项（`checked = true` + `dispatchEvent('change')`）→ 计数仍为 0
+4. 只有显式点「运行 Pack」才发，且**只发一次**
+
+**变异反证**：把 `if (fields.length === 0) await executePack(...)` 加回去，该条立刻转红。也就是说这条测试真的咬得住，不是摆设。
+
+### 9.4 门禁（修复后全量重跑）
+
+```bash
+cd chrome-extension
+npm run test:all       # lint=0 · tests 969 / pass 969 / fail 0 · gate:ax PASS
+npm run audit:a11y     # 五状态违规 0（阻断级 0，non-blocking 0）
+npm run audit:geometry # PASS 0 条；尺子自检通过
+cd .. && python3 -m pytest -q --basetemp=<仓库外>/pt-$(date +%s)
+                       # 3353 passed / 1 skipped / 0 failed
+```
+
+`gate:ax` 明细：五张页面 `拦截 0 · 提示 0`，可操作元素全部有名（popup 15/15、settings 16/16、pack-editor 10/10、style-editor 14/14、popup 选中态 16/16）。
+`audit:geometry` 明细：七个页面状态全部 `OK`，边框最低 3.31–3.55:1。
+
+**pytest 的两条环境前置**（不是产品回归，但不说清会误判成「改坏了」）：
+
+1. **`TMPDIR` 不能落在被沙箱拦的 `/var/folders`** —— 本机 Python 运行时带了一层文件操作 broker，`os.mkdir` 被转发到宿主执行，对已存在的 `pytest-of-unknown` 直接抛 `FileExistsError`。一次跑出 **3353 errors**，全部是同一个 `mkdir` 报错。改用仓库外**全新** `--basetemp` 即消。
+2. **`--basetemp` 不能放进仓库** —— 我第一次图省事放在 `.runtime/pt-tmp`，立刻被 `test_project_boundary_guard` 抓住：「tests/ 之外发现 pytest 会收集的测试文件」。**这条守卫是对的**：2026-09-26 那次 `ModuleNotFoundError` 事故就是外部副本被收集。清理 `.runtime/pt-tmp` 后 3353 passed。
+
+台账：`known_gaps.json` **120 条 = 117 closed + 2 wontfix + 1 open（N120，P3，本轮新登记）**。
+
+### 9.5 回滚点（更新）
+
+| 修复项 | 回滚方式 |
+|---|---|
+| N114 | 还原 `popup.js` 的 `if (fields.length === 0) await executePack(...)` 与 `packInputPanel.hidden` 赋值；删除 `popup.html` 的 `.pack-no-input` |
+| N115 | 还原 `pack-editor.js` / `style-editor.js` 的 `backBtn` 监听、`formDirty` 与捕获阶段监听 |
+| N116 | 删除 `style-editor.html` 的 `.toast { pointer-events: none; }` 一行 |
+| N117 | 还原两页 `backBtn` 为 `window.close()` |
+| N118 | 还原两个状态函数里的 `title` 赋值与两处初始化调用 |
+| N119 | 删掉 `<form id="packForm" novalidate>` 的 `novalidate` |
+
+单条回滚不阻断其余五条，六项改动互不依赖。
+
+### 9.6 修完之后还剩一条（N120，P3，已登记未修）
+
+修 N118 时用的手段是 `title`，它**满足验收判据的字面**（「title 或文案」），但**不满足该判据的意图**：
+
+| 用户类型 | 能不能拿到「差什么」 |
+|---|---|
+| 鼠标用户 | 能（悬停出 tooltip；disabled 按钮仍参与命中测试） |
+| 键盘用户 | **不能** —— `disabled` 元素不可聚焦，Tab 直接跳过 |
+| 屏幕阅读器用户 | **不能** —— 同上，且 `aria-describedby` 挂在 disabled 元素上也读不到 |
+
+这和 **N112（风格卡键盘不可达，P1）** 是同一类问题：鼠标用户看不出任何异常，所以肉眼巡检永远发现不了。区别是后果轻一些 —— 按钮旁边就是输入框/勾选框，探索成本低，所以登记 P3 而非阻断。
+
+**为什么不顺手改掉**：真正的修法是把 `disabled` 换成 `aria-disabled="true"` + 保持可聚焦可点击、点击时把原因写进已有的 `#multi-platform-status`（`role=status`，已有 live region）。代价是「看起来能点但点不动」，必须配可见说明才不误导 —— **这是产品决策，不是实现细节**，不在「按验收结论修缺陷」的授权范围内。
+
+台账已登记为 **N120（P3，open）**。

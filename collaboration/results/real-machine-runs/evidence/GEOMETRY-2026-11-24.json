@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T06:13:33.147Z",
+  "generated_at": "2026-11-24T07:21:58.399Z",
   "tool": "ui-geometry",
   "chrome_version": "147.0.7727.15",
   "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
@@ -134,12 +134,7 @@
       "fields": 0,
       "minBoundaryContrast": null,
       "docHeight": 1200,
-      "violations": [
-        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
-        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
-        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
-        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38"
-      ]
+      "violations": []
     },
     {
       "page": "style-editor.html（编辑表单）",
@@ -160,20 +155,13 @@
       "fields": 6,
       "minBoundaryContrast": 3.31,
       "docHeight": 1894,
-      "violations": [
-        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
-        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
-        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
-        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38"
-      ]
+      "violations": []
     }
   ],
   "gauge_self_check": {
-    "ok": false,
-    "problems": [
-      "铺满按钮不该报高度违规，实报 1 条"
-    ]
+    "ok": true,
+    "problems": []
   },
-  "violation_count": 8,
-  "verdict": "FAIL"
+  "violation_count": 0,
+  "verdict": "PASS"
 }

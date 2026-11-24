@@ -415,6 +415,12 @@ test("SEND_TO_AI：没有提示词就明确报错，不静默发空消息", asyn
 // ─────────────────────────────────────────────────────────────────────
 
 /** 一条只跑本地步骤的 Pack（不碰内容脚本，用来单独验证「找得到 Pack」） */
+/** 不声明任何 input_fields 的 Pack —— N114 就是栽在这种 Pack 上。 */
+const NO_FIELD_PACK = {
+  metadata: { pack_id: "wiring-no-input", pack_name: "无需输入", version: "1.0.0" },
+  workflow: { steps: [{ id: "step_1", type: "local", output_field: "out" }] },
+};
+
 const LOCAL_PACK = {
   metadata: {
     pack_id: "wiring-local",
@@ -603,6 +609,54 @@ test("popup 要把用户当前所在的标签页告诉后台（否则 AI 步骤�
       "不带就只能广播给每一个打开的 AI 页面",
   );
   assert.equal(exec.input?.topic, "接线测试", "popup 必须把用户填的 input 透传给后台");
+});
+
+test("★ N114：选中 Pack 只做选中，绝不发 EXECUTE_PACK（浏览不该有副作用）", async () => {
+  const html = readFileSync(join(EXT_ROOT, "public", "popup.html"), "utf-8");
+  const dom = new JSDOM(html, { url: "https://localhost/", runScripts: "outside-only" });
+
+  const sent = [];
+  dom.window.chrome = {
+    storage: { local: { get: async () => ({ packs: [NO_FIELD_PACK, { ...NO_FIELD_PACK, metadata: { pack_id: "wiring-no-input-2", pack_name: "第二个" } }] }) } },
+    runtime: {
+      sendMessage: async (msg) => {
+        sent.push(msg);
+        return { success: true };
+      },
+      getURL: (p) => `chrome-extension://fake-id/${p}`,
+    },
+    tabs: { query: async () => [{ id: 7 }], create: async () => ({ id: 8 }) },
+  };
+
+  dom.window.eval(readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8"));
+  await new Promise((r) => setTimeout(r, 0));
+
+  const execCount = () => sent.filter((m) => m?.type === "EXECUTE_PACK").length;
+
+  // ① 点选「无输入字段」的 Pack：以前这里会直接 executePack()，等于「选中就外发」
+  dom.window.document.querySelector(".pack-item").click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(execCount(), 0, "选中 Pack 就执行 = 浏览即外发；N111 之后方向键遍历会反复触发这条路径");
+
+  // ② 面板必须出现，并告诉用户「无需输入、可以点运行」
+  const panel = dom.window.document.getElementById("pack-input-panel");
+  assert.equal(panel.hidden, false, "无字段的 Pack 也要有显式运行入口，否则用户没有可点的东西");
+  assert.match(panel.textContent || "", /无需输入/, "要说明这个 Pack 不需要填东西");
+  const runBtn = dom.window.document.getElementById("run-pack-btn");
+  assert.equal(runBtn.disabled, false, "运行按钮必须可点");
+
+  // ③ 模拟方向键换项（浏览器会移动 checked 并派发 change）：同样不许执行
+  const radios = [...dom.window.document.querySelectorAll(".pack-radio")];
+  assert.ok(radios.length >= 2, "夹具需要至少两个 Pack 才能模拟换项");
+  radios[1].checked = true;
+  radios[1].dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(execCount(), 0, "方向键换项更不该执行——这是键盘用户「看一眼」的动作");
+
+  // ④ 只有显式点「运行 Pack」才发
+  runBtn.click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(execCount(), 1, "显式点运行必须发，且只发一次");
 });
 
 test("popup 必填输入留空不放行（N3：空串出城会拼出残句提示词还报 completed）", async () => {

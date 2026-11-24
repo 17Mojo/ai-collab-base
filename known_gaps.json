@@ -2298,7 +2298,7 @@
     {
       "id": "N114",
       "priority": "P1",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "在 Pack 列表上按方向键浏览会真的执行 Pack（选中即执行 × N111 的键盘遍历）",
       "reader": "用键盘浏览 Pack 的用户，以及任何开着 AI 站点的人 —— 按一下就往外发一次提示词，而界面上看起来只是在换选中项。",
@@ -2307,14 +2307,18 @@
         "chrome-extension/public/popup.js:415（change 监听 → selectPack，N111 引入原生 radio 后方向键也走这里）"
       ],
       "impact": "方向键切换选中项会发 EXECUTE_PACK。实测按一次 ↑ 新增 1 次执行请求，约 2.5 秒后回「执行失败: … 无法把提示词发到标签页 xxx」。错误信息证明它**真的向标签页发了提示词** —— 用户开着 AI 站点时，翻 Pack 列表就会实际外发内容（popup 的发送是广播语义，N8）。不是观感问题，是可能的意外外发。",
-      "fix": "选中永远只做选中：删掉 `if (fields.length === 0) await executePack(...)`；无输入字段的 Pack 也要显示输入面板，内容为「该 Pack 无需输入」+「运行 Pack」按钮，执行必须显式点。\n\n同时补一条判据：键盘动作是否触发副作用只能靠**拦截发往 SW 的消息类型**看出来，纯界面断言抓不到（本次验收就是靠 patch `chrome.runtime.sendMessage` 才发现的）。\n\n归属：自动执行是既有设计；**把它暴露给键盘遍历的是 N111**（N111 当时的验收只测了「方向键能否换项、change 是否触发」，没测「换项带来什么副作用」）。",
+      "fix": "**已修（2026-11-24）：选中只做选中，执行必须显式点。**\n\n删掉 `selectPack()` 末尾的 `if (fields.length === 0) await executePack(packId, {})`。\n无输入字段的 Pack 不再隐式执行 —— 面板照常显示，字段区换成一行说明\n「该 Pack 无需输入，确认后点「运行 Pack」。」，运行按钮就是显式入口。\n\n改动的关键点：`packInputPanel.hidden` 从 `fields.length === 0` 改为恒 `false`。\n否则删掉隐式执行之后，无字段 Pack 会变成「没有输入框、也没有运行按钮」的死角。\n\n实测（真机 Chrome 147，自包含测量：先落到有字段的 Pack → 清零计数 → 按一次 ↑）：\n```\n切到「article-writing」· 本次新增 EXECUTE_PACK 0 次 · 状态「已选 article-writing，可直接运行」\n```\n回归测试：`tests/extension-wiring.test.mjs` 新增 1 条，四步断言（选中不发 / 面板可见且说明无需输入 /\n模拟方向键 change 也不发 / 显式点运行发且只发一次）。变异反证：把隐式执行加回去 ⇒ 该测试转红。",
       "detail": "## 怎么发现的（2026-11-24 交互验收）\n\n验收脚本按「预期 vs 实际」记录 29 项。K1 一开始报 ok（新增 0 次），因为前一步 P7 已经触发过 1 次、计数没清零。改成自包含测量（先落到有字段的 Pack → 清零 → 按一次 ↑）后稳定复现。\n\n```\n初始 sent=[]\n聚焦 radio → activeElement=pack-radio\nArrowDown → 状态「执行中...」 sent=['EXECUTE_PACK']\nArrowUp   → 状态「执行中...」 sent=['EXECUTE_PACK','EXECUTE_PACK']\n```\n\n## 一次误判与撤回\n\n我最初以为「状态卡在『执行中...』不复位」是第二个缺陷。加长采样后撤回：约 2.5 秒后它变成\n「执行失败: Step collect failed: 无法把提示词发到标签页 … Receiving end does not exist.。请确认该页面是受支持的 AI 站点……」，\n文案是**可行动的**。600ms 采样过早是我的问题，不是产品的。\n\n## 边界\n\n只在本地两个「无输入字段」的骨架 Pack 上复现。对声明了输入字段的 Pack（如 ai-collab-intro），方向键只切换、不执行 —— 因为 `fields.length !== 0`。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/popup.js",
+        "chrome-extension/tests/extension-wiring.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     },
     {
       "id": "N115",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "pack-editor 的「← 返回」是 window.close()：编辑中的改动静默丢失，无任何提示",
       "reader": "在 Pack 编辑器里改了一半、想先回列表看看的用户 —— 点「返回」之后窗口没了，改动也没了，没有任何一句提示。",
@@ -2322,14 +2326,18 @@
         "chrome-extension/public/pack-editor.js:526（backBtn → window.close()，无 beforeunload / dirty 追踪）"
       ],
       "impact": "实测：填入 packName「验收用的临时名字」→ 点「← 返回」→ 标签页关闭，状态栏全程「新建 Pack」。全项目 grep 无 beforeunload / dirty 标记。按钮文案说「返回」，用户预期是「回到列表」，实际是「关掉整个编辑器」。",
-      "fix": "二选一：\n1. backBtn 点击时若存在未保存改动则 confirm（`确定放弃未保存的修改？`），确认后关闭；\n2. 把文案改成「关闭」，并在编辑器内保留「保存 / 取消」作为唯一离开路径。\n\n推荐 1 + 改文案同时做：dirty 追踪可以只比较表单初值与当前值，不必引入框架。",
+      "fix": "**已修（2026-11-24）：脏标记 + 离开前确认。**\n\n- 新增 `formDirty` / `markDirty()` / `clearDirty()` / `confirmLeaveIfDirty()`；\n  任何 `input`/`change`（捕获阶段挂在 `#packForm` 上，覆盖步骤区、分支区、正则区）\n  以及「添加步骤 / 删除步骤」都置脏；打开编辑器、`closeEditor()`、保存成功后清零。\n- `backBtn` 改为：脏了先 `confirm('有未保存的修改，确定离开？离开后这些修改会丢失。')`，\n  取消则留在原地。\n- 不做深比较：**漏报（该问却没问）比误报（多问一句）贵得多**。\n\n实测：\n```\n确认框「有未保存的修改，确定离开？离开后这些修改会丢失。」· 当前页=pack-editor.html · packName=验收用的临时名字（取消后仍在）\n确认后落在=settings.html\n```\n\n同批也给 style-editor 补了同样的脏标记（那里此前同样没有），但**取消按钮不弹** ——\n取消是显式放弃，再问一遍只会烦人。",
       "detail": "## 实测（2026-11-24 交互验收 E4）\n\n```\n按钮文案「← 返回」· 点击成功 · 窗口直接关闭 · 输入后状态栏「新建 Pack」\n```\n\n## 验收方法上的坑\n\n编辑器必须从**用户入口**（设置页 → 「打开」→ `chrome.tabs.create`）进入，不能直接 `goto`。\n直接导航进去时 `window.close()` 会被浏览器静默拦掉，测出来的「行为」是假的。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/pack-editor.js",
+        "chrome-extension/public/style-editor.js"
+      ],
+      "closed_at": "2026-11-24"
     },
     {
       "id": "N116",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "style-editor 的 Toast 盖住右上角「← 返回设置」，显示期间约 2 秒点击无效",
       "reader": "保存或删除风格后想立刻返回的人 —— 点「返回设置」没反应，会以为按钮坏了。",
@@ -2338,14 +2346,17 @@
         "chrome-extension/public/style-editor.html:236（#backBtn 在 header 右侧，实测位置 299,20 101×38）"
       ],
       "impact": "Toast 显示 2000ms，期间它正好压住返回按钮。实测 `document.elementFromPoint(按钮中心)` 返回 `DIV#toast`，Playwright 点击 5 秒超时。用户看到的是「按钮点了没反应」，且没有任何视觉提示它被挡住。",
-      "fix": "`.toast { pointer-events: none; }` 一行即可 —— 状态提示本就不该拦截点击。\n\n注意：`opacity: 0` 不解除命中测试，所以即使 Toast 隐藏态也占着那块矩形；只是空内容时宽度小（约 34px）、盖不到按钮中心，才没暴露成更普遍的问题。",
+      "fix": "**已修（2026-11-24）：`.toast { pointer-events: none; }` 一行。**\n\n状态提示不该吃点击。要注意的是 `opacity: 0` **不解除命中测试**，\n所以隐藏态也占着那块矩形（空内容时窄、盖不到按钮中心，才没暴露成更普遍的问题）。\n\n实测（Toast 正在显示时）：\n```\n该点最上层=BUTTON#backBtn.back-btn（此前是 DIV#toast）· 点击成功 · 落在=settings.html\n```",
       "detail": "## 实测（2026-11-24 交互验收 Y9）\n\n```\n按钮文案「← 返回设置」· 位置 299,20 101x38 · 该点最上层=DIV#toast.toast show\nToast显示中=true · 点击失败(locator.click: Timeout 5000ms exceeded.)\n```\n\n对照实验：单独开一个干净的 style-editor（没有 Toast）点同一个按钮 → `isClosed: true`，说明按钮本身没问题，确实是 Toast 遮挡。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/style-editor.html"
+      ],
+      "closed_at": "2026-11-24"
     },
     {
       "id": "N117",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "两个编辑器的「返回」文案与行为不符：写着「返回」/「返回设置」，实际都是关窗",
       "reader": "从设置页点进编辑器、想再回到设置页的用户 —— 点「返回设置」窗口直接没了，得重新点开设置。",
@@ -2354,14 +2365,18 @@
         "chrome-extension/public/style-editor.js:318 + style-editor.html:236（文案「← 返回设置」）"
       ],
       "impact": "两页的 backBtn 都只做 `window.close()`。pack-editor 的「返回」含糊（返回哪？），style-editor 的「返回设置」是明确承诺，两者都没兑现。用户不会丢数据（设置页本身还在另一个标签），但会多一步、且与预期不符。",
-      "fix": "要么改文案为「关闭」（与行为一致，最省），要么真做「回设置页」：`chrome.tabs.update(tabId, {url: 'settings.html'})` 或关当前标签后聚焦已有的 settings 标签。\n\n与 N115 一起决定即可 —— 若 N115 选择「改文案为关闭」，本条自然合并。",
+      "fix": "**已修（2026-11-24）：两个编辑器的「返回」都真的回设置页。**\n\n新增 `goBackToSettings()`：`chrome.tabs.getCurrent()` → `chrome.tabs.update(tab.id, {url: settings.html})`，\n拿不到 tab 时降级为 `window.close()`（有出口总比按钮没反应好）。\n\n实测：pack-editor `← 返回` → `settings.html`；style-editor `← 返回设置` → `settings.html`。\n两页文案本来就承诺了这个行为，现在行为对上了。",
       "detail": "验收时把「文案」和「行为」放在同一条里量，就是为了让这种落差显式暴露，而不是分成「按钮能点吗」（能）和「文案对吗」（没测）两条各自通过。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/pack-editor.js",
+        "chrome-extension/public/style-editor.js"
+      ],
+      "closed_at": "2026-11-24"
     },
     {
       "id": "N118",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "popup 的多平台共创 / Studio 按钮禁用时不说明差什么",
       "reader": "第一次用 popup 的人 —— 看到两个灰按钮，不知道是没勾平台、还是没填主题。",
@@ -2370,8 +2385,45 @@
         "chrome-extension/public/popup.js:622（generateStudioBtn.disabled = getSelectedStudioTypes().length === 0）"
       ],
       "impact": "禁用条件都合理（实测多平台：已勾 4/4 平台但主题空 → 禁用；Studio：0/3 类型 → 禁用），但按钮无 `title`、无邻近说明。用户只能靠试。判 ⚠️ 不判 ❌ 的理由：条件就在按钮上方，填了就会亮，探索成本低。",
-      "fix": "给两个按钮各加一个随条件变化的 `title`（「请先填写主题」/「请先选择产物类型」），或在按钮下方放一行 hint。与 N108 给状态容器补 live region 是同一类「让状态可被感知」的改动。",
+      "fix": "**已修（2026-11-24）：禁用时把「差什么」写进 `title`。**\n\n- 多平台：无平台 → 「请先勾选至少一个平台」；有平台无主题 → 「请先填写主题」；可点 → 清空。\n- Studio：无类型 → 「请先勾选至少一种产物类型」。\n\n**第一次修完没生效**：两个状态函数只在事件回调里调用，初始态是别处写死的 `disabled = true`，\n于是「最需要解释的那一刻恰好没有解释」（验收复测仍报 title 为空）。\n补了初始化调用 `updateMultiPlatformButtonState()` / `updateGenerateBtnState()` 才真正生效。\n实测：`title=请先填写主题` / `title=请先勾选至少一种产物类型`。",
       "detail": "",
+      "resolved_by": [
+        "chrome-extension/public/popup.js"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N119",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "closed_at": "2026-11-24",
+      "title": "pack-editor 空表单保存时提示来自浏览器原生气泡，与应用自己的校验两套体系并存",
+      "reader": "点保存后看到浏览器原生提示的用户 —— 那句提示跟着浏览器语言走、不归产品控制，也不标红字段，和别处的状态栏文案不是一套。",
+      "where": [
+        "chrome-extension/public/pack-editor.html:428（form#packForm 缺 novalidate，输入框带 required/pattern）"
+      ],
+      "impact": "表单是 type=submit + required，空表单点保存时浏览器先弹原生泡，`submit` 事件根本不触发，应用自己的 `validatePack()` 一次没跑。用户看到的是两套提示体系里较弱的那套：没有字段标红、没有「至少需要添加一个步骤」这类业务校验。",
+      "fix": "表单加 `novalidate`，校验统一交给 `validatePack()`（它是原生 required 的**超集**：多查 ID 格式、步骤数、每步 id），提示写进状态栏并给字段加 `.error`。\n\n`required` / `pattern` 属性**保留**：读屏仍会念「必填」，只是不再由浏览器弹泡拦提交。\n\n实测：状态栏「验证失败: • Pack ID 不能为空 • Pack 名称不能为空 • 至少需要添加一个步骤」，2 个字段标红。",
+      "detail": "验收时把这条判成 ⚠️ 而不是 ❌，就是因为「有提示」但「不是应用自己的」。修完之后验收脚本的 E3 断言从「原生泡也算」收紧为「必须走应用状态栏 + 字段标红」。",
+      "resolved_by": [
+        "chrome-extension/public/pack-editor.html"
+      ]
+    },
+    {
+      "id": "N120",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-24",
+      "title": "禁用按钮的「差什么」只写在 title 上，键盘与屏幕阅读器用户拿不到",
+      "reader": "不摸鼠标的键盘用户，以及靠屏幕阅读器操作的人 —— 他们遇到的是灰掉的「并发注入并共创」「生成 Studio 产物」，hover 不存在，disabled 元素又不可聚焦，title 里的解释永远读不到。",
+      "where": [
+        "chrome-extension/public/popup.js:updateMultiPlatformButtonState()（title = '请先勾选至少一个平台' / '请先填写主题'）",
+        "chrome-extension/public/popup.js:updateGenerateBtnState()（title = '请先勾选至少一种产物类型'）"
+      ],
+      "impact": "N118 修的是「灰着不说原因」，但给的手段只有 `title`：鼠标悬停可见，键盘和 AT 完全够不着。对鼠标用户是改善，对键盘用户等于没修 —— 和 N112（风格卡键盘不可达）是同一类「鼠标用户看不出任何异常」的问题，只是后果轻（按钮旁就有输入框，探索成本低）。",
+      "fix": "建议（未做，需先裁定交互语义）：把 `disabled` 换成 `aria-disabled=\"true\"` + 保持可聚焦可点击，点击时把原因写进已有的 `#multi-platform-status`（role=status）。代价是「看起来能点但不能用」，必须配可见说明才不误导。\n\n不走的方案：给 disabled 元素加 `aria-describedby` —— disabled 元素不可聚焦，ARIA 属性不会被 AT 读到，等于换了个地方藏。\n\n现状 `title` 保留：对鼠标用户仍有价值，且不影响其余行为。",
+      "detail": "本轮（N114–N119）修完复测 30/30 通过，但这条是修的过程中自己看出来的残留：验收判据写的是「title 或文案」，title 满足字面判据、不满足无障碍意图。登记而不是硬改，因为改 enabled 会改变交互语义（灰按钮变可点），属于产品决策不只是实现细节。",
       "resolved_by": []
     }
   ]

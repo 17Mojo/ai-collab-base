@@ -43,7 +43,15 @@ function renderMultiPlatformOptions() {
 function updateMultiPlatformButtonState() {
   if (!executeMultiPlatformBtn || !multiPlatformTopic) return;
   const selected = multiPlatformOptions?.querySelectorAll('input[data-platform]:checked') || [];
-  executeMultiPlatformBtn.disabled = selected.length === 0 || !multiPlatformTopic.value.trim();
+  const noPlatform = selected.length === 0;
+  const noTopic = !multiPlatformTopic.value.trim();
+  executeMultiPlatformBtn.disabled = noPlatform || noTopic;
+  // N118：按钮灰着不说原因，用户只能靠试。把「差什么」写在 title 上。
+  executeMultiPlatformBtn.title = noPlatform
+    ? '请先勾选至少一个平台'
+    : noTopic
+      ? '请先填写主题'
+      : '';
 }
 
 /** 往多平台状态区放一条纯文本状态行（清空后放）。 */
@@ -135,6 +143,9 @@ async function executeMultiPlatform() {
 multiPlatformTopic?.addEventListener('input', updateMultiPlatformButtonState);
 executeMultiPlatformBtn?.addEventListener('click', executeMultiPlatform);
 renderMultiPlatformOptions();
+// N118：初始态也要跑一次 —— 否则按钮在首次交互前是灰的但 title 为空，
+// 也就是「在最需要解释的那一刻恰好没有解释」。
+updateMultiPlatformButtonState();
 
 /**
  * 取用户当前所在的标签页 id
@@ -387,12 +398,28 @@ async function selectPack(packId) {
       label.appendChild(input);
       packInputFields.appendChild(label);
     });
-    packInputPanel.hidden = fields.length === 0;
-    updateStatus(fields.length ? `已选 ${packId}，填写输入后运行` : `已选 ${packId}`);
-
+    // N114：**选中永远只做选中**，绝不在这里执行。
+    //
+    // 此前这里写的是 `packInputPanel.hidden = fields.length === 0` +
+    // `if (fields.length === 0) await executePack(packId, {})` —— 本意是
+    // 「无输入字段的 Pack 点一下就跑到」，代价是「选中＝执行」。
+    // 2026-11-03 起这条一直存在；N111 把 Pack 项改成原生 radio 之后，
+    // 方向键遍历也走 change → selectPack，于是「按方向键浏览列表」变成
+    // 「每按一次就往外发一次提示词」（实测按一次 ↑ 新增 1 次 EXECUTE_PACK，
+    // 错误信息证明真的发到了标签页）。浏览不该有副作用。
+    //
+    // 现在：无字段也显示面板，用一行说明替代字段区，运行仍由用户显式点。
+    packInputPanel.hidden = false;
     if (fields.length === 0) {
-      await executePack(packId, {});
+      // 字段区已被 replaceChildren() 清空，这里只补一行说明
+      const hint = document.createElement('p');
+      hint.className = 'pack-desc pack-no-input';
+      hint.textContent = '该 Pack 无需输入，确认后点「运行 Pack」。';
+      packInputFields.appendChild(hint);
     }
+    updateStatus(
+      fields.length ? `已选 ${packId}，填写输入后运行` : `已选 ${packId}，可直接运行`,
+    );
   } catch (error) {
     updateStatus('选择 Pack 失败');
     console.error('Select pack error:', error);
@@ -619,7 +646,10 @@ function getSelectedStudioTypes() {
  * 更新生成按钮状态
  */
 function updateGenerateBtnState() {
-  generateStudioBtn.disabled = getSelectedStudioTypes().length === 0;
+  const none = getSelectedStudioTypes().length === 0;
+  generateStudioBtn.disabled = none;
+  // N118：同上，禁用时说明差什么
+  generateStudioBtn.title = none ? '请先勾选至少一种产物类型' : '';
 }
 
 /**
@@ -705,6 +735,7 @@ async function generateStudioArtifacts() {
 });
 
 generateStudioBtn.addEventListener('click', generateStudioArtifacts);
+updateGenerateBtnState(); // N118：同上，初始禁用时就要有 title
 
 // 初始化
 loadPacks();
