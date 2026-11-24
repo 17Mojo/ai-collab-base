@@ -2664,6 +2664,70 @@
         "chrome-extension/tests/pack-import-chain.test.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N132",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "多次执行的产出不留档：popup 的 lastOutputs 只有一份，第二次执行覆盖第一次",
+      "reader": "连着跑三四次、想把几次产出都留下来对比的人 —— 只能在每次跑完后立刻点「导出」，漏一次那次执行就等于没发生过，而当场不会报错。",
+      "where": [
+        "chrome-extension/public/popup.js:595（`let lastOutputs = null` 单份）",
+        "chrome-extension/src/background/service-worker.js（EXECUTE_PACK 分支此前不留痕）"
+      ],
+      "impact": "「只留最后一次」这个语义本身是对的（走查 T9 专门断言「不残留上一轮字段」，否则旧产出会冒充本轮）。缺的是**换个地方留档**。而且记录点在 popup 上根本不可行：popup 一关内存就没了，用户两小时后再打开什么都查不到。",
+      "fix": "新增 `src/background/run-history.js`（造记录 / 压尺寸 / 追加 / 读 / 清）并在 `EXECUTE_PACK` 的成功、失败、抛异常三条路径上都记账；设置页新增「执行历史」区块：列出（哪个 Pack / 成没成 / 何时 / 几步 / 多久）、逐条导出（与弹窗同形状：产出字段在顶层 + `_meta`）、一次性清空（两次点击确认）。",
+      "detail": "三条设计底线：① **失败也记** —— 只记好事的账本会显示「从没失败过」，而排查问题时最需要的是失败那条；② **有上限且可验证淘汰** —— 20 条 × 单条 32KB 封顶 640KB，第 21 条必须把最老的挤掉（只断言「存进去了」的话，永不淘汰的实现也能全绿）；③ **截断要留证据** —— 产出被扔掉时记 `outputs_truncated` + `outputs_bytes`，否则用户以为「这次本来就没产出」。\n\n记账点必须在后台：`EXECUTE_PACK` 是「执行」的唯一入口，只有那里能同时拿到 packId / input / result。",
+      "resolved_by": [
+        "chrome-extension/src/background/run-history.js",
+        "chrome-extension/src/background/service-worker.js",
+        "chrome-extension/public/settings.html",
+        "chrome-extension/public/settings.js",
+        "chrome-extension/tests/run-history.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N133",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "长错误文案把「导出」按钮压成两行：截图能看见、几何门禁看不见",
+      "reader": "点开设置页看执行历史的人 —— 失败那条的错误原文把副标题撑成两三行，同一行右边的「导出」被挤成「导」/「出」上下两个孤字。",
+      "where": [
+        "chrome-extension/public/settings.html（`.run-history-item .btn-inline` 缺 flex-shrink: 0 与 nowrap）"
+      ],
+      "impact": "flex 子项默认会收缩，而 `.run-history-text` 有 `min-width: 0`（必须先设，否则长 Pack 名会把按钮顶出容器），于是剩余空间不足时被牺牲的是按钮。视觉上它像排版故障，功能上字还在、点得动 —— 所以功能断言全绿。",
+      "fix": "加 `.run-history-item .btn-inline { flex: 0 0 auto; white-space: nowrap; }`，并在走查里补 H10：**所有导出按钮尺寸必须一致、都不折行**。",
+      "detail": "为什么几何门禁没拦住：它量的是「按钮高度是否在允许档位上」，而折行以后那一行的按钮反而**更高**（38 → 61），判据照样通过。真正的判据是「同一页同类按钮尺寸一致」，不是「高度在档位上」。\n\n发现路径是**看图**：整页截图缩到 375px 宽时那两个字还看得出来；只看 DOM 属性、只看门禁数字都发现不了。变异反证：删掉这条规则后 H10 转红（宽度出现 [51, 60] 两档），恢复后全绿。",
+      "resolved_by": [
+        "chrome-extension/public/settings.html"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N134",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "设置页没有标准入口：manifest 缺 options_ui，只能从 Pack 编辑器的「← 返回」进去",
+      "reader": "想改执行参数、想清重复条目、想回看执行记录的人 —— 在弹窗里找不到入口，右键扩展图标也没有「选项」。",
+      "where": [
+        "chrome-extension/manifest.json（此前没有 options_ui / options_page）",
+        "chrome-extension/public/pack-editor.js:602（唯一入口：goBackToSettings 用 tabs.update 跳 settings.html）",
+        "chrome-extension/public/popup.html:257（弹窗里只有「📥 导入 / 管理」，没有设置）"
+      ],
+      "impact": "路径是「弹窗 → 导入/管理 → 编辑器 → ← 返回」——两次跳转，而且入口名字叫「返回」而不是「设置」。执行历史、数据维护这两块**只存在于设置页**的功能因此等于半藏起来。这是写外部用户指南时暴露的：我照着「扩展图标右键 → 选项」写了一句，然后发现那句话是假的（右键菜单里根本没有这一项）。",
+      "fix": "manifest.json 加 `options_ui: { page: \"public/settings.html\", open_in_tab: true }`；`buildDistManifest()` 按既有约定把路径改写成产物扁平布局下的 `settings.html`；`external-user-path.test.mjs` 补断言：产物里 `options_ui.page === \"settings.html\"`、`open_in_tab === true`、且该文件**真的被复制进产物**（指到不存在的文件 = 右键「选项」打开一片空白，同 getURL 404 那一类）。",
+      "detail": "为什么 `open_in_tab: true`：设置页是一列纵向区块（11 个平台开关 + 执行设置 + 风格 + Pack + 执行历史 + 数据维护），塞进 Chrome 那个小弹层里会滚到怀疑人生。\n\n为什么这条值得记：它不是代码 bug，是**入口缺失**。所有单测全绿、所有门禁全绿，因为它测的是「页面里的东西对不对」，没有一条问「用户怎么走到这一页」。暴露它的动作是**写文档**——照着写一遍就会撞上「这句话不成立」。",
+      "resolved_by": [
+        "chrome-extension/manifest.json",
+        "chrome-extension/static-assets.cjs",
+        "chrome-extension/tests/external-user-path.test.mjs",
+        "docs/EXTERNAL_USER_ONBOARDING.md"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

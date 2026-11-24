@@ -306,6 +306,307 @@ async function runCleanup() {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────
+// 执行历史
+//
+// ## 它解决的到底是什么
+//
+// popup 的产出面板只保留**最后一次**的产出（这是对的：旧产出冒充本轮更糟）。
+// 但「留住三次执行的产出」这个需求此前只能靠「每次跑完立刻点导出」——
+// 中间漏一次，那次执行就等于没发生过，而用户也不会立刻发现。
+//
+// 后台现在每次 EXECUTE_PACK 都会记一条（含失败）。这一页负责：
+//   1. 列出来（哪个 Pack、成没成、什么时候、几步、多久）
+//   2. 逐条导出成与 popup 同形状的 JSON（顶层是产出字段 + `_meta`）
+//   3. 一次性清空（两次点击确认，同 N131）
+//
+// ## 为什么这里的导出逻辑不是「抄 popup 那份」
+//
+// `public/popup.js` 是**普通脚本**（`<script src>`，测试直接 `dom.window.eval` 它），
+// 里面不能写 `import`。抽出共享模块就得先把它改成模块脚本 —— 那会动到
+// `tests/extension-wiring.test.mjs` 里 40 条用例的加载方式，而它们守的是
+// Pack 链路的接线，不值得为省 15 行去改。
+//
+// ⇒ 保留一份小复制，但**形状是同一个契约**：顶层产出字段 + `_meta`
+//   （`schema_version` / `source` / `pack_id` / `pack_name` / `executed_at` /
+//   `step_count`）。弹窗那份由 extension-wiring 的「导出 JSON 必须带 _meta」
+//   守，这份由 run-history 的用例守 —— 两边都对着同一组字段名断言。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 后台的历史上限（与 run-history.js 的 MAX_RUN_HISTORY 对齐，仅用于文案）。 */
+const RUN_HISTORY_LIMIT = 20;
+
+/** 最近一次读到的历史（导出时要按 run_id 找到那一条，不能靠 DOM 上的索引）。 */
+let runHistory = [];
+/** 待清空的条数；0 表示还没进入确认态。 */
+let pendingClearHistory = 0;
+
+/** 把 ISO 时间变成 `20261124-1715`（文件名用，本地时区，与 popup 同一规则）。 */
+export function stampForFilename(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  const safe = Number.isNaN(d.getTime()) ? new Date() : d;
+  const pad = (n) => String(n).padStart(2, '0');
+  return (
+    `${safe.getFullYear()}${pad(safe.getMonth() + 1)}${pad(safe.getDate())}` +
+    `-${pad(safe.getHours())}${pad(safe.getMinutes())}`
+  );
+}
+
+/**
+ * 耗时的人类写法。
+ *
+ * 不给「0.00 秒」这种读数：一次执行 30 毫秒和 80 毫秒对用户没有区别，
+ * 而「820 毫秒」和「1.2 秒」有。
+ * @param {number|null} ms
+ * @returns {string}
+ */
+export function formatDuration(ms) {
+  if (!Number.isFinite(ms) || ms < 0) return '—';
+  if (ms < 1000) return `${Math.round(ms)} 毫秒`;
+  return `${(ms / 1000).toFixed(1)} 秒`;
+}
+
+/** 列表里用的短时间：`11-24 17:15`（本地时区）。 */
+export function formatRunTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '时间未知';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/**
+ * 一行的副标题：`成功 · 11-24 17:15 · 3 步 · 1.2 秒`
+ *
+ * 失败行额外带上错误原文的**开头**（不截成省略号就丢信息，太长则把整行挤没）。
+ * @param {object} record
+ * @returns {string}
+ */
+export function describeRun(record) {
+  const failed = record?.status === 'failed';
+  const parts = [failed ? '失败' : '成功', formatRunTime(record?.started_at)];
+  if (Number.isInteger(record?.step_count)) parts.push(`${record.step_count} 步`);
+  parts.push(formatDuration(record?.duration_ms));
+  if (record?.outputs_truncated) parts.push('产出过大未存');
+  if (failed) {
+    const msg = String(record?.error || '').trim();
+    if (msg) parts.push(msg.length > 40 ? `${msg.slice(0, 40)}…` : msg);
+  }
+  return parts.join(' · ');
+}
+
+/**
+ * 一条历史记录的导出内容 —— 与 popup「导出产出」同形状。
+ *
+ * 顶层保持「字段 → 文本」的平表（既有读法不破），元信息放在 `_meta`；
+ * 产出字段里恰好有 `_meta` 时退让到 `__meta__`（同一个约定）。
+ *
+ * 产出为 null（被尺寸上限截掉）时**仍然导出**一个只有 `_meta` 的文件：
+ * 「这次跑过、失败了、原因是 X」这件事本身就值得留，比什么都没有强。
+ *
+ * @param {object} record
+ * @returns {object} 可直接 JSON.stringify 的对象
+ */
+export function buildRunExport(record) {
+  const outputs = record?.outputs && typeof record.outputs === 'object' ? record.outputs : {};
+  const meta = {
+    schema_version: 1,
+    source: 'prompt-pack-extension',
+    pack_id: record?.pack_id || '',
+    pack_name: record?.pack_name || '',
+    executed_at: record?.started_at || '',
+    finished_at: record?.finished_at || '',
+    step_count: Number.isInteger(record?.step_count) ? record.step_count : null,
+    // 与弹窗那份的差别只有这三条：历史条目自己知道自己是怎么结束的
+    run_id: record?.run_id || '',
+    status: record?.status === 'failed' ? 'failed' : 'success',
+    error: record?.error || '',
+    duration_ms: Number.isFinite(record?.duration_ms) ? record.duration_ms : null,
+    outputs_truncated: record?.outputs_truncated === true,
+    exported_at: new Date().toISOString(),
+  };
+  const metaKey = Object.prototype.hasOwnProperty.call(outputs, '_meta') ? '__meta__' : '_meta';
+  return { ...outputs, [metaKey]: meta };
+}
+
+/** 导出文件名（与 popup 同一规则，下载目录里一眼能对上）。 */
+export function historyFileName(record) {
+  const safeId = String(record?.pack_id || 'pack').replace(/[^\w.-]+/g, '-');
+  return `pack-output-${safeId}-${stampForFilename(record?.started_at)}.json`;
+}
+
+function setHistoryStatus(text) {
+  const el = document.getElementById('run-history-status');
+  if (el) el.textContent = text;
+}
+
+/** 清空按钮的两态（照 N131 的模式：确认态用 .btn-danger，可取消）。 */
+function setClearHistoryArmed(armed, total = 0) {
+  const btn = document.getElementById('clear-history-btn');
+  const cancel = document.getElementById('cancel-clear-history-btn');
+  const actions = document.getElementById('run-history-actions');
+  pendingClearHistory = armed ? total : 0;
+  if (btn) {
+    btn.textContent = armed ? `确认清空 ${total} 条` : '清空执行历史';
+    btn.classList.toggle('btn-danger', armed);
+  }
+  if (cancel) cancel.hidden = !armed;
+  if (actions) actions.hidden = false;
+}
+
+/** 逐条导出。 */
+function exportRun(runId) {
+  const record = runHistory.find((r) => r.run_id === runId);
+  if (!record) {
+    setHistoryStatus('导出失败：这条记录已经不在历史里了，请刷新。');
+    return;
+  }
+  const json = JSON.stringify(buildRunExport(record), null, 2);
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = historyFileName(record);
+  a.click();
+  URL.revokeObjectURL(url);
+  setHistoryStatus(`已导出 ${a.download}`);
+}
+
+/**
+ * 渲染历史列表。
+ *
+ * 全部走 `createElement` + `textContent`：Pack 名与错误原文都是外部内容，
+ * 走 innerHTML 就是给设置页开注入面（同 N122 的判据）。
+ *
+ * @param {object[]} history
+ */
+function renderRunHistory(history) {
+  runHistory = Array.isArray(history) ? history : [];
+  const list = document.getElementById('run-history-list');
+  const actions = document.getElementById('run-history-actions');
+  if (!list) return;
+
+  list.textContent = '';
+  if (runHistory.length === 0) {
+    setClearHistoryArmed(false);
+    if (actions) actions.hidden = true;
+    setHistoryStatus('还没有执行记录。在扩展弹窗里运行一个 Pack，这里就会出现一条。');
+    return;
+  }
+
+  for (const record of runHistory) {
+    const li = document.createElement('li');
+    li.className = 'run-history-item';
+    li.dataset.testid = 'run-history-item';
+    li.dataset.runId = record.run_id;
+
+    const text = document.createElement('div');
+    text.className = 'run-history-text';
+
+    const title = document.createElement('span');
+    title.className = 'run-history-title';
+    title.dataset.testid = 'run-history-title';
+    // 名字可能为空（Pack 已被删除 / 导入时没带 pack_name）⇒ 回退到 id，
+    // 绝不能出现一行只有时间的记录
+    title.textContent = record.pack_name || record.pack_id || '(未知 Pack)';
+
+    const meta = document.createElement('span');
+    meta.className = `run-history-meta${record.status === 'failed' ? ' is-failed' : ''}`;
+    meta.dataset.testid = 'run-history-meta';
+    meta.textContent = describeRun(record);
+
+    text.append(title, meta);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-inline';
+    btn.dataset.exportRun = record.run_id;
+    btn.dataset.testid = 'export-run';
+    // 单看「导出」两个字，屏幕阅读器读到的是 20 个一模一样的按钮 ——
+    // 无障碍名必须能区分是哪一条
+    btn.textContent = '导出';
+    btn.setAttribute('aria-label', `导出 ${title.textContent} ${formatRunTime(record.started_at)} 的产出`);
+
+    li.append(text, btn);
+    list.appendChild(li);
+  }
+
+  setClearHistoryArmed(false);
+  if (actions) actions.hidden = false;
+  const limitNote = runHistory.length >= RUN_HISTORY_LIMIT
+    ? `（最多保留 ${RUN_HISTORY_LIMIT} 条，更早的已被新的挤掉）`
+    : '';
+  setHistoryStatus(`共 ${runHistory.length} 条执行记录${limitNote}。`);
+}
+
+/** 从后台读历史并渲染。 */
+async function refreshRunHistory() {
+  try {
+    const resp = await chrome.runtime.sendMessage({ type: 'GET_RUN_HISTORY' });
+    if (!resp?.success) {
+      setHistoryStatus('读取执行历史失败：' + (resp?.error || '后台没有响应'));
+      return;
+    }
+    renderRunHistory(resp.history);
+  } catch (error) {
+    setHistoryStatus('读取执行历史失败：' + error.message);
+  }
+}
+
+/** 第一下：进入确认态。 */
+function armClearHistory() {
+  const total = runHistory.length;
+  if (!total) return;
+  setClearHistoryArmed(true, total);
+  setHistoryStatus(`确认后会删除全部 ${total} 条执行记录。这一步不可撤销 —— 已导出的文件不受影响。`);
+  document.getElementById('clear-history-btn')?.focus();
+}
+
+/** 第二下：真的清。 */
+async function runClearHistory() {
+  const btn = document.getElementById('clear-history-btn');
+  if (btn) btn.disabled = true;
+  try {
+    const resp = await chrome.runtime.sendMessage({ type: 'CLEAR_RUN_HISTORY' });
+    if (!resp?.success) {
+      setHistoryStatus('清空失败：' + (resp?.error || '未知错误'));
+      setClearHistoryArmed(false);
+      return;
+    }
+    await refreshRunHistory();
+    setHistoryStatus(`已清空 ${resp.cleared} 条执行记录。`);
+  } catch (error) {
+    setHistoryStatus('清空失败：' + error.message);
+    setClearHistoryArmed(false);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function initRunHistory() {
+  const list = document.getElementById('run-history-list');
+  if (!list) return;
+
+  // 事件委托：行是动态生成的，逐行绑监听会在每次刷新后泄漏一批
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-export-run]');
+    if (btn) exportRun(btn.dataset.exportRun);
+  });
+
+  const clearBtn = document.getElementById('clear-history-btn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (pendingClearHistory > 0) runClearHistory();
+      else armClearHistory();
+    });
+    document.getElementById('cancel-clear-history-btn')?.addEventListener('click', () => {
+      setClearHistoryArmed(false);
+      clearBtn.focus();
+      refreshRunHistory();
+    });
+  }
+
+  refreshRunHistory();
+}
+
 function init() {
   loadSettings();
 
@@ -327,6 +628,7 @@ function init() {
     });
   }
   refreshDuplicateState();
+  initRunHistory();
 
   const packEditorBtn = document.getElementById('openPackEditorBtn');
   if (packEditorBtn) {
@@ -349,8 +651,14 @@ function init() {
 }
 
 // module 脚本是 deferred 的：此时 DOM 已解析完，但 DOMContentLoaded 可能还没派发
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
+//
+// `typeof document` 的守卫是给**测试**留的：历史记录的几个纯函数
+// （`describeRun` / `buildRunExport` / `historyFileName`）要在 Node 里直接 import
+// 断言，而 Node 没有 document。不守卫的话 import 那一刻就抛，测不到任何东西。
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 }

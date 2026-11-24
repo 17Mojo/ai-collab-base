@@ -110,5 +110,9 @@
       "48": "public/icons/icon48.png",
       "128": "public/icons/icon128.png"
     }
+  },
+  "options_ui": {
+    "page": "public/settings.html",
+    "open_in_tab": true
   }
 }

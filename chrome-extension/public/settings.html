@@ -139,6 +139,65 @@
       gap: 8px;
       margin-top: 12px;
     }
+
+    /* ── 执行历史 ──────────────────────────────────────────────
+       每行是「一个 Pack + 一次执行」，右边一个导出按钮。
+       `min-width: 0` 是必需的：Pack 名很长时 flex 子项默认不肯收缩，
+       会把导出按钮挤出容器（geometry 门禁会抓横向溢出）。 */
+    .run-history-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .run-history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      /* 4px 网格（theme-tokens 门禁会拦下 8px 10px 这种手感值） */
+      padding: 8px 12px;
+      background: var(--pp-surface);
+      border: 1px solid var(--pp-line);
+      border-radius: var(--pp-radius);
+    }
+
+    .run-history-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* 按钮**不许被长文案挤压**：失败行的错误原文把副标题撑成两三行时，
+       flex 默认会先缩按钮 —— 实测「导出」被折成「导 / 出」两个字上下堆着。
+       截图才看得出来：几何门禁只量高度，而那一行按钮反而更高了。 */
+    .run-history-item .btn-inline {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .run-history-title {
+      font-size: var(--pp-fs-base);
+      color: var(--pp-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .run-history-meta {
+      font-size: var(--pp-fs-xs);
+      color: var(--pp-text-dim);
+    }
+
+    /* 失败行只给时间行染色，不给整行 —— 整行红会把「哪个 Pack」也染成告警色，
+       而用户读列表时最先找的是 Pack 名。 */
+    .run-history-meta.is-failed {
+      color: var(--pp-danger-text);
+    }
   </style>
 </head>
 <body class="page-shell">
@@ -267,6 +326,20 @@
       <p class="hint">
         创建、编辑、导入导出 Pack
       </p>
+    </section>
+
+    <!-- 执行历史（2026-11-24）：popup 的产出面板只有一份，跑第二次就覆盖第一次。
+         这里把后台记下的每次执行列出来，逐条导出 + 一次性清空。 -->
+    <section class="setting-group" data-testid="history-group">
+      <h2>执行历史</h2>
+      <p class="hint" id="run-history-status" data-testid="run-history-status" role="status" aria-live="polite">
+        正在读取执行历史…
+      </p>
+      <ul class="run-history-list" id="run-history-list" data-testid="run-history-list"></ul>
+      <div class="maintenance-actions" id="run-history-actions" data-testid="run-history-actions" hidden>
+        <button id="clear-history-btn" class="btn-inline" data-testid="clear-history">清空执行历史</button>
+        <button id="cancel-clear-history-btn" class="btn-inline" data-testid="cancel-clear-history" hidden>取消</button>
+      </div>
     </section>
 
     <!-- 数据维护（N124：重复条目的显式清理入口）

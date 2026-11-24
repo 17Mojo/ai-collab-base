@@ -38,7 +38,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -201,6 +202,33 @@ test("构建产物的 manifest 必须由 manifest.json 生成（不再有手写�
   assert.deepEqual(dist.content_scripts[0].js, ["content-script.js"]);
   assert.equal(dist.action.default_popup, "popup.html");
   assert.equal(dist.action.default_icon["16"], "icons/icon16.png");
+
+  // 设置页必须有一个**标准入口**（2026-11-24）。
+  // 此前 settings.html 只能从 Pack 编辑器的「← 返回」进，而编辑器又只能从弹窗的
+  // 「📥 导入 / 管理」进 ⇒ 设置页在两次跳转之后。执行历史、数据维护这些
+  // 只存在于设置页的功能因此等于半藏起来（右键扩展图标 →「选项」是灰的）。
+  assert.equal(
+    dist.options_ui?.page,
+    "settings.html",
+    "产物里的 options_ui.page 必须指向扁平布局下的 settings.html",
+  );
+  assert.equal(
+    dist.options_ui?.open_in_tab,
+    true,
+    "设置页要整页打开：它是一列纵向区块，塞进小弹层会滚动困难",
+  );
+  // 指到不存在的文件 = 右键「选项」打开一片空白 —— 同「getURL 404」那一类
+  const { copyStaticAssets } = require("../static-assets.cjs");
+  const tmp = mkdtempSync(join(tmpdir(), "dist-options-"));
+  try {
+    const copied = copyStaticAssets({ rootDir: EXT_ROOT, destDir: tmp });
+    assert.ok(
+      copied.files.includes("settings.html"),
+      "options_ui 指的文件必须真的被复制进产物",
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 // ─────────────────────────────────────────────────────────────────────

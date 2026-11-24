@@ -2536,6 +2536,89 @@ const MUTATIONS = [
     testFile: "token-anchor-experiment.test.mjs",
     expectTest: "★★★ CDP 头里一个 Set-Cookie 可能含多条（换行分隔），必须全部取出",
   },
+
+  // ── 执行历史（2026-11-24，§9 第 2 条）──────────────────────────
+  //
+  // 这一节的守护关系是「记账」「上限」「截断」三件事各自的**具体缺陷**：
+  // 上限那条尤其重要 —— 只看「存进去了」的话，一个永不淘汰的实现也能全绿。
+  {
+    name: "执行历史：上限淘汰被拆掉（无限追加）",
+    why:
+      "`next.splice(safeLimit)` 就是淘汰本身。拆掉它以后「记录被写进去了」仍然成立、" +
+      "条数仍然在涨，只有「第 21 条把最老那条挤掉」会变。storage 有配额，" +
+      "不淘汰等于让扩展在长期使用后静默撑爆 —— 而用户不会把「历史太长」和「扩展报错」联系起来。",
+    target: "src/background/run-history.js",
+    find: "  const dropped = next.splice(safeLimit);",
+    replace: "  const dropped = [];",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 第 21 条把最老那条挤掉",
+  },
+  {
+    name: "执行历史：淘汰了但不说（dropped 恒为空）",
+    why:
+      "条数对、最老的也确实没了，但调用方收不到「挤掉了什么」⇒ 无法提示用户。" +
+      "这是「行为对、回执假」那一类：只断言长度的测试抓不到。",
+    target: "src/background/run-history.js",
+    find: "  const dropped = next.splice(safeLimit);",
+    replace: "  next.splice(safeLimit);\n  const dropped = [];",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 第 21 条把最老那条挤掉",
+  },
+  {
+    name: "执行历史：新记录追加到末尾（顺序反了）",
+    why:
+      "设置页从上往下读，用户要看的永远是刚才那次。追加到末尾 ⇒ 最新的一行在最下面，" +
+      "列表一长就得滚到底 —— 而「有记录」这个断言仍然通过。",
+    target: "src/background/run-history.js",
+    find: "  const next = [record, ...list];",
+    replace: "  const next = [...list, record];",
+    testFile: "run-history.test.mjs",
+    expectTest: "新记录放在最前面",
+  },
+  {
+    name: "执行历史：截断扔了产出却不留证据",
+    why:
+      "`outputs_truncated` 是「这次执行本来就没产出」与「产出太大没存下」的唯一区分。" +
+      "标记丢了以后记录还在、条数还对，用户只会以为 Pack 什么都没产出。",
+    target: "src/background/run-history.js",
+    find: "    outputs_truncated: true,",
+    replace: "    outputs_truncated: false,",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 大记录：产出被扔掉",
+  },
+  {
+    name: "执行历史：成功路径不记账（记账点被摘）",
+    why:
+      "这是整个功能的核心一行。去掉它，recordRun 的所有单测仍然全绿 ——" +
+      "它们测的是「塞记录进去」，不是「执行时有没有塞」。只有走真 EXECUTE_PACK 的那条能抓。",
+    target: "src/background/service-worker.js",
+    find: '              await rememberRun(message.packId, startedAt, result, "success");',
+    replace: "",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 执行成功一次",
+  },
+  {
+    name: "执行历史：失败被记成成功",
+    why:
+      "只记好事的账本比没有账本更误导：历史里显示「成功」，而用户当时明明看到报错。" +
+      "注意这条变异下 `success: false` 的回执仍然是对的 —— 错的只有账本。",
+    target: "src/background/service-worker.js",
+    find: '              await rememberRun(message.packId, startedAt, result, "failed");',
+    replace: '              await rememberRun(message.packId, startedAt, result, "success");',
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 执行失败一次",
+  },
+  {
+    name: "执行历史：清空只回报不落盘",
+    why:
+      "回执说「已清空 1 条」，storage 里还在 ⇒ 刷新一下记录全回来了。" +
+      "这是「假成功」：用户以为清掉了，下次打开还在。",
+    target: "src/background/run-history.js",
+    find: "  await chrome.storage.local.set({ [RUN_HISTORY_KEY]: [] });",
+    replace: "  /* 变异：不落盘 */",
+    testFile: "run-history.test.mjs",
+    expectTest: "clearRunHistory 回报清了几条",
+  },
 ];
 
 /**

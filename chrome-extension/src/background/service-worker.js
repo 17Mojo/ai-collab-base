@@ -24,6 +24,15 @@ import StepFunAdapter from "../platforms/stepfun-adapter.js";
 import PackExecutor from "./pack-executor.js";
 import NotebookLMPackExecutorBridge from "./notebooklm-packexecutor-bridge.js";
 import { DEFAULT_PACKS } from "./default-packs.js";
+// 执行历史（2026-11-24）：popup 的 `lastOutputs` 只有一份，第二次执行就覆盖
+// 第一次 ⇒ 想留住三次执行的产出只能每次手动导出。记账点必须在后台：
+// popup 一关就没了，而 EXECUTE_PACK 是「执行」的唯一入口。
+import {
+  MAX_RUN_HISTORY,
+  clearRunHistory,
+  readRunHistory,
+  recordRun,
+} from "./run-history.js";
 // 范例二接线（2026-11-22，用户授权）：多平台共创的三段流水线入口。
 // 目标白名单在 multi-platform-targets.js 里镜像当前活跃站，冻结站不进执行器。
 import MultiPlatformExecutor from "./multi-platform-executor.js";
@@ -194,6 +203,52 @@ async function syncPacksToExecutor() {
 }
 
 /**
+ * 把一次执行写进执行历史。
+ *
+ * 三条判断，缺一条历史就会失真：
+ *
+ * 1. **谁的名字**：`pack_name` 从执行器里的 Pack 定义取，取不到就留空
+ *    （设置页回退显示 `pack_id`）。不能从 popup 传来了事 —— popup 可能压根没选中 Pack
+ *    （直接调 EXECUTE_PACK 的场景），而历史里「跑的是哪个」不能是空。
+ * 2. **什么算失败**：status 或「执行器抛异常」都算。后者 result 是 null，
+ *    没有 errors 可取，所以要把异常文本当 fallback 传进来。
+ * 3. **记账失败不许影响结论**：storage 写不进去是另一件事，不能让
+ *    一次成功的执行因为「记不下来」变成失败。
+ *
+ * @param {string} packId
+ * @param {string} startedAt - execute 之前的 ISO 时间
+ * @param {object|null} result - 执行器回执（抛异常时为 null）
+ * @param {'success'|'failed'} status
+ * @param {string} [fallbackError] - result 为空时用的错误文本
+ * @returns {Promise<object>} recordRun 的结果
+ */
+async function rememberRun(packId, startedAt, result, status, fallbackError = "") {
+  let packName = "";
+  try {
+    packName = packExecutor?.getPack?.(packId)?.metadata?.pack_name || "";
+  } catch {
+    // 取不到名字不是错误：pack_id 本身就够定位了
+  }
+
+  const info = await recordRun({
+    packId,
+    packName,
+    status,
+    startedAt,
+    stepCount: Array.isArray(result?.steps) ? result.steps.length : null,
+    outputs: result?.output || null,
+    error:
+      status === "failed"
+        ? result?.errors?.[0]?.message || fallbackError || "Pack 执行失败"
+        : "",
+  });
+  if (info.error) {
+    console.warn("[Prompt Pack] 执行历史写入失败：", info.error);
+  }
+  return info;
+}
+
+/**
  * 首装播种（N10）：storage 为空时写入 DEFAULT_PACKS。
  *
  * 只允许 onInstalled(reason === "install") 调用——update 不播种
@@ -294,6 +349,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           // 先同步一次：Pack 可能在执行器初始化之后才被创建/导入，
           // 不同步就是 "Pack not found"。
           await syncPacksToExecutor();
+          // 记账用的开始时间：必须在 execute 之前取，否则 duration 恒为 0
+          const startedAt = new Date().toISOString();
           try {
             const result = await packExecutor.execute(
               message.packId,
@@ -313,6 +370,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             // 守护：tests/external-user-path.test.mjs 的
             // 「内容脚本报告失败时，整个 Pack 必须失败」。
             if (result?.status === "failed") {
+              // 失败也记账：只记成功的话历史面板会显示「从没失败过」，
+              // 而排查问题时最需要的恰恰是失败那条（哪一步、什么错）。
+              await rememberRun(message.packId, startedAt, result, "failed");
               sendResponse({
                 success: false,
                 error:
@@ -320,9 +380,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 result,
               });
             } else {
+              await rememberRun(message.packId, startedAt, result, "success");
               sendResponse({ success: true, result });
             }
           } catch (error) {
+            // 执行器抛异常（例如 Pack not found）时 result 根本不存在，
+            // 这种「没跑起来」的经历同样要留痕 —— 否则用户只会在
+            // 「历史里查不到」和「执行失败」之间反复怀疑自己记错了。
+            await rememberRun(message.packId, startedAt, null, "failed", error.message);
             sendResponse({ success: false, error: error.message });
           }
         })();
@@ -584,6 +649,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           });
         } catch (error) {
           sendResponse({ success: false, error: error.message, removed: [], removedCount: 0, total: 0 });
+        }
+      })();
+      return true;
+
+    case "GET_RUN_HISTORY":
+      (async () => {
+        try {
+          const history = await readRunHistory();
+          sendResponse({ success: true, history, limit: MAX_RUN_HISTORY });
+        } catch (error) {
+          sendResponse({ success: false, history: [], error: error.message });
+        }
+      })();
+      return true;
+
+    case "CLEAR_RUN_HISTORY":
+      (async () => {
+        try {
+          // 清空是不可撤销的，所以设置页那边要求两次点击（同 N131 的清理入口）。
+          // 后台这一侧只负责「确实清掉并回报清了几条」——
+          // 回 0 条也不能报成功，否则「清过了」和「本来就没有」分不出来。
+          const { cleared } = await clearRunHistory();
+          sendResponse({ success: true, cleared });
+        } catch (error) {
+          sendResponse({ success: false, cleared: 0, error: error.message });
         }
       })();
       return true;

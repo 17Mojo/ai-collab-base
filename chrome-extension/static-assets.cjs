@@ -124,6 +124,17 @@ function buildDistManifest(manifest) {
     dist.action.default_popup = p.slice(p.lastIndexOf("/") + 1);
   }
 
+  // 设置页（2026-11-24）：`options_ui.page` 也要按产物的扁平布局改写。
+  // 加它的原因不是「manifest 少了这一项」—— 而是**用户根本找不到设置页**：
+  // 在此之前，settings.html 只能从 Pack 编辑器点的「← 返回」进去，
+  // 而编辑器又只能从弹窗的「📥 导入 / 管理」进 ⇒ 设置页在两次跳转之后，
+  // 没有任何标准入口（右键扩展图标 →「选项」是灰的/不存在的）。
+  // 执行历史、数据维护这些只在设置页里的功能因此等于半藏起来。
+  if (dist.options_ui && dist.options_ui.page) {
+    const p = dist.options_ui.page;
+    dist.options_ui.page = p.slice(p.lastIndexOf("/") + 1);
+  }
+
   if (dist.action && dist.action.default_icon) {
     dist.action.default_icon = Object.fromEntries(
       Object.entries(dist.action.default_icon).map(([size, p]) => [
