@@ -2936,7 +2936,7 @@
       ],
       "impact": "这是 N143 的系统形态：不是某一个脚本忘了进仓，而是**所有**走查/探针默认住在被忽略的目录里，于是每一份报告都天然缺判据。危害不是「文件丢了」，而是「报告的可信度无法被独立检验」——写得越详细，越像一份无法复核对证词。",
       "fix": "三个脚本搬进 `tests/real-machine/`，并按性质分流：`walkthrough-pack-chain.mjs` 双模式（audit 取证 / gate --gate，**进 test:all**）；`walkthrough-ui-acceptance.mjs` 只做 audit（结论是 ok/warn/gap 三态，压成 0/1 会丢掉 warn，逼人把 warn 改成 ok）；`probe-thread-bubbles.mjs` 只读探针（会开真实站点，故不进 test:all，需显式 PLATFORM）。三个都跑通并生成进仓证据。",
-      "detail": "2026-11-23 那批（`ui-audit.mjs` / `click-settings.mjs` / `click-popup.mjs` / `capture-pages.mjs`）**没有**跟着搬：它们对应的是已关闭的历史结论，且是按当时的 UI 写的，直接搬进仓库会得到「跟踪了但跑不通」——那比不跟踪更糟（N136 的教训）。处置写在这里：需要时按当前 UI 重写并直接进仓，不复活旧脚本。\n\n搬完的实测：pack-chain 14/14、UI acceptance 30/30、探针 1 问 1 答。条目数与报告里写的（10 / 29）不同，是因为后续补过用例 —— 报告已同步更正。",
+      "detail": "2026-11-23 那批（`ui-audit.mjs` / `click-settings.mjs` / `click-popup.mjs` / `capture-pages.mjs`）**没有**跟着搬：它们对应的是已关闭的历史结论，且是按当时的 UI 写的，直接搬进仓库会得到「跟踪了但跑不通」——那比不跟踪更糟（N136 的教训）。处置写在这里：需要时按当前 UI 重写并直接进仓，不复活旧脚本。\n\n搬完的实测：pack-chain 14/14、UI acceptance 30/30、探针 1 问 1 答。条目数与报告里写的（10 / 29）不同，是因为后续补过用例 —— 报告已同步更正。\n\n⚠️ 残留（同日补记）：搬是**复制**不是移动，于是 `.runtime/` 里还留着三份旧副本（`walkthrough-pack-chain.mjs` / `acceptance-walkthrough.mjs` / `probe-yuanbao-thread.mjs`）。它们的头注释里仍写着「一次性脚本，不落盘进仓库」——一句已经过期的话。已在那三份文件头加 `SUPERSEDED` 抬头（写明正式版路径 + 「改它等于没改」+ N147 的实证）。\n\n但这只是**本机**措施：`.runtime/` 整树被 gitignore，抬头的改动也不进仓库。仓库侧唯一真正的对策就是本条目做的事 —— 正式版进仓、门禁指向它、报告引用它。⇒ 别把「我在本机加了警告」当成「别人不会再搞错」。",
       "resolved_by": [
         "chrome-extension/tests/real-machine/walkthrough-pack-chain.mjs",
         "chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs",
