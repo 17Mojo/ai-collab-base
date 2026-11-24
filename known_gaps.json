@@ -2897,6 +2897,28 @@
         "chrome-extension/tests/run-history.test.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N143",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "走查脚本住在 gitignore 的 .runtime/ 里：报告写着「走查 14/14 PASS」，仓库里没有任何东西能复现那 14 条判据",
+      "reader": "事后复核这份报告的人 —— 他能读到「14/14 PASS」，能读到每条判据的期望与实际，但**跑不起来**；想验只能重写一遍脚本，而重写出来的未必是同一套判据。",
+      "where": [
+        "chrome-extension/.gitignore:83（`chrome-extension/.runtime/` 整目录忽略）",
+        "chrome-extension/.runtime/walkthrough-run-history.mjs（原位置，H1–H13）",
+        "chrome-extension/tests/real-machine/walkthrough-run-history.mjs（新位置）"
+      ],
+      "impact": "「结论进仓库、判据没进仓库」是最难查的一类不可复现：报告本身完全诚实（它引用的路径当时确实存在），但那个路径一次 `git clean` 就没了，且从来不在任何人的 clone 里。它比 N136（文件名像测试却不进 gate）更彻底 —— N136 至少文件还在仓库里。",
+      "fix": "脚本搬进 `tests/real-machine/walkthrough-run-history.mjs`（与 l2-platform-auto / ax-tree-audit / ui-geometry 同级），并按既有规矩做成双模式：`npm run audit:history` 取证（证据进 `collaboration/results/.../evidence/history-walkthrough/`）、`npm run gate:history --gate` 门禁（证据进 `.runtime/`）；`gate:history` 进 `test:all`。顺带补上退出码语义（原先 `process.exit(...)` 不满足门禁链的静态判据）。",
+      "detail": "搬脚本时**没有**顺手搬证据路径给旧报告 —— 而是让取证模式写到进仓库的目录，并把报告里唯一那处引用改成新路径。否则「搬脚本」会变成「让旧报告里的链接一夜失效」。\n\n搬家后立刻被仓库自己的门禁抓了 4 条：`gate:*` 必须进 `test:all`、必须带 `--gate`、脚本必须读 `--gate`、失败必须非零退出码。这四条正是 gate-chain.test.mjs 存在的意义 —— **它先于我发现了我的不一致**。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/walkthrough-run-history.mjs",
+        "chrome-extension/package.json",
+        "collaboration/results/real-machine-runs/evidence/history-walkthrough/walkthrough.json"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

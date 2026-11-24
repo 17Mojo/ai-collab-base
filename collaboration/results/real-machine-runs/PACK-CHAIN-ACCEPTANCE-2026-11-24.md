@@ -566,7 +566,12 @@ $ node --test tests/pack-executor.test.js
 | 强 | 页面里有指向 `settings.html` 的链接，或点击后开出的标签页 URL 命中 | 未取得 |
 | 弱 | 「扩展程序选项」这一行存在（该行只在声明了 `options_ui` 时渲染） | **取得** |
 
-截图：`chrome-extension/.runtime/shots/run-history/ext-detail-options.png`。
+截图：`evidence/history-walkthrough/ext-detail-options.png`。
+
+> 走查脚本与它的证据现在都**进仓库**了：脚本 `chrome-extension/tests/real-machine/walkthrough-run-history.mjs`，
+> 证据 `evidence/history-walkthrough/`（`npm run audit:history` 生成）。
+> 在此之前这个脚本住在 gitignore 的 `.runtime/` 里 —— 报告写着「走查 14/14 PASS」，
+> 而仓库里没有任何东西能复现那 14 条判据（N143）。
 
 ### 13.6 门禁、走查与台账
 
@@ -778,10 +783,33 @@ lint                    0
 gate:ax / gate:a11y      PASS（拦截 0 / 违规 0）
 gate:geometry            PASS 0 条
 gate:pack-select         PASS
-走查 H1–H12              PASS 12/12（H10 仍 20 行按钮同宽 60×38、无折行）
+走查 H1–H13              PASS 14/14（新增 H13；H10 仍 20 行按钮同宽 60×38、无折行）
+                        脚本已进仓 + 进 test:all（gate:history，N143）
 变异                    run-history 相关 14/14 杀死（含新增 3 条）
 台账                    142 条 = 140 closed + 2 wontfix + 0 open（新增 N141 / N142）
 ```
+
+### 15.5 「存了」与「显示了」是两件事（H13）
+
+`describeRun` 的纯函数断言证明不了 DOM 里那行字真的变了：只要
+`renderRunHistory` 哪天忘了把整条记录传进去，纯函数测试照样全绿 ——
+而屏幕上还是「失败 · 3 步」。本项目已经吃过两次这个亏（N130「属性对、渲染错」、
+N133「数值合规、组内不一致」），所以补 **H13**：在真设置页里并排塞两条记录，
+
+```
+八步长 Pack   失败 · 11-24 19:51 · 3/8 步 · 12.0 秒 · Step s4 failed: 站点生成卡住
+四步短 Pack   成功 · 11-24 19:50 · 4 步 · 1.0 秒
+```
+
+**两条相反的样本**，防止「永远显示斜杠」也算通过。
+
+两个小插曲，都记下来：
+
+- **断言第一版写错了**：样本是 3/8，期望值写的是 `3/4` ⇒ **界面全对、断言红**。
+  这不是产品的错，是判据没跟着样本走。改完立刻绿。
+- **截图里看着「种子 0-2 更粗、3+ 更细」**，一度怀疑同类文本字重不一致。
+  没有凭肉眼下结论，而是读 `getComputedStyle`：6 条全是 `400 / 14px / 同色` ⇒
+  **是截图降采样的错觉**。查了才知道，没查就会凭空立一条假账。
 
 ### 15.4 还没做的（§14.7 剩下的一半）
 

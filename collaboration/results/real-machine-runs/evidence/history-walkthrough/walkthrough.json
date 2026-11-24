@@ -1,0 +1,229 @@
+{
+  "ranAt": "2026-11-24T11:56:17.996Z",
+  "total": 14,
+  "ok": 14,
+  "gaps": 0,
+  "findings": [
+    {
+      "id": "H1",
+      "stage": "空态",
+      "action": "第一次打开设置页（没有任何执行记录）",
+      "expected": "说明「还没有执行记录」并告诉用户怎么产生一条；不显示清空按钮",
+      "actual": {
+        "status": "还没有执行记录。在扩展弹窗里运行一个 Pack，这里就会出现一条。",
+        "rows": 0,
+        "actionsVisible": false
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H2",
+      "stage": "记账",
+      "action": "同一个 Pack 连跑两次（含笑 / 铁冬青）",
+      "expected": "storage 里 2 条独立记录、列表 2 行、最新在上、名字是 Pack 的显示名",
+      "actual": {
+        "execOk": [
+          true,
+          true
+        ],
+        "stored": 2,
+        "rows": 2,
+        "titles": [
+          "本地回声（走查用）",
+          "本地回声（走查用）"
+        ],
+        "metas": [
+          "成功 · 11-24 19:56 · 1 步 · 0 毫秒",
+          "成功 · 11-24 19:56 · 1 步 · 0 毫秒"
+        ]
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H3",
+      "stage": "记账",
+      "action": "跑一个必然失败的 Pack（缺必填 topic）",
+      "expected": "回执 success:false；历史里照样多一条，且行内标出「失败」与原因",
+      "actual": {
+        "execSuccess": false,
+        "error": "Step s1 failed: 缺少必填输入: topic",
+        "stored": 3,
+        "top": "失败 · 11-24 19:56 · 1 步 · 1 毫秒 · Step s1 failed: 缺少必填输入: topic",
+        "failedRows": 1
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H4",
+      "stage": "导出",
+      "action": "点第一条（失败那条）的「导出」",
+      "expected": "文件名带 pack id 与时间；文件里有 _meta（run_id / status / 时间）与失败原因",
+      "actual": {
+        "name": "pack-output-wh-local-fail-20261124-1956.json",
+        "hasMeta": true,
+        "runId": "run-20261124T115609Z-f8a1",
+        "status": "failed",
+        "error": "Step s1 failed: 缺少必填输入: topic",
+        "sameRun": true
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H5",
+      "stage": "导出",
+      "action": "点第二条（成功那条）的「导出」",
+      "expected": "产出字段留在顶层（out），元信息在 _meta —— 与弹窗的导出同形状",
+      "actual": {
+        "name": "pack-output-wh-local-echo-20261124-1956.json",
+        "keys": [
+          "out",
+          "_meta"
+        ],
+        "out": {
+          "topic": "铁冬青"
+        }
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H5B",
+      "stage": "导出",
+      "action": "点「全部导出」",
+      "expected": "一个文件装全部：文件名带条数；summary.count 等于 storage 条数；runs 每项与单条导出同形状（产出在顶层 + _meta），且 summary 说清有几条产出未存",
+      "actual": {
+        "name": "pack-history-3runs-20261124-1956.json",
+        "count": 3,
+        "stored": 3,
+        "runs": 3,
+        "truncated": 0,
+        "failed": 1,
+        "firstRunKeys": [
+          "_meta"
+        ],
+        "firstMetaRunId": "run-20261124T115609Z-f8a1"
+      },
+      "verdict": "ok",
+      "note": "与单条导出同形状是刻意的：外部脚本只需会解析一种文件"
+    },
+    {
+      "id": "H6",
+      "stage": "清空",
+      "action": "点一次「清空执行历史」",
+      "expected": "只进入确认态（按钮变「确认清空 N 条」、出现取消）；storage 一条都不许少",
+      "actual": {
+        "before": 3,
+        "afterFirst": 3,
+        "firstText": "确认清空 3 条",
+        "cancelVisible": true,
+        "danger": true
+      },
+      "verdict": "ok",
+      "note": "第二次点击才真删 —— 只测「点完删掉了」的话，「一点就删」也能通过"
+    },
+    {
+      "id": "H7",
+      "stage": "清空",
+      "action": "点「取消」",
+      "expected": "storage 不变；取消按钮消失；按钮文案变回「清空执行历史」",
+      "actual": {
+        "afterCancel": 3,
+        "cancelNowVisible": false,
+        "text": "清空执行历史",
+        "danger": false
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H8",
+      "stage": "清空",
+      "action": "确认态下再点一次",
+      "expected": "storage 清空、列表 0 行、状态文案说清了几条",
+      "actual": {
+        "afterClear": 0,
+        "rowsAfter": 0,
+        "statusAfter": "已清空 3 条执行记录。"
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H9",
+      "stage": "上限",
+      "action": "已有 20 条时再跑一次（第 21 条）",
+      "expected": "storage 与列表都恰好 20 行、最新在最前、状态文案说明「更早的已被挤掉」",
+      "actual": {
+        "stored": 20,
+        "rows": 20,
+        "top": "wh-local-echo",
+        "statusText": "共 20 条执行记录（最多保留 20 条，更早的已被新的挤掉）。"
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H10",
+      "stage": "外观",
+      "action": "让某一行带超长错误原文（副标题占三行）",
+      "expected": "所有「导出」按钮尺寸一致、都不折行 —— 长文案只能撑高行，不许压窄按钮",
+      "actual": {
+        "count": 20,
+        "widths": [
+          60
+        ],
+        "heights": [
+          38
+        ],
+        "wrapped": 0
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H13",
+      "stage": "步数",
+      "action": "8 步停在第 3 步 / 4 步跑完，两种记录并排看",
+      "expected": "半路失败的那条写 `3/8 步`，全跑完的那条写 `4 步`（不许出现 `4/4`）",
+      "actual": {
+        "partial": "失败 · 11-24 19:56 · 3/8 步 · 12.0 秒 · Step s4 failed: 站点生成卡住",
+        "full": "成功 · 11-24 19:55 · 4 步 · 1.0 秒"
+      },
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "H11",
+      "stage": "外观",
+      "action": "整页 + 区块截图",
+      "expected": "历史区块与「平台启用 / 执行设置」同款排版与配色",
+      "actual": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/history-walkthrough/history-block.png",
+      "verdict": "ok",
+      "note": "人工复核"
+    },
+    {
+      "id": "H12",
+      "stage": "入口",
+      "action": "打开 chrome://extensions/?id=<扩展> 找「扩展程序选项」",
+      "expected": "N134 补的 options_ui 在真浏览器里给出入口（至少：那一行真的渲染出来了）",
+      "actual": {
+        "labelHits": 2,
+        "firstLabel": {
+          "tag": "DIV",
+          "text": "扩展程序选项"
+        },
+        "link": null,
+        "clickedUrl": null,
+        "strongEvidence": false,
+        "rowPresent": true,
+        "shot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/history-walkthrough/ext-detail-options.png"
+      },
+      "verdict": "ok",
+      "note": "弱证据：那一行带 ↗ 图标、只在声明了 options_ui 时才渲染，但目标 URL 读不到（Chrome 用 openOptionsPage() 而不是 <a href>）。要「强证据」得人工点一下 —— 本轮没把合成点击算数，避免把「点了没反应」当成「不存在」。"
+    }
+  ]
+}
