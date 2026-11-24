@@ -2999,6 +2999,30 @@
         "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N148",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "凭据判据在 deepseek 上量错了地方：凭据不在 cookie 里（会话型 + localStorage），却被报成「没有登录凭据 —— 需要人扫码」",
+      "reader": "看到回执里 `credentialLive.present: []` 就写「这站登录判据没验过」的人；以及任何依赖「凭据判据」决定**要不要继续等人扫码**的流程 —— 在 deepseek 上它会让人白等。",
+      "where": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs（`PLATFORM_CREDENTIALS.deepseek` 只看 cookie）",
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs（`readLiveCredentialFacts` 只读 `document.cookie`）",
+        "collaboration/results/real-machine-runs/evidence/L2-deepseek-auto-2026-11-24.json（`credentialLive.present: []`）"
+      ],
+      "impact": "两条互相印证的事实：\n\n① `L2-deepseek-auto-2026-11-24.json`（11:19 冷启动那轮）：`credentialLive.present: []` —— 但**同一轮跑成功了**（`matchesExpected: true`、22 字、10.8s）。「凭据不在」与「明明登录着」同时成立。\n② 当天补采鉴权面（`auth-surface-deepseek-20261124-203014.json`，只采键名不读值）：`loggedIn: true`；cookie 只有 `HWWAFSESTIME(S)` / `HWWAFSESID(S)` / `ds_session_id(S)`（**(S) = 会话型，关浏览器就没**）；真凭据在 **localStorage**：`settingsJwt` / `userToken`。\n\n⇒ `PLATFORM_CREDENTIALS.deepseek = [\"ds_session_id\"]` 是一条**不可靠的观测口**：会话型 cookie 在冷启动那一轮结构性不在 ⇒ 判据报 `[absent] 没有登录凭据 —— 需要人扫码`、`waitUseful: true` ⇒ **人明明登录着，流程却在等人扫码**。这与 kimi 是同一个病、不同成因（kimi 是**名字改了**，deepseek 是**凭据压根不在 cookie 里**）——kimi 那次已经修过，deepseek 这次才被发现。\n\n还有一个隐性代价：报告据此写下「deepseek 至今取不到任何账号信号」，把**尺子量错地方**记成了**被测对象缺一档**。",
+      "fix": "判据增加 localStorage 侧：新增 `PLATFORM_STORAGE_CREDENTIALS = { deepseek: [\"userToken\", \"settingsJwt\"] }` 与 `ALL_STORAGE_CREDENTIALS`（仍是**一份清单**），`credentialDisposition` 增分支「cookie 里没有、静态库没有，但 localStorage 有 ⇒ **不判 absent**（`waitUseful: false`）」，并在 `detail` 里回传 `storagePresent` / `storageRelevant`；`ABSENT` 的措辞改成「页面 cookie 与 cookie 库、localStorage 都没找到」，不再笼统断言「从来没登录过」。驱动侧 `readLiveCredentialFacts` 用 `Object.keys(localStorage)` **只采键名**（与 `auth-surface-probe.mjs` 同一红线：不读 value），把 `storagePresent` 递进 `credFacts`。",
+      "detail": "测试 5 条 + 变异 2 条（定向跑全杀）：\n① deepseek cookie 空 + localStorage 有 ⇒ 必须是 `PRESENT`（不是 ABSENT）、`waitUseful: false`；\n② deepseek 两处都空 ⇒ 才 ABSENT，且措辞必须提「也查过 localStorage」（否则读者会以为又漏了一处）；\n③ 没登记 storage 凭据的平台（yiyan）⇒ `storagePresent` 说了也不算（**不许凭空造判据**）；\n④ localStorage 凭据名必须在**真机实证工件**里出现过（与 cookie 侧那条同构：清单不许变成猜测）；\n⑤ 接线守护：驱动必须真的把 `storagePresent` 递进 `credFacts`，且不许出现 `localStorage.getItem(`（会读值）。\n\n⚠️ **没有用一次新的 L2 真跑来验证**：那会真的往用户账号里发一条消息。所以这条的判据是「真机采到的鉴权面事实 + 判据单测 + 接线静态守护」，不是「又跑通了一次」。这条边界必须和结论一起读。\n\n⚠️ 另一条边界：localStorage 里有键**不等于**已登录（键只说明该站种过 token）。所以新分支的措辞是「别再喊人扫码、别干等」，**没有**写成「已登录」——登录与否仍以页面判据为准。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs",
+        "collaboration/results/real-machine-runs/evidence/auth-surface-deepseek-20261124-203014.json"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

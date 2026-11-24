@@ -70,6 +70,44 @@ export const PLATFORM_CREDENTIALS = {
 };
 
 /**
+ * 凭据**不在 cookie 里**的站点：它把登录态放在 localStorage。
+ *
+ * ## 为什么必须单列（2026-11-24 实测，N148）
+ *
+ * `deepseek: ["ds_session_id"]` 是**会话型** cookie（`(S)`，浏览器一关就没）。
+ * 于是「凭据在不在」这件事在 deepseek 上**取决于浏览器这轮才开**：
+ *
+ * ```
+ * 冷启动那一轮（L2-deepseek-auto-2026-11-24.json，11:19）：
+ *   credentialLive.present = []      ← 判据读到的
+ *   而这次运行**成功了**（matchesExpected、22 字、9.9s）
+ *
+ * 单独采一次鉴权面（auth-surface-deepseek-20261124-203014.json，12:30）：
+ *   loggedIn = true
+ *   cookieNames = [HWWAFSESTIME(S), HWWAFSESID(S), ds_session_id(S), .thumbcache_…]
+ *   lsKeys 里 = [settingsJwt, userToken, …]
+ * ```
+ *
+ * ⇒ **「cookie 里没有」在 deepseek 上推不出「没登录」**：真凭据是 localStorage 的
+ *   `userToken` / `settingsJwt`，而 cookie 那份是会话型、可随时不在。
+ * ⇒ 不补这一层，判据会报 `[absent] 没有登录凭据 —— 需要人扫码`，而人明明登录着
+ *   —— 与 kimi 同一个病（kimi 是**名字改了**，deepseek 是**凭据压根不在 cookie 里**）。
+ *
+ * ## 采什么
+ *
+ * 只采 localStorage 的**键名**（与 `auth-surface-probe.mjs` 同一红线：不读 value）。
+ * 键名在 ⇒ 该站种过 token；**这不等于「已登录」**，登录与否仍以页面判据为准。
+ */
+export const PLATFORM_STORAGE_CREDENTIALS = {
+  deepseek: ["userToken", "settingsJwt"],
+};
+
+/** localStorage 侧凭据名并集（去重）。 */
+export const ALL_STORAGE_CREDENTIALS = [
+  ...new Set(Object.values(PLATFORM_STORAGE_CREDENTIALS).flat()),
+];
+
+/**
  * **全部**关键凭据 cookie 名（去重后的并集）。
  *
  * ## 为什么要集中在一处
@@ -92,6 +130,7 @@ export const ALL_CREDENTIALS = [
  * @param {object} facts - 凭据事实
  * @param {string} [facts.platform] - 平台 id
  * @param {string[]} [facts.present] - 页面 cookie 里**在的**关键凭据名
+ * @param {string[]} [facts.storagePresent] - localStorage 里**在的**凭据键名（只键名，不 value）
  * @param {{present: boolean, isGuest: boolean|null, hasGuestField: boolean}} [facts.chatglmToken]
  * @param {object} [facts.staticFp] - 静态指纹（cookie 库里读到的）
  * @returns {{
@@ -146,6 +185,41 @@ export function credentialDisposition(facts = {}) {
       ? relevant.some((n) => (staticFp.byName[n]?.count ?? 0) > 0)
       : false;
 
+  // ── ①.5 凭据不在 cookie 里，但在 localStorage 里（N148）──
+  //
+  // deepseek 就是这一类：`ds_session_id` 是**会话型** cookie（关浏览器就没），
+  // 真凭据在 localStorage 的 `userToken` / `settingsJwt`。
+  // 只看 cookie ⇒ 冷启动那轮必报 `[absent] 需要人扫码`，而人明明登录着 ⇒ 白等。
+  //
+  // ⚠️ 这**不是**「已登录」的证明：键名只说明该站种过 token。
+  //   所以处置与 `PRESENT` 同档（不该喊人扫码、别干等），但措辞必须区分开。
+  const storageRelevant = PLATFORM_STORAGE_CREDENTIALS[platform] || [];
+  const storagePresent = Array.isArray(facts.storagePresent) ? facts.storagePresent : [];
+  const storageHas = storageRelevant.some((n) => storagePresent.includes(n));
+
+  if (!liveHas && !staticHas && storageHas) {
+    return {
+      disposition: CREDENTIAL_DISPOSITION.PRESENT,
+      waitUseful: false,
+      headline: "凭据在 localStorage 里（这站不靠 cookie）—— 不该喊人扫码",
+      why:
+        `cookie 里没有 ${relevant.join(" / ") || "关键凭据"}，但 localStorage 里有 ` +
+        `${storageRelevant.filter((n) => storagePresent.includes(n)).join(" / ")}` +
+        `⇒ 这站的登录态**不以 cookie 为准**（deepseek 的 \`ds_session_id\` 是会话型，关浏览器就没）` +
+        `⇒ 「cookie 里没有」推不出「没登录」⇒ **别再喊人扫码、也别干等**`,
+      nextActions: [
+        "以**页面判据**为准（login-verdict 的账号信号），不以 cookie 有无为准",
+        "若页面判未登录 ⇒ 那才是真掉线，此时 localStorage token 也已被清 ⇒ 走扫码流程",
+      ],
+      detail: {
+        presentNames: present,
+        staticHas: false,
+        storagePresent,
+        storageRelevant,
+      },
+    };
+  }
+
   if (!liveHas && !staticHas) {
     return {
       disposition: CREDENTIAL_DISPOSITION.ABSENT,
@@ -153,13 +227,16 @@ export function credentialDisposition(facts = {}) {
       headline: "没有登录凭据 —— 需要人扫码",
       why:
         relevant.length
-          ? `页面与 cookie 库里都找不到 ${relevant.join(" / ")} ⇒ 从来没登录过（或已被登出清掉）` +
-            `⇒ **该等人扫码**`
+          ? `页面 cookie 与 cookie 库里都找不到 ${relevant.join(" / ")}` +
+            (storageRelevant.length
+              ? `，localStorage 里也没有 ${storageRelevant.join(" / ")}`
+              : "") +
+            ` ⇒ 从来没登录过（或已被登出清掉）⇒ **该等人扫码**`
           : `页面与 cookie 库里都没有关键凭据 ⇒ 需要人登录`,
       nextActions: [
         "在浏览器窗口里扫码登录（本进程会继续等）",
       ],
-      detail: { presentNames: present, staticHas: false },
+      detail: { presentNames: present, staticHas: false, storagePresent },
     };
   }
 

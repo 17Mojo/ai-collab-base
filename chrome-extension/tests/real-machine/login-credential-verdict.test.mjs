@@ -65,6 +65,61 @@ test("★ 凭据不在 ⇒ 该等人扫码", () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────
+// 1.5 · 凭据不在 cookie 里，但在 localStorage 里（N148）
+//
+// 2026-11-24 实测：deepseek 冷启动那一轮 `credentialLive.present = []`，
+// 而同一轮**跑成功了**（matchesExpected / 22 字）。单独采鉴权面：
+// `loggedIn = true`，cookie 只有会话型的 `ds_session_id(S)`，
+// 真凭据在 `localStorage` 的 `userToken` / `settingsJwt`。
+//
+// ⇒ 「cookie 里没有」在 deepseek 上推不出「没登录」；
+//   旧判据会报 [absent]「需要人扫码」⇒ 人明明登录着 ⇒ 白等。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ deepseek：cookie 没有但 localStorage 有 token ⇒ 不许判 absent（会白等人扫码）", () => {
+  const d = credentialDisposition({
+    platform: "deepseek",
+    present: [],
+    storagePresent: ["userToken", "settingsJwt"],
+    chatglmToken: null,
+    staticFp: { total: 66, byName: {} },
+  });
+  assert.equal(
+    d.disposition,
+    CREDENTIAL_DISPOSITION.PRESENT,
+    "localStorage 里有凭据 ⇒ 不该被判成「没有登录凭据」",
+  );
+  assert.equal(d.waitUseful, false, "等人扫码解决不了 localStorage 里的 token");
+  assert.match(d.headline, /localStorage/);
+  assert.match(d.why, /不以 cookie 为准/);
+  assert.deepEqual(d.detail.storagePresent, ["userToken", "settingsJwt"]);
+});
+
+test("★ deepseek：cookie 与 localStorage 都没有 ⇒ 才是 absent（措辞要提两处都查了）", () => {
+  const d = credentialDisposition({
+    platform: "deepseek",
+    present: [],
+    storagePresent: [],
+    chatglmToken: null,
+    staticFp: { total: 66, byName: {} },
+  });
+  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.ABSENT);
+  assert.equal(d.waitUseful, true);
+  assert.match(d.why, /localStorage/, "要说清也查过 localStorage —— 否则读的人会以为又漏了一处");
+});
+
+test("★ 没登记 storage 凭据的平台：storagePresent 说了也不算（不许凭空造判据）", () => {
+  const d = credentialDisposition({
+    platform: "yiyan",
+    present: [],
+    storagePresent: ["userToken"],
+    chatglmToken: null,
+    staticFp: { total: 3, byName: {} },
+  });
+  assert.equal(d.disposition, CREDENTIAL_DISPOSITION.ABSENT, "yiyan 没登记 storage 凭据 ⇒ 不受影响");
+});
+
+// ─────────────────────────────────────────────────────────────────────
 // 2 · 边界：不可分辨的不要猜
 // ─────────────────────────────────────────────────────────────────────
 
@@ -237,5 +292,78 @@ test("★ 凭据清单里的每个名字都必须在**真机实证工件**里出
     `这些凭据名在实证工件（auth-surface-2026-11-19.json）里查不到\n` +
       `⇒ 清单可能已漂移（站点改 cookie 名了）⇒ 「凭据在不在」会判错 ⇒ 等扫码白等\n` +
       `⇒ 去真机核一次并更新清单（工件也要更新）`,
+  );
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ localStorage 侧的清单同样不许凭空写（N148）
+//
+// cookie 侧已有「名字必须在真机工件里出现过」的守护；localStorage 侧也要有，
+// 否则 `PLATFORM_STORAGE_CREDENTIALS` 会变成一份「我记得是这几个键」的猜测 ——
+// 而它一旦猜错，判据就会**在两个方向上都错**：
+//   · 键名写错 ⇒ 明明有 token 却判 absent ⇒ 白等人扫码
+//   · 多写一个通用键名（如 `theme`）⇒ 任何页面都能命中 ⇒ 永远判「凭据在」⇒ 永远不等人
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ localStorage 凭据名都必须在**真机实证工件**里出现过（防猜）", async () => {
+  const { readFileSync, readdirSync, existsSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const { join } = await import("node:path");
+  const { ALL_STORAGE_CREDENTIALS } = await import("./login-credential-verdict.mjs");
+
+  const dir = fileURLToPath(
+    new URL("../../../collaboration/results/real-machine-runs/evidence/", import.meta.url),
+  );
+  assert.ok(existsSync(dir), `找不到实证工件目录 ${dir}`);
+
+  const known = new Set();
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+    const raw = readFileSync(join(dir, f), "utf-8");
+    for (const m of raw.matchAll(/"([A-Za-z0-9_\-@/.]+)"/g)) known.add(m[1]);
+  }
+
+  const missing = ALL_STORAGE_CREDENTIALS.filter((n) => !known.has(n));
+  assert.deepEqual(
+    missing,
+    [],
+    `这些 localStorage 键名在任何实证工件里都查不到：${missing.join(", ")}\n` +
+      `⇒ 凭据清单已经变成猜测。跑一次\n` +
+      `  SITES=<platform> OUT=... node tests/real-machine/auth-surface-probe.mjs\n` +
+      `把键名采下来、工件进仓，再更新清单。`,
+  );
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ 接线：localStorage 的读数必须真的**传进**判据（N148）
+//
+// 判据本身有单测，但单测证明不了「调用方有没有把 storagePresent 递进去」——
+// 这正是「函数对了、接线忘了」那一类（同族：N130 属性对渲染错、N133 组内不一致）。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ l2 驱动必须把 storagePresent 递给判据（否则新分支永远走不到）", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(
+    new URL("./l2-platform-auto.mjs", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    src,
+    /storagePresent:\s*live\?\.storagePresent/,
+    "credFacts 里必须带 storagePresent —— 少了它，判据的 localStorage 分支是死代码",
+  );
+  assert.match(
+    src,
+    /ALL_STORAGE_CREDENTIALS/,
+    "localStorage 键名清单必须 import，不许在驱动里另抄一份",
+  );
+  assert.match(
+    src,
+    /Object\.keys\(window\.localStorage/,
+    "必须在页面里采 localStorage 键名",
+  );
+  // 红线：只采键名，不读值
+  assert.ok(
+    !/localStorage\.getItem\(/.test(src),
+    "不许读 localStorage 的**值**（与 auth-surface-probe 同一红线：只采键名）",
   );
 });

@@ -53,6 +53,7 @@ import { overwriteNotice, precheckOutputPath } from "./evidence-paths.mjs";
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
 import {
   ALL_CREDENTIALS,
+  ALL_STORAGE_CREDENTIALS,
   CREDENTIAL_DISPOSITION,
   verdictOfCredentialFacts,
 } from "./login-credential-verdict.mjs";
@@ -398,6 +399,8 @@ async function runOne(context, extId, spec, platformPolicy) {
     credFacts = {
       platform: spec.id,
       present: live?.present || [],
+      // ★ localStorage 侧键名（N148）：deepseek 的凭据压根不在 cookie 里
+      storagePresent: live?.storagePresent || [],
       chatglmToken: live?.chatglmToken || null,
       staticFp: staticFp.ok ? staticFp : null,
     };
@@ -762,22 +765,37 @@ async function readLiveCredentialFacts(page) {
     //   与 PLATFORM_CREDENTIALS **对不上**（少 chatglm_refresh_token / Oasis-Webid /
     //   yb_user_id / ds_session_id）⇒ 两处清单漂移，正是台账反复说的那种病。
     const names = ALL_CREDENTIALS;
-    const facts = await page.evaluate((names) => {
-      const jar = {};
-      for (const part of document.cookie.split(";")) {
-        const eq = part.indexOf("=");
-        if (eq < 0) continue;
-        jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
-      }
-      return {
-        // 只把「在不在」带出去，**不把值带出去**（值是凭据本身）
-        present: names.filter((n) => !!jar[n]),
-        // chatglm_token 的 JWT payload（只解码不验签）
-        chatglmTokenPayload: null, // 下面在 Node 侧解（避免在页面里处理凭据）
-        hasChatglmToken: !!jar["chatglm_token"],
-        _chatglmToken: jar["chatglm_token"] || null,
-      };
-    }, names);
+    // ★ localStorage 侧同理只在判据模块里定义（N148）：deepseek 的凭据压根不在 cookie 里。
+    const storageNames = ALL_STORAGE_CREDENTIALS;
+    const facts = await page.evaluate(
+      ({ names, storageNames }) => {
+        const jar = {};
+        for (const part of document.cookie.split(";")) {
+          const eq = part.indexOf("=");
+          if (eq < 0) continue;
+          jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
+        }
+        // ★ localStorage 只读**键名**，不读任何 value（与 auth-surface-probe 同一红线）。
+        //   采不到就返回 []，别抛错：有些站点在 about:blank / 受限上下文里没有 storage。
+        let lsKeys = [];
+        try {
+          lsKeys = Object.keys(window.localStorage || {});
+        } catch {
+          lsKeys = [];
+        }
+        return {
+          // 只把「在不在」带出去，**不把值带出去**（值是凭据本身）
+          present: names.filter((n) => !!jar[n]),
+          // 只报「命中清单的那几个键名」，不回传全部键名（少一点无关数据进回执）
+          storagePresent: storageNames.filter((n) => lsKeys.includes(n)),
+          // chatglm_token 的 JWT payload（只解码不验签）
+          chatglmTokenPayload: null, // 下面在 Node 侧解（避免在页面里处理凭据）
+          hasChatglmToken: !!jar["chatglm_token"],
+          _chatglmToken: jar["chatglm_token"] || null,
+        };
+      },
+      { names, storageNames },
+    );
 
     // ⚠️ token 的**值**在 Node 侧解，且**不回进回执** ——
     //   回执只留解码后的 `is_guest` 这一个事实。
@@ -788,6 +806,7 @@ async function readLiveCredentialFacts(page) {
 
     return {
       present: facts.present,
+      storagePresent: facts.storagePresent,
       chatglmToken: {
         present: facts.hasChatglmToken,
         isGuest: payload?.is_guest ?? null,

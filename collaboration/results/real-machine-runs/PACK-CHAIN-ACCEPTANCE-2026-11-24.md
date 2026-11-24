@@ -747,6 +747,18 @@ gate:pack-select         PASS
 - **deepseek 至今取不到任何账号信号**（`credentialLive.present: []`），
   脚本自己那句话是「只能说『看起来有人登录了』」。它跑通了，但
   「登录确认」这一档对它是**缺失**的，别把「跑通了」读成「登录判据也验过了」。
+  > **2026-11-24 晚更正（N148）：上面那句「取不到账号信号」只说对了一半。**
+  > 当天补采了一次鉴权面（`evidence/auth-surface-deepseek-20261124-203014.json`）：
+  > `loggedIn = true`（页面判据说「输入框可见 + 无登录提示 + 已取到账号信号」），
+  > 而 cookie 里只有 `HWWAFSESTIME(S)` / `HWWAFSESID(S)` / `ds_session_id(S)` 三个**会话型**
+  > cookie，真凭据在 **localStorage**：`userToken` / `settingsJwt`。
+  > ⇒ `present: []` 不是「没有账号信号」，而是**这把尺子在 deepseek 上量错了地方**：
+  > `ds_session_id` 是会话型（关浏览器就没）⇒ 冷启动那轮读不到是结构性的。
+  > 危害与 kimi 同一个病（kimi 是**名字改了**，deepseek 是**凭据压根不在 cookie 里**）：
+  > 判据会报 `[absent] 需要人扫码`，而人明明登录着 ⇒ 白等。
+  > 已补：判据新增 `PLATFORM_STORAGE_CREDENTIALS`（只采键名、不读值）+ 分支「cookie 没有但
+  > localStorage 有 ⇒ 不判 absent」+ 5 条单测 + 2 条变异锚（全杀）。
+  > ⚠️ **没有**用一次新的 L2 真跑来验证——那会真的往账号里发一条消息。
 
 ### 14.7 还没做的 / 证据上的缺口
 

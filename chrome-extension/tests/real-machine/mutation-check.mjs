@@ -2832,6 +2832,30 @@ const MUTATIONS = [
     testFile: "real-machine/probe-thread-bubbles.test.mjs",
     expectTest: "外壳命中必须单独记账",
   },
+  // ── 凭据判据：localStorage 侧（N148）────────────────────────────
+  {
+    name: "凭据判据不再看 localStorage（deepseek 会被判「需要人扫码」）",
+    why:
+      "deepseek 的 `ds_session_id` 是会话型 cookie，关浏览器就没；真凭据在 localStorage。" +
+      "只看 cookie ⇒ 冷启动那轮判 absent ⇒ 报「需要人扫码」而人明明登录着 ⇒ 白等。" +
+      "2026-11-24 实证：那一轮 present=[] 但运行成功、22 字。",
+    target: "real-machine/login-credential-verdict.mjs",
+    find: "  if (!liveHas && !staticHas && storageHas) {",
+    replace: "  if (false) {",
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "deepseek：cookie 没有但 localStorage 有 token",
+  },
+  {
+    name: "驱动不再把 storagePresent 递给判据（新分支变成死代码）",
+    why:
+      "判据写对了、接线忘了 —— 这是「函数对了、接线忘了」那一类。" +
+      "单测全绿，真机却永远走不到新分支，因为调用方没递参数。",
+    target: "real-machine/l2-platform-auto.mjs",
+    find: "      storagePresent: live?.storagePresent || [],",
+    replace: "      // storagePresent 没递",
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "l2 驱动必须把 storagePresent 递给判据",
+  },
 ];
 
 /**
