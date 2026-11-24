@@ -2234,7 +2234,7 @@
     {
       "id": "N111",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "Pack 列表声明 role=listbox/option，但不支持方向键：AT 用户按 ↓ 毫无反应（Tab 能走，故不算不可用）",
       "reader": "改这条有两条互斥路线（补方向键 / 改回普通列表），选错会让朗读语义与现有测试一起改，所以先记账不擅自修。",
@@ -2243,14 +2243,20 @@
         "chrome-extension/public/popup.html（.pack-list 容器）"
       ],
       "impact": "屏幕阅读器把该区域播报为「列表」，用户会按 listbox 的惯例按上下方向键 —— 实测焦点不动（因为无 roving tabindex、无 aria-activedescendant、无 ArrowUp/Down 处理）。可用性没断（每一项都 tabIndex=0，Tab 能逐个走到，Enter/Space 能选），但「宣告的角色」与「实际行为」不一致，AT 用户会以为列表坏了。WCAG 不直接要求方向键，所以不是合规缺陷，是 AT 体验缺陷。",
-      "fix": "两条路线，二选一：\n\n**A（推荐）补成真正的 listbox**：容器 `tabindex=0` + `aria-activedescendant` 指向当前项，项改 `tabIndex=-1`（roving），keydown 处理 ArrowUp/ArrowDown/Home/End，并把 `aria-selected` 与 activedescendant 同步。符合 ARIA APG 的 listbox 模式。\n\n**B（更省）改回普通列表**：`role=list` / `role=listitem`，项内放真正的 `<button>`。语义不再承诺方向键，Tab 行为维持现状。代价是选中态要靠 `aria-pressed` 表达。\n\n两条都要在 `ax-tree-audit.mjs` 里加一条对应判据（现无：X1–X8 只查树，不查交互），否则下次还是会漏。",
-      "detail": "## 怎么发现的（2026-11-24，回答「屏幕阅读器目前现状」时）\n\nAX 审计报 0 拦截，但我去看朗读稿时注意到：\n\n```\n列表 「Pack 列表」\n  选项 「知识问答 多平台并发查询 → 共识提取 → 灵魂注入」\n  选项 「文章写作 收集观点 → 共识整合 → 个性化输出」\n```\n\n它被宣告成 **listbox + option**。而 N94 只补了 Enter/Space。于是实测（`.runtime/arrow-probe.mjs`，一次性探针）：\n\n```\nlistRole=listbox  hasActivedescendant=false  itemTabIndex=[0,0]\nbefore    「知识问答…」\nafterDown 「知识问答…」   ← 焦点不动\nAfterUp   「知识问答…」   ← 焦点不动\nafterTab  「文章写作…」   ← Tab 能走\n```\n\n## 为什么门禁没抓到\n\n`ax-tree-audit.mjs` 查的是**树**（有没有名、状态报没报、地标／标题／播报区），\n**不查交互**。「role 承诺了方向键但没实现」这件事只在按键时才暴露，树里看不出来。\n这是本门禁的一条结构性边界，不是判据写漏了。\n\n## 边界\n\n只测了 popup 的 Pack 列表。settings 的 10 个开关、两个编辑器的列表项没逐一验方向键行为。",
-      "resolved_by": []
+      "fix": "**已修（2026-11-24）：既不是 A 也不是 B，改成第三种 —— 普通列表语义 + 组内原生 radio。**\n\n`<li class=\"pack-item\">` 里放 `<label class=\"pack-option\"><input type=\"radio\" name=\"pp-pack\" class=\"pack-radio\">名字/描述</label>`。\nradio 视觉隐藏但**不** `display:none`（`1px + opacity:0 + pointer-events:none`）——否则不能聚焦、不能遍历；\n焦点环用 `:has(.pack-radio:focus-visible)` 画在整张卡上。\n\n**为什么选它**（用户问「哪种更适合人来操作」，当场实测后改的口径 —— 台账原先把 B 写成\"更省\"，低估了它的代价）：\n- 原生 radio 组天然满足 listbox 的全部键盘契约：一组只占 1 个 Tab 停靠点、`↑↓←→` 由浏览器遍历、\n  `checked` 由 AT 直接播报「已选中/未选中」——一条都不用手写。\n- A 方案要自己维护 roving tabindex + `aria-activedescendant` + `aria-selected` 三处同步，\n  少同步一处就是一条新的「宣告与行为不一致」。\n- B 方案（每项一个 `<button>`）在单选语义下只能靠 `aria-pressed` 说「按下/未按下」，不如「单选按钮 已选中」直白。\n- 鼠标行为零变化：`<label>` 包住整张卡，点哪都是选中。\n\n**实测**（`.runtime/radio-probe.mjs`，真机 Chrome 147）：\n\n```\nradioCount=2  name=pp-pack   初始 checkedIdx=-1（未选任何 Pack —— 刻意如此，Run 按钮此时不可用）\n↓  → checkedIdx=1  change×1  value=article-writing\n↑  → checkedIdx=0  change×2  value=knowledge-query\n选中后 Tab → 直接离开列表（1 个停靠点；未选中时是 2 个，这是原生未选中组的规范行为）\nAX：list / listitem / radio(checked=true|false) —— 不再是 listbox / option\n```\n\n**同一处 DOM 的三个连带修正：**\n\n1. **`.pack-name::after { content: \" · 已选\" }` 会进入无障碍名字**（CSS 生成内容参与 accname 计算），\n   而 radio 同时暴露 `checked` ⇒ 同一件事念两遍。改成 `<span class=\"pack-badge\" aria-hidden=\"true\">`：\n   改前改后截图 **SHA-256 完全相同**（视觉零变化），radio 名字从「知识问答 · 已选 多平台…」\n   变成「知识问答 多平台…」。N111 之前没有 radio，那条 `::after` 是必要补偿；现在它是冗余。\n2. **新判据 X10**（名字里含选中态词 + 自身暴露 checked ⇒ 提示）。端到端咬合验证：\n   把旧 `::after` 规则临时写回 `dist/popup.html`，门禁在真实页面报 1 条 X10；还原后 0 条。\n3. **顺带查出朗读稿从来没念过「已选中」**：CDP 的 `checked` 是 tristate **字符串**\n   （`\"true\"` / `\"false\"` / `\"mixed\"`），而判据写的是 `checked === true` —— 对字符串永远为假；\n   单测夹具用的是布尔，于是「测试全绿、真实页面一次没念」。加 `triState()` 归一，\n   真实朗读稿首次出现 `单选按钮「知识问答 …」已选中` 与 `…未选中`。\n\n**验证**：`npm run test:all` 968/968（含 lint + gate:ax）、`audit:a11y` 违规 0、`audit:geometry` 0 条、pytest 3349 passed。",
+      "detail": "## 结论（2026-11-24 收口）\n\n三条路里选了第三种（原生 radio）。上面「为什么门禁没抓到」那段仍然成立：\n树里看不出「宣告了方向键却没实现」，所以这条是靠**按键实测**发现的，不是靠门禁。\n现在门禁侧多了 X10（名字与状态重复）与 triState 归一，但「方向键到底响不响应」\n依旧只能靠真机按键验证 —— 原生 radio 的价值正在于此：它把这件事交给浏览器，\n不再需要我们写判据去守。\n\n---\n\n## 怎么发现的（2026-11-24，回答「屏幕阅读器目前现状」时）\n\nAX 审计报 0 拦截，但我去看朗读稿时注意到：\n\n```\n列表 「Pack 列表」\n  选项 「知识问答 多平台并发查询 → 共识提取 → 灵魂注入」\n  选项 「文章写作 收集观点 → 共识整合 → 个性化输出」\n```\n\n它被宣告成 **listbox + option**。而 N94 只补了 Enter/Space。于是实测（`.runtime/arrow-probe.mjs`，一次性探针）：\n\n```\nlistRole=listbox  hasActivedescendant=false  itemTabIndex=[0,0]\nbefore    「知识问答…」\nafterDown 「知识问答…」   ← 焦点不动\nAfterUp   「知识问答…」   ← 焦点不动\nafterTab  「文章写作…」   ← Tab 能走\n```\n\n## 为什么门禁没抓到\n\n`ax-tree-audit.mjs` 查的是**树**（有没有名、状态报没报、地标／标题／播报区），\n**不查交互**。「role 承诺了方向键但没实现」这件事只在按键时才暴露，树里看不出来。\n这是本门禁的一条结构性边界，不是判据写漏了。\n\n## 边界\n\n只测了 popup 的 Pack 列表。settings 的 10 个开关、两个编辑器的列表项没逐一验方向键行为。",
+      "resolved_by": [
+        "chrome-extension/public/popup.js",
+        "chrome-extension/public/popup.html",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs",
+        "chrome-extension/tests/real-machine/ax-tree-audit.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     },
     {
       "id": "N112",
       "priority": "P1",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-24",
       "title": "style-editor 的风格卡片键盘完全进不去：纯 div + click，无 tabindex 无 role 无内部按钮（Tab 序列命中 0/4）",
       "reader": "修它要改卡片的 DOM 形态（加 role/tabindex 或塞真按钮），会牵动 hover/选中态样式与 prep 逻辑；先记账，别顺手改。判 P1 而非 P3：键盘用户不是体验差，是**完全用不了**这个功能。",
@@ -2259,9 +2265,15 @@
         "chrome-extension/public/style-editor.html（.style-card 样式与 hover）"
       ],
       "impact": "键盘用户与屏幕阅读器用户**无法进入任何风格编辑**：卡片 tabIndex=-1、无 role、内部没有按钮或链接，Tab 走完整页也落不到卡片上（实测 4 张卡，Tab 序列命中 0）。这违反 WCAG 2.1.1 Keyboard（Level A），属合规缺陷，不是「体验不够好」。鼠标用户不受影响 —— 所以人工肉眼巡检永远发现不了，只有按 Tab 才会撞上。",
-      "fix": "三条路线，与 N111 一并考虑（同一类「卡片列表」应有统一写法）：\n\n**A（推荐）**卡片内放一个真 `<button>`（覆盖式或「编辑」按钮），卡片本体仍可点。语义与鼠标行为都不变，键盘通过按钮进入 —— 与 pack-editor 的现有做法一致（那里的卡片内有「编辑」按钮，所以键盘能到）。\n\n**B** 卡片加 `role=\"button\" tabindex=\"0\"` + Enter/Space 处理。改动最小，但要自己维护「roving 还是全员可 Tab」，且 role=button 里再塞按钮会嵌套交互元素（不合法）。\n\n**C** 与 N111 合并：若确认「点卡片=进入编辑」是导航语义，全站统一成「列表 + 每项一个真按钮/链接」。\n\n修完必须在门禁里加一条能抓「有点击处理但没有键盘路径」的判据（见 detail 的 X9 设想），否则下次还会漏。",
+      "fix": "**已修（2026-11-24）：方案 A —— 覆盖式真 `<button>`。**\n\n`<button class=\"style-card-open\" aria-label=\"编辑风格：<显示名>\">` + `position:absolute; inset:0`，\n铺满整张卡；卡片本体不再绑 click（去掉二义性 —— 点哪都只有一条激活路径）。\n`aria-label` 用显示名而非「编辑」，因为屏幕阅读器在按钮列表里只会念名字，不念上下文。\n\n**实测**（`.runtime/kbd-cards-probe.mjs` + 真机）：\n4/4 可 Tab 到，Enter 能打开编辑器\n（`激活验证：编辑器初始 active=false · 焦点在「编辑风格：董宇辉风格」· 按 Enter 后 active=true`）。\n\n**判据（台账原设想的 X9，已实现）**：CDP `DOMDebugger.getEventListeners` 枚举绑了 `click` 的元素，\n凡是「非原生可交互标签 + 无 role/tabindex + 内部无可聚焦后代 + `cursor:pointer`」的判拦截。\n`cursor:pointer` 这个条件是为了排除容器委托的噪音：第一版没有它，实测报 2 条假阳性\n（`#pack-output-fields`、`#stepsList` 两个容器）。加上后归零，反向变异确认仍能抓到修复前的 4 张卡。\n\n**连带修正（门禁尺子）**：`ui-geometry` 把铺满式按钮量成「高度 155 不在允许档位 28/32/38」，\n一次报 8 条 —— 这是**尺子用错了对象**：高度档位管的是「有自己设计高度的单行控件」，\n而铺满卡片的命中区没有独立高度。加 `overlay` 标记（绝对定位 + 四边与 offsetParent 对齐 ±2px）后归零。\n\n更关键的是把**尺子自检**做进了门禁本身：合成页面上同时放「铺满按钮」（不该报）与\n「同高 155px 普通大按钮」（必须报），每次跑 geometry 都验一遍，失败就明说「尺子坏了，产品结论不可信」。\n两次变异反证：把 `isOverlay` 改成恒真 ⇒ 自检报 2 条；拿掉 `if (b.overlay) continue` ⇒ 自检报 1 条。\n\n**验证**：`npm run test:all` 968/968、`audit:geometry` 0 条 + 自检通过、`audit:a11y` 违规 0、pytest 3349 passed。",
       "detail": "## 怎么发现的（2026-11-24，回答「listbox 还是 list-button 哪个更适合人操作」时）\n\n先查了 popup 的选中行为，确认它是「单选」；顺带把三处卡片列表一起量了一遍（`.runtime/kbd-cards-probe.mjs`）：\n\n```\npopup.html         .pack-item   tag=LI  role=option  tabIndex=[0,0]     Tab 命中 2/2\nstyle-editor.html  .style-card  tag=DIV role=null    tabIndex=[-1,-1,-1,-1] Tab 命中 0/4\npack-editor.html   .pack-card   tag=DIV role=null    tabIndex=[-1,-1]   Tab 命中 0/2（但卡内有 1 个「编辑」按钮，能到）\n```\n\n## 为什么三道门禁全绿还是漏了\n\n- **axe**：没有「div 绑 click 但不可键盘操作」这条规则（那是 eslint-plugin-jsx-a11y 的 `click-events-have-key-events`，本项目是原生 JS，没接）。\n- **ax-tree-audit**：查的是**树里有不有名**，这张卡在树里就是个 generic 容器，不违反任何一条（X1 只管可操作角色没名，它连可操作角色都不是）。\n- **ui-geometry**：量尺寸，不管交互。\n\n⇒ 这是第三类门禁盲区：**「DOM 有交互处理、树里没有可操作语义」**。\n\n## 可补的判据（X9 设想，未实现）\n\n用 CDP `DOMDebugger.getEventListeners` 枚举页面上绑了 `click` 的节点，凡是「非原生可交互标签（div/span/li）且没有 role/tabindex 且内部无可聚焦后代」的，判拦截。\n\n这是可实现的（CDP 能读到监听器），不是猜测。但它会引入「哪些 click 是无害的（如容器委托）」的噪音判断，需要先想清楚口径再写，别急着上门禁。",
-      "resolved_by": []
+      "resolved_by": [
+        "chrome-extension/public/style-editor.js",
+        "chrome-extension/public/style-editor.html",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs",
+        "chrome-extension/tests/real-machine/ui-geometry.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

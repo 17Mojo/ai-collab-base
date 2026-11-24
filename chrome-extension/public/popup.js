@@ -206,24 +206,43 @@ async function loadPacks() {
         const li = document.createElement('li');
         li.className = unrecognized ? 'pack-item pack-unrecognized' : 'pack-item';
         li.dataset.id = id;
-        // N94：列表项此前 tabIndex=-1、无 role ⇒ 键盘永远选不到 Pack，
-        // `.pack-item:focus-visible` 也就成了永不生效的死样式。
-        li.tabIndex = 0;
-        li.setAttribute('role', 'option');
-        li.setAttribute('aria-selected', 'false');
         if (unrecognized) li.dataset.unrecognized = 'true';
-        const nameEl = document.createElement('div');
+
+        // N111：从「div + role=option + tabIndex=0」改成**原生 radio**。
+        // 旧写法宣告了 listbox/option，却只处理 Enter/Space —— 屏幕阅读器
+        // 按列表惯例提示「用方向键选」，而 ↓ 毫无反应（实测焦点不动）。
+        // 原生 radio 自带：一组只占 1 个 Tab 停靠点、↑↓←→ 由浏览器遍历、
+        // 选中态由 AT 直接播报「已选中」。用 <label> 包住整张卡 ⇒ 鼠标行为不变。
+        const label = document.createElement('label');
+        label.className = 'pack-option';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.className = 'pack-radio';
+        radio.name = 'pp-pack';
+        radio.value = id;
+
+        const nameEl = document.createElement('span');
         nameEl.className = 'pack-name';
         nameEl.textContent = name;
-        const descEl = document.createElement('div');
+        // 选中徽标：视觉可见，但用 aria-hidden 挡在无障碍名字之外。
+        // 选中状态已经有原生 radio 的 checked 承担，不必再进名字说一遍
+        // （否则屏幕阅读器念「… 已选 … 单选按钮 已选中」重复表达同一件事）。
+        const badgeEl = document.createElement('span');
+        badgeEl.className = 'pack-badge';
+        badgeEl.setAttribute('aria-hidden', 'true');
+        badgeEl.textContent = ' · 已选';
+        nameEl.append(badgeEl);
+        const descEl = document.createElement('span');
         descEl.className = 'pack-desc';
         descEl.textContent = desc;
-        li.append(nameEl, descEl);
+        label.append(radio, nameEl, descEl);
+        li.append(label);
         if (unrecognized) {
           const warnEl = document.createElement('div');
           warnEl.className = 'pack-warn';
           warnEl.textContent = '⚠️ 无法识别（旧格式残留，缺 metadata.pack_id）：不可执行、不可删除，数据已保留';
-          li.append(warnEl);
+          label.append(warnEl);
         }
         packList.appendChild(li);
       }
@@ -399,20 +418,26 @@ openEditorBtn?.addEventListener('click', async () => {
   }
 });
 
-packList.addEventListener('click', (e) => {
-  const item = e.target.closest('.pack-item');
-  if (item && item.dataset.id) {
-    selectPack(item.dataset.id);
-  }
+// N111：键盘路径只监听 change —— 鼠标点 label、Space 勾选、↑↓ 换项，
+// 最终都汇成 change，不必再各写一条键盘等价物（N94 那版补了 Enter/Space，漏了方向键）。
+packList.addEventListener('change', (e) => {
+  const radio = e.target.closest('.pack-radio');
+  if (!radio) return;
+  selectPack(radio.value);
 });
 
-// N94：同一动作要有键盘等价物（Enter / Space），否则「点按才算数」等于排除键盘用户
-packList.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
+// 兜底：点卡片上**不是 label 覆盖到**的地方（li 的 margin/边框内缘等），
+// 浏览器不会替我们激活 radio。这里补一次，行为与旧版「整卡可点」一致。
+//
+// 只在 radio 还没勾上时才动手：浏览器原生激活时 radio 已 checked，
+// 这里就跳过，避免同一次点击既走 change 又走这条，重复渲染输入面板。
+packList.addEventListener('click', (e) => {
   const item = e.target.closest('.pack-item');
   if (!item || !item.dataset.id) return;
-  e.preventDefault(); // Space 默认会滚动 popup
-  selectPack(item.dataset.id);
+  const radio = item.querySelector('.pack-radio');
+  if (!radio || radio.checked) return;
+  radio.checked = true; // 程序化赋值不会触发 change，所以这里显式选一次
+  selectPack(radio.value);
 });
 
 /** 把选中态同步到 DOM：一个 .selected，其余清掉。 */
@@ -420,7 +445,10 @@ function markSelectedPack(packId) {
   for (const item of packList.querySelectorAll('.pack-item')) {
     const on = item.dataset.id === packId;
     item.classList.toggle('selected', on);
-    item.setAttribute('aria-selected', on ? 'true' : 'false');
+    // 视觉的 .selected 与原生 radio 的 checked 必须一致：
+    // 两者分叉就会出现「看起来选中了，但收音机在别处」——AT 与视觉各说各话。
+    const radio = item.querySelector('.pack-radio');
+    if (radio) radio.checked = on;
   }
 }
 

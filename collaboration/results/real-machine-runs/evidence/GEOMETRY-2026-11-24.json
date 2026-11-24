@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-11-24T06:13:33.147Z",
+  "tool": "ui-geometry",
+  "chrome_version": "147.0.7727.15",
+  "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+  "allow": {
+    "buttonHeight": [
+      28,
+      32,
+      38
+    ],
+    "fieldHeight": [
+      32,
+      36
+    ],
+    "cardPadding": [
+      0,
+      12,
+      16,
+      20
+    ]
+  },
+  "pages": [
+    {
+      "page": "popup.html（默认）",
+      "buttons": 4,
+      "buttonHeights": [
+        28,
+        38
+      ],
+      "controls": 11,
+      "controlHeights": [
+        36
+      ],
+      "cards": 2,
+      "cardPaddings": [
+        12
+      ],
+      "fields": 2,
+      "minBoundaryContrast": 3.31,
+      "docHeight": 1200,
+      "violations": []
+    },
+    {
+      "page": "settings.html（默认）",
+      "buttons": 3,
+      "buttonHeights": [
+        38
+      ],
+      "controls": 3,
+      "controlHeights": [
+        36
+      ],
+      "cards": 0,
+      "cardPaddings": [],
+      "fields": 3,
+      "minBoundaryContrast": 3.55,
+      "docHeight": 1256,
+      "violations": []
+    },
+    {
+      "page": "pack-editor.html（列表）",
+      "buttons": 9,
+      "buttonHeights": [
+        38
+      ],
+      "controls": 2,
+      "controlHeights": [],
+      "cards": 3,
+      "cardPaddings": [
+        12
+      ],
+      "fields": 0,
+      "minBoundaryContrast": null,
+      "docHeight": 1200,
+      "violations": []
+    },
+    {
+      "page": "pack-editor.html（编辑表单）",
+      "buttons": 14,
+      "buttonHeights": [
+        32,
+        38
+      ],
+      "controls": 23,
+      "controlHeights": [
+        32,
+        36
+      ],
+      "cards": 4,
+      "cardPaddings": [
+        12
+      ],
+      "fields": 22,
+      "minBoundaryContrast": 3.55,
+      "docHeight": 1610,
+      "violations": []
+    },
+    {
+      "page": "pack-editor.html（编辑表单+1分支）",
+      "buttons": 16,
+      "buttonHeights": [
+        28,
+        32,
+        38
+      ],
+      "controls": 28,
+      "controlHeights": [
+        32,
+        36
+      ],
+      "cards": 5,
+      "cardPaddings": [
+        12
+      ],
+      "fields": 26,
+      "minBoundaryContrast": 3.31,
+      "docHeight": 1758,
+      "violations": []
+    },
+    {
+      "page": "style-editor.html（列表）",
+      "buttons": 6,
+      "buttonHeights": [
+        38,
+        155
+      ],
+      "controls": 0,
+      "controlHeights": [],
+      "cards": 4,
+      "cardPaddings": [
+        16
+      ],
+      "fields": 0,
+      "minBoundaryContrast": null,
+      "docHeight": 1200,
+      "violations": [
+        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
+        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
+        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
+        "style-editor.html（列表）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38"
+      ]
+    },
+    {
+      "page": "style-editor.html（编辑表单）",
+      "buttons": 8,
+      "buttonHeights": [
+        38,
+        155
+      ],
+      "controls": 6,
+      "controlHeights": [
+        36
+      ],
+      "cards": 6,
+      "cardPaddings": [
+        16,
+        20
+      ],
+      "fields": 6,
+      "minBoundaryContrast": 3.31,
+      "docHeight": 1894,
+      "violations": [
+        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
+        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
+        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38",
+        "style-editor.html（编辑表单）: 按钮 #style-card-open 高度 155 不在允许档位 28,32,38"
+      ]
+    }
+  ],
+  "gauge_self_check": {
+    "ok": false,
+    "problems": [
+      "铺满按钮不该报高度违规，实报 1 条"
+    ]
+  },
+  "violation_count": 8,
+  "verdict": "FAIL"
+}

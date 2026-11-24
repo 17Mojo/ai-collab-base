@@ -81,7 +81,25 @@ function renderStyleGrid(styles) {
       <div class="style-preview">${previewText.slice(0, 50)}${previewText.length > 50 ? '...' : ''}</div>
     `;
 
-    card.addEventListener('click', () => openEditor(style));
+    // N112：整张卡此前是 `div + click`，键盘完全进不来（tabIndex=-1、无 role、
+    // 卡内也没有任何可聚焦元素 ⇒ Tab 走完整页也落不到卡上）。
+    //
+    // 修法：卡里放一个**铺满整卡的真 <button>**（透明、inset:0）。为什么不是
+    // 给 div 加 role="button"：
+    //   - 原生按钮自带「Enter/Space 激活」「可聚焦」「被 AT 认作控件」，
+    //     不用自己维护键盘等价物；
+    //   - 也不改视觉：透明按钮盖住内容，鼠标点哪儿都命中它，
+    //     焦点环由 theme.css 的 `:focus-visible` 统一给（就在卡片外沿）。
+    // 没有用「可见的编辑按钮」是因为这页是瓦片网格，每块加一行按钮会变拥挤；
+    // pack-editor 那种卡片本来就带操作区，所以它不需要这一手。
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'style-card-open';
+    // 卡片正文是三行拼起来的长句，直接当名字会念一长串；用 aria-label 收窄。
+    openBtn.setAttribute('aria-label', `编辑风格：${style.display_name}`);
+    openBtn.addEventListener('click', () => openEditor(style));
+    card.appendChild(openBtn);
+
     stylesGrid.appendChild(card);
   });
 }

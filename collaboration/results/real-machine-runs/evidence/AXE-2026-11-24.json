@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-11-24T06:09:47.772Z",
+  "tool": "axe-core",
+  "axe_version": "4.14.1",
+  "chrome_version": "147.0.7727.15",
+  "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa"
+  ],
+  "evaluated_nodes_total": 400,
+  "pages": [
+    {
+      "page": "popup.html",
+      "url": "/popup.html",
+      "evaluatedNodes": 69,
+      "violations": []
+    },
+    {
+      "page": "settings.html",
+      "url": "/settings.html",
+      "evaluatedNodes": 92,
+      "violations": []
+    },
+    {
+      "page": "pack-editor.html",
+      "url": "/pack-editor.html",
+      "evaluatedNodes": 90,
+      "violations": []
+    },
+    {
+      "page": "style-editor.html",
+      "url": "/style-editor.html",
+      "evaluatedNodes": 80,
+      "violations": []
+    },
+    {
+      "page": "popup.html（选中态）",
+      "url": "/popup.html",
+      "evaluatedNodes": 69,
+      "violations": []
+    }
+  ],
+  "blocking_count": 0,
+  "verdict": "PASS"
+}

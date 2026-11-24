@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { announce, audit } from "./ax-tree-audit.mjs";
+import { announce, audit, missingKeyboardPath, triState } from "./ax-tree-audit.mjs";
 
 const REPO = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -154,6 +154,69 @@ test("X8 反例：名字来自 aria-label 不报", () => {
   assert.equal(audit(nodes).warn.filter((w) => w.id === "X8-name-from-placeholder").length, 0);
 });
 
+test("★ X10：选中状态写进可访问名、同时又暴露 checked ⇒ 提示（同一件事念两遍）", () => {
+  // 复刻 popup 实测到的那棵子树：CSS `::after { content: " · 已选" }` 进了名字。
+  const nodes = tree([
+    {
+      role: "radio",
+      name: "知识问答 · 已选 多平台并发查询 → 共识提取 → 灵魂注入",
+      props: [p("checked", true)],
+    },
+  ]);
+  const hits = audit(nodes).warn.filter((w) => w.id === "X10-state-in-name");
+  assert.equal(hits.length, 1);
+  assert.match(hits[0].detail, /checked=true/);
+});
+
+test("X10 反例：名字干净、状态只由 checked 承担 ⇒ 不报（修复后的真实形状）", () => {
+  const nodes = tree([
+    { role: "radio", name: "知识问答 多平台并发查询 → 共识提取 → 灵魂注入", props: [p("checked", true)] },
+  ]);
+  assert.equal(audit(nodes).warn.filter((w) => w.id === "X10-state-in-name").length, 0);
+});
+
+test("X10 反例：没有 checked 状态的元素在名字里写「已选」不算重复", () => {
+  // 普通卡片没有原生状态可担，名字是唯一表达方式 —— 不能当作缺陷拦下。
+  const nodes = tree([{ role: "generic", name: "知识问答 · 已选" }]);
+  assert.equal(audit(nodes).warn.filter((w) => w.id === "X10-state-in-name").length, 0);
+});
+
+test("X10 反例：状态词只是名字的一部分（「已选模板」「清除已选项」）不报", () => {
+  const nodes = tree([
+    { role: "radio", name: "已选模板", props: [p("checked", true)] },
+    { role: "radio", name: "清除已选项", props: [p("checked", false)] },
+  ]);
+  assert.equal(audit(nodes).warn.filter((w) => w.id === "X10-state-in-name").length, 0);
+});
+
+test("★ triState：CDP 的三态属性是字符串（不是布尔），必须归一", () => {
+  // 真实 CDP 节点长这样：{"name":"checked","value":{"type":"tristate","value":"true"}}
+  // 手写夹具如果只用布尔，就会测出一个浏览器不产出的形状 —— 单测全绿、产品从未生效。
+  assert.equal(triState("true"), true);
+  assert.equal(triState("false"), false);
+  assert.equal(triState("mixed"), "mixed");
+  assert.equal(triState(true), true); // 夹具写布尔也得继续支持
+  assert.equal(triState(false), false);
+  assert.equal(triState(undefined), undefined);
+});
+
+test("★ 朗读稿：checked 是字符串 \"true\" 时也要念「已选中」（此前真实页面一次都没念过）", () => {
+  const nodes = tree([{ role: "radio", name: "知识问答", props: [p("checked", "true")] }]);
+  const { lines } = announce(nodes);
+  assert.ok(lines.some((l) => l.includes("已选中")), `朗读稿里没有「已选中」：\n${lines.join("\n")}`);
+});
+
+test("★ X10 用真实形状（checked 为字符串）也能咬住", () => {
+  const nodes = tree([
+    {
+      role: "radio",
+      name: "知识问答 · 已选 多平台并发查询 → 共识提取 → 灵魂注入",
+      props: [p("checked", "true")],
+    },
+  ]);
+  assert.equal(audit(nodes).warn.filter((w) => w.id === "X10-state-in-name").length, 1);
+});
+
 test("朗读稿：名字来自内容的按钮不再重复念它的文本子节点", () => {
   const nodes = tree([
     {
@@ -229,4 +292,69 @@ test("★ gate:ax 必须先 build —— 跑的必须是当前源码构建出来
     /node build\.js &&/,
     "gate:ax 没有先 build：审的是上一次的 dist，改了 HTML 却看不到变化（假绿）",
   );
+});
+
+
+// ── X9：鼠标能点、键盘到不了（N112）─────────────────────────────
+//
+// 这条判据是七条「同时成立」的合取，任何一条不满足就该放过。所以用表驱动，
+// 每条只破坏一个条件 —— 反例比正例更重要：误报会让人去给容器委托加 tabindex。
+
+/** 一个「典型缺陷」的完整事实：div + click + 手型光标 + 不可聚焦 + 无键盘后代。 */
+function badFacts(over = {}) {
+  return {
+    hasClickListener: true,
+    tag: "div",
+    role: null,
+    tabIndex: -1,
+    hasFocusableDescendant: false,
+    cursor: "pointer",
+    hasHref: false,
+    ariaHidden: null,
+    ...over,
+  };
+}
+
+test("X9：div + click + 手型光标 + 键盘无入口 ⇒ 判缺陷", () => {
+  assert.equal(missingKeyboardPath(badFacts()), true);
+});
+
+test("X9 反例：没有 click 监听 ⇒ 不判（光有 cursor:pointer 不算）", () => {
+  assert.equal(missingKeyboardPath(badFacts({ hasClickListener: false })), false);
+});
+
+test("X9 反例：原生按钮/输入框 ⇒ 不判", () => {
+  for (const tag of ["button", "input", "select", "textarea", "summary"]) {
+    assert.equal(missingKeyboardPath(badFacts({ tag })), false, tag);
+  }
+});
+
+test("X9 反例：<a> 有 href 才算原生交互，没 href 的 a 仍要查", () => {
+  assert.equal(missingKeyboardPath(badFacts({ tag: "a", hasHref: true })), false);
+  assert.equal(missingKeyboardPath(badFacts({ tag: "a", hasHref: false })), true);
+});
+
+test("X9 反例：有交互型 role ⇒ 不判（作者已声明它是控件）", () => {
+  assert.equal(missingKeyboardPath(badFacts({ role: "button" })), false);
+});
+
+test("X9 反例：自己可聚焦（tabIndex>=0）⇒ 不判", () => {
+  assert.equal(missingKeyboardPath(badFacts({ tabIndex: 0 })), false);
+});
+
+test("X9 反例：内部有可聚焦后代 ⇒ 不判（键盘另有入口）", () => {
+  assert.equal(missingKeyboardPath(badFacts({ hasFocusableDescendant: true })), false);
+});
+
+test("X9 反例：光标不是手型 ⇒ 不判（这是容器委托的常态，防误报的关键一条）", () => {
+  assert.equal(missingKeyboardPath(badFacts({ cursor: "auto" })), false);
+});
+
+test("X9 反例：aria-hidden 的装饰层 ⇒ 不判", () => {
+  assert.equal(missingKeyboardPath(badFacts({ ariaHidden: "true" })), false);
+});
+
+test("X9 反例：html / body 是事件委托根，不判", () => {
+  assert.equal(missingKeyboardPath(badFacts({ tag: "html" })), false);
+  assert.equal(missingKeyboardPath(badFacts({ tag: "body" })), false);
 });

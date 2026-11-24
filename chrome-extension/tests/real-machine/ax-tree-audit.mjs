@@ -88,6 +88,178 @@ const ACTIONABLE = new Set([
 /** 有「选中/勾选」语义的角色 —— 状态没暴露等于屏幕阅读器不告诉你选没选。 */
 const CHECKABLE = new Set(["checkbox", "radio", "switch", "menuitemcheckbox", "menuitemradio"]);
 
+/** X9 用的两张表：原生可交互标签 / 交互型 role。别处不许再抄一份。 */
+const X9_NATIVE = new Set([
+  "a",
+  "button",
+  "input",
+  "select",
+  "textarea",
+  "summary",
+  "label",
+  "details",
+]);
+
+const X9_INTERACTIVE_ROLES = new Set([
+  "button",
+  "link",
+  "checkbox",
+  "radio",
+  "switch",
+  "textbox",
+  "combobox",
+  "listbox",
+  "option",
+  "tab",
+  "menuitem",
+  "slider",
+]);
+
+/**
+ * X9 的判定：**鼠标能点、键盘到不了**。
+ *
+ * 背景（N112）：`style-card` 曾经是 `div + click`，tabIndex=-1、无 role、
+ * 卡内也没有可聚焦元素 ⇒ Tab 走完整页都落不到卡上。axe 没有这类规则
+ * （那是 eslint-plugin-jsx-a11y 的 `click-events-have-key-events`，
+ * 本项目是原生 JS，没接），AX 树里它也只是一层 generic 容器，同样不违反任何一条。
+ *
+ * 七条同时成立才算缺陷：
+ *   1. 确实绑了 click 监听（`hasClickListener`，由 CDP 的
+ *      `DOMDebugger.getEventListeners` 给出 —— DOM 里读不到监听器）
+ *   2. 不是 aria-hidden 的装饰层
+ *   3. 不是 html/body（事件委托根）
+ *   4. 不是原生可交互标签（`a` 必须带 href 才算）
+ *   5. 没有交互型 role
+ *   6. 自己不可聚焦（tabIndex < 0）
+ *   7. 内部没有可聚焦后代（作者没给键盘留别的入口）
+ *   8. **光标是手型** —— 只有「视觉上宣称可点」才算缺陷
+ *
+ * 第 8 条是防误报的关键：`#pack-output-fields`、`#stepsList` 这类容器也绑了
+ * click（事件委托），但它们不改 cursor、也不承诺「这是一个可点的东西」。
+ * 少了这条，X9 一上线就报 2 条假阳性（实测过）。
+ *
+ * @param {object} f
+ * @param {boolean} f.hasClickListener
+ * @param {string}  f.tag
+ * @param {string?} f.role
+ * @param {number}  f.tabIndex
+ * @param {boolean} f.hasFocusableDescendant
+ * @param {string}  f.cursor
+ * @param {boolean} f.hasHref
+ * @param {string?} f.ariaHidden
+ * @returns {boolean}
+ */
+export function missingKeyboardPath(f) {
+  if (!f.hasClickListener) return false;
+  if (f.ariaHidden === "true") return false;
+  const tag = String(f.tag || "").toLowerCase();
+  if (tag === "html" || tag === "body") return false;
+  const native = X9_NATIVE.has(tag) && (tag !== "a" || Boolean(f.hasHref));
+  if (native) return false;
+  if (f.role && X9_INTERACTIVE_ROLES.has(f.role)) return false;
+  if (Number(f.tabIndex) >= 0) return false;
+  if (f.hasFocusableDescendant) return false;
+  if (f.cursor !== "pointer") return false;
+  return true;
+}
+
+/**
+ * 页面侧采集「可能缺键盘路径」的候选 —— **判据的最后一个条件除外**。
+ *
+ * 这里只做「predicate 去掉 hasClickListener 那一条」的预筛，所以**不会过度过滤**：
+ * 预筛留下的每一个都可能成立，剩下的由 Node 侧 `missingKeyboardPath()` 定夺。
+ * 为什么不全量交上去：每个候选都要一次 CDP 调用去读监听器，全量要上千次。
+ */
+const X9_COLLECT = `(() => {
+  const NATIVE = ${JSON.stringify([...X9_NATIVE])};
+  const ROLES = ${JSON.stringify([...X9_INTERACTIVE_ROLES])};
+  return Array.from(document.querySelectorAll("*")).filter((el) => {
+    const tag = el.tagName.toLowerCase();
+    if (tag === "html" || tag === "body") return false;
+    if (el.getAttribute("aria-hidden") === "true") return false;
+    if (NATIVE.includes(tag) && (tag !== "a" || el.hasAttribute("href"))) return false;
+    const role = el.getAttribute("role");
+    if (role && ROLES.includes(role)) return false;
+    if (el.tabIndex >= 0) return false;
+    if (el.querySelector('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')) return false;
+    if (getComputedStyle(el).cursor !== "pointer") return false;
+    return true;
+  });
+})()`;
+
+/**
+ * 用 CDP 找出「有点击处理但键盘不可达」的元素。
+ *
+ * 为什么必须走 CDP：**DOM 里读不到监听器**。给元素挂一个 click 和什么都不挂，
+ * 在 `outerHTML` 里长得一模一样。
+ */
+async function findClickableWithoutKeyboard(page) {
+  const client = await page.context().newCDPSession(page);
+  try {
+    await client.send("Runtime.enable");
+    const arr = await client.send("Runtime.evaluate", {
+      expression: X9_COLLECT,
+      objectGroup: "x9",
+    });
+    const arrId = arr.result.objectId;
+    if (!arrId) return [];
+
+    // 同一数组对象上取描述 ⇒ 顺序天然对齐（踩过一次坑：两次 evaluate 用 index
+    // 对齐，期间 DOM 重排导致报出来的是「空 div」）。
+    const desc = await client.send("Runtime.callFunctionOn", {
+      objectId: arrId,
+      functionDeclaration: `function () {
+        return this.map((el) => ({
+          tag: el.tagName.toLowerCase(),
+          role: el.getAttribute("role"),
+          tabIndex: el.tabIndex,
+          cursor: getComputedStyle(el).cursor,
+          hasHref: el.hasAttribute("href"),
+          ariaHidden: el.getAttribute("aria-hidden"),
+          class: String(el.className || "").slice(0, 34),
+          text: (el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 24),
+        }));
+      }`,
+      returnByValue: true,
+    });
+    const facts = desc.result.value;
+
+    const props = await client.send("Runtime.getProperties", {
+      objectId: arrId,
+      ownProperties: true,
+    });
+    const handles = new Map();
+    for (const p of props.result) {
+      const i = Number(p.name);
+      if (Number.isInteger(i) && p.value?.objectId) handles.set(i, p.value.objectId);
+    }
+
+    const out = [];
+    for (const [i, objectId] of handles) {
+      const { listeners } = await client.send("DOMDebugger.getEventListeners", {
+        objectId,
+        depth: 0,
+        pierce: false,
+      });
+      const hasClickListener = listeners.some((l) => l.type === "click");
+      const f = facts[i];
+      // 预筛已经保证了除 hasClickListener 以外的所有条件，这里补上最后一条
+      if (f && missingKeyboardPath({ ...f, hasClickListener, hasFocusableDescendant: false })) {
+        out.push({
+          id: "X9-click-no-keyboard",
+          detail:
+            `<${f.tag}> class="${f.class}" 绑了 click 且光标是手型，但不可聚焦、` +
+            `无交互 role、内部也没有可聚焦元素 —— 鼠标能点、键盘到不了（文本「${f.text}」）`,
+        });
+      }
+    }
+    return out;
+  } finally {
+    await client.send("Runtime.releaseObjectGroup", { objectGroup: "x9" }).catch(() => {});
+    await client.detach().catch(() => {});
+  }
+}
+
 /** 角色中文名。没登记的直接用原 role，不猜。 */
 const ROLE_ZH = {
   RootWebArea: "页面",
@@ -142,6 +314,22 @@ function prop(node, name) {
   return p ? p.value?.value : undefined;
 }
 
+/**
+ * 三态属性归一：CDP 的 `checked` 是 **tristate**，值是**字符串**
+ * `"true"` / `"false"` / `"mixed"` —— 不是布尔。
+ *
+ * 这条是实测出来的：radio-probe 打印的真实节点是 `"checked": "true"`。
+ * 不归一的话 `checked === true` 对字符串永远为假，朗读稿里那句「已选中」
+ * **在真实页面上一次都没念出来过**；而手写夹具用布尔值，单测全绿 ——
+ * 「尺子在自己的世界里是对的」。2026-11-24 修。
+ */
+export function triState(value) {
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  if (value === "mixed") return "mixed";
+  return undefined;
+}
+
 function axRole(node) {
   return node.role?.value || "generic";
 }
@@ -184,7 +372,7 @@ export function announce(nodes) {
         if (role === "heading") bits.push(`标题${prop(node, "level") ?? ""}`);
         else bits.push(ROLE_ZH[role] || role);
         if (name) bits.push(`「${name}」`);
-        const checked = prop(node, "checked");
+        const checked = triState(prop(node, "checked"));
         if (checked === true) bits.push("已选中");
         else if (checked === "mixed") bits.push("部分选中");
         else if (checked === false) bits.push("未选中");
@@ -365,6 +553,26 @@ export function audit(nodes, domFacts = {}) {
     }
   }
 
+  // ── X10 选中态在名字里说两遍 ─────────────────────────────────
+  // 典型来源是 CSS 生成内容：`.pack-name::after { content: " · 已选" }`。
+  // 生成内容**会参与无障碍名字计算**（实测：改名前后 radio 名字从
+  // "知识问答 · 已选 多平台…" 变成 "知识问答 多平台…"，截图 SHA-256 不变）。
+  // 在此之前没有 radio，名字是唯一的选中信号，那段 `::after` 是必要补偿；
+  // 有了原生 checked 之后它变成冗余 —— AT 会念「… 已选 … 单选按钮 已选中」。
+  //
+  // 只查「自身已暴露 checked 状态」的元素：没有原生状态可担的元素
+  // （比如普通 div 卡片）在名字里写「已选」是唯一表达，不算重复。
+  const STATE_WORD =
+    /(?:^|[\s·•|,，、])(?:已选中|已选|已勾选|已开启|已关闭|未选)(?:$|[\s·•|,，、])/;
+  for (const e of entries) {
+    if (e.checked !== true && e.checked !== false) continue;
+    if (!e.name || !STATE_WORD.test(e.name)) continue;
+    warn.push({
+      id: "X10-state-in-name",
+      detail: `${ROLE_ZH[e.role] || e.role}「${e.name}」把选中状态写进了可访问名，而它同时暴露 checked=${e.checked} —— 屏幕阅读器会把同一件事念两遍（视觉徽标改成 aria-hidden 的 span 即可）`,
+    });
+  }
+
   return {
     blocking,
     warn,
@@ -503,6 +711,8 @@ async function auditPage(page, url, spec) {
   }
 
   const res = audit(nodes, domFacts);
+  // X9：AX 树查不出「div 绑了 click 但键盘到不了」，得直接问 DOM/CDP
+  res.blocking.push(...(await findClickableWithoutKeyboard(page)));
   const { lines } = announce(nodes);
 
   // 抓不到节点就是假绿：一张只有 RootWebArea 的树不算审计过
@@ -566,6 +776,7 @@ async function main() {
     const nodes = await axTree(page);
     const domFacts = await collectDomFacts(page, PAGES[0].statusSelectors);
     const res = audit(nodes, domFacts);
+    res.blocking.push(...(await findClickableWithoutKeyboard(page)));
     results.push({
       page: "popup.html（选中态）",
       ...res,

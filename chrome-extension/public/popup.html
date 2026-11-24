@@ -28,8 +28,12 @@
       list-style: none;
     }
 
+    /* N111：卡片变成一个原生 radio 的 label。内边距从 li 移到 .pack-option，
+       这样「点卡片任何位置」都落在 label 上、都会勾选 —— 视觉完全不变，
+       但键盘从此有真控件可用（方向键由浏览器在 name 组内实现）。 */
     .pack-item {
-      padding: var(--pp-card-pad-sm);
+      position: relative;
+      padding: 0;
       margin-bottom: 8px;
       background: var(--pp-surface);
       border: 1px solid transparent;
@@ -55,11 +59,46 @@
       box-shadow: inset 3px 0 0 var(--pp-accent);
     }
 
-    .pack-item.selected .pack-name::after {
-      content: " · 已选";
+    /* N111 后续：徽标从 `::after` 改成真 span。
+       原因（实测）：CSS 生成内容会参与无障碍名字计算 —— 选中后 radio 的名字是
+       "知识问答 · 已选 多平台并发查询…"，而它同时暴露 checked=true，屏幕阅读器
+       会念「知识问答 已选 … 单选按钮 已选中」，同一个状态说两遍。
+       N111 之前没有 radio，名字是唯一的选中信号，这个 `::after` 是**必要补偿**；
+       有了原生 radio 之后它变成**冗余**，应当退出名字（视觉保持不变）。
+       真 span + aria-hidden 即可：伪元素没法单独 a11y 排除。 */
+    .pack-badge {
+      display: none;
       color: var(--pp-accent-text);
       font-size: var(--pp-fs-xs);
       font-weight: 400;
+    }
+
+    .pack-item.selected .pack-badge {
+      display: inline;
+    }
+
+    .pack-option {
+      display: flex;
+      flex-direction: column;
+      padding: var(--pp-card-pad-sm);
+      cursor: pointer;
+    }
+
+    /* radio 视觉隐藏但**不** display:none —— 它必须仍然可聚焦、可被方向键遍历。
+       焦点环画在整张卡上（见下面 :has 规则），而不是画在这个 1px 的点上。 */
+    .pack-radio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pack-item:has(.pack-radio:focus-visible) {
+      outline: 2px solid var(--pp-accent);
+      outline-offset: 2px;
     }
 
     .pack-name {
@@ -206,10 +245,10 @@
       </div>
     </div>
 
-    <ul class="pack-list" id="packList" data-testid="pack-list" role="listbox" aria-label="Pack 列表">
+    <ul class="pack-list" id="packList" data-testid="pack-list" aria-label="Pack 列表">
       <!-- Pack 列表将由 JS 动态填充 -->
       <li class="pack-item">
-        <div class="pack-name">加载中...</div>
+        <label class="pack-option"><span class="pack-name">加载中...</span></label>
       </li>
     </ul>
 

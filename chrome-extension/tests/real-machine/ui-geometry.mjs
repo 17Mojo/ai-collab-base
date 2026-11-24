@@ -110,9 +110,39 @@ const PAGES = [
   },
 ];
 
+/**
+ * 关于「铺满父容器的命中区」判据（N112 引出）。
+ *
+ * 由来：N112 把 style-card 的整卡点击换成 `<button class="style-card-open">`
+ * （`position:absolute; inset:0`），高度自然等于卡片高度（实测 155px）。
+ * 高度档位 28/32/38 管的是**有自己设计高度的单行控件**；一个铺满卡片的
+ * 命中区没有独立高度可言，被量成「按钮太高」是尺子用错了对象。
+ *
+ * 判据写在 collect() 内部（必须自包含：page.evaluate 会把函数序列化到页面里跑，
+ * 模块级闭包在那里不存在）。排除必须窄 —— 只认「绝对定位 + 四边与父容器
+ * 对齐（±2px）」，普通的大按钮照样会被量出来。
+ * 窄不窄不靠注释保证：.runtime/overlay-gauge-proof.mjs 用合成页面钉了正反两面。
+ */
+
 /** 页面内采集。 */
 function collect() {
   const round = (n) => Math.round(n);
+  const TOL = 2; // 「与外框对齐」的允许误差（px）
+
+  /** 绝对定位且四边与 offsetParent 对齐 ⇒ 命中区，不是有设计高度的控件。 */
+  const isOverlay = (el, r, s) => {
+    if (s.position !== "absolute" && s.position !== "fixed") return false;
+    const parent = el.offsetParent;
+    if (!parent) return false;
+    const p = parent.getBoundingClientRect();
+    return (
+      Math.abs(r.x - p.x) <= TOL &&
+      Math.abs(r.y - p.y) <= TOL &&
+      Math.abs(r.width - p.width) <= TOL &&
+      Math.abs(r.height - p.height) <= TOL
+    );
+  };
+
   const box = (el) => {
     const r = el.getBoundingClientRect();
     const s = getComputedStyle(el);
@@ -129,6 +159,10 @@ function collect() {
       padBottom: s.paddingBottom,
       padLeft: s.paddingLeft,
       visible: r.width > 0 && r.height > 0,
+      // 铺满父容器的「命中区按钮」（N112 的 style-card 整卡按钮）：绝对定位，
+      // 且四边与 offsetParent 对齐。它没有自己的设计高度 —— 高度由卡片内容撑出，
+      // 不属于「单行控件高度档位」约束的对象。见 judge() 里的用法。
+      overlay: isOverlay(el, r, s),
     };
   };
   const buttons = [...document.querySelectorAll("button")]
@@ -239,6 +273,9 @@ function judge(pageName, data) {
   const px = (s) => Number(String(s).replace("px", ""));
 
   for (const b of data.buttons) {
+    // 铺满卡片/容器的命中区按钮（N112 的 .style-card-open）没有自己的设计高度，
+    // 高度由内容撑出，不属于高度档位的约束对象。见上方 OVERLAY 注释。
+    if (b.overlay) continue;
     if (!ALLOW.buttonHeight.has(b.h)) {
       v.push(`${pageName}: 按钮 #${b.id || b.cls} 高度 ${b.h} 不在允许档位 ${[...ALLOW.buttonHeight]}`);
     }
@@ -294,6 +331,62 @@ function judge(pageName, data) {
   return v;
 }
 
+/* ── 尺子自检 ─────────────────────────────────────────────────────────── */
+
+/**
+ * 合成页面：一张卡片里放「铺满卡片的命中区按钮」，旁边放一个同高的普通大按钮。
+ * 前者不该被量成「按钮太高」，后者必须被量出来 —— 两条都在自检里断言。
+ */
+const SELF_CHECK_HTML = `<!doctype html><meta charset="utf-8"><style>
+  body { margin: 0; font: 14px/1.4 sans-serif }
+  .probe-card { position: relative; width: 240px; height: 155px; background: #eee }
+  .probe-open { position: absolute; inset: 0; border: 0; padding: 0; background: transparent }
+  .probe-plain { width: 240px; height: 155px; display: block; margin-top: 8px }
+</style>
+<div class="probe-card"><button id="overlay-btn" class="probe-open"></button></div>
+<button id="plain-btn" class="probe-plain">普通大按钮</button>`;
+
+/**
+ * 为什么自检要跑在真浏览器里而不是单测：jsdom 不做布局，`getBoundingClientRect`
+ * 全是 0，高度档位这条判据在单测里根本跑不起来。只有真布局引擎能验它。
+ *
+ * 为什么自检要放进门禁本身：如果只在一次性脚本里验过，「排除」后来被谁放宽成
+ * 万能豁免了，没有任何东西会叫。放在这里 ⇒ 每次跑 geometry 都证明一次尺子还窄。
+ *
+ * @returns {Promise<string[]>} 问题清单（空 = 尺子正常）
+ */
+async function gaugeSelfCheck(page) {
+  await page.goto(
+    `data:text/html;charset=utf-8,${encodeURIComponent(SELF_CHECK_HTML)}`,
+    { waitUntil: "domcontentloaded" },
+  );
+  const data = await page.evaluate(collect);
+  const bad = judge("selfcheck", data);
+  const overlay = data.buttons.find((b) => b.id === "overlay-btn");
+  const plain = data.buttons.find((b) => b.id === "plain-btn");
+  const problems = [];
+
+  if (!overlay) problems.push("合成页没采到铺满按钮 —— 自检没真正跑起来");
+  else if (!overlay.overlay) {
+    problems.push("铺满父容器的按钮没被标记 overlay（排除失效 ⇒ style-editor 会一直误报「按钮太高」）");
+  }
+
+  if (!plain) problems.push("合成页没采到普通大按钮");
+  else if (plain.overlay) {
+    problems.push("普通 155px 大按钮被误标成 overlay（排除被放宽 ⇒ 真·高按钮问题会被放过）");
+  }
+
+  const flaggedPlain = bad.filter((v) => v.includes("plain-btn"));
+  if (flaggedPlain.length !== 1) {
+    problems.push(`普通 155px 按钮应报 1 条高度违规，实报 ${flaggedPlain.length} 条`);
+  }
+  const flaggedOverlay = bad.filter((v) => v.includes("overlay-btn"));
+  if (flaggedOverlay.length !== 0) {
+    problems.push(`铺满按钮不该报高度违规，实报 ${flaggedOverlay.length} 条`);
+  }
+  return problems;
+}
+
 async function main() {
   assertCandidatesAllowed([]); // 本脚本不开任何站点
 
@@ -320,6 +413,14 @@ async function main() {
     const extId = new URL(sw.url()).host;
     const chromeVersion = context.browser()?.version() ?? "unknown";
     const page = await context.newPage();
+
+    // 先证明尺子本身还准，再拿它量产品。尺子坏了要单独说，
+    // 不能混进「产品违规」里让人以为页面真有 8 个毛病。
+    const gaugeProblems = await gaugeSelfCheck(page);
+    if (gaugeProblems.length) {
+      console.error("门禁自检失败（尺子坏了，下面的产品结论不可信）：");
+      for (const p of gaugeProblems) console.error(`  - ${p}`);
+    }
 
     const reports = [];
     const violations = [];
@@ -363,8 +464,9 @@ async function main() {
         cardPadding: [...ALLOW.cardPadding],
       },
       pages: reports,
+      gauge_self_check: { ok: gaugeProblems.length === 0, problems: gaugeProblems },
       violation_count: violations.length,
-      verdict: violations.length === 0 ? "PASS" : "FAIL",
+      verdict: gaugeProblems.length === 0 && violations.length === 0 ? "PASS" : "FAIL",
     };
 
     mkdirSync(resolve(OUT, ".."), { recursive: true });
@@ -388,10 +490,15 @@ async function main() {
         for (const v of violations) console.log(`  ${v}`);
       }
       console.log(`\n结论：${report.verdict}（${violations.length} 条）`);
+      if (gaugeProblems.length === 0) {
+        console.log("尺子自检：通过（铺满命中区不误报 · 普通高按钮仍被拦）");
+      } else {
+        console.log(`尺子自检：失败（${gaugeProblems.length} 条）—— 上面的产品结论不可信`);
+      }
       console.log(`证据：${OUT}`);
     }
 
-    process.exitCode = violations.length === 0 ? 0 : 1;
+    process.exitCode = report.verdict === "PASS" ? 0 : 1;
   } finally {
     await context.close().catch(() => {});
   }

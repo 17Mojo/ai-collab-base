@@ -319,13 +319,19 @@ test("单行表单控件统一由 --pp-field-h 定高（input 与 select 必须�
 });
 
 test("卡片内边距只取三档 token（同一种卡的疏密不因页面而变）", () => {
-  const CARD_CLASSES = /\.(panel|pack-card|style-card|editor-panel|import-export-section|branch-item|step-item)\b/;
+  // `.pack-option` 是 N111 之后 pack 卡片的**实际内边距所在**：卡片改成
+  // 「li + 铺满式 label」后，li 只留边框与背景、内边距移到 label 上。
+  // 判据要跟着结构走，否则会得出「这一页没有内边距」的假绿。
+  const CARD_CLASSES =
+    /\.(panel|pack-card|style-card|editor-panel|import-export-section|branch-item|step-item|pack-option)\b/;
   const offenders = [];
   for (const page of PAGES) {
     const css = stripComments(pageStyle(readFileSync(join(PUBLIC, page), "utf-8")));
     for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
       if (!CARD_CLASSES.test(m[1])) continue;
-      if (/(?:^|\s)padding\s*:\s*\d/.test(m[2])) {
+      // 只挡「非零」的写死值：`padding: 0` 是重置，不是疏密选择；
+      // `padding: 0 var(--pp-…)` 是「纵向归零 + 横向走 token」，也该放行。
+      if (/(?:^|\s)padding\s*:\s*[1-9]/.test(m[2])) {
         offenders.push(`${page} ${m[1].trim().slice(0, 40)}`);
       }
     }

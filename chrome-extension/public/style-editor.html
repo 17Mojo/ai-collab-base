@@ -50,9 +50,24 @@
 
     .style-card {
       cursor: pointer;
+      /* N112：卡片里放了一个铺满整卡的透明 <button>，需要它做定位父级 */
+      position: relative;
       transition:
         background 0.2s,
         border-color 0.2s;
+    }
+
+    /* 铺满整卡的真按钮（N112）。透明、无边框，只负责“可聚焦 + Enter/Space 激活”。
+       焦点环不在这里画：theme.css 的全局 `:focus-visible` 会画在它的盒子外沿，
+       也就是卡片外沿，正好符合“整张卡被聚焦”的视觉预期。 */
+    .style-card-open {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-radius: inherit;
+      cursor: pointer;
     }
 
     /* 和 popup 的 .pack-item 同一套悬停语言：提亮 + 描边，不做位移。
