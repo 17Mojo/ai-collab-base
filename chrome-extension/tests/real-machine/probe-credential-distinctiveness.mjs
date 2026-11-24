@@ -83,17 +83,17 @@ async function cookieRows(profile) {
 }
 
 async function sample(profile, platformId, { fresh }) {
-  const ctx = fresh
-    ? await chromium.launchPersistentContext(profile, { headless: false, viewport: null })
-    : await (async () => {
-        const { launchGuardedContext } = await import("./profile-lock.mjs");
-        return launchGuardedContext(
-          chromium,
-          profile,
-          { headless: false, viewport: null },
-          { purpose: `distinctiveness(${platformId})` },
-        );
-      })();
+  // ⚠️ 两条路都走 `launchGuardedContext`（本仓硬性约定：任何脚本都不许直接
+  //   `chromium.launchPersistentContext` —— 那会绕过单实例锁，两个实例互相抹 cookie）。
+  //   游客侧虽然是**全新临时 profile**（锁各自独立、不会互抢），也仍然走同一个入口：
+  //   「这次不会冲突」是**当下**的判断，而规矩要挡的是「下次有人照抄」。
+  const { launchGuardedContext } = await import("./profile-lock.mjs");
+  const ctx = await launchGuardedContext(
+    chromium,
+    profile,
+    { headless: false, viewport: null },
+    { purpose: `distinctiveness(${platformId},${fresh ? "fresh" : "real"})` },
+  );
 
   const spec = getPlatform(platformId);
   try {
@@ -146,8 +146,19 @@ async function sample(profile, platformId, { fresh }) {
   }
 }
 
-/** 把两边并排对照，逐项标「同 / 不同」。 */
-function diff(guest, real, platformId) {
+/**
+ * 把两边并排对照，逐项标「同 / 不同」。
+ *
+ * ⚠️ 这是**纯函数**（不碰浏览器）⇒ 能单测，见 `probe-credential-distinctiveness.test.mjs`。
+ *   一个"判断尺子灵不灵"的探针，自己不能是没人守的黑盒 —— 否则它说
+ *   「indistinctive」时，没人知道是站点确实不可区分，还是对照逻辑写漏了一项。
+ *
+ * @param {{cookieRows?: object, localStorage?: object}} guest
+ * @param {{cookieRows?: object, localStorage?: object}} real
+ * @param {string} platformId
+ * @returns {Array<{kind: string, name: string, guest: string, real: string, distinctive: boolean}>}
+ */
+export function diff(guest, real, platformId) {
   const cookieNames = PLATFORM_CREDENTIALS[platformId] || [];
   const storageNames = PLATFORM_STORAGE_CREDENTIALS[platformId] || [];
   const rows = [];
