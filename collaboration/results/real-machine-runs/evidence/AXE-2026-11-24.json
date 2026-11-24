@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T08:09:58.613Z",
+  "generated_at": "2026-11-24T23:49:06.742Z",
   "mode": "axe-audit",
   "gate": false,
   "tool": "axe-core",
@@ -12,18 +12,18 @@
     "wcag21a",
     "wcag21aa"
   ],
-  "evaluated_nodes_total": 401,
+  "evaluated_nodes_total": 407,
   "pages": [
     {
       "page": "popup.html",
       "url": "/popup.html",
-      "evaluatedNodes": 69,
+      "evaluatedNodes": 71,
       "violations": []
     },
     {
       "page": "settings.html",
       "url": "/settings.html",
-      "evaluatedNodes": 92,
+      "evaluatedNodes": 106,
       "violations": []
     },
     {
@@ -35,13 +35,13 @@
     {
       "page": "style-editor.html",
       "url": "/style-editor.html",
-      "evaluatedNodes": 80,
+      "evaluatedNodes": 68,
       "violations": []
     },
     {
       "page": "popup.html（选中态）",
       "url": "/popup.html",
-      "evaluatedNodes": 70,
+      "evaluatedNodes": 72,
       "violations": []
     }
   ],

@@ -511,6 +511,11 @@ async function main() {
             return rs.length ? Number(Math.min(...rs).toFixed(2)) : null;
           })(),
           docHeight: data.docHeight,
+          // N163①：「编辑」成列这条必须**留证据**。
+          // 只记 violations 不够 —— 判据是 `count > 1 && spread > 0`，
+          // 万一哪天 count 变成 0（页面改了类名 / 列表空了），断言会静默空转，
+          // 而报告里仍然是「PASS」。把 count 和 lefts 落盘，事后能看出它是不是真的量过。
+          actionColumns: data.actionColumns || null,
           violations: bad,
         });
       }
@@ -542,11 +547,17 @@ async function main() {
     } else {
       console.log(`ui-geometry · Chrome ${chromeVersion}`);
       for (const r of reports) {
+        // 「编辑列」只在真的量到 .edit-btn 时显示：没有就是没有，不印「0 个」冒充检查过。
+        const cols =
+          r.actionColumns && r.actionColumns.count > 0
+            ? `  编辑列 ${r.actionColumns.count}个/偏移${r.actionColumns.spread}px`
+            : "";
         console.log(
           `${r.page.padEnd(28)} 按钮 ${r.buttonHeights.join("/") || "-"}` +
             `  控件 ${r.controlHeights.join("/") || "-"}` +
             `  卡片内边距 ${r.cardPaddings.join("/") || "-"}` +
             `  边框最低 ${r.minBoundaryContrast === null ? "-" : `${r.minBoundaryContrast}:1`}` +
+            cols +
             `  ${r.violations.length === 0 ? "OK" : `${r.violations.length} 条`}`,
         );
       }

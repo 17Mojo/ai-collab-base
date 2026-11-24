@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-24T12:00:37.479Z",
+  "ran_at": "2026-11-24T23:50:23.575Z",
   "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
   "total": 14,
   "ok": 14,
@@ -76,14 +76,14 @@
       "expected": "面板可见 + 明确「无需输入，可直接运行」；点运行后产出面板列出回执里的字段",
       "actual": "选中后 panel.hidden=false 提示「该 Pack 无需输入，确认后点「运行 Pack」。」run.disabled=false；运行后 hidden=false 字段=[ai_reply, extra_note] 状态「状态: 执行成功，2 个产出见下」",
       "verdict": "ok",
-      "note": "发给后台的包：packId=external-user-smoke tabId=931372652"
+      "note": "发给后台的包：packId=external-user-smoke tabId=336250642"
     },
     {
       "id": "T8",
       "stage": "导出",
       "action": "执行完点「导出 JSON」",
       "expected": "文件能自证是哪一次执行：至少 pack_id / 执行时间；且产出字段仍在顶层（老用法不破）",
-      "actual": "文件名「pack-output-external-user-smoke-20261124-2000.json」· 顶层键 [ai_reply, extra_note, _meta] · _meta={\"pack_id\":\"external-user-smoke\",\"pack_name\":\"冒烟自检\",\"executed_at\":\"2026-11-24T12:00:33.195Z\"} · 产出键 [ai_reply, extra_note]",
+      "actual": "文件名「pack-output-external-user-smoke-20261125-0750.json」· 顶层键 [ai_reply, extra_note, _meta] · _meta={\"pack_id\":\"external-user-smoke\",\"pack_name\":\"冒烟自检\",\"executed_at\":\"2026-11-24T23:50:19.319Z\"} · 产出键 [ai_reply, extra_note]",
       "verdict": "ok",
       "note": ""
     },

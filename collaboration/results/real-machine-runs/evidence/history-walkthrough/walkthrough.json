@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-24T11:56:17.996Z",
+  "ranAt": "2026-11-24T23:50:08.176Z",
   "total": 14,
   "ok": 14,
   "gaps": 0,
@@ -34,8 +34,8 @@
           "本地回声（走查用）"
         ],
         "metas": [
-          "成功 · 11-24 19:56 · 1 步 · 0 毫秒",
-          "成功 · 11-24 19:56 · 1 步 · 0 毫秒"
+          "成功 · 11-25 07:49 · 1 步 · 0 毫秒",
+          "成功 · 11-25 07:49 · 1 步 · 0 毫秒"
         ]
       },
       "verdict": "ok",
@@ -50,7 +50,7 @@
         "execSuccess": false,
         "error": "Step s1 failed: 缺少必填输入: topic",
         "stored": 3,
-        "top": "失败 · 11-24 19:56 · 1 步 · 1 毫秒 · Step s1 failed: 缺少必填输入: topic",
+        "top": "失败 · 11-25 07:49 · 1 步 · 0 毫秒 · Step s1 failed: 缺少必填输入: topic",
         "failedRows": 1
       },
       "verdict": "ok",
@@ -62,9 +62,9 @@
       "action": "点第一条（失败那条）的「导出」",
       "expected": "文件名带 pack id 与时间；文件里有 _meta（run_id / status / 时间）与失败原因",
       "actual": {
-        "name": "pack-output-wh-local-fail-20261124-1956.json",
+        "name": "pack-output-wh-local-fail-20261125-0749.json",
         "hasMeta": true,
-        "runId": "run-20261124T115609Z-f8a1",
+        "runId": "run-20261124T234959Z-8e32",
         "status": "failed",
         "error": "Step s1 failed: 缺少必填输入: topic",
         "sameRun": true
@@ -78,7 +78,7 @@
       "action": "点第二条（成功那条）的「导出」",
       "expected": "产出字段留在顶层（out），元信息在 _meta —— 与弹窗的导出同形状",
       "actual": {
-        "name": "pack-output-wh-local-echo-20261124-1956.json",
+        "name": "pack-output-wh-local-echo-20261125-0749.json",
         "keys": [
           "out",
           "_meta"
@@ -96,7 +96,7 @@
       "action": "点「全部导出」",
       "expected": "一个文件装全部：文件名带条数；summary.count 等于 storage 条数；runs 每项与单条导出同形状（产出在顶层 + _meta），且 summary 说清有几条产出未存",
       "actual": {
-        "name": "pack-history-3runs-20261124-1956.json",
+        "name": "pack-history-3runs-20261125-0750.json",
         "count": 3,
         "stored": 3,
         "runs": 3,
@@ -105,7 +105,7 @@
         "firstRunKeys": [
           "_meta"
         ],
-        "firstMetaRunId": "run-20261124T115609Z-f8a1"
+        "firstMetaRunId": "run-20261124T234959Z-8e32"
       },
       "verdict": "ok",
       "note": "与单条导出同形状是刻意的：外部脚本只需会解析一种文件"
@@ -190,8 +190,8 @@
       "action": "8 步停在第 3 步 / 4 步跑完，两种记录并排看",
       "expected": "半路失败的那条写 `3/8 步`，全跑完的那条写 `4 步`（不许出现 `4/4`）",
       "actual": {
-        "partial": "失败 · 11-24 19:56 · 3/8 步 · 12.0 秒 · Step s4 failed: 站点生成卡住",
-        "full": "成功 · 11-24 19:55 · 4 步 · 1.0 秒"
+        "partial": "失败 · 11-25 07:50 · 3/8 步 · 12.0 秒 · Step s4 failed: 站点生成卡住",
+        "full": "成功 · 11-25 07:49 · 4 步 · 1.0 秒"
       },
       "verdict": "ok",
       "note": ""

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T23:23:23.410Z",
+  "generated_at": "2026-11-24T23:48:36.752Z",
   "mode": "ui-geometry",
   "gate": false,
   "tool": "ui-geometry",
@@ -41,6 +41,11 @@
       "fields": 2,
       "minBoundaryContrast": 3.31,
       "docHeight": 1200,
+      "actionColumns": {
+        "count": 0,
+        "lefts": [],
+        "spread": 0
+      },
       "violations": []
     },
     {
@@ -58,6 +63,11 @@
       "fields": 3,
       "minBoundaryContrast": 3.55,
       "docHeight": 1417,
+      "actionColumns": {
+        "count": 0,
+        "lefts": [],
+        "spread": 0
+      },
       "violations": []
     },
     {
@@ -75,6 +85,14 @@
       "fields": 0,
       "minBoundaryContrast": null,
       "docHeight": 1200,
+      "actionColumns": {
+        "count": 2,
+        "lefts": [
+          521,
+          521
+        ],
+        "spread": 0
+      },
       "violations": []
     },
     {
@@ -96,6 +114,11 @@
       "fields": 22,
       "minBoundaryContrast": 3.55,
       "docHeight": 1610,
+      "actionColumns": {
+        "count": 0,
+        "lefts": [],
+        "spread": 0
+      },
       "violations": []
     },
     {
@@ -118,6 +141,11 @@
       "fields": 26,
       "minBoundaryContrast": 3.31,
       "docHeight": 1758,
+      "actionColumns": {
+        "count": 0,
+        "lefts": [],
+        "spread": 0
+      },
       "violations": []
     },
     {
@@ -136,6 +164,11 @@
       "fields": 0,
       "minBoundaryContrast": null,
       "docHeight": 1200,
+      "actionColumns": {
+        "count": 0,
+        "lefts": [],
+        "spread": 0
+      },
       "violations": []
     },
     {
@@ -157,6 +190,11 @@
       "fields": 6,
       "minBoundaryContrast": 3.31,
       "docHeight": 1527,
+      "actionColumns": {
+        "count": 0,
+        "lefts": [],
+        "spread": 0
+      },
       "violations": []
     }
   ],
