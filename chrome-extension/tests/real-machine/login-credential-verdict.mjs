@@ -49,7 +49,13 @@ export const CREDENTIAL_DISPOSITION = {
 /** 各站的关键凭据 cookie（与 credential-fingerprint.mjs 的 KEY_COOKIES 对齐） */
 export const PLATFORM_CREDENTIALS = {
   chatglm: ["chatglm_token", "chatglm_refresh_token"],
-  yiyan: ["BDUSS", "hy_token"],
+  // ⚠️ 2026-11-24 更正（N149）：原来还带着 `hy_token` —— 它是**元宝**的凭据
+  //   （宿主 `.tencent.com`），浏览器根本不会发给 `yiyan.baidu.com`。
+  //   ⇒ 后果是**假阳性**：只要元宝登录着，yiyan 的 `staticHas` 就为真
+  //     ⇒ 判「凭据在」⇒ `waitUseful: false` ⇒ 不喊人扫码 ⇒ 实际掉线也干等到超时。
+  //   ⇒ 凭据名必须**这一站看得见**（宿主作用域），守护见
+  //     `login-credential-verdict.test.mjs` 的「每个凭据名都得能被对应平台看到」。
+  yiyan: ["BDUSS"],
   stepfun: ["Oasis-Token", "Oasis-Webid"],
   // ⚠️ 2026-11-21 更正：yuanbao 的凭据 cookie 也**改名了** ——
   //   实测（登录后读 cookie 库）：`yuanbao.tencent.com` 上只有
@@ -65,7 +71,13 @@ export const PLATFORM_CREDENTIALS = {
   //   ⇒ 两者处在**同一位置**：该站**唯一**的「像凭据」的 cookie，且都是会话型。
   //   ⇒ 旧清单会让「凭据在不在」判错 ⇒ **等扫码白等**（今天实测：kimi 明明已登录，
   //     驱动却报「凭据判据[absent]：没有登录凭据 —— 需要人扫码」）。
-  kimi: ["HMACCOUNT", "ds_session_id"],
+  // ⚠️ 2026-11-24 更正（N149）：`ds_session_id` 从 kimi 的清单里**去掉** ——
+  //   实测它只出现在 `chat.deepseek.com`（deepseek 的凭据）。留在 kimi 里意味着
+  //   「只要 deepseek 登录着，kimi 就被判成有凭据」⇒ 假阳性 ⇒ 不喊人扫码 ⇒ 干等。
+  //   kimi 真正凭据样 cookie 是 `HMACCOUNT(S)`（见上一段 2026-11-21 的实证）。
+  //   ⚠️ 它现在是**未观测**状态（当前 profile 里没有）⇒ 有效性无法复核，
+  //     下次去真机核一遍（`SITES=kimi node tests/real-machine/auth-surface-probe.mjs`）。
+  kimi: ["HMACCOUNT"],
   deepseek: ["ds_session_id"],
 };
 

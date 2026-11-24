@@ -763,6 +763,13 @@ gate:pack-select         PASS
   > 已补：判据新增 `PLATFORM_STORAGE_CREDENTIALS`（只采键名、不读值）+ 分支「cookie 没有但
   > localStorage 有 ⇒ 不判 absent」+ 5 条单测 + 2 条变异锚（全杀）。
   > ⚠️ **没有**用一次新的 L2 真跑来验证——那会真的往账号里发一条消息。
+  >
+  > **同族第二处（N149，同日）**：清单里还混着**别的站**的凭据名 —— `yiyan` 带着元宝的 `hy_token`
+  > （宿主 `.tencent.com`）、`kimi` 带着 deepseek 的 `ds_session_id`（宿主 `chat.deepseek.com`）。
+  > 浏览器不会把别站的 cookie 发给它 ⇒ 这一路是**假阳性**：别的站登录着就判「这站凭据在」⇒
+  > `waitUseful: false` ⇒ 不喊人扫码 ⇒ 实际掉线也干等到超时。已收缩清单并加宿主作用域守护
+  > （cookie 宿主必须是平台 hostname 的同域后缀），变异验过会红。
+  > ⇒ 两处合起来一句话：**「凭据在不在」这个判断，最危险的不是答案错，是观测口根本不成立。**
 
 ### 14.7 还没做的 / 证据上的缺口
 

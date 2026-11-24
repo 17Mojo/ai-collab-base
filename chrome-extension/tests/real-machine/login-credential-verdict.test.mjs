@@ -423,3 +423,57 @@ test("★ 不是 HttpOnly 的凭据不许被误报成「看不见」", () => {
     "chatglm_token 不是 HttpOnly（实测）⇒ 报成盲区会让人以为页面读不到它，那会误导排查",
   );
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ 凭据名必须**真的能被这一站看见**（宿主作用域，N149）
+//
+// 清单里混进别的站的凭据名，后果是**假阳性**：
+// `staticHas` 会因为**别的站登录着**而变真 ⇒ 判「凭据在」⇒ `waitUseful: false`
+// ⇒ 不喊人扫码 ⇒ 实际已掉线却一直等到超时。
+//
+// 2026-11-24 实测（cookie 库直读）：
+//   `hy_token` 只在 `.tencent.com`（元宝的），却写在 **yiyan** 的清单里；
+//   `ds_session_id` 只在 `chat.deepseek.com`（deepseek 的），却写在 **kimi** 的清单里。
+//
+// 判据：cookie 的宿主（去掉前导点）必须是平台 hostname 的**同域后缀**，
+// 否则浏览器压根不会把它发给该站 —— 那就不可能是这站的登录凭据。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 每个凭据名都得能被对应平台**看到**（宿主作用域，挡住跨站污染）", async (t) => {
+  const { readCookieFingerprint } = await import("./credential-fingerprint.mjs");
+  const { PLATFORM_CREDENTIALS } = await import("./login-credential-verdict.mjs");
+  const { PLATFORMS } = await import("../platforms.mjs");
+
+  const fp = readCookieFingerprint();
+  // ⚠️ 没 profile 就**显式 skip**，不要静默 return ——
+  //   静默通过会让「这条守护不存在」看起来像「这条守护绿了」（N145 同款）。
+  if (!fp.ok) return t.skip("没有本机 Chrome profile ⇒ 采不到 cookie 宿主，无法判作用域");
+
+  const hostsOf = (id) => PLATFORMS.find((p) => p.id === id)?.hostnames || [];
+  // cookie 宿主 `.baidu.com` 会发给 `yiyan.baidu.com`；`.tencent.com` 不会
+  const reachable = (cookieHost, platformHost) => {
+    const c = cookieHost.replace(/^\./, "");
+    return platformHost === c || platformHost.endsWith("." + c);
+  };
+
+  const bad = [];
+  for (const [pid, names] of Object.entries(PLATFORM_CREDENTIALS)) {
+    const hs = hostsOf(pid);
+    for (const n of names) {
+      const on = (fp.cookies || []).filter((c) => c.name === n);
+      if (!on.length) continue; // 未观测到 ⇒ 判不了（是否还算有效见台账）
+      if (!on.some((c) => hs.some((h) => reachable(c.host, h)))) {
+        bad.push(
+          `${pid}: ${n}（只在 ${[...new Set(on.map((c) => c.host))].join(",")}，到不了 ${hs.join("/")}）`,
+        );
+      }
+    }
+  }
+  assert.deepEqual(
+    bad,
+    [],
+    `这些凭据名**不可能**是那一站的：浏览器不会把别站的 cookie 发给它 ⇒\n` +
+      `判据会因为「别的站登录着」而误判「凭据在」⇒ 不喊人扫码 ⇒ 干等到超时。\n` +
+      bad.join("\n"),
+  );
+});

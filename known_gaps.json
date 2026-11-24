@@ -3025,6 +3025,27 @@
         "collaboration/results/real-machine-runs/evidence/auth-surface-deepseek-20261124-203014.json"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N149",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "凭据清单跨站污染：yiyan 带着元宝的 `hy_token`、kimi 带着 deepseek 的 `ds_session_id` ⇒ 别的站登录着就判「这站凭据在」",
+      "reader": "依赖「凭据判据」决定要不要喊人扫码 / 要不要继续等的人 —— 他会看到一站点明明掉线却被判「凭据在」⇒ 不喊人 ⇒ 一直等；以及任何要改 `PLATFORM_CREDENTIALS` 的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs（`PLATFORM_CREDENTIALS`）",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs（后加的宿主作用域守护）"
+      ],
+      "impact": "清单里混进了**别的站**的凭据名，而浏览器的 cookie 作用域决定了它们**永远到不了那一站**：\n\n```\nhy_token      宿主 .tencent.com      ← 元宝的，却写在 yiyan 的清单里\nds_session_id 宿主 chat.deepseek.com ← deepseek 的，却写在 kimi 的清单里\n```\n\n后果与 N148 方向相反，是**假阳性**：`staticHas` 会因**别的站登录着**而变真 ⇒ 判 `[present]` ⇒ `waitUseful: false` ⇒ **不喊人扫码** ⇒ 该站实际已掉线，流程却既不喊人也不报错，一直等到超时。\n\n方向不同但病根一样：**「凭据在不在」这个判断，被不成立的观测口喂了数据。**",
+      "fix": "清单收缩到**这一站看得见**的名字：`yiyan: [\"BDUSS\"]`、`kimi: [\"HMACCOUNT\"]`（各留注释写明为什么去掉、以及去掉后靠什么判）。新增守护「每个凭据名都得能被对应平台看到」：cookie 宿主（去前导点）必须是平台 hostname 的同域后缀，否则浏览器压根不会发它。变异锚：把 `hy_token` 加回 yiyan ⇒ 守护必须转红（已验，5/5 全杀）。",
+      "detail": "发现方式：写了一个宿主可见性探针（`readCookieFingerprint()` × `PLATFORM_CREDENTIALS` × `PLATFORMS.hostnames`），一次跑出两条：\n```\nyiyan/hy_token:      ✗ 只在 .tencent.com，到不了 yiyan.baidu.com / wenxin.baidu.com\nkimi/ds_session_id:  ✗ 只在 chat.deepseek.com，到不了 kimi.com / kimi.moonshot.cn\n```\n其余全部 ok（`BDUSS` 在 `.baidu.com` 对 yiyan 有效、`hy_token` 对 yuanbao 有效、`Oasis-*` 对 stepfun 有效、`chatglm_*` 对 chatglm 有效、`ds_session_id` 对 deepseek 有效）。\n\n⚠️ 三条如实标注的缺口：\n① `yuanbao: yb_token / yb_user_id` 与 `kimi: HMACCOUNT` 现在是**未观测**状态（本机 profile 里没有这些 cookie）⇒ 守护判不了，有效性无法复核。已在清单注释里写明「下次去真机核一遍」，不假装验过。\n② 这条守护依赖本机 Chrome profile 才能读到 cookie 宿主；没有 profile 时**显式 `t.skip()`**，不是静默 return —— 静默通过会让「守护不存在」看起来像「守护绿了」。\n③ 只按**宿主作用域**判，不判「这个 cookie 到底是不是凭据」。真正的凭据语义仍要靠 auth-surface 工件 + 人读。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/login-credential-verdict.mjs",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

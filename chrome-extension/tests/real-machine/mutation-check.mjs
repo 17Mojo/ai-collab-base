@@ -2878,6 +2878,18 @@ const MUTATIONS = [
     testFile: "real-machine/login-credential-verdict.test.mjs",
     expectTest: "HttpOnly 的凭据：present 空也判",
   },
+  {
+    name: "yiyan 的清单又混进元宝的 `hy_token`（别的站登录着就判 yiyan 有凭据）",
+    why:
+      "`hy_token` 的宿主是 `.tencent.com`，浏览器不会把它发给 `yiyan.baidu.com`。" +
+      "混进来 ⇒ `staticHas` 因**元宝**登录而变真 ⇒ 判「凭据在」⇒ `waitUseful:false` ⇒" +
+      " yiyan 实际掉线也不喊人扫码 ⇒ 干等到超时。这是假阳性方向。",
+    target: "real-machine/login-credential-verdict.mjs",
+    find: '  yiyan: ["BDUSS"],',
+    replace: '  yiyan: ["BDUSS", "hy_token"],',
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "每个凭据名都得能被对应平台",
+  },
 ];
 
 /**
