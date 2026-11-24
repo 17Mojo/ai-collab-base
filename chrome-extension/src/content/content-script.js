@@ -920,6 +920,15 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
           messageCount: currentCount,
           content,
           duration: Date.now() - startTime,
+          // ★ 基准随成功信封一起交出去（2026-11-24 加）。
+          //
+          // 超时分支本来就挂了这两个值（上面 reject 那段），但**成功**分支
+          // 一直没挂。而「拿到内容了、只是内容太短」这个失败恰恰发生在
+          // **成功分支返回之后**（后台的 assertUsableAIContent）——
+          // 那时后台要续等，却拿不到发送前的基准 ⇒ 只能就地快照 ⇒
+          // 快照里已经包含那条短回复 ⇒ countGrew 恒 false ⇒ 白等满整个窗口。
+          baselineCount: initialCount,
+          baselineContent: initialContent,
         });
       }
     }, 500);

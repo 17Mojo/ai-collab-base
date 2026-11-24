@@ -2669,6 +2669,80 @@ const MUTATIONS = [
     testFile: "run-history.test.mjs",
     expectTest: "★ summary 要说清",
   },
+
+  // ── 短回复失败**不许重发**（2026-11-24 元宝真机，红线）─────────────
+  //
+  // 现场：冒烟包 1 步 AI，AI 答得完全正确（22 字），但默认阈值 50 判它
+  // 「流式开头碎片」⇒ 断言抛裸 Error（无 code）⇒ 兜底 RETRY ⇒ **同一句话发了 4 遍**
+  // ⇒ 用户的会话里留下 4 条一模一样的提问（探针实测 4 问 4 答）。
+  //
+  // 这一节守的就是「重发」这个**确定的副作用**。它特别难在单测里看见：
+  // 每条断言都可以是对的（「Pack 失败了」是对的），只有「发了几个 SEND_TO_AI」
+  // 才看得出来。
+  {
+    name: "短回复：错误码映射被删（退回 RETRY ⇒ 同一句话再发 3 遍）",
+    why:
+      "这一行是「续等」与「重发」的唯一分界。删掉它，failureStrategy 落到兜底 RETRY，" +
+      "而 RETRY 对 AI 步骤的含义就是**把同一句提示词再发一次** —— " +
+      "真机上这会往用户的会话里灌重复提问、烧额度，而单测里「Pack 失败了」仍然成立。",
+    target: "src/utils/retry-policy.js",
+    find: 'if (error.code === "AI_CONTENT_TOO_SHORT") return FAILURE_STRATEGY.RESUME_WAIT;',
+    replace: 'if (false) return FAILURE_STRATEGY.RESUME_WAIT;',
+    testFile: "short-reply-no-resend.test.mjs",
+    expectTest: "★★ 真 EXECUTE_PACK：短回复失败后不许重发（SEND_TO_AI 恰好 1 次）",
+  },
+  {
+    name: "短回复：断言不挂错误码（映射再对也没有东西可映射）",
+    why:
+      "缺陷的原始形态：`assertUsableAIContent` 抛一个**裸 Error**。" +
+      "此时上面的映射写得再对也不会生效 —— 没有 code 可匹配。" +
+      "两处必须各有一条锚，否则「映射表对了」会掩盖「错误根本没带码」。",
+    target: "src/background/pack-executor.js",
+    find: "  error.code = AI_CONTENT_TOO_SHORT_CODE;",
+    replace: "  // error.code 被删",
+    testFile: "short-reply-no-resend.test.mjs",
+    expectTest: "★★ 真 EXECUTE_PACK：短回复失败后不许重发（SEND_TO_AI 恰好 1 次）",
+  },
+  {
+    name: "短回复：续等次数上限被拆（白等 3 个窗口）",
+    why:
+      "去掉上限后，一次「站点就答这么短」的失败会连着续等 3 次、每次一个完整超时窗口。" +
+      "结论仍然是对的（确实失败了），但用户要盯着进度条空等十几分钟，" +
+      "而这条路径本来只需要等一次就能分辨「是碎片」还是「就这长度」。",
+    target: "src/background/pack-executor.js",
+    find: "  error.maxResumeAttempts = 1;",
+    replace: "  // error.maxResumeAttempts 被删",
+    testFile: "short-reply-no-resend.test.mjs",
+    expectTest: "★★ 真 EXECUTE_PACK：短回复失败后不许重发（SEND_TO_AI 恰好 1 次）",
+  },
+  {
+    name: "短回复：成功信封不递基准条数（续等必然拿不到基准）",
+    why:
+      "内容脚本不往外递 baselineCount ⇒ 后台续等时只能抛 RESUME_WAIT_NO_BASELINE ⇒ " +
+      "「太短」这种本来可救的失败变成不可救。" +
+      "注意这条是**静态**锚：所有本地用例的 tabs 回话都是测试台伪造的，" +
+      "伪造的回话里当然有 baselineCount ⇒ 生产代码有没有递，跑测试永远看不出来。",
+    target: "src/content/content-script.js",
+    find: "          baselineCount: initialCount,",
+    replace: "          // baselineCount 被删",
+    testFile: "short-reply-no-resend.test.mjs",
+    expectTest: "★ 内容脚本的成功信封必须带回 baselineCount",
+  },
+  {
+    name: "冒烟包：删掉 min_output_length（产品自带的第一次自检永远红）",
+    why:
+      "冒烟包让 AI「只回复一句话」，预期回复 22 字；默认阈值 50 ⇒ 必然失败。" +
+      "而它是**外部用户第一次试用**走的那条路：第一步就红，" +
+      "用户无法判断是扩展坏了还是自己的站点坏了。",
+    target: "packs/examples/external-user-smoke.json",
+    // ⚠️ 第一版把值改成 0，变异**存活**了 —— 因为 `isUsableAIContent(x, 0)`
+    //    仍然为真（阈值 0 等于没有闸门）。所以变异必须删掉**字段**，
+    //    而不是把它的数值调小：要验的是「这个字段在不在」，不是「值多大」。
+    find: '        "config": {\n          "min_output_length": 10\n        },',
+    replace: '        "config": {},',
+    testFile: "short-reply-no-resend.test.mjs",
+    expectTest: "★ 冒烟包必须声明 min_output_length",
+  },
 ];
 
 /**

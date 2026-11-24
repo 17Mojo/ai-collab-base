@@ -598,3 +598,109 @@ gate:pack-select         PASS
 > 换句话说：**能不提权就验的那部分，已经用真代码验完了**；
 > 剩下一段需要真实站点，而那一段的判据本来就在另一份证据里。
 
+
+## §14 真实 AI 站点执行段（§9 第 1 条，本轮已做）
+
+§13.7 里我把这一段标成「本轮不做」，理由是「要逐站授权」+「证据已经足够」。
+用户随后明确授权，于是补做——而它一跑就撞出两条真缺陷，**说明「证据已经足够」那个判断是错的**：
+`RMR-2026-11-11-03.json` 证明的是「AI 站点能跑通」，证明不了
+「**执行器在失败时的处置方式**是对的」。后者只有真机 + 真失败才看得见。
+
+### 14.1 怎么跑的
+
+```bash
+PRECHECK=1 node tests/real-machine/l2-platform-auto.mjs     # 四站勘察
+PLATFORM=yuanbao PACK_PATH=../packs/examples/external-user-smoke.json \
+  node tests/real-machine/l2-platform-auto.mjs              # 冒烟包真发
+```
+
+勘察结果（`chrome-extension/.runtime/evidence/precheck-2026-11-24.json`）：
+yuanbao / yiyan / deepseek 拿到账号信号；**chatglm 是 `accountUnverified`**
+（已登录但取不到账号信号），按既有规则不能登记为登录证据。
+
+### 14.2 第一跑就跑了错的 Pack（N139：PACK_ID 写死）
+
+`PACK_PATH=external-user-smoke.json` 的结果是：**导入**冒烟包、**执行**小红书 8 步 Pack，
+7 次真实发送，而 `expectedSends` 按冒烟包算成 1 ⇒ 回执 `matchesExpected: false`。
+
+我当场把它读成了「页面重复发送」——**那是假警报**。真实的因果链是：
+脚本里两个来源（`PACK_PATH` 导入 / `PACK_ID` 执行）不一致，而 `PACK_ID` 是字面量。
+修法是把单一事实源收到 `PACK_PATH` 里读 `metadata.pack_id`，并把来源记进回执。
+修好后同一个字段立刻变成 `matchesExpected: true`。
+
+### 14.3 第二跑：AI 答对了，我们判它错，然后**把同一句话发了 4 遍**（N137 / N138）
+
+冒烟包的 prompt 是「请只回复这一句话：你好，Prompt Pack 冒烟自检通过。」——正确答案 22 字。
+默认闸门 `MIN_AI_CONTENT_LENGTH_DEFAULT = 50` ⇒ 判「流式开头碎片」⇒ 失败。
+
+两个读数当时自相矛盾：回执说 `tally.button = 4`，而截图里只看见 1 问 1 答。
+于是写了一个**只读探针**（`.runtime/probe-yuanbao-thread.mjs`）打开那条会话数气泡：
+
+```
+hits = 8 条叶子元素  ⇒ 4 问 4 答，问句一字不差、答句也一字不差
+y: 15 / 207 / 399 / 591   ← 四组，间距 192px，整齐得刺眼
+```
+
+**4 问 4 答。** 截图只看见 1 组是因为视口只截到第一屏。
+
+根因是**三处都对、合起来错**：
+
+| 环节 | 它做的事 | 单看是否合理 |
+|---|---|---|
+| `assertUsableAIContent` | 正文 22 < 50 ⇒ 抛错 | 合理（碎片闸门是 2026-11-04 千问实锤后才加的） |
+| 该错误**没有 code** | `failureStrategy()` 落到兜底 `RETRY` | 合理（兜底本来就该重试） |
+| `RETRY` 对 AI 步骤 | = 重新 `SEND_TO_AI` | 合理（「这次没成再来一次」） |
+
+合起来：**一条正确的 22 字回复 ⇒ 会话里 4 条重复提问 + 烧 4 倍额度。**
+
+### 14.4 修法与 before / after
+
+修法两条，互相独立、各有各的守卫：
+
+1. **给失败一个码**：`AI_CONTENT_TOO_SHORT` ⇒ 归 `RESUME_WAIT`（与超时同档：
+   能取到内容就说明**消息已经发出去了**）⇒ 续等同一个会话，**不重发**。
+   续等上限压到 1 次——一次足够分辨「是碎片」还是「站点就答这么短」。
+   顺带把内容脚本的**成功信封**补上 `baselineCount`：此前只有超时分支带了基准，
+   而「太短」发生在成功分支之后，续等会就地快照 ⇒ `countGrew` 恒 false ⇒ 白等满一个窗口。
+2. **冒烟包声明 `config.min_output_length: 10`**：不是放宽闸门，是按步骤声明预期
+   （同一个仓的 `xiaohongshu_knowledge_creator.json` 早就这么写了）。
+
+| 读数 | before | after |
+|---|---|---|
+| `tally.button` | **4** | **1** |
+| `matchesExpected` | false | **true** |
+| 状态 | failed | **completed** |
+| 耗时 | 42.7 s | **9.9 s** |
+| 会话气泡 | **4 问 4 答** | **1 问 1 答** |
+| 产物 | 无 | `ai_reply` 22 字 |
+
+证据：`evidence/L2-yuanbao-smoke-resend-before-after-2026-11-24.json`。
+设置页执行历史里这两条并排躺着（`失败 · 42.7 秒` / `成功 · 9.9 秒`）——
+**4 倍耗时就是「发了 4 次」的指纹**，谁都能一眼看出来。
+
+### 14.5 门禁
+
+```
+npm test                1074/1074（+12：短回复一组 9 条 + 冒烟包相关）
+lint                    0
+gate:ax / gate:a11y      PASS（五页拦截 0 / 违规 0）
+gate:geometry            PASS 0 条
+gate:pack-select         PASS
+变异                    本轮 5/5 杀死（映射 / 挂码 / 续等上限 / 基准外递 / 冒烟包字段）
+真机                    元宝冒烟包 1 次发送、成功、22 字产物
+台账                    139 条 = 137 closed + 2 wontfix + 0 open（新增 N137 / N138 / N139）
+```
+
+变异里有一条**自我纠正**值得记：冒烟包那条锚第一版是「把 10 改成 0」，**存活了**——
+因为 `isUsableAIContent(x, 0)` 恒真（阈值 0 等于没有闸门）。改成删掉**字段**才杀死。
+说明「调小数值」和「删掉字段」是两种不同的变异，别用前者冒充后者。
+
+### 14.6 这一段的边界（如实写）
+
+- 只跑了**元宝**一站。yiyan / deepseek 的勘察通过但本轮没跑，chatglm 账号信号取不到。
+  一站跑通不等于四站跑通；§14.3 的缺陷是**平台无关**的（在后台，不在站点适配器上），
+  所以它的修法对四站同样成立，但「四站都只发 1 次」这句话**本轮没有证据**。
+- 那个被灌了 4 条重复提问的会话**留在用户真实的元宝账号里**。我没有删——
+  删用户会话不是我该做的事，也不该由自动化代劳。
+- 探针第一次的截图/JSON 落在固定路径，被第二次运行覆盖了；第一次的 `hits` 原文
+  已逐条抄进 before/after 证据文件，并在那里如实标注「截图缺失」。

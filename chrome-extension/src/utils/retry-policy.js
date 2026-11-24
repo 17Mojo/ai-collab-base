@@ -89,6 +89,17 @@ export function failureStrategy(error) {
   if (error.notRetryable === true) return FAILURE_STRATEGY.FAIL;
 
   // 1. 语义优先：有错误码就只信错误码
+  //
+  // ★ 「取回的正文太短」（2026-11-24 元宝真机实证）与**超时**同档：
+  //   能取到内容 ⇒ 消息**已经发出去了**，页面也刷新出了新正文，
+  //   只是我们判它「不像完整回复」（短于 min_output_length）。
+  //   旧行为：这个断言抛裸 Error（无 code）⇒ 落到兜底 RETRY ⇒ 重发 3 次
+  //   ⇒ 会话里留下 4 条一模一样的提问（真机实测 4 问 4 答、tally.button=4）。
+  //   ⇒ 现在归 RESUME_WAIT：续等同一个会话，**不许重发**。
+  //
+  //   字面量与 wait-policy 的 AI_CONTENT_TOO_SHORT_CODE 一致（不 import 是为了
+  //   让这个模块保持零依赖——它是所有失败分流的唯一入口，被到处 import）。
+  if (error.code === "AI_CONTENT_TOO_SHORT") return FAILURE_STRATEGY.RESUME_WAIT;
   if (error.code === RESPONSE_TIMEOUT_CODE) return FAILURE_STRATEGY.RESUME_WAIT;
 
   // 2. 确定性的配置类失败：重试只是白等

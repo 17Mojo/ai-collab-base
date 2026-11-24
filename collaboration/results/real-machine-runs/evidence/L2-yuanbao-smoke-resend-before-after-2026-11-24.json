@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-11-24T11:20:00Z",
+  "platform": "yuanbao",
+  "pack": "外部用户冒烟包（1 步 AI，让 AI 只复述一句话）",
+  "why": "同一平台、同一 Pack、同一构建来源，唯一变量 = 是否给「正文太短」挂错误码（决定失败后是重发还是续等）",
+  "before": {
+    "packId": "external-user-smoke",
+    "tally": {
+      "button": 4,
+      "enter": 0,
+      "total": 4,
+      "since": "2026-11-24T10:48:10.185Z",
+      "sinceAgeMs": 42411,
+      "expectedSends": 1,
+      "matchesExpected": false
+    },
+    "status": "failed",
+    "success": false,
+    "error": "Step step_1_echo failed: 标签页 1785710647取回的 AI 回复不可用（长度 22 < 50）：回复多半还没生成完就被取走（流式开头碎片）。请重试；若反复出现，说明该站点的「生成中」信号没被认出来。",
+    "duration_ms": 42713,
+    "aiReplyLen": 0,
+    "conversationProbe": {
+      "questionBubbles": 4,
+      "replyBubbles": 4,
+      "totalHits": 8,
+      "rawHits": [
+        {
+          "text": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+          "y": 15,
+          "cls": "hyc-content-text"
+        },
+        {
+          "text": "你好，Prompt Pack 冒烟自检通过。",
+          "y": 87,
+          "cls": "ybc-p"
+        },
+        {
+          "text": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+          "y": 207,
+          "cls": "hyc-content-text"
+        },
+        {
+          "text": "你好，Prompt Pack 冒烟自检通过。",
+          "y": 279,
+          "cls": "ybc-p"
+        },
+        {
+          "text": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+          "y": 399,
+          "cls": "hyc-content-text"
+        },
+        {
+          "text": "你好，Prompt Pack 冒烟自检通过。",
+          "y": 471,
+          "cls": "ybc-p"
+        },
+        {
+          "text": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+          "y": 591,
+          "cls": "hyc-content-text"
+        },
+        {
+          "text": "你好，Prompt Pack 冒烟自检通过。",
+          "y": 663,
+          "cls": "ybc-p"
+        }
+      ],
+      "note": "只读探针打开那条会话数气泡：8 条叶子元素 = 4 问 4 答，问句一字不差、答句也一字不差。",
+      "evidenceCaveat": "⚠️ 该次探针的截图/JSON 落的是固定路径，第二次运行把它覆盖了。上面的 rawHits 是第一次运行的 stdout 原文，逐条留在这里当证据；截图缺失这件事如实记下，不假装有。"
+    }
+  },
+  "after": {
+    "packId": "external-user-smoke",
+    "tally": {
+      "button": 1,
+      "enter": 0,
+      "total": 1,
+      "since": "2026-11-24T11:13:10.017Z",
+      "sinceAgeMs": 9512,
+      "expectedSends": 1,
+      "matchesExpected": true
+    },
+    "status": "completed",
+    "success": true,
+    "error": null,
+    "duration_ms": 9861,
+    "aiReplyLen": 22,
+    "conversationProbe": {
+      "questionBubbles": 1,
+      "replyBubbles": 1,
+      "note": "同一条会话探针：hits 共 3 条 = 侧栏 1 条标题 + 1 问 + 1 答",
+      "evidence": "chrome-extension/.runtime/shots/run-history/yuanbao-thread-probe.png",
+      "rawHits": [
+        {
+          "text": "Prompt Pack 冒烟自检通过",
+          "y": 278,
+          "cls": "yb-recent-conv-list__item-name"
+        },
+        {
+          "text": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+          "y": 86,
+          "cls": "hyc-content-text"
+        },
+        {
+          "text": "你好，Prompt Pack 冒烟自检通过。",
+          "y": 158,
+          "cls": "ybc-p"
+        }
+      ],
+      "totalHits": 3
+    }
+  },
+  "readings": {
+    "sendsBefore": 4,
+    "sendsAfter": 1,
+    "durationBefore_s": 42.7,
+    "durationAfter_s": 9.9,
+    "ratio": "≈4.3×（发 4 次 vs 发 1 次；42.7s vs 9.9s）",
+    "historyPanelShows": "设置页执行历史里并排两条：失败 42.7 秒 / 成功 9.9 秒 —— 4 倍耗时就是「发了 4 次」的指纹"
+  }
+}

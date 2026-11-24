@@ -4,6 +4,7 @@
  */
 
 import {
+  AI_CONTENT_TOO_SHORT_CODE,
   MIN_AI_CONTENT_LENGTH_DEFAULT,
   isUsableAIContent,
 } from "../utils/wait-policy.js";
@@ -263,7 +264,7 @@ function assertAIStepSucceeded(response, targetTabId) {
  * @param {number|null} targetTabId - 目标标签页（null = 广播）
  * @throws {Error} 内容为空或短于阈值时抛出
  */
-function assertUsableAIContent(content, step, targetTabId) {
+function assertUsableAIContent(content, step, targetTabId, baseline = {}) {
   const minLen = step?.config?.min_output_length ?? MIN_AI_CONTENT_LENGTH_DEFAULT;
   if (isUsableAIContent(content, minLen)) return;
 
@@ -272,11 +273,31 @@ function assertUsableAIContent(content, step, targetTabId) {
     targetTabId === null || targetTabId === undefined
       ? "页面"
       : `标签页 ${targetTabId}`;
-  throw new Error(
+  const error = new Error(
     `${where}取回的 AI 回复不可用（长度 ${text.length} < ${minLen}）：` +
       "回复多半还没生成完就被取走（流式开头碎片）。" +
-      "请重试；若反复出现，说明该站点的「生成中」信号没被认出来。",
+      "正在同一个会话里继续等（不会重发）；若反复出现，说明该站点的" +
+      "「生成中」信号没被认出来，或者这一步本来就该声明更小的 min_output_length。",
   );
+  // ★★ 必须挂码（2026-11-24 元宝真机实证）。
+  //
+  // 不挂码的后果不是「少一条信息」，而是**行为错**：failureStrategy() 落到
+  // 兜底 RETRY ⇒ 重发 3 次 ⇒ 会话里 4 条一模一样的提问。
+  // 这个错误的语义与 Response timeout 同档：**已经发出去了**（页面有新正文），
+  // 只是内容不像完整回复 ⇒ 续等，不重发。
+  error.code = AI_CONTENT_TOO_SHORT_CODE;
+  // 续等要用**发送前**的基准。附着不上的话，续等会就地快照一次
+  // （基准里已经包含那条短回复）⇒ countGrew 恒 false ⇒ 白等满一整个窗口。
+  if (Number.isInteger(baseline.baselineCount)) {
+    error.baselineCount = baseline.baselineCount;
+  }
+  if (typeof baseline.baselineContent === "string") {
+    error.baselineContent = baseline.baselineContent;
+  }
+  // 续等**一次**为上限：一次足够分辨「是碎片」还是「站点就答这么短」。
+  // 再等下去只是白等——而白等的代价是用户看着进度条不动几分钟。
+  error.maxResumeAttempts = 1;
+  throw error;
 }
 
 /**
@@ -844,12 +865,24 @@ class PackExecutor {
       if (resumeOnly && execution.targetTabId == null) {
         // 广播投递：不知道该让哪一个页面续等。
         // 宁可失败，也不重发——重发是**确定的**副作用，等不到只是慢。
+        //
+        // ⚠️ 措辞不能说「超时后不重发」（2026-11-24 改）：走这条分支的
+        //   不只是超时，还有「正文太短」——它压根没有超时，写「超时后」
+        //   会让人以为上一步是等不到，排查方向立刻偏。
         stepResult.error =
-          `${error.message}（超时后不重发：重发会在会话里留下重复提问。` +
+          `${error.message}（**不重发**：重发会在会话里留下重复提问。` +
           "本次是广播投递，后台不知道该让哪一个页面续等——" +
           "请让扩展精确投递到目标标签页后重试。）";
       } else if (retryable) {
-        const retries = step.retries || this.options.maxRetries;
+        // 续等与重发的次数**不该一样**：重发是「这次没成，再来一次」，
+        // 每次都在会话里多一条提问；续等只是「接着等同一个回复」，
+        // 次数多了纯白等。所以允许错误自己收紧上限（`maxResumeAttempts`）。
+        // 目前只有「正文太短」用它——一次足够分辨「是碎片」还是「站点就这么短」。
+        const attemptCap = step.retries || this.options.maxRetries;
+        const retries =
+          resumeOnly && Number.isInteger(error.maxResumeAttempts)
+            ? Math.max(1, Math.min(attemptCap, error.maxResumeAttempts))
+            : attemptCap;
         for (let i = 0; i < retries; i++) {
           try {
             await this._delay(this.options.retryDelay);
@@ -1009,7 +1042,13 @@ class PackExecutor {
       // 上面的「无法把提示词发到标签页」再包一层，读起来像消息没送到。
       assertAIStepSucceeded(response, targetTabId);
       const content = response?.result?.content ?? "";
-      assertUsableAIContent(content, step, targetTabId);
+      // 基准随成功信封一起回来（2026-11-24 加）：没有它，下面的
+      // assertUsableAIContent 抛错时就带不出「发送前的条数」，
+      // 续等只能就地快照 ⇒ countGrew 恒 false ⇒ 白等满一整个超时窗口。
+      assertUsableAIContent(content, step, targetTabId, {
+        baselineCount: response?.result?.baselineCount,
+        baselineContent: response?.result?.baselineContent,
+      });
       return content;
     }
 
@@ -1021,7 +1060,10 @@ class PackExecutor {
     });
     assertAIStepSucceeded(response, null);
     const content = response?.result?.content ?? "";
-    assertUsableAIContent(content, step, null);
+    assertUsableAIContent(content, step, null, {
+      baselineCount: response?.result?.baselineCount,
+      baselineContent: response?.result?.baselineContent,
+    });
     return content;
   }
 
@@ -1177,7 +1219,9 @@ class PackExecutor {
     });
     assertAIStepSucceeded(response, targetTabId);
     const content = response?.result?.content ?? "";
-    assertUsableAIContent(content, step, targetTabId);
+    // 续等回来的正文还要过同一道长度闸（碎片可能续等之后仍是碎片）。
+    // 基准照传：再失败时错误里仍带着「发送前」的数，语义依然是「可续等」。
+    assertUsableAIContent(content, step, targetTabId, { baselineCount, baselineContent });
     return content;
   }
 

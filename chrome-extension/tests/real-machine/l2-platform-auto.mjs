@@ -106,7 +106,39 @@ const LOGIN_WAIT = Number(process.env.LOGIN_WAIT || 15);
  * ⇒ 宽限 6 轮（30 秒）足够覆盖站点跳转。
  */
 const PRESENT_GRACE_ROUNDS = Number(process.env.PRESENT_GRACE_ROUNDS || 6);
-const PACK_ID = "xiaohongshu-knowledge-creator";
+
+/**
+ * 要执行的 Pack id。
+ *
+ * ## 2026-11-24 修：这里以前写死 `"xiaohongshu-knowledge-creator"`
+ *
+ * 于是 `PACK_PATH` 只影响两件事 —— 导入哪个文件、`expectedSends` 按谁的步骤算 ——
+ * 而**真正执行的是写死那个 id**。实测代价（当天真机）：
+ *
+ *   PACK_PATH=packs/examples/external-user-smoke.json
+ *   ⇒ 导入结果 imported:["external-user-smoke"]
+ *   ⇒ 实际执行 xiaohongshu-knowledge-creator（8 步、7 次真实发送）
+ *   ⇒ 我还以为只发了 1 条
+ *
+ * 更坏的读数在回执里：`tally.expectedSends` 按**冒烟 Pack**算成 1，
+ * 而实际发了 7 次 ⇒ `matchesExpected: false`。这个字段本来是给
+ * 「多发/漏发」用的——**一个配置口误就被读成「页面重复发送」**，
+ * 正是本项目最怕的假警报。
+ *
+ * ⇒ 现在单一事实源：**从 PACK_PATH 的文件里读 `metadata.pack_id`**。
+ *   读不到（文件坏了 / 没有这个字段）才回落到出厂 id，并记进回执。
+ */
+const PACK_ID_FALLBACK = "xiaohongshu-knowledge-creator";
+const PACK_ID_SOURCE = (() => {
+  try {
+    const id = JSON.parse(readFileSync(PACK_PATH, "utf8"))?.metadata?.pack_id;
+    if (id) return { id, source: "metadata.pack_id", path: PACK_PATH };
+  } catch (error) {
+    return { id: PACK_ID_FALLBACK, source: `fallback（解析失败：${error.message}）`, path: PACK_PATH };
+  }
+  return { id: PACK_ID_FALLBACK, source: "fallback（文件里没有 metadata.pack_id）", path: PACK_PATH };
+})();
+const PACK_ID = PACK_ID_SOURCE.id;
 
 const COMPOSER =
   'textarea, div[contenteditable="true"], div[data-slate-editor="true"], [role="textbox"], [contenteditable="true"]';
@@ -650,6 +682,9 @@ async function runOne(context, extId, spec, platformPolicy) {
     platform: spec.id,
     platformUrl: spec.url,
     packId: PACK_ID,
+    // 执行的 id 与「按哪个文件算 expectedSends」必须是同一个来源，
+    // 否则回执里的 matchesExpected 会替一次配置口误背锅（见 PACK_ID 注释）
+    packIdSource: PACK_ID_SOURCE,
     packPath: PACK_PATH,
     packVariant: PACK_VARIANT,
     platformPolicy: platformPolicy || null,

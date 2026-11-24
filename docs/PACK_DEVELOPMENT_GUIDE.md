@@ -65,6 +65,29 @@ A Pack is a JSON file defining:
 |  | Multi-output merge |  |
 |  | Performance tracking |  |
 
+### 短回复步骤：声明 `min_output_length`
+
+执行器对 AI 步骤的正文有一道**长度闸门**（默认 50 字，`MIN_AI_CONTENT_LENGTH_DEFAULT`），
+用来挡住「流式开头碎片」冒充完整回复。所以**如果这一步要的是短产出**——
+一句话开场白、一句标语、一句回声——必须在步骤上显式声明下限：
+
+```json
+{
+  "id": "step_echo",
+  "type": "ai",
+  "prompt_template": "请只回复这一句话：你好，Prompt Pack 冒烟自检通过。",
+  "config": { "min_output_length": 10 }
+}
+```
+
+**不声明会发生什么**（2026-11-24 元宝真机实证，台账 N137/N138）：
+AI 答得完全正确（22 字），闸门判它「太短」⇒ 这一步失败。
+更坏的是失败之后执行器会**在同一个会话里继续等**（不会重发），
+而如果那一步本来就不该等，你只会看到一个「明明答对了却失败」的红色步骤。
+
+反面参考：`packs/examples/xiaohongshu_knowledge_creator.json` 的 `step_2_hook` 声明了
+`min_output_length: 15`；`packs/examples/external-user-smoke.json` 声明了 `10`。
+
 ## Branches
 
 Add conditional logic to workflow:

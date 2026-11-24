@@ -2772,6 +2772,69 @@
         "chrome-extension/tests/_archive/content-script-legacy.js"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N137",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "「取回的正文太短」被判失败后**重发**：一次运行把同一句话发了 4 遍",
+      "reader": "所有用短回复 Pack 的人 —— 尤其是第一次试用就跑冒烟包的外部用户：他的会话里会凭空多出 4 条一模一样的提问，而他只是点了一次「运行」。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js:assertUsableAIContent（原先抛裸 Error，无 code）",
+        "chrome-extension/src/utils/retry-policy.js:failureStrategy（无 code ⇒ 兜底 RETRY）",
+        "chrome-extension/src/background/pack-executor.js:_executeStep（RETRY 对 AI 步骤 = 重新 SEND_TO_AI）"
+      ],
+      "impact": "缺陷链是三段拼起来的，任何一段单看都「合理」：① 长度闸门判「太短」；② 错误没有 code ⇒ 分流落到兜底 RETRY；③ RETRY 对 AI 步骤的含义是**再发一次同一句提示词**。真机（元宝 2026-11-24）实测后果：回执 tally.button=4、耗时 42.7s、会话里 4 问 4 答一字不差。也就是说「判错一次」的代价不是多一条日志，而是**往用户的会话里灌重复提问并烧 4 倍额度**。",
+      "fix": "给这个失败一个错误码 `AI_CONTENT_TOO_SHORT`，在 failureStrategy 里映射为 RESUME_WAIT（与 Response timeout 同档：消息已经发出去了，页面也刷出了新正文）；续等上限压到 1 次（`error.maxResumeAttempts = 1`），一次足够分辨「是碎片」还是「站点就答这么短」。同时把**发送前**的 baselineCount/baselineContent 一路带下来（内容脚本的成功信封此前不带，续等会就地快照 ⇒ countGrew 恒 false ⇒ 白等满一个窗口）。",
+      "detail": "为什么归「续等」而不是「直接失败」：理论上限是「这条回复其实就是完整的」。但碎片才是这条闸门存在的原因（2026-11-04 千问 8 步全绿而产物是 7 段碎片），所以两边都要照顾——续等一次既不重发（零副作用），又能救回真碎片。\n\nbefore/after（同平台、同 Pack、同构建来源，唯一变量就是这一处映射）：\n  before：tally.button=4 · 42.7s · failed · 会话 4 问 4 答\n  after ：tally.button=1 ·  9.9s · completed · 会话 1 问 1 答 · ai_reply 22 字\n证据：collaboration/results/real-machine-runs/evidence/L2-yuanbao-smoke-resend-before-after-2026-11-24.json\n\n变异 3 条全部杀死（删映射 / 断言不挂码 / 拆续等上限）。",
+      "resolved_by": [
+        "chrome-extension/src/utils/wait-policy.js",
+        "chrome-extension/src/utils/retry-policy.js",
+        "chrome-extension/src/background/pack-executor.js",
+        "chrome-extension/src/content/content-script.js",
+        "chrome-extension/tests/short-reply-no-resend.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N138",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "产品自带的冒烟包永远不可能通过：它要 22 字，闸门要 50 字",
+      "reader": "照《第一次试用指南》走第 5 步的每一个新用户。这一步就是「确认链路通了」，而它必然红。",
+      "where": [
+        "packs/examples/external-user-smoke.json:workflow.steps[0]（原先没有 config.min_output_length）",
+        "chrome-extension/src/utils/wait-policy.js:MIN_AI_CONTENT_LENGTH_DEFAULT = 50"
+      ],
+      "impact": "冒烟包的 prompt 是「请只回复这一句话：你好，Prompt Pack 冒烟自检通过。」—— 正确答案就是 22 字。而默认闸门是 50 字，于是**答对了也判失败**。更坏的是它叠在 N137 上：不仅红，还会重发 4 遍。外部用户第一次用就撞上「自检失败」，无法判断是扩展坏了、站点坏了、还是自己操作错了。",
+      "fix": "给那一步显式声明 `config.min_output_length: 10`。这不是放宽闸门，是**按步骤声明预期**——同一个包里 `xiaohongshu_knowledge_creator.json` 的 step_2_hook 早就这么写了（min_output_length: 15），冒烟包只是漏了。",
+      "detail": "守了两条：① 冒烟包必须声明这个字段且真机那句 22 字回复能过；② 反证——同一句回复在默认 50 下**确实**被判失败（证明这个字段是承重的，不是装饰）。\n变异第一版把值改成 0，**存活**了：`isUsableAIContent(x, 0)` 恒真（阈值 0 等于没有闸门）。改成删掉**字段**才杀死 —— 这条自我纠正记在 mutation-check 的注释里。",
+      "resolved_by": [
+        "packs/examples/external-user-smoke.json",
+        "chrome-extension/tests/short-reply-no-resend.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N139",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "真机脚本里 PACK_PATH 不决定执行哪个 Pack：PACK_ID 写死，于是「跑冒烟包」实际跑了 8 步小红书 Pack",
+      "reader": "看真机回执下结论的人 —— 尤其是我自己：那天我把 `matchesExpected: false` 读成了「页面重复发送」，那是一条红线级假警报。",
+      "where": [
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs（原第 109 行 `const PACK_ID = \"xiaohongshu-knowledge-creator\";`）"
+      ],
+      "impact": "同一个脚本里有两个「跑哪个 Pack」的来源：`PACK_PATH` 决定导入哪个文件，`PACK_ID` 决定执行哪个 Pack，而 `PACK_ID` 是**写死的字面量**。于是 `PACK_PATH=external-user-smoke.json` 的结果是：导入冒烟包、**执行小红书 8 步 Pack**（7 次真实发送），而 `expectedSends` 按冒烟包算成 1 ⇒ 回执 `tally.button=7 / matchesExpected:false`。这个字段本来是「多发/漏发」的信号，被配置口误喂成「页面重复发送」——正是本项目最怕的假警报形态：**它比没有信号更坏，因为它会让人去改错的地方**。",
+      "fix": "单一事实源收成一处：从 `PACK_PATH` 指向的文件里读 `metadata.pack_id`，读不到才回落到出厂 id，并把「我是从哪儿读到的」记进回执（`packIdSource: {id, source, path}`）。另加静态守卫 `tests/real-machine/l2-pack-id-source.test.mjs`（3 条）：断言不存在 `const PACK_ID = \"...\"` 字面量、断言读 PACK_PATH 附近出现 `metadata?.pack_id`、断言回执带 `packIdSource`。",
+      "detail": "修好之后立刻显形：同一次真机回执变成 `packId: external-user-smoke` / `expectedSends: 1` / `matchesExpected: true` —— 也就是说那个 `false` 从头到尾都不是「页面多发」，而是「脚本跑错了包」。\n\n变异：把派生改回写死 ⇒ 守卫转红。\n教训：**「配置项看起来生效了」与「配置项真的生效了」是两件事**；判据是「这条配置最终影响了哪个行为」，不是「我传了这个环境变量」。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs",
+        "chrome-extension/tests/real-machine/l2-pack-id-source.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

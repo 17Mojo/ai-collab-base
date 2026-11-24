@@ -30,6 +30,9 @@
         "input_fields": [],
         "output_field": "ai_reply",
         "prompt_template": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+        "config": {
+          "min_output_length": 10
+        },
         "ai_models": null,
         "parallel": false
       }
