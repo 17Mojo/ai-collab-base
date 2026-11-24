@@ -77,6 +77,7 @@ import {
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { classifyBaseline, syntaxErrorOf } from "./mutation-baseline.mjs";
 
 import { removeTree } from "./fs-remove-tree.mjs";
 
@@ -3011,40 +3012,57 @@ const MUTATIONS = [
     testFile: "real-machine/login-credential-verdict.test.mjs",
     expectTest: "每个凭据名都得能被对应平台",
   },
-];
 
-/**
- * 变异后的代码**还能不能解析**。
- *
- * 为什么必须查这一步：锚的 `find` 只截住半个语句块时，替换后文件会变成语法错误
- * ⇒ 整份测试**加载失败** ⇒ 一条断言都没跑。这种状态会被记成「存活」（更糟时
- * 记成「杀死」），而它既不是守护有洞，也不是守护有效。
- *
- * ⚠️ 不能用 `node --check <file>` 直接判：Node 22 遇到含 `export` 的文件
- * 会**静默按 CJS 跳过检查并退出 0**（实测：`export const a = {;` ⇒ exit 0）。
- * 那是个「假通过」。所以按内容分流：
- *   · 有顶层 import/export ⇒ 走 `--input-type=module --check`（stdin）
- *   · 否则                 ⇒ 走 `--check <file>`（CJS）
- *
- * @returns {string} 空串 = 能解析；否则是错误摘要
- */
-function syntaxErrorOf(targetAbs, source) {
-  const isModule = /^\s*(?:import|export)\b/m.test(source);
-  const res = isModule
-    ? // ESM：源码从 stdin 过一遍（targetAbs 此刻可能已被改名成 backup）
-      spawnSync(process.execPath, ["--input-type=module", "--check"], {
-        input: source,
-        encoding: "utf-8",
-      })
-    : // CJS：必须查**磁盘上刚写好的那份**（--check 不接受 stdin 的 CJS 模式）
-      spawnSync(process.execPath, ["--check", targetAbs], { encoding: "utf-8" });
-  if (res.status === 0) return "";
-  const first = `${res.stderr || ""}`
-    .split("\n")
-    .map((l) => l.trim())
-    .find((l) => l.startsWith("SyntaxError"));
-  return first || "（无法解析，未给出 SyntaxError 行）";
-}
+  // ── 基线判据本身（N160）────────────────────────────────────────────
+  //
+  // 这几条守的是「门禁的判据」——它们红的时候，说明门禁又在把
+  // 「证明不了任何事」说成「守护有洞」或「守护有效」。
+  {
+    name: "基线判据把「本来就红」当成「找到了」（N156 假杀死复发）",
+    why:
+      "删掉 already-red 这一判 ⇒ 一条从来就是红的测试会继续把任何变异都报成「杀死」，" +
+      "而它什么也没证明。假杀死让人放心，比假存活贵。",
+    target: "real-machine/mutation-baseline.mjs",
+    find: "  if (failed.some((n) => n.includes(expectTest))) {",
+    replace: "  if (false) {",
+    testFile: "real-machine/mutation-baseline.test.mjs",
+    expectTest: "already-red（这是假杀死制造机）",
+  },
+  {
+    name: "加载失败判据只靠「一条都没有」（文件路径那条线索被丢掉）",
+    why:
+      "模块顶层 import 失败时 TAP 里**有**一条 not ok（跟的是文件路径），" +
+      "只靠「一条都没有」会漏掉它，于是把加载失败判成「名字漂移」—— " +
+      "人照着提示去改 expectTest，越改越偏。",
+    target: "real-machine/mutation-baseline.mjs",
+    find: "  if (file && failed.some((n) => n.includes(file))) return true;",
+    replace: "  // 文件路径这条线索被丢掉",
+    testFile: "real-machine/mutation-baseline.test.mjs",
+    expectTest: "TAP 里跟的是文件路径",
+  },
+  {
+    name: "加载失败判据退回按扩展名（名字里带 .js 的用例让整份锚变无效）",
+    why:
+      "`/\\.(mjs|cjs|js)$/` 会把名叫「public/popup.js」的用例判成加载失败 ⇒ " +
+      "该文件的锚全部「无效」⇒ 假无效：真问题再也报不出来，因为门禁先把锚判死了。",
+    target: "real-machine/mutation-baseline.mjs",
+    find: "  if (file && failed.some((n) => n.includes(file))) return true;",
+    replace: "  if (failed.some((n) => /\\.(mjs|cjs|js)\\s*$/.test(n))) return true;",
+    testFile: "real-machine/mutation-baseline.test.mjs",
+    expectTest: "按扩展名判加载失败是个陷阱",
+  },
+  {
+    name: "语法自检被摘空（变异写出语法错误的文件也能「杀死」守护）",
+    why:
+      "`find` 只截半个语句块时，替换后文件根本解析不了 —— 那时红的是加载失败，" +
+      "不是断言。摘掉这一层，门禁就会把「文件坏了」记成「守护有效」。",
+    target: "real-machine/mutation-baseline.mjs",
+    find: "  const isModule = /^\\s*(?:import|export)\\b/m.test(source);",
+    replace: '  return ""; // 语法自检被摘',
+    testFile: "real-machine/mutation-baseline.test.mjs",
+    expectTest: "ESM 语法错误必须被抓到",
+  },
+];
 
 /**
  * 跑一个测试文件，解析 TAP 输出里失败/通过的测试名。
@@ -3170,39 +3188,12 @@ function main() {
   const baselineCache = new Map();
   const baselineOf = (testFile) => {
     if (!baselineCache.has(testFile)) {
-      const r = runTests(join(COPY_ROOT, testFile));
-      // 加载失败的特征：TAP 里出现的是**文件路径**而不是测试名；
-      // 或者一条 ok/not ok 都没有（模块顶层就抛了）。
-      r.loadFailure =
-        r.failed.some((n) => /\.(mjs|cjs|js)\s*$/.test(n)) ||
-        (r.passed.length === 0 && r.failed.length === 0);
-      baselineCache.set(testFile, r);
+      baselineCache.set(testFile, runTests(join(COPY_ROOT, testFile)));
     }
     return baselineCache.get(testFile);
   };
   /** 该锚在**变异之前**是否就已经失效；返回空串表示锚有效。 */
-  const anchorInvalidReason = (m) => {
-    const base = baselineOf(m.testFile);
-    if (base.loadFailure) {
-      return (
-        `（该锚无效）${m.testFile} 在**干净沙箱**里就跑不起来 —— ` +
-        "不是守护有洞，是它依赖运行位置/仓外文件（N155）"
-      );
-    }
-    if (base.failed.some((n) => n.includes(m.expectTest))) {
-      return (
-        `（该锚无效）「${m.expectTest}」**未变异时就已经是红的** —— ` +
-        "它会把任何变异都报成「杀死」，而它什么也没证明（N156）"
-      );
-    }
-    if (!base.passed.some((n) => n.includes(m.expectTest))) {
-      return (
-        `（该锚无效）${m.testFile} 里**找不到**名字含「${m.expectTest}」的通过测试 —— ` +
-        "锚点漂移或笔误，这条锚永远不会命中"
-      );
-    }
-    return "";
-  };
+  const anchorInvalidReason = (m) => classifyBaseline(baselineOf(m.testFile), m).reason;
 
   const survivors = [];
   const invalidAnchors = [];
