@@ -1,8 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-const PACK_PATH = fileURLToPath(new URL("../../packs/examples/xiaohongshu_knowledge_creator.json", import.meta.url));
+import { packsDir } from "./helpers/repo-paths.mjs";
+
+// ⚠️ 不许写成 `new URL("../../packs/...", import.meta.url)`：原位对、副本里差一层
+//    ⇒ 用例恒红 ⇒ 它的变异锚被记成「杀死」（假杀）。详见 helpers/repo-paths.mjs。
+const PACK_PATH = join(packsDir(), "examples", "xiaohongshu_knowledge_creator.json");
 
 const AI_STEP_TYPES = ["analysis", "generation", "validation", "fusion", "tracking", "ai"];
 

@@ -3176,7 +3176,7 @@
       ],
       "impact": "为 N154 补「名字必须出现在真实载体里」的守护时，第一版直接扫 `collaboration/results/.../evidence/`。\n\n平时 `node --test` **绿**。可一跑变异：\n\n```\n✗ cookie 清单里又混进 localStorage 键（N154 复发）\n    期望「…必须真的在 cookie 证据里出现过」变红，实际失败：\n    .../.mutation-tmp/tests/real-machine/credential-carrier.test.mjs\n✗ localStorage 清单里混进 cookie 名（另一个方向的放错载体）\n变异存活 2 条——守护有洞\n```\n\n报错是「实际失败：<文件路径>」而不是某条断言 —— 那不是「没红」，是**整个文件根本没跑起来**：\n`mutation-check.mjs` 只把 `tests/ tests/src/public/packs` 拷进 `.mutation-tmp/`，**不拷 `collaboration/`**\n⇒ 相对路径指向不存在的目录 ⇒ `readdirSync` 抛错。\n\n⇒ 两种误读都会发生：\n· 看「变异存活」的人以为守护写得不够严（其实是环境问题，去改断言只会越改越偏）；\n· 更危险的是**平时绿**这一层：它让人觉得「这件事已经被守住了」，而实际上它一进 CI 沙箱/换台机器/换工作目录就哑掉。\n\n**这是一类问题的通用形态**：守护的判据依赖「它在哪跑」，就不能算守护。",
       "fix": "① 证据收成**仓内快照** `tests/real-machine/fixtures/credential-carrier-snapshot.json`（只存名字、不存值），测试自包含；\n② 扫描逻辑抽成 `credential-carrier-scan.mjs`（`collectSeen()` + `--write` 生成快照），测试与生成**共用一处实现**（N151 的规矩）；\n③ 另加一条「快照不许与真实 evidence 漂移」的测试 —— 正常情况下比对、沙箱里 `t.skip()` 并说明原因，防止快照腐化成「用旧世界判新清单」；\n④ 顺带修一条假阳性：`mutation-check.mjs` 的锚里必然出现凭据名字面量，被「不许自己抄一份凭据名单」误判 ⇒ 豁免该文件，并加补偿断言「名字只许出现在 `find:` / `replace:` 行里」。",
-      "detail": "载体守护本身（N154 的自动化）：\n\n| 清单 | 必须出现在 |\n|---|---|\n| `PLATFORM_CREDENTIALS[p]` | 该平台的 **cookie** 名证据里 |\n| `PLATFORM_STORAGE_CREDENTIALS[p]` | 该平台的 **localStorage** 键证据里 |\n\n失败信息会区分三种情况：名字根本没出现过 / 只出现在**另一个载体**里（直接提示「搬到哪张表」）/ 平台没有证据（显式 skip）。\n\n快照现状：356 份工件 ⇒ cookie 载体 6 个平台（chatglm 58 / deepseek 60 / kimi 9 / longcat 0 / yiyan 56 / yuanbao 60）、localStorage 载体 6 个平台（chatglm 17 / deepseek 31 / kimi 57 / longcat 0 / yiyan 11 / yuanbao 94）。\n\n变异 +2（cookie 清单混进 localStorage 键 / localStorage 清单混进 cookie 名），定向 2/2 全杀 —— 且**这次是真的被断言杀死**，不再是「文件崩溃」。\n\n⚠️ 已知未改的一处（故意留着）：`mutation-check.mjs` 把「测试文件崩溃」也算成「变异存活」。方向是**保守的**（宁可说守护有洞，也不说杀死了），但会误导人往错的方向改。改进方向：TAP 里找不到目标测试名且文件整体失败时，报「未运行（崩溃）」而不是「存活」。本轮没动 —— 那会改掉 258 条锚共用的判定逻辑，需要单独一轮全量变异验证。",
+      "detail": "载体守护本身（N154 的自动化）：\n\n| 清单 | 必须出现在 |\n|---|---|\n| `PLATFORM_CREDENTIALS[p]` | 该平台的 **cookie** 名证据里 |\n| `PLATFORM_STORAGE_CREDENTIALS[p]` | 该平台的 **localStorage** 键证据里 |\n\n失败信息会区分三种情况：名字根本没出现过 / 只出现在**另一个载体**里（直接提示「搬到哪张表」）/ 平台没有证据（显式 skip）。\n\n快照现状：356 份工件 ⇒ cookie 载体 6 个平台（chatglm 58 / deepseek 60 / kimi 9 / longcat 0 / yiyan 56 / yuanbao 60）、localStorage 载体 6 个平台（chatglm 17 / deepseek 31 / kimi 57 / longcat 0 / yiyan 11 / yuanbao 94）。\n\n变异 +2（cookie 清单混进 localStorage 键 / localStorage 清单混进 cookie 名），定向 2/2 全杀 —— 且**这次是真的被断言杀死**，不再是「文件崩溃」。\n\n⚠️ 已知未改的一处（故意留着）：`mutation-check.mjs` 把「测试文件崩溃」也算成「变异存活」。方向是**保守的**（宁可说守护有洞，也不说杀死了），但会误导人往错的方向改。改进方向：TAP 里找不到目标测试名且文件整体失败时，报「未运行（崩溃）」而不是「存活」。本轮没动 —— 那会改掉 260 条锚共用的判定逻辑，需要单独一轮全量变异验证。 → 已在 **N157** 落地（沙箱基线预检，把「崩溃 / 本来就红 / 名字漂移 / 真的存活」分开说）。",
       "resolved_by": [
         "chrome-extension/tests/real-machine/credential-carrier.test.mjs",
         "chrome-extension/tests/real-machine/credential-carrier-scan.mjs",
@@ -3198,10 +3198,67 @@
       ],
       "impact": "这两条测试在**运行时**读 `collaboration/results/.../evidence/`，路径是 `new URL(\"../../../collaboration/...\")`。\n\n问题在**深度差一层**：\n\n```\n真实位置        chrome-extension/tests/real-machine/x.test.mjs\n  ../../../  →  <repo>/            ✓\n变异沙箱位置    chrome-extension/.mutation-tmp/tests/real-machine/x.test.mjs\n  ../../../  →  chrome-extension/  ✗  ⇒ chrome-extension/collaboration（不存在）\n```\n\n而两条测试都写了 `assert.ok(existsSync(dir))` ⇒ 在沙箱里 **恒红**。\n\n两种状态都不可靠：\n· **平时绿** ⇒ 看起来守住了；\n· **变异里恒红** ⇒ 一旦有人把它们选作某个锚的 `expectTest`，**任何**变异都会让它们红\n  ⇒ 变异检查报「杀死」⇒ 而它什么也没证明。\n\n⚠️ 这比 N155 的「假存活」更危险：假存活会让人去查；**假杀死让人放心**。\n\n查证结果：现有 260 条锚里**没有**一条以这两条测试为目标 ⇒ 目前没有谎报。但它们**从未被任何变异验证过** —— 一条不知道自己会在什么条件下变红的守护，和没有守护的区别只在心理上。",
       "fix": "删除这两条，由 `credential-carrier.test.mjs` 接手。理由是**严格包含关系**：\n\n```\n防猜：清单名字 ∈ 任意工件的任意字符串\n载体：清单名字 ∈ **该平台**的**对应载体**的工件\n载体成立 ⇒ 防猜成立（更严）\n```\n\n而载体测试读**仓内快照**，不依赖运行位置；快照与真实 evidence 的一致性另有一条测试兜底。\n删掉的区间在文件里留了一段注释，写明「谁接手、为什么、以及原测试为什么不可靠」。",
-      "detail": "**沙箱复现方法**（怀疑某个守护依赖运行位置时用这招）：\n\n```bash\ncd chrome-extension\nmkdir -p .sbx-sim && cp -R tests .sbx-sim/tests\ncd .sbx-sim && node --test --test-reporter=tap tests/real-machine/<file>.test.mjs\n```\n\n`.sbx-sim/tests/real-machine/` 与 `.mutation-tmp/tests/real-machine/` **深度相同**，\n所以 `../../../` 的错位方式完全一致。\n\n修前后对比（同一命令、同一位置）：\n\n| | 修前 | 修后 |\n|---|---|---|\n| `login-credential-verdict.test.mjs` | 2 条**恒红** | 28 条全绿 |\n| `credential-carrier.test.mjs` | — | 3 绿 + 1 skip（漂移检查，沙箱无 evidence） |\n| 两文件合计 | 有 2 红 | **31 pass / 1 skip / 0 fail** |\n\n⚠️ 边界：删除两条测试后，`ALL_CREDENTIALS` 的「在任意工件里出现过」这一层覆盖**并入**载体检查。\n若将来某平台没有对应工件（如冷冻的 stepfun），载体检查会**显式 skip**，而旧测试会因为\n「扫所有工件」而仍然覆盖它 —— 这是**已知的覆盖收窄**，记在这里而不是假装没有。",
+      "detail": "**沙箱复现方法**（怀疑某个守护依赖运行位置时用这招）：\n\n```bash\ncd chrome-extension\nmkdir -p .sbx-sim && cp -R tests src public ../packs .sbx-sim/ && cp static-assets.cjs .sbx-sim/\ncd .sbx-sim && node --test --test-reporter=tap tests/real-machine/<file>.test.mjs\n```\n\n⚠️ 只拷 `tests/` 不够：`import \"../src/...\"` 的用例会因为缺 `src/` 报 ERR_MODULE_NOT_FOUND（N158 实测），\n那是沙箱不完整、不是被测问题。拷贝清单要与 `mutation-check.mjs` 一致。\n\n`.sbx-sim/tests/real-machine/` 与 `.mutation-tmp/tests/real-machine/` **深度相同**，\n所以 `../../../` 的错位方式完全一致。\n\n修前后对比（同一命令、同一位置）：\n\n| | 修前 | 修后 |\n|---|---|---|\n| `login-credential-verdict.test.mjs` | 2 条**恒红** | 28 条全绿 |\n| `credential-carrier.test.mjs` | — | 3 绿 + 1 skip（漂移检查，沙箱无 evidence） |\n| 两文件合计 | 有 2 红 | **31 pass / 1 skip / 0 fail** |\n\n⚠️ 边界：删除两条测试后，`ALL_CREDENTIALS` 的「在任意工件里出现过」这一层覆盖**并入**载体检查。\n若将来某平台没有对应工件（如冷冻的 stepfun），载体检查会**显式 skip**，而旧测试会因为\n「扫所有工件」而仍然覆盖它 —— 这是**已知的覆盖收窄**，记在这里而不是假装没有。",
       "resolved_by": [
         "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
         "chrome-extension/tests/real-machine/credential-carrier.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N157",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "变异门禁没有基线 —— 三类完全不同的故障被挤成一句「存活/杀死」，其中一类方向是反的",
+      "reader": "相信「变异全杀 ⇒ 守护有效」的人；以及看到「变异存活」就准备去改断言的人（先看那条测试在干净沙箱里本来是什么颜色）。",
+      "where": [
+        "chrome-extension/tests/real-machine/mutation-check.mjs（main() 的变异循环）"
+      ],
+      "impact": "过去只跑「变异后」一次，于是四种状态无从区分：\n\n| 现象 | 被记成 | 真相 |\n|---|---|---|\n| 守护本来就红 | 「杀死」 | **假杀死**（N156）|\n| 测试文件加载不起来 | 「存活」 | 一条断言没跑（N155）|\n| expectTest 名字漂移 | 「存活」 | 锚永远不命中 |\n| 真跑了、真没红 | 「存活」 | 这才是守护有洞 |\n\n加基线后第一次全量跑就发现：**260 条里 4 条锚失效、2 条测试在沙箱里恒红**，而门禁只报了「存活 4 条」。也就是说这道门禁在这些改动之前**本来就不是绿的**。",
+      "fix": "① 变异循环之前，对每个出现的 `testFile` 在干净沙箱里跑一次基线（去重缓存）；\n② `anchorInvalidReason(m)` 三判：加载失败 / 该断言未变异就已红 / 找不到这条测试名 ⇒ 归入 `invalidAnchors`，**不计入存活**；\n③ 写回变异后再自检语法（见 N159），因为「只截半个语句块」也会让文件加载失败；\n④ 无效锚让退出码非 0 —— 宁可让「锚写错了」和「守护有洞」同色，也不让它被当成绿色放过。",
+      "detail": "基线判据：`r.loadFailure = failed.some(n => /\\.(mjs|cjs|js)$/.test(n)) || (passed.length===0 && failed.length===0)` —— 加载失败时 TAP 里出现的是**文件路径**而不是测试名。这是启发式，不是 ParseError 硬判据。\n\n代价：每个测试文件多跑一次（去重后约 40 次），全量 17 min → 18 min。\n\n三轮全量的账（同一份代码演进）：\n\n| 轮次 | 结果 |\n|---|---|\n| 加基线后 | 254 ✓ / 4 脱节 / 2 恒红 · exit 1 |\n| 修 N158 + 重锚 4 条 + 语法自检 | 259 ✓ / 1 无效（语法自检抓到 content-script）· exit 1 |\n| 重锚 content-script | 全绿 |",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N158",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "两条测试在原位绿、在变异副本里恒红 —— 又是「路径差一层」，这次是 packs/",
+      "reader": "写「读仓内文件」的测试的人；尤其是那些以为「我按测试文件自己往上数就安全了」的人。",
+      "where": [
+        "chrome-extension/tests/pack-step-types.test.mjs（PACK_PATH）",
+        "chrome-extension/tests/extension-wiring.test.mjs（冒烟 Pack 的 packPath）"
+      ],
+      "impact": "```js\n// 改前\nconst PACK_PATH = fileURLToPath(new URL(\"../../packs/examples/...\", import.meta.url));\n```\n\n```\n原位        chrome-extension/tests/x.test.mjs               → ../../packs = <repo>/packs        ✓\n副本        chrome-extension/.mutation-tmp/tests/x.test.mjs → ../../packs = chrome-extension/packs ✗\n```\n\n⇒ ENOENT ⇒ 用例恒红 ⇒ 对应变异锚被记成「杀死」，实际什么也没验到（**假杀死**）。\n\n讽刺的是 `extension-wiring.test.mjs` 那段注释**已经写明**「要从测试文件自己往上数，不能按 EXT_ROOT 数」，理由是怕读到工作区原文件导致变异杀不死 —— 方向对，**深度算错一层**。",
+      "fix": "新增 `tests/helpers/repo-paths.mjs` 的 `packsDir()`：从本文件目录**向上找**，以 `packs/examples/external-user-smoke.json` 存在为标志。\n沿用 `evidenceDir()`（N65 立的手法）。\n\n为什么不是 EXT_ROOT：副本里改的是 `packs/`，读工作区原文件就永远杀不死。向上找两边都对 —— 副本里先命中副本自己的 `packs/`（mutation-check 已复制），原位时命中真仓库根。",
+      "detail": "双向验证（同一份代码）：\n\n| 文件 | 原位 | `.sbx-sim`（与 `.mutation-tmp` 等深）|\n|---|---|---|\n| `pack-step-types.test.mjs` | 12/12 | 12/12 |\n| `extension-wiring.test.mjs` | 40/40 | 40/40 |\n\n⚠️ 顺带更正 N156 的沙箱复现配方：只拷 `tests/` 不够，`import \"../src/...\"` 会报 ERR_MODULE_NOT_FOUND（那是沙箱不完整、不是被测问题）。拷贝清单要与 `mutation-check.mjs` 一致：`tests/ src/ public/ packs/ static-assets.cjs`。",
+      "resolved_by": [
+        "chrome-extension/tests/helpers/repo-paths.mjs",
+        "chrome-extension/tests/pack-step-types.test.mjs",
+        "chrome-extension/tests/extension-wiring.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N159",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "4 条变异锚停在旧代码上（报「变异存活」实际是锚失效）；另有 1 条一直在用语法错误的变异「杀死」守护",
+      "reader": "改生产代码的人（尤其重命名变量、加实参时）；以及看到「变异存活」准备去改断言的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/mutation-check.mjs（4 条锚的 find/replace）"
+      ],
+      "impact": "全量跑报「变异存活 4 条——守护有洞」，逐条查都是 `find` 片段在生产代码里不存在：\n\n| 锚 | 目标 | 代码发生了什么 |\n|---|---|---|\n| 导入 Pack 的 ID 判据退回双轨 | `src/background/service-worker.js` | `pack.metadata?.pack_id` → `pack?.metadata?.pack_id` |\n| D5 解包退回（广播路径） | `src/background/pack-executor.js` | `assertUsableAIContent` 多了 baseline 实参 |\n| 导出 JSON 丢产出 | `public/popup.js` | `lastOutputs` → `payload` |\n| N2：输入字段名改回 innerHTML | `public/popup.js` | `label.appendChild(createTextNode(f))` → `nameSpan.textContent = displayName` |\n\n还有一条更阴的：`content-script 改回内联实现（N65）` 的 `find` 只截了 `const result = await clickSendCore({` 一行，替换后实参对象变成裸语句 ⇒ **语法错误**。它过去一直显示「✓ 杀死」，因为对应断言是**读源码全文做正则**，不关心文件能否解析 —— 杀死是真的，理由一直是脏的。",
+      "fix": "① 逐条把 `find` 重锚到当前代码（语义不变）；\n② content-script 那条改成替换**整条语句**（含实参对象与 `});`），产出合法 JS；\n③ 新增「变异后语法自检」，把这一类自动挡下来。\n\n⚠️ 语法自检不能用 `node --check <file>`：Node 22 遇到含 `export` 的文件会**静默按 CJS 跳过并退出 0**（实测 `export const a = {;` ⇒ exit 0）。按内容分流：有顶层 import/export ⇒ `--input-type=module --check` 走 stdin；否则 ⇒ `--check <file>`。",
+      "detail": "语法自检第一次跑就误报两条，都是**收窄**而不是放宽判定：\n\n| 误报 | 原因 | 处置 |\n|---|---|---|\n| `public 下的脚本里写坏一个语法` | 这条锚**故意**写坏语法（验的就是语法门本身） | 加 `intendsSyntaxError: true` 显式豁免 |\n| `把交付给外部用户的冒烟 Pack 的提示词改掉` | 目标是 `packs/*.json`，被当 JS 解析必然报错 | 语法自检只对 `.js/.mjs/.cjs` 生效 |\n\n定向验证：send-control 5/5、pack-step-types 3/3、pack-import-gate 1/1、login-credential-verdict 8/8，exit 0。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-24"
     }

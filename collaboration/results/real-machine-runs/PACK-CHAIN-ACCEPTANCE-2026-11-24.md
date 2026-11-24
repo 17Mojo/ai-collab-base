@@ -1156,9 +1156,14 @@ N154 是人工发现的。补一条守护：**清单里的名字必须出现在�
 
 ```bash
 cd chrome-extension
-mkdir -p .sbx-sim && cp -R tests .sbx-sim/tests
+mkdir -p .sbx-sim && cp -R tests src public ../packs .sbx-sim/ && cp static-assets.cjs .sbx-sim/
 cd .sbx-sim && node --test --test-reporter=tap tests/real-machine/<file>.test.mjs
 ```
+
+⚠️ **只拷 `tests/` 是不够的**（本节初版就漏了 `src/`）：任何 `import "../src/..."` 的用例
+在沙箱里会报 `ERR_MODULE_NOT_FOUND`，那**不是**被测问题，而是沙箱不完整。`src/ public/
+packs/ static-assets.cjs` 都得拷 —— 与 `mutation-check.mjs` 的拷贝清单保持一致，
+否则你会拿一个假的沙箱去证明一个假的结论。
 
 修前后对比（同一命令、同一位置）：
 
@@ -1175,3 +1180,144 @@ cd .sbx-sim && node --test --test-reporter=tap tests/real-machine/<file>.test.mj
 「在任意工件里出现过」这一层**并入**载体检查。若某平台没有对应工件（如冷冻的 stepfun），
 载体检查会**显式 skip**，而旧测试因为「扫所有工件」仍能覆盖它。这是拿「一条恒红的守护」
 换「一条会 skip 的守护」—— 换来的是它红的时候**真的说明了什么**。
+
+## §17 给变异门禁装基线：它第一次跑就把门禁自己照红了（N157 / N158 / N159）
+
+§16.9 删掉两条恒红的守护之后，我顺手做了一件本来只是「防同类复发」的事：
+**在跑变异之前，先在干净沙箱里把这些测试文件跑一遍，记下它们本来是什么颜色。**
+理由写在代码注释里，这里再抄一遍，因为它是本节的全部动机：
+
+| 现象 | 过去被记成 | 真相 |
+|---|---|---|
+| 守护**本来就红** | 「杀死」 | **假杀死**（N156）—— 与变异无关 |
+| 测试文件**加载不起来** | 「存活」 | 环境/路径问题，没跑过一条断言（N155） |
+| `expectTest` **名字漂移** | 「存活」 | 锚永远不会命中 |
+| 真跑了、真没红 | 「存活」 | 这才是「守护有洞」 |
+
+三种错挤在同一句话里，而且其中一种的方向是**反的**。加了基线之后，第一次全量跑的结果是：
+
+```
+=== 变异检查（260 条 / 全量）===
+✓ 254 条被杀    ✗ 4 条「在文件里找不到待替换片段」
+⚠️ 2 条锚**自己无效**   变异存活 4 条——守护有洞
+```
+
+**这道门禁在这些改动之前就不是绿的。** 254 + 4 + 2 = 260，一条不少。
+
+### 17.1 那 2 条「未变异就已经红」的：路径差一层（N158）
+
+```
+（该锚无效）「交付给外部用户的那个冒烟 Pack」**未变异时就已经是红的**
+（该锚无效）「_executeAIStep 解包回复内容…」**未变异时就已经是红的**
+```
+
+它们对应的两个测试在原位是绿的（`npm test` 1122/1122 里有它们）。差别只在**在哪跑**：
+
+```js
+// pack-step-types.test.mjs（改前）
+const PACK_PATH = fileURLToPath(new URL("../../packs/examples/...", import.meta.url));
+```
+
+```
+原位        chrome-extension/tests/x.test.mjs             → ../../packs = <repo>/packs        ✓
+副本        chrome-extension/.mutation-tmp/tests/x.test.mjs → ../../packs = chrome-extension/packs ✗
+```
+
+`extension-wiring.test.mjs` 里更讽刺：那里的注释**已经写明**「路径要从测试文件自己往上数，
+不能按 EXT_ROOT 数」，理由是「否则副本读到工作区原文件，那条变异永远杀不死」。方向对，
+深度算错了一层。
+
+修法沿用仓里已有的 `evidenceDir()`（N65 立的手法）：**向上找，不数层数**。
+新增 `tests/helpers/repo-paths.mjs` 的 `packsDir()`，以 `packs/examples/external-user-smoke.json`
+存在为标志向上找 —— 副本里先命中副本自己的 `packs/`（已复制的），原位时命中真仓库根，
+所以「副本里的改动对这条用例有效」这个性质保住了。
+
+验证（同一份代码，两个位置）：
+
+| 文件 | 原位 | 沙箱（`.sbx-sim`，与 `.mutation-tmp` 等深） |
+|---|---|---|
+| `pack-step-types.test.mjs` | 12 / 12 | 12 / 12 |
+| `extension-wiring.test.mjs` | 40 / 40 | 40 / 40 |
+
+修前这两处在沙箱里是 ENOENT（`chrome-extension/packs/examples/...` 不存在）。
+
+### 17.2 那 4 条「找不到待替换片段」的：锚停在旧代码上（N159）
+
+```
+✗ 导入 Pack 的 ID 判据退回双轨        src/background/service-worker.js
+✗ D5 解包退回（广播路径）             src/background/pack-executor.js
+✗ 导出 JSON 丢产出（导出空对象）      public/popup.js
+✗ N2：输入字段名改回 innerHTML 拼接   public/popup.js
+```
+
+它们报的是「变异存活——守护有洞」，实际是**锚失效**：生产代码重构过（`pack.metadata?.pack_id`
+→ `pack?.metadata?.pack_id`、`lastOutputs` → `payload`、`label.appendChild(createTextNode(f))`
+→ `nameSpan.textContent = displayName`、`assertUsableAIContent` 多了 baseline 实参）。
+一条指不到任何东西的锚，和一条恒红的守护一样，只会制造噪音 —— 而且噪音的形状是「有洞」，
+让人去改守护，越改越偏。
+
+逐条重锚到当前代码。其中一条顺手暴露了**第二层**问题：
+
+```js
+// content-script 改回内联实现（N65）
+find:   "  const result = await clickSendCore({",     // ← 只截了首行
+replace:"  const result = await Promise.resolve({ ... });"
+```
+
+替换后实参对象变成裸语句 ⇒ **语法错误**。而这条锚过去一直是「✓ 杀死」——
+因为对应断言是**读源码全文做正则**，不管文件能不能解析。也就是说：杀死是真的，
+但理由一直是脏的。现在 find 圈住整条语句，替换后仍是合法 JS，杀得干净。
+
+### 17.3 顺手加的第三道自检：变异后的代码还能不能解析
+
+`find` 只截半个语句块 ⇒ 替换后语法错误 ⇒ 整份测试**加载失败** ⇒ 一条断言没跑。
+这也是一种「与断言无关的红」。所以每次写回变异文件后加一道 `node --check`：
+
+⚠️ **不能用 `node --check <file>` 直接判**：Node 22 遇到含 `export` 的文件会
+**静默按 CJS 跳过检查并退出 0**（实测 `export const a = {;` ⇒ exit 0）。那是个「假通过」，
+和本轮主题是同一种病。按内容分流：
+
+```js
+const isModule = /^\s*(?:import|export)\b/m.test(source);
+isModule ? spawnSync(node, ["--input-type=module", "--check"], { input: source })
+         : spawnSync(node, ["--check", targetAbs]);
+```
+
+它第一次跑就误报两条，都得**收窄**而不是放宽判定：
+
+| 误报 | 原因 | 处置 |
+|---|---|---|
+| `public 下的脚本里写坏一个语法` | 这条锚**故意**写坏语法（验的就是语法门） | 加 `intendsSyntaxError: true` 显式豁免 |
+| `把交付给外部用户的冒烟 Pack 的提示词改掉` | 目标是 `packs/*.json`，被当 JS 解析必然报错 | 语法自检**只对 `.js/.mjs/.cjs`** 生效 |
+
+豁免是「这条锚的目标与被验对象不同」，不是「我觉得它不该红」—— 两者的区别写在锚的注释里。
+
+### 17.4 三轮全量的账
+
+| 轮次 | 结果 | 说明 |
+|---|---|---|
+| ① 加基线前（同代码） | — | 没跑；但它当时报「存活 4 条」= 上面那 4 条脱节锚 |
+| ② 加基线后 | 254 ✓ / 4 脱节 / 2 恒红 · exit 1 | **门禁本来就不是绿的** |
+| ③ 修 N158 + 重锚 4 条 + 语法自检 | 259 ✓ / 1 无效（语法自检抓到 content-script） · exit 1 | 又抓出一条 |
+| ④ 重锚 content-script（整条语句） | **260 ✓ / 0 存活 / 0 无效 · exit 0** | 收口：这道门禁第一次真正绿 |
+
+定向验证（每次只跑一个测试文件的锚，秒级～分钟级）：
+
+```
+=== send-control.test.mjs ===      5/5 杀死   exit 0
+=== pack-step-types.test.mjs ===   3/3 杀死   exit 0
+=== pack-import-gate.test.mjs ===  1/1 杀死   exit 0
+=== login-credential-verdict ===   8/8 杀死   exit 0
+```
+
+### 17.5 边界（照旧写清楚）
+
+* 基线让每个测试文件**多跑一次**（去重后约 40 次），全量从 ~17 min 涨到 ~18 min。
+* `loadFailure` 的判据是「TAP 里出现的是文件路径而不是测试名，或一条 ok/not ok 都没有」——
+  这是个**启发式**，不是 ParseError 的硬判据。
+* `syntaxErrorOf` 的 CJS 分支仍走 `--check <file>`；对「用 ESM 语法但被判定为非模块」的文件
+  会落进那个静默 exit 0 的口子。分流判据（首行有无 import/export）是保守的启发式。
+* 无效锚现在**会让门禁退出码非 0**。代价是「锚写错了」与「守护有洞」在 CI 上同色；
+  收益是它不会被当成绿色放过 —— 之前正是这么漏掉了 6 条。
+* `.mutation-tmp` 在 WorkBuddy 沙箱里清不干净（`safe-delete` 按轮次累计、>50 就拒），
+  每轮留 280~330 个残料，脚本会如实报出来，且**不改结论**。这是环境限制，不是逻辑问题。

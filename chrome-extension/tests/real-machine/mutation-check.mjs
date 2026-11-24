@@ -357,14 +357,15 @@ const MUTATIONS = [
     name: "导入 Pack 的 ID 判据退回双轨",
     why: "IMPORT_PACKS 一旦又放行顶层 pack_id，就会出现「导入报成功、UI 列得出、点运行必 Pack not found」——中间只有 console.warn 一条线索；而且报错文案写着「缺少 metadata.pack_id」，判据却认 pack.pack_id，文案与行为自相矛盾",
     target: "src/background/service-worker.js",
-    find: "            const packId = pack.metadata?.pack_id;",
-    replace: "            const packId = pack.metadata?.pack_id || pack.pack_id;",
+    find: "            const packId = pack?.metadata?.pack_id;",
+    replace: "            const packId = pack?.metadata?.pack_id || pack.pack_id;",
     testFile: "pack-import-gate.test.mjs",
     expectTest: "只带顶层 pack_id 的 Pack 必须被拒，且报错指出缺 metadata.pack_id",
   },
   {
     name: "public 下的脚本里写坏一个语法",
     why: "vite 对 public/ 是原样复制，语法错不会被构建发现——会一路发到用户手里",
+    intendsSyntaxError: true, // 这条锚验的就是「语法门」本身，别让语法自检拦住它
     target: "public/popup.js",
     find: "const packList = document.getElementById('packList');",
     replace: "const packList = document.getElementById('packList');)",
@@ -439,13 +440,12 @@ const MUTATIONS = [
       "修法是只取 response.result.content；退回去就等于把这个缺陷放回来",
     target: "src/background/pack-executor.js",
     find:
-      "      assertAIStepSucceeded(response, targetTabId);\n" +
-      '      const content = response?.result?.content ?? "";\n' +
-      "      assertUsableAIContent(content, step, targetTabId);\n" +
+      "      assertUsableAIContent(content, step, targetTabId, {\n" +
+      "        baselineCount: response?.result?.baselineCount,\n" +
+      "        baselineContent: response?.result?.baselineContent,\n" +
+      "      });\n" +
       "      return content;",
-    replace:
-      "      assertAIStepSucceeded(response, targetTabId);\n" +
-      "      return response;",
+    replace: "      return response;",
     testFile: "pack-step-types.test.mjs",
     expectTest: "_executeAIStep 解包回复内容，output 全为文本且无 [object Object]",
   },
@@ -456,13 +456,12 @@ const MUTATIONS = [
       "两条 return 都得守，只守一条等于 D5 只修了一半",
     target: "src/background/pack-executor.js",
     find:
-      "    assertAIStepSucceeded(response, null);\n" +
-      '    const content = response?.result?.content ?? "";\n' +
-      "    assertUsableAIContent(content, step, null);\n" +
+      "    assertUsableAIContent(content, step, null, {\n" +
+      "      baselineCount: response?.result?.baselineCount,\n" +
+      "      baselineContent: response?.result?.baselineContent,\n" +
+      "    });\n" +
       "    return content;",
-    replace:
-      "    assertAIStepSucceeded(response, null);\n" +
-      "    return response;",
+    replace: "    return response;",
     testFile: "extension-wiring.test.mjs",
     expectTest: "没有目标标签页时才广播，并且要标明是广播",
   },
@@ -598,7 +597,7 @@ const MUTATIONS = [
     name: "导出 JSON 丢产出（导出空对象）",
     why: "导出必须是全量产出 JSON——导出空对象等于换了个姿势丢产物",
     target: "public/popup.js",
-    find: "const json = JSON.stringify(lastOutputs, null, 2);",
+    find: "const json = JSON.stringify(payload, null, 2);",
     replace: "const json = JSON.stringify({}, null, 2);",
     testFile: "extension-wiring.test.mjs",
     expectTest: "导出 JSON 按钮产出全量产出 JSON",
@@ -746,8 +745,8 @@ const MUTATIONS = [
     name: "N2：输入字段名改回 innerHTML 拼接",
     why: "字段名是 Pack 作者控制的——innerHTML 会把 `<img>`/破属性当标记解析，伪造输入框骗凭据（N2 缺陷产生点）",
     target: "public/popup.js",
-    find: "      label.appendChild(document.createTextNode(f));\n",
-    replace: "      label.innerHTML = f;\n",
+    find: "      nameSpan.textContent = displayName;",
+    replace: "      nameSpan.innerHTML = displayName;",
     testFile: "extension-wiring.test.mjs",
     expectTest: "N2：输入字段名含 HTML 时不得被解析",
   },
@@ -1634,8 +1633,16 @@ const MUTATIONS = [
       "内联 = 摸全局 document = node:test 里跑不了 = 生产发送路径重新变成零测试。" +
       "这一步不需要把 bug 改回去，光是「脱离可测模块」就已经把守护清零了",
     target: "src/content/content-script.js",
-    find: "  const result = await clickSendCore({",
-    replace: "  const result = await Promise.resolve({ path: \"enter\", reason: \"inlined\" });",
+    // ⚠️ find 必须圈住**整条语句**（含实参对象与收尾的 `});`）：只截首行会让
+    // 实参对象变成裸语句 ⇒ 语法错误 ⇒ 断言没机会跑（N159 由语法自检抓出）。
+    find:
+      "  const result = await clickSendCore({\n" +
+      "    document,\n" +
+      "    config: currentConfig,\n" +
+      "    findElement,\n" +
+      "    isDisabled,\n" +
+      "  });",
+    replace: '  const result = { path: "enter", reason: "inlined" };',
     testFile: "send-control.test.mjs",
     expectTest: "结构性断言：content-script 的 handleClickSend 必须委托 send-control",
   },
@@ -3007,6 +3014,39 @@ const MUTATIONS = [
 ];
 
 /**
+ * 变异后的代码**还能不能解析**。
+ *
+ * 为什么必须查这一步：锚的 `find` 只截住半个语句块时，替换后文件会变成语法错误
+ * ⇒ 整份测试**加载失败** ⇒ 一条断言都没跑。这种状态会被记成「存活」（更糟时
+ * 记成「杀死」），而它既不是守护有洞，也不是守护有效。
+ *
+ * ⚠️ 不能用 `node --check <file>` 直接判：Node 22 遇到含 `export` 的文件
+ * 会**静默按 CJS 跳过检查并退出 0**（实测：`export const a = {;` ⇒ exit 0）。
+ * 那是个「假通过」。所以按内容分流：
+ *   · 有顶层 import/export ⇒ 走 `--input-type=module --check`（stdin）
+ *   · 否则                 ⇒ 走 `--check <file>`（CJS）
+ *
+ * @returns {string} 空串 = 能解析；否则是错误摘要
+ */
+function syntaxErrorOf(targetAbs, source) {
+  const isModule = /^\s*(?:import|export)\b/m.test(source);
+  const res = isModule
+    ? // ESM：源码从 stdin 过一遍（targetAbs 此刻可能已被改名成 backup）
+      spawnSync(process.execPath, ["--input-type=module", "--check"], {
+        input: source,
+        encoding: "utf-8",
+      })
+    : // CJS：必须查**磁盘上刚写好的那份**（--check 不接受 stdin 的 CJS 模式）
+      spawnSync(process.execPath, ["--check", targetAbs], { encoding: "utf-8" });
+  if (res.status === 0) return "";
+  const first = `${res.stderr || ""}`
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l.startsWith("SyntaxError"));
+  return first || "（无法解析，未给出 SyntaxError 行）";
+}
+
+/**
  * 跑一个测试文件，解析 TAP 输出里失败/通过的测试名。
  * @param {string} testFileAbs
  * @returns {{failed: string[], passed: string[]}}
@@ -3113,7 +3153,59 @@ function main() {
   }
   const COPY_ROOT = join(TMP_ROOT, "tests");
 
+  // 0) 基线：**未变异**时，这些测试文件本来是什么颜色。
+  //
+  // ⚠️ ★ 2026-11-24（N156 → N157）：没有基线时，三种完全不同的故障被挤进同一句
+  //    「存活 / 杀死」，其中一种还会被反着说：
+  //
+  //      ① 守护**本来就红**            ⇒ 任何变异都「杀死」它      ⇒ **假杀死**（N156）
+  //      ② 文件在沙箱里**加载不起来**  ⇒ 一条断言都没跑          ⇒ 报「存活」（N155）
+  //      ③ `expectTest` **名字漂移**了  ⇒ 永不命中                ⇒ 报「存活」
+  //
+  //    三种里只有「④ 真的跑了、真的没红」才是「守护有洞」。先把基线跑出来，
+  //    让 ①②③ 各说各话 —— 结论词不许比证据更肯定。
+  //
+  //    代价：每个测试文件多跑一次（去重后约 40 次），换掉的是「假杀死」这种
+  //    让人**放心**的错。
+  const baselineCache = new Map();
+  const baselineOf = (testFile) => {
+    if (!baselineCache.has(testFile)) {
+      const r = runTests(join(COPY_ROOT, testFile));
+      // 加载失败的特征：TAP 里出现的是**文件路径**而不是测试名；
+      // 或者一条 ok/not ok 都没有（模块顶层就抛了）。
+      r.loadFailure =
+        r.failed.some((n) => /\.(mjs|cjs|js)\s*$/.test(n)) ||
+        (r.passed.length === 0 && r.failed.length === 0);
+      baselineCache.set(testFile, r);
+    }
+    return baselineCache.get(testFile);
+  };
+  /** 该锚在**变异之前**是否就已经失效；返回空串表示锚有效。 */
+  const anchorInvalidReason = (m) => {
+    const base = baselineOf(m.testFile);
+    if (base.loadFailure) {
+      return (
+        `（该锚无效）${m.testFile} 在**干净沙箱**里就跑不起来 —— ` +
+        "不是守护有洞，是它依赖运行位置/仓外文件（N155）"
+      );
+    }
+    if (base.failed.some((n) => n.includes(m.expectTest))) {
+      return (
+        `（该锚无效）「${m.expectTest}」**未变异时就已经是红的** —— ` +
+        "它会把任何变异都报成「杀死」，而它什么也没证明（N156）"
+      );
+    }
+    if (!base.passed.some((n) => n.includes(m.expectTest))) {
+      return (
+        `（该锚无效）${m.testFile} 里**找不到**名字含「${m.expectTest}」的通过测试 —— ` +
+        "锚点漂移或笔误，这条锚永远不会命中"
+      );
+    }
+    return "";
+  };
+
   const survivors = [];
+  const invalidAnchors = [];
   try {
     for (const m of mutations) {
       // target 以 "src/" 或 "public/" 开头 ⇒ 打生产代码（相对扩展根）；
@@ -3131,6 +3223,13 @@ function main() {
         survivors.push(m);
         continue;
       }
+      // 锚自己有没有效？—— 先问「未变异时这个测试本来是什么颜色」，再动手改。
+      const invalid = anchorInvalidReason(m);
+      if (invalid) {
+        console.error(`✗ ${m.name}\n    ${invalid}`);
+        invalidAnchors.push(m);
+        continue;
+      }
       const original = readFileSync(targetAbs, "utf-8");
       if (!original.includes(m.find)) {
         console.error(`✗ ${m.name}：在 ${m.target} 里找不到待替换片段——变异描述与代码脱节`);
@@ -3141,7 +3240,25 @@ function main() {
       const backup = `${targetAbs}.mutation-backup`;
       renameSync(targetAbs, backup);
       try {
-        writeFileSync(targetAbs, original.replace(m.find, m.replace), "utf-8");
+        const mutated = original.replace(m.find, m.replace);
+        writeFileSync(targetAbs, mutated, "utf-8");
+        // 改完先自检语法：半个语句块的替换会让整份测试加载失败，
+        // 那种红与断言无关（见 syntaxErrorOf 的注释）。
+        // 只查 JS 目标：`packs/*.json` 被当 JS 解析必然「语法错误」（N157 实测误报一条）。
+        // `intendsSyntaxError`：有些锚**故意**写坏语法（验的就是语法门本身），
+        // 对它们做语法自检等于把被验的对象当成错误。
+        const syn =
+          /\.(mjs|cjs|js)$/.test(targetAbs) && !m.intendsSyntaxError
+            ? syntaxErrorOf(targetAbs, mutated)
+            : "";
+        if (syn) {
+          console.error(
+            `✗ ${m.name}\n    （该锚无效）变异后代码语法错误 —— 断言根本没机会跑：${syn}\n` +
+              "    多半是 find 只截住了半个语句块，把整块（含收尾的 } 与 return）都圈进去。",
+          );
+          invalidAnchors.push(m);
+          continue;
+        }
         const { failed } = runTests(join(COPY_ROOT, m.testFile));
         const killed = failed.some((name) => name.includes(m.expectTest));
         if (killed) {
@@ -3183,9 +3300,24 @@ function main() {
   }
 
   console.log("");
+  if (invalidAnchors.length) {
+    console.error(
+      `⚠️ ${invalidAnchors.length} 条锚**自己无效**（不是守护有洞，是这条锚证明不了任何事）：`,
+    );
+    for (const s of invalidAnchors) console.error(`  - ${s.name}`);
+  }
   if (survivors.length) {
     console.error(`变异存活 ${survivors.length} 条——守护有洞：`);
     for (const s of survivors) console.error(`  - ${s.name}`);
+    return 1;
+  }
+  if (invalidAnchors.length) {
+    // 无效锚也算不通过：门禁的价值在于「跑过」这件事本身可信。
+    // 若只报存活、把无效锚当绿色放过，下一轮就没人会去修它。
+    console.error(
+      `另有 ${invalidAnchors.length} 条锚无效 ⇒ 本门禁**未通过**：` +
+        "先让这些锚真的能失败，再谈它们杀不杀得死变异。",
+    );
     return 1;
   }
   console.log(`全部 ${mutations.length} 条变异都被杀死。`);

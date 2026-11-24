@@ -69,6 +69,7 @@ import vm from "node:vm";
 import { loadServiceWorker } from "./helpers/service-worker-harness.mjs";
 import { installSlateSiteIfNeeded } from "./helpers/slate-site.mjs";
 import { loadPopup } from "./helpers/popup-harness.mjs";
+import { packsDir } from "./helpers/repo-paths.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXT_ROOT = resolve(HERE, "..");
@@ -1458,17 +1459,13 @@ test("交付给外部用户的那个冒烟 Pack，执行器必须真的能跑起
   // 如果它跟运行时对不上（步骤类型不对、id 字段不对、提示词模板取不到），
   // 说明书就成了一份**假说明书**——所以用**生产执行器**跑它。
   //
-  // 路径从**测试文件自己**往上数（HERE/../..），不从 EXT_ROOT 数：
-  // 变异检查会把 tests/ 复制到临时副本里，按 EXT_ROOT 定位会读到**工作区**
-  // 的原文件（副本里的改动对它无效），那条变异就永远杀不死。
-  const packPath = resolve(
-    HERE,
-    "..",
-    "..",
-    "packs",
-    "examples",
-    "external-user-smoke.json",
-  );
+  // 路径必须**向上找**，不能写死 `HERE/../..`：
+  // 变异检查把 tests/ 复制到 `.mutation-tmp/tests/`（比原位深一层），
+  // `../..` 在那里是 `chrome-extension/` 而不是仓库根 ⇒ 抛 ENOENT ⇒ 用例恒红
+  // ⇒ 对应的变异锚被记成「杀死」，而它什么也没验到（2026-11-24 N158 实测）。
+  // 也不能用 EXT_ROOT 定位：副本里改的是 `packs/`，读工作区原文件就永远杀不死。
+  // `packsDir()` 两边都对：副本里先命中副本自己的 `packs/`。
+  const packPath = join(packsDir(), "examples", "external-user-smoke.json");
   const pack = JSON.parse(readFileSync(packPath, "utf-8"));
 
   const { executor, calls } = await loadExecutor({ pack });
