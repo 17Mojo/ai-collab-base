@@ -3,6 +3,11 @@
 > 建立日期：2026-11-18
 > 适用对象：`docs/APPLICATION-EXAMPLES.md` 的范例一 ~ 范例四（范例五/六不在本表范围，理由见 §6）
 > 唯一目的：让「范例 X 跑通了没有」这句话有**可复核的答案**，而不是一份措辞含糊的总结表。
+>
+> ⚠️ **路径提示（2026-11-24，N144）**：下表历史行里出现的 `chrome-extension/.runtime/*.mjs`
+> 是当时的真实位置，那些目录整个被 gitignore。三个承载结论的走查/探针现已搬进
+> `chrome-extension/tests/real-machine/`（`walkthrough-pack-chain.mjs` / `walkthrough-ui-acceptance.mjs` /
+> `probe-thread-bubbles.mjs` / `walkthrough-run-history.mjs`），历史行的路径按**当时**读，不要照着去找。
 
 ---
 
