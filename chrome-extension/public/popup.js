@@ -195,6 +195,47 @@ function updateStatus(text) {
 }
 
 /**
+ * 按 `metadata.pack_id` 去重，保留**第一次出现**的那份。
+ *
+ * 与 `src/background/service-worker.js` 的 `dedupePacks()` 同一判据、同一保留
+ * 策略（保留第一份，因为执行器 `getPack()` 与 `selectPack()` 都取第一个命中 ⇒
+ * 折叠前后「点运行跑的是哪一个」不变）。
+ *
+ * ## 为什么这里还要有一份
+ *
+ * 后台已经是判定方，但这个是经典脚本、没法 import；而 popup **直接读
+ * `chrome.storage.local`**（走 storage 快照，比消息往返少一跳）。于是历史脏数据
+ * （2026-11-24 之前「合并」策略会把同 id 重复 push）在列表里会原样显示成
+ * 多行同名 Pack —— 走查 T6 实测 3 行同 id。展示层必须折叠，否则用户看到的是一个
+ * 「同一张卡出现三次、点哪张都跑第一张」的荒诞列表。
+ *
+ * 折叠数量会写进状态栏（不静默）：用户有权知道自己的 storage 脏过。
+ *
+ * @param {object[]} packs
+ * @returns {{packs: object[], duplicates: string[]}}
+ */
+function dedupePacks(packs) {
+  const seen = new Set();
+  const kept = [];
+  const duplicates = [];
+  for (const pack of packs || []) {
+    const id = pack?.metadata?.pack_id;
+    if (!id) {
+      // 缺 id 的旧格式残留不参与去重：它们本来就要单独标出来（N11）
+      kept.push(pack);
+      continue;
+    }
+    if (seen.has(id)) {
+      duplicates.push(id);
+      continue;
+    }
+    seen.add(id);
+    kept.push(pack);
+  }
+  return { packs: kept, duplicates };
+}
+
+/**
  * 加载 Pack 列表
  */
 async function loadPacks() {
@@ -203,7 +244,8 @@ async function loadPacks() {
   try {
     // 从 storage 获取 Pack 列表
     const result = await chrome.storage.local.get('packs');
-    const packs = result.packs || [];
+    const deduped = dedupePacks(result.packs || []);
+    const packs = deduped.packs;
 
     if (packs.length === 0) {
       packList.innerHTML = `
@@ -279,7 +321,16 @@ async function loadPacks() {
       }
     }
 
-    updateStatus('就绪');
+    // 折叠了历史重复条目就说出来：静默折叠 = 用户以为一直只有一份，
+    // 而 storage 里其实躺着多余的（下次任何一次导入/保存会顺手清掉）。
+    if (deduped.duplicates.length) {
+      const uniq = [...new Set(deduped.duplicates)];
+      updateStatus(
+        `就绪（${deduped.duplicates.length} 条同 id 重复已折叠：${uniq.join('、')}）`,
+      );
+    } else {
+      updateStatus('就绪');
+    }
   } catch (error) {
     updateStatus('加载失败');
     console.error('Load packs error:', error);
@@ -307,6 +358,17 @@ async function executePack(packId, input) {
       // N13：此前这里只写「执行成功」，response.result.output（7 个产出字段）
       // 直接丢弃——外部用户点了运行、报了成功、什么都没拿到。
       const count = renderOutputs(response.result?.output);
+      // 产出的「出生证」：导出时要写进文件，否则隔天打开
+      // pack-output-1795xxxx.json 谁也认不出这是哪个 Pack 什么时候跑的
+      // （走查 T8：导出文件顶层只有 ai_reply / extra_note，零元信息）。
+      if (count) {
+        lastOutputMeta = {
+          pack_id: selectedPackMeta?.pack_id || packId,
+          pack_name: selectedPackMeta?.pack_name || '',
+          executed_at: new Date().toISOString(),
+          step_count: Array.isArray(response.result?.steps) ? response.result.steps.length : null,
+        };
+      }
       // N8：没指定标签页时 AI 提示词是广播投递（每个内容脚本各收一次、各发一次）。
       // 不提示的话用户以为只发了一次——这里给「广播」一个真消费者。
       const broadcasted = (response.result?.steps || []).some(
@@ -328,6 +390,8 @@ const packInputFields = document.getElementById('pack-input-fields');
 const runPackBtn = document.getElementById('run-pack-btn');
 let selectedPackId = null;
 let selectedRequiredFields = [];
+/** @type {{pack_id: string, pack_name: string}|null} 当前选中的 Pack（导出时写进 _meta） */
+let selectedPackMeta = null;
 
 /**
  * 字段显示名表（`public/pack-field-labels.js` 提供）。
@@ -361,6 +425,12 @@ async function selectPack(packId) {
     const result = await chrome.storage.local.get('packs');
     const packs = result.packs || [];
     const pack = packs.find(p => p.metadata?.pack_id === packId);
+    // 产出导出要能自证「这是哪个 Pack 跑的」，所以选 Pack 时就把名字留下。
+    // 不在导出时现查：那时列表可能已经刷新、Pack 可能已被改名或删掉。
+    selectedPackMeta = {
+      pack_id: packId,
+      pack_name: pack?.metadata?.pack_name || '',
+    };
     const firstInputStep = pack?.workflow?.steps?.find(s => Array.isArray(s.input_fields) && s.input_fields.length);
     const fields = firstInputStep?.input_fields || [];
     // N3：必填清单来自 pack 自己声明的 config.required_fields（12 个 pack 的既有惯例）
@@ -523,12 +593,15 @@ const packOutputPanel = document.getElementById('pack-output-panel');
 const packOutputFields = document.getElementById('pack-output-fields');
 const exportOutputBtn = document.getElementById('export-output-btn');
 let lastOutputs = null;
+/** @type {{pack_id: string, pack_name: string, executed_at: string, step_count: number|null}|null} */
+let lastOutputMeta = null;
 
 /**
  * 清空产出面板（新一次执行前必须清掉旧产出，否则上一轮的会冒充本轮）
  */
 function clearOutputs() {
   lastOutputs = null;
+  lastOutputMeta = null;
   if (packOutputPanel) packOutputPanel.hidden = true;
   if (packOutputFields) packOutputFields.textContent = '';
 }
@@ -622,15 +695,62 @@ function fallbackCopy(text, done) {
   ta.remove();
 }
 
-/** 导出全部产出为 JSON 文件 */
+/** 把 ISO 时间变成 `20261124-1715`（文件名用，本地时区）。 */
+function stampForFilename(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return (
+    `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}` +
+    `-${pad(d.getHours())}${pad(d.getMinutes())}`
+  );
+}
+
+/**
+ * 导出全部产出为 JSON 文件。
+ *
+ * ## 修复前：文件不可追溯
+ *
+ * 导出的是裸产出对象，文件名是 `pack-output-<毫秒时间戳>.json`：
+ *
+ *   { "ai_reply": "...", "extra_note": "..." }
+ *
+ * 走查 T8 实测的问题不是「少了元信息」这么抽象——是用户第二天打开这个文件，
+ * 认不出它属于哪个 Pack、什么时候跑的、跑了几步。文件名里的毫秒数既不是时间
+ * （人读不了），也不含 Pack 名。想追溯只能翻扩展 storage，而那时可能已经换过 Pack。
+ *
+ * ## 现在：产出字段留在顶层（老用法不破），追加 `_meta`
+ *
+ * 保持顶层形状是刻意的：仓库里的既有测试与用户脚本都把导出文件当
+ * 「字段 → 文本」的平表读。改成 `{ _meta, outputs }` 会把这类读法全部打断，
+ * 而收益只是好看一点。
+ *
+ * 万一某个 Pack 的产出字段恰好叫 `_meta`，就退让到 `__meta__` ——
+ * 宁可元信息换个键名，也不能把一个真实产出字段盖掉。
+ */
 function exportOutputs() {
   if (!lastOutputs) return;
-  const json = JSON.stringify(lastOutputs, null, 2);
+
+  const meta = {
+    schema_version: 1,
+    source: 'prompt-pack-extension',
+    pack_id: lastOutputMeta?.pack_id || '',
+    pack_name: lastOutputMeta?.pack_name || '',
+    executed_at: lastOutputMeta?.executed_at || '',
+    step_count: lastOutputMeta?.step_count ?? null,
+    exported_at: new Date().toISOString(),
+  };
+  const metaKey = Object.prototype.hasOwnProperty.call(lastOutputs, '_meta') ? '__meta__' : '_meta';
+  const payload = { ...lastOutputs, [metaKey]: meta };
+
+  const json = JSON.stringify(payload, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `pack-output-${Date.now()}.json`;
+  // 文件名也带出生证：pack id + 本地时间。下载目录里一眼能对上，
+  // 不必打开文件才知道是哪个 Pack。
+  const safeId = String(meta.pack_id || 'pack').replace(/[^\w.-]+/g, '-');
+  a.download = `pack-output-${safeId}-${stampForFilename(meta.executed_at)}.json`;
   a.click();
   URL.revokeObjectURL(url);
   updateStatus('已导出 JSON');

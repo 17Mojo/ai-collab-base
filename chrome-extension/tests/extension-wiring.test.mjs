@@ -1104,6 +1104,77 @@ test("导出 JSON 按钮产出全量产出 JSON", async () => {
   assert.equal(parsed.topic_info.topic, "接线测试", "对象产出也要完整导出");
 });
 
+test("★ 导出 JSON 必须带 _meta：能自证是哪个 Pack、什么时候跑的", async () => {
+  // 走查 T8（2026-11-24）实测：导出文件是裸产出，文件名 pack-output-<毫秒>.json。
+  // 用户第二天打开，认不出属于哪个 Pack、什么时候跑的 —— 想追溯只能翻 storage，
+  // 而那时 Pack 可能已经改过名或删了。
+  const outputs = { hook_statement: "带出生证的产出" };
+  const { dom } = await drivePopupExecution(outputs);
+
+  const blobs = [];
+  dom.window.Blob = class {
+    constructor(parts, opts) {
+      this.parts = parts;
+      this.type = opts?.type || "";
+      blobs.push(this);
+    }
+  };
+  dom.window.URL.createObjectURL = () => "blob:fake";
+  dom.window.URL.revokeObjectURL = () => {};
+
+  // 记录下发的文件名（a.click() 在 jsdom 里不会真的下载）
+  let filename = "";
+  const realCreate = dom.window.document.createElement.bind(dom.window.document);
+  dom.window.document.createElement = (tag) => {
+    const el = realCreate(tag);
+    if (tag === "a") {
+      Object.defineProperty(el, "download", {
+        set(v) { filename = v; },
+        get() { return filename; },
+      });
+    }
+    return el;
+  };
+
+  dom.window.document.getElementById("export-output-btn").click();
+  await new Promise((r) => setTimeout(r, 0));
+
+  const parsed = JSON.parse(blobs[0].parts[0]);
+  assert.ok(parsed._meta, "导出文件必须带 _meta");
+  assert.equal(parsed._meta.pack_id, "wiring-local", "要能认出是哪个 Pack");
+  assert.match(parsed._meta.executed_at, /^\d{4}-\d{2}-\d{2}T/, "要有执行时间（ISO）");
+  assert.equal(parsed._meta.source, "prompt-pack-extension", "来源也要有，便于区分别的工具导出的 JSON");
+  assert.equal(parsed.hook_statement, outputs.hook_statement, "产出字段仍留在顶层（老用法不破）");
+  assert.match(filename, /^pack-output-wiring-local-\d{8}-\d{4}\.json$/, `文件名要带 pack id 与时间，实际：${filename}`);
+});
+
+test("★ 产出里恰好有 _meta 字段时，元信息退让为 __meta__，绝不吞掉真实产出", async () => {
+  const outputs = { _meta: "这是 Pack 自己的产出，不是导出元信息", ai_reply: "正文" };
+  const { dom } = await drivePopupExecution(outputs);
+
+  const blobs = [];
+  dom.window.Blob = class {
+    constructor(parts, opts) {
+      this.parts = parts;
+      this.type = opts?.type || "";
+      blobs.push(this);
+    }
+  };
+  dom.window.URL.createObjectURL = () => "blob:fake";
+  dom.window.URL.revokeObjectURL = () => {};
+
+  dom.window.document.getElementById("export-output-btn").click();
+  await new Promise((r) => setTimeout(r, 0));
+
+  const parsed = JSON.parse(blobs[0].parts[0]);
+  assert.equal(
+    parsed._meta,
+    outputs._meta,
+    "Pack 自己的 _meta 产出必须原样保留 —— 加元信息不能以吞掉一个产出字段为代价",
+  );
+  assert.ok(parsed.__meta__?.pack_id, "元信息应退让到 __meta__");
+});
+
 // ─────────────────────────────────────────────────────────────────────
 // 5. public/ 下的脚本必须能被解析
 // ─────────────────────────────────────────────────────────────────────

@@ -251,3 +251,47 @@ test("N120：提示不做成 live region，且在 DOM 顺序上紧跟按钮", ()
     `DOM 顺序应当是 按钮 → 提示 → 状态区，实际下标 ${idx.join(" / ")}`,
   );
 });
+
+// ─────────────────────────────────────────────────────────────────────
+// 展示层去重：storage 里的历史重复条目不许原样变成多行同名卡片
+//
+// 走查 T6（2026-11-24）：导入同一个文件两次之后，popup 列表出现 **3 行同 id**
+// 的「冒烟自检」。用户点第二行，后台按 id `find` 到第一行 ⇒「我点的是这条，
+// 跑的是那条」。后台已经修了写入路径，但展示层直接读 storage（不经后台），
+// 所以历史脏数据必须在这里折叠掉。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 同 id 重复条目：列表只出现一行（保留第一份），并说明折叠了几条", async () => {
+  const dupFirst = {
+    metadata: { pack_id: "dup.pack", pack_name: "重复包", description: "第一份" },
+    workflow: { steps: [] },
+  };
+  const dupSecond = {
+    metadata: { pack_id: "dup.pack", pack_name: "重复包", description: "第二份" },
+    workflow: { steps: [] },
+  };
+  const other = {
+    metadata: { pack_id: "other.pack", pack_name: "另一个包", description: "无关" },
+    workflow: { steps: [] },
+  };
+
+  const dom = await loadPopup([dupFirst, dupSecond, other], async () => ({ success: true }));
+  await settle();
+
+  const doc = dom.window.document;
+  const items = [...doc.querySelectorAll("#packList .pack-item")];
+  assert.deepEqual(
+    items.map((el) => el.dataset.id),
+    ["dup.pack", "other.pack"],
+    "同一个 id 只能占一行",
+  );
+  assert.equal(
+    items[0].querySelector(".pack-desc").textContent,
+    "第一份",
+    "保留第一份：执行器与 selectPack 都取第一个命中，折叠不能改变「实际跑的是哪个」",
+  );
+
+  // 折叠不能静默 —— 用户有权知道 storage 里曾有多余的
+  const status = doc.getElementById("status").textContent || "";
+  assert.match(status, /1 条同 id 重复已折叠/, `状态栏要说明折叠了几条，实际：${status}`);
+});

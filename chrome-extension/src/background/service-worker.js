@@ -79,6 +79,103 @@ function initialize() {
 }
 
 /**
+ * 「这个 Pack 能不能跑」的最小判据（导入与保存共用，只此一份）。
+ *
+ * ## 为什么只有 id 和 type
+ *
+ * 执行器 `_executeStep()` 靠 `step.type` 分发到 local / ai 分支、靠 `step.id`
+ * 记账与回填产出。这两项缺任何一个，点运行就立刻炸，而且报出来的错用户看不懂。
+ *
+ * **`step.name` 刻意不在里面**：执行器对它的唯一用途是
+ * `stepResult.name = step.name`（第 748 行，纯展示）。缺了它步骤照样跑完，
+ * 只是回执里的步骤名是 undefined。
+ *
+ * 这条判据第一版就写错了——我把 name 也算进去，理由是「与 Python 的
+ * `REQUIRED_STEP_FIELDS` 对齐」。结果仓库自己的测试夹具 `LOCAL_PACK`
+ * （step 只有 id/type/input_fields/output_field）当场被判成「跑不起来」，
+ * 而它**真机执行是成功的**。这就是用**质量**判据去拦**可用性**的典型代价：
+ * 能跑的东西被挡在门外，用户还得猜为什么。
+ *
+ * ## 与 Python 侧的关系是「子集」，不是「相等」
+ *
+ * `ai_collab/pack/schema_validator.py` 的 `REQUIRED_STEP_FIELDS = ["id","name","type"]`
+ * 判的是「Pack 写得规不规范」；这里判的是「能不能跑」。所以这里必须是它的
+ * 子集 —— 守卫测试（`tests/pack-import-chain.test.mjs`）断言的正是子集关系，
+ * 不是逐字相等。
+ */
+const REQUIRED_STEP_FIELDS = ["id", "type"];
+
+/**
+ * 检查一个 Pack 能不能跑。
+ *
+ * @param {object} pack
+ * @returns {string} 空串 = 能跑；否则是用户能看懂的原因
+ */
+function packRunnabilityError(pack) {
+  const steps = pack?.workflow?.steps;
+  if (!Array.isArray(steps) || steps.length === 0) {
+    return "缺少 workflow.steps（导入后点运行会直接失败）";
+  }
+  for (let i = 0; i < steps.length; i += 1) {
+    const step = steps[i] || {};
+    const missing = REQUIRED_STEP_FIELDS.filter(
+      (f) => step[f] === undefined || step[f] === null || step[f] === "",
+    );
+    if (missing.length) {
+      return `workflow.steps[${i}] 缺少 ${missing.join(" / ")}`;
+    }
+  }
+  return "";
+}
+
+/**
+ * 按 `metadata.pack_id` 去重，保留**第一次出现**的那份。
+ *
+ * 为什么要保留第一份而不是最后一份：执行器的 `getPack()` 用 `find` 找第一个
+ * 命中，popup 的 `selectPack()` 也是。保留第一份 = 去重前后「点运行跑的是
+ * 哪一个」不发生任何变化。反过来若保留最后一份，用户升级后会发现同一个 Pack
+ * 的行为**悄悄变了**——这类静默行为变更比留着重复更难查。
+ *
+ * 缺 `metadata.pack_id` 的条目（旧版残留，打了 `unrecognized`）不参与去重：
+ * 它们本来就不可执行，合并它们会把「有问题的数据」藏起来。
+ *
+ * @param {object[]} packs
+ * @returns {{packs: object[], duplicates: string[]}} duplicates 是被折叠掉的 id
+ */
+function dedupePacks(packs) {
+  const seen = new Set();
+  const kept = [];
+  const duplicates = [];
+  for (const pack of packs || []) {
+    const id = pack?.metadata?.pack_id;
+    if (!id) {
+      kept.push(pack);
+      continue;
+    }
+    if (seen.has(id)) {
+      duplicates.push(id);
+      continue;
+    }
+    seen.add(id);
+    kept.push(pack);
+  }
+  return { packs: kept, duplicates };
+}
+
+/**
+ * 读 storage 里的 Pack，顺带按 id 去重。
+ *
+ * 所有「读来用」的地方都走这里：storage 里若还留着历史重复条目（2026-11-24
+ * 之前 `merge` 策略会把同 id 重复 push），读的时候折叠掉，写的时候一并清理。
+ *
+ * @returns {Promise<{packs: object[], duplicates: string[]}>}
+ */
+async function readPacks() {
+  const result = await chrome.storage.local.get("packs");
+  return dedupePacks(result.packs || []);
+}
+
+/**
  * 把 storage 里的 Pack 同步进执行器
  *
  * 此前执行器从来没有拿到过 Pack：loadPack() 定义了却没人调用，
@@ -92,8 +189,7 @@ function initialize() {
  */
 async function syncPacksToExecutor() {
   if (!packExecutor) return [];
-  const result = await chrome.storage.local.get("packs");
-  const packs = result.packs || [];
+  const { packs } = await readPacks();
   return packExecutor.replacePacks(packs);
 }
 
@@ -266,16 +362,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "GET_ALL_PACKS":
       (async () => {
         try {
-          const result = await chrome.storage.local.get("packs");
+          const { packs: deduped, duplicates } = await readPacks();
           // N11：旧版 IMPORT_PACKS 放进来的顶层 pack_id 残留（缺 metadata.pack_id）
           // 不可执行、DELETE_PACK 也匹配不到——打 unrecognized:true 让消费方
           // 显式标注（popup 出可见警告），而不是伪装成正常 Pack 或被静默删掉。
-          const packs = (result.packs || []).map((p) =>
+          const packs = deduped.map((p) =>
             p.metadata?.pack_id ? p : { ...p, unrecognized: true },
           );
-          sendResponse({ packs });
+          // duplicates：storage 里曾有几条同 id 被折叠。调用方应当把它说出来
+          // （静默折叠 = 用户以为只有一份，实际数据脏过）。
+          sendResponse({ packs, duplicates });
         } catch (error) {
-          sendResponse({ packs: [], error: error.message });
+          sendResponse({ packs: [], duplicates: [], error: error.message });
         }
       })();
       return true;
@@ -283,8 +381,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "CREATE_PACK":
       (async () => {
         try {
-          const result = await chrome.storage.local.get("packs");
-          const packs = result.packs || [];
+          // readPacks() 已按 id 去重：新建时若 storage 里有历史重复条目，
+          // 写回即顺手清理（否则「已存在」判定会命中第一条、重复的仍留着）。
+          const { packs } = await readPacks();
           const packId = message.packData?.metadata?.pack_id || message.packId;
           if (packs.some((p) => p.metadata?.pack_id === packId)) {
             sendResponse({ success: false, error: `Pack 已存在: ${packId}` });
@@ -302,8 +401,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "UPDATE_PACK":
       (async () => {
         try {
-          const result = await chrome.storage.local.get("packs");
-          const packs = result.packs || [];
+          const { packs } = await readPacks();
           const packId = message.packId;
           const index = packs.findIndex(
             (p) => p.metadata?.pack_id === packId,
@@ -324,8 +422,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "DELETE_PACK":
       (async () => {
         try {
-          const result = await chrome.storage.local.get("packs");
-          const packs = result.packs || [];
+          // 去重后再 filter：历史重复条目会一起被删掉（同一 id 删除就该删干净，
+          // 留一条「删了但还在列表里」比不删更让人困惑）。
+          const { packs } = await readPacks();
           const filtered = packs.filter(
             (p) => p.metadata?.pack_id !== message.packId,
           );
@@ -340,8 +439,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "EXPORT_PACKS":
       (async () => {
         try {
-          const result = await chrome.storage.local.get("packs");
-          let packs = result.packs || [];
+          // 导出去重后的 packs：导出的文件再导回来若带重复，就会亲手制造
+          // 一份「导入即重复」的备份——数据自愈不能只在一半路径上做。
+          const { packs: deduped } = await readPacks();
+          let packs = deduped;
           if (message.packIds && Array.isArray(message.packIds)) {
             packs = packs.filter((p) =>
               message.packIds.includes(p.metadata?.pack_id),
@@ -376,9 +477,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             });
             return;
           }
-          const result = await chrome.storage.local.get("packs");
-          const existing = result.packs || [];
+          const result = await readPacks();
+          const existing = result.packs;
           const imported = [];
+          const skipped = [];
           const errors = [];
 
           for (const pack of incoming) {
@@ -388,33 +490,62 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             // metadata.pack_id ⇒ 导入报成功、UI 列得出、点运行必 "Pack not found"，
             // 中间只有一条 console.warn。判据收口后，下面这句「缺少 metadata.pack_id」
             // 才是真的。
-            const packId = pack.metadata?.pack_id;
+            const packId = pack?.metadata?.pack_id;
             if (!packId) {
               errors.push({ packId: "(无 id)", error: "缺少 metadata.pack_id" });
               continue;
             }
-            const exists = existing.some(
-              (p) => p.metadata?.pack_id === packId,
-            );
-            if (exists && message.mergeStrategy === "skip") {
-              errors.push({ packId, error: "已存在，跳过" });
+
+            // 「导入成功」必须等于「能跑」。此前这里只验 id，于是缺 workflow.steps
+            // 的文件也会被收下、列出来、点运行才炸（2026-11-24 走查 T4 实测）。
+            // 判据是「能不能跑」的最小集，不是 Python 侧那份完整 schema —— 后者
+            // 是质量判据，用它拦导入会挡掉一堆能跑的 Pack。
+            const broken = packRunnabilityError(pack);
+            if (broken) {
+              errors.push({ packId, error: broken });
               continue;
             }
-            if (exists && message.mergeStrategy === "overwrite") {
-              const idx = existing.findIndex(
-                (p) => p.metadata?.pack_id === packId,
-              );
-              existing[idx] = pack;
-            } else {
-              existing.push(pack);
+
+            const idx = existing.findIndex(
+              (p) => p.metadata?.pack_id === packId,
+            );
+
+            if (idx !== -1) {
+              // 已存在：只有显式 overwrite 才替换。
+              //
+              // 此前这里是 `exists && mergeStrategy === "skip"` 才跳过，其余一律
+              // push —— 于是 UI 默认的「合并 (保留现有 Pack)」实际是「再塞一份」，
+              // 同一个文件导两次就得到两条同 id 条目（走查 T2：storage 2 条、
+              // popup 列表 3 行同 id）。点第二条时后台按 id find 到第一条 ⇒
+              // 「我点的是这一条，跑的是那一条」。
+              //
+              // 现在：merge / skip / 缺省策略统一「保留现有」。这与按钮文案
+              // 「合并 (保留现有 Pack)」一致，也让「导入」这个动作幂等。
+              if (message.mergeStrategy === "overwrite") {
+                existing[idx] = pack;
+                imported.push(packId);
+              } else {
+                skipped.push({ packId, reason: "已存在，保留现有" });
+              }
+              continue;
             }
+
+            existing.push(pack);
             imported.push(packId);
           }
 
+          // existing 已按 id 去过重，写回时顺带清掉历史重复条目
           await chrome.storage.local.set({ packs: existing });
-          sendResponse({ imported, errors });
+          sendResponse({
+            imported,
+            skipped,
+            errors,
+            // 被折叠掉的历史重复：调用方可据此提示用户「曾有多少条同 id 残留」
+            foldedDuplicates: result.duplicates,
+            total: existing.length,
+          });
         } catch (error) {
-          sendResponse({ imported: [], errors: [{ error: error.message }] });
+          sendResponse({ imported: [], skipped: [], errors: [{ error: error.message }] });
         }
       })();
       return true;
@@ -422,10 +553,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "REFRESH_PACKS":
       (async () => {
         try {
-          const result = await chrome.storage.local.get("packs");
-          sendResponse({ success: true, packs: result.packs || [] });
+          const { packs, duplicates } = await readPacks();
+          sendResponse({ success: true, packs, duplicates });
         } catch (error) {
-          sendResponse({ success: false, error: error.message });
+          sendResponse({ success: false, packs: [], duplicates: [], error: error.message });
         }
       })();
       return true;

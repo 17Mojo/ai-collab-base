@@ -21,6 +21,16 @@
  * `onMessage` 分发、`IMPORT_PACKS` 分支、id 提取判据全部跑真代码。
  *
  * 用法：node --test tests/pack-import-gate.test.mjs
+ *
+ * ## 2026-11-24 更新：夹具从 `steps: []` 改成「一个真能跑的 step」
+ *
+ * 那一轮给 IMPORT_PACKS 加了可执行性判据（缺 workflow.steps 就拒收，见 N126），
+ * 于是本文件里两处夹具的 `workflow: { steps: [] }` 从「合法」变成了「跑不起来」。
+ *
+ * 断言的本意没变（「id 齐全的 Pack 正常导入」「坏包只算自己错」），变的是
+ * **「合法」的定义**：以前是「有 metadata.pack_id」，现在是「有 id **且能跑**」。
+ * 夹具跟着换成真实形状——空 steps 这种 Pack 在真实世界里一个也不存在，
+ * 用它当「正常包」等于把「导入成功≠能跑」这个缺陷固化进测试。
  */
 
 import test from "node:test";
@@ -130,7 +140,9 @@ test("metadata.pack_id 齐全的 Pack 正常导入", async () => {
       type: "creative",
       description: "",
     },
-    workflow: { steps: [] },
+    workflow: {
+      steps: [{ id: "s1", name: "回声", type: "ai", output_field: "out", prompt_template: "hi" }],
+    },
   });
 
   assert.deepEqual(response.imported, ["proper"]);
@@ -158,7 +170,10 @@ test("批量 { packs: [...] } 形状仍可导入，坏包只算自己错", async
 
   const response = await importPacks(captured, {
     packs: [
-      { metadata: { pack_id: "good", pack_name: "好的", version: "1.0.0", type: "custom" }, workflow: { steps: [] } },
+      {
+        metadata: { pack_id: "good", pack_name: "好的", version: "1.0.0", type: "custom" },
+        workflow: { steps: [{ id: "s1", name: "回声", type: "ai", output_field: "out", prompt_template: "hi" }] },
+      },
       { pack_id: "top-level-only", pack_name: "坏的", version: "1.0.0", pack_data: { workflow: { steps: [] } } },
     ],
   });

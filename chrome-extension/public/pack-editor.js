@@ -507,6 +507,17 @@ function handleFileUpload(event) {
 
 /**
  * 确认导入
+ *
+ * ## 状态栏必须同时说清「进来几个 / 没进来几个 / 为什么」
+ *
+ * 修复前只有两条分支：`imported.length > 0` 报成功数，否则报 errors[0]。
+ * 于是「2 个里 1 个成功、1 个已存在」只显示「导入成功: 2 个 Pack」——
+ * 已存在那个**无声消失**（走查 T3 实测：状态栏报 2 个成功，storage 里其实是
+ * 1 条新增 + 1 条同 id 重复，因为当时的「合并」是「再塞一份」）。
+ *
+ * 现在后台把三种结果分开返回：imported / skipped（已存在，不是失败）/
+ * errors（真的进不来）。这里合并成一句话，并区分「没有新增」与「导入失败」——
+ * 用户重复导入同一个文件是**常见且正常**的操作，不该被报成失败。
  */
 async function confirmImport() {
   if (!importFileData) {
@@ -525,11 +536,32 @@ async function confirmImport() {
       mergeStrategy: mergeStrategy
     });
 
-    if (response.imported && response.imported.length > 0) {
+    const imported = response?.imported || [];
+    const skipped = response?.skipped || [];
+    const errors = response?.errors || [];
+    const folded = response?.foldedDuplicates || [];
+
+    const parts = [];
+    if (imported.length) parts.push(`导入成功: ${imported.length} 个 Pack`);
+    if (skipped.length) {
+      parts.push(`跳过 ${skipped.length} 个（${skipped[0].reason}${skipped.length > 1 ? ' 等' : ''}）`);
+    }
+    if (errors.length) {
+      parts.push(`失败 ${errors.length} 个（${errors[0].error}${errors.length > 1 ? ' 等' : ''}）`);
+    }
+    if (folded.length) {
+      parts.push(`另折叠了 ${folded.length} 条历史重复条目`);
+    }
+
+    const closePanel = () => {
       importOptions.classList.remove('visible');
       importFileData = null;
       importFile.value = '';
-      // 先刷新列表，**再**报导入成功。
+    };
+
+    if (imported.length > 0) {
+      closePanel();
+      // 先刷新列表，**再**报导入结果。
       //
       // 2026-10-26 排演实测：此前是先报「导入成功: N 个 Pack」、
       // 然后 loadPacks() 把状态栏改写成「已加载 N 个 Pack」⇒
@@ -537,9 +569,15 @@ async function confirmImport() {
       // 外部用户停下来看状态栏时看到的是「已加载 1 个 Pack」——
       // 这句话既没说导入成功，也没说导入的是哪个。
       await loadPacks();
-      updateStatus(`导入成功: ${response.imported.length} 个 Pack`, 'success');
+      updateStatus(parts.join('；'), skipped.length || errors.length ? 'normal' : 'success');
+    } else if (skipped.length > 0) {
+      // 全是已存在：不是失败，是「你导的东西已经在了」
+      closePanel();
+      await loadPacks();
+      updateStatus(parts.join('；'), 'normal');
     } else {
-      updateStatus('导入失败: ' + (response.errors?.[0]?.error || '无 Pack 导入'), 'error');
+      // 一个都没进来，且不是「已存在」⇒ 真的是失败（畸形 / 缺字段 / 无 Pack）
+      updateStatus('导入失败: ' + (errors[0]?.error || '无 Pack 导入'), 'error');
     }
   } catch (error) {
     console.error('Import error:', error);

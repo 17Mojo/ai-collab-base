@@ -2499,6 +2499,127 @@
         "chrome-extension/public/style-editor.html"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N124",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "默认「合并」策略下重复导入同一 Pack 会在 storage 里留下同 id 多份，popup 列表出现多行同名卡",
+      "reader": "按指南「保持默认的合并」导过一次、又在别的时候再导一次的人 —— 他会在列表里看到两张一模一样的「冒烟自检」，点第二张跑的却是第一张。",
+      "where": [
+        "chrome-extension/src/background/service-worker.js:IMPORT_PACKS（修复前 `exists && mergeStrategy==='skip'` 才跳过，其余一律 push）",
+        "chrome-extension/public/pack-editor.html:492（默认 radio value=merge，文案「合并 (保留现有 Pack)」）",
+        "chrome-extension/public/popup.js:loadPacks（直接读 storage，展示层不做任何折叠）"
+      ],
+      "impact": "UI 默认策略名不副实：文案承诺「保留现有 Pack」，实际是「再塞一份」。真机走查 T2 实测：同一个文件导两次 ⇒ storage 2 条同 id；T6：popup 列出 3 行同 id。后果不是「列表难看」——执行器 getPack() 与 popup selectPack() 都用 find 取第一个命中，所以点第二个条目时跑的是第一个。若两份内容不同（用户改过再导入），就是**跑错 Pack 且看不出来**。",
+      "fix": "IMPORT_PACKS 改成「已存在时只有显式 overwrite 才替换，其余（merge/skip/缺省）一律保留现有」并记入 skipped。所有写 storage 的路径（CREATE/UPDATE/DELETE/IMPORT）写前经 readPacks() 按 id 去重（保留**第一份**——与 find 第一个命中的既有行为一致，折叠前后「跑的是哪一个」不变）。GET_ALL_PACKS / REFRESH_PACKS 返回 duplicates 供调用方提示；popup 展示层同样折叠并在状态栏说明「N 条同 id 重复已折叠」。",
+      "detail": "为什么会出现：`merge` 分支写成了「不存在才 push、存在则跳过」的反面。而 UI 只提供 merge/overwrite 两个选项，skip 是历史遗留值，于是默认路径恰好是唯一没有守卫的那条。\n\n保留第一份而不是最后一份是刻意的：保留最后一份会让升级后同一个 Pack 的行为**静默改变**（用户无感），这比留着重复更难查。",
+      "resolved_by": [
+        "chrome-extension/src/background/service-worker.js",
+        "chrome-extension/public/popup.js",
+        "chrome-extension/tests/pack-import-chain.test.mjs",
+        "chrome-extension/tests/popup-ux.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N125",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "导入回执只有 imported/errors：部分跳过被报成「全部成功」，全部跳过被报成「失败」",
+      "reader": "批量导入几个 Pack、其中一两个已经导过的人 —— 状态栏说「导入成功: 2 个 Pack」，实际只有 1 个是新增的。",
+      "where": [
+        "chrome-extension/public/pack-editor.js:confirmImport（修复前 `if (imported.length>0) 报成功数 else 报 errors[0]`）",
+        "chrome-extension/src/background/service-worker.js:IMPORT_PACKS（修复前没有 skipped 这个概念）"
+      ],
+      "impact": "走查 T3 实测：批量导入 {已存在, 新增} 两个，状态栏「导入成功: 2 个 Pack」，storage 从 2 条变 4 条（因为 N124 的重复 push）。即使修了 N124，旧回执仍会把「1 新增 + 1 跳过」说成「导入成功 1 个」，被跳过的那个无声消失。反向也有问题：用户重复导入自己的备份（全部已存在）会被报成「导入失败: 无 Pack 导入」——把一次正常、幂等的操作说成失败。",
+      "fix": "后台回执拆成 imported / skipped / errors 三路（skipped 不是失败）；前端合并成一句话「导入成功 N 个；跳过 M 个（已存在，保留现有）；失败 K 个（原因）」，并对「全部跳过」单独给非错误文案。折叠历史重复时追加「另折叠了 X 条历史重复条目」。",
+      "detail": "判据不是「状态栏有没有说成功」，而是「读完这句话，用户知不知道有几个进来、几个没进来、为什么」。所以测试断言的是三路计数与原因文本，而不是 imported 非空。",
+      "resolved_by": [
+        "chrome-extension/src/background/service-worker.js",
+        "chrome-extension/public/pack-editor.js",
+        "chrome-extension/tests/pack-import-chain.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N126",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "导入只校验 metadata.pack_id：缺 workflow.steps 的 Pack 也能入库，点运行才炸",
+      "reader": "手写 Pack、或从别处拷了一个半成品 JSON 的人 —— 导入报「成功」、列表里有它，点运行报一串他看不懂的错。",
+      "where": [
+        "chrome-extension/src/background/service-worker.js:IMPORT_PACKS（修复前只 `if (!packId) 拒绝`）"
+      ],
+      "impact": "走查 T4 实测：只带 metadata 的 Pack 被当成正常 Pack 收下（`是否入库=true`）。这与 2026-10-25 那次「顶层 pack_id 放行 ⇒ 导入成功、点运行必 Pack not found」是同一类断链，只是断得更靠后。**导入成功这四个字必须等于「能跑」。**",
+      "fix": "加 packRunnabilityError()：workflow.steps 必须是非空数组、每个 step 必须有 id/type，不满足则拒收并把原因指到具体位置（`workflow.steps[0] 缺少 type`）。20 个现存 Pack（packs/**）全部满足该判据，零误伤（先统计后收口）。",
+      "detail": "判据第一版把 `step.name` 也算进准入（理由是「与 Python schema 的 REQUIRED_STEP_FIELDS 对齐」），结果仓库自己的测试夹具 LOCAL_PACK（step 只有 id/type）当场被判「跑不起来」——而它真机执行成功。查执行器：`name` 唯一用途是 `stepResult.name = step.name`（纯展示），缺了不影响跑。\n\n结论：**准入判据必须是 schema 判据的子集**，不是相等。守卫测试改成断言子集关系，并单独断言「name 不在准入里、但仍在 schema 里」。这是本轮第四次「尺子量错对象」，也是最值得记的一次——判据自己把能跑的东西判成跑不了。",
+      "resolved_by": [
+        "chrome-extension/src/background/service-worker.js",
+        "chrome-extension/tests/pack-import-chain.test.mjs",
+        "docs/PACK_DEVELOPMENT_GUIDE.md"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N127",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "导出的产出 JSON 没有任何元信息：认不出是哪个 Pack、什么时候跑的",
+      "reader": "跑完 Pack 点「导出 JSON」、过两天再打开那个文件的人 —— 文件名叫 pack-output-1795511340800.json，内容是 {ai_reply, extra_note}，其余什么都没有。",
+      "where": [
+        "chrome-extension/public/popup.js:exportOutputs（修复前文件名 `pack-output-${Date.now()}.json`，内容为裸 lastOutputs）"
+      ],
+      "impact": "走查 T8 实测：顶层键只有 ai_reply / extra_note，零元信息。产出是用户要带走的东西（写小红书、写周报），隔天想追溯只能翻扩展 storage —— 而那时 Pack 可能已改名或被删。毫秒时间戳既不是人能读的时间，也不含 Pack 名。",
+      "fix": "导出时追加 `_meta`（schema_version / source / pack_id / pack_name / executed_at / step_count / exported_at），文件名改成 `pack-output-<pack_id>-<yyyyMMdd-HHmm>.json`。产出字段**仍留在顶层**——仓库既有测试与用户脚本都把导出文件当平表读，改成 {_meta, outputs} 会打断这类读法，收益只是好看。若产出里恰好有 `_meta` 键，元信息退让为 `__meta__`（宁可换键名，也不吞掉一个真实产出字段）。",
+      "detail": "pack_id/pack_name 在 selectPack() 时就记下来，不在导出时现查——导出那一刻列表可能已刷新、Pack 可能已被改名或删除。executed_at 记在 executePack 成功且确有产出时；clearOutputs() 一并清空，避免上一轮的出生证挂到本轮产出上。",
+      "resolved_by": [
+        "chrome-extension/public/popup.js",
+        "chrome-extension/tests/extension-wiring.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N128",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "外部用户指南「真实发送至今没有任何一次真机验证记录」与磁盘证据冲突（同类：除千问外未验富文本层）",
+      "reader": "拿到扩展准备试用的外部用户 —— 他读到的是一份比产品旧两个月的自述，既低估了它，也错过了真正该知道的限制。",
+      "where": [
+        "docs/EXTERNAL_USER_ONBOARDING.md:§4 已知限制 第 1 条（「真实发送…至今没有任何一次真机验证记录」）",
+        "docs/EXTERNAL_USER_ONBOARDING.md:§4 已知限制 第 2 条（千问/文心/元宝/Kimi/智谱/LongCat/Gemini「没跑过真实发送」）",
+        "docs/EXTERNAL_USER_ONBOARDING.md:§4 已知限制 第 5 条（富文本层「千问上验过，别的站没验过」）"
+      ],
+      "impact": "磁盘证据：`collaboration/results/real-machine-runs/RMR-2026-11-11-03.json` 记录了 2026-11-11 同日同构建同 Pack 的 8 步回归，**qianwen / yuanbao / chatglm / yiyan / kimi 五站全 pass**，gate 明确标注 `machine_judged: true, human_acceptance: false`。指南却告诉用户「我们自己都没跑过一次」。这不是保守表述，是**失真**：它把「机器判定 ≠ 人工验收」这个真实限制，替换成了一个假的「完全没验过」，并顺带让 10-11 两轮真机工作从文档里消失。",
+      "fix": "按磁盘证据重写三条：① 明确 5 个活跃平台已做同日同构建回归（附 RMR 编号与文件路径），同时说清楚是**机器判定、不是人工验收**，仍需要人试；② 把「有适配器 ≠ 验证过」拆成三档（真机跑通 5 站 / 只采到结构未跑通 2 站 / 连页面都没进去 3 站）；③ 富文本层改为「5 站都验过，LongCat/Gemini/ChatGPT 系未验」。并在第 1 条保留一行「2026-11-24 更正」，说明原文错在哪、为什么这种错比缺内容更坏。",
+      "detail": "这一条是「回答统一性问题时顺手抓到的」——本轮任务本来是 Pack 链路，但走查第一步就是「按指南走」，而指南第一段就与磁盘对不上。记在这里是因为它属于同一类：**文档声称的缺失，实际已经做了**（N113 同类，第三次）。\n\n对账方法：`grep -rn \"至今\\|没跑过\\|未验证\" docs/`，再逐条去 collaboration/results/real-machine-runs/ 找反证。",
+      "resolved_by": [
+        "docs/EXTERNAL_USER_ONBOARDING.md"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N129",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "指南步骤 5 只写「点列表里的冒烟自检」，而 N114 之后「选中」不再等于「执行」",
+      "reader": "第一次试用、严格照指南做的人 —— 点一下 Pack、然后等 30 秒，什么都没发生，最后以为扩展坏了。",
+      "where": [
+        "docs/EXTERNAL_USER_ONBOARDING.md:步骤 5（「点扩展图标 → 点列表里的『冒烟自检』→ 等待 10～30 秒」）"
+      ],
+      "impact": "2026-11-24 的 N114 把「选中即执行」删掉了（原因：方向键遍历也会触发执行，浏览变成了有副作用的操作）。产品行为是对的，但指南还按旧交互写。照指南做的人会卡在「点了没反应」——而指南 §3 的排错表里没有任何一条对得上（表里全是「输入框没出现」「按钮灰的」这类）。",
+      "fix": "步骤 5 拆成四步：选中 → 点「运行 Pack」 → 等待 → 判断。并在选中那一步直接引用界面上的原话「该 Pack 无需输入，确认后点『运行 Pack』」。",
+      "detail": "为什么值得记：这条只有**按文档走**才会暴露。开发知道要点运行，测试断言的是「点了运行之后」，而用户读的是「点一下」。验收人员的价值就在这里——不是找代码问题，是找「照着说明做会卡住」。",
+      "resolved_by": [
+        "docs/EXTERNAL_USER_ONBOARDING.md"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

@@ -188,6 +188,28 @@ Common validation rules:
 - sentiment: Positive/negative
 - length_check: Exact word count
 
+## Import Admission
+
+Importing is stricter than "is it valid JSON", but **weaker than the full schema**
+in `ai_collab/pack/schema_validator.py`. The extension only rejects what it cannot run:
+
+| Check | Why it is here |
+|---|---|
+| `metadata.pack_id` non-empty | the single id track — without it the Pack cannot be selected, executed, or deleted |
+| `workflow.steps` is a **non-empty array** | no steps ⇒ clicking Run fails immediately |
+| every step has `id` and `type` | `type` dispatches the executor; `id` is the bookkeeping key for outputs |
+
+`step.name` is **not** required — the executor only copies it into the result for
+display. Stylistic requirements (`name`, `domain`, `quality_metrics`, …) belong to the
+schema: they make a Pack *well-formed*, not *runnable*. Using them as admission gates
+would turn away Packs that work fine.
+
+**Duplicates.** Importing the same `pack_id` twice with the default *merge* strategy
+skips the second one and keeps the existing Pack (the status bar says so). Choose
+*overwrite* if you actually want to replace it. Storage never holds two Packs with the
+same id — if an older version left duplicates behind, the next import or save folds
+them (the status bar reports how many were folded).
+
 ## Troubleshooting
 
 ### Pack will not load
@@ -195,6 +217,8 @@ Common validation rules:
 - Check JSON syntax
 - Verify metadata fields
 - Test with validate command
+- If the editor says `导入失败: 缺少 workflow.steps`, the file has no runnable steps —
+  see [Import Admission](#import-admission) for the exact three checks
 
 ### Steps do not execute
 
