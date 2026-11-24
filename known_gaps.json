@@ -2978,6 +2978,27 @@
       "fix": "wontfix（不改 build.js：拿掉清理会让门禁跑在旧产物上，那比跑不完更糟）。在这个环境里走同一条链但不重复 build：`node build.js` 一次 → 逐个 `node tests/real-machine/<gate>.mjs --gate`（跳过 npm script 里那半个 `node build.js &&`）。已按此法实跑，五个门禁全 PASS：pack-select / a11y / geometry / history / pack-chain。",
       "detail": "`test:all` 本身没有坏：lint 0、`npm test` 全绿、`gate:ax` PASS 都在同一次输出里。所以结论只差一条——**「test:all 跑不完」不等于「test:all 里某一段红」**。读那行 safe-delete 报错前先看它是不是 `scope:\"turn\"`。\n\n⚠️ 补记（同日）：这不是新发现，且权威解释早就在仓库里 —— `chrome-extension/tests/real-machine/fs-remove-tree.mjs` 的头注释（2026-11-21 实测）已经把机制写死：「`scope:\"turn\"` ⇒ 阈值是按轮次累计的，不是单次删除的批量。所以同一轮里第 51 个删除开始就一律被拒（即使 `targetCount:1`）⇒ **不存在『把大批量拆成小批量就能绕过』这回事**」。`docs/EXAMPLE-ACCEPTANCE-MATRIX.md` 的 2026-11-24 那行也写过同一个现象。\n\n⇒ 同一条环境天花板当天被**独立重新诊断了一遍**，因为它在代码注释和验收矩阵的散文里、不在台账里。这条进台账的唯一意义就是让它被搜到 —— 别再花一轮去量。",
       "found_at": "2026-11-24"
+    },
+    {
+      "id": "N147",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "探针搬家时静默丢了两个读数：输入框文本、每条命中的 class —— 没有任何东西因此转红",
+      "reader": "用 `probe-thread-bubbles.mjs` 取证的人 —— 他会拿到一个「2 条命中」的干净数字，却既判断不了「消息到底发出去没有」，也没法事后确认这 2 条量的是对话区还是页面外壳。",
+      "where": [
+        "chrome-extension/tests/real-machine/probe-thread-bubbles.mjs（`page.evaluate` 的返回字段 + `reading`）",
+        "chrome-extension/tests/real-machine/probe-thread-bubbles.test.mjs（后加的守护）"
+      ],
+      "impact": "重写搬进仓库（N144）时，比旧版 `.runtime/probe-yuanbao-thread.mjs` 少了两个字段，而两者都不是装饰：\n\n① **`composerText`（输入框里还留着那句话吗）**——这是「没发出去」与「发了但没渲染」的**唯一分辨点**。N78 就是「消息数停在 0」被读成「没发出去」，真相是采样太早、输入框早已清空。丢了它，同一个误判可以原样重演。\n② **每条 hit 的 `cls`**——2026-11-24 靠回看留存 `rawHits` 的 `class`（全是对话区类名 `hyc-content-text` / `ybc-p`）才证明了 N137 的「4 问 4 答」成立。丢了它，尺子就无法自证量的是哪个区域。\n\n危险之处在于**丢得毫无声响**：测试全绿、探针照跑、读数照出，只是这把尺子悄悄少了两格刻度。",
+      "fix": "两个读数补回（`composer: {found, text}` + 每条 hit 的 `cls`），`reading` 增 `composerStillHasKeyword`（`composer.found` 为假时给 `null`——**读不到输入框 ≠ 输入框是空的**）。另加 `probe-thread-bubbles.test.mjs` 6 条静态守护：读数集合必须齐、外壳选择器不许用 `[class*=\"nav\"]` 这类宽写法、排除项必须单独记账、证据路径必须带时间戳、开站点前必须先过冻结闸门。配 4 条变异锚（`MUTATION_TESTFILE=real-machine/probe-thread-bubbles.test.mjs` 定向跑，**4/4 全杀**）。",
+      "detail": "为什么守护是静态的：计数逻辑在 `page.evaluate()` 里，**必须自包含**（不能调外部 import 的函数）⇒ 抽不出来做行为单测；而探针要开真实站点，进不了 `test:all`。所以它守的是「读数集合」与「选择器不许放回已知坏写法」，**不守「算得对」** —— 算得对由真机读数与截图对齐来保。这一点写进了测试文件头，免得后来人以为它有比实际更强的保证。\n\n补完当场真机复跑（`thread-probe-yuanbao-2026-11-24T12-23-55.json`），四个读数互相印证：`hitCount 2`（1 问 1 答）· `chromeHitsExcluded 2` 且两条 `cls` 都是 `yb-recent-conv-list__item-name`（**证明被排除的确实是侧栏会话项，不是靠猜**）· `composer.found true / text \"\"` ⇒ `composerStillHasKeyword false`（消息发出去了，不是留在输入框里）· 截图里就是 1 问 1 答。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/probe-thread-bubbles.mjs",
+        "chrome-extension/tests/real-machine/probe-thread-bubbles.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

@@ -2783,6 +2783,55 @@ const MUTATIONS = [
     testFile: "run-history.test.mjs",
     expectTest: "★ describeRun：死在第 3 步的 4 步 Pack 写成 `3/4 步`",
   },
+  // ── 探针的读数集合（N147）────────────────────────────────────
+  // 这些锚打的不是生产代码，是**尺子本身**：探针从 .runtime/ 重写搬进仓库时
+  // 静默丢了两个读数，而没有任何东西因此转红。四条分别守住「读数在不在」。
+  {
+    name: "探针不再交出每条命中所在 class（丢了就没法事后复核尺子）",
+    why:
+      "`cls` 是「事后复核这把尺子」唯一能用的原件特征 —— 2026-11-24 就是靠回看留存的 class" +
+      "（全是对话区类名 hyc-content-text / ybc-p）才证明了旧结论成立。丢了它，N145 那种" +
+      "「量错对象」的错法就再也追不回来。",
+    target: "real-machine/probe-thread-bubbles.mjs",
+    find: '          cls: el.className?.toString?.().slice(0, 60) || "",',
+    replace: "          // cls removed",
+    testFile: "real-machine/probe-thread-bubbles.test.mjs",
+    expectTest: "每条 hit 必须带 cls",
+  },
+  {
+    name: "探针的输入框读数变成空串（不再量「输入框里还留着那句话吗」）",
+    why:
+      "空串会被读成「输入框是空的 ⇒ 消息发出去了」，而这条读数的用途正好相反：" +
+      "它分辨「没发出去」与「发了但没渲染」（N78 就是采样太早被读成没发出去）。" +
+      "谎报成空串比没有这个字段更危险 —— 它给出一个确定的错答案。",
+    target: "real-machine/probe-thread-bubbles.mjs",
+    find: "        text: composerText,",
+    replace: '        text: "",',
+    testFile: "real-machine/probe-thread-bubbles.test.mjs",
+    expectTest: "探针必须交出 composer 读数",
+  },
+  {
+    name: '探针的外壳选择器改回 `[class*="nav"]`（假阴性：整段对话被判成外壳）',
+    why:
+      "对话列表自己的类名是 `agent-chat__list--qa-nav`，撞上 nav 子串 ⇒ hits=0" +
+      "⇒ 会被读成「同一句话只发了一次」。假阴性比假阳性危险，它让红线缺陷看起来不存在。",
+    target: "real-machine/probe-thread-bubbles.mjs",
+    find: 'const CHROME_SELECTORS = [".yb-nav", ".yb-recent-conv-list"];',
+    replace: 'const CHROME_SELECTORS = [".yb-nav", "[class*=nav]"];',
+    testFile: "real-machine/probe-thread-bubbles.test.mjs",
+    expectTest: "外壳选择器不许用",
+  },
+  {
+    name: "探针把被排除的外壳命中静默丢弃（不记 chromeHits）",
+    why:
+      "排除项不记账 ⇒ 读数看起来「一条都没被排除」，读的人无法判断这把尺子当时排掉了什么。" +
+      "尺子自己的行为也要可审计，否则同一个 2 条可能来自完全不同的量法。",
+    target: "real-machine/probe-thread-bubbles.mjs",
+    find: "      chromeHits: all.filter((h) => h.inChrome),",
+    replace: "      chromeHits: [],",
+    testFile: "real-machine/probe-thread-bubbles.test.mjs",
+    expectTest: "外壳命中必须单独记账",
+  },
 ];
 
 /**

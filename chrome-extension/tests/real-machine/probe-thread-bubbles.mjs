@@ -136,14 +136,30 @@ try {
           text: text(el),
           y: Math.round(r.y + window.scrollY),
           inChrome: inChrome(el),
+          // ★ class 留着（2026-11-24，N147）：搬家时把它丢了，而它正是「事后复核这把尺子」
+          //   唯一能用的东西 —— 2026-11-24 就是靠回看留存的 class（全是对话区类名
+          //   `hyc-content-text` / `ybc-p`）才证明了旧结论成立。尺子要能自证，就得留原件特征。
+          cls: el.className?.toString?.().slice(0, 60) || "",
         };
       });
+
+    // ★ 输入框里还剩不剩那句话（2026-11-24，N147 补回）。
+    //   这是「没发出去」与「发了但没渲染」的唯一分辨点：
+    //   消息数停在 0 + 输入框仍留着原文 ⇒ 真的没发；输入框已清空 ⇒ 发了，是渲染慢
+    //   （N78 就是这么被误判成「选择器坏了」的）。
+    //   ⚠️ 只在**打开会话后**读：落地页是「新对话」，输入框天然是空的，那时读没有意义。
+    const composer = document.querySelector('textarea, div[contenteditable="true"]');
+    const composerText = text(composer).slice(0, 120);
 
     return {
       url: location.href,
       title: document.title,
       hits: all.filter((h) => !h.inChrome),
       chromeHits: all.filter((h) => h.inChrome),
+      composer: {
+        found: Boolean(composer),
+        text: composerText,
+      },
     };
   }, KEYWORD);
 
@@ -161,6 +177,11 @@ try {
       hitCount: facts.hits.length,
       pairs: facts.hits.length / 2,
       chromeHitsExcluded: facts.chromeHits.length,
+      // 「没发出去」与「发了但没渲染」的分辨点：输入框里还留着那句话 ⇒ 偏向没发出去。
+      // 只有 composer.found 为真时这个判断才成立（读不到输入框 ≠ 输入框是空的）。
+      composerStillHasKeyword: facts.composer?.found
+        ? facts.composer.text.includes(KEYWORD)
+        : null,
       note:
         "hits 只算**对话区**里含关键词的叶子元素；侧栏/导航里的同名文本已单独记在 chromeHits，" +
         "不参与计数（否则会把 1 问 1 答读成 2 问 2 答）。1 组问答 = 2 条。",
