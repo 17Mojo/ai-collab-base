@@ -1,0 +1,44 @@
+{
+  "ranAt": "2026-11-24T12:04:02.230Z",
+  "platform": "yuanbao",
+  "keyword": "冒烟自检通过",
+  "mode": "read-only（不发消息、不开会话、不改 storage）",
+  "opened": {
+    "hit": true,
+    "itemCount": 40,
+    "text": "Prompt Pack 冒烟自检通过"
+  },
+  "url": "https://yuanbao.tencent.com/chat/naQivTmsDa/0SKmQVjoDzc",
+  "title": "Prompt Pack 冒烟自检通过",
+  "hits": [
+    {
+      "text": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+      "y": 86,
+      "inChrome": false
+    },
+    {
+      "text": "你好，Prompt Pack 冒烟自检通过。",
+      "y": 158,
+      "inChrome": false
+    }
+  ],
+  "chromeHits": [
+    {
+      "text": "Prompt Pack 冒烟自检通过",
+      "y": 278,
+      "inChrome": true
+    },
+    {
+      "text": "Prompt Pack冒烟自检通过",
+      "y": 312,
+      "inChrome": true
+    }
+  ],
+  "reading": {
+    "hitCount": 2,
+    "pairs": 1,
+    "chromeHitsExcluded": 2,
+    "note": "hits 只算**对话区**里含关键词的叶子元素；侧栏/导航里的同名文本已单独记在 chromeHits，不参与计数（否则会把 1 问 1 答读成 2 问 2 答）。1 组问答 = 2 条。"
+  },
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/thread-probe/thread-probe-yuanbao-2026-11-24T12-03-47.png"
+}

@@ -2,9 +2,13 @@
 
 > 验收对象：`chrome-extension/dist`（HEAD `5e13549`，验收期间未改动任何生产代码）
 > 环境：Chrome 147.0.7727.15 · 临时 profile · 本地后端 `127.0.0.1:8000` 在用 · viewport 420×900
-> 走查脚本：`chrome-extension/.runtime/acceptance-walkthrough.mjs`（一次性，gitignored）
-> 证据：`.runtime/acceptance-findings.json` · 截图 `.runtime/shots/acceptance/*.png`
-> 规模：**29 项**，23 通过 / 3 需改进 / 3 不通过
+> 走查脚本：`chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs`（**已进仓库**，N144；当前 30 项）
+> 证据：`collaboration/results/real-machine-runs/evidence/ui-acceptance-walkthrough/`（`npm run audit:ui-acceptance` 生成）
+> 规模：**29 项**，23 通过 / 3 需改进 / 3 不通过（2026-11-23 首轮）⇒ §9 修复后复测 **30 项全通过**
+>
+> ⚠️ 首轮（29 项）的原始 JSON 与截图当时落在 `.runtime/`（gitignored），复测重跑时被**同名覆盖**——
+> 现在进仓那份是**复测**的产出。⇒ 首轮 29 项「23 / 3 / 3」的结论**只剩正文文字**，没有原始件可核。
+> 这是 N140（固定路径 = 后一次运行有权销毁前一次结论）的同一个病，只是这次丢的是首轮证据。
 
 ## 0. 这次验收改变不了什么（先说边界）
 
@@ -138,7 +142,9 @@ N111 把 Pack 项从 `div` 改成原生 radio 之后，**方向键遍历也走�
 
 ```bash
 cd chrome-extension
-node .runtime/acceptance-walkthrough.mjs       # 29 项走查，输出 JSON + 截图
+# 首轮（本节基线）用的是一次性脚本，已在 gitignored 的 .runtime/ 里，不复现；
+# 现在同一份走查进仓了，但条目数已从 29 涨到 30（§9 复测多出 1 项 E3 根因用例）。
+npm run audit:ui-acceptance                    # 30 项走查，输出 JSON + 截图（进仓库）
 ```
 
 - 29 项：**23 通过 / 3 需改进 / 3 不通过**
@@ -179,7 +185,7 @@ node .runtime/acceptance-walkthrough.mjs       # 29 项走查，输出 JSON + �
 ## 9. 修复后复测（同日）
 
 > 修复对象：§3 的 3 项不通过 + §4 的 3 项需改进，外加复测中新发现 1 项（E3 的根因）。
-> 复测方式：**重跑同一份走查脚本**，不是推理。脚本落在 `.runtime/acceptance-walkthrough.mjs`（gitignored）。
+> 复测方式：**重跑同一份走查脚本**，不是推理。脚本在 `chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs`（已进仓库）。
 > 复测结果：**30 项全部通过（0 需改进 / 0 不通过）**。台账 open 由 6 降到 **1**（新增 N120，见 §9.6）。
 
 ### 9.1 修了什么

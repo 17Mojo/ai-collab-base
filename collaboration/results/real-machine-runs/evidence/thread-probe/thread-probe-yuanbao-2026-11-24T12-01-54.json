@@ -1,0 +1,37 @@
+{
+  "ranAt": "2026-11-24T12:02:09.455Z",
+  "platform": "yuanbao",
+  "keyword": "冒烟自检通过",
+  "mode": "read-only（不发消息、不开会话、不改 storage）",
+  "opened": {
+    "hit": true,
+    "itemCount": 40,
+    "text": "Prompt Pack 冒烟自检通过"
+  },
+  "url": "https://yuanbao.tencent.com/chat/naQivTmsDa/0SKmQVjoDzc",
+  "title": "Prompt Pack 冒烟自检通过",
+  "hits": [
+    {
+      "text": "Prompt Pack 冒烟自检通过",
+      "y": 278
+    },
+    {
+      "text": "Prompt Pack冒烟自检通过",
+      "y": 312
+    },
+    {
+      "text": "请只回复这一句话，不要添加任何其他内容：你好，Prompt Pack 冒烟自检通过。",
+      "y": 86
+    },
+    {
+      "text": "你好，Prompt Pack 冒烟自检通过。",
+      "y": 158
+    }
+  ],
+  "userishCount": 3,
+  "reading": {
+    "hitCount": 4,
+    "note": "hits 是含关键词的叶子元素条数。1 组问答 = 2 条；若明显大于预期，说明同一句话被发了多次。"
+  },
+  "screenshot": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/thread-probe/thread-probe-yuanbao-2026-11-24T12-01-54.png"
+}

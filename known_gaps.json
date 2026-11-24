@@ -2919,6 +2919,65 @@
         "collaboration/results/real-machine-runs/evidence/history-walkthrough/walkthrough.json"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N144",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "四份验收报告的判据脚本都住在 gitignore 的目录里：结论进仓库，判据不进仓库",
+      "reader": "任何想复核这些报告的人 —— 他读到的是精确到「期望 vs 实际」的 10 / 29 / 14 项结论，却一条也跑不起来。",
+      "where": [
+        "chrome-extension/.runtime/walkthrough-pack-chain.mjs（PACK-CHAIN §1–§8 的判据）",
+        "chrome-extension/.runtime/acceptance-walkthrough.mjs（UI-ACCEPTANCE 29 项的判据）",
+        "chrome-extension/.runtime/walkthrough-run-history.mjs（已在 N143 处理）",
+        "chrome-extension/.runtime/probe-yuanbao-thread.mjs（§14.3 「4 问 4 答」的取证工具）",
+        "chrome-extension/.gitignore:83（`chrome-extension/.runtime/` 整目录忽略）"
+      ],
+      "impact": "这是 N143 的系统形态：不是某一个脚本忘了进仓，而是**所有**走查/探针默认住在被忽略的目录里，于是每一份报告都天然缺判据。危害不是「文件丢了」，而是「报告的可信度无法被独立检验」——写得越详细，越像一份无法复核对证词。",
+      "fix": "三个脚本搬进 `tests/real-machine/`，并按性质分流：`walkthrough-pack-chain.mjs` 双模式（audit 取证 / gate --gate，**进 test:all**）；`walkthrough-ui-acceptance.mjs` 只做 audit（结论是 ok/warn/gap 三态，压成 0/1 会丢掉 warn，逼人把 warn 改成 ok）；`probe-thread-bubbles.mjs` 只读探针（会开真实站点，故不进 test:all，需显式 PLATFORM）。三个都跑通并生成进仓证据。",
+      "detail": "2026-11-23 那批（`ui-audit.mjs` / `click-settings.mjs` / `click-popup.mjs` / `capture-pages.mjs`）**没有**跟着搬：它们对应的是已关闭的历史结论，且是按当时的 UI 写的，直接搬进仓库会得到「跟踪了但跑不通」——那比不跟踪更糟（N136 的教训）。处置写在这里：需要时按当前 UI 重写并直接进仓，不复活旧脚本。\n\n搬完的实测：pack-chain 14/14、UI acceptance 30/30、探针 1 问 1 答。条目数与报告里写的（10 / 29）不同，是因为后续补过用例 —— 报告已同步更正。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/walkthrough-pack-chain.mjs",
+        "chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs",
+        "chrome-extension/tests/real-machine/probe-thread-bubbles.mjs",
+        "chrome-extension/package.json"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N145",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "探针的尺子两版都量错对象：先混入侧栏标题，再因 `[class*=\"nav\"]` 把整段对话判成外壳（hits=0）",
+      "reader": "读「hits = N」下结论的人 —— N 偏大就是假阳性「发了多次」，N = 0 就是假阴性「没重复」，两个方向都会把人带到错的结论上。",
+      "where": [
+        "chrome-extension/tests/real-machine/probe-thread-bubbles.mjs（计数与外壳排除逻辑）"
+      ],
+      "impact": "第一版按「整页含关键词的叶子元素」计数，不排除侧栏。N137 那次读对（8 条 = 4 问 4 答）纯属巧合：关键词带空格，而侧栏标题 `Prompt Pack冒烟自检通过` 没有空格。换成能匹配侧栏的关键词后立刻多 2 条，会把 1 问 1 答读成 2 问 2 答。第二版加外壳排除，却用了 `[class*=\"nav\"]` —— 而对话列表自己的类名是 `agent-chat__list--qa-nav`（qa-nav = 问答锚点导航）⇒ **整段对话被判成外壳** ⇒ hits = 0，那会被读成「同一句话只发了一次」。**假阴性比假阳性更危险**：它会让「重发」这个红线缺陷看起来不存在。",
+      "fix": "外壳选择器只认这个站点**验证过**的根（`.yb-nav` / `.yb-recent-conv-list`），并把被排除的命中单独记进 `chromeHits`（尺子自己的行为也要可审计，而不是静默丢弃）。复测 = 2 条（1 问 1 答）+ 2 条外壳命中，读数与截图一致。",
+      "detail": "旧结论的复核：留存的 `rawHits` 里 `class` 全是 `hyc-content-text` / `ybc-p`（对话区类名），一条侧栏都没有 ⇒ **N137 的「4 问 4 答」成立**，且这次是有判据的成立，不是靠巧合。\n\n教训与报告里那三条「尺子量错对象」同族，但方向相反：那三条是「量了不该量的」，这条是「把该量的也排除了」。共同点是——**尺子必须能被单独检验**，所以排除项要单独记账（chromeHits），不能静默丢。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/probe-thread-bubbles.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N146",
+      "priority": "P3",
+      "status": "wontfix",
+      "created_at": "2026-11-24",
+      "title": "`npm run test:all` 在沙箱里一次 turn 跑不完：8 段门禁各 build 一次，每次都删整个 dist，撞上「单 turn 删 50 个文件」的硬闸",
+      "reader": "把 `test:all` 的输出当门禁结论的人 —— 他会在 `gate:pack-select` 那一段看到一条 `SAFE_DELETE_BULK_CONFIRM_REQUIRED` 异常，而前面 5 个测试文件、lint、gate:ax 全是绿的，很容易读成「产品红了」；以及任何要在这个环境里跑全链的人。",
+      "where": [
+        "chrome-extension/package.json（test:all 链里 8 处 `node build.js &&`）",
+        "chrome-extension/build.js:20（`rmSync(distDir, { recursive: true })`）"
+      ],
+      "impact": "真实现象（2026-11-24 实测）：`test:all` 跑到 `gate:pack-select` 时抛 `[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {\"count\":50,\"threshold\":50,\"scope\":\"turn\",\"targets\":[\"...\\/dist\"]}`。**不是单次删除超限**：紧接着单独跑一次 `node build.js` 完全正常（当时 dist 里 21 个文件）。⇒ 撞的是**同一 turn 内累计**预算：每跑一段门禁就 `rmSync` 整个 dist，8 段叠起来必然超。危害不是丢文件，而是**把环境限制误读成产品失败**——门禁链本身没红。",
+      "fix": "wontfix（不改 build.js：拿掉清理会让门禁跑在旧产物上，那比跑不完更糟）。在这个环境里走同一条链但不重复 build：`node build.js` 一次 → 逐个 `node tests/real-machine/<gate>.mjs --gate`（跳过 npm script 里那半个 `node build.js &&`）。已按此法实跑，五个门禁全 PASS：pack-select / a11y / geometry / history / pack-chain。",
+      "detail": "`test:all` 本身没有坏：lint 0、`npm test` 全绿、`gate:ax` PASS 都在同一次输出里。所以结论只差一条——**「test:all 跑不完」不等于「test:all 里某一段红」**。读那行 safe-delete 报错前先看它是不是 `scope:\"turn\"`。",
+      "found_at": "2026-11-24"
     }
   ]
 }

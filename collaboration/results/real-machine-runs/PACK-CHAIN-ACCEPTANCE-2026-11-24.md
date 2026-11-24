@@ -34,7 +34,10 @@
 
 ## 2. 走查设计
 
-脚本：`.runtime/walkthrough-pack-chain.mjs`（一次性，不落盘进仓库），10 项：
+脚本：`chrome-extension/tests/real-machine/walkthrough-pack-chain.mjs`（**已进仓库**，14 项）。
+> 2026-11-24 补记（N144）：这段原先写的是「一次性，不落盘进仓库」，而它当时真的不在仓库里 ——
+> 报告 §1–§8 全部立基于这份走查，判据却无处可查。现在脚本进仓，证据由 `npm run audit:pack-chain`
+> 落到 `evidence/pack-chain-walkthrough/`。条目数也从 10 涨到 14（后续补了清理入口等用例）。
 
 | 段 | 项 | 判据 |
 |---|---|---|
@@ -167,7 +170,7 @@ pack-output-external-user-smoke-20261124-1717.json
 npm test                    1013/1013（998 → +12 导入链路 +3 导出）
 gate:ax / gate:pack-select / gate:a11y / gate:geometry    全 PASS
 lint                        0
-走查 .runtime/walkthrough-pack-chain.mjs                  10/10 通过
+走查 tests/real-machine/walkthrough-pack-chain.mjs        14/14 通过（脚本已进仓，N144）
 ```
 
 **变异反证**（确认测试不是摆设）：
@@ -639,7 +642,7 @@ yuanbao / yiyan / deepseek 拿到账号信号；**chatglm 是 `accountUnverified
 默认闸门 `MIN_AI_CONTENT_LENGTH_DEFAULT = 50` ⇒ 判「流式开头碎片」⇒ 失败。
 
 两个读数当时自相矛盾：回执说 `tally.button = 4`，而截图里只看见 1 问 1 答。
-于是写了一个**只读探针**（`.runtime/probe-yuanbao-thread.mjs`）打开那条会话数气泡：
+于是写了一个**只读探针**（现为 `chrome-extension/tests/real-machine/probe-thread-bubbles.mjs`）打开那条会话数气泡：
 
 ```
 hits = 8 条叶子元素  ⇒ 4 问 4 答，问句一字不差、答句也一字不差
@@ -647,6 +650,19 @@ y: 15 / 207 / 399 / 591   ← 四组，间距 192px，整齐得刺眼
 ```
 
 **4 问 4 答。** 截图只看见 1 组是因为视口只截到第一屏。
+
+> **2026-11-24 事后复核这把尺子**（它当时差点给出反的结论）：探针原先按「整页
+> 含关键词的叶子元素」计数，没有排除侧栏。那次之所以读对，是因为关键词里带空格、
+> 而侧栏标题是 `Prompt Pack冒烟自检通过`（无空格）——**靠巧合，不是靠判据**。
+> 换成能匹配侧栏的写法后立刻多出 2 条（会话项 + tooltip）；再收窄外壳选择器时又一度
+> 用 `[class*="nav"]`，而对话列表自己的类名是 `agent-chat__list--qa-nav`
+> ⇒ 整段对话被判成外壳 ⇒ **hits = 0**，那会被读成「没有重复」的假阴性。
+> 现在只认验证过的外壳根（`.yb-nav` / `.yb-recent-conv-list`），复测 = 2 条（1 问 1 答）。
+> ⇒ 旧结论**成立**，且这次是有判据的成立：留存下来的 `rawHits` 里 `class` 全是
+> `hyc-content-text` / `ybc-p`（对话区类名），一条侧栏都没有。
+>
+> 三份探针证据（v1 多算 4 / v2 假阴性 0 / v3 正确 2）都已进仓，并附一份逐份说明：
+> `evidence/thread-probe/README.md`。**别只看 `hitCount` 大小就下结论** —— 那个 0 不是「没重复」。
 
 根因是**三处都对、合起来错**：
 

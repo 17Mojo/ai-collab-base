@@ -1,0 +1,279 @@
+{
+  "generatedAt": "2026-11-24T12:01:22.101Z",
+  "total": 30,
+  "ok": 30,
+  "warn": 0,
+  "gap": 0,
+  "findings": [
+    {
+      "id": "P1",
+      "page": "popup",
+      "action": "首屏加载",
+      "expected": "Pack 列表出现且有条目",
+      "actual": "列表 3 项",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "P2",
+      "page": "popup",
+      "action": "未选 Pack 时的运行入口",
+      "expected": "要么不可见，要么禁用并说明原因",
+      "actual": "输入面板 hidden=true · 按钮可见=false · disabled=false · title=（无）",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "P3",
+      "page": "popup",
+      "action": "点选 Pack",
+      "expected": "输入面板出现且字段有中文标签、label 与输入框关联",
+      "actual": "panel.hidden=false · 字段=4 · 标签=[\"主题 *\",\"核心亮点 *\",\"目标读者\",\"风格\"] · 未关联=0",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "P4",
+      "page": "popup",
+      "action": "必填留空直接运行",
+      "expected": "拦住并指名缺哪个字段",
+      "actual": "状态栏：「状态: 请填写必填输入：topic、key_features」",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "P5",
+      "page": "popup",
+      "action": "无产出时的导出入口",
+      "expected": "不可见，或可见但禁用（避免点了没反应）",
+      "actual": "可见=false · disabled=false",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "P6",
+      "page": "popup",
+      "action": "点刷新",
+      "expected": "有可见反馈且列表重载",
+      "actual": "状态栏：「状态: 就绪」· 列表先=3 后=3",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "P7",
+      "page": "popup",
+      "action": "键盘 ↑↓ 切换 Pack",
+      "expected": "选中态与输入面板同步跟随",
+      "actual": "null → article-writing · 面板标题「Pack 输入」",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "K1",
+      "page": "popup",
+      "action": "用 ↓/↑ 在 Pack 列表上浏览（切到「无输入字段」的 Pack）",
+      "expected": "只切换选中项，不发执行请求",
+      "actual": "切到「article-writing」· 本次新增 EXECUTE_PACK 0 次 · 状态「状态: 已选 article-writing，可直接运行」",
+      "verdict": "ok",
+      "note": "根源：selectPack() 里 `if (fields.length === 0) await executePack(...)`（2026-11-03 起）；N111 改成 radio 后，方向键也走同一条路"
+    },
+    {
+      "id": "M1",
+      "page": "popup",
+      "action": "多平台共创：未勾平台/未填主题",
+      "expected": "按钮禁用，且用户能知道差什么（title 或文案）",
+      "actual": "可见=true · 已勾 4/4 · 主题空=true · 禁用=true · title=请先填写主题",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "M2",
+      "page": "popup",
+      "action": "Studio 产物：未选类型",
+      "expected": "按钮禁用，且用户能知道差什么",
+      "actual": "可见=true · 已选 0/3 · 禁用=true · title=请先勾选至少一种产物类型",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "S1",
+      "page": "settings",
+      "action": "首屏",
+      "expected": "开关与数值项回填当前设置",
+      "actual": "{\"toggles\":10,\"timeout\":\"300\",\"retries\":\"3\"}",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "page": "settings",
+      "action": "点平台开关",
+      "expected": "立刻反映为开/关（不需保存才变）",
+      "actual": "true → false",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "page": "settings",
+      "action": "执行超时填 999 后失焦",
+      "expected": "夹到上限；并**在保存时说清原值被调整**（不能静默改）",
+      "actual": "失焦后值=300 · 此时状态栏「执行超时已调整为 300 秒（允许 10–300）」",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "page": "settings",
+      "action": "点保存",
+      "expected": "给出明确结果，且把越界纠偏一并说明",
+      "actual": "状态：「✅ 设置已保存（执行超时已调整为 300 秒（允许 10–300））」",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "page": "settings",
+      "action": "刷新页面后检查持久化",
+      "expected": "开关与数值保持上次保存的结果",
+      "actual": "timeout=300 · 首个开关=false",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "page": "settings",
+      "action": "恢复验收前的开关状态",
+      "expected": "验收不留副作用",
+      "actual": "恢复后 checked=true",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "E1",
+      "page": "pack-editor",
+      "action": "首屏",
+      "expected": "列表出现且每项有可点的编辑入口",
+      "actual": "卡片 3 项",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "E2",
+      "page": "pack-editor",
+      "action": "卡片能否用键盘进入",
+      "expected": "每张卡内部有可聚焦按钮",
+      "actual": "[{\"tabIndex\":-1,\"buttons\":1,\"editLabel\":\"编辑\"},{\"tabIndex\":-1,\"buttons\":1,\"editLabel\":\"编辑\"},{\"tabIndex\":-1,\"buttons\":2,\"editLabel\":\"编辑\"}]",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "E3",
+      "page": "pack-editor",
+      "action": "新建后不填任何字段直接保存",
+      "expected": "应用自己的状态栏给出可读的缺项清单，并标红对应字段",
+      "actual": "novalidate=true · 状态栏「验证失败:\n• Pack ID 不能为空\n• Pack 名称不能为空」· 标红字段 2 个（id=true 名称=true）",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "E4a",
+      "page": "pack-editor",
+      "action": "编辑后点「← 返回」，在确认框里选取消",
+      "expected": "弹确认 → 取消后留在编辑器，改动还在",
+      "actual": "确认框「有未保存的修改，确定离开？离开后这些修改会丢失。」· 当前页=pack-editor.html · packName=验收用的临时名字",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "E4b",
+      "page": "pack-editor",
+      "action": "确认离开",
+      "expected": "按文案承诺回到设置页（settings.html），而不是关掉窗口",
+      "actual": "按钮文案「← 返回」· 确认后落在=settings.html",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y1",
+      "page": "style-editor",
+      "action": "首屏",
+      "expected": "风格列表出现，预设与自定义可区分",
+      "actual": "卡片 4 项（预设 3）",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y2",
+      "page": "style-editor",
+      "action": "打开预设风格",
+      "expected": "标题写明「查看」、字段与保存禁用、删除入口不出现",
+      "actual": "标题「查看风格」· 徽标「预设」· 禁用字段 6/6 · 保存禁用=true · 删除可见=false",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y3",
+      "page": "style-editor",
+      "action": "新建风格但不填名称直接保存",
+      "expected": "拦住并说明必填",
+      "actual": "Toast「风格名称必填」",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y4",
+      "page": "style-editor",
+      "action": "新建风格并保存",
+      "expected": "Toast 确认 + 列表立刻出现；前缀后缀实时进预览",
+      "actual": "Toast「风格已保存」· 列表命中 1 项 · 预览「【验收】什么是AI发展趋势（完）」",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y5",
+      "page": "style-editor",
+      "action": "改名后保存",
+      "expected": "Toast 确认 + 列表反映新名字、旧名字消失",
+      "actual": "Toast「风格已保存」· 新名字精确命中 1 · 旧名字残留 0",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y6",
+      "page": "style-editor",
+      "action": "改名后点取消",
+      "expected": "改动被丢弃、编辑器关闭、列表保持原值",
+      "actual": "编辑器仍开=false · 含脏名字=false · 列表=[\"董宇辉风格\",\"刀姐风格\",\"罗永浩风格\",\"验收临时风格-74815-改\"]",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y7",
+      "page": "style-editor",
+      "action": "点删除后取消确认",
+      "expected": "二次确认点名是哪一条；取消后条目仍在",
+      "actual": "确认框「确定删除风格 \"验收临时风格-74815-改\"？」· 取消后仍在=true",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y8",
+      "page": "style-editor",
+      "action": "确认删除后清理",
+      "expected": "条目消失（验收不留垃圾数据）",
+      "actual": "残留=false",
+      "verdict": "ok",
+      "note": ""
+    },
+    {
+      "id": "Y9",
+      "page": "style-editor",
+      "action": "Toast 显示期间点「← 返回设置」",
+      "expected": "点得动（不被 Toast 遮挡）且回到设置页",
+      "actual": "文案「← 返回设置」· 该点最上层=BUTTON#backBtn.back-btn · Toast显示中=true · 点击成功 · 落在=settings.html",
+      "verdict": "ok",
+      "note": ""
+    }
+  ]
+}

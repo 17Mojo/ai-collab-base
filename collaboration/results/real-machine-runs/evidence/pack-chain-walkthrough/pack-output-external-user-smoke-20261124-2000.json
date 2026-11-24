@@ -1,0 +1,13 @@
+{
+  "ai_reply": "你好，Prompt Pack 冒烟自检通过。",
+  "extra_note": "第二段产出",
+  "_meta": {
+    "schema_version": 1,
+    "source": "prompt-pack-extension",
+    "pack_id": "external-user-smoke",
+    "pack_name": "冒烟自检",
+    "executed_at": "2026-11-24T12:00:33.195Z",
+    "step_count": 1,
+    "exported_at": "2026-11-24T12:00:33.920Z"
+  }
+}
