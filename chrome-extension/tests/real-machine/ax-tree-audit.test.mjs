@@ -15,8 +15,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { announce, audit } from "./ax-tree-audit.mjs";
+
+const REPO = fileURLToPath(new URL("../../", import.meta.url));
 
 /** 造一棵最小 AX 树。节点用简写，省得每个用例都写一堆 {}。 */
 function tree(children) {
@@ -186,4 +191,42 @@ test("朗读稿：勾选与禁用状态要念出来", () => {
   const { lines } = announce(nodes);
   assert.ok(lines.some((l) => l.includes("已选中")));
   assert.ok(lines.some((l) => l.includes("不可用")));
+});
+
+// ── 接线守卫：门禁不接进默认链，等于没有 ─────────────────────────
+//
+// 「写了脚本但没人跑」是本项目反复出现的形态：axe 审计跑过一次就再没进回归，
+// 三个月后状态栏又长出「不播报」的毛病而没人知道。这两条把接线本身钉住。
+
+function scripts() {
+  return JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8")).scripts || {};
+}
+
+test("★ test:all 必须包含 gate:ax —— 否则这套门禁会静默腐烂", () => {
+  const s = scripts();
+  assert.match(
+    s["test:all"] || "",
+    /gate:ax/,
+    "test:all 没跑 gate:ax：AX 树门禁退化成「写了但没人跑」，下次回归不会发现播报区丢了",
+  );
+  assert.ok(s["gate:ax"], "gate:ax 脚本不存在");
+});
+
+test("★ gate:ax 必须带 --gate —— 否则每次跑门禁都弄脏被跟踪的证据文件", () => {
+  const s = scripts();
+  assert.match(
+    s["gate:ax"],
+    /ax-tree-audit\.mjs --gate/,
+    "gate:ax 少了 --gate：每次跑都会改写 collaboration/results 下的证据 JSON，" +
+      "门禁跑得越勤 diff 噪音越大，最后没人愿意跑",
+  );
+});
+
+test("★ gate:ax 必须先 build —— 跑的必须是当前源码构建出来的 dist", () => {
+  const s = scripts();
+  assert.match(
+    s["gate:ax"],
+    /node build\.js &&/,
+    "gate:ax 没有先 build：审的是上一次的 dist，改了 HTML 却看不到变化（假绿）",
+  );
 });

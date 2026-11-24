@@ -29,8 +29,19 @@
  * 用法：
  *   node build.js && node tests/real-machine/ax-tree-audit.mjs [--json] [--script]
  *   `--script` 把每页的朗读稿打到控制台（比较长，默认只写 JSON）
+ *   `--gate`   门禁模式：证据写进 `.runtime/`（gitignored），不碰版本库里的取证文件
  *
- * 退出码：0 = 无拦截项；1 = 有拦截项。
+ * ## 为什么有 `--gate`：门禁要勤跑，取证要留档，两者对落盘的要求相反
+ *
+ * 每跑一次，证据 JSON 里的 `generatedAt` / `chromeVersion` 都会变。若门禁也写
+ * `collaboration/results/.../evidence/AX-<date>.json`，那**每次 `make gate` 都会
+ * 弄脏工作区** —— 门禁跑得越勤，diff 噪音越大，最后没人愿意跑。
+ *
+ * 所以分成两条路，判据完全相同（同一个 `audit()`，同一份 `PAGES`），只差落盘位置：
+ *   - 默认（人工取证）：写 `collaboration/results/real-machine-runs/evidence/AX-<date>.json`，留档可复核；
+ *   - `--gate`（纳入 test:all）：写 `chrome-extension/.runtime/ax-gate-<date>.json`，不污染版本库。
+ *
+ * 退出码：0 = 无拦截项；1 = 有拦截项；2 = 审计本身跑不起来（拿不到 AX 树 / 不存在的选择器）。
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -48,10 +59,13 @@ const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const EXT_DIR = resolve(REPO_ROOT, "chrome-extension/dist");
 const PROFILE = "/tmp/ai-collab-ax-profile";
 const TODAY = new Date().toISOString().slice(0, 10);
-const OUT = resolve(
-  REPO_ROOT,
-  `collaboration/results/real-machine-runs/evidence/AX-${TODAY}.json`,
-);
+
+/** 门禁模式（`--gate`）：证据落 `.runtime/`，不碰版本库。见文件头说明。 */
+const GATE_MODE = process.argv.includes("--gate");
+
+const OUT = GATE_MODE
+  ? resolve(REPO_ROOT, `chrome-extension/.runtime/ax-gate-${TODAY}.json`)
+  : resolve(REPO_ROOT, `collaboration/results/real-machine-runs/evidence/AX-${TODAY}.json`);
 
 /** 会被朗读成「可操作」的角色 —— 这些名字为空就是硬伤。 */
 const ACTIONABLE = new Set([
@@ -607,7 +621,8 @@ async function main() {
       JSON.stringify(
         {
           generatedAt: new Date().toISOString(),
-          mode: "ax-tree-audit",
+          mode: GATE_MODE ? "ax-tree-gate" : "ax-tree-audit",
+          gate: GATE_MODE,
           chromeVersion,
           note:
             "AX 树是屏幕阅读器消费的那棵树；朗读稿按线性顺序输出。" +

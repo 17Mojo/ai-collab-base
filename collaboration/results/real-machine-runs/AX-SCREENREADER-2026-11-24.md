@@ -147,7 +147,62 @@ style-editor 第一次报「拦截 0」，我差点当成「这页最干净」�
 - **真扬声器**：语速/重音/停顿，以及「听完一遍能不能操作对」这件事，只有真人能给答案。
 - **VoiceOver / NVDA 的转子与快速导航**：属于 AT 交互层，CDP 不可见。
 - **站点页面**：本探针只覆盖扩展自己的四页。
-- 上面三条本轮**没有做**，别把 `audit:ax` 的 PASS 读成「屏幕阅读器体验合格」。
+- **交互行为**：本探针查的是**树**，不是**交互**。`role` 承诺了方向键却没实现，
+  在树里看不出来 —— 已实测到一例（N111：Pack 列表 listbox 不响应 ↑↓）。
+  要覆盖这一类，得另建按键级门禁，不能指望本脚本。
+- 上面四条本轮**没有做**，别把 `audit:ax` 的 PASS 读成「屏幕阅读器体验合格」。
+
+## 7. 接线：不接进默认链，等于没有（2026-11-24 补）
+
+第一版只加了 `npm run audit:ax` 这个命令。问题是**没人跑就等于没有** ——
+axe 审计就是前车之鉴：N104 跑过一次，此后一直没进回归，三个月后状态栏才又长出
+「不播报」的毛病。所以这一轮把接线本身也做成了门禁：
+
+```
+"test:all": "npm run lint && npm test && npm run gate:ax"
+"gate:ax":  "node build.js && node tests/real-machine/ax-tree-audit.mjs --gate"
+```
+
+### 为什么要一个 `--gate`，而不是直接复用 `audit:ax`
+
+每跑一次，证据 JSON 的 `generatedAt` / `chromeVersion` 都会变。若门禁也写
+`collaboration/results/.../evidence/AX-<date>.json`，**每次跑门禁都会弄脏工作区** ——
+跑得越勤 diff 噪音越大，最后没人愿意跑。所以判据完全相同（同一个 `audit()`、
+同一份 `PAGES`），只差落盘位置：
+
+| 入口 | 证据落点 | 用途 |
+|---|---|---|
+| `npm run audit:ax` | `collaboration/results/.../evidence/AX-<date>.json` | 人工取证，留档可复核 |
+| `npm run gate:ax`（`--gate`） | `chrome-extension/.runtime/ax-gate-<date>.json`（gitignored） | 纳入 `test:all`，不污染版本库 |
+
+实测：跑完 `test:all` 后 `git status` 里**没有**证据文件的改动。
+
+### 三条接线守卫（变异 3/3 咬住）
+
+接线本身写成三条单测，因为「改了脚本但门禁没跟上」和「没写门禁」后果一样：
+
+| 守卫 | 变异 | 结果 |
+|---|---|---|
+| `test:all` 必须含 `gate:ax` | 删掉 `&& npm run gate:ax` | 转红 |
+| `gate:ax` 必须带 `--gate` | 去掉 `--gate` | 转红 |
+| `gate:ax` 必须先 `build` | 去掉 `node build.js &&` | 转红 |
+
+第三条最容易被忽略：不先 build，审的就是**上一次的 dist**，改了 HTML 却看不到变化 —— 假绿。
+
+### 端到端反证
+
+不是只验单测，而是把整条链跑一遍：摘掉 popup 页脚的 `role="status" aria-live="polite"`，
+然后 `npm run test:all` ⇒ **EXIT=1**，报两条 `X3-status-not-live`（默认态 + 选中态）。
+还原后 EXIT=0。**这条链真的会红，不是摆设。**
+
+### 代价与风险
+
+- `test:all` 从约 22 秒变成约 **32 秒**（多一次 build + 起一次真浏览器）。
+- **需要真浏览器 + 显示环境**。`test:all` 从「纯 CPU、可在无头机器跑」变成「必须有 Chrome 与窗口」。
+  若将来上无头 CI，应给 `ax-tree-audit.mjs` 加 headless 支持，或把 `gate:ax` 拆成单独的 CI job ——
+  **别改成「跑不起来就跳过」**，那等于把门禁重新变回装饰。
+- 与其它真机脚本共用 `/tmp/ai-collab-ax-profile`；若同时有别的脚本在跑，会因 profile 锁直接失败。
+  这是期望行为（宁红不假绿），但要知道失败原因可能只是「另一件事正在跑」。
 
 ---
 
@@ -156,7 +211,8 @@ style-editor 第一次报「拦截 0」，我差点当成「这页最干净」�
 - `npm run audit:ax`：**PASS，拦截 0 条**（5 个视图：AX 88/145/108/174/92 条，朗读稿 29/57/26/60/29 行，可操作控件 16/16、16/16、10/10、10/10、16/16 全部有名，播报区 3/1/1/1/3）
 - `npm run audit:a11y`（axe）：**违规 0**（节点 63/92/90/76/63）
 - `npm run audit:geometry`：**PASS 0 条**（标题层级改动未影响任何几何）
-- `npm test`：**948/948**（新增 `ax-tree-audit.test.mjs` 16 条；测试清单 82 个文件全部受跟踪）
+- `npm run test:all`：**EXIT=0**，约 32 秒（lint + 951 条单测 + AX 树门禁）
+- `npm test`：**951/951**（新增 `ax-tree-audit.test.mjs` 19 条；测试清单 82 个文件全部受跟踪）
 - `npx eslint .`：干净
 - 全量 `pytest tests`：**3349 passed / 1 skipped**
 - 变异反证：3 条全部咬住（见 §5）
