@@ -2743,6 +2743,46 @@ const MUTATIONS = [
     testFile: "short-reply-no-resend.test.mjs",
     expectTest: "★ 冒烟包必须声明 min_output_length",
   },
+
+  // ── 多步 Pack 死在半路：已完成那几步的产出（2026-11-24 补）──────────
+  //
+  // 「失败也记一条」这个断言**抓不到**下面这两条：记录在、状态对、错误原文也有，
+  // 产出却是空的。而用户真正关心的恰恰是「前面 4 步的内容还在不在」。
+  {
+    name: "中途失败：只在成功时才交产出（把已完成的步骤成果扔掉）",
+    why:
+      "`outputs: status === 'success' ? … : null` 看起来像「失败的记录不该有产出」，" +
+      "实际是把用户已完成的工作扔了 —— 8 步 Pack 死在最后一步，前 7 步白跑。" +
+      "记录仍然存在、状态仍然是 failed，所有既有断言全绿。",
+    target: "src/background/service-worker.js",
+    find: "    outputs: result?.output || null,",
+    replace: "    outputs: status === 'success' ? result?.output || null : null,",
+    testFile: "run-history.test.mjs",
+    expectTest: "★★ 4 步 Pack 死在第 3 步：前 2 步的产出必须留在历史里",
+  },
+  {
+    name: "中途失败：不记总步数（「3 步」变成一句没法解读的话）",
+    why:
+      "`step_count` 在成功时=总步数、失败时=跑了几步，一个字段两种含义。" +
+      "不记总步数，用户看到「失败 · 3 步」就分不清是「Pack 只有 3 步」还是" +
+      "「4 步停在第 3 步」—— 前者该改 Pack，后者该看站点。",
+    target: "src/background/service-worker.js",
+    find: "    stepsPlanned,",
+    replace: "    stepsPlanned: null,",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ 中途失败时 step_count 是「跑了几步」，steps_planned 是「一共几步」",
+  },
+  {
+    name: "渲染：步数不一致时也只写一个数（3/4 退化成 3）",
+    why:
+      "记录里存了总步数，但渲染层不用它 —— 用户看到的还是「失败 · 3 步」。" +
+      "这是「数据对了、界面没说」那一类：后台的修复被界面吃掉了。",
+    target: "public/settings.js",
+    find: "      Number.isInteger(planned) && planned !== ran ? `${ran}/${planned} 步` : `${ran} 步`,",
+    replace: "      `${ran} 步`,",
+    testFile: "run-history.test.mjs",
+    expectTest: "★ describeRun：死在第 3 步的 4 步 Pack 写成 `3/4 步`",
+  },
 ];
 
 /**

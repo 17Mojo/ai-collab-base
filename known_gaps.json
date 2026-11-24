@@ -2853,6 +2853,50 @@
         "collaboration/results/real-machine-runs/evidence/L2-yuanbao-smoke-resend-before-after-2026-11-24.json"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N141",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "多步 Pack 死在半路时，已完成那几步的产出**没有任何测试守护**（行为是对的，只是没人守）",
+      "reader": "跑 8 步 Pack 死在第 5 步的人 —— 他真正关心的不是「失败了」，而是「前面 4 步的内容还在不在」。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js:execute（抛错前把每步 output 写进 execution.output）",
+        "chrome-extension/src/background/service-worker.js:rememberRun（outputs: result?.output || null）",
+        "chrome-extension/tests/run-history.test.mjs（此前只测了「1 步 Pack 在第 1 步失败」）"
+      ],
+      "impact": "实测行为是**对的**：4 步 Pack 死在第 3 步，历史里 outputs = {o1, o2}、step_count = 3、error 点名 s3。但既有断言只覆盖「1 步 Pack 在第 1 步失败」⇒ 那个用例里本来就没有已完成步骤，「产出是否保留」这条根本没被验过。缺陷形态很现实：把 `outputs: result?.output || null` 改成 `outputs: status === 'success' ? … : null`，看起来像「失败的记录不该有产出」，实际是把用户已完成的工作扔掉 —— 而记录仍然存在、状态仍然是 failed，所有既有断言全绿。",
+      "fix": "补三条测试：① ★★ 4 步死在第 3 步 ⇒ 历史里必须恰好有前 2 步的产出（键和值都查，且不许出现 o3/o4）；② 成功包 4 步 ⇒ 四个产出都在；③ step_count/steps_planned 的语义分开。变异：把 outputs 改成仅成功时交 ⇒ 转红。",
+      "detail": "这条属于「行为对、但守护缺失」，和 N136（文件名像测试却不进 gate）是同一家族：**没被验过的正确，等于随时可以变错**。\n实测证据（本次一次性探针）：\n  success: false\n  error: Step s3 failed: 缺少必填输入: no_such_field\n  result.steps: s1:true s2:true s3:false\n  result.output keys: [a, b]\n  history: {status:failed, step_count:3, outputs:[a,b]}",
+      "resolved_by": [
+        "chrome-extension/tests/run-history.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N142",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "step_count 一名两义：成功时=总步数、失败时=跑了几步，用户无从分辨",
+      "reader": "看「失败 · 3 步」这条记录的人 —— 他分不清是「这个 Pack 只有 3 步」还是「4 步停在第 3 步」，而这两件事的处置完全相反（改 Pack vs 看站点）。",
+      "where": [
+        "chrome-extension/src/background/run-history.js:buildRunRecord（step_count）",
+        "chrome-extension/public/settings.js:describeRun（`${step_count} 步`）",
+        "chrome-extension/public/settings.js:buildRunExport（_meta.step_count）"
+      ],
+      "impact": "同一个字段在两条路径上量的是两件事，而界面把它们显示成同一种话。用户据此做的判断会反向：明明该去看站点（第 3 步挂了），却以为 Pack 只配了 3 步。",
+      "fix": "记录里加 `steps_planned`（来自 pack.workflow.steps.length）；渲染层只在两者不一致时写成 `3/4 步`，一致时仍写 `4 步`（不在正常路径上制造噪音）；导出的 `_meta` 同步带上。老记录没有这个字段时按老格式渲染（向后兼容）。",
+      "detail": "为什么不做成「清空重记」：历史是用户的数据，改结构不该顺手删。缺字段就按缺字段渲染。\n弹出页（popup）那份导出没跟：它导出的是**刚跑完这一次**的产出，用户当时就看见失败在哪一步；而「事后翻历史」才需要靠 `3/4 步` 重建现场。这条口径写在这里，免得下次有人以为漏改。",
+      "resolved_by": [
+        "chrome-extension/src/background/run-history.js",
+        "chrome-extension/src/background/service-worker.js",
+        "chrome-extension/public/settings.js",
+        "chrome-extension/tests/run-history.test.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

@@ -126,7 +126,8 @@ function makeRunId(iso) {
  * @param {'success'|'failed'} [payload.status] - 非 "failed" 一律归为 success
  * @param {string} [payload.startedAt] - 开始时间（ISO）；缺省用 finishedAt
  * @param {string} [payload.finishedAt] - 结束时间（ISO）；缺省用当前时间
- * @param {number|null} [payload.stepCount] - 跑了几步
+ * @param {number|null} [payload.stepCount] - 实际跑了几步（失败的 Pack 只跑到出错那一步）
+ * @param {number|null} [payload.stepsPlanned] - Pack 一共有几步
  * @param {object|null} [payload.outputs] - 产出字段（即 result.output）
  * @param {string} [payload.error] - 失败原因（成功时为空串）
  * @returns {object} 记录
@@ -139,6 +140,7 @@ export function buildRunRecord({
   startedAt,
   finishedAt,
   stepCount = null,
+  stepsPlanned = null,
   outputs = null,
   error = "",
 } = {}) {
@@ -162,6 +164,13 @@ export function buildRunRecord({
     finished_at: end,
     duration_ms: duration,
     step_count: Number.isInteger(stepCount) ? stepCount : null,
+    // ★ 为什么要两个步数字段（2026-11-24 补）：
+    //
+    // `step_count` 在**成功**时等于 Pack 的总步数，在**失败**时等于「跑到出错那一步为止」。
+    // 同一个字段两种含义，用户就分辨不出「Pack 只有 3 步」和「8 步里停在第 3 步」——
+    // 而这两件事的下一步动作完全相反（前者是配置问题，后者是站点问题）。
+    // ⇒ 记下总步数，让渲染层能写成「3/8 步」。成功时两个值相等，不额外吵人。
+    steps_planned: Number.isInteger(stepsPlanned) ? stepsPlanned : null,
     error: error || "",
     outputs: outputs && typeof outputs === "object" ? outputs : null,
     outputs_truncated: false,

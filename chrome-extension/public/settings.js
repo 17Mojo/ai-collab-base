@@ -384,7 +384,19 @@ export function formatRunTime(iso) {
 export function describeRun(record) {
   const failed = record?.status === 'failed';
   const parts = [failed ? '失败' : '成功', formatRunTime(record?.started_at)];
-  if (Number.isInteger(record?.step_count)) parts.push(`${record.step_count} 步`);
+  // 步数：只在「跑了几步」与「一共几步」不一致时才写成 `3/8 步`。
+  //
+  // 为什么必须区分（2026-11-24）：失败的 Pack 里 `step_count` 是「跑到出错那一步为止」，
+  // 用户看到「失败 · 3 步」分不清是「这个 Pack 只有 3 步」还是「8 步里停在第 3 步」——
+  // 前者该去改 Pack，后者该去看站点。写 `3/8 步` 一句话就把这两种情况分开了。
+  // 成功时两个值相等，写成 `8/8 步` 只是噪音，所以那种情况仍按老格式显示一个数。
+  if (Number.isInteger(record?.step_count)) {
+    const ran = record.step_count;
+    const planned = record?.steps_planned;
+    parts.push(
+      Number.isInteger(planned) && planned !== ran ? `${ran}/${planned} 步` : `${ran} 步`,
+    );
+  }
   parts.push(formatDuration(record?.duration_ms));
   if (record?.outputs_truncated) parts.push('产出过大未存');
   if (failed) {
@@ -416,6 +428,9 @@ export function buildRunExport(record) {
     executed_at: record?.started_at || '',
     finished_at: record?.finished_at || '',
     step_count: Number.isInteger(record?.step_count) ? record.step_count : null,
+    // 导出里也带上总步数：拿到 JSON 的人比看面板的人更需要「3/8」这个信息
+    // ——他要靠它判断这次是「Pack 只有 3 步」还是「8 步停在第 3 步」。
+    steps_planned: Number.isInteger(record?.steps_planned) ? record.steps_planned : null,
     // 与弹窗那份的差别只有这三条：历史条目自己知道自己是怎么结束的
     run_id: record?.run_id || '',
     status: record?.status === 'failed' ? 'failed' : 'success',

@@ -490,8 +490,43 @@ test("describeRun：成功行给出状态/时间/步数/耗时", () => {
   assert.match(line, /^成功 · \d\d-\d\d \d\d:\d\d · 3 步 · 1\.2 秒$/);
 });
 
-test("describeRun：失败行带错误原文开头，且长文本会截断（不能把整行挤没）", () => {
-  const short = UI.describeRun({
+test("★ describeRun：死在第 3 步的 4 步 Pack 写成 `3/4 步`", () => {
+  // 「失败 · 3 步」这句话，用户没法判断是「Pack 只有 3 步」还是「4 步停在第 3 步」。
+  // 这两件事的处置完全相反：前者去改 Pack，后者去看站点。
+  const line = UI.describeRun({
+    status: "failed",
+    started_at: "2026-11-24T09:15:03.000Z",
+    step_count: 3,
+    steps_planned: 4,
+    duration_ms: 1200,
+    error: "Step s3 failed: 缺少必填输入",
+  });
+  assert.match(line, /^失败 · \d\d-\d\d \d\d:\d\d · 3\/4 步 · 1\.2 秒 · /);
+});
+
+test("describeRun：步数相等时不写成 `4/4 步`（成功的包不该多一个斜杠）", () => {
+  const line = UI.describeRun({
+    status: "success",
+    started_at: "2026-11-24T09:15:03.000Z",
+    step_count: 4,
+    steps_planned: 4,
+    duration_ms: 1200,
+  });
+  assert.match(line, / · 4 步 · /, "相等就只写一个数");
+  assert.ok(!line.includes("4/4"), "别在正常路径上制造噪音");
+});
+
+test("describeRun：没有 steps_planned 的老记录照样能渲染（向后兼容）", () => {
+  const line = UI.describeRun({
+    status: "success",
+    started_at: "2026-11-24T09:15:03.000Z",
+    step_count: 3,
+    duration_ms: 1200,
+  });
+  assert.match(line, / · 3 步 · /);
+});
+
+test("describeRun：失败行带错误原文开头，且长文本会截断（不能把整行挤没）", () => {  const short = UI.describeRun({
     status: "failed",
     started_at: "2026-11-24T09:15:03.000Z",
     error: "输入框没出现",
@@ -662,8 +697,82 @@ test("★ 执行失败一次 ⇒ 历史里照样有一条，且带错误原文",
   assert.match(history[0].error, /topic/, "错误原文要说清缺什么");
 });
 
-test("EXECUTE_PACK 抛异常（Pack 不存在）时也记一条失败 —— 「没跑起来」同样是一次经历", async () => {
+// ─────────────────────────────────────────────────────────────────────
+// G2. 多步 Pack 死在半路：已经跑完的那几步产出不许丢（2026-11-24 补）
+// ─────────────────────────────────────────────────────────────────────
+
+/** 4 步 Pack，第 `failAt` 步（1 基）确定性失败，其余成功。 */
+function multiStepPack(id, failAt) {
+  const mk = (i) => ({
+    id: `s${i}`,
+    name: `第 ${i} 步`,
+    type: "local",
+    input_fields: ["topic"],
+    output_field: `o${i}`,
+    config:
+      i === failAt
+        ? { operation: "merge", required_fields: ["no_such_field"] }
+        : { operation: "merge" },
+  });
+  return {
+    metadata: { pack_id: id, pack_name: `中途失败·${failAt}` },
+    workflow: { steps: [mk(1), mk(2), mk(3), mk(4)] },
+  };
+}
+
+test("★★ 4 步 Pack 死在第 3 步：前 2 步的产出必须留在历史里", async () => {
+  // 为什么这条重要：用户跑一个 8 步 Pack，第 5 步挂了。他只关心一件事 ——
+  // **前面 4 步的内容还在不在**。而「失败也记一条」这个断言**抓不到它**：
+  // 记录存在、状态是 failed、错误原文也有，产出却是空的。
+  //
+  // 缺陷形态很现实：把 `outputs: result?.output || null` 改成
+  // `outputs: status === 'success' ? result?.output || null : null`
+  // 看起来像「失败的记录不该有产出」，实际上是把用户已完成的工作扔了。
   resetStore();
+  store.packs = [multiStepPack("multi-fail", 3)];
+
+  const resp = await send({ type: "EXECUTE_PACK", packId: "multi-fail", input: { topic: "含笑" } });
+  assert.equal(resp.success, false, "第 3 步缺必填 ⇒ 整体必须失败");
+
+  const history = store[RUN_HISTORY_KEY] || [];
+  assert.equal(history.length, 1);
+  const rec = history[0];
+
+  assert.equal(rec.status, "failed");
+  assert.deepEqual(
+    Object.keys(rec.outputs || {}).sort(),
+    ["o1", "o2"],
+    "前 2 步的产出必须在；第 3 步没成就不该有 o3；第 4 步没跑到更不该有 o4",
+  );
+  assert.ok(rec.outputs.o1 && rec.outputs.o2, "产出的值也要在，不能只是键在");
+  assert.match(rec.error, /s3/, "错误要点名是哪一步挂的");
+});
+
+test("★ 中途失败时 step_count 是「跑了几步」，steps_planned 是「一共几步」", async () => {
+  // 一个字段两种含义 = 用户分不清「Pack 只有 3 步」和「4 步停在第 3 步」。
+  // 这两件事的处置完全相反：前者去改 Pack，后者去看站点。
+  resetStore();
+  store.packs = [multiStepPack("multi-fail", 3)];
+  await send({ type: "EXECUTE_PACK", packId: "multi-fail", input: { topic: "含笑" } });
+
+  const rec = (store[RUN_HISTORY_KEY] || [])[0];
+  assert.equal(rec.step_count, 3, "实际跑了 3 步（含失败那一步）");
+  assert.equal(rec.steps_planned, 4, "Pack 一共 4 步 —— 少了它，「3 步」就是一句没法解读的话");
+});
+
+test("成功的 Pack：两个步数相等（渲染层据此不写 `4/4 步` 这种噪音）", async () => {
+  resetStore();
+  store.packs = [multiStepPack("multi-ok", 0)];
+  await send({ type: "EXECUTE_PACK", packId: "multi-ok", input: { topic: "含笑" } });
+
+  const rec = (store[RUN_HISTORY_KEY] || [])[0];
+  assert.equal(rec.status, "success");
+  assert.equal(rec.step_count, 4);
+  assert.equal(rec.steps_planned, 4);
+  assert.deepEqual(Object.keys(rec.outputs).sort(), ["o1", "o2", "o3", "o4"]);
+});
+
+test("EXECUTE_PACK 抛异常（Pack 不存在）时也记一条失败 —— 「没跑起来」同样是一次经历", async () => {  resetStore();
   store.packs = [];
   const resp = await send({ type: "EXECUTE_PACK", packId: "does-not-exist", input: {} });
   assert.equal(resp.success, false);

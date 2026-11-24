@@ -224,10 +224,16 @@ async function syncPacksToExecutor() {
  */
 async function rememberRun(packId, startedAt, result, status, fallbackError = "") {
   let packName = "";
+  let stepsPlanned = null;
   try {
-    packName = packExecutor?.getPack?.(packId)?.metadata?.pack_name || "";
+    const pack = packExecutor?.getPack?.(packId);
+    packName = pack?.metadata?.pack_name || "";
+    // 总步数：失败时 `result.steps` 只包含「跑到出错那一步为止」，
+    // 光看它分不出「Pack 就这么长」和「第 3 步就挂了」（见 run-history 的注释）。
+    const steps = pack?.workflow?.steps;
+    if (Array.isArray(steps)) stepsPlanned = steps.length;
   } catch {
-    // 取不到名字不是错误：pack_id 本身就够定位了
+    // 取不到名字/步数不是错误：pack_id 本身就够定位了
   }
 
   const info = await recordRun({
@@ -236,6 +242,12 @@ async function rememberRun(packId, startedAt, result, status, fallbackError = ""
     status,
     startedAt,
     stepCount: Array.isArray(result?.steps) ? result.steps.length : null,
+    stepsPlanned,
+    // ★ 失败时**也要**交出已完成的产出（2026-11-24 实测确认行为正确）：
+    //   执行器在抛错前已经把每一步的 output 写进 `execution.output`，
+    //   所以这里拿到的是「前 2 步的成果」。若只在成功时传，
+    //   一次 4 步 Pack 死在最后一步，用户就白丢了前 3 步的全部内容 ——
+    //   而那恰恰是他最想留住的东西。
     outputs: result?.output || null,
     error:
       status === "failed"
