@@ -2835,6 +2835,24 @@
         "chrome-extension/tests/real-machine/l2-pack-id-source.test.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N140",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "一次性探针脚本把截图与证据落在固定路径：第二次运行把第一次的证据覆盖掉了",
+      "reader": "事后读证据的人 —— 他会看到一份「before 有 4 问 4 答」的结论，却找不到那张截图。",
+      "where": [
+        "chrome-extension/.runtime/probe-yuanbao-thread.mjs（OUT/SHOT 都是固定文件名）"
+      ],
+      "impact": "本轮的 before/after 对照里，before 那张截图在第二次运行探针时被同名覆盖 ⇒ 结论仍在（8 条 hits 的原文我当场抄了下来），但**原始证据没了**。这类损失不可恢复：真机现象过去就过去了，重跑拿不到同一个会话。",
+      "fix": "一次性脚本的证据路径必须带场景名或时间戳（例如 `thread-probe-<场景>-<时间>.png`）；本轮已在 before/after 证据文件里如实标注「截图缺失」并逐条留存 hits 原文，没有假装有。",
+      "detail": "这与「记账不许丢」是同一类问题：证据的价值不在跑的那一刻，而在三个月后有人想核对的时候。固定路径 = 后一次运行有权销毁前一次的结论。",
+      "resolved_by": [
+        "collaboration/results/real-machine-runs/evidence/L2-yuanbao-smoke-resend-before-after-2026-11-24.json"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }
