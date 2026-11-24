@@ -50,6 +50,7 @@ import {
   PLATFORM_CREDENTIALS,
   PLATFORM_STORAGE_CREDENTIALS,
 } from "./login-credential-verdict.mjs";
+import { readLiveCredentialFacts } from "./live-credential-facts.mjs";
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -104,41 +105,61 @@ async function sample(profile, platformId, { fresh }) {
 
     const st = await probeLogin(page);
     const v = verdictOf(st);
-    const pageFacts = await page.evaluate(() => {
-      const ls = window.localStorage || {};
-      const lsKeys = Object.keys(ls);
-      // ⚠️ 只量长度，不取值
-      const lsLen = {};
-      for (const k of lsKeys) {
-        try {
-          const v2 = ls.getItem(k);
-          lsLen[k] = v2 === null ? null : String(v2).length;
-        } catch {
-          lsLen[k] = "unreadable";
+
+    // ★ 凭据事实走**共享实现**（N151 的规矩：这件事只许一份实现）。
+    //   这里曾经自己 `document.cookie.split` + `Object.keys(localStorage)`，
+    //   于是「第二个实现」又长出来了 —— 而且它看不见 `chatglm` 的区分力来源
+    //   （`chatglmToken.isGuest`，那要解 JWT 才拿得到，只在共享实现里做）。
+    const live = await readLiveCredentialFacts(page);
+
+    // ⚠️ 有意例外：再量一次「键名对应值的长度」。
+    //   · 共享实现的红线是「只采键名，不读任何 value」——这里读了 `length`，
+    //     严格说是越过了那条线；
+    //   · 保留的理由：长度是解释「为什么游客也有这个键」的**唯一线索**
+    //     （deepseek 游客 30 字符 vs 登录态 92）；值本身不出页面，只回长度；
+    //   · 它**不参与任何判据** —— `diff()` 只比 present/absent，不拿长度下结论。
+    //   ⇒ 若哪天要更严格，删掉这一段即可，`diff()` 与结论不受影响。
+    const lsLen = await page.evaluate(() => {
+      const out = {};
+      try {
+        const ls = window.localStorage || {};
+        for (const k of Object.keys(ls)) {
+          if (!/token|jwt|user|auth|session/i.test(k)) continue;
+          try {
+            const v2 = ls.getItem(k);
+            out[k] = v2 === null ? null : String(v2).length;
+          } catch {
+            out[k] = "unreadable";
+          }
         }
+      } catch {
+        /* 受限上下文没有 storage */
       }
-      return {
-        url: window.location.href,
-        cookieNames: document.cookie
-          .split(";")
-          .map((s) => s.split("=")[0].trim())
-          .filter(Boolean),
-        lsKeys,
-        lsLen,
-      };
+      return out;
     });
+
     return {
       profileKind: fresh ? "fresh(clean)" : "real(logged-in)",
-      url: pageFacts.url,
+      url: page.url(),
       loggedIn: v.loggedIn,
       loginWhy: v.why,
       accountUnverified: v.accountUnverified ?? null,
       userId: v.userId ?? null,
-      pageCookieNames: pageFacts.cookieNames,
+      // 页面 `document.cookie` 里读得到哪些键（HttpOnly 的永远读不到 —— 这正是要看的一半）
+      pageCookieNames: await page.evaluate(() =>
+        document.cookie
+          .split(";")
+          .map((s) => s.split("=")[0].trim())
+          .filter(Boolean),
+      ),
+      // 共享实现给出的两路事实
+      present: live.present || [],
+      storagePresent: live.storagePresent || [],
+      chatglmToken: live.chatglmToken || null,
+      liveError: live.error || null,
+      // 仅用于解释「为什么键在游客态也有」
       localStorage: Object.fromEntries(
-        Object.keys(pageFacts.lsLen)
-          .filter((k) => /token|jwt|user|auth|session/i.test(k))
-          .map((k) => [k, { len: pageFacts.lsLen[k] }]),
+        Object.keys(lsLen).map((k) => [k, { len: lsLen[k] }]),
       ),
     };
   } finally {
@@ -153,26 +174,58 @@ async function sample(profile, platformId, { fresh }) {
  *   一个"判断尺子灵不灵"的探针，自己不能是没人守的黑盒 —— 否则它说
  *   「indistinctive」时，没人知道是站点确实不可区分，还是对照逻辑写漏了一项。
  *
+ * ## 两条必须遵守的口径（都是被实测打出来的）
+ *
+ * **① 宿主作用域**：同名 cookie 在不同宿主上是**不同的东西**。实测 `BDUSS` 有 3 条：
+ *   `.apollo.auto`（非 HttpOnly）、`.baidu.com`（HttpOnly）、`.yoojia.com`（HttpOnly）。
+ *   浏览器只会把 `.baidu.com` 那条发给 `yiyan.baidu.com`。
+ *   ⇒ 不过滤就取第一条（`.apollo.auto`）会得到「非 HttpOnly，页面读得到」——
+ *   **数量和可见性两处都错**。这是 N149 在探针里的复发。
+ *
+ * **② 同名多条要聚合**（count / httpOnly 几条 / 加密长度集合），不能 `find()` 取一条。
+ *
  * @param {{cookieRows?: object, localStorage?: object}} guest
  * @param {{cookieRows?: object, localStorage?: object}} real
  * @param {string} platformId
+ * @param {string[]} [hostnames] 该平台的 hostname（来自 `platforms.mjs`）。给空数组 = 不过滤（仅测试用）
  * @returns {Array<{kind: string, name: string, guest: string, real: string, distinctive: boolean}>}
  */
-export function diff(guest, real, platformId) {
+export function diff(guest, real, platformId, hostnames = []) {
   const cookieNames = PLATFORM_CREDENTIALS[platformId] || [];
   const storageNames = PLATFORM_STORAGE_CREDENTIALS[platformId] || [];
   const rows = [];
 
+  /** 浏览器会不会把 host 上的 cookie 发给该平台（同域后缀） */
+  const reachable = (cookieHost, host) => {
+    const c = String(cookieHost || "").replace(/^\./, "");
+    if (!c) return false;
+    return host === c || host.endsWith("." + c);
+  };
+  const keep = (r) =>
+    hostnames.length === 0 || hostnames.some((h) => reachable(r.host, h));
+
+  /** 同一名字下的所有 cookie 聚合成一句可复核的描述 */
+  const describe = (all) => {
+    const list = (all || []).filter(keep);
+    if (!all || !list.length) return "absent";
+    const httpOnly = list.filter((x) => x.httpOnly).length;
+    const encs = [...new Set(list.map((x) => x.encryptedLen))].sort((a, b) => a - b);
+    return (
+      `present(n=${list.length}` +
+      (list.length !== (all || []).length ? `/${(all || []).length}` : "") +
+      `, enc=${encs.join("/")}B, httpOnly=${httpOnly}/${list.length})`
+    );
+  };
   for (const n of cookieNames) {
-    const g = guest.cookieRows?.rows?.find((r) => r.name === n);
-    const r = real.cookieRows?.rows?.find((r) => r.name === n);
-    const key = (x) => (x ? `present(enc=${x.encryptedLen}B, httpOnly=${x.httpOnly})` : "absent");
+    // 取「该名字下的**全部** cookie」，再按宿主过滤、聚合 —— 不是 find() 取一条
+    const gAll = (guest.cookieRows?.rows || []).filter((r) => r.name === n);
+    const rAll = (real.cookieRows?.rows || []).filter((r) => r.name === n);
     rows.push({
       kind: "cookie(库)",
       name: n,
-      guest: key(g),
-      real: key(r),
-      distinctive: key(g) !== key(r),
+      guest: describe(gAll),
+      real: describe(rAll),
+      distinctive: describe(gAll) !== describe(rAll),
     });
   }
   for (const n of storageNames) {
@@ -187,7 +240,56 @@ export function diff(guest, real, platformId) {
       distinctive: (g ? "present" : "absent") !== (r ? "present" : "absent"),
     });
   }
+
+  // ★ 有些站的区分力**不在键名上**，在 token 的 payload 里 —— `chatglm` 就是：
+  //   游客态也种 `chatglm_token`（键名两边都有），但解码后 `is_guest=true`。
+  //   只看键名会把 chatglm 判成「不可区分」，而那是**探针的盲区**，不是站点的属性。
+  //   ⇒ 有这个 token 就多对照一行 payload 事实。
+  const gTok = guest.chatglmToken;
+  const rTok = real.chatglmToken;
+  if (gTok?.present || rTok?.present) {
+    rows.push({
+      kind: "token payload",
+      name: "chatglmToken.isGuest",
+      guest: gTok?.present ? `present(isGuest=${gTok.isGuest})` : "absent",
+      real: rTok?.present ? `present(isGuest=${rTok.isGuest})` : "absent",
+      distinctive:
+        Boolean(gTok?.present) !== Boolean(rTok?.present) ||
+        String(gTok?.isGuest) !== String(rTok?.isGuest),
+    });
+  }
   return rows;
+}
+
+/**
+ * 从对照表读出结论 —— **纯函数**，能单测。
+ *
+ * ## 为什么不能只看 `every(r => !r.distinctive)`
+ *
+ * `distinctive === false` 有两种完全不同的成因：
+ *
+ *   ① 两边**都有**、形状一样（deepseek）⇒ 读数**分不清**登录与游客 ⇒ 判据必须给 UNKNOWN
+ *   ② 两边**都没有**（这站的真机 profile 其实没登录）⇒ 这不是「尺子不行」，
+ *      而是**没有证据** ⇒ 该说的是「先确认这站登录态」，不是「判据无区分力」
+ *
+ * 把 ② 读成 ① 会得出一个很糟的结论：一个从来没登录过的站，会被登记进
+ * 「凭据判据对它无效」的名单 —— 而它的判据说不定完全正常，只是没被测到。
+ *
+ * @param {Array<{kind:string,name:string,guest:string,real:string,distinctive:boolean}>} rows
+ */
+export function verdictOfRows(rows) {
+  if (!rows.length) {
+    return "no-credentials-registered（这站没登记凭据名 ⇒ 无从对照，先补清单）";
+  }
+  const present = (s) => !/^absent/.test(String(s || ""));
+  const anyPresent = rows.some((r) => present(r.guest) || present(r.real));
+  if (!anyPresent) {
+    return "inconclusive（两边都没有凭据 ⇒ 先确认这站登没登录，别当成「尺子无效」）";
+  }
+  if (rows.every((r) => !r.distinctive)) {
+    return "indistinctive（全部不可区分 ⇒ 判据必须给 UNKNOWN）";
+  }
+  return "distinctive（至少一项可区分 ⇒ 判据站得住）";
 }
 
 async function main() {
@@ -204,7 +306,8 @@ async function main() {
   const real = await sample(REAL_PROFILE, platformId, { fresh: false });
   real.cookieRows = await cookieRows(REAL_PROFILE);
 
-  const rows = diff(guest, real, platformId);
+  const hosts = getPlatform(platformId).hostnames || [];
+  const rows = diff(guest, real, platformId, hosts);
   const out = {
     generatedAt: new Date().toISOString(),
     mode: "credential-distinctiveness",
@@ -214,9 +317,7 @@ async function main() {
     guest,
     real,
     rows,
-    verdict: rows.every((r) => !r.distinctive)
-      ? "indistinctive(全部不可区分 ⇒ 判据必须给 UNKNOWN)"
-      : "distinctive(至少一项可区分)",
+    verdict: verdictOfRows(rows),
     sideEffects: [
       "开了两个一次性实例（全新临时 profile + 真机 profile）",
       "未发送消息、未点按、未输入",

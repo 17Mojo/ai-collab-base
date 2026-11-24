@@ -983,3 +983,39 @@ N133「数值合规、组内不一致」），所以补 **H13**：在真设置�
 - `localStorage` 分支现在**没有平台能走到**（deepseek 是唯一登记项，已被短路）。
   已在代码里写明「当前不可达」及保留理由；若长期无平台命中，应降级成 detail 注释，
   别重演 N150「写了却从不返回」。
+
+### 16.6 把探针套到另外三站：判据站得住，但探针自己先错了两处（N153）
+
+N152 只验了 deepseek 一站。剩下三站是不是也有「游客态就满足条件」的问题，必须各自测一遍 ——
+否则「deepseek 需要 UNKNOWN」会被误读成「所有站都需要」。
+
+| 平台 | 关键读数（游客 → 登录） | 结论 |
+|---|---|---|
+| deepseek | `ds_session_id` 两边都是 `n=1, enc=83B, httpOnly=1/1`；`userToken` 30→92、`settingsJwt` 30→419（**键都在**） | **indistinctive** ⇒ 必须 UNKNOWN |
+| yuanbao | `hy_token` absent → `enc=643B, httpOnly=1/1`；`hy_user` absent → `enc=83B, httpOnly=0/1` | distinctive ⇒ 站得住 |
+| chatglm | 键名两边都在（游客 467B / 登录 403B，都非 HttpOnly）；区分靠 payload `isGuest=true` → `null` | distinctive，**但只在 payload 上** |
+| yiyan | `BDUSS` absent → `n=1/3, enc=243B, httpOnly=1/1` | distinctive ⇒ 站得住 |
+
+⇒ **只有 deepseek 需要 UNKNOWN**。另外三站的判据有真实区分力，不动它们。
+
+但这一轮探针自己先错了两处，两处都会让人得出反结论：
+
+**① 同名 cookie 不分宿主。** `BDUSS` 在库里有 3 条（`.apollo.auto` 非 HttpOnly / `.baidu.com` HttpOnly /
+`.yoojia.com` HttpOnly），浏览器只把 `.baidu.com` 那条发给 `yiyan.baidu.com`。
+而 `find()` 取到第一条 ⇒ 回执写「httpOnly=false」⇒ 读者会以为「页面读得到 BDUSS」，
+于是 `present: []` 又被读成「凭据不在」。**这是 N149 在探针里的复发** ——
+同一把尺子换个使用点，同样的错再来一次。
+
+**② 「两边都没有」被当成「不可区分」。** `distinctive === false` 有两种成因：两边都有且一样（尺子不行）、
+两边都没有（**没有证据**）。旧逻辑一律输出 `indistinctive` ⇒ 一个从没登录过的站会被写进
+「判据对它无效」的名单，而它的判据可能完全正常。
+
+修法与 N150 同一条理：**结论词不许比证据更肯定**。`verdict` 抽成四态
+（`no-credentials-registered` / `inconclusive` / `indistinctive` / `distinctive`），
+`diff()` 按宿主过滤 + 同名多条聚合。修完重跑：`BDUSS` 变成 `n=1/3, httpOnly=1/1`，与 N148 的记录一致。
+
+两个顺手捡到的事实：
+
+- **chatglm 游客 token（467 B）比登录 token（403 B）还长** ⇒ 「长度」不能当判据（N152 拒绝长度阈值的旁证）。
+- chatglm 登录态 `isGuest` 是 **`null`**（没有该字段），不是 `false`；`yuanbao` 的 `yb_token` / `yb_user_id`
+  两边都 absent（仍是清单里的死名字，N149 已注明）。

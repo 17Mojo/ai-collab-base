@@ -2948,6 +2948,29 @@ const MUTATIONS = [
     expectTest: "采样器必须把 localStorage 侧与读错误",
   },
   {
+    name: "对照探针不过滤宿主（BDUSS 取到别站那条 ⇒ 可见性说反、条数失真）",
+    why:
+      "BDUSS 有 3 条（.apollo.auto 非 HttpOnly / .baidu.com HttpOnly / .yoojia.com HttpOnly），" +
+      "浏览器只把 .baidu.com 那条发给 yiyan。不过滤就取到 .apollo.auto ⇒ 报「页面读得到」，" +
+      "而实际上这站那条是 HttpOnly ⇒ 读者会以为 present 空是「凭据不在」。",
+    target: "real-machine/probe-credential-distinctiveness.mjs",
+    find: "    hostnames.length === 0 || hostnames.some((h) => reachable(r.host, h));",
+    replace: "    true; // 不过滤宿主",
+    testFile: "real-machine/probe-credential-distinctiveness.test.mjs",
+    expectTest: "BDUSS 同名 3 条",
+  },
+  {
+    name: "探针把「两边都没有」当成「不可区分」（没登录过的站会被误登记为尺子无效）",
+    why:
+      "distinctive=false 有两种成因：两边都有且一样（尺子不行）、两边都没有（没证据）。" +
+      "混为一谈 ⇒ 一个从没登录过的站会被写进「判据对它无效」的名单。",
+    target: "real-machine/probe-credential-distinctiveness.mjs",
+    find: "  if (!anyPresent) {",
+    replace: "  if (false) {",
+    testFile: "real-machine/probe-credential-distinctiveness.test.mjs",
+    expectTest: "两边**都没有**",
+  },
+  {
     name: "yiyan 的清单又混进元宝的 `hy_token`（别的站登录着就判 yiyan 有凭据）",
     why:
       "`hy_token` 的宿主是 `.tencent.com`，浏览器不会把它发给 `yiyan.baidu.com`。" +
