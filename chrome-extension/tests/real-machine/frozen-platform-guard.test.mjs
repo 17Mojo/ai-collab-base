@@ -63,7 +63,26 @@ function scripts() {
  */
 const COMPONENT_MODULES = new Set(["profile-lock.mjs", "browser-attach.mjs", "browser-host.mjs"]);
 
-function touchesSites(src) {
+/**
+ * 剥掉 JS 注释。
+ *
+ * ⚠️ 2026-11-25（N161）：不剥注释时，**说明文字**会被当成代码扫到。
+ * `style-api-stub.mjs` 的注释里写着「必须在 `page.goto(style-editor.html)` 之前调用」，
+ * 于是一个**只注册 route 拦截器、从不打开任何页面**的模块被要求接冻结闸门。
+ *
+ * 这类坑这个仓踩过两次（`mutation-check.test.mjs` 的清理守卫也栽在自己的说明文字上）。
+ * 判据是「这个脚本会不会打开页面」，注释不会打开页面 —— 所以扫代码，不扫说明。
+ *
+ * 保留 `://` 里的斜杠，免得把 URL 当注释起点。
+ */
+function stripComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+}
+
+function touchesSites(rawSrc) {
+  const src = stripComments(rawSrc);
   return (
     /launchPersistentContext/.test(src) ||
     /chromium\s*\.\s*launch\s*\(/.test(src) ||

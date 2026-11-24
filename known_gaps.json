@@ -3283,6 +3283,71 @@
         "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N161",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "style-editor 依赖外部后端 —— 三个 UI 门禁对它的结论全部失真（其中两个是「假绿」）",
+      "reader": "跑 UI 门禁的人；以及读「style-editor 无障碍通过」这类结论的人（先问：那页当时有内容吗）。",
+      "where": [
+        "chrome-extension/tests/real-machine/style-api-stub.mjs（新建）",
+        "chrome-extension/tests/real-machine/ui-geometry.mjs",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs",
+        "chrome-extension/tests/real-machine/axe-audit.mjs",
+        "chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs"
+      ],
+      "impact": "`public/style-editor.html` 是四页里**唯一**依赖外部后端的页面：`public/style-editor.js` 用 `fetch('http://127.0.0.1:8000/api/soul/styles')` 拉风格列表，拉不到就渲染成「无法连接后端服务」⇒ **一张 `.style-card` 都没有**。\n\n同一个根因，在四个脚本上长出四种互不相同的坏结果：\n\n| 脚本 | 后端不在时的表现 | 危害 |\n|---|---|---|\n| `ui-geometry.mjs` | 抛「style-editor 没有 .style-card ——体检会漏掉表单」· **exit 1** | 把**环境问题**说成**页面结构问题**；`npm run test:all` 永远红 |\n| `walkthrough-ui-acceptance.mjs` | `locator.click` 等 **30s 超时崩溃** | 30 项走查跑不完，结论无法复现 |\n| `ax-tree-audit.mjs` / `axe-audit.mjs` | **PASS** | 最坏的一种：报告上写着「style-editor 无障碍通过」，实际只审计了**空态** |\n\n⇒ 三种失败里，只有一种会喊；**另外两种一个沉默、一个说谎**。\n\n⚠️ 本轮实测时后端正好没起（`127.0.0.1:8000` 无监听），所以这不是理论风险。",
+      "fix": "新增 `tests/real-machine/style-api-stub.mjs`，用 `page.route` 把 `${API_STUB_BASE}/**` 顶掉，四个脚本共用（N151 的规矩：一份实现，多处调用）。\n\n桩必须**有状态**：第一版只回固定 fixture，结果走查 Y4「建一张卡再回列表找」等 30s 超时 —— 建了看不到，说明桩只兑现了读契约。现在 POST/PUT/DELETE 会改桩自己的 db，GET 反映它。\n\n桩的三条边界写进文件头：只证明前端与**这份契约**的联动；不证明真后端字段/校验/持久化；要验后端请用 `local-backend/` 起真服务走 `tests/e2e/`。",
+      "detail": "接入点（都在 `page.goto` 之前）：\n\n| 脚本 | 接在哪 |\n|---|---|\n| `ui-geometry.mjs` | `context.newPage()` 之后 |\n| `ax-tree-audit.mjs` / `axe-audit.mjs` | `context.newPage()` 之后 |\n| `walkthrough-ui-acceptance.mjs` | `openViaSettings()` 里 —— 凡经设置页打开的页面都走这条路，一处覆盖全部 |\n\n修后效果（同一台机器、后端仍未起）：\n\n| 脚本 | 修前 | 修后 |\n|---|---|---|\n| `ui-geometry` | exit 1 | **PASS 0 条**，且首次量到 style-editor **编辑表单态**（控件 36、卡片内边距 16/20）|\n| `ax-tree-audit` | PASS（空态）| PASS，style-editor AX 节点 **143 条 / 可操作 12/12 有名** |\n| `axe-audit` | PASS（空态）| PASS，style-editor 节点 68 / 违规 0 |\n| `walkthrough-ui-acceptance` | 超时崩溃 | **30 项全通过** |\n\n守护：`style-api-stub.test.mjs` 9 条（读写自洽 / 预设不可删 / 未实现路径 404 / API 地址与页面一致 / **四个脚本都必须装桩**）+ 3 条变异锚（桩退化、桩放宽、刷新不看回执）。\n\n⚠️ 顺带修一处守卫假阳性：`frozen-platform-guard.test.mjs` 扫到桩的**注释**里写着 `page.goto(...)`，把一个只注册 route 拦截器的模块判成「会打开站点页面」。改为**先剥注释再判**（影响面实测只有它一个，且方向正确）。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/style-api-stub.mjs",
+        "chrome-extension/tests/real-machine/style-api-stub.test.mjs",
+        "chrome-extension/tests/real-machine/ui-geometry.mjs",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs",
+        "chrome-extension/tests/real-machine/axe-audit.mjs",
+        "chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs",
+        "chrome-extension/tests/real-machine/frozen-platform-guard.test.mjs"
+      ],
+      "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N162",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "pack-editor 的「刷新」不看回执 —— 失败时状态条永远停在「刷新中...」",
+      "reader": "改 pack-editor 交互的人；以及相信「按钮点了没反应是浏览器卡了」的人。",
+      "where": [
+        "chrome-extension/public/pack-editor.js（refreshBtn 的 click handler）"
+      ],
+      "impact": "改前：\n\n```js\nrefreshBtn.addEventListener('click', async () => {\n  updateStatus('刷新中...');\n  await chrome.runtime.sendMessage({ type: 'REFRESH_PACKS' });\n  await loadPacks();\n});\n```\n\n后台 `REFRESH_PACKS` 有两条失败路：回 `{ success:false, error }`、或自己抛错让 sendMessage **reject**。两条都不看 ⇒\n\n- 回 `success:false`：照旧往下走 `loadPacks()`，用户看到的是「已加载 N 个 Pack」——**这次刷新其实失败了**，但界面说他成功了；\n- reject：状态条**永远停在「刷新中...」**，点第二次也不知道发生了什么。\n\n⇒ 注意第一条比第二条坏：不是没反馈，是**反馈错了**。\n\n同一件事在设置页（`settings.js` 的检查重复入口）是看回执的 —— 两处不一致，说明这不是「设计如此」，是漏了一处。",
+      "fix": "`success:false` ⇒ 状态条写「刷新失败: 原因」并 `return`（不再落到 `loadPacks()`）；`catch` ⇒ 同样写失败 + `console.error`。\n\n新增 `tests/helpers/pack-editor-harness.mjs`（jsdom 装载生产版 pack-editor.js，可注入会失败的后台）+ `tests/pack-editor-refresh-feedback.test.mjs` 4 条：success:false / reject / **成功路径仍要落回「已加载 N 个 Pack」** / 真的发出了 REFRESH_PACKS。\n\n第 3 条是**补偿断言**：上面两条都要求出现「刷新失败」，最省事的「修法」是把状态条写死成失败 —— 那条会让成功路径永远报错。",
+      "detail": "harness 的来源：`external-user-path.test.mjs` 里已有一份内联装载代码（只解决「选文件→导入」）。复制第二份就是 N151 那个坑，所以抽成 `tests/helpers/pack-editor-harness.mjs` 供新用例使用；旧的内联版暂不迁移（能跑、改它没收益），并在 harness 注释里写明这件事。\n\n变异锚 1 条：只摘掉 `success:false` 那一支（保留 try/catch）。\n⚠️ 第一版锚把整块 try/catch 换成裸 `await`，被语法自检挡下 —— 而且即便语法正确，reject 会变成 unhandled rejection，Node 22 直接终止进程 ⇒ TAP 里没有测试名 ⇒ 门禁记「存活」，这条锚什么也证明不了。",
+      "resolved_by": [
+        "chrome-extension/public/pack-editor.js",
+        "chrome-extension/tests/helpers/pack-editor-harness.mjs",
+        "chrome-extension/tests/pack-editor-refresh-feedback.test.mjs"
+      ],
+      "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N163",
+      "priority": "P3",
+      "status": "wontfix",
+      "created_at": "2026-11-25",
+      "title": "三处一致性观察：列表操作区宽度随按钮数漂移、id 命名驼峰/短横线混用、开启态开关与危险色同色相",
+      "reader": "准备做视觉统一的人；以及把「不一致」一律当成缺陷、准备批量改名的人（先看成本与收益）。",
+      "where": [
+        "chrome-extension/public/pack-editor.html（.pack-card / .pack-actions）",
+        "chrome-extension/public/popup.html",
+        "chrome-extension/public/settings.html"
+      ],
+      "impact": "**① 列表操作区宽度漂移**（`pack-editor.html`）：`.pack-card { display:flex }` + `.pack-info { flex:1 }` + `.pack-actions` 自适应宽度 ⇒ 只有「编辑」的卡与「编辑+删除」的卡，**「编辑」按钮的水平位置不同**（截图实测相差约 60px）。同列按钮不对齐，视觉上像分属不同层级。\n\n**② id 命名混用**：`popup.html` 同页里既有 `refreshBtn` / `openPackEditorBtn`（驼峰），也有 `run-pack-btn` / `export-output-btn`（短横线）；`settings.html` 同样（`openStyleEditorBtn` vs `save-btn`）。`pack-editor.html` / `style-editor.html` 则全是驼峰。\n\n**③ 开启态开关用品牌红**（`--pp-accent-strong` 实底），而危险操作用 `--pp-danger` 描边。两者色相接近，同一页里「开关是开的」与「这是危险操作」共用一套红。",
+      "fix": "**本轮不改**，理由分别是：\n\n① 改法有两种且都涉及视觉取舍 —— 给 `.pack-actions` 定 `min-width`（窄屏会挤）或改 grid 固定列（卡片宽度分配变化）。**需要人目检确认**，不能由我单方面定。\n\n② 改 id 会牵动 CSS 选择器、JS 绑定、`data-testid` 与若干测试；收益只是「读起来整齐」。**收益 < 风险**。\n\n③ 这是品牌色决策（`--pp-accent-strong` 是主操作填充色），不是缺陷。真要分，得先有第二套语义色，属产品设计范畴。",
+      "detail": "判断依据：`ui-geometry` 门禁已覆盖**尺寸一致性**（按钮高度只允许 28/32/38、字段 32/36、卡片内边距 12/16/20，全页统一）—— 上面三条都在它管的范围**之外**（对齐位置、命名、色相语义）。\n\n⇒ 这三条**登记而不是修**，因为：\n- 它们不影响任何功能路径（按钮都绑上了、点击都有响应）；\n- 修它们需要视觉决策或大范围改名，收益不抵风险；\n- 但它们**真实存在且可见**，写在这里比「感觉还行」诚实。\n\n要动的时候从 ① 开始（唯一有实际观感收益的一条），并且**先出一版截图给人看**再改。",
+      "resolved_by": []
     }
   ]
 }

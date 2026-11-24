@@ -638,7 +638,21 @@ backBtn.addEventListener('click', async () => {
 
 refreshBtn.addEventListener('click', async () => {
   updateStatus('刷新中...');
-  await chrome.runtime.sendMessage({ type: 'REFRESH_PACKS' });
+  // 2026-11-25 走查：这里此前直接 `await sendMessage` 再看都不看就 loadPacks()。
+  // 后台 REFRESH_PACKS 会回 `{ success:false, error }`，SW 抛错时则 reject ——
+  // 两种失败都让状态条**永远停在「刷新中...」**，用户点第二次也不知道发生了什么。
+  // 同一件事在设置页（settings.js 的检查重复入口）是看回执的，两处不一致。
+  try {
+    const response = await chrome.runtime.sendMessage({ type: 'REFRESH_PACKS' });
+    if (response && response.success === false) {
+      updateStatus('刷新失败: ' + (response.error || '后台未说明原因'), 'error');
+      return;
+    }
+  } catch (error) {
+    console.error('Refresh packs error:', error);
+    updateStatus('刷新失败: ' + error.message, 'error');
+    return;
+  }
   await loadPacks();
 });
 

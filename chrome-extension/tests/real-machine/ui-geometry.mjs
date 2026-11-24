@@ -50,6 +50,7 @@ import { chromium } from "playwright";
 
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
+import { API_STUB_BASE, stubStyleApi } from "./style-api-stub.mjs";
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 
@@ -71,6 +72,7 @@ const ALLOW = {
   cardPadding: new Set([0, 12, 16, 20]), // 0 = 容器自己不设内边距
 };
 const SAME_ROW_TOLERANCE = 1; // 亚像素
+
 
 const PAGES = [
   { name: "popup.html", width: 340, states: [{ label: "默认", open: null }] },
@@ -120,7 +122,17 @@ const PAGES = [
         label: "编辑表单",
         open: async (p) => {
           const card = p.locator(".style-card").first();
-          if ((await card.count()) === 0) throw new Error("style-editor 没有 .style-card ——体检会漏掉表单");
+          if ((await card.count()) === 0) {
+            // 报错必须指向真原因。历史上这句只写「没有 .style-card」，
+            // 而真因是外部后端没起（见 main 里的 page.route 注释）。
+            throw new Error(
+              "style-editor 没有 .style-card —— 两种可能，先分清再动手：\n" +
+                `  ① 页面结构变了（卡片不再是 .style-card）；\n` +
+                `  ② 门禁伪造的 ${API_STUB_BASE}/api/soul/styles 没被页面用上` +
+                "（比如 API 路径改了）⇒ 页面显示「无法连接后端服务」。\n" +
+                "  ⚠️ 别直接放宽这条断言：它红的时候多半是尺子坏了，不是页面坏了。",
+            );
+          }
           await card.click();
           await p.waitForTimeout(400);
         },
@@ -432,6 +444,10 @@ async function main() {
     const extId = new URL(sw.url()).host;
     const chromeVersion = context.browser()?.version() ?? "unknown";
     const page = await context.newPage();
+
+    // style-editor 是四页里唯一要外部后端的页（详见 style-api-stub.mjs）。
+    // 后端不在时它渲染成「无法连接后端服务」⇒ 没有卡片 ⇒ 表单态无从测量。
+    await stubStyleApi(page);
 
     // 先证明尺子本身还准，再拿它量产品。尺子坏了要单独说，
     // 不能混进「产品违规」里让人以为页面真有 8 个毛病。

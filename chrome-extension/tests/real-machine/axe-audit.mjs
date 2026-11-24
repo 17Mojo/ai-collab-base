@@ -45,6 +45,7 @@ import { chromium } from "playwright";
 
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
+import { stubStyleApi } from "./style-api-stub.mjs";
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 
@@ -131,6 +132,11 @@ async function main() {
     const extId = new URL(sw.url()).host;
     const chromeVersion = context.browser()?.version() ?? "unknown";
     const page = await context.newPage();
+
+    // style-editor 要外部后端（详见 style-api-stub.mjs）。不装桩时页面只有
+    // 「无法连接后端服务」空态 ⇒ 这一页的无障碍审计**只覆盖了空态**，
+    // 而报告上写着「style-editor 通过」——最坏的一种假绿（2026-11-25 实测）。
+    await stubStyleApi(page);
 
     const results = [];
     for (const name of PAGES) {

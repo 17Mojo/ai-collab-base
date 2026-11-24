@@ -25,6 +25,7 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
+import { stubStyleApi } from "./style-api-stub.mjs";
 
 // 证据进仓库（有人要读它）：报告里 29 项的原文都在这份 JSON 里
 const OUT_DIR = new URL("../../../collaboration/results/real-machine-runs/evidence/ui-acceptance-walkthrough/", import.meta.url).pathname;
@@ -99,6 +100,10 @@ async function openViaSettings(btnId) {
   await opener.goto(url("settings.html"), { waitUntil: "domcontentloaded" });
   await opener.waitForTimeout(700);
   const [tab] = await Promise.all([context.waitForEvent("page"), opener.locator(btnId).click()]);
+  // style-editor 要外部后端（详见 style-api-stub.mjs）。不装桩的话，
+  // Y1 拿到 0 张卡、Y2 的 click 等 30s 超时把整个走查带走（2026-11-25 实测）。
+  // 装在这里而不是调用点：凡经设置页打开的页面都走这条路，一处覆盖全部。
+  await stubStyleApi(tab);
   await tab.waitForLoadState("domcontentloaded");
   await tab.waitForTimeout(900);
   await opener.close();

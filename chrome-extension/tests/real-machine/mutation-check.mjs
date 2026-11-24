@@ -3062,6 +3062,52 @@ const MUTATIONS = [
     testFile: "real-machine/mutation-baseline.test.mjs",
     expectTest: "ESM 语法错误必须被抓到",
   },
+
+  // ── style-editor 后端桩 + 刷新按钮反馈（N161 / N162）──────────────
+  //
+  // 这两处的共同点：**坏掉时症状在别处**。桩退化会让走查等 30s 超时；
+  // 刷新不看回执会让状态条静默卡住。都得靠断言把症状钉在病根旁边。
+  {
+    name: "style-editor 桩退化成固定响应（POST 之后 GET 看不到新卡）",
+    why:
+      "走查 Y4 建一张卡再去列表找 ⇒ 找不到 ⇒ locator.click 等 30s 崩溃。" +
+      "症状离病根隔了三层（超时 / 走查 / 桩），没人会顺着查回来。",
+    target: "real-machine/style-api-stub.mjs",
+    find: "  let db = styles.map((s) => ({ ...s }));",
+    replace: "  const db = styles.map((s) => ({ ...s }));",
+    testFile: "real-machine/style-api-stub.test.mjs",
+    expectTest: "读写自洽",
+  },
+  {
+    name: "桩放行删除预设风格（比真后端宽松）",
+    why:
+      "预设不可删是产品约束。桩放行 ⇒ 走查验到一个不存在的宽松，" +
+      "真实用户点删除会拿到 400 而 UI 没准备。",
+    target: "real-machine/style-api-stub.mjs",
+    find: "      if (target?.is_preset) {",
+    replace: "      if (false) {",
+    testFile: "real-machine/style-api-stub.test.mjs",
+    expectTest: "DELETE 预设风格必须 400",
+  },
+  {
+    name: "刷新按钮又不看回执（失败时状态条永远停在「刷新中...」）",
+    why:
+      "后台 REFRESH_PACKS 有两条失败路（success:false / reject），都不看 ⇒ " +
+      "用户点第二次也不知道发生了什么。同一件事在设置页是看回执的，两处不一致。",
+    target: "public/pack-editor.js",
+    // 只摘掉「success:false」这一支，保留 try/catch —— 变异后仍是合法代码。
+    // ⚠️ 别把整块 try/catch 换成裸 await：reject 会变成 unhandled rejection，
+    //    Node 22 直接终止进程 ⇒ TAP 里没有测试名 ⇒ 门禁记成「存活」，
+    //    这条锚就什么也证明不了（第一版就是这么被语法自检挡下来的）。
+    find:
+      "    if (response && response.success === false) {\n" +
+      "      updateStatus('刷新失败: ' + (response.error || '后台未说明原因'), 'error');\n" +
+      "      return;\n" +
+      "    }",
+    replace: "    // success:false 这一支被摘掉（N162 复发）",
+    testFile: "pack-editor-refresh-feedback.test.mjs",
+    expectTest: "刷新失败（后台回 success:false）",
+  },
 ];
 
 /**
