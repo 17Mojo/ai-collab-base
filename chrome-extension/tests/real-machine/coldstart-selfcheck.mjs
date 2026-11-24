@@ -40,6 +40,7 @@
  */
 
 import { sampleLoginState } from "./login-sample.mjs";
+import { credentialFingerprint } from "./credential-fingerprint.mjs";
 import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ⚠️ `sampleLoginState` 住在 login-sample.mjs —— 与 N71③ 的轮询历史**共用一处实现**
@@ -214,7 +215,10 @@ export async function runColdStartSelfCheck({
   try {
     const page = await first.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
-    before = await sampleLoginState(page, platform);
+    // ★ 一次性采样 ⇒ 把静态指纹也交给判据（N151）：
+    //   不给的话，判据只能看到「页面 cookie 空」⇒ 对 HttpOnly 的站会误判，
+    //   而判据已经把「没读库」标成 UNKNOWN 了 —— 那次数就白采了。
+    before = await sampleLoginState(page, platform, { staticFp: credentialFingerprint() });
   } finally {
     // ⚠️ 必须**正常关闭**（flush 磁盘），不能 kill
     //   —— kill 掉不会 flush ⇒「凭据没落盘」会被误判成站点的问题。
@@ -229,7 +233,7 @@ export async function runColdStartSelfCheck({
   try {
     const page = await second.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
-    after = await sampleLoginState(page, platform);
+    after = await sampleLoginState(page, platform, { staticFp: credentialFingerprint() });
   } finally {
     await second.close?.().catch?.(() => {});
   }

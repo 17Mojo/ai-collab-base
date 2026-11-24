@@ -25,11 +25,11 @@
  */
 
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
-import { decodeJwtPayload } from "./credential-fingerprint.mjs";
-import {
-  ALL_CREDENTIALS,
-  verdictOfCredentialFacts,
-} from "./login-credential-verdict.mjs";
+import { verdictOfCredentialFacts } from "./login-credential-verdict.mjs";
+// ★ 读凭据的事实**只有一份实现**（N151）：这里原先自己抄了一份 `document.cookie` 读法，
+//   于是 N148（localStorage）与 N150（读失败）在采样器里全都不生效 ——
+//   采样工件照旧把「看不见」记成「不在」。
+import { readLiveCredentialFacts } from "./live-credential-facts.mjs";
 
 /**
  * 采样一次「登录态 + 凭据事实」。
@@ -38,43 +38,37 @@ import {
  * @param {string} platform - 平台 id
  * @returns {Promise<object>}
  */
-export async function sampleLoginState(page, platform) {
+export async function sampleLoginState(page, platform, options = {}) {
   const loginState = await probeLogin(page);
   const loginVerdict = verdictOf(loginState);
 
-  // 凭据：页面上能读到的 cookie（**只取名字，不把值带出去**）
-  const live = await page.evaluate((names) => {
-    const jar = {};
-    for (const part of document.cookie.split(";")) {
-      const eq = part.indexOf("=");
-      if (eq < 0) continue;
-      jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
-    }
-    return {
-      present: names.filter((n) => !!jar[n]),
-      hasChatglmToken: !!jar["chatglm_token"],
-      // token 的值要**带出来**才能解 is_guest —— 但只在 Node 侧解，
-      // 且**绝不回进回执**（回执只留 is_guest 这一个事实）。
-      _chatglmToken: jar["chatglm_token"] || null,
-    };
-  }, ALL_CREDENTIALS);
+  // 凭据事实：**同一个实现**（cookie 键名 + localStorage 键名 + 错误透传）
+  const live = await readLiveCredentialFacts(page);
 
-  const payload = live._chatglmToken ? decodeJwtPayload(live._chatglmToken) : null;
-  const chatglmToken = {
-    present: live.hasChatglmToken,
-    isGuest: payload?.is_guest ?? null,
-    hasGuestField: payload
-      ? Object.prototype.hasOwnProperty.call(payload, "is_guest")
-      : false,
-    type: payload?.type ?? null,
-    iat: payload?.iat ? new Date(payload.iat * 1000).toISOString() : null,
-  };
+  /**
+   * `staticFp` 由调用方决定要不要给：
+   * - 轮询场景每 5 秒采一次，反复拷 cookie 库不划算 ⇒ 默认不给；
+   * - 但**不给要出声**：`staticError` 写清「本采样器没读库」，
+   *   否则判据会把「没读」当成「库里没有」⇒ 又回到 N150 那个错
+   *   （把「读不到」当「读到 0」，然后断言「从来没登录过」）。
+   * - 一次性采样（冷启动自检 / 单站登录）建议传 `credentialFingerprint()`，
+   *   那时两路证据都齐，判据才敢说 ABSENT。
+   */
+  const staticFp = options.staticFp || null;
+  const staticError =
+    options.staticError ??
+    (staticFp ? null : "本采样器未读 cookie 库（轮询场景避免反复拷库）");
 
   const credFacts = {
     platform,
     present: live.present || [],
-    chatglmToken,
-    staticFp: null,
+    // ★ localStorage 侧（N148）：deepseek 的凭据压根不在 cookie 里
+    storagePresent: live.storagePresent || [],
+    chatglmToken: live.chatglmToken || null,
+    staticFp,
+    // ★ 读失败要带上去（N150）：否则「读不到」会被当成「读到 0」
+    liveError: live.error || null,
+    staticError,
   };
 
   return {
@@ -84,8 +78,10 @@ export async function sampleLoginState(page, platform) {
     accountUnverified: loginVerdict.accountUnverified ?? null,
     userId: loginState?.account?.userId || null,
     asideText: loginState?.account?.asideText || "",
-    present: live.present || [],
-    chatglmToken,
+    present: credFacts.present,
+    // ★ 把 localStorage 侧也带出去，读者才不会把「cookie 里空」当成「没凭据」
+    storagePresent: credFacts.storagePresent,
+    chatglmToken: credFacts.chatglmToken,
     credentialDisposition: verdictOfCredentialFacts(credFacts).disposition,
   };
 }

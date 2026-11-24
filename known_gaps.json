@@ -3068,6 +3068,31 @@
         "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-24"
+    },
+    {
+      "id": "N151",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "title": "读凭据的实现在仓库里有两份，而修好的只有一份 —— 采样链路上 N148/N150 的修法全部不生效",
+      "reader": "看 `login-sample` 产出工件做判断的人（尤其据此认定「这个平台没登录」的人），以及任何以为「同一件事有多个实现、修一个就行」的维护者。",
+      "where": [
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs（原有一份 `readLiveCredentialFacts`）",
+        "chrome-extension/tests/real-machine/login-sample.mjs（自己抄的第二份 `document.cookie` 读法）"
+      ],
+      "impact": "`login-sample.mjs` 的头注释**自己就写着**「必须一处实现 —— 两处各写一份，迟早会漂移」。它已经漂了，代价可以逐项对账：\n\n| 当天修好的东西 | l2 驱动（真跑链路） | 采样器（产出工件） |\n|---|---|---|\n| N148：deepseek 凭据在 localStorage 不在 cookie | ✅ 判 PRESENT | ❌ 没读 localStorage ⇒ 记 absent |\n| N148 后半：HttpOnly 看不见 ≠ 不在 | ✅ 点名盲区 | ❌ 没有盲区概念 |\n| N150：读失败 ⇒ UNKNOWN | ✅ 返回 UNKNOWN | ❌ 错误没传 ⇒ 当成读到 0 |\n\n⇒ 同一天里，真跑链路说「deepseek 已登录」，采样工件说「deepseek 没有凭据」。两边结论矛盾时，人只会怀疑数据，而不会想到「两份实现只有一份被修」。\n\n这就是「修一半等于没修」的具体形状：修复本身是对的、测试也是绿的、提交信息也对 —— 只是它落在了**两个副本中的一个**上。",
+      "fix": "把实现收成一份，两个调用方都 import 它：\n\n① 新建 `live-credential-facts.mjs`，从驱动里抽出 `readLiveCredentialFacts(page)` 并 `export`（cookie + localStorage 键名 + 两路错误，一份清单一处读法）；\n② `l2-platform-auto.mjs` 删掉本地实现、改 import，清掉不再需要的 `decodeJwtPayload` / `ALL_CREDENTIALS` / `ALL_STORAGE_CREDENTIALS`；\n③ `login-sample.mjs` 改签名 `sampleLoginState(page, platform, options = {})`，透传 `storagePresent` / `liveError` / `staticError`，并在不读 cookie 库时明确交代 `staticError: \"本采样器未读 cookie 库（轮询场景避免反复拷库）\"` —— 让「没读」与「库里没有」在判据那里可分；\n④ `coldstart-selfcheck.mjs` 两处采样改传 `{ staticFp: credentialFingerprint() }`：一次性采样该把两路证据都交给判据，否则它天生只能看到半张桌子。",
+      "detail": "测试 +4（`live-credential-facts.test.mjs` 三条 + `login-credential-verdict.test.mjs` 接线改造），变异 +3（采样器又抄一份 cookie 读法 / 采样器不递 `storagePresent` / **驱动绕开共享实现自己又采一份**），定向 8/8 全杀，全量 1103/1103，lint 0。\n\n**一处必须记下来的返工**：实现搬进共享模块后，`login-credential-verdict.test.mjs` 里原有两条断言（`ALL_STORAGE_CREDENTIALS`、`Object.keys(window.localStorage`）对新代码**恒红**。恒红的断言和没有断言一样 —— 它会被下一个人顺手删掉，然后守护就真没了。所以不是删、也不是放宽，而是**换位子**：驱动侧改守「必须 import 那一份实现」+「不许在驱动里出现 localStorage 采集」，而「共享实现真的去采键名」由 `live-credential-facts.test.mjs` 守 —— 同一件事只在实现所在地守一次。为了证明这两条新断言咬得住，专门加了一条变异（把 import 换成内联采集），实测被杀。\n\n⚠️ 边界（别高估）：\n· `sampleLoginState` 需要真 page，本仓没有它的行为测试 —— 只有静态守护（断言它 import 了共享实现、递了三个字段）。静态守护保「不再有第二份」，不保「算得对」；\n· deepseek 的修复**没有**用新的 L2 真跑验证（那会真的往账号发消息），判据是「真机采到的事实 + 单测 + 接线静态守护」；\n· `.mutation-tmp/` 残留清理会被安全门按轮次累计拒掉（N146 同源），是环境限制不是代码问题。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/live-credential-facts.mjs",
+        "chrome-extension/tests/real-machine/live-credential-facts.test.mjs",
+        "chrome-extension/tests/real-machine/l2-platform-auto.mjs",
+        "chrome-extension/tests/real-machine/login-sample.mjs",
+        "chrome-extension/tests/real-machine/coldstart-selfcheck.mjs",
+        "chrome-extension/tests/real-machine/login-credential-verdict.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-24"
     }
   ]
 }

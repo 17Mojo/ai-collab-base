@@ -2902,6 +2902,52 @@ const MUTATIONS = [
     expectTest: "l2 驱动必须把 storagePresent 递给判据",
   },
   {
+    name: "驱动绕开共享实现，自己又抄一份 localStorage 采集（N151 复发）",
+    why:
+      "判据与共享实现都对了，驱动却自己采一遍 ⇒ 又回到两份实现。历史上这一份修好、" +
+      "另一份没修，采样工件与真跑链路的结论互相矛盾。",
+    target: "real-machine/l2-platform-auto.mjs",
+    find: 'import { readLiveCredentialFacts } from "./live-credential-facts.mjs";',
+    replace:
+      "const readLiveCredentialFacts = async (page) => ({\n" +
+      "  present: [],\n" +
+      "  storagePresent: Object.keys(window.localStorage),\n" +
+      "});",
+    testFile: "real-machine/login-credential-verdict.test.mjs",
+    expectTest: "l2 驱动必须把 storagePresent 递给判据",
+  },
+  {
+    name: "采样器又自己抄一份 cookie 读法（N148/N150 的修法在采样链路失效）",
+    why:
+      "同一件事两个实现 ⇒ 修一半。采样工件会把「看不见」记成「不在」，而真跑链路是对的 ——" +
+      "两边的结论对不上，人只会怀疑数据。",
+    target: "real-machine/login-sample.mjs",
+    find: "  const live = await readLiveCredentialFacts(page);",
+    replace:
+      '  const live = await page.evaluate((names) => {\n' +
+      '    const jar = {};\n' +
+      '    for (const part of document.cookie.split(";")) {\n' +
+      '      const eq = part.indexOf("=");\n' +
+      '      if (eq < 0) continue;\n' +
+      '      jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();\n' +
+      '    }\n' +
+      '    return { present: names.filter((n) => !!jar[n]) };\n' +
+      '  }, []);',
+    testFile: "real-machine/live-credential-facts.test.mjs",
+    expectTest: "读凭据不许有第二份实现",
+  },
+  {
+    name: "采样器不把 localStorage 侧递给判据（deepseek 又被记成 absent）",
+    why:
+      "deepseek 的凭据在 localStorage：不递 storagePresent ⇒ 判据只能看到「cookie 空」" +
+      "⇒ 采样工件照旧写 absent，与真跑链路的结论互相矛盾。",
+    target: "real-machine/login-sample.mjs",
+    find: "    storagePresent: live.storagePresent || [],",
+    replace: "    // storagePresent 没递",
+    testFile: "real-machine/live-credential-facts.test.mjs",
+    expectTest: "采样器必须把 localStorage 侧与读错误",
+  },
+  {
     name: "yiyan 的清单又混进元宝的 `hy_token`（别的站登录着就判 yiyan 有凭据）",
     why:
       "`hy_token` 的宿主是 `.tencent.com`，浏览器不会把它发给 `yiyan.baidu.com`。" +

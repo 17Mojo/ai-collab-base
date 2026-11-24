@@ -47,16 +47,16 @@ import { probeHost } from "./browser-host.mjs";
 import {
   credentialFingerprintLine,
   credentialFingerprint,
-  decodeJwtPayload,
 } from "./credential-fingerprint.mjs";
 import { overwriteNotice, precheckOutputPath } from "./evidence-paths.mjs";
 import { probeLogin, verdictOf } from "./login-verdict.mjs";
 import {
-  ALL_CREDENTIALS,
-  ALL_STORAGE_CREDENTIALS,
   CREDENTIAL_DISPOSITION,
   verdictOfCredentialFacts,
 } from "./login-credential-verdict.mjs";
+// ★ 读凭据的事实只有一份实现（N151）：两个调用方 import 同一个函数，
+//   不要在这里再抄一遍 —— 抄过一次，就漂过一次（N148 / N150 都因此漏在采样器之外）。
+import { readLiveCredentialFacts } from "./live-credential-facts.mjs";
 import { PLATFORMS, getPlatform } from "../platforms.mjs";
 import {
   ACTIVE_PLATFORM_IDS,
@@ -743,91 +743,6 @@ async function runOne(context, extId, spec, platformPolicy) {
   return out;
 }
 
-/**
- * 在**活着的页面**里读「凭据的事实」（只读，不点不写）。
- *
- * ## 为什么静态读库不够
- *
- * cookie 库里 `encrypted_value` 是加密的 ⇒ 静态读只能拿到 name/时刻。
- * 而 `chatglm_token` 不是 HttpOnly ⇒ 页面里 `document.cookie` 能读到它
- * ⇒ 能解出 JWT payload 里的 `is_guest`。
- *
- * ## 判据
- *
- * - `is_guest === true` ⇒ 这是**游客版 token**（同名覆盖了真凭据）
- * - `is_guest === false` 或**没有这个字段** ⇒ 是真凭据
- * - `is_guest === null` ⇒ **拿不到**（没登录 / 读不到 / token 不是 JWT）
- *   ⇒ 这三件事**不可分辨**，不许猜。
- *
- * @param {object} page
- * @returns {Promise<object>}
- */
-async function readLiveCredentialFacts(page) {
-  try {
-    // ⚠️ 凭据名单**只用一处**（login-credential-verdict.mjs 的 ALL_CREDENTIALS）：
-    //   此前本文件自己抄了一份 `["chatglm_token","BDUSS","hy_token","Oasis-Token","yb_token"]`，
-    //   与 PLATFORM_CREDENTIALS **对不上**（少 chatglm_refresh_token / Oasis-Webid /
-    //   yb_user_id / ds_session_id）⇒ 两处清单漂移，正是台账反复说的那种病。
-    const names = ALL_CREDENTIALS;
-    // ★ localStorage 侧同理只在判据模块里定义（N148）：deepseek 的凭据压根不在 cookie 里。
-    const storageNames = ALL_STORAGE_CREDENTIALS;
-    const facts = await page.evaluate(
-      ({ names, storageNames }) => {
-        const jar = {};
-        for (const part of document.cookie.split(";")) {
-          const eq = part.indexOf("=");
-          if (eq < 0) continue;
-          jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
-        }
-        // ★ localStorage 只读**键名**，不读任何 value（与 auth-surface-probe 同一红线）。
-        //   采不到就返回 []，别抛错：有些站点在 about:blank / 受限上下文里没有 storage。
-        let lsKeys = [];
-        try {
-          lsKeys = Object.keys(window.localStorage || {});
-        } catch {
-          lsKeys = [];
-        }
-        return {
-          // 只把「在不在」带出去，**不把值带出去**（值是凭据本身）
-          present: names.filter((n) => !!jar[n]),
-          // 只报「命中清单的那几个键名」，不回传全部键名（少一点无关数据进回执）
-          storagePresent: storageNames.filter((n) => lsKeys.includes(n)),
-          // chatglm_token 的 JWT payload（只解码不验签）
-          chatglmTokenPayload: null, // 下面在 Node 侧解（避免在页面里处理凭据）
-          hasChatglmToken: !!jar["chatglm_token"],
-          _chatglmToken: jar["chatglm_token"] || null,
-        };
-      },
-      { names, storageNames },
-    );
-
-    // ⚠️ token 的**值**在 Node 侧解，且**不回进回执** ——
-    //   回执只留解码后的 `is_guest` 这一个事实。
-    const payload = facts._chatglmToken
-      ? decodeJwtPayload(facts._chatglmToken)
-      : null;
-    delete facts._chatglmToken;
-
-    return {
-      present: facts.present,
-      storagePresent: facts.storagePresent,
-      chatglmToken: {
-        present: facts.hasChatglmToken,
-        isGuest: payload?.is_guest ?? null,
-        hasGuestField: payload
-          ? Object.prototype.hasOwnProperty.call(payload, "is_guest")
-          : false,
-        type: payload?.type ?? null,
-        iat: payload?.iat ? new Date(payload.iat * 1000).toISOString() : null,
-      },
-      note:
-        "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；" +
-        "null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨",
-    };
-  } catch (e) {
-    return { error: `读活凭据失败：${e.message}` };
-  }
-}
 
 async function main() {
   // 冻结闸门必须在 launch() 之前：冻结站连浏览器都不启动，更不打开页面。

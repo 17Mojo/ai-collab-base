@@ -351,15 +351,22 @@ test("★ l2 驱动必须把 storagePresent 递给判据（否则新分支永远
     /storagePresent:\s*live\?\.storagePresent/,
     "credFacts 里必须带 storagePresent —— 少了它，判据的 localStorage 分支是死代码",
   );
+  // ★ 采样实现搬进共享模块后（N151），这里守的东西也要跟着换位子。
+  //   原来守「驱动里必须 import 清单 + 必须采 localStorage 键名」——
+  //   搬走之后那两条恒红，而**恒红的断言和没有断言一样**（会被人顺手删掉）。
+  //   所以改成守「驱动没有绕开共享实现自己去采」：
+  //     · 必须 import 那一份实现（否则回到两份实现的漂移状态）
+  //     · 不许在驱动里出现 localStorage 采集（出现即第二份）
+  //   「共享实现真的去采 cookie 与 localStorage 键名」这一条
+  //   由 live-credential-facts.test.mjs 守 —— 同一件事只在**实现所在地**守一次。
   assert.match(
     src,
-    /ALL_STORAGE_CREDENTIALS/,
-    "localStorage 键名清单必须 import，不许在驱动里另抄一份",
+    /import\s*\{[^}]*readLiveCredentialFacts[^}]*\}\s*from\s*"\.\/live-credential-facts\.mjs"/,
+    "必须 import 共享实现 —— 驱动自己采一份就是 N151「修一半」的复发",
   );
-  assert.match(
-    src,
-    /Object\.keys\(window\.localStorage/,
-    "必须在页面里采 localStorage 键名",
+  assert.ok(
+    !/Object\.keys\(window\.localStorage/.test(src),
+    "驱动里不许再出现 localStorage 采集 —— 那是共享实现的职责，出现即第二份实现",
   );
   // 红线：只采键名，不读值
   assert.ok(
