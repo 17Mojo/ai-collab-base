@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<style>
+    /* 本页只放布局。颜色 / 圆角 / 字号 / 按钮外观都来自 theme.css。 */
+
+    /* N123：骨架与页头改用 theme.css 的 .page-shell / .page-header / .page-body，
+       本页只声明自己的宽度（修复前是 width:600px 靠左贴边，大窗口右侧留色差空带）。 */
+    body {
+      max-width: 600px;
+    }
+
+    .section {
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    /* 分区标题用次要文字色：红色留给主操作与选中态，不然一页三个红标题，
+       主次就分不出来了（popup 的 .list-title 同一口径）。 */
+    .section-title {
+      font-size: var(--pp-fs-base);
+      font-weight: 600;
+      color: var(--pp-text-dim);
+    }
+
+    .section-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ── Pack 列表 ── */
+    .pack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pack-card {
+      display: flex;
+      justify-content: space-between;
+      /* 勾选框对齐「Pack 名称」那一行，而不是整张卡的中线。
+         原来 align-items: center 会把 16px 的勾选框对到两行文字的中间，
+         看起来像「描述」的勾选框。按钮仍然自己居中。 */
+      align-items: flex-start;
+    }
+
+    .pack-card .pack-actions {
+      align-self: center;
+    }
+
+    .pack-info {
+      flex: 1;
+    }
+
+    /* N93：每个自定义 Pack 一个勾选框，「导出选中」才有真实选择集 */
+    .pack-select {
+      width: 16px;
+      height: 16px;
+      margin-right: 12px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .pack-select:disabled {
+      cursor: not-allowed;
+      opacity: 0.35;
+    }
+
+    .pack-info h2 {
+      font-size: var(--pp-fs-base);
+      margin-bottom: 4px;
+    }
+
+    .pack-info p {
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
+    }
+
+    /* 徽章：描边款，不用「绿底白字」——11px 白字在 #4CAF50 上只有 2.78:1 */
+    .pack-badge {
+      display: inline-block;
+      padding: var(--pp-badge-pad);
+      border-radius: var(--pp-radius-sm);
+      font-size: var(--pp-fs-xs);
+      margin-top: 8px;
+      border: 1px solid transparent;
+    }
+
+    .pack-badge.default {
+      border-color: var(--pp-accent);
+      color: var(--pp-accent-text);
+    }
+
+    .pack-badge.user {
+      border-color: var(--pp-success-text);
+      color: var(--pp-success-text);
+    }
+
+    .pack-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ── 编辑表单 ── */
+    .editor-section {
+      display: none;
+    }
+
+    .editor-section.visible {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* ── 导入 / 导出 ── */
+    .io-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .import-options {
+      display: none;
+      padding-top: 12px;
+      border-top: 1px solid var(--pp-line);
+    }
+
+    .import-options.visible {
+      display: block;
+    }
+
+    .import-options label {
+      display: block;
+      padding: 8px 0;
+      font-size: var(--pp-fs-md);
+    }
+
+    .import-options input[type="radio"] {
+      margin-right: 8px;
+    }
+
+    /* ── 状态栏：吸附在内容之后，不再 fixed 横跨整个窗口 ── */
+    .status-bar {
+      position: sticky;
+      bottom: 0;
+    }
+
+    /* ── 校验与正则测试 ── */
+    .validation-error {
+      color: var(--pp-danger-text);
+      font-size: var(--pp-fs-sm);
+      margin-top: 4px;
+      display: none;
+    }
+
+    .validation-error.visible {
+      display: block;
+    }
+
+    .form-input.error {
+      border-color: var(--pp-danger);
+    }
+
+    .regex-test-result {
+      padding: 8px;
+      background: var(--pp-bg);
+      border-radius: var(--pp-radius-sm);
+      margin-top: 8px;
+      font-size: var(--pp-fs-sm);
+      display: none;
+    }
+
+    .regex-test-result.visible {
+      display: block;
+    }
+
+    .regex-test-result.match {
+      border: 1px solid var(--pp-success-text);
+      color: var(--pp-success-text);
+    }
+
+    .regex-test-result.nomatch {
+      border: 1px solid var(--pp-danger);
+      color: var(--pp-danger-text);
+    }
+
+    /* ── Loading ── */
+    .loading {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--pp-line-strong);
+      border-top-color: var(--pp-accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── 分支配置 ── */
+    .branch-config {
+      background: var(--pp-surface-2);
+      border-radius: var(--pp-radius);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .branch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .branch-title {
+      font-size: var(--pp-fs-md);
+      color: var(--pp-accent-text);
+    }
+
+    .branch-item {
+      margin-bottom: 8px;
+    }
+
+    .branch-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .branch-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .branch-select {
+      height: var(--pp-field-h-sm);
+      padding: 0 var(--pp-field-pad-x);
+      min-width: 100px;
+    }
+
+    .branch-input {
+      height: var(--pp-field-h-sm);
+      padding: 0 var(--pp-field-pad-x);
+      flex: 1;
+    }
+
+    .branch-input-small {
+      width: 80px;
+    }
+
+    /* ── 正则配置 ── */
+    .regex-config {
+      background: var(--pp-bg);
+      border-radius: var(--pp-radius-sm);
+      padding: 8px;
+      margin-top: 8px;
+    }
+
+    .regex-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .regex-pattern {
+      flex: 1;
+    }
+
+    .regex-flags {
+      width: 60px;
+    }
+
+    /* ── 步骤 ── */
+    .step-item {
+      padding: var(--pp-card-pad-sm);
+      margin-bottom: 12px;
+    }
+
+    .step-item.selected {
+      border-color: var(--pp-accent);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .step-name {
+      font-size: var(--pp-fs-base);
+      font-weight: 500;
+    }
+
+    .step-type-badge {
+      padding: var(--pp-badge-pad);
+      border-radius: var(--pp-radius-sm);
+      font-size: var(--pp-fs-xs);
+      background: var(--pp-accent-strong);
+      color: var(--pp-on-accent);
+    }
+
+    .step-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* 紧凑档：步骤 / 分支行内字段必须同高，且与同行的「删除」按钮同高（32）。
+       写法要 `input.field-input` / `select.field-input`（0-1-1）而不是单个 `.field-input`（0-1-0）：
+       theme.css 里 `input[type="text"]` 也是 0-1-1，单类选择器压不住它 ——
+       实测第一版就是这样，同一个网格行里 select 32px、input 36px，差 4px。 */
+    input.field-input,
+    select.field-input {
+      height: var(--pp-field-h-sm);
+      padding: 0 var(--pp-field-pad-x);
+      font-size: var(--pp-fs-sm);
+    }
+
+    /* 步骤底部那一行：两个「下一跳」下拉 + 删除按钮 */
+    .step-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .step-footer select {
+      width: 150px;
+    }
+
+    .caption {
+      font-size: var(--pp-fs-base);
+      color: var(--pp-text-dim);
+    }
+
+    .mt-8 {
+      margin-top: 8px;
+    }
+
+    .stack-top {
+      margin-top: 12px;
+    }
+
+    .checkbox-label {
+      cursor: pointer;
+    }
+
+    .form-check {
+      margin-right: 8px;
+    }
+
+    /* ── 空态 ── */
+    .empty-state {
+      padding: 24px;
+      text-align: center;
+      color: var(--pp-text-dim);
+    }
+  </style>
+<style>
+  /* 沙盘自己的排版：只负责把三版并排摆开，不碰卡片内部任何样式 */
+  html, body { background: var(--pp-bg); }
+  body { max-width: none !important; padding: 0; margin: 0; }
+  .board { display: flex; gap: 24px; padding: 24px; align-items: flex-start; }
+  .pane { width: 600px; flex: 0 0 600px; position: relative; }
+  /* 对照线：穿过所有「编辑」按钮的左边缘。偏移是 0 的时候它就贴着按钮边框。 */
+  .guide { position: absolute; border-left: 1px dashed rgba(255,183,77,.55); pointer-events: none; }
+  .guide b { position: absolute; left: 5px; top: 0; font-size: 11px; font-weight: 600;
+    color: #ffb74d; background: var(--pp-bg); padding: 0 4px; white-space: nowrap; }
+  .pane h3 { font-size: 15px; margin: 0 0 4px; color: var(--pp-text); font-weight: 600; }
+  .pane-note { font-size: 12px; color: var(--pp-text-dim); margin: 0 0 12px; line-height: 1.5; min-height: 36px; }
+  .pane .pack-list { width: 600px; }
+</style>
+</head><body><div class="board">
+  <section class="pane" data-v="current">
+    <h3>现状（改前）</h3>
+    <p class="pane-note">操作列宽度自适应：两张默认包的「编辑」比自定义包右移了一个删除按钮的宽度</p>
+    <div class="pack-list">
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>知识问答</h2>
+      <p>多平台并发查询 → 共识提取 → 灵魂注入</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>文章写作</h2>
+      <p>收集观点 → 共识整合 → 个性化输出并适配平台</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select"  checked>
+    <div class="pack-info">
+      <h2>AI协作系统介绍文案生成器</h2>
+      <p>生成 AI 协作系统的介绍文案，支持多种风格和平台</p>
+      <span class="pack-badge user">自定义</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button><button class="delete-btn">删除</button></div>
+  </div></div>
+  </section>
+  <style></style>
+  <section class="pane" data-v="a1">
+    <h3>方案 A1：操作列定宽 + 左对齐</h3>
+    <p class="pane-note">「编辑」成一列；单按钮卡右侧留白（留白宽度 = 删除按钮 + 间距）</p>
+    <div class="pack-list">
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>知识问答</h2>
+      <p>多平台并发查询 → 共识提取 → 灵魂注入</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>文章写作</h2>
+      <p>收集观点 → 共识整合 → 个性化输出并适配平台</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select"  checked>
+    <div class="pack-info">
+      <h2>AI协作系统介绍文案生成器</h2>
+      <p>生成 AI 协作系统的介绍文案，支持多种风格和平台</p>
+      <span class="pack-badge user">自定义</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button><button class="delete-btn">删除</button></div>
+  </div></div>
+  </section>
+  <style>.pane[data-v="a1"] .pack-actions { min-width: 128px; }</style>
+  <section class="pane" data-v="a2">
+    <h3>方案 A2：「编辑」靠右、「删除」在它左侧</h3>
+    <p class="pane-note">零留白、「编辑」成一列；代价是危险操作不再最靠右（只改 DOM 顺序）</p>
+    <div class="pack-list">
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>知识问答</h2>
+      <p>多平台并发查询 → 共识提取 → 灵魂注入</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>文章写作</h2>
+      <p>收集观点 → 共识整合 → 个性化输出并适配平台</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select"  checked>
+    <div class="pack-info">
+      <h2>AI协作系统介绍文案生成器</h2>
+      <p>生成 AI 协作系统的介绍文案，支持多种风格和平台</p>
+      <span class="pack-badge user">自定义</span>
+    </div>
+    <div class="pack-actions"><button class="delete-btn">删除</button><button class="edit-btn">编辑</button></div>
+  </div></div>
+  </section>
+  <style></style>
+  <section class="pane" data-v="d">
+    <h3>方案 D：默认包也画「删除」，置灰</h3>
+    <p class="pane-note">结构统一 ⇒ 「编辑」和「删除」各自成列；与 N93 勾选框同一口径（存在但 disabled + title 说明）</p>
+    <div class="pack-list">
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>知识问答</h2>
+      <p>多平台并发查询 → 共识提取 → 灵魂注入</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button><button class="delete-btn" disabled title="默认 Pack 不可删除">删除</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select" disabled >
+    <div class="pack-info">
+      <h2>文章写作</h2>
+      <p>收集观点 → 共识整合 → 个性化输出并适配平台</p>
+      <span class="pack-badge default">默认</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button><button class="delete-btn" disabled title="默认 Pack 不可删除">删除</button></div>
+  </div>
+  <div class="pack-card">
+    <input type="checkbox" class="pack-select"  checked>
+    <div class="pack-info">
+      <h2>AI协作系统介绍文案生成器</h2>
+      <p>生成 AI 协作系统的介绍文案，支持多种风格和平台</p>
+      <span class="pack-badge user">自定义</span>
+    </div>
+    <div class="pack-actions"><button class="edit-btn">编辑</button><button class="delete-btn">删除</button></div>
+  </div></div>
+  </section>
+  <style></style></div></body></html>

@@ -28,8 +28,22 @@
  *
  * ## 怎么识别「会打开站点页面」
  *
- * 用静态特征：`launchPersistentContext` / `chromium.launch` / `newPage` / `goto`。
+ * 用静态特征：`launchPersistentContext` / `connectOverCDP` / `goto`。
  * 命中其中之一 ⇒ 它会碰页面 ⇒ 必须过闸。
+ *
+ * ⚠️ 2026-11-25 收窄（N163 ① 的提案生成器 `pack-actions-preview.mjs` 撞上这条）：
+ * 判据原来还包括 `chromium.launch(` 与 `.newPage(`，于是**任何**起浏览器截图的脚本
+ * 都被判成「会打开站点」。而那个脚本从头到尾只用 `page.setContent()` 渲染一段
+ * 内联 HTML（本地 `theme.css` + 从 `pack-editor.html` 抠出的样式），连一个 URL 都没有。
+ *
+ * 「启动浏览器」≠「打开站点页面」，真正产生 URL 导航的只有三个动作：
+ * - `launchPersistentContext` —— 本仓所有真机脚本都走这条，且随后必 goto；
+ * - `connectOverCDP` —— 连到已开的浏览器；
+ * - `.goto(` —— 真的导航。
+ *
+ * 收窄前逐脚本比对过影响面：touching 集合 41 → 40，**只少了这一个**，
+ * 其余 40 个仍然命中（它们都靠 `launchPersistentContext` 或 `goto`）。
+ * 并补了一条尺子自检（见文件末尾），确保「有 goto 必判碰站点」这条不会随下次改动松掉。
  */
 
 import { test } from "node:test";
@@ -85,9 +99,7 @@ function touchesSites(rawSrc) {
   const src = stripComments(rawSrc);
   return (
     /launchPersistentContext/.test(src) ||
-    /chromium\s*\.\s*launch\s*\(/.test(src) ||
     /connectOverCDP/.test(src) ||
-    /\.newPage\s*\(/.test(src) ||
     /\.goto\s*\(/.test(src)
   );
 }
@@ -190,4 +202,38 @@ test("闸门对冻结站确实抛错（qianwen / gemini）", async () => {
     const p = assertPlatformAllowed(id, { allowFrozen: false });
     assert.equal(p.allowed, true, `${id} 是活跃站，必须放行`);
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// 4 · 尺子自检：`touchesSites` 本身判得对不对
+// ─────────────────────────────────────────────────────────────────────
+//
+// 2026-11-25 收窄了判据（去掉 `chromium.launch(` 与 `.newPage(`）。
+// **放宽判定必须同时证明尺子还准** —— 否则下一次有人再删一个条件，
+// 这道门会安静地变成永远 pass，而它守的是一条用户红线。
+
+test("尺子：有 goto / persistentContext / CDP 的一律判「碰站点」", () => {
+  const mustCatch = [
+    'await page.goto("https://example.com");',
+    "const ctx = await chromium.launchPersistentContext(dir, {});",
+    "await chromium.connectOverCDP('http://127.0.0.1:9222');",
+  ];
+  for (const src of mustCatch) {
+    assert.equal(touchesSites(src), true, `这条必须被判成碰站点，否则漏检：${src}`);
+  }
+});
+
+test("尺子：只 setContent 渲染内联 HTML 的不判「碰站点」", () => {
+  const mustPass = [
+    "const page = await browser.newPage(); await page.setContent(html);",
+    "await page.addStyleTag({ path: css });",
+    "const browser = await chromium.launch();",
+  ];
+  for (const src of mustPass) {
+    assert.equal(touchesSites(src), false, `这条不该被判成碰站点，否则会逼人加假闸门：${src}`);
+  }
+});
+
+test("尺子：注释里的 goto 不算（N161 踩过）", () => {
+  assert.equal(touchesSites("// 必须在 page.goto(url) 之前注册\nawait page.route(...)"), false);
 });

@@ -1,0 +1,139 @@
+{
+  "actionsMinWidth": 128,
+  "variants": {
+    "current": {
+      "editLefts": [
+        551,
+        551,
+        483
+      ],
+      "editWidths": [
+        60,
+        60,
+        60
+      ],
+      "editSpread": 68,
+      "actionsWidths": [
+        60,
+        60,
+        128
+      ],
+      "cardRight": 624
+    },
+    "a1": {
+      "editLefts": [
+        1107,
+        1107,
+        1107
+      ],
+      "editWidths": [
+        60,
+        60,
+        60
+      ],
+      "editSpread": 0,
+      "actionsWidths": [
+        128,
+        128,
+        128
+      ],
+      "cardRight": 1248
+    },
+    "a2": {
+      "editLefts": [
+        1799,
+        1799,
+        1799
+      ],
+      "editWidths": [
+        60,
+        60,
+        60
+      ],
+      "editSpread": 0,
+      "actionsWidths": [
+        60,
+        60,
+        128
+      ],
+      "cardRight": 1872
+    },
+    "d": {
+      "editLefts": [
+        2355,
+        2355,
+        2355
+      ],
+      "editWidths": [
+        60,
+        60,
+        60
+      ],
+      "editSpread": 0,
+      "actionsWidths": [
+        128,
+        128,
+        128
+      ],
+      "cardRight": 2496
+    }
+  },
+  "narrow420": {
+    "current": [
+      {
+        "descHeight": 18,
+        "infoWidth": 306
+      },
+      {
+        "descHeight": 18,
+        "infoWidth": 306
+      },
+      {
+        "descHeight": 36,
+        "infoWidth": 238
+      }
+    ],
+    "a1": [
+      {
+        "descHeight": 18,
+        "infoWidth": 238
+      },
+      {
+        "descHeight": 36,
+        "infoWidth": 238
+      },
+      {
+        "descHeight": 36,
+        "infoWidth": 238
+      }
+    ],
+    "a2": [
+      {
+        "descHeight": 18,
+        "infoWidth": 306
+      },
+      {
+        "descHeight": 18,
+        "infoWidth": 306
+      },
+      {
+        "descHeight": 36,
+        "infoWidth": 238
+      }
+    ],
+    "d": [
+      {
+        "descHeight": 18,
+        "infoWidth": 238
+      },
+      {
+        "descHeight": 36,
+        "infoWidth": 238
+      },
+      {
+        "descHeight": 36,
+        "infoWidth": 238
+      }
+    ]
+  }
+}

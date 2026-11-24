@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-24",
+  "updated_at": "2026-11-25",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -3335,7 +3335,7 @@
     {
       "id": "N163",
       "priority": "P3",
-      "status": "wontfix",
+      "status": "open",
       "created_at": "2026-11-25",
       "title": "三处一致性观察：列表操作区宽度随按钮数漂移、id 命名驼峰/短横线混用、开启态开关与危险色同色相",
       "reader": "准备做视觉统一的人；以及把「不一致」一律当成缺陷、准备批量改名的人（先看成本与收益）。",
@@ -3344,9 +3344,9 @@
         "chrome-extension/public/popup.html",
         "chrome-extension/public/settings.html"
       ],
-      "impact": "**① 列表操作区宽度漂移**（`pack-editor.html`）：`.pack-card { display:flex }` + `.pack-info { flex:1 }` + `.pack-actions` 自适应宽度 ⇒ 只有「编辑」的卡与「编辑+删除」的卡，**「编辑」按钮的水平位置不同**（截图实测相差约 60px）。同列按钮不对齐，视觉上像分属不同层级。\n\n**② id 命名混用**：`popup.html` 同页里既有 `refreshBtn` / `openPackEditorBtn`（驼峰），也有 `run-pack-btn` / `export-output-btn`（短横线）；`settings.html` 同样（`openStyleEditorBtn` vs `save-btn`）。`pack-editor.html` / `style-editor.html` 则全是驼峰。\n\n**③ 开启态开关用品牌红**（`--pp-accent-strong` 实底），而危险操作用 `--pp-danger` 描边。两者色相接近，同一页里「开关是开的」与「这是危险操作」共用一套红。",
+      "impact": "**① 列表操作区宽度漂移**（`pack-editor.html`）：`.pack-card { display:flex }` + `.pack-info { flex:1 }` + `.pack-actions` 自适应宽度 ⇒ 只有「编辑」的卡与「编辑+删除」的卡，**「编辑」按钮的水平位置不同**（2026-11-25 实测 **68px** = 删除按钮 60px + 间距 8px；此前口径「约 60px」偏低）。同列按钮不对齐，视觉上像分属不同层级。\n\n**② id 命名混用**：`popup.html` 同页里既有 `refreshBtn` / `openPackEditorBtn`（驼峰），也有 `run-pack-btn` / `export-output-btn`（短横线）；`settings.html` 同样（`openStyleEditorBtn` vs `save-btn`）。`pack-editor.html` / `style-editor.html` 则全是驼峰。\n\n**③ 开启态开关用品牌红**（`--pp-accent-strong` 实底），而危险操作用 `--pp-danger` 描边。两者色相接近，同一页里「开关是开的」与「这是危险操作」共用一套红。",
       "fix": "**本轮不改**，理由分别是：\n\n① 改法有两种且都涉及视觉取舍 —— 给 `.pack-actions` 定 `min-width`（窄屏会挤）或改 grid 固定列（卡片宽度分配变化）。**需要人目检确认**，不能由我单方面定。\n\n② 改 id 会牵动 CSS 选择器、JS 绑定、`data-testid` 与若干测试；收益只是「读起来整齐」。**收益 < 风险**。\n\n③ 这是品牌色决策（`--pp-accent-strong` 是主操作填充色），不是缺陷。真要分，得先有第二套语义色，属产品设计范畴。",
-      "detail": "判断依据：`ui-geometry` 门禁已覆盖**尺寸一致性**（按钮高度只允许 28/32/38、字段 32/36、卡片内边距 12/16/20，全页统一）—— 上面三条都在它管的范围**之外**（对齐位置、命名、色相语义）。\n\n⇒ 这三条**登记而不是修**，因为：\n- 它们不影响任何功能路径（按钮都绑上了、点击都有响应）；\n- 修它们需要视觉决策或大范围改名，收益不抵风险；\n- 但它们**真实存在且可见**，写在这里比「感觉还行」诚实。\n\n要动的时候从 ① 开始（唯一有实际观感收益的一条），并且**先出一版截图给人看**再改。",
+      "detail": "判断依据：`ui-geometry` 门禁已覆盖**尺寸一致性**（按钮高度只允许 28/32/38、字段 32/36、卡片内边距 12/16/20，全页统一）—— 上面三条都在它管的范围**之外**（对齐位置、命名、色相语义）。\n\n⇒ 这三条**登记而不是修**，因为：\n- 它们不影响任何功能路径（按钮都绑上了、点击都有响应）；\n- 修它们需要视觉决策或大范围改名，收益不抵风险；\n- 但它们**真实存在且可见**，写在这里比「感觉还行」诚实。\n\n要动的时候从 ① 开始（唯一有实际观感收益的一条），并且**先出一版截图给人看**再改。\n\n## ① 的提案已出（2026-11-25）\n\n截图与实测见 `collaboration/results/real-machine-runs/N163-PACK-ACTIONS-PROPOSAL-2026-11-25.md`、证据 `evidence/n163-pack-actions/`（生成器 `tests/real-machine/pack-actions-preview.mjs`）。\n\n三个候选：**A1** 操作列定宽 + 左对齐（1 行 CSS，代价是单按钮卡右侧 68px 留白，且窄屏文字区 306→238 实测多一行）；**A2** 只改 DOM 顺序为「删除 + 编辑」，编辑永远贴右（零留白、零新增元素，默认包外观完全不变）；**D** 默认包也渲染置灰的删除（结构统一，但多一批灰按钮，同样挤压文字区）。\n\n**倾向 A2**，但未实施 —— 等视觉决策。改完的唯一验收数字是 `metrics.json` 里 `current.editSpread` 从 68 变 0。",
       "resolved_by": []
     }
   ]
