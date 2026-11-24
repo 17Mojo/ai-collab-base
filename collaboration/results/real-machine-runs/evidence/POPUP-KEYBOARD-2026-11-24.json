@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-11-24T07:55:47.773Z",
+  "mode": "popup-keyboard-probe",
+  "gate": false,
+  "chrome_version": "147.0.7727.15",
+  "extension_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+  "profile": "/tmp/ai-collab-popup-kb-profile",
+  "viewport": {
+    "width": 380,
+    "height": 220
+  },
+  "packs_seeded": [
+    {
+      "id": "probe.pack.alpha",
+      "declares_input_fields": true
+    },
+    {
+      "id": "probe.pack.beta",
+      "declares_input_fields": true
+    },
+    {
+      "id": "probe.pack.gamma",
+      "declares_input_fields": false
+    }
+  ],
+  "messages_observed": [
+    "EXECUTE_PACK"
+  ],
+  "steps": [
+    {
+      "id": "①",
+      "step": "3 个 Pack 都是原生 radio 结构（无 role=option、无 tabIndex 补丁）",
+      "ok": true,
+      "detail": "{\"count\":3,\"radioCount\":3,\"roleOption\":0,\"tabIndex\":[-1,-1,-1],\"names\":[\"pp-pack\"]}"
+    },
+    {
+      "id": "②",
+      "step": "Tab 离开列表后不再落在 Pack 上（一组只有一个停靠点）",
+      "ok": true,
+      "detail": "{\"isPackRadio\":false,\"tag\":\"INPUT\",\"id\":null}"
+    },
+    {
+      "id": "③",
+      "step": "阳性对照：失焦后按空格会滚动",
+      "ok": true,
+      "detail": "scroll 事件 17 个，scrollY 477（若为 0 说明本页不可滚动，④ 无检测能力）"
+    },
+    {
+      "id": "④",
+      "step": "空格选中甲 + preventDefault 生效（按键期间零滚动）",
+      "ok": true,
+      "detail": "checked=[\"probe.pack.alpha\"] selected=[\"probe.pack.alpha\"] 本次按键新增 scroll 0 个（对照 17 个）"
+    },
+    {
+      "id": "⑤",
+      "step": "方向键 ↓ 换项：checked 移到乙，且 .selected 与 checked 一致",
+      "ok": true,
+      "detail": "checked=[\"probe.pack.beta\"] selected=[\"probe.pack.beta\"]"
+    },
+    {
+      "id": "⑥",
+      "step": "选中无字段 Pack：面板出现、说明「无需输入」、运行按钮可点",
+      "ok": true,
+      "detail": "checked=[\"probe.pack.gamma\"] 面板可见=true 运行按钮禁用=false 文案=\"Pack 输入\\n      该 Pack 无需输入，确认后点「运行 Pack」。\""
+    },
+    {
+      "id": "⑦",
+      "step": "★ 方向键遍历全程 sendMessage 增量为 0（N114：浏览不该有副作用）",
+      "ok": true,
+      "detail": "新增消息 0 条：[]（全程快照 []）"
+    },
+    {
+      "id": "⑧",
+      "step": "阳性对照：显式点运行 ⇒ 恰好 1 条 EXECUTE_PACK（证明⑦的侦听器活着）",
+      "ok": true,
+      "detail": "新增消息：[\"EXECUTE_PACK\"]。若为 0 说明探针没有检测能力，⑦ 的「零消息」是假绿"
+    }
+  ],
+  "problems": [],
+  "verdict": "PASS"
+}

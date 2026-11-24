@@ -174,7 +174,7 @@ node .runtime/acceptance-walkthrough.mjs       # 29 项走查，输出 JSON + �
 1. ~~**修 K1**~~ ✅ 已修（N114，见 §9.1）
 2. ~~**修 Y9**~~ ✅ 已修（N116 + N117）
 3. ~~**修 E4**~~ ✅ 已修（N115 + N117）
-4. **沉淀门禁**：K1 这类「键盘动作触发副作用」只有拦截消息类型才看得见。**已部分落地** —— N114 沉进 `extension-wiring.test.mjs`（4 步断言 + 变异反证），但走查脚本本身仍在 `.runtime/`（gitignored），「方向键遍历 → 无外发」这个探针没有进 `ax-tree-audit.mjs`。**建议后者仍然做**：消息拦截型断言应该成为常驻门禁，而不是靠某一次手写脚本。
+4. ~~**沉淀门禁**~~ ✅ 已做（见 §10）。N114 先沉进 `extension-wiring.test.mjs`（jsdom，4 步断言 + 变异反证），再把「方向键遍历 → 零消息」做成**真机门禁** `gate:pack-select` 接进 `test:all`。**顺带发现这条探针自己早就烂了**（写完从未入库，N111 改结构后 5/6 条断言失效）—— 这件事本身就是「不进门禁的探针等于没写」的实证。
 
 ## 9. 修复后复测（同日）
 
@@ -266,3 +266,80 @@ cd .. && python3 -m pytest -q --basetemp=<仓库外>/pt-$(date +%s)
 **为什么不顺手改掉**：真正的修法是把 `disabled` 换成 `aria-disabled="true"` + 保持可聚焦可点击、点击时把原因写进已有的 `#multi-platform-status`（`role=status`，已有 live region）。代价是「看起来能点但点不动」，必须配可见说明才不误导 —— **这是产品决策，不是实现细节**，不在「按验收结论修缺陷」的授权范围内。
 
 台账已登记为 **N120（P3，open）**。
+
+## 10. 沉淀门禁（同日，§8 第 4 条的落地）
+
+§8 第 4 条写的是「消息拦截型断言应该成为常驻门禁，而不是靠某一次手写脚本」。现在做了。
+做的时候撞上一件更有说服力的事：**那条探针自己早就烂了。**
+
+### 10.1 先说撞上的事：写完不跑的探针 = 假的存在
+
+`tests/real-machine/popup-keyboard-probe.mjs` 是 N94 时期写的真机探针，6 条断言全是
+「Pack 列表可聚焦、`role=option`、`aria-selected`、Tab 在项间移动」。它**从来没进过
+任何默认链**。于是 N111 把列表改成原生 radio（`role=option` 没了、`tabIndex` 也没了）之后，
+它直接变成 **5/6 红**，而**没有任何人知道** —— 包括我自己，直到今天想给它加断言时顺手跑了一次：
+
+```
+❌ ① 渲染出 2 个 Pack 且可聚焦   {"count":2,"tabIndex":[-1,-1],"role":[null,null]}
+❌ ③ 空格选中甲             selected=null aria=[null,null]
+...
+结论：FAIL（5 项失败）
+```
+
+这不是「探针写得不好」，是**探针不在链上**。所以这一步的第一件事不是加断言，是把它接进 `test:all`。
+
+### 10.2 现在它守什么（9 条 → 8 条，全部真机）
+
+| 步骤 | 断言 | 为什么非真机不可 |
+|---|---|---|
+| ① | 三个 Pack 都是原生 radio 结构（无 `role=option`、无 `tabIndex` 补丁） | 结构漂移的第一现场 |
+| ② | Tab 离开列表后不再落在 Pack 上（一组只有一个停靠点） | radio 组的键盘契约，DOM 里看不出来 |
+| ③ | **阳性对照**：失焦按空格会滚动 | 证明 ④ 的「零滚动」有检测能力 |
+| ④ | 空格选中甲 + 按键期间零滚动 | jsdom 不实现滚动，`preventDefault` 少了也测不出 |
+| ⑤ | ↓ 换项：`checked` 与 `.selected` 一起走且唯一 | 视觉与 AT 各说各话的现场 |
+| ⑥ | 选中无字段 Pack：面板可见、文案含「无需输入」、运行按钮可点 | N114 的 UI 承诺 |
+| **⑦** | **★ 方向键遍历全程 `sendMessage` 增量为 0** | **界面完全看不出来，只有拦消息才看得见** |
+| ⑧ | **阳性对照**：显式点运行恰好发 1 条 `EXECUTE_PACK` | 证明 ⑦ 的「零消息」不是侦听器坏掉的假绿 |
+
+**判据为什么是「零消息」而不是「零 `EXECUTE_PACK`」**：只数类型的话，消息改名、换通道
+（`tabs.sendMessage`）都静默通过。代价是更严 —— 但只要有人真需要「浏览时也发消息」，
+那时显式讨论，不要默认放行。
+
+**`EXECUTE_PACK` 在探针里被短路**（返回假成功）：要证的是「UI 有没有**试图**外发」，
+不是「外发成不成功」。真发出去 service worker 就会去找站点，而本脚本声明了候选集为空集。
+
+### 10.3 变异反证（5 条，全咬住）
+
+| 变异 | 预期 | 实测 |
+|---|---|---|
+| 把 `if (fields.length === 0) await executePack(...)` 加回 `popup.js` | ⑦ 转红 | ✅ 红：`新增消息 2 条 ["EXECUTE_PACK","EXECUTE_PACK"]`，退出码 1 |
+| 从 `test:all` 摘掉 `gate:pack-select` | 接线守卫红 | ✅ 红 |
+| 删掉探针里的 `assertCandidatesAllowed([])` | 冻结守卫红 | ✅ 红（**第一次是假绿**，见下） |
+| 删掉「无输入字段」的夹具 Pack | 夹具守卫红 | ✅ 红 |
+| 把 ⑦ 的增量再按 `EXECUTE_PACK` 过滤一次 | 口径守卫红 | ✅ 红（**第一次也是假绿**，见下） |
+
+**两条假绿的成因，都是「断言的尺子量错了对象」**：
+
+1. `assert.match(src, /assertCandidatesAllowed\(\[\]\)/)` —— 那句**注释**里也写了同样的调用
+   写法（解释「用它把声明变成机器可检」），于是把真调用删掉后断言照样通过。
+   改成锚行首 `^\s*assertCandidatesAllowed\(\[\]\);/m` 才咬住。
+2. `doesNotMatch(/filter\([^)]*EXECUTE_PACK[^)]*\)\.length === 0/)` —— 变异拆成两句
+   （先 `filter` 再判 `length`）就绕过了。改成钉住那一行赋值本身
+   （`const traversalDelta = messageDelta(sentBefore, sentAfterTraversal);` 必须原样存在）。
+
+这正是「变异反证」存在的理由：**不做反证的话，这两条守卫会一直绿着，而它们什么也没守。**
+
+### 10.4 代价与边界
+
+- `test:all` 从 **32s → 34s**（探针本身 3.1s，浏览器启动占了绝大部分）。
+- 与 `gate:ax` 同一条边界：**从「纯 CPU」变成「必须有 Chrome + 显示环境」**。上无头 CI 时
+  应加 headless 或拆独立 job，**不要改成「跑不起来就跳过」**。
+- 探针只用临时 profile（`/tmp`，跑完即删），**不碰金档登录态**；一个站点都不开。
+
+### 10.5 门禁（接链后）
+
+```bash
+npm run test:all    # lint=0 · tests 980/980 · fail 0 · gate:ax PASS · gate:pack-select PASS
+```
+
+台账 **121 条 = 118 closed + 2 wontfix + 1 open（N120）**。

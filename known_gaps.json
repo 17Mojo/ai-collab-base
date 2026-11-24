@@ -2425,6 +2425,27 @@
       "fix": "建议（未做，需先裁定交互语义）：把 `disabled` 换成 `aria-disabled=\"true\"` + 保持可聚焦可点击，点击时把原因写进已有的 `#multi-platform-status`（role=status）。代价是「看起来能点但不能用」，必须配可见说明才不误导。\n\n不走的方案：给 disabled 元素加 `aria-describedby` —— disabled 元素不可聚焦，ARIA 属性不会被 AT 读到，等于换了个地方藏。\n\n现状 `title` 保留：对鼠标用户仍有价值，且不影响其余行为。",
       "detail": "本轮（N114–N119）修完复测 30/30 通过，但这条是修的过程中自己看出来的残留：验收判据写的是「title 或文案」，title 满足字面判据、不满足无障碍意图。登记而不是硬改，因为改 enabled 会改变交互语义（灰按钮变可点），属于产品决策不只是实现细节。",
       "resolved_by": []
+    },
+    {
+      "id": "N121",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-24",
+      "closed_at": "2026-11-24",
+      "title": "popup 键盘探针写完从未进默认链，N111 改结构后 5/6 条断言失效而无人知晓",
+      "reader": "以后要改 Pack 列表结构的人 —— 他会以为「有真机探针守着键盘契约」，实际上那条探针测的是两代之前的结构，早就红了，只是没有任何人在跑它。",
+      "where": [
+        "chrome-extension/tests/real-machine/popup-keyboard-probe.mjs（N94 时期编写，从未进 test:all）",
+        "chrome-extension/package.json:test:all（此前只有 lint && test，后加 gate:ax）"
+      ],
+      "impact": "N111 把 Pack 列表从「li + role=option + tabIndex=0」改成原生 radio 之后，该探针的 6 条断言里 5 条立即失效（`role` 为 null、`tabIndex` 为 -1、`.selected` 不再由点击直接置位）。2026-11-24 实测复跑确认：`结论：FAIL（5 项失败）`。**这十几天里它一直是红的，没有任何人知道** —— 因为它不在任何默认链上，也没有 output 被读取。",
+      "fix": "① 修到当前结构（原生 radio、一组一个 Tab 停靠点、`checked` 与 `.selected` 一致）；② 补上 N114 的副作用断言（方向键遍历全程 `sendMessage` 增量为 0 + 显式点运行的阳性对照）；③ 新增 `gate:pack-select` 接进 `test:all`（`--gate` 落 `.runtime/`，不弄脏证据文件）；④ 新增 `popup-keyboard-probe.test.mjs` 11 条守卫（接线 3 条 + 夹具 1 条 + 副作用边界 2 条 + 阳性对照 1 条 + `messageDelta` 4 条）。\n\n变异反证 5/5 咬住：加回隐式执行 ⇒ 真机报 2 条 EXECUTE_PACK（退出码 1）；摘 `gate:pack-select` ⇒ 接线守卫红；删 `assertCandidatesAllowed([])` ⇒ 冻结守卫红；删无字段夹具 ⇒ 夹具守卫红；把增量再按类型过滤 ⇒ 口径守卫红。",
+      "detail": "两条守卫第一版是假绿，都是「尺子量错对象」：① 断言 `assertCandidatesAllowed([])` 存在，但**注释里也写了同样的调用写法**，删掉真调用照样通过 ⇒ 改锚行首；② 断言「没有 `filter(...EXECUTE_PACK...).length === 0`」，而变异只要拆成两句（先 filter 再判 length）就绕过 ⇒ 改为钉住那一行赋值本身。教训：静态源码断言必须考虑「注释里也有同样的字」与「同一语义有别的写法」，否则它只是在自我安慰。",
+      "resolved_by": [
+        "chrome-extension/tests/real-machine/popup-keyboard-probe.mjs",
+        "chrome-extension/tests/real-machine/popup-keyboard-probe.test.mjs",
+        "chrome-extension/package.json"
+      ]
     }
   ]
 }
