@@ -49,7 +49,7 @@
 >   `multi-platform-executor.js` 删除 `@unwired`，popup / service-worker / 4 活跃站生产目标 /
 >   翻转绊线四路入口落地，阶段 1 复用生产 `SEND_TO_AI`，零真实回复拒绝 mock 回落。
 >   三站真机 E2E PASS（`RESULT-EXAMPLE2-MULTI-2026-11-22.md`），范例二阶段 1 从 D1 升至 D3。
->   四范例现为 **4 个 D3**（范例四 2026-11-25 由 D0 两度升至 D3，附带 salvage caveat，见下）。
+>   四范例现为 **4 个 D3**（范例四 2026-11-25 由 D0 两度升至 D3；导入超时问题已于同日根治，残留 caveat 为补源兜底未实地触发，见 N188）。
 > - **第八轮（2026-11-22，新主题全量真机复跑）**：用户「再全量真机进行范例一、二、三测试，主题自己重新选」，
 >   主题换为**为什么雨后空气闻起来特别清新？**。4 站白名单全量重跑：范例一 4/4 PASS（32/32 步、
 >   每站 7 次真实 button 发送）；范例二首次按 4 站并发，PASS、`consensus.mode=real_chrome`；
@@ -384,9 +384,13 @@ $ python3 -m ai_collab.cli orchestration status   # 绑定状态 + 角色 + 命�
      真实 deep 研究：notebook `e6f9d046-...`「中国新能源汽车市场分析」，**50 条真实源**。
      〔2026-11-25 复跑后：D3〕补跑一次，`deep_research()` **单次调用直返 43 条真实源**
      （`recovered_from_timeout=false`），判据两项均达成，升 D3。
-     **caveat**：import 步骤在本网络 3/3 读超时，43 条是靠 `salvaged` 从已部分落盘的
-     notebook 救回（落盘 43 / 研究自报 44）。所以是「判据达成」而不是「干净通过」，
-     根治见 N187（拆步骤 + import 单独重试）。
+     **〔同日稍晚：import 超时已根治〕** 原先这里的 caveat 是「43 条靠 `salvaged` 从
+     已部分落盘的 notebook 救回」。现已把 `deep_research` 的**判据从命令回执换成磁盘真值**：
+     直接读 `source list --url`，再与 `research status --full` 的清单做差集，缺的用
+     `source add --url` 分批补，补完重新读盘对账。实测复核 notebook `aeb37bf2-...`：
+     清单 **43** / 盘上 **54** / **缺失 0** → `import_verified=True`。`salvaged` 字段已删除。
+     残留 caveat 只有一条：`source add` 补源这段兜底**未在真实 notebook 上触发过**
+     （要验证得先建一次性 notebook，而 `nlm notebook create` 稳定 502），记 N188（P3 open）。
    - 判据函数此前**在代码里都不存在**（`health_check()` / `deep_research` 全仓 grep 为空），
      2026-11-25 补齐，落在 `notebooklm_cli.py`：
        health_check()            → 只有明确"已登录"才 True（失败关闭；不知道≠健康）
@@ -533,7 +537,7 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 | 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；4 站 4/4 @ `a9430c4`；**新主题 4 站 4/4 @ `01f3ce1`**） | `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md` §2.1：新主题 32/32 步、每站 7 次 button，四份 `.rain-scent.json` 回执；冷冻三站 adapter 保留；11 站全绿不作为验收口径 |
 | 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；**新主题按 4 站全量复跑 PASS**；历史为阶段 1 = D1 / 阶段 2-3 = D2） | 原证据 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（3 站）；新证据 `EXAMPLE2-MULTI-2026-11-22.rain-scent.json`（4 站、popup 点按、`real_chrome`、problems=[]、风格成品 9310 字，但 `mode=fallback` 模板层、净增 55 字）；成果 commit `c416261` |
 | 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证；**新主题轮已复跑**） | `RESULT-EXAMPLE3-ACK-E2E-003.md`：`completed_count=1`、审计 21/21 consistent；F2 文档缺步复现、F8 失效命令与 F9 审计解析缺陷分别登记 N84 / N82 |
-| 深度研究 | NotebookLM + 多源聚合 | **D3**（2026-11-25 由 D0 两度升档） | **判据两项均实测**：`health_check()` → True；`deep_research()` 单次调用直返 **43 条真实源**（`recovered_from_timeout=false`）。**caveat**：import 步骤本网络 3/3 读超时，靠 `salvaged` 从已落盘 notebook 救回（落盘 43 / 自报 44），根治见 N187 |
+| 深度研究 | NotebookLM + 多源聚合 | **D3**（2026-11-25 由 D0 两度升档） | **判据两项均实测**：`health_check()` → True；`deep_research()` 单次调用直返 **43 条真实源**（`recovered_from_timeout=false`）。**导入超时已根治**：判据改为磁盘真值（读盘 vs `Discovered Sources` 清单做差集，缺的用 `source add` 补），复核 43 / 54 / 缺失 0 → `import_verified=True`（N187 closed）。残留 caveat：补源兜底未实地触发（N188） |
 | Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入（D3 候选） | 11-18 已装四项 ON；本轮未复核宿主 `~/.claude/settings.json` |
 | Pack 管理 | 校验/评分/版本/兼容 | publish/install/upgrade 于 2026-11-05 落地实测成立 | 未变 |
 

@@ -303,7 +303,13 @@ class TestDeepResearch:
         assert "--auto-import" in research_call
         assert self.NOTEBOOK in research_call
 
-    def test_falls_back_to_urls_in_research_output(self):
+    def test_does_not_fabricate_sources_from_output(self):
+        """盘上 0 条源，即使 stdout 里出现过 URL，也不许把它当源报出去。
+
+        旧行为是"从研究输出里抽 URL 兜底"，这等于用命令行文案伪造取证：
+        notebook 里实际一条都没有，回执却报 1 条源。改为必须报错。
+        """
+
         def runner(cmd: list[str], **kwargs: Any):
             args = cmd[1:]
             if args[:2] == ["login", "--check"]:
@@ -314,8 +320,9 @@ class TestDeepResearch:
                 return fake_result("✗ no sources")
             return fake_result("")
 
-        result = nc.deep_research("q", notebook_id=self.NOTEBOOK, runner=runner)
-        assert [s["url"] for s in result["sources"]] == ["https://example.com/only-here"]
+        with pytest.raises(nc.NotebookLMCliError) as ei:
+            nc.deep_research("q", notebook_id=self.NOTEBOOK, runner=runner)
+        assert "确认不到任何源" in str(ei.value)
 
 
 class TestTimeoutRecovery:
@@ -548,80 +555,6 @@ class TestTitleCollisionGuard:
         assert nc._find_notebook_by_title(
             self.TITLE, exclude_ids={self.OLD}, runner=runner
         ) == "new-id"
-
-
-class TestPostFailureSalvage:
-    """最后一公里失败不该毁掉整趟活。
-
-    真实现场（2026-11-25 第二轮）：
-        ✓ Research started  Notebook ID: 661b5ca0-18ec-4d93-b02f-bf7578b78829
-        Research Status: Status: completed, Sources found: 57
-        Importing discovered sources...
-        Error: Failed to import sources: The read operation timed out
-    研究找到 57 条源，只在导入那步读超时；源其实已落进 notebook。
-    旧行为：判 network-error、返回 0 条。
-    """
-
-    NB = "661b5ca0-18ec-4d93-b02f-bf7578b78829"
-
-    IMPORT_TIMEOUT_OUTPUT = (
-        "✓ Created new notebook: 中国新能源汽车市场分析\n"
-        "✓ Research started\n"
-        f"  Notebook ID: {NB}\n"
-        "  Task ID: 389e2990-cfa3-4a6e-8ebf-10ef9d0d8f9a\n"
-        "Waiting for research to complete...\n"
-        "Research Status:\n  Status: completed\n  Sources found: 57\n"
-        "Importing discovered sources...\n"
-        "Error: Failed to import sources: The read operation timed out\n"
-    )
-
-    def _runner(self, *, sources_out: str):
-        def runner(cmd: list[str], **kwargs: Any):
-            args = cmd[1:]
-            if args[:2] == ["login", "--check"]:
-                return fake_result("✓ Authentication valid")
-            if args[:2] == ["research", "start"]:
-                return fake_result(self.IMPORT_TIMEOUT_OUTPUT, returncode=1)
-            if args[:2] == ["notebook", "list"]:
-                return fake_result("[]")
-            if args[:2] == ["source", "list"]:
-                return fake_result(sources_out)
-            return fake_result("", "", 1)
-
-        return runner
-
-    def test_salvages_sources_when_import_times_out(self):
-        runner = self._runner(
-            sources_out="s1: https://example.com/a\ns2: https://example.com/b\n"
-        )
-        result = nc.deep_research("中国新能源汽车市场分析", notebook_id=None, runner=runner)
-
-        assert result["salvaged"] is True
-        assert result["notebook_id"] == self.NB
-        assert result["source_count"] == 2
-        assert "timed out" in result["salvage_reason"]
-
-    def test_still_raises_when_nothing_can_be_salvaged(self):
-        """救不回来就如实报错，不把空列表当成功。"""
-        runner = self._runner(sources_out="✗ no sources")
-
-        with pytest.raises(nc.NotebookLMCliError):
-            nc.deep_research("中国新能源汽车市场分析", notebook_id=None, runner=runner)
-
-    def test_normal_success_is_not_marked_salvaged(self):
-        def runner(cmd: list[str], **kwargs: Any):
-            args = cmd[1:]
-            if args[:2] == ["login", "--check"]:
-                return fake_result("✓ Authentication valid")
-            if args[:2] == ["research", "start"]:
-                return fake_result(f"✓ Research completed. Notebook: {self.NB}")
-            if args[:2] == ["source", "list"]:
-                return fake_result("s1: https://example.com/a\n")
-            return fake_result("[]")
-
-        result = nc.deep_research("q", notebook_id=None, runner=runner)
-        assert result["salvaged"] is False
-        assert result["recovered_from_timeout"] is False
 
 
 class TestUuidExtraction:

@@ -413,6 +413,142 @@ def _find_notebook_by_title(
     return None
 
 
+def _kv(text: str, key: str) -> str | None:
+    """取 `Key: value` 里**最后一个** value。"""
+    found = re.findall(rf"{re.escape(key)}\s*:\s*(.+)", text or "")
+    return found[-1].strip() if found else None
+
+
+def _parse_discovered_sources(text: str) -> list[dict[str, Any]]:
+    """解析 `research status --full` 里 `Discovered Sources:` 之后的清单。
+
+    真实形态（URL 会被终端折行，绝不能靠「把所有空白换成空格再切」来解析——
+    那样 URL 会在换行处被截断，两边的 URL 集合会各差 27 条，看起来像数据丢了）：
+
+        Discovered Sources:
+          [0] 报告标题
+          [1] China's booming NEV market - Infineum Insight
+              https://www.infineuminsight.com/en-gb/articles/china-s-booming-nev-
+        market/
+
+    规则：`[N]` 开头的行开始新条目；此后不含空白的行都是 URL 片段（原样拼接），
+    含空白的行在 URL 尚未开始时算标题折行，URL 开始后一律忽略（那是正文尾巴）。
+    """
+    if "Discovered Sources:" not in (text or ""):
+        return []
+
+    out: list[dict[str, Any]] = []
+    cur: dict[str, Any] | None = None
+    for line in text.split("Discovered Sources:", 1)[1].splitlines():
+        m = re.match(r"^\s{2}\[(\d+)\]\s*(.*)$", line)
+        if m:
+            if cur and cur["url"]:
+                out.append(cur)
+            cur = {"index": int(m.group(1)), "title": m.group(2).strip(), "url": ""}
+            continue
+        if cur is None:
+            continue
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("http"):
+            cur["url"] += stripped
+        elif cur["url"] and re.fullmatch(r"\S+", stripped):
+            cur["url"] += stripped
+        elif not cur["url"]:
+            cur["title"] = f"{cur['title']} {stripped}".strip()
+    if cur and cur["url"]:
+        out.append(cur)
+    return out
+
+
+def research_status(
+    notebook_id: str,
+    *,
+    full: bool = True,
+    max_wait: int = 0,
+    proxy: str | None = DEFAULT_PROXY,
+    timeout: float = 300.0,
+    runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """取研究状态 + 发现源清单（`--full` 才有清单）。"""
+    args = ["research", "status", notebook_id, "--max-wait", str(max_wait)]
+    if full:
+        args.append("--full")
+    result = run_cli(args, proxy=proxy, timeout=timeout, runner=runner)
+    text = _combined_text(result)
+    fail = failure_state(text, result.returncode)
+    if fail is not None:
+        raise NotebookLMCliError(
+            f"取研究状态失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000]
+        )
+    found_raw = _kv(text, "Sources found")
+    return {
+        "status": _kv(text, "Status"),
+        "sources_found": int(found_raw) if found_raw and found_raw.isdigit() else None,
+        "discovered": _parse_discovered_sources(text),
+        "raw": text,
+    }
+
+
+def add_sources_by_url(
+    notebook_id: str,
+    urls: list[str],
+    *,
+    batch_size: int = 5,
+    retries: int = 2,
+    proxy: str | None = DEFAULT_PROXY,
+    timeout: float = 300.0,
+    runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, list[str]]:
+    """逐批 `source add --url` 补源，绕开会读超时的 `research import`。
+
+    批量导入是一个大请求，在本网络下会读超时；而 `source add` 每批几个 URL，
+    请求小、可重试。实测（2026-11-25）`research import` 单独重试 540s 仍超时，
+    所以这条不是「备选」，是唯一能补的路。
+    """
+    added: list[str] = []
+    failed: list[str] = []
+    for start in range(0, len(urls), batch_size):
+        chunk = urls[start : start + batch_size]
+        for attempt in range(retries + 1):
+            args = ["source", "add", notebook_id]
+            for u in chunk:
+                args += ["--url", u]
+            try:
+                result = run_cli(args, proxy=proxy, timeout=timeout, runner=runner)
+            except NotebookLMCliError as exc:
+                if attempt >= retries:
+                    logger.warning("补源失败（%s），放弃这批 %d 条", exc, len(chunk))
+                    failed += chunk
+                    break
+                continue
+            text = _combined_text(result)
+            if failure_state(text, result.returncode) is None:
+                added += chunk
+                break
+            if attempt >= retries:
+                logger.warning("补源报错，放弃这批 %d 条：%s", len(chunk), text[-200:])
+                failed += chunk
+    return {"added": added, "failed": failed}
+
+
+def _sources_or_empty(
+    notebook_id: str | None,
+    *,
+    proxy: str | None = DEFAULT_PROXY,
+    timeout: float = 300.0,
+    runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> list[dict[str, str]]:
+    if not notebook_id:
+        return []
+    try:
+        return list_source_urls(notebook_id, proxy=proxy, timeout=timeout, runner=runner)
+    except NotebookLMCliError as exc:
+        logger.warning("列源失败: %s", exc)
+        return []
+
+
 def deep_research(
     query: str,
     *,
@@ -479,68 +615,84 @@ def deep_research(
 
     text = _combined_text(result)
     fail = failure_state(text, result.returncode)
-    if fail is not None:
-        # 最后一公里失败不该毁掉整趟活。实测（2026-11-25 两轮）：
-        #   ✓ Research started  Notebook ID: 661b5ca0-...
-        #   Research Status: Status: completed, Sources found: 57
-        #   Importing discovered sources...
-        #   Error: Failed to import sources: The read operation timed out
-        # 研究成功找到 57 条源，只在导入那步读超时，源其实已经落进 notebook 了。
-        # 所以失败时先从输出里捞 notebook id，去把已落盘的源救回来；
-        # 救不回来才如实报错。
-        salvaged_nb = notebook_id or _uuid_in(text)
-        if salvaged_nb:
-            try:
-                salvaged = list_source_urls(salvaged_nb, proxy=proxy, timeout=timeout, runner=runner)
-            except NotebookLMCliError:
-                salvaged = []
-            if salvaged:
-                logger.warning(
-                    "研究/导入阶段报错（%s），但从 notebook %s 救回 %d 条源",
-                    LOGIN_STATE_TEXT.get(fail),
-                    salvaged_nb,
-                    len(salvaged),
-                )
-                return {
-                    "query": query,
-                    "notebook_id": salvaged_nb,
-                    "mode": mode,
-                    "sources": salvaged,
-                    "source_count": len(salvaged),
-                    "recovered_from_timeout": recovered,
-                    "salvaged": True,
-                    "salvage_reason": text[-600:],
-                    "raw": text[:4000],
-                }
+
+    resolved_nb = notebook_id or _uuid_in(text)
+    if not resolved_nb:
+        if fail is not None:
+            raise NotebookLMCliError(
+                f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000]
+            )
         raise NotebookLMCliError(
-            f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）",
-            state=fail,
-            raw=text[:2000],
+            "研究已启动但拿不到 notebook id，无法取源", state=LOGIN_UNKNOWN, raw=text[:2000]
         )
 
-    # notebook_id 缺失时，从输出里捞一个
-    resolved_nb = notebook_id
-    if not resolved_nb:
-        resolved_nb = _uuid_in(text)
+    # ---- 判成败用磁盘真值，不用命令的输出 ----
+    # 实测（2026-11-25）：`research import` 报 "The read operation timed out"，
+    # 但 `source list` 显示 43 条源一条不少，与 `research status --full` 的
+    # Discovered Sources 清单**完全一致**（逐条对账，两向零差异）。
+    # 也就是说：命令报错 ≠ 活没干成。以 notebook 里实际有什么为准。
+    actual = _sources_or_empty(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
 
-    sources: list[dict[str, str]] = []
-    if resolved_nb:
-        try:
-            sources = list_source_urls(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
-        except NotebookLMCliError as exc:
-            logger.warning("研究完成但列源失败: %s", exc)
+    discovered: list[dict[str, Any]] = []
+    try:
+        discovered = research_status(
+            resolved_nb,
+            full=True,
+            max_wait=0,
+            proxy=proxy,
+            timeout=min(timeout, 300.0),
+            runner=runner,
+        )["discovered"]
+    except NotebookLMCliError as exc:
+        logger.warning("取研究清单失败（不影响已落盘的源）: %s", exc)
 
-    # 兜底：直接从 research 输出里抽 URL
-    if not sources:
-        sources = [{"id": "", "url": u} for u in dict.fromkeys(_BARE_URL.findall(text))]
+    have = {s["url"].rstrip("/") for s in actual}
+    missing = [d for d in discovered if d["url"].rstrip("/") not in have]
+
+    topped_up: list[str] = []
+    still_missing: list[str] = []
+    if missing:
+        logger.warning("清单中 %d 条未落盘，改用 source add 逐条补（绕开 research import）", len(missing))
+        fix = add_sources_by_url(
+            resolved_nb,
+            [d["url"] for d in missing],
+            proxy=proxy,
+            timeout=min(timeout, 300.0),
+            runner=runner,
+        )
+        topped_up = fix["added"]
+        still_missing = fix["failed"]
+        if topped_up:
+            # source add 报成功也可能没落盘，补完必须重新读盘对账，
+            # 不以命令回执为准（同一条教训：判成败用磁盘真值）。
+            actual = _sources_or_empty(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
+            have_now = {s["url"].rstrip("/") for s in actual}
+            still_missing = [
+                d["url"] for d in discovered if d["url"].rstrip("/") not in have_now
+            ]
+
+    if not actual:
+        if fail is not None:
+            raise NotebookLMCliError(
+                f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000]
+            )
+        raise NotebookLMCliError(
+            f"研究结束但 notebook 内确认不到任何源（清单 {len(discovered)} 条，补加后仍为空）",
+            state=LOGIN_UNKNOWN,
+            raw=text[:2000],
+        )
 
     return {
         "query": query,
         "notebook_id": resolved_nb,
         "mode": mode,
-        "sources": sources,
-        "source_count": len(sources),
+        "sources": actual,
+        "source_count": len(actual),
+        "discovered_count": len(discovered),
+        "import_verified": bool(discovered) and not still_missing,
+        "topped_up": topped_up,
+        "still_missing": still_missing,
         "recovered_from_timeout": recovered,
-        "salvaged": False,
+        "command_error": LOGIN_STATE_TEXT.get(fail) if fail is not None else None,
         "raw": text[:4000],
     }
