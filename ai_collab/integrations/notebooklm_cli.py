@@ -395,6 +395,10 @@ def read_sources(
 
     走 `--json` 而不是文本：空 notebook 的 JSON 就是合法的 `[]`，与失败天然可分；
     且 JSON 里带 `type`，能看出 `web_page` / `pdf` / 无 URL 的文本源各自多少条。
+
+    抓取失败的源会以 `type=unknown / url="" / title="<URL>"` 的**占位条目**存在。
+    这里把 title 里的 URL 提到 `url` 并把 `placeholder` 置 True —— 占位算「在册」
+    （否则每次差集都判缺失，会反复重补、把占位越堆越多），但内容确实没取到。
     """
     result = run_cli(
         ["source", "list", notebook_id, "--json"], proxy=proxy, timeout=timeout, runner=runner
@@ -415,16 +419,29 @@ def read_sources(
         return {"ok": False, "sources": [], "error": f"源清单 JSON 解析失败: {exc}"}
     if not isinstance(data, list):
         return {"ok": False, "sources": [], "error": "源清单不是数组"}
-    sources = [
-        {
-            "id": str(it.get("id") or ""),
-            "title": str(it.get("title") or ""),
-            "url": str(it.get("url") or ""),
-            "type": str(it.get("type") or ""),
-        }
-        for it in data
-        if isinstance(it, dict)
-    ]
+    sources = []
+    for it in data:
+        if not isinstance(it, dict):
+            continue
+        url = str(it.get("url") or "").strip()
+        title = str(it.get("title") or "").strip()
+        placeholder = False
+        if not url and title.lower().startswith(("http://", "https://")):
+            # 抓取失败的源会留下 `type=unknown` 的空条目，URL 落在 title 里。
+            # 实测（2026-11-25，notebook 88246df8）：清单里 5 条「缺失」其实都以这种
+            # 占位形式存在。只按 `url` 字段做差集会把它们判成缺失 → 每次运行重复补
+            # → 占位条目越堆越多。所以占位也要算「在册」，但单独标记内容未取到。
+            url = title
+            placeholder = True
+        sources.append(
+            {
+                "id": str(it.get("id") or ""),
+                "title": title,
+                "url": url,
+                "type": str(it.get("type") or ""),
+                "placeholder": placeholder,
+            }
+        )
     return {"ok": True, "sources": sources, "error": None}
 
 
@@ -576,6 +593,40 @@ def research_status(
     }
 
 
+def _try_add_urls(
+    notebook_id: str,
+    urls: list[str],
+    *,
+    retries: int,
+    proxy: str | None,
+    timeout: float,
+    runner: Callable[..., subprocess.CompletedProcess] | None,
+) -> bool:
+    """一次 `source add --url ...`（含重试）。返回命令**回执**是否成功。
+
+    注意：回执不等于落盘。实测（2026-11-25）两个方向都出现过——
+    报错但源写进去了、报成功但盘上没有。判定一律交给调用方读盘。
+    """
+    for attempt in range(retries + 1):
+        args = ["source", "add", notebook_id]
+        for u in urls:
+            args += ["--url", u]
+        try:
+            result = run_cli(args, proxy=proxy, timeout=timeout, runner=runner)
+        except NotebookLMCliError as exc:
+            if attempt >= retries:
+                logger.warning("补源失败（%s），这批 %d 条", exc, len(urls))
+                return False
+            continue
+        text = _combined_text(result)
+        if failure_state(text, result.returncode) is None:
+            return True
+        if attempt >= retries:
+            logger.warning("补源报错，这批 %d 条：%s", len(urls), text[-200:])
+            return False
+    return False
+
+
 def add_sources_by_url(
     notebook_id: str,
     urls: list[str],
@@ -591,30 +642,35 @@ def add_sources_by_url(
     批量导入是一个大请求，在本网络下会读超时；而 `source add` 每批几个 URL，
     请求小、可重试。实测（2026-11-25）`research import` 单独重试 540s 仍超时，
     所以这条不是「备选」，是唯一能补的路。
+
+    **整批失败会退化成逐条重试**：一批 5 条里只要一条 URL 服务端不接受，整批回执
+    都是错，另外 4 条会被连坐。实测（2026-11-25）清单里 5 条一起补全部报错，
+    但单独重试时 ofweek 那条其实**能加进去**。
+
+    返回值是**命令回执**口径（`added` / `failed`）。回执双向不可信，判落盘必须读盘，
+    所以 `deep_research` 不直接采信这里的 `added`，而是用补前/补后的盘上差集重算。
     """
     added: list[str] = []
     failed: list[str] = []
     for start in range(0, len(urls), batch_size):
         chunk = urls[start : start + batch_size]
-        for attempt in range(retries + 1):
-            args = ["source", "add", notebook_id]
-            for u in chunk:
-                args += ["--url", u]
-            try:
-                result = run_cli(args, proxy=proxy, timeout=timeout, runner=runner)
-            except NotebookLMCliError as exc:
-                if attempt >= retries:
-                    logger.warning("补源失败（%s），放弃这批 %d 条", exc, len(chunk))
-                    failed += chunk
-                    break
-                continue
-            text = _combined_text(result)
-            if failure_state(text, result.returncode) is None:
-                added += chunk
-                break
-            if attempt >= retries:
-                logger.warning("补源报错，放弃这批 %d 条：%s", len(chunk), text[-200:])
-                failed += chunk
+        ok = _try_add_urls(
+            notebook_id, chunk, retries=retries, proxy=proxy, timeout=timeout, runner=runner
+        )
+        if ok:
+            added += chunk
+            continue
+        if len(chunk) == 1:
+            failed += chunk
+            continue
+        logger.warning("整批 %d 条失败，退化成逐条重试（避免一条坏 URL 连坐）", len(chunk))
+        for u in chunk:
+            if _try_add_urls(
+                notebook_id, [u], retries=retries, proxy=proxy, timeout=timeout, runner=runner
+            ):
+                added.append(u)
+            else:
+                failed.append(u)
     return {"added": added, "failed": failed}
 
 
@@ -756,30 +812,32 @@ def deep_research(
     verify_ok = True
     if missing:
         logger.warning("清单中 %d 条未落盘，改用 source add 逐条补（绕开 research import）", len(missing))
+        attempted = [d["url"] for d in missing]
         fix = add_sources_by_url(
             resolved_nb,
-            [d["url"] for d in missing],
+            attempted,
             proxy=proxy,
             timeout=min(timeout, 300.0),
             runner=runner,
         )
-        topped_up = fix["added"]
+        # 补源回执**双向不可信**（实测 2026-11-25：报错但落盘 / 报成功但没落盘），
+        # 所以 added 只当"尝试过"用，真正补上了哪些一律按补前补后的盘上差集算。
         still_missing = fix["failed"]
-        if topped_up:
-            # source add 报成功也可能没落盘，补完必须重新读盘对账，
-            # 不以命令回执为准（同一条教训：判成败用磁盘真值）。
-            reread = _read_sources_with_retry(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
-            if reread["ok"]:
-                actual = reread["sources"]
-                have_now = {s["url"].rstrip("/") for s in actual}
-                still_missing = [
-                    d["url"] for d in discovered if d["url"].rstrip("/") not in have_now
-                ]
-            else:
-                # 补完读不到 = 无法确认。保守记为「仍缺失」，不报 verified。
-                verify_ok = False
-                still_missing = [d["url"] for d in missing]
-                logger.warning("补源后复查读盘失败，无法确认是否落盘: %s", reread["error"])
+        # source add 报成功也可能没落盘，补完必须重新读盘对账，
+        # 不以命令回执为准（同一条教训：判成败用磁盘真值）。
+        reread = _read_sources_with_retry(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
+        if reread["ok"]:
+            actual = reread["sources"]
+            have_now = {s["url"].rstrip("/") for s in actual}
+            still_missing = [d["url"] for d in discovered if d["url"].rstrip("/") not in have_now]
+            topped_up = [
+                u for u in attempted if u.rstrip("/") in have_now and u.rstrip("/") not in have
+            ]
+        else:
+            # 补完读不到 = 无法确认。保守记为「仍缺失」，不报 verified。
+            verify_ok = False
+            still_missing = attempted
+            logger.warning("补源后复查读盘失败，无法确认是否落盘: %s", reread["error"])
 
     if not actual:
         detail = f"：notebook {resolved_nb} 内确认不到任何源（清单 {len(discovered)} 条，补加后仍为空）"
@@ -795,6 +853,8 @@ def deep_research(
             raw=text[:2000],
         )
 
+    unfetched = sorted({s["url"] for s in actual if s.get("placeholder")})
+    unfetched = sorted({s["url"] for s in actual if s.get("placeholder")})
     return {
         "query": query,
         "notebook_id": resolved_nb,
@@ -806,6 +866,8 @@ def deep_research(
         "topped_up": topped_up,
         "still_missing": still_missing,
         "unique_url_count": len({s["url"].rstrip("/") for s in actual if s.get("url")}),
+        "unfetched": unfetched,
+        "unfetched_count": len(unfetched),
         "recovered_from_timeout": recovered,
         "command_error": LOGIN_STATE_TEXT.get(fail) if fail is not None else None,
         "raw": text[:4000],

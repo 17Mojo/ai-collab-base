@@ -389,15 +389,16 @@ $ python3 -m ai_collab.cli orchestration status   # 绑定状态 + 角色 + 命�
      直接读 `source list --url`，再与 `research status --full` 的清单做差集，缺的用
      `source add --url` 分批补，补完重新读盘对账。实测复核 notebook `aeb37bf2-...`：
      清单 **43** / 盘上 **54** / **缺失 0** → `import_verified=True`。`salvaged` 字段已删除。
-     **〔同日再补：补源兜底已实地验证〕** 原先这里写着「`source add` 补源未在真实 notebook
-     触发过（`nlm notebook create` 稳定 502），记 N188」。**那个 502 是我自己的测量错误**：
-     在 shell 里裸跑 `nlm` 会继承宿主沙箱代理 `127.0.0.1:64473`，而它已死（`curl google` → `000`，
-     `curl -x 7890` → `200`）；走模块时 `_build_env()` 会覆盖成 7890，所以一直是通的。
-     换走模块后 `notebook create` **一次成功**：加 2 条真实 URL → `added` 2 / `failed` 0 →
-     复查全部落盘 / `missing` 0 → 删掉 notebook，净零改动。**N188 closed**。
-     同时修掉一个真缺陷（**N189**）：读盘失败（502）原先被压成 `[]`，与「盘上为空」同形，
-     会让差集等于整份清单、把 43 条源重补一遍。已改为三态 `read_sources()` 走 `--json`，
-     读不到就报错并**拒绝补源**。
+     **〔当前代码 + nlm 0.16.6 已补跑完整 E2E〕** 一次 `deep_research()` 调用 23.5 分钟返回
+     `ok=true`，notebook `88246df8`，唯一 URL 66、清单 64 条**全部在册**（`missing=0`）。
+     但这次跑同时暴露了我自己的三处口径错误，已修（N193/N194/N195 closed）：
+     ① 抓取失败的源是 `{type:unknown, url:"", title:"<URL>"}` 的**占位条目**，我按 `url` 做差集把它
+     永远判成缺失 → 反复重补，该 notebook 因此有 43 条占位（仅 16 个唯一 URL）、**重复 44 条**，
+     最惨一条 URL 留了 8 条占位；② 补源回执双向不可信（报错却落盘 / 报成功却没落盘），`topped_up`
+     改为盘上差集；③ 一条坏 URL 会连坐整批，改为批失败退化逐条。
+     **所以「D3 且已干净」这个说法要改成**：清单在册成立，但**内容可取到不成立** ——
+     该 notebook 43 条占位就是内容没抓到，`unfetched_count` 非 0（见 **N196 open**）。
+     另：标题里那 11 条「历史重复源」的原因也查清了 —— 就是重复补源堆出来的。
    - 判据函数此前**在代码里都不存在**（`health_check()` / `deep_research` 全仓 grep 为空），
      2026-11-25 补齐，落在 `notebooklm_cli.py`：
        health_check()            → 只有明确"已登录"才 True（失败关闭；不知道≠健康）

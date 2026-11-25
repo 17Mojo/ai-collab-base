@@ -250,7 +250,8 @@ class TestDiskTruthOverCommandOutput:
 
         assert result["import_verified"] is False
         assert result["still_missing"], "无法确认时应保守记为仍缺失"
-        assert result["topped_up"] == ["https://example.com/b"]
+        # 复查读不到 → 不能声称补上了（早先是按回执填 topped_up，等于替命令背书）
+        assert result["topped_up"] == []
 
     def test_source_list_reads_json_not_text(self):
         """读盘走 `--json`：空 notebook 的 JSON 是合法 `[]`，与失败天然可分。"""
@@ -389,21 +390,151 @@ class TestKvHelper:
         assert nc._kv(text, "Notebook ID") == "bbb"
 
 
-class TestKvHelper:
-    """`_kv` 不能跨行取值。
+class TestTopUpReceiptIsNotTrusted:
+    """补源回执**双向不可信**，一律以盘为准。
 
-    实测（2026-11-25）：`Research Status:\\n  Status: completed` 用 `\\s*` 会匹配成
-    `"Status: completed"` —— 把标签本身吃进了值里，因为 `\\s` 包含换行。
+    实测（2026-11-25，notebook 88246df8）两个方向都出现过：
+    - 报成功但没落盘：yunshuren / ne-time / sohu 三条在批次里回执 OK，盘上没有；
+    - 报错但落了盘：ofweek 那条回执 Error，单独重试后其实已经写进去了。
     """
 
-    def test_does_not_cross_newline(self):
-        text = "Research Status:\n  Status: completed\n  Sources found: 44\n"
-        assert nc._kv(text, "Status") == "completed"
+    def test_batch_failure_falls_back_to_per_url(self):
+        """一批 5 条里一条坏 URL 不该连坐其他 4 条。"""
+        calls: list[list[str]] = []
 
-    def test_still_reads_plain_lines(self):
-        text = "  Sources found: 44\n"
-        assert nc._kv(text, "Sources found") == "44"
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["source", "add"]:
+                calls.append(args)
+                urls = [a for a in args if a.startswith("http")]
+                # 含 bad 的批量请求一律报错；单条好 URL 成功
+                if any("bad" in u for u in urls):
+                    return fake_result("Error: Could not add url source.", returncode=1)
+                return fake_result("✓ Added")
+            return fake_result("", "", 1)
 
-    def test_takes_last_occurrence(self):
-        text = "Notebook ID: aaa\nNotebook ID: bbb\n"
-        assert nc._kv(text, "Notebook ID") == "bbb"
+        got = nc.add_sources_by_url(
+            "nb",
+            ["https://ok1.com", "https://bad.com", "https://ok2.com"],
+            batch_size=3,
+            retries=0,
+            runner=runner,
+        )
+
+        assert "https://bad.com" in got["failed"]
+        assert set(got["added"]) == {"https://ok1.com", "https://ok2.com"}
+        # 先整批一次，失败后逐条各一次
+        assert len(calls) == 4
+
+    def test_receipt_says_added_but_disk_disagrees(self):
+        """回执说加成功、盘上没有 → still_missing 以盘为准，topped_up 不认。"""
+        state = {"added": False}
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(IMPORT_ERROR_OUTPUT, returncode=1)
+            if args[:2] == ["research", "status"]:
+                return fake_result(STATUS_FULL)
+            if args[:2] == ["source", "add"]:
+                state["added"] = True
+                return fake_result("✓ Added sources")  # 回执成功
+            if args[:2] == ["source", "list"]:
+                # …但盘上始终只有 a
+                return fake_result(sources_json("https://example.com/a"))
+            if args[:2] == ["notebook", "list"]:
+                return fake_result("[]")
+            return fake_result("", "", 1)
+
+        result = nc.deep_research("q", notebook_id=None, runner=runner)
+
+        assert state["added"] is True
+        assert result["topped_up"] == [], "回执说加了，不等于加上了"
+        assert result["still_missing"] == ["https://example.com/b"]
+        assert result["import_verified"] is False
+
+    def test_receipt_says_error_but_disk_has_it(self):
+        """回执报错、盘上其实有 → 记为补上了（ofweek 那条的真实形态）。"""
+        state = {"tried": False}
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(IMPORT_ERROR_OUTPUT, returncode=1)
+            if args[:2] == ["research", "status"]:
+                return fake_result(STATUS_FULL)
+            if args[:2] == ["source", "add"]:
+                state["tried"] = True
+                return fake_result("Error: Could not add url source.", returncode=1)
+            if args[:2] == ["source", "list"]:
+                if state["tried"]:
+                    return fake_result(
+                        sources_json("https://example.com/a", "https://example.com/b")
+                    )
+                return fake_result(sources_json("https://example.com/a"))
+            if args[:2] == ["notebook", "list"]:
+                return fake_result("[]")
+            return fake_result("", "", 1)
+
+        result = nc.deep_research("q", notebook_id=None, runner=runner)
+
+        assert result["topped_up"] == ["https://example.com/b"]
+        assert result["still_missing"] == []
+        assert result["import_verified"] is True
+
+
+class TestPlaceholderSources:
+    """抓取失败的源是「占位条目」：`url=""`、URL 落在 title 里、type=unknown。
+
+    实测（2026-11-25，notebook 88246df8）：清单里 5 条被判「缺失」的源其实都以
+    占位形式在册。只按 `url` 字段做差集 → 每次运行都重复补 → 占位越堆越多
+    （该 notebook 一天内从 92 条涨到 110 条，唯一 URL 只从 59 到 61）。
+    """
+
+    def test_title_url_is_promoted_and_flagged(self):
+        payload = json.dumps(
+            [{"id": "x", "title": "https://a.com/p", "type": "unknown", "url": "", "status": 2}]
+        )
+        got = nc.read_sources("nb", runner=lambda cmd, **kw: fake_result(payload))
+        assert got["ok"] is True
+        assert got["sources"][0]["url"] == "https://a.com/p"
+        assert got["sources"][0]["placeholder"] is True
+
+    def test_placeholder_counts_as_present_in_deep_research(self):
+        """占位算在册 → 不再被反复重补，但要报进 unfetched。"""
+        payload_ok = json.dumps(
+            [
+                {"id": "a", "title": "A", "type": "web_page", "url": "https://example.com/a", "status": 2},
+                {"id": "b", "title": "https://example.com/b", "type": "unknown", "url": "", "status": 2},
+            ]
+        )
+        calls: list[list[str]] = []
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            calls.append(args)
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(IMPORT_ERROR_OUTPUT, returncode=1)
+            if args[:2] == ["research", "status"]:
+                return fake_result(STATUS_FULL)
+            if args[:2] == ["source", "list"]:
+                return fake_result(payload_ok)
+            if args[:2] == ["notebook", "list"]:
+                return fake_result("[]")
+            return fake_result("", "", 1)
+
+        result = nc.deep_research("q", notebook_id=None, runner=runner)
+
+        assert result["still_missing"] == []
+        assert result["import_verified"] is True
+        assert result["unfetched"] == ["https://example.com/b"]
+        # 占位算在册 → 清单两条都在，不该触发任何补源
+        assert not any(c[:2] == ["source", "add"] for c in calls)
+
+

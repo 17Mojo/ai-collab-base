@@ -3892,6 +3892,69 @@
       "impact": "`research status --full` 的真实头两行是：\n\n```\nResearch Status:\n  Status: completed\n```\n\n`rf\"{key}\\s*:\\s*(.+)\"` 里 `\\s` **包含换行**，所以 `Status:` 后的 `\\s*` 吃掉换行与缩进，`(.+)` 抓到的是下一行的 `Status: completed` —— 值里带了标签本身。\n\n本仓没有拿 `status` 做门禁，所以没造成误判；但它属于「解析看起来对、其实错」这一类，一旦有人拿 `status == \"completed\"` 判断就会永远为假而查不出来。",
       "fix": "改为 `[ \\t]*`（只吃同行空白）：`rf\"{re.escape(key)}[ \\t]*:[ \\t]*(.+)\"`。\n复核：`status` 现在是 `\"completed\"`，`Sources found` 仍为 `44`。\n新增 `TestKvHelper` 3 条：不跨行取值 / 普通行仍可读 / 同名键取最后一个。\n\n**验收标准（已达成）**：`Research Status:\\n  Status: completed` 解析结果为 `\"completed\"`。",
       "detail": "`(.+)` 本身不匹配换行，是安全的；出问题的只有前面那个 `\\s*`。同类陷阱：`\\s`、`.`、`[^x]` 对换行的默认行为各不相同，跨行解析要用 `re.MULTILINE` 或显式限定字符集。"
+    },
+    {
+      "id": "N193",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "抓取失败的源以「占位条目」存在（url 为空、URL 落在 title），按 url 字段做差集会把它们永远判成缺失 → 反复重补、堆出重复源",
+      "reader": "写「清单 vs 盘上」差集的人；以及任何看到 notebook 里一堆 `unknown` 条目想不通的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`read_sources` 的 placeholder 处理、`deep_research` 的 unfetched）",
+        "tests/unit/test_notebooklm_sources.py::TestPlaceholderSources（2 条）"
+      ],
+      "impact": "`nlm source list --json` 对「抓取失败」的源返回 `{type:\"unknown\", url:\"\", title:\"<那个 URL>\"}`。\n\n我第一版只按 `url` 字段建集合做差集，于是这些源**永远被判缺失** → 每次 `deep_research` 都去补一遍 → 而每次补又会留下新的占位条目。实测代价（notebook `88246df8`，一次运行 + 我几次手工重试）：\n\n```\n条目 110 / 唯一 URL 66 / 占位条目 43（只有 16 个唯一 URL）/ 重复条目 44\n最严重：ne-time 同一条 URL 留下 8 条占位\n```\n\n也就是说：**判据错一点，写进远端的就是垃圾**。而且它伪装成「源一直补不上」，会诱导人继续重试。",
+      "fix": "`read_sources` 遇到 `url` 为空且 `title` 以 http(s) 开头时，把 title 提升为 url 并置 `placeholder=True`：\n- 占位算「在册」→ 不再触发重复补源；\n- 内容未取到是另一回事，单独报 `unfetched` / `unfetched_count`。\n\n复核（同一 notebook，修正后）：`missing=0`、清单 64 条全部在册、占位 43 条如实报出。\n之前报的 `still_missing=5` 是假缺失。\n\n**验收标准（已达成）**：清单里以占位形式存在的源不再出现在 `still_missing`，且 `unfetched` 里有它。",
+      "detail": "残留未清理：`88246df8` 的 44 条重复/占位保留着，作为「重复补源会堆占位」的实证。清理会抹掉证据；且它跑的是同一个 query，清不清都不影响 `aeb37bf2` 的交付取证。"
+    },
+    {
+      "id": "N194",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "补源回执双向不可信：报错但落盘、报成功却没落盘 —— `topped_up` 曾直接采信回执",
+      "reader": "任何拿 `source add` 的返回码当结论的人；以及看 `topped_up` 以为「这些一定补上了」的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`_try_add_urls`、`add_sources_by_url`、`deep_research` 的 topped_up 计算）",
+        "tests/unit/test_notebooklm_sources.py::TestTopUpReceiptIsNotTrusted（3 条）"
+      ],
+      "impact": "实测（2026-11-25）两个方向都出现了：\n\n| 方向 | 实例 |\n|---|---|\n| 回执 OK、盘上没有 | yunshuren / ne-time / sohu 三条在同一批里回执成功，盘上只有占位 |\n| 回执报错、盘上其实有 | ofweek 那条单独重试时报 `Could not add url source`，但内容确实写进去了 |\n\n旧实现 `topped_up = fix[\"added\"]` 直接采信回执，等于替命令背书：会在回执说成功时虚报「已补上」。",
+      "fix": "`topped_up` 改为**补前/补后的盘上差集**：`attempted ∩ (补后有) - (补前有)`；`still_missing` 一律来自补后读盘；补后读不到则不声称补上（`topped_up=[]`、`import_verified=False`）。\n`add_sources_by_url` 的返回值保留回执口径，但文档写明「判落盘必须读盘」。\n\n**验收标准（已达成）**：回执说成功但盘上没有 → 记为仍缺失；回执报错但盘上有 → 记为补上。两条都有单测。",
+      "detail": "这与 N186/N187/N189 是同一条主线：**回执是代理信号，盘是真值**。区别在于这次代理信号在两个方向上都错，所以「回执可信」这个假设本身要废掉，而不是修某一侧。"
+    },
+    {
+      "id": "N195",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "批量 `source add` 一条坏 URL 连坐整批：5 条一起补全报错，单独重试时其中 1 条其实能加进去",
+      "reader": "任何按批调用外部接口、失败就整批放弃的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`add_sources_by_url` 的逐条退化）",
+        "tests/unit/test_notebooklm_sources.py::TestTopUpReceiptIsNotTrusted::test_batch_failure_falls_back_to_per_url"
+      ],
+      "impact": "实测：清单里 5 条一起提交，命令回执 `Error: Could not add URL sources.`；改成逐条提交后，ofweek 那条虽然回执仍是 `Could not add url source`，但**内容落盘了**。\n\n所以「整批失败」这个信号既不能证明全部失败，又会把可用的几条一起丢掉。",
+      "fix": "批大小 > 1 且整批失败时，退化为**逐条重试**，让坏 URL 只影响自己。\n验收标准（已达成）：一批 3 条（2 好 1 坏）→ 好的两条进 `added`、坏的进 `failed`，且命令调用次数为 1 + 3。",
+      "detail": "逐条退化会让调用次数变多（1 批 → N 次），代价是慢；但没有它就会静默丢源。真机验证时还撞到限流：短时间内大量 add 后，连 docs.python.org 也报 `Could not add url source`，所以这条路径的实地验证要以「单条、少量」为准，别据此断定站点不可加。"
+    },
+    {
+      "id": "N196",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "`import_verified=True` 只证明「源条目在册」，不证明「内容取到了」——占位源的内容抓取失败会被静默保留",
+      "reader": "拿 `import_verified` 当「源可用」的人；以及用这些源做后续 RAG/摘要的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`unfetched` / `unfetched_count`）",
+        "证据：evidence/notebooklm-cli/deep-research-current-code-2026-11-25.json"
+      ],
+      "impact": "修正占位口径后，清单 64 条全部「在册」、`missing=0`，但其中多条内容没抓到（`unfetched` 非空；`88246df8` 上 43 条占位 / 16 个唯一 URL）。\n\n对「判据是返回真实源 URL」的验收来说这没问题；但对下游「拿这些源做摘要」是有影响的——一条只有标题没有正文的源，在报告里等于没读到。",
+      "fix": "已做：把 `unfetched` 单列出来，不混进 `missing`。\n未做：没有把这些占位源当作失败重试（重试会继续堆占位，见 N193），也没有评估内容缺失对下游的影响。\n\n**验收标准**：下游若依赖源正文，必须先看 `unfetched_count`；为 0 才能当「全量可用」。",
+      "detail": "为什么不去修：抓取失败的原因是站点侧（PDF 直链、部分新闻站反爬/改版），本仓改不了；能做的是**如实报出**，而不是让它看起来成功。"
     }
   ]
 }
