@@ -367,3 +367,43 @@ class TestDiscoveredSourcesParser:
         st = nc.research_status  # noqa: F841  (仅说明用途)
         parsed = nc._parse_discovered_sources(STATUS_FULL)
         assert len(parsed) == 2  # [1] 和 [2]，不含 [0] 报告
+
+
+class TestKvHelper:
+    """`_kv` 不能跨行取值。
+
+    实测（2026-11-25）：`Research Status:\\n  Status: completed` 用 `\\s*` 会匹配成
+    `"Status: completed"` —— 把标签本身吃进了值里，因为 `\\s` 包含换行。
+    """
+
+    def test_does_not_cross_newline(self):
+        text = "Research Status:\n  Status: completed\n  Sources found: 44\n"
+        assert nc._kv(text, "Status") == "completed"
+
+    def test_still_reads_plain_lines(self):
+        text = "  Sources found: 44\n"
+        assert nc._kv(text, "Sources found") == "44"
+
+    def test_takes_last_occurrence(self):
+        text = "Notebook ID: aaa\nNotebook ID: bbb\n"
+        assert nc._kv(text, "Notebook ID") == "bbb"
+
+
+class TestKvHelper:
+    """`_kv` 不能跨行取值。
+
+    实测（2026-11-25）：`Research Status:\\n  Status: completed` 用 `\\s*` 会匹配成
+    `"Status: completed"` —— 把标签本身吃进了值里，因为 `\\s` 包含换行。
+    """
+
+    def test_does_not_cross_newline(self):
+        text = "Research Status:\n  Status: completed\n  Sources found: 44\n"
+        assert nc._kv(text, "Status") == "completed"
+
+    def test_still_reads_plain_lines(self):
+        text = "  Sources found: 44\n"
+        assert nc._kv(text, "Sources found") == "44"
+
+    def test_takes_last_occurrence(self):
+        text = "Notebook ID: aaa\nNotebook ID: bbb\n"
+        assert nc._kv(text, "Notebook ID") == "bbb"

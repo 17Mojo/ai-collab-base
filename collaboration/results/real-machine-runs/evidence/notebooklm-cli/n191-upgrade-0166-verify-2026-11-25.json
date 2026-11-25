@@ -1,0 +1,64 @@
+{
+  "kind": "field-verification",
+  "gap": ["N191", "N192"],
+  "date": "2026-11-25",
+  "purpose": "把 nlm 从 0.16.2 升到 0.16.6，逐项复核适配层依赖的命令、选项与输出形态是否仍然成立；升级后重跑补源全链。",
+  "before": {"nlm_version": "0.16.2", "tests": "76/76（三个 notebooklm 文件）"},
+  "after": {"nlm_version": "0.16.6", "tests": "79/79（三个 notebooklm 文件）、全量 tests/unit 3180 passed"},
+
+  "checks": [
+    {
+      "item": "login --check",
+      "expect": "已登录 + notebook 数 + profile",
+      "observed": "✓ Authentication valid! | Profile: default | Notebooks found: 22 | Account: redacted@example.com",
+      "verdict": "pass"
+    },
+    {
+      "item": "notebook list --json",
+      "expect": "字段 id / source_count / title / updated_at",
+      "observed": "字段一致，22 个 notebook",
+      "verdict": "pass"
+    },
+    {
+      "item": "source list --json",
+      "expect": "字段 id / title / type / url / status；aeb37bf2 口径不变",
+      "observed": "字段一致；86 行 / 54 带 URL / 43 唯一 URL / web_page 53 + pdf 1 + unknown 32",
+      "verdict": "pass"
+    },
+    {
+      "item": "research status --full",
+      "expect": "Discovered Sources 段仍可解析；43 条",
+      "observed": "status=completed, sources_found=44, discovered=43",
+      "verdict": "pass（修复 _kv 跨行后才得到干净的 completed，见 N192）"
+    },
+    {
+      "item": "依赖选项存在性",
+      "expect": "research start: --auto-import/-m/-s/--title；research status: --max-wait/--full；source list: --url/--json；source add: --url/--wait；notebook delete: --confirm",
+      "observed": "全部存在（唯一缺失项 --work 是我打错，正确为 --wait）",
+      "verdict": "pass"
+    },
+    {
+      "item": "全链重跑 create → read → add → verify → delete",
+      "expect": "净零改动",
+      "observed": "create rc=0（b69950e1）；read_sources ok=True n=0；add added=1 failed=[]；复查 landed 1 条、n=1；delete rc=0；notebook 总数回到 22",
+      "verdict": "pass"
+    }
+  ],
+
+  "regression_findings": [
+    {
+      "gap": "N192",
+      "what": "_kv 的 `\\s*` 跨行取值为 `\"Status: completed\"`",
+      "why_not_upgrade_caused": "0.16.2 同样错，只是没逐项看过",
+      "fix": "改用 `[ \\t]*`，只吃同行空白；新增 TestKvHelper 3 条",
+      "after": "status = \"completed\""
+    }
+  ],
+
+  "not_done": [
+    "没有在 0.16.6 上跑一次完整 deep_research（会新起一次深度研究、消耗真实账号配额，且判据已被 N187 的磁盘真值方案覆盖）。若后续要跑，验收标准仍是 import_verified=True 且 still_missing==[]。",
+    "没有清理 aeb37bf2 上的 11 条历史重复源（那是已交付取证的 notebook，动它会改变证据状态，见 N190）。"
+  ],
+
+  "conclusion": "升级无破坏：适配层依赖的命令、选项、输出形态全部保持不变；补源全链在 0.16.6 上重新走通。附带修掉一个与升级无关的解析缺陷（N192）。"
+}

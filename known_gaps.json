@@ -3860,6 +3860,38 @@
       "impact": "同一 notebook `aeb37bf2` 的源数在几小时内三次读数不同：43（D3 取证时）→ 54 → 86。说明 `research` 的导入在命令返回之后**仍会继续写**，notebook 不是取证那一刻的快照。\n\n影响：任何人拿回执里的 `source_count: 43` 去复核，看到的都是 86，会以为数据被改过。更麻烦的是 86 条里带 URL 的 54 条只有 **43 个唯一 URL** —— 盘上已经有 11 条重复源，所以「43」这个数字既可能被读成「少了」也可能被读成「重了」。",
       "fix": "未修（属外部行为，无法让 NotebookLM 停止异步导入）。当前应对：\n1. 回执与证据里记录的是**唯一 URL 集合**（43 个）而不是 `source_count`，这是可复核的口径；\n2. `deep_research` 返回里区分 `source_count`（行数，会含重复）与 `unique_url_count`（唯一 URL 数）；\n3. 复核时应比对**集合**，不要比对数字。\n\n**验收标准**：复核者用唯一 URL 集合比对能复现取证结论，且不再把数字差异当数据被改。",
       "detail": "重复源很可能来自历史多轮 salvage/重试（同一 URL 被 import 与 source add 各写一次）。是否要清理历史重复源未做——`aeb37bf2` 是已交付取证的 notebook，动它会改变证据状态。"
+    },
+    {
+      "id": "N191",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "nlm 0.16.2 → 0.16.6 升级后的行为面复核（判据层用到的命令/字段/选项是否仍成立）",
+      "reader": "把本仓 notebooklm_cli 适配层当稳定契约用的人；以及下次要升 nlm 的人——这是可照抄的复核清单。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（解析与判据层）",
+        "collaboration/results/real-machine-runs/evidence/notebooklm-cli/n191-upgrade-0166-verify-2026-11-25.json"
+      ],
+      "impact": "升级动机原本是「看能否修掉 research import 读超时」，但那条已用「判成败改磁盘真值」绕开（N187），所以这次升级属于**独立动作**：CLI 行为面一变，解析层就可能静默错。不核就升，等于把已验证的判据换成未验证的。",
+      "fix": "升级后逐项复核，结论**无破坏**：\n1. `login --check` → `✓ Authentication valid!`、22 个 notebook、profile default（登录态未失效，cookie 仍可用）；\n2. `notebook list --json` → 字段仍是 `id / source_count / title / updated_at`；\n3. `source list --json` → 字段仍是 `id / title / type / url / status`；`aeb37bf2` 仍读到 86 行 / 54 带 URL / 43 唯一；\n4. `research status --full` → `Discovered Sources:` 段格式未变，仍解析出 **43** 条、`Sources found: 44`；\n5. 依赖选项全在：`research start` 的 `--auto-import / -m / -s / --title`、`research status` 的 `--max-wait / --full`、`source list` 的 `--url / --json`、`source add` 的 `--url / --wait`、`notebook delete` 的 `--confirm`；\n6. 全链实测（0.16.6 上重跑）：`notebook create` → `read_sources` 空（ok=True,n=0）→ `add_sources_by_url` 加 1 条 → 复查落盘 → `notebook delete --confirm`，notebook 总数回到 22；\n7. 测试：三个 notebooklm 文件 79/79、全量 `tests/unit` 3180 passed（5 条红为 N182 基线）、ruff 0。\n\n**验收标准（已达成）**：上述 6 项全绿；升级未引入需要改解析的新形态。",
+      "detail": "回归时发现 `source add` 的 `--work` 是我打错（正确是 `--wait`），已纠正——**核对清单本身也可能写错**，核对时要以 `--help` 的真实输出为准，不要照抄记忆里的选项名。\n\n另一个副产品：`_kv` 用 `\\s*` 会跨行吃换行，导致 `status` 读成 `\"Status: completed\"`。这不是升级引入的（0.16.2 同样错），但只有在这次逐项复核里才被看见 —— 见 N192。"
+    },
+    {
+      "id": "N192",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "`_kv` 用 `\\s*` 当空白，跨行把下一行的值吃进来（`status` 读成 `\"Status: completed\"`）",
+      "reader": "写 `Key: value` 文本解析的人；尤其把 `\\s` 当「空格」用的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`_kv`）",
+        "tests/unit/test_notebooklm_sources.py::TestKvHelper（3 条）"
+      ],
+      "impact": "`research status --full` 的真实头两行是：\n\n```\nResearch Status:\n  Status: completed\n```\n\n`rf\"{key}\\s*:\\s*(.+)\"` 里 `\\s` **包含换行**，所以 `Status:` 后的 `\\s*` 吃掉换行与缩进，`(.+)` 抓到的是下一行的 `Status: completed` —— 值里带了标签本身。\n\n本仓没有拿 `status` 做门禁，所以没造成误判；但它属于「解析看起来对、其实错」这一类，一旦有人拿 `status == \"completed\"` 判断就会永远为假而查不出来。",
+      "fix": "改为 `[ \\t]*`（只吃同行空白）：`rf\"{re.escape(key)}[ \\t]*:[ \\t]*(.+)\"`。\n复核：`status` 现在是 `\"completed\"`，`Sources found` 仍为 `44`。\n新增 `TestKvHelper` 3 条：不跨行取值 / 普通行仍可读 / 同名键取最后一个。\n\n**验收标准（已达成）**：`Research Status:\\n  Status: completed` 解析结果为 `\"completed\"`。",
+      "detail": "`(.+)` 本身不匹配换行，是安全的；出问题的只有前面那个 `\\s*`。同类陷阱：`\\s`、`.`、`[^x]` 对换行的默认行为各不相同，跨行解析要用 `re.MULTILINE` 或显式限定字符集。"
     }
   ]
 }

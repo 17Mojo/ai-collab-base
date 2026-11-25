@@ -494,8 +494,13 @@ def _find_notebook_by_title(
 
 
 def _kv(text: str, key: str) -> str | None:
-    """取 `Key: value` 里**最后一个** value。"""
-    found = re.findall(rf"{re.escape(key)}\s*:\s*(.+)", text or "")
+    """取 `Key: value` 里**最后一个** value。
+
+    空白只吃同行（`[ \\t]`），不能写 `\\s` —— `\\s` 含换行，会把下一行的内容
+    当成这一行的值。实测（2026-11-25）：`Research Status:\\n  Status: completed`
+    用 `\\s*` 会匹配成 `"Status: completed"`，把标签本身也算进了值里。
+    """
+    found = re.findall(rf"{re.escape(key)}[ \t]*:[ \t]*(.+)", text or "")
     return found[-1].strip() if found else None
 
 
