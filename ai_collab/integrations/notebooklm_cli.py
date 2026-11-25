@@ -56,6 +56,10 @@ LOGIN_EXPIRED = "expired"
 LOGIN_NETWORK_ERROR = "network-error"
 LOGIN_NO_CLI = "no-cli"
 LOGIN_UNKNOWN = "unknown"
+# 超时是独立一档，不是 network-error。2026-11-25 实测踩过：把 540s 超时报成
+# network-error，而服务端其实已经把研究跑完了（notebook 建好、50 条源导入）。
+# "我们等不及"和"网络不通"是两件事，混在一起会让人去查错方向。
+LOGIN_TIMEOUT = "timeout"
 
 LOGIN_STATE_TEXT: dict[str, str] = {
     LOGIN_AUTHENTICATED: "已登录",
@@ -63,6 +67,7 @@ LOGIN_STATE_TEXT: dict[str, str] = {
     LOGIN_NETWORK_ERROR: "状态未知（网络/代理不通）",
     LOGIN_NO_CLI: "状态未知（找不到 nlm 命令）",
     LOGIN_UNKNOWN: "状态未知",
+    LOGIN_TIMEOUT: "超时（结果未确认）",
 }
 
 # 判定顺序敏感：网络标记必须最先判。
@@ -158,8 +163,9 @@ def run_cli(
         ) from exc
     except subprocess.TimeoutExpired as exc:
         raise NotebookLMCliError(
-            f"nlm 超时（{timeout}s）：{' '.join(args)}",
-            state=LOGIN_NETWORK_ERROR,
+            f"nlm 超时（{timeout}s）：{' '.join(args)}——注意这只说明本地等待超限，"
+            f"不代表远端没做成，可用对应 status/list 命令核实",
+            state=LOGIN_TIMEOUT,
         ) from exc
 
 
@@ -241,7 +247,10 @@ def probe_login_state(
             "logged_in": None,
             "text": LOGIN_STATE_TEXT.get(state, LOGIN_STATE_TEXT[LOGIN_UNKNOWN]),
             "raw": str(exc)[:2000],
-            "action": "install_cli" if state == LOGIN_NO_CLI else "check_network",
+            "action": {
+                LOGIN_NO_CLI: "install_cli",
+                LOGIN_TIMEOUT: "retry",
+            }.get(state, "check_network"),
         }
 
     text = _combined_text(result)
@@ -258,6 +267,7 @@ def probe_login_state(
         LOGIN_AUTHENTICATED: "none",
         LOGIN_EXPIRED: "relogin",
         LOGIN_NETWORK_ERROR: "check_network",
+        LOGIN_TIMEOUT: "retry",
     }.get(state, "check_network")
 
     return {
@@ -340,13 +350,38 @@ def list_source_urls(
     return _parse_source_urls(text)
 
 
+def _find_notebook_by_title(
+    title: str,
+    *,
+    proxy: str | None = DEFAULT_PROXY,
+    timeout: float = 90.0,
+    runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> str | None:
+    """按标题精确找 notebook，找不到返回 None。
+
+    用途：`research start` 本地等待超时后，把已经建好的 notebook 找回来。
+    """
+    result = run_cli(["notebook", "list", "--json"], proxy=proxy, timeout=timeout, runner=runner)
+    text = _combined_text(result)
+    if failure_state(text, result.returncode) is not None:
+        return None
+    try:
+        data = json.loads(text[text.index("[") : text.rindex("]") + 1])
+    except (ValueError, json.JSONDecodeError):
+        return None
+    for item in data:
+        if isinstance(item, dict) and item.get("title") == title:
+            return item.get("id")
+    return None
+
+
 def deep_research(
     query: str,
     *,
     notebook_id: str | None = None,
     mode: str = "deep",
     proxy: str | None = DEFAULT_PROXY,
-    timeout: float = 480.0,
+    timeout: float = 900.0,
     runner: Callable[..., subprocess.CompletedProcess] | None = None,
 ) -> dict[str, Any]:
     """范例四判据之二：跑深度研究并返回真实源 URL。
@@ -372,13 +407,30 @@ def deep_research(
             raw=state.get("raw", ""),
         )
 
+    title = None if notebook_id else query[:80]
     args = ["research", "start", query, "-s", "web", "-m", mode, "--auto-import"]
     if notebook_id:
         args += ["-n", notebook_id]
     else:
-        args += ["-t", query[:80]]
+        args += ["-t", title or query[:80]]
 
-    result = run_cli(args, proxy=proxy, timeout=timeout, runner=runner)
+    recovered = False
+    try:
+        result = run_cli(args, proxy=proxy, timeout=timeout, runner=runner)
+    except NotebookLMCliError as exc:
+        # 实测教训（2026-11-25）：本地等待超时 ≠ 服务端没做成。
+        # nlm 是"先建 notebook、再跑研究、最后导入源"，超时时往往活已经干完了。
+        # 所以超时不要直接放弃，先按标题把 notebook 找回来。
+        if exc.state != LOGIN_TIMEOUT or not title:
+            raise
+        recovered_nb = _find_notebook_by_title(title, proxy=proxy, runner=runner)
+        if not recovered_nb:
+            raise
+        logger.warning("研究等待超时，但已按标题找回 notebook %s，继续取源", recovered_nb)
+        recovered = True
+        result = subprocess.CompletedProcess(args=["nlm", *args], returncode=0, stdout="", stderr="")
+        notebook_id = recovered_nb
+
     text = _combined_text(result)
     fail = failure_state(text, result.returncode)
     if fail is not None:
@@ -411,5 +463,6 @@ def deep_research(
         "mode": mode,
         "sources": sources,
         "source_count": len(sources),
+        "recovered_from_timeout": recovered,
         "raw": text[:4000],
     }

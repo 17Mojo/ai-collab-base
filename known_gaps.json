@@ -3750,7 +3750,7 @@
     {
       "id": "N184",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
       "title": "NotebookLM 凭据已过期、保存的浏览器会话也未登录，深度研究端到端无法取证（需人工跑一次 nlm login）",
       "reader": "要给范例四定档或引用其证据的人；以及任何看到 `health_check()==False` 就想改代码的人——这次是环境，不是代码。",
@@ -3759,8 +3759,9 @@
         "ai_collab/integrations/notebooklm_cli.py（`deep_research` 的前置探测）"
       ],
       "impact": "实测三层证据：\n\n```\nnlm login --check        → ✗ Credentials have expired\nnlm notebook list        → ✗ Authentication expired\nnlm auth refresh         → ✗ Saved browser profile 'default' is not signed in\n```\n\n即：cookie 还在但已失效，且 `auth refresh` 的非交互续期也用不了（它复用的浏览器会话本身没登录）。所以 `deep_research` 现在只能跑到「前置探测拦住」这一步，拿不到真实源 URL。\n\n**这不影响代码正确性**：`health_check()` 返回 False 正是它该做的事。缺的是端到端取证。",
-      "fix": "需要人工在桌面会话里跑一次：\n\n```bash\nnlm login\n```\n\n（Google SSO 交互，本机 `nlm doctor` 显示 Chrome 已装、headless auth 可用）。登录后 `nlm login --check` 应返回 ✓，再跑：\n\n```bash\nNLM_TRANSPORT=cli python3 -c \\\n  \"from ai_collab.integrations.notebooklm_cli import deep_research; \\\n   print(deep_research('中国新能源汽车市场分析', notebook_id='d2b04caa-257a-4aad-82b0-f58c28e0dad5'))\"\n```\n\n能拿到 `source_count > 0` 且 URL 为真实站点，范例四才能升档。",
-      "detail": "另记一个代理坑：宿主会话里带 `HTTP_PROXY=127.0.0.1:58796`（沙箱代理），对 Google 出口返回 502，裸跑 nlm 会把输出写成「Authentication failed: ... network_error: ProxyError: 502 Bad Gateway」——**同时含认证与网络两种字样**。适配层因此把网络标记判在认证标记之前，并在每次调用显式覆盖为 127.0.0.1:7890；否则会把「代理不通」误导成「该重新登录」。"
+      "fix": "**已解除。** 2026-11-25 15:55–16:24 完成登录并取得端到端证据。\n\n卡点的真实成因不是「凭据过期」这么简单，而是**本环境里 Chrome 起不来**：\n\n```\nsandbox initialization failed: Operation not permitted\n[FATAL:gpu_data_manager_impl_private.cc:385] GPU process isn't usable. Goodbye.\n```\n\n`nlm login` 会拉起一个带 CDP 端口的 Chrome，但 Chrome 自身的沙箱在此环境初始化失败、GPU 进程崩溃退出，于是 CLI 一直在「等待登录」——等的是一个已经死掉的浏览器。首轮的 `Cannot connect to browser on port 9223` 就是同一件事的另一种表现。\n\n解法（三步）：\n1. 清掉 profile 里 2026-04-16 留下的悬空单例锁（`SingletonLock` 指向已死的 PID 29605、机器名也对不上），先备份再挪走；\n2. 手动起 Chrome 并加 `--no-sandbox --disable-gpu` 绕开崩溃；\n3. 用 `nlm login --provider openclaw --cdp-url http://127.0.0.1:9223` 让 CLI 接管这个已存在的浏览器，而不是自己再拉一个。\n\n结果：`✓ Authentication valid!  Notebooks found: 19`，48 条 cookie 落到 `~/.notebooklm-mcp-cli/profiles/default`，关掉浏览器后仍然有效。\n\n随后真实跑了 deep 研究：notebook `e6f9d046-27f6-44c5-b399-8f7afabf3053`（「中国新能源汽车市场分析」），**50 条真实源**（新浪财经 / 东方财富研报 PDF / 中国汽车工业协会 / ofweek / 福建省工信厅 / 财新 / 上财 等）。",
+      "detail": "代理坑仍然成立并已复现：宿主会话带 `HTTP_PROXY=127.0.0.1:58796`（沙箱代理），对 Google 出口返回 502，裸跑 nlm 的输出会同时含「Authentication failed」与「network_error: ProxyError: 502」。适配层因此把网络标记判在认证标记之前，并在每次调用显式覆盖为 127.0.0.1:7890。\n\n另记：`nlm` 报告有 0.16.2 → 0.16.6 可用更新，本轮未升级（升级属独立动作，会改动 CLI 行为面，不应与取证混在一起做）。",
+      "closed_at": "2026-11-25"
     },
     {
       "id": "N185",
@@ -3777,6 +3778,21 @@
       "impact": "本轮一度得出结论「`nlm` 失败时退出码仍是 0」。实测复核把这个结论推翻：\n\n```\nnlm login --check  >/dev/null 2>&1; echo $?   → 2\nnlm notebook list  >/dev/null 2>&1; echo $?   → 1\nnlm login --check 2>&1 | head -3 >/dev/null; echo $? → 0   ← 假象来源\n```\n\n原因是管道：`$?` 取的是管道**最后一个**命令（`head`）的状态。所以「退出码是 0」不是 nlm 的行为，是我的观察方式造出来的。\n\n危害在于它会诱导出一个错误的设计判断——「必须完全放弃退出码」，而真相只是「退出码不够用」。这两者的取舍不同。",
       "fix": "已把该结论从 4 处引用点全部撤回并改写：\n1. `notebooklm_cli.py` 模块注释 —— 改为「退出码只说没成、不说为什么」，并留档推翻过程\n2. `tests/unit/test_notebooklm_cli.py` 头部 —— 同上\n3. `docs/EXAMPLE-ACCEPTANCE-MATRIX.md` 修订记录 —— 标注〔已推翻〕并给出真实返回码\n4. `docs/APPLICATION-EXAMPLES.md` 范例四段 —— 改写为「退出码判不出该重登还是查网络」\n\n保留的设计不变：状态一律从输出文本读。但理由从「退出码会骗人」改成「退出码信息量不足」，并保留 `returncode != 0 → unknown` 作为兜底。\n\n**做法上的修正**：采证据时不要用 `| head` 包住再读 `$?`；要么先重定向到文件再读，要么在脚本里用 `subprocess.run(...).returncode`。",
       "detail": "这条与 N75 / N182 不同：那两条是环境导致测试红，这条是观察方式导致**结论错**。后者更危险，因为它会写进文档被后续引用。"
+    },
+    {
+      "id": "N186",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "本地等待超时被报成 network-error，把一次已经成功的研究记成了失败（0 条源 vs 实际 50 条）",
+      "reader": "调 `deep_research` / 写长任务封装的人；以及任何看到「超时」就断定「没做成」的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`run_cli` 的 TimeoutExpired 分支、`deep_research`）"
+      ],
+      "impact": "真实现场：`research start -m deep --auto-import` 在本地 540s 上限处被打断，适配层返回\n\n```json\n{\"status\": \"error\", \"state\": \"network-error\", \"source_count\": 0}\n```\n\n而事后 `nlm notebook list --json` 显示：notebook 已建、`source_count: 50`。\n\n两个错都犯了：\n1. **归类错**：超时不是网络问题。报成 network-error 会让人去查代理/网络，方向全错；\n2. **丢结果**：`nlm` 是「先建 notebook → 再跑研究 → 最后导入源」，超时时活往往已经干完，\n   直接 `raise` 等于把一次成功丢掉。",
+      "fix": "1. 新增独立状态 `LOGIN_TIMEOUT`（`超时（结果未确认）`，action=`retry`），不再与 network-error 混用；\n2. `deep_research` 加超时恢复：若因超时失败且本次是自己按标题新建的 notebook，就用\n   `_find_notebook_by_title()` 精确找回（**只做精确匹配**，不做前缀/模糊猜），再继续 `source list --url` 取源；\n3. 显式传了 `notebook_id` 时**不做**恢复——猜错比报错更坏；\n4. deep 默认超时 480s → 900s（实测 deep 模式 + auto-import 会超过 9 分钟）。\n\n真实数据验证：`_find_notebook_by_title('中国新能源汽车市场分析')` → `e6f9d046-...`，\n该 notebook `list_source_urls` 取回 **50 条真实 URL**。新增 4 条单测覆盖恢复、找不回时如实抛错、显式 id 不恢复、标题只精确匹配。",
+      "detail": "这是「观测口径」类缺陷的又一例：把「我们等不及」写成「对方没做成」。与 N185（管道读 $? 造出假成功）正好相反——那条把失败记成成功，这条把成功记成失败，共同点是**用一个代理信号替代了真实状态**。"
     }
   ]
 }

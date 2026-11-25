@@ -1,0 +1,218 @@
+{
+  "task": "范例四 deep_research 端到端取证",
+  "query": "中国新能源汽车市场分析",
+  "mode": "deep",
+  "notebook_id": "e6f9d046-27f6-44c5-b399-8f7afabf3053",
+  "started_at": "2026-11-25T16:28:51.310444",
+  "status": "ok_recovered_from_timeout",
+  "state": "network-error",
+  "error": "nlm 超时（540.0s）：research start 中国新能源汽车市场分析 -s web -m deep --auto-import -t 中国新能源汽车市场分析",
+  "raw": "",
+  "finished_at": "2026-11-25T16:37:55.961623",
+  "elapsed_s": 544.7,
+  "notebook_title": "中国新能源汽车市场分析",
+  "source_count": 50,
+  "sources": [
+    {
+      "id": "5fa3e7c9-a9d5-4e66-a139-9923d6590005",
+      "url": "https://cj.sina.cn/articles/view/7962326780/1da9776fc001015i7i"
+    },
+    {
+      "id": "21de90b7-9b27-42a3-baee-0b97211f2c0e",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202609281829947341_1.pdf?1790586726000.pdf"
+    },
+    {
+      "id": "40642930-e574-4bd7-8276-23061ecf868b",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202605281822944695_1.pdf?1779985568000.pdf"
+    },
+    {
+      "id": "66d697a6-fd7a-4759-b54d-beac91136d91",
+      "url": "https://www.cada.cn/Trends/info_91_10455.html"
+    },
+    {
+      "id": "19737a39-e421-43cd-9fe8-0ac3fb6948c6",
+      "url": "https://www.cada.cn/Trends/info_91_10473.html"
+    },
+    {
+      "id": "b656b640-2080-4046-8eb3-35f4a2c292e0",
+      "url": "https://www.cada.cn/Trends/info_91_10496.html"
+    },
+    {
+      "id": "e791fae0-17ba-421a-8fd1-f9ab0da5247f",
+      "url": "https://libattery.ofweek.com/2025-06/ART-36001-8500-30664068.html"
+    },
+    {
+      "id": "96658940-6f83-441e-a614-024f20941eba",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202401171617589836_1.pdf"
+    },
+    {
+      "id": "353aa843-d082-438b-9b43-9e94954d20e0",
+      "url": "http://gxt.fujian.gov.cn/zwgk/xw/hydt/xydt/202504/t20250414_6899847.htm"
+    },
+    {
+      "id": "e412e9e0-def6-422f-9cde-e0771189dbe3",
+      "url": "https://deepview.caixin.com/event/EVENT.000000676.html"
+    },
+    {
+      "id": "e09461de-5bd3-4c25-abb2-d47b6d4b1a34",
+      "url": "https://dfri.sufe.edu.cn/0b/15/c18113a264981/page.htm"
+    },
+    {
+      "id": "21766934-f60f-4e04-bb09-b6eb1d9e635c",
+      "url": "https://k.sina.com.cn/article_7879776492_1d5abd8ec06801gctw.html"
+    },
+    {
+      "id": "5bfb1c04-67f8-42cf-8ca6-bb7153de4000",
+      "url": "https://m.sohu.com/a/1103353070_120988576?scm=10001.325_13-325_13.0.0-0-0-0-0.5_1334"
+    },
+    {
+      "id": "02364f2f-7abb-4bd8-9ccd-82783a971508",
+      "url": "https://mchd.in-en.com/html/chd-2460722.shtml"
+    },
+    {
+      "id": "143ff43f-2d57-43fe-b8b6-753091d17c72",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202601081816850409_1.pdf?1767893645000.pdf"
+    },
+    {
+      "id": "562506ea-13db-410c-8ac5-289590c83732",
+      "url": "https://sichuan.scol.com.cn/ggxw/202511/83161448.html"
+    },
+    {
+      "id": "a3c05e8d-bb04-464c-a19b-ee07c6018241",
+      "url": "https://www.accenture.com/content/dam/accenture/final/accenture-com/document-3/Outlook-Special-Issue-Automobile-Chinese-Automakers-Going-Global.pdf"
+    },
+    {
+      "id": "2a981ccc-ba44-4d8e-b595-dc759a9b64fa",
+      "url": "https://www.cnfin.com/xy-lb/detail/20260126/4371221_1.html"
+    },
+    {
+      "id": "563b0a32-3fee-4805-b66a-cc532f920c6b",
+      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202510/P020251015595398499456.pdf;"
+    },
+    {
+      "id": "ce9b3d62-2f57-4b3d-9624-565c323a7e06",
+      "url": "https://www.ne21.com/news/show-233915.html"
+    },
+    {
+      "id": "807ad1f7-6a1c-4529-82fd-b6b9284345f2",
+      "url": "https://www.nea.gov.cn/20261120/b5c5d572988c4171982367855f9a1b26/c.html"
+    },
+    {
+      "id": "dbce525b-6ff2-43cc-a627-8a104b25d18c",
+      "url": "https://www.tmtpost.com/7739328.html?rss=futu"
+    },
+    {
+      "id": "89d18a03-d146-4702-b6b2-9de27977bc68",
+      "url": "https://www.yidaiyilu.gov.cn/p/0D1MEE08.html"
+    },
+    {
+      "id": "1773248c-5355-4577-90c2-05768ccb273c",
+      "url": "http://www.news.cn/tech/20250314/1ae0091d4e534f5286a4061f70f1d22d/c.html"
+    },
+    {
+      "id": "cb1c565b-9f0f-45cb-a903-0b3509e3d381",
+      "url": "https://auto.ifeng.com/c/8xpsUxxG1Wq"
+    },
+    {
+      "id": "a7156448-0177-4ec7-ae0d-80d3364b6d33",
+      "url": "https://auto.ifeng.com/c/8yCgLLiLeGQ"
+    },
+    {
+      "id": "b21e7e5f-2362-4a61-9c65-9f19361cb9ea",
+      "url": "https://www.thepaper.cn/newsDetail_forward_32488321"
+    },
+    {
+      "id": "5766e432-2b98-420c-8139-6990cd3b602a",
+      "url": "https://www.yicai.com/news/103110348.html"
+    },
+    {
+      "id": "806d7445-5f2e-4eee-a03a-b3c6c3029238",
+      "url": "https://digitalpower.huawei.com/attachments/index/811642385de042d9af99fac88c29c6ec.pdf"
+    },
+    {
+      "id": "2fa997c3-9900-455a-8852-715b2fe61f55",
+      "url": "http://jjckb.xinhuanet.com/20260312/8c28af2af136426bafc8ad2b4eb665d0/c.html"
+    },
+    {
+      "id": "49e4f3ab-0cdf-4da0-b048-7d4a6d18c42b",
+      "url": "https://www.marklines.com/cn/report/cpca080_202606"
+    },
+    {
+      "id": "74246b49-947e-4af4-b8cb-0a2fd114fd7a",
+      "url": "https://www.guancha.cn/qiche/2026_11_23_909631.shtml"
+    },
+    {
+      "id": "0a840b74-ec69-4c08-be0e-1d2751c9f525",
+      "url": "http://auto.news18a.com/news/storys_255765.html"
+    },
+    {
+      "id": "b138b745-1121-4134-a8e8-b93782c8efa4",
+      "url": "https://www.alixpartners.com/insights/102n4n6/untitled/"
+    },
+    {
+      "id": "05891155-b73f-4ec0-a677-87c59e6dcda5",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202506231695989749_1.pdf?1750669847000.pdf"
+    },
+    {
+      "id": "edb98134-4537-4b35-92e8-f7a626fa40d4",
+      "url": "http://m.zqrb.cn/finance/hangyedongtai/2026-11-25/A1795541774782.html"
+    },
+    {
+      "id": "4d79a504-9722-437d-93ce-88346e2b70fe",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202506201694241781_1.pdf?1750413807000.pdf"
+    },
+    {
+      "id": "f80a51db-928b-44c4-a537-843063a9d653",
+      "url": "http://www.news.cn/energy/20250514/d0ca52f70ced4bb69245ea6fddce9cae/c.html"
+    },
+    {
+      "id": "3ff8c065-bd85-439d-a448-a76871dfe2e6",
+      "url": "https://www.yicai.com/news/102355373.html"
+    },
+    {
+      "id": "3d8476f7-36fd-4f06-8b94-d15445a2885f",
+      "url": "https://nev.ofweek.com/2026-10/ART-71011-8130-30708073.html"
+    },
+    {
+      "id": "15ecbbd5-c795-4df9-8dc9-e0b5a91da3c2",
+      "url": "https://czt.xinjiang.gov.cn/xjczt/c114970/202503/f11574667825486f8c6745092db8ec97.shtml"
+    },
+    {
+      "id": "63031886-1376-4064-8097-01b7e2b095ac",
+      "url": "https://pdf.dfcfw.com/pdf/H301_AP202504201659383369_1.pdf"
+    },
+    {
+      "id": "c2f1319a-4d06-470f-a6c7-d820a48a8d25",
+      "url": "http://finance.people.com.cn/n1/2026/0509/c1004-40716500.html"
+    },
+    {
+      "id": "8f766bcd-85ea-4ccc-ab4d-d31e1189bcae",
+      "url": "https://assets.kpmg.com/content/dam/kpmgsites/cn/pdf/zh/2025/05/trend-report-on-automotive-powertrain.pdf"
+    },
+    {
+      "id": "dd16fe63-8b81-4ce9-849c-3b69d8c50078",
+      "url": "http://paper.people.com.cn/rmrb/pc/content/202603/09/content_30144110.html"
+    },
+    {
+      "id": "4e918bee-1373-4820-b925-f8ace0727c27",
+      "url": "https://db.m.auto.sohu.com/model_5762/a/1015535499_121925623"
+    },
+    {
+      "id": "740d60d2-7ca5-41e3-9fe2-f606fbb75f6a",
+      "url": "https://www.cmbi.com.hk/upload/202512/20251209675061.pdf"
+    },
+    {
+      "id": "8da5d20a-9739-4cb4-8399-de97f9ec3746",
+      "url": "https://pdf.dfcfw.com/pdf/H3_AP202602051819782162_1.pdf?1770285505000.pdf"
+    },
+    {
+      "id": "fefe7e6b-91aa-43a9-9f80-93c272ee0ea1",
+      "url": "https://news.gmw.cn/2026-10/30/content_39074568.htm"
+    },
+    {
+      "id": "c6c728c9-bc82-40e7-bb8a-5fa3b254869e",
+      "url": "https://finance.ifeng.com/c/8yL6OhU9r6U"
+    }
+  ],
+  "note": "research start 在 540s 处被本进程超时打断，但服务端研究已完成：notebook 已建、50 条源已导入。本条证据由事后 notebook list + source list --url 取回，URL 均为真实站点。"
+}

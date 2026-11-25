@@ -128,12 +128,20 @@ class TestProbeLoginState:
         assert state["logged_in"] is None
         assert state["action"] == "install_cli"
 
-    def test_timeout_maps_to_network(self):
+    def test_timeout_is_its_own_state_not_network_error(self):
+        """超时 ≠ 网络不通。把两者混在一起会让人去查错方向。"""
+
         def slow(cmd: list[str], **kwargs: Any):
             raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
 
         state = nc.probe_login_state(runner=slow)
-        assert state["state"] == nc.LOGIN_NETWORK_ERROR
+        assert state["state"] == nc.LOGIN_TIMEOUT
+        assert state["state"] != nc.LOGIN_NETWORK_ERROR
+        assert state["logged_in"] is None
+        assert state["action"] == "retry"
+
+    def test_timeout_has_chinese_text(self):
+        assert nc.LOGIN_STATE_TEXT[nc.LOGIN_TIMEOUT]
 
     def test_every_state_has_chinese_text(self):
         for state in (
@@ -308,3 +316,175 @@ class TestDeepResearch:
 
         result = nc.deep_research("q", notebook_id=self.NOTEBOOK, runner=runner)
         assert [s["url"] for s in result["sources"]] == ["https://example.com/only-here"]
+
+
+class TestTimeoutRecovery:
+    """实测教训（2026-11-25）：本地等待超时，服务端活已经干完了。
+
+    真实现场：`research start -m deep --auto-import` 在 540s 处被本地超时打断，
+    报成 network-error、0 条源；而事后 `notebook list` 显示 notebook 已建、
+    50 条源已导入。把「等不及」误报成「没做成」，会让一次成功被记成失败。
+    """
+
+    TITLE = "中国新能源汽车市场分析"
+    NB = "e6f9d046-27f6-44c5-b399-8f7afabf3053"
+
+    def _runner(self, *, notebook_list_json: str, sources_out: str):
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
+            if args[:2] == ["notebook", "list"]:
+                return fake_result(notebook_list_json)
+            if args[:2] == ["source", "list"]:
+                return fake_result(sources_out)
+            return fake_result("", "", 1)
+
+        return runner
+
+    def test_recovers_sources_after_timeout(self):
+        runner = self._runner(
+            notebook_list_json=(
+                '[{"id": "other-id", "title": "别的笔记本", "source_count": 1},'
+                f'{{"id": "{self.NB}", "title": "{self.TITLE}", "source_count": 50}}]'
+            ),
+            sources_out="s1: https://example.com/cada\ns2: https://example.com/dfcfw\n",
+        )
+
+        result = nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
+
+        assert result["notebook_id"] == self.NB
+        assert result["source_count"] == 2
+        assert result["recovered_from_timeout"] is True
+        assert [s["url"] for s in result["sources"]] == [
+            "https://example.com/cada",
+            "https://example.com/dfcfw",
+        ]
+
+    def test_raises_when_title_cannot_be_found(self):
+        """找不回 notebook 就如实抛超时，不假装成功。"""
+        runner = self._runner(
+            notebook_list_json='[{"id": "x", "title": "完全不相干"}]',
+            sources_out="",
+        )
+
+        with pytest.raises(nc.NotebookLMCliError) as exc:
+            nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
+        assert exc.value.state == nc.LOGIN_TIMEOUT
+
+    def test_explicit_notebook_id_does_not_attempt_recovery(self):
+        """显式指定 notebook 时不按标题猜，直接抛错——猜错比报错更坏。"""
+        calls: list[list[str]] = []
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            calls.append(args)
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
+            return fake_result("")
+
+        with pytest.raises(nc.NotebookLMCliError) as exc:
+            nc.deep_research("q", notebook_id="given-id", runner=runner)
+
+        assert exc.value.state == nc.LOGIN_TIMEOUT
+        assert not any(c[:2] == ["notebook", "list"] for c in calls)
+
+    def test_find_notebook_by_title_exact_match_only(self):
+        def runner(cmd: list[str], **kwargs: Any):
+            return fake_result(
+                '[{"id": "a", "title": "前缀匹配误导项"},'
+                ' {"id": "b", "title": "目标标题"}]'
+            )
+
+        assert nc._find_notebook_by_title("目标标题", runner=runner) == "b"
+        assert nc._find_notebook_by_title("目标", runner=runner) is None
+
+
+class TestTimeoutRecovery:
+    """实测教训（2026-11-25）：本地等待超时，服务端活已经干完了。
+
+    真实现场：`research start -m deep --auto-import` 在 540s 处被本地超时打断，
+    报成 network-error、0 条源；而事后 `notebook list` 显示 notebook 已建、
+    50 条源已导入。把「等不及」误报成「没做成」，会让一次成功被记成失败。
+    """
+
+    TITLE = "中国新能源汽车市场分析"
+    NB = "e6f9d046-27f6-44c5-b399-8f7afabf3053"
+
+    def _runner(self, *, notebook_list_json: str, sources_out: str):
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
+            if args[:2] == ["notebook", "list"]:
+                return fake_result(notebook_list_json)
+            if args[:2] == ["source", "list"]:
+                return fake_result(sources_out)
+            return fake_result("", "", 1)
+
+        return runner
+
+    def test_recovers_sources_after_timeout(self):
+        runner = self._runner(
+            notebook_list_json=(
+                '[{"id": "other-id", "title": "别的笔记本", "source_count": 1},'
+                f'{{"id": "{self.NB}", "title": "{self.TITLE}", "source_count": 50}}]'
+            ),
+            sources_out="s1: https://example.com/cada\ns2: https://example.com/dfcfw\n",
+        )
+
+        result = nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
+
+        assert result["notebook_id"] == self.NB
+        assert result["source_count"] == 2
+        assert result["recovered_from_timeout"] is True
+        assert [s["url"] for s in result["sources"]] == [
+            "https://example.com/cada",
+            "https://example.com/dfcfw",
+        ]
+
+    def test_raises_when_title_cannot_be_found(self):
+        """找不回 notebook 就如实抛超时，不假装成功。"""
+        runner = self._runner(
+            notebook_list_json='[{"id": "x", "title": "完全不相干"}]',
+            sources_out="",
+        )
+
+        with pytest.raises(nc.NotebookLMCliError) as exc:
+            nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
+        assert exc.value.state == nc.LOGIN_TIMEOUT
+
+    def test_explicit_notebook_id_does_not_attempt_recovery(self):
+        """显式指定 notebook 时不按标题猜，直接抛错——猜错比报错更坏。"""
+        calls: list[list[str]] = []
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            calls.append(args)
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
+            return fake_result("")
+
+        with pytest.raises(nc.NotebookLMCliError) as exc:
+            nc.deep_research("q", notebook_id="given-id", runner=runner)
+
+        assert exc.value.state == nc.LOGIN_TIMEOUT
+        assert not any(c[:2] == ["notebook", "list"] for c in calls)
+
+    def test_find_notebook_by_title_exact_match_only(self):
+        def runner(cmd: list[str], **kwargs: Any):
+            return fake_result(
+                '[{"id": "a", "title": "前缀匹配误导项"},'
+                ' {"id": "b", "title": "目标标题"}]'
+            )
+
+        assert nc._find_notebook_by_title("目标标题", runner=runner) == "b"
+        assert nc._find_notebook_by_title("目标", runner=runner) is None
