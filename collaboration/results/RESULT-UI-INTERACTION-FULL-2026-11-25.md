@@ -154,7 +154,7 @@ await page.locator(el.sel).first().evaluate(...)
 
 等级序 `ok < warn < blind < gap`：`blind` 排在 `warn` 之后是刻意的——「有反应但可疑」比「完全没有信号」信息量大。
 
-真实数据上验过四条分支（不靠真跑 11 分钟）：
+真实数据上验过四条分支（不靠真跑一轮 9 分钟）：
 
 ```
 ① 未篡改：      added 0 gone 0 worse 0  → gate: []
@@ -254,8 +254,9 @@ npm run lint
 npm run audit:interaction                      # 四页全量（约 9 分钟）
 npm run audit:interaction:inventory            # 只枚举，不交互（约 1 分钟，不写 result.json）
 npm run audit:interaction:gate                 # 相对基线门禁（发布前跑这个，会先念一遍审批痕迹）
-npm run audit:interaction:baseline             # 纯同步收编（全 ok 时可用）
-node tests/real-machine/walkthrough-interaction-full.mjs --update-baseline --reason="…"  # 放宽时必须带理由
+npm run audit:interaction:baseline             # 纯同步收编（全 ok 时可用；会放宽时这条会被拒绝）
+# 会放宽时必须带理由 —— 经 npm 转参要加 `--`，否则 npm 会把参数吃掉：
+npm run audit:interaction:baseline -- --reason="这轮把执行按钮改成异步，失败态暂时没有可观察信号，已开 N199"
 node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单页
 ```
 
