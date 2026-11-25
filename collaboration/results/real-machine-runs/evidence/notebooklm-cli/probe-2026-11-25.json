@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-11-25T13:17:22.033909",
+  "nlm_cli_path": "/Users/raymondna/.local/bin/nlm",
+  "proxy": "http://127.0.0.1:7890",
+  "nlm_version": "nlm version 0.16.2",
+  "probes": [
+    {
+      "cmd": "nlm login --check",
+      "returncode": 2,
+      "stdout": "✗ Authentication failed: Credentials have expired.\nRun 'nlm login' to re-authenticate.\n",
+      "stderr": "",
+      "classified": "expired",
+      "failure_state": "expired"
+    },
+    {
+      "cmd": "nlm notebook list",
+      "returncode": 1,
+      "stdout": "\n✗ Authentication Error\n  Authentication expired. Run 'nlm login' in your terminal to re-authenticate. \nMCP users: the server should auto-detect the new credentials; if not, call the \nrefresh_auth tool.\n\n→ Run nlm login to re-authenticate\n\n",
+      "stderr": "",
+      "classified": "expired",
+      "failure_state": "expired"
+    },
+    {
+      "cmd": "nlm auth refresh",
+      "returncode": 1,
+      "stdout": "✗ Refresh failed: Cannot connect to the headless authentication browser on port \n9223\n\nHint: Run 'nlm login' in a desktop session to re-authenticate.\n",
+      "stderr": "",
+      "classified": "expired",
+      "failure_state": "expired"
+    }
+  ],
+  "adapter": {
+    "probe_login_state": {
+      "state": "expired",
+      "logged_in": false,
+      "text": "未登录（凭据已过期）",
+      "raw": "✗ Authentication failed: Credentials have expired.\nRun 'nlm login' to re-authenticate.",
+      "action": "relogin"
+    },
+    "health_check": false
+  },
+  "note": "三层实测均指向同一结论：cookie 在但已失效，auth refresh 的非交互续期也用不了。"
+}

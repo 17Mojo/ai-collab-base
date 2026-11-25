@@ -3712,6 +3712,71 @@
         "chrome-extension/src/background/multi-platform-executor.js"
       ],
       "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N182",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "5 条 workspace 探测类 Python 用例在本机沙箱下基线即失败（与改动无关），易被误读成自己改坏了",
+      "reader": "下次跑 `pytest tests/unit` 看到红色的人；以及要给 Python 测试结果下 commit 级结论的人。",
+      "where": [
+        "tests/unit/test_vscode_integration.py::TestVSCodeIntegration::test_get_workspace_path_returns_cwd",
+        "tests/unit/test_state_manager_v2_coverage.py::TestVSCodeIntegrationStaticMethods::test_get_workspace_path_falls_back_to_cwd_when_no_markers",
+        "tests/unit/test_state_manager_global_sync.py（3 条 temp workspace 回收用例）"
+      ],
+      "impact": "全量 `pytest tests/unit` 会有 9 条红，其中 4 条是「把 `--basetemp` 指到仓库内部」造成的假失败（工作区探测把仓库根当成 cwd），另外 5 条是基线就红。\n\n已做对照：`git stash push` 撤掉 N183 的改动后重跑，同样 5 条失败；`git stash pop` 恢复后仍是这 5 条。所以不是 N183 引入的。",
+      "fix": "未修。修法有两条：\n1. 让这些用例不依赖真实 cwd 探测（注入 workspace 根），这是测试自身的问题；\n2. 或接受「本机沙箱下 5 条恒红」，在跑全量时用 `--deselect` 排除并写明。\n\n**临时口径**：Python 全量结论记作 `3143 passed / 5 基线失败（N182）/ 1 skipped`，不要把 5 条红算进本次改动。\n\n**注意**：`--basetemp` 必须放在仓库外（如 `$HOME/...`）。放仓库内会额外多出 4 条假失败，因为这批用例靠 cwd 向上找工程标记文件，basetemp 落到仓库里就会被认成仓库根。",
+      "detail": "与 N75 同类（沙箱环境导致 Python 测试假失败），但机制不同：N75 是 sitecustomize shim 拦 mkdir，这里是 workspace 标记文件探测。"
+    },
+    {
+      "id": "N183",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "范例四被判 D0 时只审了 MCP 一条通路，没试过一直在机器上的 nlm CLI；顺带发现文档声称 REAL 抛 ConnectionError，磁盘实际返回 False",
+      "reader": "要给范例四定档的人；以及任何拿「D0 明确不验收」当结论引用的人。",
+      "where": [
+        "docs/EXAMPLE-ACCEPTANCE-MATRIX.md:71（范例四行）",
+        "docs/EXAMPLE-ACCEPTANCE-MATRIX.md:157（裁定记录）",
+        "ai_collab/integrations/notebooklm.py:37-90（`_check_mcp_health`）",
+        "ai_collab/integrations/notebooklm.py:160-207（`connect`）"
+      ],
+      "impact": "2026-11-22 的裁定写的是「REAL 通路设计上就依赖宿主注入 `builtins`，不是代码 bug 待修，属条件不备」。**这句话对 MCP 通路成立**：`hasattr(builtins, \"mcp__plugin_notebooklm__get_health\")` 在普通 Python 进程里永远为假。\n\n但裁定直接跳到「明确不验收」，没有检查另一条已经在机器上的通路：`/Users/raymondna/.local/bin/nlm`（v0.16.2）是独立可执行程序，**不需要任何宿主注入**。CLI 一装就能用，`nlm research start -m deep --auto-import` 正好就是范例四要求的深度研究。\n\n顺带查出一处文档与磁盘不符：对照表写「REAL 直接抛 `ConnectionError`」，但 `connect()` 内层 `raise` 会被外层 `except Exception` 吞掉，最终 `return False`。测试 `test_notebooklm_integration.py:90` 断言的也是 `is False`。所以文档那句是错的。",
+      "fix": "本轮已建 CLI 通路：\n- 新增 `ai_collab/integrations/notebooklm_cli.py`（登录四态 / `health_check` / `deep_research` / `list_source_urls`）\n- `NovelLMIntegration` 增加 `transport`（`mcp` / `cli` / `auto`，默认 `mcp` 保持旧行为），`connect()` 在 cli 通路下先探 CLI\n- `integration_flags.get_notebooklm_transport()` 读 `NLM_TRANSPORT`\n- 文档里「抛 ConnectionError」改为「返回 False」\n\nD0 的前提因此不成立：不是「没有通路」，而是「没试」。端到端的剩余阻塞另记 N184。",
+      "detail": "默认 transport 特意选 `mcp` 而不是 `auto`：`auto` 会在每次 `connect()` 真启一个 nlm 子进程，把一批原本 6 秒跑完的单测变成依赖网络的慢测试。要走 CLI 必须显式 `NLM_TRANSPORT=cli` 或构造参数指定。"
+    },
+    {
+      "id": "N184",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "NotebookLM 凭据已过期、保存的浏览器会话也未登录，深度研究端到端无法取证（需人工跑一次 nlm login）",
+      "reader": "要给范例四定档或引用其证据的人；以及任何看到 `health_check()==False` 就想改代码的人——这次是环境，不是代码。",
+      "where": [
+        "~/.config 下的 nlm profile（`default`，file 存储，50 条 cookie）",
+        "ai_collab/integrations/notebooklm_cli.py（`deep_research` 的前置探测）"
+      ],
+      "impact": "实测三层证据：\n\n```\nnlm login --check        → ✗ Credentials have expired\nnlm notebook list        → ✗ Authentication expired\nnlm auth refresh         → ✗ Saved browser profile 'default' is not signed in\n```\n\n即：cookie 还在但已失效，且 `auth refresh` 的非交互续期也用不了（它复用的浏览器会话本身没登录）。所以 `deep_research` 现在只能跑到「前置探测拦住」这一步，拿不到真实源 URL。\n\n**这不影响代码正确性**：`health_check()` 返回 False 正是它该做的事。缺的是端到端取证。",
+      "fix": "需要人工在桌面会话里跑一次：\n\n```bash\nnlm login\n```\n\n（Google SSO 交互，本机 `nlm doctor` 显示 Chrome 已装、headless auth 可用）。登录后 `nlm login --check` 应返回 ✓，再跑：\n\n```bash\nNLM_TRANSPORT=cli python3 -c \\\n  \"from ai_collab.integrations.notebooklm_cli import deep_research; \\\n   print(deep_research('中国新能源汽车市场分析', notebook_id='d2b04caa-257a-4aad-82b0-f58c28e0dad5'))\"\n```\n\n能拿到 `source_count > 0` 且 URL 为真实站点，范例四才能升档。",
+      "detail": "另记一个代理坑：宿主会话里带 `HTTP_PROXY=127.0.0.1:58796`（沙箱代理），对 Google 出口返回 502，裸跑 nlm 会把输出写成「Authentication failed: ... network_error: ProxyError: 502 Bad Gateway」——**同时含认证与网络两种字样**。适配层因此把网络标记判在认证标记之前，并在每次调用显式覆盖为 127.0.0.1:7890；否则会把「代理不通」误导成「该重新登录」。"
+    },
+    {
+      "id": "N185",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "「cmd | head 之后读 $?」会凭空造出一个成功退出码，把「命令失败了」误证成「命令成功但输出奇怪」",
+      "reader": "写验证脚本 / 采证据的人；尤其任何用 `... | head`、`... | tail`、`... | grep` 观察结果后又去读 `$?` 的人。",
+      "where": [
+        "本机 shell 观察方式（非仓库代码）",
+        "受影响结论曾落在：ai_collab/integrations/notebooklm_cli.py 模块注释、tests/unit/test_notebooklm_cli.py 头部、known_gaps N184、docs 两处"
+      ],
+      "impact": "本轮一度得出结论「`nlm` 失败时退出码仍是 0」。实测复核把这个结论推翻：\n\n```\nnlm login --check  >/dev/null 2>&1; echo $?   → 2\nnlm notebook list  >/dev/null 2>&1; echo $?   → 1\nnlm login --check 2>&1 | head -3 >/dev/null; echo $? → 0   ← 假象来源\n```\n\n原因是管道：`$?` 取的是管道**最后一个**命令（`head`）的状态。所以「退出码是 0」不是 nlm 的行为，是我的观察方式造出来的。\n\n危害在于它会诱导出一个错误的设计判断——「必须完全放弃退出码」，而真相只是「退出码不够用」。这两者的取舍不同。",
+      "fix": "已把该结论从 4 处引用点全部撤回并改写：\n1. `notebooklm_cli.py` 模块注释 —— 改为「退出码只说没成、不说为什么」，并留档推翻过程\n2. `tests/unit/test_notebooklm_cli.py` 头部 —— 同上\n3. `docs/EXAMPLE-ACCEPTANCE-MATRIX.md` 修订记录 —— 标注〔已推翻〕并给出真实返回码\n4. `docs/APPLICATION-EXAMPLES.md` 范例四段 —— 改写为「退出码判不出该重登还是查网络」\n\n保留的设计不变：状态一律从输出文本读。但理由从「退出码会骗人」改成「退出码信息量不足」，并保留 `returncode != 0 → unknown` 作为兜底。\n\n**做法上的修正**：采证据时不要用 `| head` 包住再读 `$?`；要么先重定向到文件再读，要么在脚本里用 `subprocess.run(...).returncode`。",
+      "detail": "这条与 N75 / N182 不同：那两条是环境导致测试红，这条是观察方式导致**结论错**。后者更危险，因为它会写进文档被后续引用。"
     }
   ]
 }

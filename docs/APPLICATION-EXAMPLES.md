@@ -371,6 +371,23 @@ $ python3 -m ai_collab.cli orchestration status   # 绑定状态 + 角色 + 命�
      不再作为待办）：REAL 依赖宿主注入 MCP，当前环境不具备，属条件不备而非代码缺陷。
      N59 收口时另查明 chatgpt / claude 卡 Cloudflare 人机验证、零 L2 回执——那是平台侧
      环境限制，与 NotebookLM REAL 通路是两回事，不能互相顶替证据。
+     〔2026-11-25 前提修正 — 重要〕上一句只对 **MCP 通路**成立。当时没检查另一条
+     已经在机器上的路：`/Users/raymondna/.local/bin/nlm`（v0.16.2）是独立可执行程序，
+     **不需要任何宿主注入**。CLI 通路现已建成（`ai_collab/integrations/notebooklm_cli.py`），
+     所以 D0 的理由不再是「没通路」，而是「凭据过期、端到端未取证」（N184）。
+     档位仍是 D0 —— 没有端到端证据就不升档。
+   - 判据函数此前**在代码里都不存在**（`health_check()` / `deep_research` 全仓 grep 为空），
+     2026-11-25 补齐，落在 `notebooklm_cli.py`：
+       health_check()            → 只有明确"已登录"才 True（失败关闭；不知道≠健康）
+       probe_login_state()       → 四态：已登录 / 凭据过期 / 网络不通 / 找不到命令
+       deep_research(query)      → nlm research start -q ... -m deep --auto-import
+                                   再 source list <id> --url 取真实源 URL
+       list_source_urls(nb_id)   → ID: URL 列表
+     〔两个实测陷阱〕① 宿主会话带沙箱代理时，裸跑输出会同时含
+     "Authentication failed" 与 "network_error: ProxyError: 502"，若先判认证关键字
+     就会把"网络不通"误判成"该重新登录"。适配层因此把网络标记判在认证标记之前。
+     ② 退出码只说"没成"、不说"为什么"：`login --check` 过期返回 2、`notebook list`
+     返回 1，判不出该"重登"还是"查网络"，所以四态必须读输出文本。
    - query_knowledge(topic, context?) → {query, response, sources, timestamp, mode}
      〔修订注〕mock 层返回固定假源（document1.pdf 等），原稿的 fragment_1/2/3
      真实片段是 REAL 通路的期望形态；`notebooklm_cache.py` 相似度缓存**不存在**
@@ -505,7 +522,7 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 | 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；4 站 4/4 @ `a9430c4`；**新主题 4 站 4/4 @ `01f3ce1`**） | `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md` §2.1：新主题 32/32 步、每站 7 次 button，四份 `.rain-scent.json` 回执；冷冻三站 adapter 保留；11 站全绿不作为验收口径 |
 | 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；**新主题按 4 站全量复跑 PASS**；历史为阶段 1 = D1 / 阶段 2-3 = D2） | 原证据 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（3 站）；新证据 `EXAMPLE2-MULTI-2026-11-22.rain-scent.json`（4 站、popup 点按、`real_chrome`、problems=[]、风格成品 9310 字，但 `mode=fallback` 模板层、净增 55 字）；成果 commit `c416261` |
 | 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证；**新主题轮已复跑**） | `RESULT-EXAMPLE3-ACK-E2E-003.md`：`completed_count=1`、审计 21/21 consistent；F2 文档缺步复现、F8 失效命令与 F9 审计解析缺陷分别登记 N84 / N82 |
-| 深度研究 | NotebookLM + 多源聚合 | **D0 明确不验收**（REAL 依赖宿主注入 MCP） | 11-22 结案，不列入验收清单；fallback / 多源聚合的组件级证据保留 |
+| 深度研究 | NotebookLM + 多源聚合 | **D0**（档位不变，但理由已改：原为「REAL 依赖宿主注入 MCP」，现为「凭据过期、端到端未取证」） | **2026-11-25 修正**：原「明确不验收」只审了 MCP 一条路，漏掉机器上已有的 `nlm` CLI（不需宿主注入）。CLI 通路已建成 + `health_check()` / `deep_research()` 已补齐（N183 closed），唯一缺一次人工 `nlm login`（N184 open）。代码侧无待办 |
 | Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入（D3 候选） | 11-18 已装四项 ON；本轮未复核宿主 `~/.claude/settings.json` |
 | Pack 管理 | 校验/评分/版本/兼容 | publish/install/upgrade 于 2026-11-05 落地实测成立 | 未变 |
 

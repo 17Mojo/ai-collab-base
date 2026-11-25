@@ -119,3 +119,34 @@ def should_use_fallback(module_name: str) -> bool:
     """
     mode = get_mode(module_name)
     return mode in (IntegrationMode.MOCK, IntegrationMode.FALLBACK)
+
+
+# ---------------------------------------------------------------------------
+# NotebookLM 传输通路选择
+# ---------------------------------------------------------------------------
+# 背景：NotebookLM 的 REAL 通路原本只有 MCP 一档，靠
+# `hasattr(builtins, "mcp__plugin_notebooklm__get_health")` 探测宿主注入的工具，
+# 普通 Python 进程里永远探测不到，所以 REAL 在设计上就走不通（范例四因此判 D0）。
+# `nlm` CLI 是独立可执行程序，不需要宿主注入，走它能绕开这个前提。
+#
+# 取值：
+#   "mcp"（默认）—— 只走 MCP，保持旧行为。默认不用 auto/cli 是因为它们会真的去
+#                    启一个 nlm 子进程，默认开启会让单测变成依赖网络的慢测试。
+#   "cli"          —— 只走 CLI；CLI 不可用时按 mode 处理（FALLBACK 退 Mock / REAL 判失败）
+#   "auto"         —— 先试 CLI，再试 MCP
+NOTEBOOKLM_TRANSPORTS = ("mcp", "cli", "auto")
+DEFAULT_NOTEBOOKLM_TRANSPORT = "mcp"
+
+
+def get_notebooklm_transport() -> str:
+    """读取 NotebookLM 传输通路（NLM_TRANSPORT 可覆盖）。
+
+    非法值直接报错，不静默降级——静默降级会让"为什么还是走 MCP"变成一个
+    查不出原因的谜。
+    """
+    value = (os.getenv("NLM_TRANSPORT") or DEFAULT_NOTEBOOKLM_TRANSPORT).strip().lower()
+    if value not in NOTEBOOKLM_TRANSPORTS:
+        raise ValueError(
+            f"Invalid NLM_TRANSPORT value: '{value}'. Valid values: {list(NOTEBOOKLM_TRANSPORTS)}"
+        )
+    return value

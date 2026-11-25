@@ -12,18 +12,28 @@ import logging
 from datetime import datetime
 from typing import Any
 
-from ..config.integration_flags import IntegrationMode, get_mode
+from ..config.integration_flags import IntegrationMode, get_mode, get_notebooklm_transport
+from . import notebooklm_cli
 
 
 class NotebookLMIntegration:
-    """NotebookLM集成类"""
+    """NotebookLM集成类
 
-    def __init__(self, notebook_id: str | None = None):
+    传输通路（transport）与运行模式（mode）是两件不同的事：
+    - mode 决定「连不上时怎么办」（MOCK 直接假数据 / FALLBACK 退 Mock / REAL 判失败）
+    - transport 决定「用哪条路去连」（cli 走 nlm 可执行程序 / mcp 走宿主注入的工具）
+
+    REAL + cli 这个组合才是范例四能真正跑起来的前提；REAL + mcp 在普通 Python
+    进程里必然失败，因为 mcp 通路靠 `hasattr(builtins, ...)` 探测宿主注入。
+    """
+
+    def __init__(self, notebook_id: str | None = None, transport: str | None = None):
         """
         初始化NotebookLM集成
 
         Args:
             notebook_id: Notebook ID（可选）
+            transport: 传输通路 "auto" / "cli" / "mcp"；None 时读 NLM_TRANSPORT
         """
         self.notebook_id = notebook_id
         self.is_connected = False
@@ -33,6 +43,39 @@ class NotebookLMIntegration:
         self._mode = get_mode("notebooklm")
         self._mock = self._mode == IntegrationMode.MOCK
         self._mock_reason = f"NotebookLM运行在{self._mode.value}模式"
+
+        self._transport = (transport or get_notebooklm_transport()).lower()
+        # 实际用上的通路，连接成功后才有值
+        self._transport_used: str | None = None
+        # 最近一次登录态探测结果（四态），便于外层如实报告"为什么没连上"
+        self.login_state: dict[str, Any] | None = None
+
+    def _check_cli_health(self) -> bool:
+        """检查 nlm CLI 通路是否可用（含登录态）。
+
+        CLI 与 MCP 的关键差别：CLI 会明确告诉你「凭据过期 / 网络不通 / 命令缺失」，
+        这三种在旧代码里都只是一个 False。这里把四态留下来供外层报告。
+        """
+        try:
+            state = notebooklm_cli.probe_login_state()
+        except Exception as e:  # 探测器自身出问题也算不可用，但不该炸掉调用方
+            self._logger.error(f"[NotebookLM] CLI 登录态探测异常: {e}")
+            self.login_state = {
+                "state": notebooklm_cli.LOGIN_UNKNOWN,
+                "logged_in": None,
+                "text": "状态未知（探测异常）",
+                "raw": str(e)[:2000],
+                "action": "check_network",
+            }
+            return False
+
+        self.login_state = state
+        if state["state"] == notebooklm_cli.LOGIN_AUTHENTICATED:
+            self._logger.info("[NotebookLM] CLI 通路可用（已登录）")
+            return True
+
+        self._logger.warning(f"[NotebookLM] CLI 通路不可用：{state['text']}")
+        return False
 
     def _check_mcp_health(self) -> bool:
         """
@@ -173,12 +216,24 @@ class NotebookLMIntegration:
 
             # 尝试真实连接
             try:
+                # 先试 CLI 通路：nlm 是独立可执行程序，不依赖宿主注入，普通进程也能用。
+                if self._transport in ("auto", "cli"):
+                    if self._check_cli_health():
+                        self._transport_used = "cli"
+                        self.is_connected = True
+                        self._logger.info("[NotebookLM] CLI通路连接成功")
+                        return True
+                    if self._transport == "cli":
+                        reason = (self.login_state or {}).get("text", "未知")
+                        raise ConnectionError(f"NotebookLM CLI 通路不可用：{reason}")
+
                 # 调用 MCP 健康检查
                 # 注意: 这里需要通过 MCP 工具调用
                 # 由于 Python 环境限制,我们使用模拟的健康检查
                 health_status = self._check_mcp_health()
 
                 if health_status:
+                    self._transport_used = "mcp"
                     self.is_connected = True
                     self._logger.info("[NotebookLM] MCP连接成功")
                     return True
