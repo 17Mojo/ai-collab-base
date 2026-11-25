@@ -1,0 +1,341 @@
+{
+  "generatedAt": "2026-11-25T00:04:26.913Z",
+  "platform": "yiyan",
+  "platformUrl": "https://yiyan.baidu.com/",
+  "packId": "xiaohongshu-knowledge-creator",
+  "packIdSource": {
+    "id": "xiaohongshu-knowledge-creator",
+    "source": "metadata.pack_id",
+    "path": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json"
+  },
+  "packPath": "/Users/raymondna/Documents/AI-collab/ai-collab-base/packs/examples/xiaohongshu_knowledge_creator.json",
+  "packVariant": "as-is",
+  "platformPolicy": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "input": {
+    "topic": "视频工作流框架构建和常见通病治理",
+    "target_audience_level": "普通上班族"
+  },
+  "tabIdUsed": 1785715269,
+  "delivery": "precise",
+  "sendPath": {
+    "status": "captured",
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false,
+    "at": "2026-11-25T00:04:03.864Z",
+    "ageMs": 23049,
+    "belongsToThisRun": true,
+    "tally": {
+      "button": 7,
+      "enter": 0,
+      "total": 7,
+      "since": "2026-11-25T00:02:30.364Z",
+      "sinceAgeMs": 116549,
+      "expectedSends": 7,
+      "matchesExpected": true
+    },
+    "serverError": null,
+    "serverErrors": []
+  },
+  "exec": {
+    "success": true,
+    "result": {
+      "packId": "xiaohongshu-knowledge-creator",
+      "input": {
+        "topic": "视频工作流框架构建和常见通病治理",
+        "target_audience_level": "普通上班族"
+      },
+      "runtime_overrides": {},
+      "targetTabId": 1785715269,
+      "startTime": 1795564950049,
+      "status": "completed",
+      "steps": [
+        {
+          "id": "step_1_topic",
+          "name": "选题确认",
+          "type": "local",
+          "startTime": 1795564950049,
+          "success": true,
+          "output": {
+            "topic": "视频工作流框架构建和常见通病治理",
+            "target_audience_level": "普通上班族"
+          },
+          "error": null,
+          "delivery": null,
+          "endTime": 1795564950049,
+          "duration": 0
+        },
+        {
+          "id": "step_2_hook",
+          "name": "结论提炼",
+          "type": "analysis",
+          "startTime": 1795564950049,
+          "success": true,
+          "output": "你搭流程时最容易卡在“工具全用上”却没把剪辑、字幕、分发的节点对齐，最后反而比纯手动出片还慢。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795564962896,
+          "duration": 12847
+        },
+        {
+          "id": "step_3_explain",
+          "name": "人话翻译",
+          "type": "generation",
+          "startTime": 1795564962896,
+          "success": true,
+          "output": "你搭流程时最容易卡在“工具全用上”却没把剪辑、字幕、分发的节点对齐，最后反而比纯手动出片还慢。\n你可以先把整个出片流程，类比成奶茶店的出餐线：剪素材是煮茶加配料，加字幕是贴杯贴，分发到各个平台是打包外送，所谓节点对齐，就是每一步做完的东西，刚好能直接递到下一个人手里，不用中间反复拆包改格式。\n很多人治通病的第一步就错了：不是先把所有好用的工具全装上，而是先盯着你现在最耗时间的那个环节改，比如你每次导出字幕都要手动改半小时，就先把“剪完自动出可直接编辑的字幕文件”这一个小环节顺通，别上来就动整条线。\n最后你会发现，真正好用的视频工作流，根本不是堆出来的精密流水线，而是像你平时顺手整理的工位：剪刀、便签、U盘全放在伸手就能碰到的位置，没有多余的步骤，每一步做完都能直接往下走，不会半路停下来找东西。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795564982694,
+          "duration": 19798
+        },
+        {
+          "id": "step_4_scene",
+          "name": "场景化表达",
+          "type": "generation",
+          "startTime": 1795564982694,
+          "success": true,
+          "output": "做短视频的内容运营，每次剪完片要挨个改字幕、调不同平台的分辨率，用它把剪辑、字幕、分发的节点对齐，省掉反复导出调整的无效时间。\n刚起步的个人博主，跟风装了七八个剪辑辅助工具反而越做越乱，用它梳理清楚只留必要环节，不用在没用的功能上耗精力。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795564996064,
+          "duration": 13370
+        },
+        {
+          "id": "step_5_boundary",
+          "name": "边界标注",
+          "type": "generation",
+          "startTime": 1795564996065,
+          "success": true,
+          "output": "你可以先看看自己是不是每周至少要产出3条以上短视频、长期卡在剪辑字幕分发反复返工的内容运营或个人博主，这类人用这套方法能明显减少内耗；如果你只是偶尔拍一条日常随剪、拍完直接随手发的用户，这套框架反而会给你添多余步骤。目前这套方法在跨工具的节点自动对齐、不同软件之间的内容无缝衔接上还不成熟，不能直接替代你所有的手动校验环节，也不是能一键解决所有出片问题的万能方案。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795565011957,
+          "duration": 15892
+        },
+        {
+          "id": "step_6_takeaway",
+          "name": "可带走内容",
+          "type": "generation",
+          "startTime": 1795565011957,
+          "success": true,
+          "output": "你现在就能拿出最近一次出片的操作记录，用1分钟圈出整个流程里“停下来等文件导出、反复改格式、重复核对字幕”的环节，只挑其中耗时最长的那一个，今天就先把这一个环节改成“做完直接能进下一步”的状态，不用动整条流程线。",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795565025349,
+          "duration": 13392
+        },
+        {
+          "id": "step_7_visual",
+          "name": "图片内容生成",
+          "type": "generation",
+          "startTime": 1795565025349,
+          "success": true,
+          "output": "工具全用上，出片反而更慢\n视频工作流=奶茶店出餐线\n剪素材→煮茶加配料\n加字幕→贴杯贴\n分发→打包外送\n节点对齐=每一步做完直接递到下一环，不用反复拆包改格式\n别上来就装完全部工具\n先揪出你最耗时间的那一个环节\n比如每次手动改半小时字幕\n先把“剪完自动出可直接编辑的字幕文件”这一件事理顺\n好用的工作流不是堆出来的精密流水线\n而是你顺手整理好的工位\n剪刀、便签、U盘伸手就能够到\n没有多余步骤，每一步做完直接往下走\n1分钟就能上手的小动作\n翻出最近一次出片的操作记录\n圈出反复导出、改格式、核对字幕的环节\n只挑耗时最长的那一个，今天先把它改成“做完直接进下一步”\n记住这3点就够了\n别堆工具、先对齐节点、只改最耗时的一环\n你现在卡在视频工作流的哪个环节？评论区说出来帮你捋顺",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795565043264,
+          "duration": 17915
+        },
+        {
+          "id": "step_8_output",
+          "name": "整合输出",
+          "type": "fusion",
+          "startTime": 1795565043264,
+          "success": true,
+          "output": "你搭流程时最容易卡在“工具全用上”却没把剪辑、字幕、分发的节点对齐，最后反而比纯手动出片还慢。\n你可以把整个出片流程类比成奶茶店的出餐线：剪素材是煮茶加配料，加字幕是贴杯贴，分发到各个平台是打包外送，所谓节点对齐，就是每一步做完的东西，刚好能直接递到下一个人手里，不用中间反复拆包改格式。\n很多人治工作流通病的第一步就错了：不是先把所有好用的工具全装上，而是先盯着你现在最耗时间的那个环节改，比如你每次导出字幕都要手动改半小时，就先把“剪完自动出可直接编辑的字幕文件”这一个小环节顺通，别上来就动整条线。\n最后你会发现，真正好用的视频工作流，根本不是堆出来的精密流水线，而是像你平时顺手整理的工位：剪刀、便签、U盘全放在伸手就能碰到的位置，没有多余的步骤，每一步做完都能直接往下走，不会半路停下来找东西。\n做短视频的内容运营，每次剪完片要挨个改字幕、调不同平台的分辨率，用这套思路把剪辑、字幕、分发的节点对齐，就能省掉反复导出调整的无效时间；刚起步的个人博主，跟风装了七八个剪辑辅助工具反而越做越乱，用它梳理清楚只留必要环节，也不用在没用的功能上耗精力。\n你可以先看看自己是不是每周至少要产出3条以上短视频、长期卡在剪辑字幕分发反复返工的内容运营或个人博主，这类人用这套方法能明显减少内耗；如果你只是偶尔拍一条日常随剪、拍完直接随手发的用户，这套框架反而会给你添多余步骤。目前这套方法在跨工具的节点自动对齐、不同软件之间的内容无缝衔接上还不成熟，不能直接替代你所有的手动校验环节，也不是能一键解决所有出片问题的万能方案。\n你现在就能拿出最近一次出片的操作记录，用1分钟圈出整个流程里“停下来等文件导出、反复改格式、重复核对字幕”的环节，只挑其中耗时最长的那一个，今天就先把这一个环节改成“做完直接能进下一步”的状态，不用动整条流程线。\n你平时出片时最卡的那一步，是改字幕还是反复调不同平台的分辨率？",
+          "error": null,
+          "delivery": "precise",
+          "endTime": 1795565066901,
+          "duration": 23637
+        }
+      ],
+      "output": {
+        "topic_info": {
+          "topic": "视频工作流框架构建和常见通病治理",
+          "target_audience_level": "普通上班族"
+        },
+        "hook_statement": "你搭流程时最容易卡在“工具全用上”却没把剪辑、字幕、分发的节点对齐，最后反而比纯手动出片还慢。",
+        "explanation_text": "你搭流程时最容易卡在“工具全用上”却没把剪辑、字幕、分发的节点对齐，最后反而比纯手动出片还慢。\n你可以先把整个出片流程，类比成奶茶店的出餐线：剪素材是煮茶加配料，加字幕是贴杯贴，分发到各个平台是打包外送，所谓节点对齐，就是每一步做完的东西，刚好能直接递到下一个人手里，不用中间反复拆包改格式。\n很多人治通病的第一步就错了：不是先把所有好用的工具全装上，而是先盯着你现在最耗时间的那个环节改，比如你每次导出字幕都要手动改半小时，就先把“剪完自动出可直接编辑的字幕文件”这一个小环节顺通，别上来就动整条线。\n最后你会发现，真正好用的视频工作流，根本不是堆出来的精密流水线，而是像你平时顺手整理的工位：剪刀、便签、U盘全放在伸手就能碰到的位置，没有多余的步骤，每一步做完都能直接往下走，不会半路停下来找东西。",
+        "use_cases": "做短视频的内容运营，每次剪完片要挨个改字幕、调不同平台的分辨率，用它把剪辑、字幕、分发的节点对齐，省掉反复导出调整的无效时间。\n刚起步的个人博主，跟风装了七八个剪辑辅助工具反而越做越乱，用它梳理清楚只留必要环节，不用在没用的功能上耗精力。",
+        "boundary_notes": "你可以先看看自己是不是每周至少要产出3条以上短视频、长期卡在剪辑字幕分发反复返工的内容运营或个人博主，这类人用这套方法能明显减少内耗；如果你只是偶尔拍一条日常随剪、拍完直接随手发的用户，这套框架反而会给你添多余步骤。目前这套方法在跨工具的节点自动对齐、不同软件之间的内容无缝衔接上还不成熟，不能直接替代你所有的手动校验环节，也不是能一键解决所有出片问题的万能方案。",
+        "takeaway_content": "你现在就能拿出最近一次出片的操作记录，用1分钟圈出整个流程里“停下来等文件导出、反复改格式、重复核对字幕”的环节，只挑其中耗时最长的那一个，今天就先把这一个环节改成“做完直接能进下一步”的状态，不用动整条流程线。",
+        "visual_content": "工具全用上，出片反而更慢\n视频工作流=奶茶店出餐线\n剪素材→煮茶加配料\n加字幕→贴杯贴\n分发→打包外送\n节点对齐=每一步做完直接递到下一环，不用反复拆包改格式\n别上来就装完全部工具\n先揪出你最耗时间的那一个环节\n比如每次手动改半小时字幕\n先把“剪完自动出可直接编辑的字幕文件”这一件事理顺\n好用的工作流不是堆出来的精密流水线\n而是你顺手整理好的工位\n剪刀、便签、U盘伸手就能够到\n没有多余步骤，每一步做完直接往下走\n1分钟就能上手的小动作\n翻出最近一次出片的操作记录\n圈出反复导出、改格式、核对字幕的环节\n只挑耗时最长的那一个，今天先把它改成“做完直接进下一步”\n记住这3点就够了\n别堆工具、先对齐节点、只改最耗时的一环\n你现在卡在视频工作流的哪个环节？评论区说出来帮你捋顺",
+        "final_content": "你搭流程时最容易卡在“工具全用上”却没把剪辑、字幕、分发的节点对齐，最后反而比纯手动出片还慢。\n你可以把整个出片流程类比成奶茶店的出餐线：剪素材是煮茶加配料，加字幕是贴杯贴，分发到各个平台是打包外送，所谓节点对齐，就是每一步做完的东西，刚好能直接递到下一个人手里，不用中间反复拆包改格式。\n很多人治工作流通病的第一步就错了：不是先把所有好用的工具全装上，而是先盯着你现在最耗时间的那个环节改，比如你每次导出字幕都要手动改半小时，就先把“剪完自动出可直接编辑的字幕文件”这一个小环节顺通，别上来就动整条线。\n最后你会发现，真正好用的视频工作流，根本不是堆出来的精密流水线，而是像你平时顺手整理的工位：剪刀、便签、U盘全放在伸手就能碰到的位置，没有多余的步骤，每一步做完都能直接往下走，不会半路停下来找东西。\n做短视频的内容运营，每次剪完片要挨个改字幕、调不同平台的分辨率，用这套思路把剪辑、字幕、分发的节点对齐，就能省掉反复导出调整的无效时间；刚起步的个人博主，跟风装了七八个剪辑辅助工具反而越做越乱，用它梳理清楚只留必要环节，也不用在没用的功能上耗精力。\n你可以先看看自己是不是每周至少要产出3条以上短视频、长期卡在剪辑字幕分发反复返工的内容运营或个人博主，这类人用这套方法能明显减少内耗；如果你只是偶尔拍一条日常随剪、拍完直接随手发的用户，这套框架反而会给你添多余步骤。目前这套方法在跨工具的节点自动对齐、不同软件之间的内容无缝衔接上还不成熟，不能直接替代你所有的手动校验环节，也不是能一键解决所有出片问题的万能方案。\n你现在就能拿出最近一次出片的操作记录，用1分钟圈出整个流程里“停下来等文件导出、反复改格式、重复核对字幕”的环节，只挑其中耗时最长的那一个，今天就先把这一个环节改成“做完直接能进下一步”的状态，不用动整条流程线。\n你平时出片时最卡的那一步，是改字幕还是反复调不同平台的分辨率？"
+      },
+      "errors": [],
+      "extractedData": {},
+      "sessionResets": [
+        {
+          "stepId": "step_8_output",
+          "mode": "prefer",
+          "available": true,
+          "strategy": "adapter-selector",
+          "messageCountBefore": 6,
+          "messageCountAfter": 0,
+          "durationMs": 322
+        }
+      ],
+      "stepIndex": {},
+      "endTime": 1795565066901,
+      "duration": 116852
+    }
+  },
+  "credentialFingerprint": {
+    "ok": true,
+    "total": 65,
+    "sessionCount": 0,
+    "byHost": {
+      ".baidu.com": 7,
+      ".apollo.auto": 1,
+      ".yoojia.com": 1,
+      ".passport.baidu.com": 12,
+      ".hm.baidu.com": 1,
+      ".meituan.com": 9,
+      ".longcat.chat": 3,
+      "longcat.chat": 2,
+      "www.kimi.com": 3,
+      "account.stepfun.com": 3,
+      "studio.stepfun.com": 3,
+      "chat.stepfun.com": 3,
+      ".www.kimi.com": 1,
+      ".stepfun.com": 1,
+      "chatglm.cn": 4,
+      ".tencent.com": 9,
+      "chat.deepseek.com": 1,
+      "agentmore.chatglm.cn": 1
+    },
+    "byName": {
+      "BDUSS": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z",
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2026-12-21T07:21:42.684Z",
+          "2027-11-21T07:21:39.838Z",
+          "2027-12-26T07:21:39.423Z"
+        ],
+        "persistent": true,
+        "httpOnlyCount": 2
+      },
+      "Oasis-Token": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:37:09.461Z",
+          "2026-11-21T15:55:47.046Z",
+          "2026-11-23T22:29:00.943Z"
+        ],
+        "expiresAt": [
+          "2027-08-25T03:50:40.943Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true,
+        "httpOnlyCount": 3
+      },
+      "Oasis-Webid": {
+        "count": 3,
+        "createdAt": [
+          "2026-11-21T08:24:41.398Z",
+          "2026-11-21T08:36:43.340Z",
+          "2026-11-21T15:45:46.812Z"
+        ],
+        "expiresAt": [
+          "2027-08-25T03:50:40.943Z",
+          "2027-09-17T08:37:09.461Z",
+          "2027-09-17T15:55:47.046Z"
+        ],
+        "persistent": true,
+        "httpOnlyCount": 3
+      },
+      "chatglm_refresh_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-05-23T10:43:49.000Z"
+        ],
+        "persistent": true,
+        "httpOnlyCount": 0
+      },
+      "chatglm_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-24T10:43:49.700Z"
+        ],
+        "expiresAt": [
+          "2026-12-24T10:43:49.000Z"
+        ],
+        "persistent": true,
+        "httpOnlyCount": 0
+      },
+      "hy_token": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-24T10:43:44.661Z"
+        ],
+        "expiresAt": [
+          "2027-01-23T10:43:44.704Z"
+        ],
+        "persistent": true,
+        "httpOnlyCount": 1
+      },
+      "hy_user": {
+        "count": 1,
+        "createdAt": [
+          "2026-11-21T08:24:39.835Z"
+        ],
+        "expiresAt": [
+          "2027-01-23T10:43:44.704Z"
+        ],
+        "persistent": true,
+        "httpOnlyCount": 0
+      }
+    },
+    "credHosts": [
+      ".baidu.com",
+      ".apollo.auto",
+      ".yoojia.com",
+      ".passport.baidu.com",
+      ".hm.baidu.com",
+      ".meituan.com",
+      ".longcat.chat",
+      "longcat.chat",
+      "www.kimi.com",
+      "account.stepfun.com",
+      "studio.stepfun.com",
+      "chat.stepfun.com",
+      ".www.kimi.com",
+      ".stepfun.com",
+      "chatglm.cn",
+      ".tencent.com",
+      "chat.deepseek.com",
+      "agentmore.chatglm.cn"
+    ],
+    "credCreatedSpanMs": 315355765,
+    "bulkRewriteSuspected": false,
+    "note": "只读 name/domain/时刻，**绝不读 value**；is_guest 需浏览器内读 document.cookie"
+  },
+  "credentialLive": {
+    "present": [],
+    "storagePresent": [],
+    "chatglmToken": {
+      "present": false,
+      "isGuest": null,
+      "hasGuestField": false,
+      "type": null,
+      "iat": null
+    },
+    "note": "is_guest=true ⇒ 同名覆盖成游客版 token；false/无字段 ⇒ 真凭据；null ⇒ 拿不到（没登录/读不到/不是 JWT），不可分辨"
+  }
+}

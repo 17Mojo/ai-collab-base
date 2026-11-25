@@ -71,16 +71,55 @@ def test_verify_consensus_short_content(engine):
     assert "不足" in out
 
 
-def test_verify_consensus_uncertainty_detected(engine):
-    long = "x" * 100 + " 不确定"
-    out = engine._verify_consensus(long)
+# ⚠️ 2026-11-25（N165）：下面两条原来断言的是「正文含关键词 ⇒ 整篇兜底」，
+#    那是把 bug 写成了规格。实测 6779 字真实共识因为正文提到「规格错误」被整篇丢弃，
+#    成品只剩 73 字模板。判据现已改为「只否决极短且含错误信号的输入」，
+#    所以这两条改成守**新的**契约，并补一条守住「长文不许被关键词否决」。
+
+
+def test_verify_consensus_short_error_text_is_replaced(engine):
+    """短（≥50 字的长度下限之后）+ 含错误信号 ⇒ 认为是 provider 故障串，兜底。
+
+    ⚠️ 样本必须长过 50 字：比 50 还短会先命中「共识内容不足」那条，测不到这一支。
+    第一版样本写了 17 字，就是这么被第一条分支接走的。
+    """
+    text = (
+        "请求失败：上游返回错误 500，服务端内部异常，本次未取得任何有效回复。"
+        "所有 provider 均调用失败，重试三次后仍然超时，请检查网络或稍后重试。"
+    )
+    assert 50 <= len(text) < engine.SHORT_ERROR_MAX_CHARS, "样本长度必须落在本分支的可达区间"
+    out = engine._verify_consensus(text)
     assert "不确定" in out
 
 
-def test_verify_consensus_error_detected(engine):
-    long = "x" * 100 + " 错误"
-    out = engine._verify_consensus(long)
-    assert "不确定" in out
+def test_verify_consensus_short_uncertainty_text_is_replaced(engine):
+    text = (
+        "结果不确定：可能是服务端超时，导致本次没有任何一个 provider 返回有效内容。"
+        "建议稍后重试，或先检查网络与账号状态，再重新发起一次多平台查询。"
+    )
+    assert 50 <= len(text) < engine.SHORT_ERROR_MAX_CHARS
+    assert "不确定" in engine._verify_consensus(text)
+
+
+def test_verify_consensus_long_text_with_error_words_is_kept(engine):
+    """★ N165 回归锚：长文里出现「错误 / 不确定」是论述内容，不是故障信号。
+
+    这条用真机回执里那段真实文字（6779 字共识的开头），因为造出来的假数据
+    很容易不触发旧判据 —— 而这条判据恰恰是被**真实文本**打穿的。
+    """
+    real = (
+        "构建视频工作流的核心目标，是把「创意决策」和「机械执行」彻底分离，让返工只发生在纸面上，"
+        "而不发生在时间线上。框架分五层：策略层明确目标受众、平台规则与转化目标，产出《视频策略单》；"
+        "脚本层把策略翻译成分镜与口播稿；拍摄层按分镜取素材；剪辑层按节奏表组装；分发层做多尺寸导出与数据回收。"
+        "返工高发区集中在策略与脚本之间：目标模糊会导致全片推翻，规格错误会导致素材白拍，无复盘会导致重复踩坑。"
+        "核心原则是越上游的层修改成本越低，越下游成本指数级上升，因此所有「不确定」都应在 L2 之前解决。"
+        "通病一：开头留不住人，前 3 秒没有给出「为什么值得看」的信息差；"
+        "通病二：剪辑节奏断层，画面切换与信息密度不同步；"
+        "通病三：工具链割裂，素材与工程文件散落在不同工具里，改一版要重走全流程。"
+    )
+    assert len(real) > engine.SHORT_ERROR_MAX_CHARS, "样本必须长到足以越过「极短」判据"
+    assert "错误" in real and "不确定" in real, "样本必须同时含旧判据的两个关键词"
+    assert engine._verify_consensus(real) == real
 
 
 def test_verify_consensus_clean_returns_input(engine):

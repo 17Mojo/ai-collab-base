@@ -49,6 +49,13 @@ class AIProvider:
 class ConsensusEngine:
     """通识生成引擎"""
 
+    #: 含这些信号且**极短**的共识，判为 provider 故障串（N165）。
+    #: ⚠️ 只在「整篇很短」时才用，不要单独拿去否决长文 —— 那正是 N165。
+    ERROR_SIGNALS = ("错误", "不确定", "失败", "超时", "timeout", "error")
+
+    #: 「极短」的上界：兜底文案 18 字，provider 错误串几十字，真实共识数千字。
+    SHORT_ERROR_MAX_CHARS = 200
+
     def __init__(self):
         # 可插拔 provider 配置
         self.providers: dict[str, AIProvider] = {
@@ -369,10 +376,37 @@ class ConsensusEngine:
         return "\n\n".join(response["response"] for response in responses)
 
     def _verify_consensus(self, consensus: str) -> str:
-        """基础验证"""
+        """校验共识文本 —— **只否决「整篇就是一句错误信号」的输入**。
+
+        ## 2026-11-25（N165）：旧判据把好内容判成了坏内容
+
+        旧实现是「正文里出现『错误』或『不确定』就整篇作废」：:
+
+            if "错误" in consensus or "不确定" in consensus:
+                return "共识内容存在不确定性，需要进一步验证"
+
+        实测（范例二真机重跑，4 站真实回复）：拼接后的共识 **6779 字**，
+        因为正文第 353 字有「规格错误」、第 405 字有「所有『不确定』都应在 L2 之前解决」，
+        整篇被替换成 18 字兜底 ⇒ 风格注入后成品只剩 73 字模板句。
+
+        **子串命中 ≠ 整篇无效。** 讨论「通病 / 错误 / 不确定性」这类话题，
+        正文必然出现这些词 —— 话题本身决定了它。11-22 那轮没触发，是因为
+        主题是「雨后空气气味」，不是判据对。
+
+        ## 现在的判据
+
+        - 太短 ⇒ 真的不足，兜底；
+        - **极短且含错误信号** ⇒ 认为是 provider 故障串，兜底；
+        - 其余一律原样返回 —— 长文里的「错误」是论述内容，不是故障信号。
+        """
         if len(consensus) < 50:
             return "共识内容不足，需要更多信息"
-        if "错误" in consensus or "不确定" in consensus:
+        # 兜底只留给「整篇几乎就是一句错误信息」的形态。200 字的界线：
+        # 兜底文案本身 18 字，provider 的错误串通常几十字；而真实共识动辄数千字。
+        stripped = consensus.strip()
+        if len(stripped) < self.SHORT_ERROR_MAX_CHARS and any(
+            w in stripped for w in self.ERROR_SIGNALS
+        ):
             return "共识内容存在不确定性，需要进一步验证"
         return consensus
 
