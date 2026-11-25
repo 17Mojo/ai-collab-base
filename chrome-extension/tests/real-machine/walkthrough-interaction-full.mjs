@@ -34,16 +34,33 @@
  * 4. 每个元素动完**重置 storage + 重载回到同一状态**，避免上一条污染下一条；
  * 5. 结束时对比 storage 快照，差异写入报告。
  *
+ * ## 跨轮基线：门禁判的是「有没有变差」，不是「这轮绿不绿」
+ *
+ * 绝对结论里必然有 `blind`（幂等按钮就长这样），把它当红灯会让门禁永远是红的，
+ * 然后所有人学会忽略它 —— 那比没有门禁更糟。所以：
+ *
+ * | 模式 | 做什么 | 何时用 |
+ * |---|---|---|
+ * | （默认） | 跑完与 `baseline.json` 比对并打印 diff | 日常看结果 |
+ * | `--gate` | 有变差 / 元素消失 / 新增非 ok ⇒ 退出码 1 | 发布前、打 tag 前 |
+ * | `--update-baseline` | 把这轮结果收编为新基线（只覆盖本次跑过的状态） | 人判读完 diff 之后 |
+ *
+ * ⚠️ 元素键含「元素名」，改了选择器或文案会显示成「消失 + 新增」—— 那是**提醒人看一眼**，
+ * 不是 bug。判据实现在 `interaction-baseline.mjs`，有独立单测。
+ *
  * 用法：
- *   node tests/real-machine/walkthrough-interaction-full.mjs                  # 四页全跑
- *   node tests/real-machine/walkthrough-interaction-full.mjs --page=popup     # 只跑一页
- *   node tests/real-machine/walkthrough-interaction-full.mjs --inventory      # 只枚举不交互
+ *   node tests/real-machine/walkthrough-interaction-full.mjs                    # 四页全跑
+ *   node tests/real-machine/walkthrough-interaction-full.mjs --page=popup       # 只跑一页
+ *   node tests/real-machine/walkthrough-interaction-full.mjs --inventory        # 只枚举不交互
+ *   node tests/real-machine/walkthrough-interaction-full.mjs --gate             # 相对基线门禁
+ *   node tests/real-machine/walkthrough-interaction-full.mjs --update-baseline  # 收编基线
  */
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 import { stubStyleApiOn } from "./style-api-stub.mjs";
+import { diffBaseline, gateViolations } from "./interaction-baseline.mjs";
 
 const ARGS = process.argv.slice(2);
 const INVENTORY_ONLY = ARGS.includes("--inventory");
@@ -847,6 +864,21 @@ async function actOn(page, el) {
   }
 }
 
+/**
+ * 关页面，但**不许它无限等**。
+ *
+ * 只加了一个上限，不是特效药。诚实的记录：那 2 分钟的 30s×4 是
+ * `selfChanged` 的 `locator.evaluate()` 在等一个**已经被导航换掉**的元素，
+ * 不是 `close()` 的锅（隔离实测 `close()` 只要 31ms，第一次修错了对象）。
+ * 保留它是因为清理路径里既有自己开的页、也有外站新开的页，
+ * 任何一页卡住都会把整轮时间拖长，而这里没有理由等。
+ *
+ * 超时后 `close()` 仍在后台继续，页面不会泄漏（下一条的清理还会再兜一次）。
+ */
+const closeQuietly = async (p) => {
+  await Promise.race([p.close().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+};
+
 /* ───────── 跑一个状态里的所有元素 ───────── */
 async function runState(pageKey, state) {
   const probe = await openState(pageKey, state);
@@ -867,12 +899,16 @@ async function runState(pageKey, state) {
     const t0 = Date.now();
     const opened = await openState(pageKey, state);
     const page = opened.page;
+    // 分段计时：只有总耗时才看不出「31s 花在哪」——本轮就撞到过
+    // `backBtn` 报 31s，而隔离环境里它只要 280ms（click 92 / snapshot 4 / close 31）。
+    const tOpen = Date.now() - t0;
+    let tAct = 0;
     let verdict = "ok";
     let actual = "";
     // 这一轮的状态没到 ⇒ 不是元素的责任（多半是上一个元素真的改了数据，
     // 而 reseed 之后某些初始化是异步的）。单独记一类，别混进 gap。
     if (!opened.ready) {
-      await page.close().catch(() => {});
+      await closeQuietly(page);
       const label = el.id || el.testid || el.label || el.text || el.sel;
       rec(pageKey, state.name, label, `${el.tag}${el.type ? `[${el.type}]` : ""}`, "有可观察副作用", `本轮状态未达成（${state.expect}），未点击`, "warn");
       console.log(`  ! ${label} — 本轮状态未达成，跳过 [${Date.now() - t0}ms]`);
@@ -880,6 +916,7 @@ async function runState(pageKey, state) {
     }
     let before = null;
     let alreadyActive = false;
+    let tSnap = 0;
     try {
       before = await snapshot(page);
       // 点击前就已在目标态（已选中的 radio / 已勾上的 checkbox / 已选中的卡片）：
@@ -897,28 +934,44 @@ async function runState(pageKey, state) {
       const pagesBefore = context.pages().length;
       const fcBefore = page.__fcCount;
       const acted = await actOn(page, el);
+      tAct = Date.now() - t0;
       await page.waitForTimeout(150);
       const after = await snapshot(page);
+      tSnap = Date.now() - t0;
       const changed = diffSnap(before, after);
       const dialogs = await page.evaluate(() => window.__dialogs || []);
       const openedTabs = context.pages().length - pagesBefore;
       const openedChooser = page.__fcCount - fcBefore;
       // 元素自身的状态变化（勾选 / 输入）也算副作用，且比整页摘要更直接
-      const selfChanged = await page
-        .locator(el.sel)
-        .first()
-        .evaluate((n, prev) => {
-          const now = n.type === "checkbox" || n.type === "radio" ? String(!!n.checked) : String(n.value ?? "");
-          return now !== prev;
-        }, el.checked !== null ? String(el.checked) : String(el.value ?? ""))
-        .catch(() => false);
+      // ⚠️ 这里**不能**用 `page.locator(el.sel).first().evaluate(...)`。
+      //  locator 会**等到元素出现**，默认超时 30s —— 而「点了会导航」的按钮
+      //  （`backBtn` 走 `chrome.tabs.update` 换掉整个文档）在新页面上根本没有原名元素，
+      //  于是每条都白等 30s。实测 2026-11-25：4 个 `backBtn` 吃掉全量 11 分钟里的 2 分钟，
+      //  分段计时显示 `收尾=30037ms`，一度以为是 `page.close()` 的锅（它其实只要 31ms）。
+      //  改成 `page.evaluate` + `querySelector`：**查到就查，查不到立刻返回 gone**。
+      const selfNow = await page
+        .evaluate((sel) => {
+          const n = document.querySelector(sel);
+          if (!n) return "gone";
+          return n.type === "checkbox" || n.type === "radio" ? String(!!n.checked) : String(n.value ?? "");
+        }, el.sel)
+        .catch(() => "gone");
+      const selfPrev = el.checked !== null ? String(el.checked) : String(el.value ?? "");
+      // 元素随导航消失不是「没变化」，是「页面整个换了」—— 也算有反应，别记成 gap
+      const selfChanged = selfNow === "gone" ? false : selfNow !== selfPrev;
+      const selfGone = selfNow === "gone";
 
       // 「有意义的快照字段变了」——消息/URL/DOM 计数另有专门的表达方式，
       // 混进 `变化：` 里会把「只跳了个转」说成「页面变了」。
       const meaningful = changed.filter((k) => !["msgSeq", "msgLast", "mut", "mutWhat", "url"].includes(k));
       const mutDelta = (after.mut ?? 0) - (before.mut ?? 0);
       const hasSignal =
-        meaningful.length > 0 || changed.includes("msgSeq") || selfChanged || openedTabs > 0 || openedChooser > 0;
+        meaningful.length > 0 ||
+        changed.includes("msgSeq") ||
+        selfChanged ||
+        selfGone ||
+        openedTabs > 0 ||
+        openedChooser > 0;
 
       if (acted.skipped) {
         verdict = "warn";
@@ -935,6 +988,7 @@ async function runState(pageKey, state) {
           parts.push(`发消息 ${before.msgSeq}→${after.msgSeq}${to !== from ? `（${to}）` : ""}`);
         }
         if (selfChanged) parts.push("自身状态已变");
+        if (selfGone && changed.includes("url")) parts.push("原元素随跳转消失");
         if (openedTabs > 0) parts.push(`新开 ${openedTabs} 个标签页`);
         if (openedChooser > 0) parts.push("弹出文件选择器并选入文件");
         if (!parts.length && changed.includes("url")) parts.push("只发生跳转");
@@ -968,14 +1022,14 @@ async function runState(pageKey, state) {
       verdict = /closed|Target page/i.test(msg) ? "warn" : "gap";
       actual = `动作抛错：${msg}`;
     } finally {
-      await page.close().catch(() => {});
+      await closeQuietly(page);
       // 点「打开风格编辑器 / 打开 Pack 编辑器 / 打开平台」会 chrome.tabs.create 新标签，
       // 不清理就会越积越多（实测：settings 页跑到 7 分钟还没完，全是游离页在抢资源）。
       // ⚠️ 必须放过常驻的 seeder —— 它也是 context.pages() 里的一员，
       // 按索引 slice(1) 清理会把它当游离页关掉，之后每次 reseed 都报 Target closed。
       for (const extra of context.pages()) {
         if (extra === seeder || extra === page || extra.isClosed()) continue;
-        await extra.close().catch(() => {});
+        await closeQuietly(extra);
       }
     }
 
@@ -983,6 +1037,12 @@ async function runState(pageKey, state) {
     const ms = Date.now() - t0;
     const mark = verdict === "ok" ? "✓" : verdict === "warn" ? "!" : verdict === "blind" ? "?" : "✗";
     console.log(`  ${mark} ${label} — ${actual.slice(0, 90)} [${ms}ms]`);
+    if (ms > 5000) {
+      // 超过 5s 就把钱花在哪说清楚，否则「某个元素慢」永远只是一句抱怨
+      console.log(
+        `     ⏱ 开页=${tOpen}ms 动作=${tAct ? tAct - tOpen : "?"}ms 快照=${tSnap ? tSnap - tAct : "?"}ms 收尾=${tSnap ? ms - tSnap : "?"}ms`,
+      );
+    }
     rec(pageKey, state.name, label, `${el.tag}${el.type ? `[${el.type}]` : ""}`, "有可观察副作用", actual, verdict);
   }
 }
@@ -1014,6 +1074,68 @@ const BOUNDARIES = [
     detail: "字段级校验属单测；这里只回答「这个框能不能输入、输完页面有没有反应」。",
   },
 ];
+
+/* ───────── 跨轮基线对比 ─────────
+ *
+ * 门禁要回答的不是「这轮绿不绿」，而是「**跟上一轮比，有没有变差**」。
+ * 只看绝对结论的话，`blind` 会永远 blind（比如 `refreshBtn` 本来就是幂等），
+ * 而真出问题时也只多一条看不出来的 blind —— 没人会去逐条比对两份 224 行的 JSON。
+ *
+ * 判据只用两件事：**元素键**（state + 元素名）与**四态等级**。
+ * 等级序 ok < warn < blind < gap：
+ * - `warn` 是「有反应但值得看一眼」，`blind` 是「根本没信号」—— 后者更该被看见；
+ * - `gap` 只留给明确负面证据，最重。
+ *
+ * ⚠️ 元素键用的是「元素名」（id / data-testid / label / 文本 / 选择器 依次取第一个）。
+ * 所以**改了选择器路径或改了文案都会显示成「消失 + 新增」** —— 这不是 bug，
+ * 而是「需要人看一眼」的诚实表达：结构变了就该有人确认，不该静默算作历史记录。
+ * 确认无误后 `--update-baseline` 收编。
+ */
+const BASELINE_PATH = `${OUT_DIR}baseline.json`;
+const UPDATE_BASELINE = ARGS.includes("--update-baseline");
+const GATE_MODE = ARGS.includes("--gate");
+let baseline = null;
+try {
+  baseline = JSON.parse(readFileSync(BASELINE_PATH, "utf-8"));
+  // 基线里如果残留 `state === "-"` 的下载事件记录，两边口径就不一致：
+  // 本条跑完只记 N 条、基线里留着 M 条 ⇒ 会被判成「消失 M-N 项」。
+  // 事件本来就不该进基线（条数取决于这轮点了几个导出），读进来先剔掉。
+  if (Array.isArray(baseline?.items)) baseline.items = baseline.items.filter((r) => r.state !== "-");
+} catch {
+  baseline = null; // 首轮没有基线不算错，但门禁会因此拦下（见 gateViolations）
+}
+// 单页跑（--page=X）时只比这一页的状态：否则其余 12 个状态全会显示成「消失」
+const runStates = new Set(Object.keys(inventory));
+// `state === "-"` 的是**事件**（下载触发），不是页面元素：每次导出都记一条，
+// 条数随本轮点了几个导出而变，放进基线只会制造「新增 10 · 消失 0」这种噪音
+const curItems = results
+  .filter((r) => r.state !== "-")
+  .map((r) => ({ state: r.state, el: r.el, verdict: r.verdict }));
+const baselineDiff = diffBaseline(baseline, curItems, runStates);
+const { added = [], gone = [], worse = [], better = [] } = baselineDiff || {};
+
+if (baseline) {
+  console.log(
+    `\n[diff] 对比基线 ${baseline.at || "（无时间戳）"}：新增 ${added.length} · 消失 ${gone.length} · 变差 ${worse.length} · 变好 ${better.length}`,
+  );
+  for (const r of worse) console.log(`   ↓ ${r.state} :: ${r.el} — ${r.was} → ${r.verdict}`);
+  for (const r of better) console.log(`   ↑ ${r.state} :: ${r.el} — ${r.was} → ${r.verdict}`);
+  for (const r of gone) console.log(`   − ${r.state} :: ${r.el}（基线有，这轮没测到）`);
+  for (const r of added) console.log(`   + ${r.state} :: ${r.el} — ${r.verdict}`);
+} else {
+  console.log("\n[diff] 没有基线（首轮）。确认这轮结论后可 `--update-baseline` 收编。");
+}
+
+if (UPDATE_BASELINE) {
+  // 只替换本次跑过的状态，其余状态沿用旧基线 —— 否则单页跑一次就把基线清成 1/4
+  const keptPrev = (baseline?.items || []).filter((r) => !runStates.has(r.state));
+  const merged = [...keptPrev, ...curItems];
+  writeFileSync(
+    BASELINE_PATH,
+    JSON.stringify({ at: new Date().toISOString(), pageArg: ONLY_PAGE, items: merged }, null, 1),
+  );
+  console.log(`[diff] 基线已更新：${BASELINE_PATH}（${merged.length} 条）`);
+}
 
 const totalEls = Object.values(inventory).reduce((n, v) => n + v.length, 0);
 const uniqSels = new Set(Object.values(inventory).flat().map((e) => e.sel));
@@ -1047,6 +1169,7 @@ if (!INVENTORY_ONLY) {
         consoleErrors,
         outboundAttempts,
         boundaries: BOUNDARIES,
+        baselineDiff,
         results,
       },
       null,
@@ -1064,5 +1187,16 @@ if (consoleErrors.length) {
   for (const e of consoleErrors.slice(0, 6)) console.log(`   · ${e.url}: ${e.error}`);
 }
 console.log(`[out] ${OUT_DIR}inventory.json${INVENTORY_ONLY ? "（--inventory：未写 result.json）" : " / result.json"}`);
+
+if (GATE_MODE) {
+  // 门禁只判「相对基线有没有变差」，不判绝对结论（理由见 interaction-baseline.mjs）
+  const violations = gateViolations(baselineDiff);
+  if (violations.length) {
+    console.log(`\n[gate] FAIL：${violations.join(" · ")} —— 逐条判读后再 --update-baseline`);
+    await context.close();
+    process.exit(1);
+  }
+  console.log("\n[gate] PASS：与基线相比没有变差");
+}
 
 await context.close();

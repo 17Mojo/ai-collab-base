@@ -4,15 +4,17 @@
 - 日期：2026-11-25
 - 工单：`UI-INTERACTION-FULL-2026-11-25`（自派：按用户指令「在扩展 UI 模拟真人点按和输入进行交互全量测试，枚举所有元素」）
 - 脚本：`chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs`
-- 入口：`npm run audit:interaction`（只枚举用 `audit:interaction:inventory`）
-- 证据：`collaboration/results/real-machine-runs/evidence/ui-interaction-full/{inventory,result}.json` + `shots/`
+- 判据：`chrome-extension/tests/real-machine/interaction-baseline.mjs`（跨轮 diff/gate，10 条单测）
+- 入口：`npm run audit:interaction`（只枚举 `:inventory`、发布前门禁 `:gate`、收编基线 `:baseline`）
+- 证据：`collaboration/results/real-machine-runs/evidence/ui-interaction-full/{inventory,result,baseline}.json` + `shots/`
 - 台账：N197 **closed**（P1，本轮发现并修复）、N198 **open**（P2，缺常驻门禁）
 
 ## 1. 一句话结论
 
 四个页面、**14 个状态**、**224 个元素条目 / 89 个唯一选择器**，逐个真按/真输入：
-**ok 222 · warn 8 · blind 4 · gap 0**，页面 JS 报错 **0**，出网请求 **0**。
+**ok 222 · warn 8 · blind 4 · gap 0**，页面 JS 报错 **0**，出网请求 **0**，全量耗时 **8m49s**。
 抓到 **1 个 P1 级缺陷**（「+ 添加步骤」会提交整个表单，把 Pack 悄悄存了并关掉编辑器），已修 + 加了源码级守卫。
+并补上了**跨轮基线**：`--gate` 判的是「比上一轮有没有变差」，本轮 `新增 0 · 消失 0 · 变差 0 · 变好 0` → PASS。
 
 ## 2. 为什么不能一次性 `querySelectorAll`
 
@@ -113,7 +115,58 @@ pack-editor 点「保存」校验失败时只调 `updateStatus()` + 给 input �
 
 点「打开风格编辑器」会新开标签页，那个页不受 `page.route` 管辖，桩没覆盖到就去真连 `127.0.0.1:8000`，`ERR_CONNECTION_REFUSED` 被记进「页面 JS 报错」—— 把**测试环境噪音**混成了**被测页面缺陷**（上一轮 settings 单页攒了 4 条）。`stubStyleApi` 拆出 `stubStyleApiOn(target)` 后可吃 `BrowserContext`，四条既有调用方签名不变。
 
-## 7. 边界：**没有**覆盖什么（写出来，免得「没找到问题」被读成「没有问题」）
+### 6.9 分段计时：31s 不是 `page.close()`，我第一枪打偏了
+
+`backBtn` 每条报 31s（4 个 `backBtn` = 全量的 1/5）。隔离环境下同一个动作只要 280ms（click 92 / snapshot 4 / close 31），所以先怀疑 `page.close()`，并给它加了 4s 上限——**没用，收尾仍是 30 040ms**。
+
+加分段计时才看清：
+
+```
+✓ backBtn — ... [31918ms]
+   ⏱ 开页=1132ms 动作=590ms 快照=156ms 收尾=30040ms
+```
+
+真因在 `selfChanged`：
+
+```js
+// 错：locator 会**等元素出现**，默认 30s
+await page.locator(el.sel).first().evaluate(...)
+```
+
+`backBtn` 走 `chrome.tabs.update(tab.id, {url: settings.html})` 把整个文档换掉，新页面上没有原名元素 ⇒ 每次都白等满 30s 默认超时。改成 `page.evaluate` + `querySelector`（查到就查，查不到立刻返回 `gone`）后：
+
+```
+✓ backBtn — ... + 原元素随跳转消失 [1907ms]     # 31 918ms → 1 907ms
+```
+
+那条 `closeQuietly` 上限保留了，但注释改成了实话：它只防「清理路径无限等」，**不是**这 2 分钟的解药。第一次修错对象这件事本身也写进了注释——否则下一个人会以为 `close()` 真的会卡 30s。
+
+## 7. 跨轮基线：门禁判的是「有没有变差」，不是「这轮绿不绿」
+
+绝对结论里**必然**有 `blind`（幂等按钮就长这样）。把它当红灯，门禁就是永久红的，然后所有人学会忽略它——比没有门禁更糟。所以判据换成「相对上一轮」：
+
+| 模式 | 行为 |
+|---|---|
+| （默认） | 跑完与 `baseline.json` 比对并打印 diff |
+| `--gate` | 变差 / 元素从基线消失 / 新增元素非 ok / 没有基线 ⇒ 退出码 1 |
+| `--update-baseline` | 收编为本轮结果（**只覆盖本次跑过的状态**，单页跑不会把基线清成 1/4） |
+
+等级序 `ok < warn < blind < gap`：`blind` 排在 `warn` 之后是刻意的——「有反应但可疑」比「完全没有信号」信息量大。
+
+真实数据上验过四条分支（不靠真跑 11 分钟）：
+
+```
+① 未篡改：      added 0 gone 0 worse 0  → gate: []
+② 一条 ok→gap： worse 1                  → gate: ["1 项变差"]
+③ 删掉一条：    gone 1                   → gate: ["1 项从基线里消失（选择器或文案改了？）"]
+④ 无基线：                               → gate: ["没有基线可比（先跑一轮 --update-baseline）"]
+```
+
+**元素键的已知代价**：键是 `状态｜元素名`（id / data-testid / label / 文本 / 选择器 依次取第一个）。改选择器路径、改文案、改 id 都会显示成「消失 + 新增」。这不是 bug——结构变了就该有人确认，静默对齐两份 224 行 JSON 才是更坏的选择。
+
+**事件型记录不进基线**：`(download)` 这类条目的条数取决于这轮点了几个导出，放进去只会制造「新增 10 · 消失 0」的噪音。写基线和读基线两头都过滤 `state === "-"`（只过滤一头会让两边口径不一致，反而判成「消失 10 项」）。
+
+## 8. 边界：**没有**覆盖什么（写出来，免得「没找到问题」被读成「没有问题」）
 
 | 区域 | 为什么不覆盖 |
 |---|---|
@@ -123,7 +176,7 @@ pack-editor 点「保存」校验失败时只调 `updateStatus()` + 给 input �
 
 已知开销：`backBtn` 每条约 31s（`page.close()` 等卸载），4 条 ≈ 2 分钟，占全量 11 分钟的 1/5。不影响结论，但下一轮若要把全量压进 5 分钟内，这是第一个该看的地方。
 
-## 8. 执行命令
+## 9. 执行命令
 
 本轮回执对应的命令，按实际执行顺序：
 
@@ -142,9 +195,14 @@ cd chrome-extension && npm run build
 # ③ 最终证据（四页全量，不带 --page）
 node tests/real-machine/walkthrough-interaction-full.mjs
 
-# ④ 单测与 lint
+# ④ 收编跨轮基线，然后跑门禁验证
+node tests/real-machine/walkthrough-interaction-full.mjs --update-baseline
+node tests/real-machine/walkthrough-interaction-full.mjs --gate
+
+# ⑤ 单测与 lint
 node --test tests/form-button-type.test.mjs
 node --test tests/real-machine/style-api-stub.test.mjs
+node --test tests/real-machine/interaction-baseline.test.mjs
 npm test
 npm run lint
 ```
@@ -152,14 +210,16 @@ npm run lint
 对外的稳定入口（等价于 ①③ 里的 build + 全量）：
 
 ```bash
-npm run audit:interaction                      # 四页全量（约 11 分钟）
+npm run audit:interaction                      # 四页全量（约 9 分钟）
 npm run audit:interaction:inventory            # 只枚举，不交互（约 1 分钟，不写 result.json）
+npm run audit:interaction:gate                 # 相对基线门禁（发布前跑这个）
+npm run audit:interaction:baseline             # 人判读完 diff 后收编基线
 node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单页
 ```
 
 单页跑**会覆盖** `result.json`（`pageArg` 字段记录跑的是哪一页），四页全量的证据以不带 `--page` 的那次为准。
 
-## 9. 验证结果
+## 10. 验证结果
 
 ### 测试结论
 
@@ -172,7 +232,11 @@ node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单
 | N197 修复后 | `addStepBtn — 变化：页面文本长度/步骤行数/状态文案/表单值`（4 个状态全部 ok，不再提交表单） | 通过 |
 | 守卫测试 | `node --test tests/form-button-type.test.mjs` → `# pass 3 / # fail 0` | 通过 |
 | 桩重构 | `node --test tests/real-machine/style-api-stub.test.mjs` → `# pass 9 / # fail 0` | 通过（四条既有调用方签名未变） |
-| 全量单测 | `npm test` → `# tests 1200 / # pass 1200 / # fail 0`（104 个用例文件，其中 1 个未跟踪=本轮新增） | 通过 |
+| 全量单测 | `npm test` → `# tests 1210 / # pass 1210 / # fail 0`（105 个用例文件，其中 1 个未跟踪=本轮新增） | 通过 |
+| 跨轮门禁 | `--gate` → `[diff] 对比基线 …：新增 0 · 消失 0 · 变差 0 · 变好 0` / `[gate] PASS` | 通过 |
+| 门禁 FAIL 分支 | 真实数据篡改验证：`ok→gap` → `["1 项变差"]`；删一条 → `["1 项从基线里消失…"]`；无基线 → `["没有基线可比…"]` | 三条都按预期拦下 |
+| 基线判据单测 | `node --test tests/real-machine/interaction-baseline.test.mjs` → `# pass 10 / # fail 0` | 通过 |
+| 全量耗时 | 10m45s → **8m49s**（`backBtn` 的 30s×4 假等待已消除） | 改善 |
 | lint | `npm run lint` → 无输出 | 通过 |
 
 元素覆盖分布（`inventory.json`）：
@@ -190,31 +254,33 @@ style-editor 4 / 12
 4 条 `blind`：3 条 `refreshBtn`（直接读 storage 再重绘，数据没变时重绘结果相同）+ 1 条 `createBtn`（表单已打开，重复打开同一个表单）。
 `gap` 为 0 —— 本轮**没有**任何「有明确负面证据」的项。
 
-## 10. 风险
+## 11. 风险
 
 1. **`blind` 无基线**：`refreshBtn` / `createBtn` 是本轮判过的幂等项。下一轮若它们变成真空转，判据看不出来（仍记 blind）。→ 已记 N198。
 2. **单页跑会覆盖 `result.json`**：四页全量的证据只保留最后一次不带 `--page` 的运行。要长期留档需另存。
-3. **`backBtn` 每条 31s**：全量 11 分钟里约 2 分钟花在 `page.close()` 等卸载上。若把全量挂进 CI 会放大成 20%+ 的固定开销。
+3. **基线要人工收编**：`--update-baseline` 谁都能跑，没有「谁批准了这次放宽」的记录。当前靠回执 + commit message 承担，属流程约束不是机制约束。
 4. **出网闸依赖 Chromium 启动参数**：`--host-resolver-rules=MAP * ~NOTFOUND` 是本轮新增的**硬**边界；若某天换浏览器内核或 Playwright 改行为，这条要重验（`outboundAttempts=0` 是它的观测指标，不是 0 就说明闸没生效）。
 5. **破坏性动作真的会执行**：清空历史 / 清理重复是两段式确认，绕过 `confirm` 拦截。reseed 能兜住数据，但**不能**兜住「真的删过一次」这件事本身 —— 若将来接入真实用户 profile，这条路必须换成只读模式。
 6. **未覆盖三块**（§7）：popup 执行产出面板、破坏性动作的长期后果、字段级校验。任何「测试全绿」的说法都必须带上这三条边界。
 
-## 11. 回滚
+## 12. 回滚
 
 - 产品代码改动只有 1 行属性：`chrome-extension/public/pack-editor.html` 的 `addStepBtn` 补 `type="button"`。回滚 = 删掉这 7 个字符，然后 `npm run build`。回滚后 N197 复现（点「加步骤」会保存并关闭编辑器），因此**不建议**单独回滚这一行。
 - 测试与工具改动：`tests/form-button-type.test.mjs`（新增，删掉即回到无守卫状态）、`tests/real-machine/walkthrough-interaction-full.mjs`（新增，删掉不影响任何既有门禁）、`tests/real-machine/style-api-stub.mjs`（重构，`stubStyleApi` 签名不变，回滚只需把 `stubStyleApiOn` 内部的 `target.route` 改回 `page.route`）。
-- `package.json` 只加了两条 `audit:interaction*` 脚本，不进 `test:all`，回滚无风险。
+- `interaction-baseline.mjs` + `interaction-baseline.test.mjs`（新增，纯函数 + 单测，删掉不影响既有门禁）。
+- `package.json` 加了四条 `audit:interaction*` 脚本，不进 `test:all`，回滚无风险。
+- `evidence/ui-interaction-full/baseline.json` 是跨轮门禁的输入：**删掉它会让 `--gate` 判 FAIL（没有基线可比）**，属预期行为，不是故障。
 - 台账 `known_gaps.json`：N197（closed）/ N198（open）两条追加。回滚时删这两条并把 `updated_at` 改回上一提交的值。
 - 证据与回执（`collaboration/results/...`）纯新增，可直接删除。
 
-## 12. 台账变更
+## 13. 台账变更
 
 - **N197 closed**（P1）：`addStepBtn` 缺 `type="button"` 导致「加步骤」变成「提交表单」；已修 + `form-button-type.test.mjs` 守卫。
-- **N198 open**（P2）：四页交互行为没有常驻门禁。脚本已挂到 `npm run audit:interaction`，但未进 `test:all`（11 分钟 + 需真实显示器，挂 pre-commit 会被 `--no-verify` 绕过），`blind` 项也没有基线做跨轮 diff。台账 198 条 = 186 closed + 4 wontfix + 8 open。
+- **N198 open**（P2）：四页交互行为没有常驻门禁。本轮补上了三档入口（`:interaction` / `:gate` / `:baseline`）与跨轮基线 diff（判据已单测），`blind` 项从此有基线可比；仍未进 `test:all`（9 分钟 + 需真实显示器，挂 pre-commit 会被 `--no-verify` 绕过），且基线收编没有「谁批准」的记录。台账 198 条 = 186 closed + 4 wontfix + 8 open。
 
-## 13. 未做 / 下一轮
+## 14. 未做 / 下一轮
 
-1. `blind` 项没有基线：下一轮应与本次 `result.json` 做 diff，新增 blind/gap 必须人工判读后才允许打 tag。
-2. `popup/有产出` 状态仍未覆盖 —— 需要一个可用的 AI 站点，或给 popup 加一个可测试的产出注入点（改产品代码，需单独决策）。
-3. `backBtn` 的 31s 开销未查（怀疑 `page.close()` 等卸载）。
+1. `popup/有产出` 状态仍未覆盖 —— 需要一个可用的 AI 站点，或给 popup 加一个可测试的产出注入点（改产品代码，需单独决策）。
+2. 基线收编没有审批记录：`--update-baseline` 谁都能跑，目前靠回执 + commit message 承担。
+3. `blind` 项的具体原因仍靠人读（本轮是 `refreshBtn` 幂等 / `createBtn` 重复打开表单）；如果哪天它们真的变成空转，判据只会说「still blind」。
 4. 未测：键盘全路径（Tab 序、方向键切 Pack 已由 `gate:pack-select` 覆盖，但四页的完整键盘序没有）。

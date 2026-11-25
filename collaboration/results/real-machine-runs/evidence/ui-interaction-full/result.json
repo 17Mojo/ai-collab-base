@@ -1,5 +1,5 @@
 {
- "at": "2026-11-25T13:07:45.204Z",
+ "at": "2026-11-25T13:47:43.485Z",
  "pageArg": null,
  "totalElements": 224,
  "uniqueSelectors": 89,
@@ -27,6 +27,30 @@
    "detail": "字段级校验属单测；这里只回答「这个框能不能输入、输完页面有没有反应」。"
   }
  ],
+ "baselineDiff": {
+  "baseline_at": "2026-11-25T13:26:28.300Z",
+  "compared_states": [
+   "popup/初始",
+   "popup/已选Pack",
+   "popup/多平台展开",
+   "popup/Studio展开",
+   "popup/已选Pack+双面板",
+   "settings/初始",
+   "settings/清空历史已武装",
+   "settings/去重已武装",
+   "packEditor/列表",
+   "packEditor/新建表单",
+   "packEditor/新建+加步骤",
+   "packEditor/新建+JSON视图",
+   "styleEditor/列表",
+   "styleEditor/新建表单"
+  ],
+  "added": [],
+  "gone": [],
+  "worse": [],
+  "better": [],
+  "added_not_ok": []
+ },
  "results": [
   {
    "page": "popup",
@@ -815,7 +839,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2100.json",
+   "action": "触发下载 pack-history-2runs-20261125-2142.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1004,7 +1028,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2100.json",
+   "action": "触发下载 pack-history-2runs-20261125-2142.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1202,7 +1226,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2101.json",
+   "action": "触发下载 pack-history-2runs-20261125-2143.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1258,7 +1282,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY）",
+   "actual": " · 变化：页面文本长度/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -1348,7 +1372,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/步骤行数/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY）",
+   "actual": " · 变化：页面文本长度/步骤行数/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -1996,7 +2020,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY）",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -2032,7 +2056,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY）",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 原元素随跳转消失",
    "verdict": "ok"
   },
   {

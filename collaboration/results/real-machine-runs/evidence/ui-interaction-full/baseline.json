@@ -1,0 +1,1176 @@
+{
+ "at": "2026-11-25T13:26:28.300Z",
+ "pageArg": null,
+ "items": [
+  {
+   "state": "popup/初始",
+   "el": "refreshBtn",
+   "verdict": "blind"
+  },
+  {
+   "state": "popup/初始",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-0",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-1",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-2",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-3",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "run-pack-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "refreshBtn",
+   "verdict": "blind"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "腾讯元宝",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "智谱清言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "文心一言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "DeepSeek",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "multi-platform-topic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "execute-multi-platform-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "refreshBtn",
+   "verdict": "blind"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-audio",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-video",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-slides",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-focus-text",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "generate-studio-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-0",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-1",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-2",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-3",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "run-pack-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "腾讯元宝",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "智谱清言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "文心一言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "DeepSeek",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "multi-platform-topic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "execute-multi-platform-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-audio",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-video",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-slides",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-focus-text",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "generate-studio-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-claude",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-chatgpt",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-gemini",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-kimi",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-qianwen",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-chatglm",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-longcat",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-yuanbao",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-yiyan",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "platform-deepseek",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "timeout",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "retries",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "retry-delay",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "openStyleEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "export-run",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "export-all-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "clear-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "save-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-claude",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-chatgpt",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-gemini",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-kimi",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-qianwen",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-chatglm",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-longcat",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-yuanbao",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-yiyan",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "platform-deepseek",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "timeout",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "retries",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "retry-delay",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "openStyleEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "export-run",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "export-all-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "clear-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "cancel-clear-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "save-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-claude",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-chatgpt",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-gemini",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-kimi",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-qianwen",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-chatglm",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-longcat",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-yuanbao",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-yiyan",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "platform-deepseek",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "timeout",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "retries",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "retry-delay",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "openStyleEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "export-run",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "export-all-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "clear-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "cleanup-duplicates-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "cancel-cleanup-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "save-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "newPackBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "pack-select-ai-collab-intro",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "删除",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "编辑",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "exportAllBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "exportSelectedBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/列表",
+   "el": "importBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "packId",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "packName",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "packDescription",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "packCategory",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "addStepBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "顺序执行 结束流程 跳转: AI 查询",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "无错误处理 错误: AI 查询",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "showJsonToggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "saveBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "cancelBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "exportAllBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "exportSelectedBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "importBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "packId",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "packName",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "packDescription",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "packCategory",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "addStepBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "顺序执行 结束流程 跳转: AI 查询 跳转: 步骤 2",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "无错误处理 错误: AI 查询 错误: 步骤 2",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "顺序执行 结束流程 跳转: AI 查询 跳转: 步骤 2",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "无错误处理 错误: AI 查询 错误: 步骤 2",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "showJsonToggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "saveBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "cancelBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "exportAllBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "exportSelectedBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "importBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "packId",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "packName",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "packDescription",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "packCategory",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "addStepBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "顺序执行 结束流程 跳转: AI 查询",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "无错误处理 错误: AI 查询",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "showJsonToggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "workflowJson",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "saveBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "cancelBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "-",
+   "el": "(download)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "exportAllBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "exportSelectedBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "importBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/列表",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/列表",
+   "el": "createBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/列表",
+   "el": "编辑风格：简洁",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/列表",
+   "el": "编辑风格：温和",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "createBtn",
+   "verdict": "blind"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "编辑风格：简洁",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "编辑风格：温和",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "styleName",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "displayName",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "stylePrefix",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "styleSuffix",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "styleTone",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "styleKeywords",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "saveBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/新建表单",
+   "el": "cancelBtn",
+   "verdict": "ok"
+  }
+ ]
+}
