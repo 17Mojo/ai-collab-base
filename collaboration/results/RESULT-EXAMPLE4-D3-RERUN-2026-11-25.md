@@ -173,3 +173,24 @@ git revert <this-commit>
 判据终点是「`health_check()` 为 True 且 `deep_research` 返回真实源 URL」——两项都在一次调用里拿到了。
 
 **D3 只说明判据达成，不说明实现无瑕疵。** 瑕疵就是 N187，写在明面上。
+
+---
+
+## 追加（2026-11-25 同日稍晚）：`salvaged` 字段已不存在
+
+本文里的 `salvaged` / `salvage_reason` 描述的是**当时**的实现状态，作为实录保留不改。
+但代码已经变了（提交 `ef2c130`）：
+
+- `deep_research()` 的判据从「命令回执」换成**磁盘真值**：读 `source list --url`
+  与 `research status --full` 的清单做差集，缺的用 `source add --url` 分批补，
+  补完再读盘对账。
+- 返回字段 `salvaged` 已**删除**，换成 `import_verified` / `topped_up` /
+  `still_missing` / `command_error`。所以本文 §「怎么复核」里的
+  `r['salvaged']` 现在会 KeyError。
+- 实测复核同一 notebook `aeb37bf2`：清单 43 / 盘上 54 / **缺失 0** → `import_verified=True`。
+- **N187 已 closed**；残留 caveat（补源兜底未实地触发）另记 **N188（P3 open）**。
+
+详细过程见 `RESULT-N187-DISK-TRUTH-2026-11-25.md`。
+
+另外更正本文一处判断：本文写过「落盘 43 / 自报 44，差一条」。**这是错的** ——
+`Sources found: 44` 的第 44 条是报告本身（清单 `[0]` 位），逐条对账两边 43 条完全一致。
