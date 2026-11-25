@@ -449,7 +449,13 @@
             <!-- 步骤列表区域 -->
             <div class="section-header">
               <span class="caption">步骤列表</span>
-              <button class="add-branch-btn" id="addStepBtn">+ 添加步骤</button>
+              <!-- `type="button"` 不是可有可无：它在 `<form id="packForm">` 里面，
+                   而 form 内 button 的默认 type 是 **submit**。缺了这三个字，
+                   「+ 添加步骤」会顺手把整个表单提交一次 —— 校验不通过时状态栏
+                   被「验证失败」盖住，校验通过时**真的把 Pack 存了并关掉编辑器**，
+                   用户看到的却是「步骤没加上」。（2026-11-25 全量交互测试实测：
+                   填好 ID/名称后点它，storage 从 1 个 Pack 变成 2 个。） -->
+              <button type="button" class="add-branch-btn" id="addStepBtn">+ 添加步骤</button>
             </div>
             <div id="stepsList">
               <!-- 动态生成步骤卡片 -->
