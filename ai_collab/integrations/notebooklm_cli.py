@@ -37,6 +37,7 @@ import logging
 import os
 import re
 import subprocess  # nosec B404  # 理由：固定命令 / shell=False，无外部可控输入
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -372,6 +373,85 @@ def list_source_urls(
     return _parse_source_urls(text)
 
 
+def read_sources(
+    notebook_id: str,
+    *,
+    proxy: str | None = DEFAULT_PROXY,
+    timeout: float = 120.0,
+    runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """读盘：返回 `{"ok": bool, "sources": [...], "error": str | None}`。
+
+    **为什么不用 `source list --url` 的文本输出**：实测（2026-11-25）代理抖动时
+    `source list` 会打 `ProxyError: 502 Bad Gateway`。此时文本里既没有 URL 也没有
+    任何"成功"字样，`_parse_source_urls` 解析出 `[]` —— 于是「读失败」和「盘上
+    一条都没有」长得完全一样。下游一旦据此判差集，就会把整份清单重补一遍，
+    在盘上造出一堆重复源。
+
+    所以这里有三个状态，不是两个：
+    - `ok=True, sources=[...]`：读到了，有什么就是什么（可以是空列表）
+    - `ok=True, sources=[]`：**确认**盘上是空的
+    - `ok=False`：读不到，状态不明 —— 调用方不许把它当成"空"
+
+    走 `--json` 而不是文本：空 notebook 的 JSON 就是合法的 `[]`，与失败天然可分；
+    且 JSON 里带 `type`，能看出 `web_page` / `pdf` / 无 URL 的文本源各自多少条。
+    """
+    result = run_cli(
+        ["source", "list", notebook_id, "--json"], proxy=proxy, timeout=timeout, runner=runner
+    )
+    text = _combined_text(result)
+    fail = failure_state(text, result.returncode)
+    if fail is not None:
+        return {
+            "ok": False,
+            "sources": [],
+            "error": f"列源失败（{LOGIN_STATE_TEXT.get(fail)}）",
+        }
+    try:
+        start, end = text.index("["), text.rindex("]")
+        data = json.loads(text[start : end + 1])
+    except (ValueError, json.JSONDecodeError) as exc:
+        # 解析不出来就是「不知道」，不是「空」。宁可报错，不许猜。
+        return {"ok": False, "sources": [], "error": f"源清单 JSON 解析失败: {exc}"}
+    if not isinstance(data, list):
+        return {"ok": False, "sources": [], "error": "源清单不是数组"}
+    sources = [
+        {
+            "id": str(it.get("id") or ""),
+            "title": str(it.get("title") or ""),
+            "url": str(it.get("url") or ""),
+            "type": str(it.get("type") or ""),
+        }
+        for it in data
+        if isinstance(it, dict)
+    ]
+    return {"ok": True, "sources": sources, "error": None}
+
+
+def _sleep(seconds: float) -> None:
+    """退避等待。独立成函数，便于测试注入（单测不该真的睡）。"""
+    time.sleep(seconds)
+
+
+def _read_sources_with_retry(
+    notebook_id: str,
+    *,
+    attempts: int = 3,
+    proxy: str | None = DEFAULT_PROXY,
+    timeout: float = 120.0,
+    runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> dict[str, Any]:
+    """读盘带重试。代理抖动是间歇性的，重试两次多数能过；仍失败就如实返回 ok=False。"""
+    last: dict[str, Any] = {"ok": False, "sources": [], "error": "未尝试"}
+    for i in range(max(1, attempts)):
+        last = read_sources(notebook_id, proxy=proxy, timeout=timeout, runner=runner)
+        if last["ok"]:
+            return last
+        if i + 1 < attempts:
+            _sleep(min(2**i, 4))
+    return last
+
+
 def _list_notebooks(
     *,
     proxy: str | None = DEFAULT_PROXY,
@@ -540,6 +620,12 @@ def _sources_or_empty(
     timeout: float = 300.0,
     runner: Callable[..., subprocess.CompletedProcess] | None = None,
 ) -> list[dict[str, str]]:
+    """【勿用】把「读失败」压成 `[]` 的旧入口。
+
+    保留只为不破坏外部引用；`deep_research` 已改用 `read_sources()`。
+    它的语义缺陷是「读不到」和「盘上为空」返回同一个值，下游据此判差集就会
+    在状态不明时重补整份清单。
+    """
     if not notebook_id:
         return []
     try:
@@ -631,7 +717,18 @@ def deep_research(
     # 但 `source list` 显示 43 条源一条不少，与 `research status --full` 的
     # Discovered Sources 清单**完全一致**（逐条对账，两向零差异）。
     # 也就是说：命令报错 ≠ 活没干成。以 notebook 里实际有什么为准。
-    actual = _sources_or_empty(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
+    #
+    # 但「读不到」和「盘上为空」必须分开：代理抖动时 `source list` 会 502，
+    # 旧写法把两者都当 `[]`，差集于是等于整份清单 —— 会在状态不明时把源重补一遍。
+    read = _read_sources_with_retry(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
+    if not read["ok"]:
+        raise NotebookLMCliError(
+            f"读不到 notebook 的源清单（{read['error']}），拒绝在状态不明时补源——"
+            f"这不等于「盘上为空」",
+            state=failure_state(read["error"] or "") or LOGIN_UNKNOWN,
+            raw=str(read["error"])[:500],
+        )
+    actual = read["sources"]
 
     discovered: list[dict[str, Any]] = []
     try:
@@ -651,6 +748,7 @@ def deep_research(
 
     topped_up: list[str] = []
     still_missing: list[str] = []
+    verify_ok = True
     if missing:
         logger.warning("清单中 %d 条未落盘，改用 source add 逐条补（绕开 research import）", len(missing))
         fix = add_sources_by_url(
@@ -665,19 +763,29 @@ def deep_research(
         if topped_up:
             # source add 报成功也可能没落盘，补完必须重新读盘对账，
             # 不以命令回执为准（同一条教训：判成败用磁盘真值）。
-            actual = _sources_or_empty(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
-            have_now = {s["url"].rstrip("/") for s in actual}
-            still_missing = [
-                d["url"] for d in discovered if d["url"].rstrip("/") not in have_now
-            ]
+            reread = _read_sources_with_retry(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
+            if reread["ok"]:
+                actual = reread["sources"]
+                have_now = {s["url"].rstrip("/") for s in actual}
+                still_missing = [
+                    d["url"] for d in discovered if d["url"].rstrip("/") not in have_now
+                ]
+            else:
+                # 补完读不到 = 无法确认。保守记为「仍缺失」，不报 verified。
+                verify_ok = False
+                still_missing = [d["url"] for d in missing]
+                logger.warning("补源后复查读盘失败，无法确认是否落盘: %s", reread["error"])
 
     if not actual:
+        detail = f"：notebook {resolved_nb} 内确认不到任何源（清单 {len(discovered)} 条，补加后仍为空）"
         if fail is not None:
             raise NotebookLMCliError(
-                f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000]
+                f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）{detail}",
+                state=fail,
+                raw=text[:2000],
             )
         raise NotebookLMCliError(
-            f"研究结束但 notebook 内确认不到任何源（清单 {len(discovered)} 条，补加后仍为空）",
+            f"研究结束但{detail.lstrip('：')}",
             state=LOGIN_UNKNOWN,
             raw=text[:2000],
         )
@@ -689,9 +797,10 @@ def deep_research(
         "sources": actual,
         "source_count": len(actual),
         "discovered_count": len(discovered),
-        "import_verified": bool(discovered) and not still_missing,
+        "import_verified": bool(discovered) and not still_missing and verify_ok,
         "topped_up": topped_up,
         "still_missing": still_missing,
+        "unique_url_count": len({s["url"].rstrip("/") for s in actual if s.get("url")}),
         "recovered_from_timeout": recovered,
         "command_error": LOGIN_STATE_TEXT.get(fail) if fail is not None else None,
         "raw": text[:4000],

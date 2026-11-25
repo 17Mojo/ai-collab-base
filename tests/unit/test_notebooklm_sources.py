@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from typing import Any
 
@@ -26,8 +27,39 @@ import pytest
 from ai_collab.integrations import notebooklm_cli as nc
 
 
+@pytest.fixture(autouse=True)
+def _no_sleep(monkeypatch):
+    """重试退避不该真的睡 —— 单测里 3 次重试会白等 3 秒。"""
+    monkeypatch.setattr(nc, "_sleep", lambda _s: None)
+
+
 def fake_result(stdout: str = "", stderr: str = "", returncode: int = 0) -> subprocess.CompletedProcess:
     return subprocess.CompletedProcess(args=["nlm"], returncode=returncode, stdout=stdout, stderr=stderr)
+
+
+def sources_json(*urls: str, extra_without_url: int = 0) -> str:
+    """构造 `nlm source list --json` 的输出。
+
+    真实形态（2026-11-25 实测）：数组元素是 `{id, title, type, url, status}`，
+    `type` 有 `web_page` / `pdf` / `unknown`；**无 URL 的源也在数组里**，
+    所以「JSON 条数」和「有 URL 的源数」不是一回事。
+    """
+    items = [
+        {"id": f"s{i}", "title": f"Source {i}", "type": "web_page", "url": u, "status": 2}
+        for i, u in enumerate(urls)
+    ]
+    for j in range(extra_without_url):
+        items.append({"id": f"t{j}", "title": f"Text {j}", "type": "unknown", "url": "", "status": 2})
+    return json.dumps(items, ensure_ascii=False)
+
+
+def proxy_error() -> subprocess.CompletedProcess:
+    """真实的失败形态：httpx 的 ProxyError 打穿成 traceback，退出码 1。"""
+    return fake_result(
+        "",
+        "ProxyError: 502 Bad Gateway\n",
+        returncode=1,
+    )
 
 
 NB = "661b5ca0-18ec-4d93-b02f-bf7578b78829"
@@ -55,7 +87,14 @@ STATUS_FULL = (
 
 
 class TestDiskTruthOverCommandOutput:
-    def _runner(self, *, sources_after_add: str | None = None, initial_sources: str = "s1: https://example.com/a\n"):
+    def _runner(
+        self,
+        *,
+        initial: tuple[str, ...] = ("https://example.com/a",),
+        after_add: tuple[str, ...] | None = None,
+        list_fails: bool = False,
+        reread_fails: bool = False,
+    ):
         calls: list[list[str]] = []
         state = {"added": False}
 
@@ -72,9 +111,13 @@ class TestDiskTruthOverCommandOutput:
                 state["added"] = True
                 return fake_result("✓ Added sources")
             if args[:2] == ["source", "list"]:
-                if state["added"] and sources_after_add is not None:
-                    return fake_result(sources_after_add)
-                return fake_result(initial_sources)
+                if state["added"] and reread_fails:
+                    return proxy_error()
+                if state["added"] and after_add is not None:
+                    return fake_result(sources_json(*after_add))
+                if list_fails:
+                    return proxy_error()
+                return fake_result(sources_json(*initial))
             if args[:2] == ["notebook", "list"]:
                 return fake_result("[]")
             return fake_result("", "", 1)
@@ -92,7 +135,10 @@ class TestDiskTruthOverCommandOutput:
 
     def test_tops_up_missing_sources_via_source_add(self):
         """清单 2 条、盘上 1 条 → 用 source add 补第 2 条，补完 import_verified。"""
-        runner = self._runner(sources_after_add="s1: https://example.com/a\ns2: https://example.com/b\n")
+        runner = self._runner(
+            initial=("https://example.com/a",),
+            after_add=("https://example.com/a", "https://example.com/b"),
+        )
 
         result = nc.deep_research("中国新能源汽车市场分析", notebook_id=None, runner=runner)
 
@@ -104,7 +150,10 @@ class TestDiskTruthOverCommandOutput:
 
     def test_source_add_uses_url_flags(self):
         captured: list[list[str]] = []
-        runner = self._runner(sources_after_add="s1: https://example.com/a\ns2: https://example.com/b\n")
+        runner = self._runner(
+            initial=("https://example.com/a",),
+            after_add=("https://example.com/a", "https://example.com/b"),
+        )
 
         original = runner
 
@@ -122,24 +171,12 @@ class TestDiskTruthOverCommandOutput:
         assert "https://example.com/a" not in captured[0]
 
     def test_raises_when_no_sources_at_all(self):
-        """一条都没有且补不上 → 如实报错，不把空列表当成功。"""
+        """确认盘上一条都没有、补也补不上 → 如实报错，不把空列表当成功。"""
+        runner = self._runner(initial=(), after_add=())
 
-        def runner(cmd: list[str], **kwargs: Any):
-            args = cmd[1:]
-            if args[:2] == ["login", "--check"]:
-                return fake_result("✓ Authentication valid")
-            if args[:2] == ["research", "start"]:
-                return fake_result(IMPORT_ERROR_OUTPUT, returncode=1)
-            if args[:2] == ["research", "status"]:
-                return fake_result(STATUS_FULL)
-            if args[:2] == ["source", "list"]:
-                return fake_result("✗ no sources")
-            if args[:2] == ["notebook", "list"]:
-                return fake_result("[]")
-            return fake_result("", "", 1)
-
-        with pytest.raises(nc.NotebookLMCliError):
+        with pytest.raises(nc.NotebookLMCliError) as ei:
             nc.deep_research("中国新能源汽车市场分析", notebook_id=None, runner=runner)
+        assert "确认不到任何源" in str(ei.value)
 
     def test_normal_success_marks_import_verified(self):
         def runner(cmd: list[str], **kwargs: Any):
@@ -151,7 +188,7 @@ class TestDiskTruthOverCommandOutput:
             if args[:2] == ["research", "status"]:
                 return fake_result(STATUS_FULL)
             if args[:2] == ["source", "list"]:
-                return fake_result("s1: https://example.com/a\ns2: https://example.com/b\n")
+                return fake_result(sources_json("https://example.com/a", "https://example.com/b"))
             if args[:2] == ["notebook", "list"]:
                 return fake_result("[]")
             return fake_result("", "", 1)
@@ -160,6 +197,122 @@ class TestDiskTruthOverCommandOutput:
         assert result["import_verified"] is True
         assert result["command_error"] is None
         assert result["topped_up"] == []
+
+    def test_read_failure_is_not_treated_as_empty(self):
+        """读盘失败（502）≠ 盘上为空：必须报错，且**不许**去补源。
+
+        这是本轮发现的真缺陷：旧写法把「读不到」压成 `[]`，差集于是等于整份清单，
+        会在状态不明时把 43 条源重补一遍，在盘上造一堆重复。
+        """
+        runner = self._runner(list_fails=True)
+
+        with pytest.raises(nc.NotebookLMCliError) as ei:
+            nc.deep_research("q", notebook_id=None, runner=runner)
+
+        assert "拒绝在状态不明时补源" in str(ei.value)
+        assert not any(c[:2] == ["source", "add"] for c in runner.calls), "读不到就不该补源"
+
+    def test_retries_read_before_giving_up(self):
+        """代理抖动是间歇性的：前两次失败、第三次成功 → 应当拿到源而不是报错。"""
+        state = {"n": 0}
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(f"✓ Research completed. Notebook: {NB}")
+            if args[:2] == ["research", "status"]:
+                return fake_result(STATUS_FULL)
+            if args[:2] == ["source", "list"]:
+                state["n"] += 1
+                if state["n"] == 1:
+                    return proxy_error()
+                return fake_result(sources_json("https://example.com/a", "https://example.com/b"))
+            if args[:2] == ["notebook", "list"]:
+                return fake_result("[]")
+            return fake_result("", "", 1)
+
+        result = nc.deep_research("q", notebook_id=None, runner=runner)
+        assert result["source_count"] == 2
+        assert result["import_verified"] is True
+        assert state["n"] >= 2
+
+    def test_post_topup_reread_failure_does_not_claim_verified(self):
+        """补完复查读不到 → 无法确认，不许报 import_verified=True。"""
+        runner = self._runner(
+            initial=("https://example.com/a",),
+            after_add=("https://example.com/a", "https://example.com/b"),
+            reread_fails=True,
+        )
+
+        result = nc.deep_research("中国新能源汽车市场分析", notebook_id=None, runner=runner)
+
+        assert result["import_verified"] is False
+        assert result["still_missing"], "无法确认时应保守记为仍缺失"
+        assert result["topped_up"] == ["https://example.com/b"]
+
+    def test_source_list_reads_json_not_text(self):
+        """读盘走 `--json`：空 notebook 的 JSON 是合法 `[]`，与失败天然可分。"""
+        seen: list[list[str]] = []
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(f"✓ Research completed. Notebook: {NB}")
+            if args[:2] == ["research", "status"]:
+                return fake_result(STATUS_FULL)
+            if args[:2] == ["source", "list"]:
+                seen.append(args)
+                return fake_result(sources_json("https://example.com/a", "https://example.com/b"))
+            if args[:2] == ["notebook", "list"]:
+                return fake_result("[]")
+            return fake_result("", "", 1)
+
+        nc.deep_research("q", notebook_id=None, runner=runner)
+        assert seen and "--json" in seen[0]
+
+
+class TestReadSourcesTriState:
+    """`read_sources` 的三个状态：读到了 / 确认空 / 读不到。"""
+
+    def test_ok_with_sources(self):
+        def runner(cmd: list[str], **kw: Any):
+            return fake_result(sources_json("https://a.com", "https://b.com"))
+
+        got = nc.read_sources("nb", runner=runner)
+        assert got["ok"] is True
+        assert [s["url"] for s in got["sources"]] == ["https://a.com", "https://b.com"]
+        assert got["error"] is None
+
+    def test_ok_but_empty(self):
+        got = nc.read_sources("nb", runner=lambda cmd, **kw: fake_result("[]"))
+        assert got["ok"] is True
+        assert got["sources"] == []
+
+    def test_failure_is_not_empty(self):
+        got = nc.read_sources("nb", runner=lambda cmd, **kw: proxy_error())
+        assert got["ok"] is False
+        assert got["sources"] == []
+        assert got["error"]
+
+    def test_unparsable_output_is_unknown_not_empty(self):
+        got = nc.read_sources("nb", runner=lambda cmd, **kw: fake_result("not json at all"))
+        assert got["ok"] is False
+        assert "JSON" in got["error"]
+
+    def test_keeps_sources_without_url(self):
+        """无 URL 的源（文本/unknown 类）要保留，别当成不存在。"""
+
+        def runner(cmd: list[str], **kw: Any):
+            return fake_result(sources_json("https://a.com", extra_without_url=2))
+
+        got = nc.read_sources("nb", runner=runner)
+        assert got["ok"] is True
+        assert len(got["sources"]) == 3
+        assert sum(1 for s in got["sources"] if not s["url"]) == 2
 
 
 class TestDiscoveredSourcesParser:

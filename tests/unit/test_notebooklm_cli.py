@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from typing import Any
 
@@ -22,8 +23,24 @@ import pytest
 from ai_collab.integrations import notebooklm_cli as nc
 
 
+@pytest.fixture(autouse=True)
+def _no_sleep(monkeypatch):
+    """读盘重试的退避不该真的睡。"""
+    monkeypatch.setattr(nc, "_sleep", lambda _s: None)
+
+
 def fake_result(stdout: str = "", stderr: str = "", returncode: int = 0) -> subprocess.CompletedProcess:
     return subprocess.CompletedProcess(args=["nlm"], returncode=returncode, stdout=stdout, stderr=stderr)
+
+
+def sources_json(*urls: str) -> str:
+    """`nlm source list --json` 的输出（真实形态：数组元素含 id/title/type/url/status）。"""
+    return json.dumps(
+        [{"id": f"s{i}", "title": f"S{i}", "type": "web_page", "url": u, "status": 2}
+         for i, u in enumerate(urls)],
+        ensure_ascii=False,
+    )
+
 
 
 # ---------------------------------------------------------------------------
@@ -260,8 +277,10 @@ class TestDeepResearch:
                 return fake_result(f"✓ Research completed. Notebook: {self.NOTEBOOK}")
             if args[:2] == ["source", "list"]:
                 return fake_result(
-                    "s1: https://example.com/ev-market-2025\n"
-                    "s2: https://example.com/nev-policy\n"
+                    sources_json(
+                        "https://example.com/ev-market-2025",
+                        "https://example.com/nev-policy",
+                    )
                 )
             return fake_result("", "unexpected", 1)
 
@@ -280,7 +299,7 @@ class TestDeepResearch:
             if args[:2] == ["research", "start"]:
                 return fake_result("✓ Research completed. Notebook: 11111111-2222-3333-4444-555555555555")
             if args[:2] == ["source", "list"]:
-                return fake_result("s1: https://example.com/x")
+                return fake_result(sources_json("https://example.com/x"))
             return fake_result("", "", 1)
 
         result = nc.deep_research("topic", runner=runner)
@@ -295,7 +314,9 @@ class TestDeepResearch:
                 return fake_result("✓ Authentication valid")
             if cmd[1:3] == ["research", "start"]:
                 return fake_result("✓ ok")
-            return fake_result("s1: https://example.com/x")
+            if cmd[1:3] == ["source", "list"]:
+                return fake_result(sources_json("https://example.com/x"))
+            return fake_result("", "", 1)
 
         nc.deep_research("q", notebook_id=self.NOTEBOOK, runner=runner)
         research_call = next(c for c in seen if c[:2] == ["research", "start"])
@@ -317,7 +338,7 @@ class TestDeepResearch:
             if args[:2] == ["research", "start"]:
                 return fake_result("✓ done, found https://example.com/only-here")
             if args[:2] == ["source", "list"]:
-                return fake_result("✗ no sources")
+                return fake_result("[]")
             return fake_result("")
 
         with pytest.raises(nc.NotebookLMCliError) as ei:
@@ -366,7 +387,7 @@ class TestTimeoutRecovery:
                 '[{"id": "other-id", "title": "别的笔记本", "source_count": 1},'
                 f'{{"id": "{self.NB}", "title": "{self.TITLE}", "source_count": 50}}]'
             ),
-            sources_out="s1: https://example.com/cada\ns2: https://example.com/dfcfw\n",
+            sources_out=sources_json("https://example.com/cada", "https://example.com/dfcfw"),
         )
 
         result = nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
@@ -384,103 +405,7 @@ class TestTimeoutRecovery:
         runner = self._runner(
             before_json='[{"id": "x", "title": "完全不相干"}]',
             after_json='[{"id": "x", "title": "完全不相干"}]',
-            sources_out="",
-        )
-
-        with pytest.raises(nc.NotebookLMCliError) as exc:
-            nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
-        assert exc.value.state == nc.LOGIN_TIMEOUT
-
-    def test_explicit_notebook_id_does_not_attempt_recovery(self):
-        """显式指定 notebook 时不按标题猜，直接抛错——猜错比报错更坏。"""
-        calls: list[list[str]] = []
-
-        def runner(cmd: list[str], **kwargs: Any):
-            args = cmd[1:]
-            calls.append(args)
-            if args[:2] == ["login", "--check"]:
-                return fake_result("✓ Authentication valid")
-            if args[:2] == ["research", "start"]:
-                raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
-            return fake_result("")
-
-        with pytest.raises(nc.NotebookLMCliError) as exc:
-            nc.deep_research("q", notebook_id="given-id", runner=runner)
-
-        assert exc.value.state == nc.LOGIN_TIMEOUT
-        assert not any(c[:2] == ["notebook", "list"] for c in calls)
-
-    def test_find_notebook_by_title_exact_match_only(self):
-        def runner(cmd: list[str], **kwargs: Any):
-            return fake_result(
-                '[{"id": "a", "title": "前缀匹配误导项"},'
-                ' {"id": "b", "title": "目标标题"}]'
-            )
-
-        assert nc._find_notebook_by_title("目标标题", runner=runner) == "b"
-        assert nc._find_notebook_by_title("目标", runner=runner) is None
-
-
-class TestTimeoutRecovery:
-    """实测教训（2026-11-25）：本地等待超时，服务端活已经干完了。
-
-    真实现场：`research start -m deep --auto-import` 在 540s 处被本地超时打断，
-    报成 network-error、0 条源；而事后 `notebook list` 显示 notebook 已建、
-    50 条源已导入。把「等不及」误报成「没做成」，会让一次成功被记成失败。
-    """
-
-    TITLE = "中国新能源汽车市场分析"
-    NB = "e6f9d046-27f6-44c5-b399-8f7afabf3053"
-
-    def _runner(self, *, before_json: str, after_json: str, sources_out: str):
-        """第一次 notebook list 返回「开跑前」的快照，第二次返回「超时后」的快照。
-
-        这个区别是必要的：恢复逻辑会排除开跑前就存在的 notebook，
-        否则同名主题复跑会认领上一轮的旧 notebook。
-        """
-        state = {"lists": 0}
-
-        def runner(cmd: list[str], **kwargs: Any):
-            args = cmd[1:]
-            if args[:2] == ["login", "--check"]:
-                return fake_result("✓ Authentication valid")
-            if args[:2] == ["research", "start"]:
-                raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
-            if args[:2] == ["notebook", "list"]:
-                state["lists"] += 1
-                return fake_result(before_json if state["lists"] == 1 else after_json)
-            if args[:2] == ["source", "list"]:
-                return fake_result(sources_out)
-            return fake_result("", "", 1)
-
-        return runner
-
-    def test_recovers_sources_after_timeout(self):
-        runner = self._runner(
-            before_json='[{"id": "other-id", "title": "别的笔记本", "source_count": 1}]',
-            after_json=(
-                '[{"id": "other-id", "title": "别的笔记本", "source_count": 1},'
-                f'{{"id": "{self.NB}", "title": "{self.TITLE}", "source_count": 50}}]'
-            ),
-            sources_out="s1: https://example.com/cada\ns2: https://example.com/dfcfw\n",
-        )
-
-        result = nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
-
-        assert result["notebook_id"] == self.NB
-        assert result["source_count"] == 2
-        assert result["recovered_from_timeout"] is True
-        assert [s["url"] for s in result["sources"]] == [
-            "https://example.com/cada",
-            "https://example.com/dfcfw",
-        ]
-
-    def test_raises_when_title_cannot_be_found(self):
-        """找不回 notebook 就如实抛超时，不假装成功。"""
-        runner = self._runner(
-            before_json='[{"id": "x", "title": "完全不相干"}]',
-            after_json='[{"id": "x", "title": "完全不相干"}]',
-            sources_out="",
+            sources_out="[]",
         )
 
         with pytest.raises(nc.NotebookLMCliError) as exc:

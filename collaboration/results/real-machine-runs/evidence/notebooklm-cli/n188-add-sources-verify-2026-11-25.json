@@ -1,0 +1,67 @@
+{
+  "kind": "field-verification",
+  "gap": "N188",
+  "date": "2026-11-25",
+  "purpose": "实地验证 `add_sources_by_url`（source add --url 分批补源）与 `notebook create` 在真实 workspace 下可用；并顺带验证 read_sources() 的「确认空」与「读不到」两态。",
+  "environment": {
+    "nlm_version": "0.16.2",
+    "proxy_used": "http://127.0.0.1:7890（模块 DEFAULT_PROXY，显式覆盖子进程 env）",
+    "sandbox_egress_proxy": "http://127.0.0.1:64473 —— 本次实测已死（curl 返回 000），裸跑 nlm 会继承它并打 502",
+    "important": "此前记录的「nlm notebook create 稳定 502 Bad Gateway」是**测量错误**，不是服务端故障。直接 shell 跑 nlm 会继承已死的沙箱代理；经模块调用会覆盖为 7890。"
+  },
+  "steps": [
+    {
+      "step": "create",
+      "command": "nlm notebook create scratch-N188-verify-20261125 --json",
+      "rc": 0,
+      "notebook_id": "25379e51-bc45-4fef-a6ae-710cc07ba587",
+      "result": "success on first try（同一操作在 shell 里裸跑时 6/6 次 502）"
+    },
+    {
+      "step": "read_before",
+      "read_sources": {"ok": true, "count": 0, "error": null},
+      "result": "空 notebook 返回合法空数组 → ok=True、sources=[]，与「读不到」可分"
+    },
+    {
+      "step": "add_sources_by_url",
+      "urls": [
+        "https://docs.python.org/3/library/json.html",
+        "https://www.iana.org/domains/reserved"
+      ],
+      "added": [
+        "https://docs.python.org/3/library/json.html",
+        "https://www.iana.org/domains/reserved"
+      ],
+      "failed": []
+    },
+    {
+      "step": "read_after",
+      "read_sources": {"ok": true, "count": 2, "error": null},
+      "landed": [
+        "https://docs.python.org/3/library/json.html",
+        "https://www.iana.org/domains/reserved"
+      ],
+      "missing": []
+    },
+    {
+      "step": "cleanup",
+      "command": "nlm notebook delete <id> --confirm --json",
+      "rc": 0,
+      "result": "permanently deleted；notebook 总数回到 22，scratch 标题不再出现",
+      "note": "`--yes` 不存在，正确选项是 `--confirm` / `-y`"
+    }
+  ],
+  "conclusion": "补源兜底路径实地走通：added == 请求的 URL、failed 空、复查两条都落盘、missing 空。N188 可关闭。",
+  "side_findings": [
+    {
+      "about": "aeb37bf2 源数口径",
+      "detail": "read_sources 读到 86 条：web_page 53 + pdf 1 + unknown 32（无 URL）；其中带 URL 的 54 条里只有 **43 个唯一 URL** —— 盘上本来就有 11 条重复源（历史 salvage/重复 import 留下的）。",
+      "implication": "`source_count` 与 `unique_url_count` 不是一回事；判「清单是否都落盘」必须按唯一 URL 集合比，否则重复源会让数字看起来更漂亮。"
+    },
+    {
+      "about": "读盘必须走 --json",
+      "detail": "代理抖动时 `source list` 打 ProxyError: 502，文本输出里既无 URL 也无成功字样 → 旧实现解析成 []，与「盘上为空」同形。改 --json 后：空 notebook 是合法 []，失败是进程/文本层错误，两态天然可分。",
+      "implication": "`read_sources()` 返回 ok/sources/error 三态；deep_research 在 ok=False 时**拒绝补源**并报错。"
+    }
+  ]
+}

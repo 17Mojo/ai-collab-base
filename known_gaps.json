@@ -3807,25 +3807,43 @@
         "外部：`nlm` 0.16.2 的 research import 步骤 + 本机到 Google 的链路（这一层超时依旧存在，本仓库不再依赖它）"
       ],
       "impact": "三次真实 deep 研究，导入步骤全部读超时：\n\n```\nrun 1（e6f9d046）：本地 540s 等待超时被打断，事后查 notebook 有 50 条，最终涨到 75 条\nrun 2（661b5ca0）：Error: Failed to import sources: The read operation timed out，落盘 50 条\nrun 3（aeb37bf2）：同上，研究自报 44 条，落盘 43 条\n```\n\n关键事实：**研究本身每次都成功**（`Status: completed`、`Sources found: 44/57`），失败的只是「把发现的源写进 notebook」这一步。\n\n后果：不修的话 `deep_research` 在此网络下永远不可能干净通过，只能靠 salvage 返回部分源。",
-      "fix": "**已根治，判据改了。** 不是让 import 不超时，而是**不再拿 import 的回执判成败**。\n\n旧做法：看命令是否报错 → 报错就 salvage（从输出里捞 notebook id，`source list --url` 救回来），置 `salvaged=True`。问题在于这仍然是「以命令输出为准」，只是失败时多救一步。\n\n新做法（`deep_research`）：\n1. 拿 notebook id 后**直接读盘**：`source list --url` 看实际落了什么；\n2. `research status --full` 取 `Discovered Sources` 清单；\n3. 两边按 URL 去尾斜杠做差集；\n4. 差集非空 → 用 `source add <nb> --url ...` 分批（5 条/批，重试 2 次）补，**绕开会读超时的批量 import**；\n5. 补完**再读一次盘**重新对账（`source add` 报成功也可能没落盘），最终 `still_missing` 以盘为准；\n6. 盘上一条都没有才抛错。\n\n返回字段换成：`import_verified`（清单已全部落盘）、`topped_up`、`still_missing`、`command_error`（命令报的错，仅作参考不作判据）。`salvaged` 已删除。\n\n**实测复核（真实 notebook `aeb37bf2-003b-42bc-80ff-c769d9d43507`）**：\n\n```\nsources_found   = 44      # 研究自报，含报告本身\ndiscovered      = 43      # 清单条目\non_disk         = 54      # 盘上实际（历史补加留下的超集）\nmissing         = 0\nimport_verified = True\n```\n\n顺带修掉两个会让取证变假的解析缺陷：`_uuid_in` 原先取最后一个 UUID（那是 **Task ID**，`Notebook ID:` 在前），改为优先认标签；`_parse_discovered_sources` 原先把折行 URL 按空白替换后切，URL 在换行处被截断，两边集合各差 27 条，改按行拼接后 **43 vs 43 零差异**。\n\n**验收标准（替代旧标准）**：一次 `deep_research` 返回 `import_verified=True` 且 `still_missing==[]`。旧标准要求 `salvaged=False`，字段已不存在。\n\n**未实地验证的一段**：`source add` 补源路径只有单测覆盖 + `nlm source add --help` 确认 `--url` 可重复批量，没在真实 notebook 上触发过（想开一次性 notebook 验证时 `nlm notebook create` 稳定 502）。见 N188。",
+      "fix": "**已根治，判据改了。** 不是让 import 不超时，而是**不再拿 import 的回执判成败**。\n\n旧做法：看命令是否报错 → 报错就 salvage（从输出里捞 notebook id，`source list --url` 救回来），置 `salvaged=True`。问题在于这仍然是「以命令输出为准」，只是失败时多救一步。\n\n新做法（`deep_research`）：\n1. 拿 notebook id 后**直接读盘**：`source list --url` 看实际落了什么；\n2. `research status --full` 取 `Discovered Sources` 清单；\n3. 两边按 URL 去尾斜杠做差集；\n4. 差集非空 → 用 `source add <nb> --url ...` 分批（5 条/批，重试 2 次）补，**绕开会读超时的批量 import**；\n5. 补完**再读一次盘**重新对账（`source add` 报成功也可能没落盘），最终 `still_missing` 以盘为准；\n6. 盘上一条都没有才抛错。\n\n返回字段换成：`import_verified`（清单已全部落盘）、`topped_up`、`still_missing`、`command_error`（命令报的错，仅作参考不作判据）。`salvaged` 已删除。\n\n**实测复核（真实 notebook `aeb37bf2-003b-42bc-80ff-c769d9d43507`）**：\n\n```\nsources_found   = 44      # 研究自报，含报告本身\ndiscovered      = 43      # 清单条目\non_disk         = 54      # 盘上实际（历史补加留下的超集）\nmissing         = 0\nimport_verified = True\n```\n\n顺带修掉两个会让取证变假的解析缺陷：`_uuid_in` 原先取最后一个 UUID（那是 **Task ID**，`Notebook ID:` 在前），改为优先认标签；`_parse_discovered_sources` 原先把折行 URL 按空白替换后切，URL 在换行处被截断，两边集合各差 27 条，改按行拼接后 **43 vs 43 零差异**。\n\n**验收标准（替代旧标准）**：一次 `deep_research` 返回 `import_verified=True` 且 `still_missing==[]`。旧标准要求 `salvaged=False`，字段已不存在。\n\n**补源路径已于同日实地验证**（一次性 notebook 加 2 条真实 URL，added/failed/landed/missing 全对，随后删除，净零改动）：见 **N188（closed）** 与 `evidence/notebooklm-cli/n188-add-sources-verify-2026-11-25.json`。当初记的「notebook create 稳定 502」是**测量错误**（shell 裸跑继承了已死的沙箱代理），不是服务端故障。\n\n**同日追加修正**：读盘实现从 `source list --url` 文本改为 `read_sources()` 三态（走 `--json`）——旧写法把「读失败」压成 `[]`，会被当成「盘上为空」进而重补整份清单。见 **N189（closed）**。",
       "detail": "`Sources found: 44` 与落盘 43 的差额，早先被我判成「导入边收边写、丢了一条」。**这个判断是错的**：44 里的第 44 条是**报告本身**（清单 `[0]` 位），逐条对账后两边 43 条完全一致、两向零差异。这条自我更正直接决定了修法方向——从「拆分重试把丢的补回来」转成「以磁盘真值为判据」。\n\n另注：超时是**读操作**超时，与代理无关（`login --check`、`notebook list` 均正常）。`failure_state()` 仍会把它归到 network-error 且偏粗，但已不影响判成败（只写进 `command_error` 供参考）。真要精细化可以给它单独一档，暂不做。",
       "closed_at": "2026-11-25"
     },
     {
       "id": "N188",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "`source add` 补源兜底只有单测覆盖，未在真实 notebook 上触发过（`nlm notebook create` 稳定 502，开不出一次性验证环境）",
-      "reader": "看到 `import_verified=False` / `topped_up` 非空的人；以及下一个想在真实环境验证补源路径、却发现 notebook 建不出来的人。",
+      "title": "`source add` 补源兜底未实地触发（曾误以为 `nlm notebook create` 服务端 502；实为 shell 继承了已死的沙箱代理）",
+      "reader": "想确认「补源兜底到底能不能用」的人；以及任何看到 502 就断定「服务端坏了」的人。",
       "where": [
-        "ai_collab/integrations/notebooklm_cli.py（`add_sources_by_url` 及其在 `deep_research` 中的调用点）",
-        "tests/unit/test_notebooklm_sources.py::TestDiskTruthOverCommandOutput::test_tops_up_missing_sources_via_source_add",
-        "外部：`nlm notebook create` → `502 Bad Gateway`（2026-11-25，3 次全失败）"
+        "ai_collab/integrations/notebooklm_cli.py（`add_sources_by_url`、`read_sources`）",
+        "tests/unit/test_notebooklm_sources.py（19 条）",
+        "collaboration/results/real-machine-runs/evidence/notebooklm-cli/n188-add-sources-verify-2026-11-25.json"
       ],
-      "impact": "N187 的根治方案有两段：主路径「读盘对账判成败」已用真实 notebook 验过（43/43，missing=0），兜底路径「`source add --url` 分批补」**没有实地跑过**——因为要验证它得先有一个可随便污染的 notebook，而 `nlm notebook create` 三次都返回 `502 Bad Gateway`（服务端问题，非本地网络/代理，`notebook list` 与 `research status` 同时都正常）。\n\n没有拿已经交付取证的范例四 notebook（`aeb37bf2`）去试：那会往里塞一条与研究主题无关的源，让回执里「43 条源与清单逐条一致」这句话变成假的。宁可留一条 open，不动已交付的证据。\n\n当前已知的间接保证：`nlm source add --help` 确认 `--url` 可重复用于批量（`nlm source add <id> --url a --url b`），命令形态与代码一致；失败时 `still_missing` 会被重新读盘覆盖，不会虚报成功。",
-      "fix": "待 `notebook create` 恢复后补一次实地验证：建 scratch notebook → `add_sources_by_url` 加 2 条已知 URL → `source list --url` 确认落盘 → 删 notebook。\n\n**验收标准**：scratch notebook 上 `added` 的 2 条能在 `source list --url` 里查到，且删 notebook 后 `notebook list` 不再出现该标题。",
-      "detail": "这条不是「可能有 bug」，是「有一条路没走完」。判据达成（主路径能出干净结果）和实现无瑕疵是两件事，分开记，避免下次有人把 N187 的 closed 读成「补源也验过了」。"
+      "impact": "上一轮把「`nlm notebook create` 3/3 次 502」定性成服务端故障，因此没能实地验证补源。**这个定性是错的**：那三次是**在 shell 里裸跑 `nlm`**，继承了宿主沙箱代理 `127.0.0.1:64473`，而该代理当时已死（curl 返回 `000`）；`notebook list`、`research status` 之所以通，是因为它们走的是模块，`_build_env()` 会把大小写代理都覆盖成 `127.0.0.1:7890` 并摘掉 `NO_PROXY`。\n\n也就是说：**我用一个被污染的测量否掉了一条本来能走通的路，还把责任记到了服务端头上。**这与 N185（管道读 `$?` 造出假成功）是同一类错——观测方式本身造出了结论。\n\n换成走模块后：`notebook create` **一次成功**。",
+      "fix": "已实地验证（证据见 above）：建一次性 notebook `25379e51-...` → `read_sources` 确认空（ok=True, n=0）→ `add_sources_by_url` 加 2 条真实 URL（`docs.python.org/json`、`iana.org/domains/reserved`）→ `added` 两条、`failed` 空 → 复查两条都落盘、`missing` 空 → `notebook delete --confirm` 删掉，notebook 总数回到 22（净零改动）。\n\n顺带确认删除选项是 `--confirm` / `-y`，**没有 `--yes`**。\n\n**验收标准（已达成）**：added 的 URL 能在复查里查到、failed 为空、清理后 `notebook list` 不再出现该标题。",
+      "detail": "排除误因的方法：先在 shell 里 `curl https://www.google.com` → `000`；再 `curl -x http://127.0.0.1:7890` → `200`。两条一起看就能区分子「服务端问题」和「本地代理问题」，而只看 nlm 的 502 文案是分不出来的。",
+      "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N189",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "读盘失败被当成「盘上为空」，会在状态不明时把整份源清单重补一遍",
+      "reader": "调 `deep_research` 或复用「读盘判差集」这套判据的人；以及任何写 `except: return []` 的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`read_sources` / `_read_sources_with_retry` / `deep_research`）",
+        "tests/unit/test_notebooklm_sources.py::TestReadSourcesTriState（5 条）",
+        "tests/unit/test_notebooklm_sources.py::TestDiskTruthOverCommandOutput::test_read_failure_is_not_treated_as_empty"
+      ],
+      "impact": "N187 的修法把判据从「命令回执」换成「磁盘真值」，第一版读盘走 `source list --url` 的文本输出，失败时被 `_sources_or_empty` 压成 `[]`。于是代理抖动（实测 `ProxyError: 502 Bad Gateway`）与「notebook 里一条源都没有」在代码里**完全同形**。\n\n后果不是报错，而是**更坏**：`actual=[]` → 差集等于整份 `Discovered Sources` 清单 → `add_sources_by_url` 会把 43 条已经存在的源全部重补一遍。盘上本来就有 11 条历史重复源，再补一轮就是几十条垃圾，而且回执会显示「已补 43 条」。\n\n这与 N186（超时被报成 network-error）同源：**把「不知道」压成了「零」。**",
+      "fix": "读盘改为三态 `read_sources() -> {ok, sources, error}`，走 `--json` 而不是文本：\n- `ok=True` + 有源：读到了\n- `ok=True` + `[]`：**确认**盘上是空的（空 notebook 的 JSON 就是合法 `[]`）\n- `ok=False`：读不到，状态不明\n\n`deep_research` 在 `ok=False` 时**直接报错并拒绝补源**（文案写明「这不等于盘上为空」）；读盘带 3 次退避重试（代理抖动是间歇性的，实测重试多数能过）。补源后的复查若读不到，则 `import_verified=False` 并保守记为仍缺失，不假装验过。\n\n**验收标准（已达成）**：代理 502 时抛错且**不调用** `source add`；前两次读失败、第三次成功时不报错且 `import_verified=True`。",
+      "detail": "真实数据复核（notebook `aeb37bf2`）：`read_sources` 读到 86 条 = web_page 53 + pdf 1 + unknown 32（无 URL）；带 URL 的 54 条里只有 **43 个唯一 URL**，说明盘上已有 11 条重复源。所以判「清单是否都落盘」必须按唯一 URL 集合比，`source_count` 会虚高。返回里另加了 `unique_url_count` 字段。"
     }
   ]
 }

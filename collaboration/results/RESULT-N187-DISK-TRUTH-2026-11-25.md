@@ -96,22 +96,67 @@ D3 回执里写过「落盘 43 / 自报 44，差一条，说明导入是边收�
     旧行为等于用命令行文案伪造取证 —— 这正是本轮在修的那一类错。
 - 两者合计 **58/58**；全量 `tests/unit` **3168 passed**（5 条红为 N182 基线问题）；ruff 0
 
-## 8. 没验完的一段（N188）
+## 8. 没验完的一段（N188）—— 现已闭环，且结论要更正
 
 `source add` 补源这段兜底**没有在真实 notebook 上触发过**：单测覆盖 + 命令形态确认
 （`nlm source add --help` 明确 `--url` 可重复用于批量）。
 
-想实地验证得先有一个可随便污染的 notebook，而：
+想实地验证得先有一个可随便污染的 notebook，而当时记录的是：
 
 ```
-nlm notebook create "scratch-verify-add-sources-20261125" → 502 Bad Gateway（3/3）
+nlm notebook create "scratch-verify-add-sources-20261125" → 502 Bad Gateway（6/6）
 ```
 
-服务端问题，非本地网络（`notebook list`、`research status` 同时正常）。
+**这条归因是错的。** 那些调用是**在 shell 里裸跑 `nlm`**，继承了宿主沙箱代理
+`127.0.0.1:64473`，而它当时已经死了：
 
-**没有拿 `aeb37bf2` 去试。** 那是范例四已交付取证的 notebook，往里塞一条与研究主题
-无关的源，会让回执里「43 条源与清单逐条一致」这句话变成假的。宁可留一条 open，
-不动已交付的证据。
+```
+curl https://www.google.com                     → 000
+curl -x http://127.0.0.1:7890 https://...       → 200
+```
+
+`notebook list`、`research status` 之所以通，是因为它们走的是模块，`_build_env()`
+会把大小写代理都覆盖成 `127.0.0.1:7890` 并摘掉 `NO_PROXY`。
+
+**换走模块后 `notebook create` 一次就成功了。** 于是：
+
+1. 建一次性 notebook `25379e51-...`
+2. `read_sources` 确认空（`ok=True, n=0`）—— 顺带证明「确认空」这一态
+3. `add_sources_by_url` 加 2 条真实 URL（`docs.python.org/json`、`iana.org/domains/reserved`）
+4. `added` 2 条 / `failed` 空
+5. 复查 `read_sources`：2 条全部落盘 / `missing` 空
+6. `notebook delete --confirm` 删掉，notebook 总数回到 22 —— **净零改动**
+
+证据：`real-machine-runs/evidence/notebooklm-cli/n188-add-sources-verify-2026-11-25.json`。
+**N188 closed。**（顺带：删除选项是 `--confirm`，没有 `--yes`。）
+
+教训与 N185 同源：**观测方式本身造出了结论**。管道读 `$?` 造出假成功；裸跑继承死代理
+造出假 502，还把责任记到了服务端头上。
+
+## 8b. 顺带发现并修掉一个真缺陷（N189）
+
+第一版读盘走 `source list --url` 的**文本输出**，失败时被 `_sources_or_empty` 压成 `[]`。
+结果是：代理抖动（实测 `ProxyError: 502 Bad Gateway`）与「notebook 里一条源都没有」
+在代码里**完全同形**。
+
+后果不是报错，而是更坏 —— `actual=[]` → 差集等于整份 `Discovered Sources` 清单 →
+`add_sources_by_url` 把 43 条**已经存在的**源全部重补一遍。盘上本来就有 11 条历史重复源，
+再补一轮就是几十条垃圾，而回执会显示「已补 43 条」。
+
+改法：`read_sources() -> {ok, sources, error}` 三态，走 `--json`：
+
+| 状态 | 含义 |
+|---|---|
+| `ok=True` + 有源 | 读到了 |
+| `ok=True` + `[]` | **确认**盘上是空的（空 notebook 的 JSON 就是合法 `[]`） |
+| `ok=False` | 读不到，**状态不明** |
+
+`deep_research` 在 `ok=False` 时直接报错并**拒绝补源**，文案写明「这不等于盘上为空」；
+读盘带 3 次退避重试；补源后复查读不到则 `import_verified=False` 并保守记为仍缺失。
+
+**口径修正**：`aeb37bf2` 上 `read_sources` 读到 **86** 条 = web_page 53 + pdf 1 + unknown 32（无 URL）；
+带 URL 的 **54** 条里只有 **43 个唯一 URL** —— 盘上早就有 11 条重复源。
+所以「清单是否都落盘」必须按**唯一 URL 集合**比，`source_count` 会虚高（返回已加 `unique_url_count`）。
 
 ## 9. 一句话结论
 

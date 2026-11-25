@@ -389,8 +389,15 @@ $ python3 -m ai_collab.cli orchestration status   # 绑定状态 + 角色 + 命�
      直接读 `source list --url`，再与 `research status --full` 的清单做差集，缺的用
      `source add --url` 分批补，补完重新读盘对账。实测复核 notebook `aeb37bf2-...`：
      清单 **43** / 盘上 **54** / **缺失 0** → `import_verified=True`。`salvaged` 字段已删除。
-     残留 caveat 只有一条：`source add` 补源这段兜底**未在真实 notebook 上触发过**
-     （要验证得先建一次性 notebook，而 `nlm notebook create` 稳定 502），记 N188（P3 open）。
+     **〔同日再补：补源兜底已实地验证〕** 原先这里写着「`source add` 补源未在真实 notebook
+     触发过（`nlm notebook create` 稳定 502），记 N188」。**那个 502 是我自己的测量错误**：
+     在 shell 里裸跑 `nlm` 会继承宿主沙箱代理 `127.0.0.1:64473`，而它已死（`curl google` → `000`，
+     `curl -x 7890` → `200`）；走模块时 `_build_env()` 会覆盖成 7890，所以一直是通的。
+     换走模块后 `notebook create` **一次成功**：加 2 条真实 URL → `added` 2 / `failed` 0 →
+     复查全部落盘 / `missing` 0 → 删掉 notebook，净零改动。**N188 closed**。
+     同时修掉一个真缺陷（**N189**）：读盘失败（502）原先被压成 `[]`，与「盘上为空」同形，
+     会让差集等于整份清单、把 43 条源重补一遍。已改为三态 `read_sources()` 走 `--json`，
+     读不到就报错并**拒绝补源**。
    - 判据函数此前**在代码里都不存在**（`health_check()` / `deep_research` 全仓 grep 为空），
      2026-11-25 补齐，落在 `notebooklm_cli.py`：
        health_check()            → 只有明确"已登录"才 True（失败关闭；不知道≠健康）
@@ -537,7 +544,7 @@ $ python3 -m ai_collab.cli pack upgrade <id>
 | 小红书测评 | 单平台 Pack 工作流 | **D3**（历史 6 站 48/48 @ `7c27337`；4 站 4/4 @ `a9430c4`；**新主题 4 站 4/4 @ `01f3ce1`**） | `RESULT-EXAMPLES-RAIN-SCENT-RERUN-2026-11-22.md` §2.1：新主题 32/32 步、每站 7 次 button，四份 `.rain-scent.json` 回执；冷冻三站 adapter 保留；11 站全绿不作为验收口径 |
 | 多平台共创 | 并发注入 → 共识 → 风格注入 | **D3**（2026-11-22 接线 + 三站真机 E2E PASS；**新主题按 4 站全量复跑 PASS**；历史为阶段 1 = D1 / 阶段 2-3 = D2） | 原证据 `RESULT-EXAMPLE2-MULTI-2026-11-22.md`（3 站）；新证据 `EXAMPLE2-MULTI-2026-11-22.rain-scent.json`（4 站、popup 点按、`real_chrome`、problems=[]、风格成品 9310 字，但 `mode=fallback` 模板层、净增 55 字）；成果 commit `c416261` |
 | 多 Agent 开发 | ACK 闭环 | **D3**（`RESULT-EXAMPLE3-ACK-E2E-001.md` + 三次反证；**新主题轮已复跑**） | `RESULT-EXAMPLE3-ACK-E2E-003.md`：`completed_count=1`、审计 21/21 consistent；F2 文档缺步复现、F8 失效命令与 F9 审计解析缺陷分别登记 N84 / N82 |
-| 深度研究 | NotebookLM + 多源聚合 | **D3**（2026-11-25 由 D0 两度升档） | **判据两项均实测**：`health_check()` → True；`deep_research()` 单次调用直返 **43 条真实源**（`recovered_from_timeout=false`）。**导入超时已根治**：判据改为磁盘真值（读盘 vs `Discovered Sources` 清单做差集，缺的用 `source add` 补），复核 43 / 54 / 缺失 0 → `import_verified=True`（N187 closed）。残留 caveat：补源兜底未实地触发（N188） |
+| 深度研究 | NotebookLM + 多源聚合 | **D3**（2026-11-25 由 D0 两度升档） | **判据两项均实测**：`health_check()` → True；`deep_research()` 单次调用直返 **43 条真实源**（`recovered_from_timeout=false`）。**导入超时已根治**：判据改为磁盘真值（读盘 vs `Discovered Sources` 清单做差集，缺的用 `source add` 补），复核 43 / 54 / 缺失 0 → `import_verified=True`（N187 closed）。补源兜底已实地验证、读盘改为三态（N188 / N189 均 closed） |
 | Hook 保护 | 注入/预检/快照/退出检查 | 四 hook 全部真拦截真注入（D3 候选） | 11-18 已装四项 ON；本轮未复核宿主 `~/.claude/settings.json` |
 | Pack 管理 | 校验/评分/版本/兼容 | publish/install/upgrade 于 2026-11-05 落地实测成立 | 未变 |
 
