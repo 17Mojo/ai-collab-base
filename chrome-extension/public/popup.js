@@ -287,8 +287,48 @@ function dedupePacks(packs) {
 /**
  * 加载 Pack 列表
  */
+/** 读当前输入面板里的字段值（key = data-field）。 */
+function readFieldValues() {
+  const values = {};
+  for (const el of packInputFields.querySelectorAll('[data-field]')) {
+    values[el.getAttribute('data-field')] = el.value;
+  }
+  return values;
+}
+
+/**
+ * 刷新前的快照：用户已经选中的 Pack、以及每个字段填了什么。
+ *
+ * N176/N178 的根因是 `loadPacks()` 用 `packList.textContent = ''` 把列表整个重建，
+ * 却完全不碰输入面板与 `selectedPackId` —— 于是「界面」和「内存」被拆成两套真相。
+ * 要重新接上，必须先把旧的记下来。
+ *
+ * 以 DOM 的勾选为准而不是 `selectedPackId`：用户眼睛看到的是 DOM。
+ * （两者本来应该一致；不一致时，优先相信用户看到的那个。）
+ */
+function snapshotRefreshState() {
+  const checked = packList.querySelector('input[name="pp-pack"]:checked');
+  return { id: checked?.value || selectedPackId || null, values: readFieldValues() };
+}
+
+/**
+ * 把快照里的字段值填回**重建之后**的输入框。
+ * @returns {string[]} 新面板里已经不存在、因而无法回填的字段名
+ */
+function restoreRefreshValues(values) {
+  const present = new Set();
+  for (const el of packInputFields.querySelectorAll('[data-field]')) {
+    const key = el.getAttribute('data-field');
+    present.add(key);
+    if (key in values) el.value = values[key];
+  }
+  return Object.keys(values).filter((k) => !present.has(k));
+}
+
 async function loadPacks() {
   updateStatus('加载中...');
+  // N176/N178：刷新不是「无副作用」，先记住用户做到哪一步了。
+  const before = snapshotRefreshState();
 
   try {
     // 从 storage 获取 Pack 列表
@@ -372,13 +412,57 @@ async function loadPacks() {
 
     // 折叠了历史重复条目就说出来：静默折叠 = 用户以为一直只有一份，
     // 而 storage 里其实躺着多余的（下次任何一次导入/保存会顺手清掉）。
-    if (deduped.duplicates.length) {
-      const uniq = [...new Set(deduped.duplicates)];
+    const dedupNote = deduped.duplicates.length
+      ? `（${deduped.duplicates.length} 条同 id 重复已折叠：${[...new Set(deduped.duplicates)].join('、')}）`
+      : '';
+
+    // N176 / N178：把刷新前的工作状态接回去。
+    //
+    // 修复前这里直接 `updateStatus('就绪')` 收尾。但列表刚被 `textContent=''`
+    // 整个重建 ⇒ radio 全不勾，而 `selectedPackId` 仍指着旧 Pack、输入面板
+    // 与字段值原地不动。于是 400×600 实测出现两种自相矛盾的状态：
+    //   · 「界面没有选中任何 Pack」+「运行按钮可用、点了真的发出去」（N176）
+    //   · 「输入框里的字还在」+「再点回同一个 Pack 就变空」（N178）
+    //
+    // 现在的规则只有一条：**刷新不改变用户的工作状态**。
+    // 除非原来那个 Pack 已经不在列表里 —— 那时必须真的回到「没选」，
+    // 不能留下「面板开着 / 字还在 / 却能点运行」这种半截状态。
+    const restoredRadio = before.id
+      ? [...packList.querySelectorAll('input[name="pp-pack"]')].find((r) => r.value === before.id)
+      : null;
+
+    if (restoredRadio) {
+      // 只需要 selectPack：它第一件事就是 markSelectedPack(packId)，
+      // 而那里已经把 `.selected` 与 `radio.checked` 一起同步了。
+      // 这里**不要**再写一次 `restoredRadio.checked = true` —— 变异测试实测：
+      // 那一行被变异掉之后测试仍然全绿，说明它是第二份实现，不是守护点。
+      // 同一行为有两份实现时，变异只打掉一份 ⇒ 报「存活」，其实是假存活。
+      //
+      // selectPack 会 replaceChildren() 重建输入框 ⇒ 回填必须排在它之后，
+      // 否则填进的是即将被丢弃的那批节点。
+      await selectPack(before.id);
+      const lostFields = restoreRefreshValues(before.values);
+      if (lostFields.length) {
+        updateStatus(
+          `已刷新，已选 ${before.id}：${lostFields.join('、')} 这些字段已变更，需要重填${dedupNote}`,
+          'warn',
+        );
+      } else if (Object.keys(before.values).length) {
+        updateStatus(`已刷新，已选 ${before.id}，你填的内容已保留${dedupNote}`);
+      }
+      // 没有要额外说明的（没填过内容）⇒ 保留 selectPack 自己写的「已选 …」
+    } else if (before.id) {
+      selectedPackId = null;
+      selectedPackMeta = null;
+      selectedRequiredFields = [];
+      packInputPanel.hidden = true;
+      packInputFields.replaceChildren();
       updateStatus(
-        `就绪（${deduped.duplicates.length} 条同 id 重复已折叠：${uniq.join('、')}）`,
+        `已刷新：原来选中的 ${before.id} 已不在列表里，请重新选择${dedupNote}`,
+        'warn',
       );
     } else {
-      updateStatus('就绪');
+      updateStatus(`就绪${dedupNote}`);
     }
   } catch (error) {
     updateStatus('加载失败');
@@ -509,6 +593,14 @@ let selectedDeliverableField = null;
 let selectedIntermediateFields = new Set();
 /** @type {{pack_id: string, pack_name: string}|null} 当前选中的 Pack（导出时写进 _meta） */
 let selectedPackMeta = null;
+/**
+ * 每个 Pack 的输入草稿（N179）。
+ *
+ * 切走时存、切回时填。不设上限：Popup 里的 Pack 数量是个位到十位数，
+ * 一条 record 只有几个短字符串。宁可多留一会儿，也不要让人因为「按了下方向键」
+ * 重写一遍。
+ */
+const packDrafts = new Map();
 
 /**
  * 字段显示名表（`public/pack-field-labels.js` 提供）。
@@ -535,6 +627,14 @@ function describeField(key) {
 }
 
 async function selectPack(packId) {
+  // N179：切走之前，先把当前这张卡的草稿收起来。
+  //
+  // N114 已经把「浏览列表」从「每按一次方向键就往外发一次提示词」里救出来了，
+  // 但浏览仍然会 `replaceChildren()` 重建输入框 ⇒ 用户按 ↑↓ 看一眼有哪几个 Pack，
+  // 回来发现自己填的字没了。浏览既不该执行，也不该丢草稿。
+  if (selectedPackId && selectedPackId !== packId) {
+    packDrafts.set(selectedPackId, readFieldValues());
+  }
   selectedPackId = packId;
   markSelectedPack(packId);
 
@@ -645,6 +745,10 @@ async function selectPack(packId) {
       hint.textContent = '该 Pack 无需输入，确认后点「运行 Pack」。';
       packInputFields.appendChild(hint);
     }
+    // N179：把这张卡上次的草稿填回去（切走时存过才有）。
+    // 复用刷新用的同一个回填函数 —— 两处语义完全一样：「按 key 填回，字段没了就跳过」。
+    const draft = packDrafts.get(packId);
+    if (draft && fields.length) restoreRefreshValues(draft);
     updateStatus(
       fields.length ? `已选 ${packId}，填写输入后运行` : `已选 ${packId}，可直接运行`,
     );

@@ -317,6 +317,20 @@ const MUTATIONS = [
   // 原锚点是一段 8 行的 find 字面量，只要 handler 内部改一行（本轮就改了超时取值），
   // 锚点就悄悄失配——变异器会把它记成「存活」，看起来像守护有洞，实际是锚点漂移。
   // 改 case 标签只需一行，语义同样是「这条消息没人认了」，但不会随实现细节漂。
+  //
+  // 🔧 2026-11-25：**「存活」有三种成因，不是两种**。
+  //
+  //   ① 守护有洞 —— 断言罩不住这段代码。该去补断言。
+  //   ② 锚点漂移 —— find 在文件里根本找不到。该去改锚（已被归入 invalidAnchors）。
+  //   ③ **同一行为有两份实现** —— 变异只打掉其中一份，另一份还在顶着，测试自然不红。
+  //
+  // 第 ③ 类是本轮实测踩到的：给「刷新后恢复选中」写了 `restoredRadio.checked = true`，
+  // 但紧接着调用的 `selectPack()` 内部 `markSelectedPack()` 也在设 `radio.checked`。
+  // 把那行变异掉，测试全绿 ⇒ 报「存活」。结论不是「断言有洞」，而是**那行本来就是冗余的**，
+  // 删掉它让勾选只剩一处实现，锚改成变异整个恢复分支才杀得死。
+  //
+  // ⇒ 遇到「存活」先问三句：断言看的是不是这个行为？find 真的命中了吗？
+  //   这段逻辑是不是别处也写了一遍？
   {
     name: "把内容脚本的 SEND_TO_AI 分支删掉",
     why: "后台的 AI 步骤靠它才能拿到 AI 的回复；删了 Pack 执行链路就断",
@@ -3263,6 +3277,68 @@ const MUTATIONS = [
     replace: "    // [变异] 不同步 aria",
     testFile: "popup-panels-collapse.test.mjs",
     expectTest: "点标题展开，hidden 与 aria-expanded 同步翻转",
+  },
+
+  // ── N176 / N177 / N178 / N179（2026-11-25 第二轮真人探索）────────────
+  {
+    name: "刷新后整段跳过恢复（不勾回选中、不回填内容）",
+    why:
+      "loadPacks 用 textContent='' 重建列表，radio 全是新建的、checked 全 false；" +
+      "不恢复就出现「界面没选中任何 Pack + 运行按钮可用 + 点了真的发出去」。",
+    target: "public/popup.js",
+    find: "    if (restoredRadio) {",
+    replace: "    if (false) {",
+    testFile: "popup-refresh-consistency.test.mjs",
+    expectTest: "N176：刷新后原来选中的 Pack 必须仍然选中",
+  },
+  {
+    name: "刷新后不回填已填内容（面板开着、字没了）",
+    why: "刷新前用户填的内容必须回到重建后的输入框，否则「刷新一次白写一遍」。",
+    target: "public/popup.js",
+    find: "      const lostFields = restoreRefreshValues(before.values);",
+    replace: "      const lostFields = [];",
+    testFile: "popup-refresh-consistency.test.mjs",
+    expectTest: "N176：刷新后已填内容必须保留",
+  },
+  {
+    name: "原选中的 Pack 已不在列表里，却仍留着展开的输入面板",
+    why:
+      "这时必须真的回到「没选」：面板收起 + 状态栏点名哪个 Pack 不见了。" +
+      "留着面板就又是「开着面板却没选中」那种半截状态。",
+    target: "public/popup.js",
+    find: "    } else if (before.id) {",
+    replace: "    } else if (false) {",
+    testFile: "popup-refresh-consistency.test.mjs",
+    expectTest: "N176：原选中的 Pack 从列表消失",
+  },
+  {
+    name: "切走 Pack 时不存草稿（按一下方向键浏览，草稿就没了）",
+    why:
+      "N114 修过「浏览列表不要执行」，但没修「浏览不要丢草稿」：" +
+      "selectPack 会 replaceChildren() 重建输入框，不存草稿就＝白填。",
+    target: "public/popup.js",
+    find: "    packDrafts.set(selectedPackId, readFieldValues());",
+    replace: "    void selectedPackId;",
+    testFile: "popup-refresh-consistency.test.mjs",
+    expectTest: "N179：用方向键在列表里浏览",
+  },
+  {
+    name: "多平台共创又不提「要各自开着页面并已登录」",
+    why: "默认 4 个平台全勾，填个主题就一次发 4 家；前提是那 4 个页面都开着且已登录。",
+    target: "public/popup.html",
+    find: "这些平台需要<b>各自开着页面并已登录</b>；没开的会失败，失败原因显示在下面。",
+    replace: "",
+    testFile: "popup-refresh-consistency.test.mjs",
+    expectTest: "N177：多平台共创必须写明",
+  },
+  {
+    name: "Studio 又不提「发到当前标签页，请先在那个页面打开」",
+    why: "与多平台同一类缺陷：会往外发东西，却不说发到哪。",
+    target: "public/popup.html",
+    find: "会把主题发到<b>当前标签页</b>的 AI 站点，请先在那个页面上打开。",
+    replace: "",
+    testFile: "popup-refresh-consistency.test.mjs",
+    expectTest: "N177：Studio 必须写明产物发到当前标签页",
   },
 ];
 

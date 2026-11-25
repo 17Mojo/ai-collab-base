@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T02:34:06.642Z",
+  "generatedAt": "2026-11-25T04:10:36.970Z",
   "total": 31,
   "ok": 31,
   "warn": 0,
@@ -55,7 +55,7 @@
       "page": "popup",
       "action": "点刷新",
       "expected": "有可见反馈且列表重载",
-      "actual": "状态栏：「状态: 就绪」· 列表先=3 后=3",
+      "actual": "状态栏：「状态: 已刷新，已选 ai-collab-intro，你填的内容已保留」· 列表先=3 后=3",
       "verdict": "ok",
       "note": ""
     },
@@ -64,7 +64,7 @@
       "page": "popup",
       "action": "键盘 ↑↓ 切换 Pack",
       "expected": "选中态与输入面板同步跟随",
-      "actual": "null → article-writing · 面板标题「Pack 输入」",
+      "actual": "ai-collab-intro → article-writing · 面板标题「Pack 输入」",
       "verdict": "ok",
       "note": ""
     },
@@ -253,7 +253,7 @@
       "page": "style-editor",
       "action": "改名后点取消",
       "expected": "改动被丢弃、编辑器关闭、列表保持原值",
-      "actual": "编辑器仍开=false · 含脏名字=false · 列表=[\"简洁\",\"温和\",\"验收临时风格-39428-改\"]",
+      "actual": "编辑器仍开=false · 含脏名字=false · 列表=[\"简洁\",\"温和\",\"验收临时风格-29779-改\"]",
       "verdict": "ok",
       "note": ""
     },
@@ -262,7 +262,7 @@
       "page": "style-editor",
       "action": "点删除后取消确认",
       "expected": "二次确认点名是哪一条；取消后条目仍在",
-      "actual": "确认框「确定删除风格 \"验收临时风格-39428-改\"？」· 取消后仍在=true",
+      "actual": "确认框「确定删除风格 \"验收临时风格-29779-改\"？」· 取消后仍在=true",
       "verdict": "ok",
       "note": ""
     },

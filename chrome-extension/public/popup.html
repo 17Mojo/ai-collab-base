@@ -323,6 +323,10 @@
       </h2>
       <div id="multi-platform-body" hidden>
       <div id="multi-platform-options" class="studio-options" data-testid="multi-platform-options"></div>
+      <!-- N177：这里默认 4 个平台全勾，填个主题就能一次发 4 家。
+           真实前提是「那 4 个页面都开着并且已登录」——2026-11-25 实测界面一个字没说。
+           与 N167 同一类缺陷（前置条件变成暗知识），N167 只补了 Pack 主路径。 -->
+      <p class="action-hint" id="multi-platform-site-hint" data-testid="multi-platform-site-hint">这些平台需要<b>各自开着页面并已登录</b>；没开的会失败，失败原因显示在下面。</p>
       <div class="studio-focus">
         <input type="text" id="multi-platform-topic" data-testid="multi-platform-topic" placeholder="同一 prompt，并发注入所选平台" aria-label="多平台共创的主题（同一 prompt 并发注入所选平台）" />
       </div>
@@ -347,6 +351,8 @@
         <label><input type="checkbox" id="studio-video" data-testid="studio-video" /> Video 视频</label>
         <label><input type="checkbox" id="studio-slides" data-testid="studio-slides" /> Slides 幻灯片</label>
       </div>
+      <!-- N177：同理。Studio 也是往外发东西，也得先说清发到哪。 -->
+      <p class="action-hint" id="studio-site-hint" data-testid="studio-site-hint">会把主题发到<b>当前标签页</b>的 AI 站点，请先在那个页面上打开。</p>
       <div class="studio-focus">
         <input type="text" id="studio-focus-text" data-testid="studio-focus-text" placeholder="生成主题焦点（可选）" aria-label="Studio 产物主题焦点（可选）" />
       </div>
