@@ -3391,6 +3391,110 @@
         "tests/unit/test_consensus_engine_extra.py"
       ],
       "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N166",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "popup 状态栏失败态没有任何可感知差异——`.status.error` 早就在 theme.css 里，popup 版 updateStatus 从不使用",
+      "reader": "改 popup 状态提示的人；以及认为「文案已经写了『执行失败』就算提示到位」的评审者（这条就是那种判断的代价）。",
+      "where": [
+        "chrome-extension/public/popup.js（updateStatus）",
+        "chrome-extension/public/theme.css（.status.error / .success / .warn，本次未改）"
+      ],
+      "impact": "第一个使用者真机走查（2026-11-25）：填好主题点「运行 Pack」，3 秒后状态栏只是把「就绪」换成一段同色同字重的灰字。截图里两者长得一模一样，用户的第一反应是「是不是还没跑完」，而不是「它失败了」。\n\n同一件事在 `pack-editor.js` 里是**做对了**的：它的 `updateStatus(text, type)` 会加 `.success` / `.error`。所以这不是「没设计配色」，而是「设计了、两个页面里只有一个用了」。",
+      "fix": "`updateStatus(text, type = 'normal')`：写 textContent 之后 `classList.remove('success','error','warn')` 再按 type 加一个。\n\n用 classList 而不是 `className =` —— `#status` 自带 `class=\"status\"`，直接覆盖会把本体抹掉，而 `.status.error` 是**组合**选择器，抹了就不生效。\n\n调用点：执行失败 → `'error'`，执行成功 → `'success'`，必填缺失 → `'warn'`。\n\n门禁 `tests/popup-status-signal.test.mjs` 4 条，含一条**尺子自检**（正常态不许挂语义类，否则「失败必带 error」这句恒真）。变异清单补 2 条锚。",
+      "detail": "真机复跑证据：修复前 `#status` className 恒为 `status`；修复后为 `status error`，计算色 `rgb(255,138,138)`（= `--pp-danger-text`）。\n\n摘掉修复后门禁 2/4 红（第 1、2 条），尺子自检与 HTML 那条保持绿——说明它们是各管一件事，不是一起红一起绿。\n\n**没做的部分**：多平台共创与 Studio 两个面板各用自己的 `#multi-platform-status` / `#studio-status`，本轮没给它们加语义类（它们不走这个函数）。",
+      "resolved_by": [
+        "chrome-extension/public/popup.js",
+        "chrome-extension/tests/popup-status-signal.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N167",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "「Pack 的 AI 步骤投递到当前标签页」这一前提，界面上从没说过",
+      "reader": "写 popup 文案/新手引导的人；以及把「报错里已经写了『请确认该页面是受支持的 AI 站点』」当成已经告知过的人。",
+      "where": [
+        "chrome-extension/public/popup.html（#pack-input-panel）",
+        "chrome-extension/src/background/pack-executor.js（_executeAIStep，文案未改）"
+      ],
+      "impact": "第一次使用者填完主题点运行，3 秒后收到一整段技术文案，含一个**裸 tabId** 和一句「请确认**该页面**是受支持的 AI 站点…并在扩展装好之后刷新一次页面」。\n\n问题不在措辞不够客气，在于**指代是空的**：用户没有打开过任何 AI 站点页面，所以「该页面」在他的世界里不存在。他既不知道该开哪个站，也不知道这个要求存在。",
+      "fix": "在 Pack 输入面板（运行按钮上方）加一行常驻说明：AI 步骤会把提示词发到**当前标签页**，请先打开一个受支持的 AI 站点（元宝 / 清言 / 文心 / DeepSeek），再从那个页面上运行。\n\n面板本来就只在选中 Pack 之后出现，所以这行不会在「还没选 Pack」时刷屏。",
+      "detail": "门禁 `popup-status-signal.test.mjs` 最后一条：Pack 输入面板内必须出现「当前标签页」且点出至少一个具体站点名（只说「受支持的 AI 站点」等于没说）。\n\n变异锚：把那句话换成「AI 步骤会按 Pack 的约定工作」⇒ 断言红。注意**不能**用「给它加 `hidden`」做突变体——文本还在，断言照样绿，突变体会存活。\n\n**这条只解决「没人告诉过他」，不解决「他看到了但没照做」。** 真正拦得住的是运行前检查活动标签页是否匹配 `content_scripts.matches`，但 popup 侧 `chrome.tabs.query` 拿到的 `tab.url` 全是空串（缺 `tabs` 权限），目前没有任何办法判断——要做需先加权限，属产品决策。\n\n**一条真打脸的教训（同轮发生）**：这条的门禁第一版是拿 HTML 源码做 substring 匹配（`HTML.slice(输入面板)` 后 `assert.match(panel, /当前标签页/)`）。而面板里讲 N166 来由的那段 **HTML 注释**也含「当前标签页」⇒ 把给用户看的那句话删掉，断言照样绿 ⇒ 变异检查跑出唯一存活项。\n\n改成 JSDOM 读 `#pack-run-hint` 的 **textContent**（注释不是文本节点）后定向复跑，2/2 全杀。\n\n教训：**用 HTML 源码做断言，等于允许注释冒充「已经告诉过用户」。**",
+      "resolved_by": [
+        "chrome-extension/public/popup.html",
+        "chrome-extension/tests/popup-status-signal.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N168",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "AI 步骤失败文案把裸 tabId 抛给用户，且「该页面」指代不明",
+      "reader": "改执行器报错文案的人；以及主张「报错要保留全部技术细节」的人（这条说的是细节该去哪）。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js:1034（_executeAIStep 的 catch）"
+      ],
+      "impact": "用户看到的是「无法把提示词发到标签页 1785715469：Could not establish connection. Receiving end does not exist.」——一个 Chrome 内部错误串加一个他从未见过的数字。这个 id 对用户没有意义，对开发者才有意义。",
+      "fix": "**未改**。建议方向：面向用户的一句话（「这个页面不是受支持的 AI 站点，或扩展装好时它就已经打开着——刷新一次试试」），把原始 message 与 tabId 走 `console.warn`，页面上的报错不再带技术串。\n\n没顺手改的原因：这段文案被 `tests/external-user-path.test.mjs` 与若干真机回执当判据匹配，改它要同时核对这些匹配点；且「报错该多详细」是产品口径，不是纯实现。",
+      "detail": "本轮 N167 已经补上了「事前告知」，这条是「事后的说法」。两者都要，但不必同时改。",
+      "resolved_by": []
+    },
+    {
+      "id": "N169",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "AI 步骤产出没有成品化收口：提示词写了「只输出这一句开头」，模型仍追加对话式反问，且被原样收进产出字段",
+      "reader": "改 Pack 提示词或产出处理链的人；以及认为「提示词里写清楚就够了」的评审者（这条是一次实测反例）。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js（_buildPrompt / 产出收集）",
+        "Pack: xiaohongshu-knowledge-creator · step_2_hook 的 prompt_template"
+      ],
+      "impact": "`hook_statement` 实际 90 字，其中 30 字是模型的对话尾巴：「要不要我接着按小红书知识图文的「正文 / 场景 / 边界 / 可带走内容 / 图片文案」继续拆 REA？」\n\n这句在下游 `final_content` 里**消失了**（fusion 重写时没带它），所以 8 个产出字段之间不自洽：用户复制 `hook_statement` 会得到一句提问，复制 `final_content` 却没有这句话。",
+      "fix": "**未改**。两条路各有代价：① 产出后处理剥离对话式尾巴（要判断「哪句是尾巴」，规则容易误杀正常问句）；② 给 AI 步骤加 `max_output_length` 闸门（超长直接失败——但这是「不报错的失败」的另一个版本，会让本可用的 90 字整体作废）。",
+      "detail": "核实过提示词本身：`prompt_template` 结尾原话是「**只输出这一句开头。**」——约束写得很干净，是模型没遵守。所以这不是提示词写得糙，是**提示词挡不住这件事**。",
+      "resolved_by": []
+    },
+    {
+      "id": "N170",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "中间产物被当成品展示：8 个产出块里有一个是输入回显（topic_info，34 字 JSON）",
+      "reader": "改 popup 产出面板或 Pack schema 的人。",
+      "where": [
+        "chrome-extension/public/popup.js（renderOutputs）"
+      ],
+      "impact": "`topic_info` 是 step_1（`local` 类型）的输出，作用是给下游步骤当输入；它同时被 `renderOutputs` 当成品列出来。用户点开「执行产出」看到 8 块，其中第一块是 `{\"topic\":\"开源项目REA 是什么？…\"}`——他自己刚敲进去的那句话。",
+      "fix": "**未改**。`renderOutputs` 现在没有「哪些字段算成品」的依据，Pack 也没声明。要么 Pack schema 加 `deliverable_fields`，要么按 step 类型过滤（`local` 步骤的输出不展示）——后者会误伤「某些 Pack 就想展示 local 步骤汇总」的情况。",
+      "detail": "不影响正确性，只影响阅读：8 块里 7 块是成品。但它是**第一块**，所以「点开产出第一眼是回显」这件事每次都会发生。",
+      "resolved_by": []
+    },
+    {
+      "id": "N171",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "Pack 里 `ai_models: [\"qianwen\"]` 是死字段：声明了平台偏好，但没有任何代码读它",
+      "reader": "维护 Pack 格式/执行器的人；以及看 Pack 定义就以为「这个步骤会在千问里跑」的人。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js（未引用）",
+        "Pack: xiaohongshu-knowledge-creator · step_2_hook.ai_models"
+      ],
+      "impact": "实测：该 Pack 每个 AI 步骤都声明 `ai_models: [\"qianwen\"]`，而本轮把它跑在**元宝**上，8 步全部成功。\n\n`grep -rn ai_models src/ public/` 零命中 ⇒ 声明与执行无关，实际投递目标只看用户当前活动标签页。这不算 bug（站点间确实可替换），但它是一个**看起来有约束、实际没有**的字段。",
+      "fix": "**未改**。要么执行器按 `ai_models` 选站（「开哪个站」会从建议变成硬约束，用户体验更脆），要么从 Pack 格式里删掉（现有 Pack 会少一个字段，且需要迁移说明）。",
+      "detail": "顺带一个同源的观测：popup 侧 `chrome.tabs.query({})` 返回的 tab `url` 全是空串（缺 `tabs` 权限），所以即使想按站点挑标签页也挑不了——见 N167 的 detail。",
+      "resolved_by": []
     }
   ]
 }

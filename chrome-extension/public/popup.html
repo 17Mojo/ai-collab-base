@@ -268,6 +268,11 @@
     <section id="pack-input-panel" class="panel" data-testid="pack-input-panel" aria-labelledby="pack-input-title" hidden>
       <h2 id="pack-input-title">Pack 输入</h2>
       <div id="pack-input-fields" class="studio-focus" data-testid="pack-input-fields"></div>
+      <!-- N166：Pack 的 AI 步骤把提示词发到「当前标签页」，此前界面上从没说过这件事。
+           第一次使用时（2026-11-25 真机走查）填完主题就点运行，3 秒后收到
+           「无法把提示词发到标签页 1785715469：Could not establish connection」——
+           而用户根本没开过任何 AI 页面，也不知道要去开。 -->
+      <p class="action-hint" id="pack-run-hint" data-testid="pack-run-hint">AI 步骤会把提示词发到<b>当前标签页</b>：请先打开一个受支持的 AI 站点（腾讯元宝 / 智谱清言 / 文心一言 / DeepSeek），再从那个页面上运行。</p>
       <button id="run-pack-btn" class="btn-primary btn-block" data-testid="run-pack-btn">运行 Pack</button>
     </section>
 

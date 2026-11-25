@@ -188,10 +188,27 @@ async function getActiveTabId() {
 
 /**
  * 更新状态显示
+ *
+ * ## 为什么要带 type（2026-11-25 第一个使用者真机走查）
+ *
+ * `theme.css` 里 `.status.error / .status.success / .status.warn` 三套色一直存在，
+ * `pack-editor.js` 的 `updateStatus(text, type)` 也一直在用 —— 但 popup 这份
+ * 只写 `textContent`，**从不加类**。后果实测：填好主题点运行，3 秒后失败，
+ * 状态条只是把「就绪」换成一段同色同字重的灰字。截图里它和「就绪」长得一模一样，
+ * 第一次用的人会以为「还没跑完」或「没反应」。
+ *
+ * 这里不新造一套视觉，只把已经存在的那套接上：颜色与 pack-editor 同源，
+ * 文字仍以「执行失败:」开头（颜色不是唯一信号，色盲/朗读器也拿得到结论）。
+ *
  * @param {string} text
+ * @param {'normal'|'success'|'error'|'warn'} [type]
  */
-function updateStatus(text) {
+function updateStatus(text, type = 'normal') {
   statusEl.textContent = `状态: ${text}`;
+  // 用 classList 而不是 className：`#status` 自带 `class="status"`，
+  // 直接覆盖会把它抹掉，而 `.status.error` 是**组合**选择器 —— 抹了就不生效。
+  statusEl.classList.remove('success', 'error', 'warn');
+  if (type !== 'normal') statusEl.classList.add(type);
 }
 
 /**
@@ -375,12 +392,12 @@ async function executePack(packId, input) {
         (s) => s?.delivery === 'broadcast',
       );
       const tail = broadcasted ? '（未指定标签页：提示词已广播到所有打开的 AI 页面）' : '';
-      updateStatus((count ? `执行成功，${count} 个产出见下` : '执行成功（无产出字段）') + tail);
+      updateStatus((count ? `执行成功，${count} 个产出见下` : '执行成功（无产出字段）') + tail, 'success');
     } else {
-      updateStatus(`执行失败: ${response.error}`);
+      updateStatus(`执行失败: ${response.error}`, 'error');
     }
   } catch (error) {
-    updateStatus('执行失败');
+    updateStatus('执行失败', 'error');
     console.error('Execute pack error:', error);
   }
 }
@@ -582,7 +599,7 @@ runPackBtn?.addEventListener('click', async () => {
   // pack 还报 completed（不报错的失败，最坏的一类）。
   const missing = selectedRequiredFields.filter(f => !String(input[f] ?? '').trim());
   if (missing.length) {
-    updateStatus(`请填写必填输入：${missing.join('、')}`);
+    updateStatus(`请填写必填输入：${missing.join('、')}`, 'warn');
     return;
   }
   await executePack(selectedPackId, input);

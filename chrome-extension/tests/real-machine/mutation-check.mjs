@@ -3136,6 +3136,35 @@ const MUTATIONS = [
     testFile: "pack-actions-order.test.mjs",
     expectTest: "默认包只有「编辑」，且它最后",
   },
+
+  // ── N166 popup 失败态可见性（2026-11-25 第一个使用者真机走查）──────
+  //
+  // 这条守的不是「功能」，而是「失败看不看得出来」：摘掉加类，
+  // 状态栏回到和「就绪」同色同字重，页面上没有任何报错，测试也全绿。
+  {
+    name: "执行失败又变成和「就绪」一样的灰字（状态无可感知差异）",
+    why:
+      "updateStatus 只写 textContent 时，失败与成功、就绪三者长得一模一样；" +
+      "theme.css 里的 .status.error 早就在，只是没人用。第一次用的人会以为「还没跑完」。",
+    target: "public/popup.js",
+    find: "  if (type !== 'normal') statusEl.classList.add(type);",
+    replace: "  // [变异] 状态栏又退回纯文本",
+    testFile: "popup-status-signal.test.mjs",
+    expectTest: "执行失败时状态栏必须带 error 语义色",
+  },
+  {
+    name: "Pack 输入面板的「AI 步骤发到当前标签页」说明被删（前置条件又变成暗知识）",
+    why:
+      "Pack 的 AI 步骤投递到当前标签页；界面上此前从没说过，用户填完就点运行，" +
+      "3 秒后收到带裸 tabId 的英文报错。删掉这行不会有任何测试失败 —— 除非有这条锚。",
+    target: "public/popup.html",
+    // 注意：不能只加 `hidden` —— 文本还在，断言照样绿，突变体就"存活"了。
+    // 要删的必须是**那句话本身**。
+    find: "AI 步骤会把提示词发到<b>当前标签页</b>",
+    replace: "AI 步骤会按 Pack 的约定工作",
+    testFile: "popup-status-signal.test.mjs",
+    expectTest: "Pack 输入面板必须写明「AI 步骤发到当前标签页」",
+  },
 ];
 
 /**
