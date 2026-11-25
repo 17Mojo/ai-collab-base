@@ -3844,6 +3844,22 @@
       "impact": "N187 的修法把判据从「命令回执」换成「磁盘真值」，第一版读盘走 `source list --url` 的文本输出，失败时被 `_sources_or_empty` 压成 `[]`。于是代理抖动（实测 `ProxyError: 502 Bad Gateway`）与「notebook 里一条源都没有」在代码里**完全同形**。\n\n后果不是报错，而是**更坏**：`actual=[]` → 差集等于整份 `Discovered Sources` 清单 → `add_sources_by_url` 会把 43 条已经存在的源全部重补一遍。盘上本来就有 11 条历史重复源，再补一轮就是几十条垃圾，而且回执会显示「已补 43 条」。\n\n这与 N186（超时被报成 network-error）同源：**把「不知道」压成了「零」。**",
       "fix": "读盘改为三态 `read_sources() -> {ok, sources, error}`，走 `--json` 而不是文本：\n- `ok=True` + 有源：读到了\n- `ok=True` + `[]`：**确认**盘上是空的（空 notebook 的 JSON 就是合法 `[]`）\n- `ok=False`：读不到，状态不明\n\n`deep_research` 在 `ok=False` 时**直接报错并拒绝补源**（文案写明「这不等于盘上为空」）；读盘带 3 次退避重试（代理抖动是间歇性的，实测重试多数能过）。补源后的复查若读不到，则 `import_verified=False` 并保守记为仍缺失，不假装验过。\n\n**验收标准（已达成）**：代理 502 时抛错且**不调用** `source add`；前两次读失败、第三次成功时不报错且 `import_verified=True`。",
       "detail": "真实数据复核（notebook `aeb37bf2`）：`read_sources` 读到 86 条 = web_page 53 + pdf 1 + unknown 32（无 URL）；带 URL 的 54 条里只有 **43 个唯一 URL**，说明盘上已有 11 条重复源。所以判「清单是否都落盘」必须按唯一 URL 集合比，`source_count` 会虚高。返回里另加了 `unique_url_count` 字段。"
+    },
+    {
+      "id": "N190",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "已交付取证的 notebook 源数会继续增长，回执里的 source_count 是时点值，复核必然对不上",
+      "reader": "拿范例四回执做复核的人；以及任何把「43 条源」当成 notebook 当前属性的人。",
+      "where": [
+        "collaboration/results/RESULT-EXAMPLE4-D3-RERUN-2026-11-25.md（43 条）",
+        "collaboration/results/real-machine-runs/evidence/notebooklm-cli/deep-research-rerun-2026-11-25.json",
+        "外部：notebook `aeb37bf2-003b-42bc-80ff-c769d9d43507` 的当前状态"
+      ],
+      "impact": "同一 notebook `aeb37bf2` 的源数在几小时内三次读数不同：43（D3 取证时）→ 54 → 86。说明 `research` 的导入在命令返回之后**仍会继续写**，notebook 不是取证那一刻的快照。\n\n影响：任何人拿回执里的 `source_count: 43` 去复核，看到的都是 86，会以为数据被改过。更麻烦的是 86 条里带 URL 的 54 条只有 **43 个唯一 URL** —— 盘上已经有 11 条重复源，所以「43」这个数字既可能被读成「少了」也可能被读成「重了」。",
+      "fix": "未修（属外部行为，无法让 NotebookLM 停止异步导入）。当前应对：\n1. 回执与证据里记录的是**唯一 URL 集合**（43 个）而不是 `source_count`，这是可复核的口径；\n2. `deep_research` 返回里区分 `source_count`（行数，会含重复）与 `unique_url_count`（唯一 URL 数）；\n3. 复核时应比对**集合**，不要比对数字。\n\n**验收标准**：复核者用唯一 URL 集合比对能复现取证结论，且不再把数字差异当数据被改。",
+      "detail": "重复源很可能来自历史多轮 salvage/重试（同一 URL 被 import 与 source add 各写一次）。是否要清理历史重复源未做——`aeb37bf2` 是已交付取证的 notebook，动它会改变证据状态。"
     }
   ]
 }
