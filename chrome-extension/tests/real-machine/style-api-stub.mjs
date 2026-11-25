@@ -62,7 +62,13 @@ export const STYLE_FIXTURE = [
 ];
 
 /**
- * 给一个 page 装上桩。必须在 `page.goto(style-editor.html)` **之前**调用。
+ * 给**任意可路由对象**（`Page` 或 `BrowserContext`）装上桩。
+ *
+ * 之所以要能吃 `BrowserContext`：全量交互测试里点「打开风格编辑器」会
+ * `chrome.tabs.create` 出一个**新标签页**，那个页不受 `page.route` 管辖 ——
+ * 桩没覆盖到，新页就去真连 `127.0.0.1:8000`，`ERR_CONNECTION_REFUSED` 被记进
+ * 「页面 JS 报错」，把**测试环境噪音**混进了被测页面的诊断里（实测 2026-11-25）。
+ * 挂在 context 上，所有新开的扩展页自动继承。
  *
  * ## 为什么桩是**有状态**的
  *
@@ -76,14 +82,14 @@ export const STYLE_FIXTURE = [
  * ⚠️ 边界照旧：它只证明**前端与这份契约**的联动。真后端的字段名、校验、
  * 持久化，它一个字都证明不了。
  *
- * @param {import("playwright").Page} page
+ * @param {import("playwright").Page | import("playwright").BrowserContext} target
  * @param {Array<object>} [styles] 初始风格列表（默认 {@link STYLE_FIXTURE}）
  */
-export async function stubStyleApi(page, styles = STYLE_FIXTURE) {
-  /** 桩自己的"数据库"：一次 page 生命周期内有效。 */
+export async function stubStyleApiOn(target, styles = STYLE_FIXTURE) {
+  /** 桩自己的"数据库"：一次 page/context 生命周期内有效。 */
   let db = styles.map((s) => ({ ...s }));
 
-  await page.route(`${API_STUB_BASE}/**`, async (route) => {
+  await target.route(`${API_STUB_BASE}/**`, async (route) => {
     const req = route.request();
     const url = req.url();
     const method = req.method();
@@ -136,6 +142,14 @@ export async function stubStyleApi(page, styles = STYLE_FIXTURE) {
     await json({ error: `桩没有实现 ${method} ${url}` }, 404);
   });
 }
+
+/**
+ * 给单个 page 装桩（四个既有脚本都用这个签名）。必须在 `page.goto` **之前**调用。
+ *
+ * @param {import("playwright").Page} page
+ * @param {Array<object>} [styles]
+ */
+export const stubStyleApi = (page, styles = STYLE_FIXTURE) => stubStyleApiOn(page, styles);
 
 /**
  * 页面上真的出现卡片了吗 —— 没出现时给一句**指向真因**的话。

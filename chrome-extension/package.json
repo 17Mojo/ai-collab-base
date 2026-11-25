@@ -22,7 +22,9 @@
     "audit:history": "node build.js && node tests/real-machine/walkthrough-run-history.mjs",
     "audit:pack-chain": "node build.js && node tests/real-machine/walkthrough-pack-chain.mjs",
     "gate:pack-chain": "node build.js && node tests/real-machine/walkthrough-pack-chain.mjs --gate",
-    "audit:ui-acceptance": "node build.js && node tests/real-machine/walkthrough-ui-acceptance.mjs"
+    "audit:ui-acceptance": "node build.js && node tests/real-machine/walkthrough-ui-acceptance.mjs",
+    "audit:interaction": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs",
+    "audit:interaction:inventory": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs --inventory"
   },
   "devDependencies": {
     "@playwright/cli": "^0.1.8",

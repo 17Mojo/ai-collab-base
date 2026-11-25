@@ -3955,6 +3955,38 @@
       "impact": "修正占位口径后，清单 64 条全部「在册」、`missing=0`，但其中多条内容没抓到（`unfetched` 非空；`88246df8` 上 43 条占位 / 16 个唯一 URL）。\n\n对「判据是返回真实源 URL」的验收来说这没问题；但对下游「拿这些源做摘要」是有影响的——一条只有标题没有正文的源，在报告里等于没读到。",
       "fix": "已做：把 `unfetched` 单列出来，不混进 `missing`。\n未做：没有把这些占位源当作失败重试（重试会继续堆占位，见 N193），也没有评估内容缺失对下游的影响。\n\n**验收标准**：下游若依赖源正文，必须先看 `unfetched_count`；为 0 才能当「全量可用」。",
       "detail": "为什么不去修：抓取失败的原因是站点侧（PDF 直链、部分新闻站反爬/改版），本仓改不了；能做的是**如实报出**，而不是让它看起来成功。"
+    },
+    {
+      "id": "N197",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "closed_at": "2026-11-25",
+      "title": "Pack 编辑器的「+ 添加步骤」缺 `type=\"button\"`：点它会提交整个表单 —— 校验通过时真的把 Pack 存了并关掉编辑器",
+      "reader": "在 Pack 编辑器里「先填好 ID 和名称、再回去加步骤」的人。这是最自然的填写顺序，所以几乎每个新建 Pack 的人都会撞上。",
+      "where": [
+        "chrome-extension/public/pack-editor.html（`addStepBtn`，在 `<form id=\"packForm\">` 内）",
+        "chrome-extension/tests/form-button-type.test.mjs（新增守卫）",
+        "证据：2026-11-25 全量交互测试 `walkthrough-interaction-full.mjs` 的 blind 项 + `_diag-addstep` 复现"
+      ],
+      "impact": "`<form>` 内 `<button>` 不写 `type` 时浏览器按 **submit** 处理。实测（2026-11-25）：\n- 只填 ID/名称不填步骤 → 点「+ 添加步骤」→ 状态栏被「验证失败: Pack ID 不能为空…」盖住，用户以为步骤加不上；\n- 填好 ID/名称 → 点「+ 添加步骤」→ 表单**真的提交**：storage 里的 Pack 从 1 个变成 2 个（多出 `diag-addstep-pack`），编辑器关闭回到列表，而**那一行步骤没有出现**。\n\n也就是说：用户想加一行，得到的是「Pack 被悄悄保存 + 编辑器关闭」。数据没丢，但语义完全错位，而且没有任何提示。",
+      "fix": "已做：补 `type=\"button\"`（同页 `cancelBtn` / `deleteBtn` 本来就写了，只有它漏了）。\n已做：新增 `tests/form-button-type.test.mjs` —— 扫描四页 HTML，**form 内的 button 必须显式声明 type**（含扫描器自检：造一段最小 HTML 能抓到缺 type 的那个，且不吃注释里的示例标签）。\n\n**验收标准（已达成）**：守卫测试在修复前红（`pack-editor.html: addStepBtn`）、修复后绿；全量交互测试重跑后 `packEditor/新建+加步骤` 不再出现「点了没反应」。",
+      "detail": "为什么所有静态门禁都没抓到：尺寸、对比度、AX 树、DOM 契约、selector 白名单**没有一个会因为这个属性变红** —— 它只在「真的点一下」时发作。这条是 `walkthrough-interaction-full.mjs`（模拟真人点按）存在的直接理由。\n\n为什么守卫写成「扫描源码」而不是「跑浏览器」：这类属性缺失是**纯静态**事实，用浏览器验要起 Chromium 27 秒；源码扫描 51ms。浏览器那份留给 `walkthrough-interaction-full.mjs` 去验「点下去到底发生了什么」。"
+    },
+    {
+      "id": "N198",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "扩展四页「点一下会发生什么」没有常驻门禁 —— 静态全绿仍会漏掉 P1 级交互缺陷（如 N197）",
+      "reader": "把 `test:all` 全绿当作「UI 可以交付」依据的人；以及接手 UI 改动、只想跑一条命令就放心的下一个维护者。",
+      "where": [
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs（已建，未进脚本表）",
+        "证据：collaboration/results/real-machine-runs/evidence/ui-interaction-full/{inventory,result}.json"
+      ],
+      "impact": "现在的门禁覆盖的是**静态属性**（尺寸 / 对比度 / AX 树 / DOM 契约 / selector 白名单）。它们全绿的状态下，`addStepBtn` 的「点一下就提交整个表单」活了很久（N197）。\n\n全量交互测试能抓出这类问题，但它依赖真实 Chromium、跑一轮 15 分钟量级，且 `blind` 项需要人去读 —— 不适合直接挂进每次提交。",
+      "fix": "已做：`walkthrough-interaction-full.mjs`（`--inventory` 只枚举；`--page=` 单页）挂在 `npm run audit:interaction` 上。判定用四态 ok/warn/blind/gap，**不把「判不了」压成「坏了」**。\n未做：\n1. 没进 `test:all` —— 一轮 11 分钟量级、要真实显示器，挂 pre-commit 会被 `--no-verify` 绕过，比没有更糟；\n2. 没定跑的频率（当前建议：发布前跑一轮）；\n3. `blind` 项没有基线，所以「这一轮新增的 blind」不会自动对比出来。\n\n**验收标准**：与上一轮 result.json 做 diff，新增的 blind/gap 必须有人判读后才允许打 tag。",
+      "detail": "为什么不把它做成硬门禁：11 分钟 + 需要真实显示器的测试挂在 pre-commit 上，人一定会用 `--no-verify` 绕过，那比没有门禁更糟（门禁变装饰）。放发布前是当前能做到的折中。\n\n另一条边界：它的出网闸是「逻辑层 abort + `--host-resolver-rules` 断 DNS」两层，但 Playwright 对新开标签页的接管有时间差，`context.route` 单独用**不足以**保证「没出网」（2026-11-25 实测到反例）。"
     }
   ]
 }

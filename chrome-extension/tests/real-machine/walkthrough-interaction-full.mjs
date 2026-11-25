@@ -1,0 +1,1068 @@
+/**
+ * 扩展 UI 全量交互测试（模拟真人点按与输入）
+ *
+ * ## 要回答的问题
+ * 「界面上每一个能点/能输入的东西，真人去点一下、输一段，会发生什么？」
+ * 与 gate:* 的分工：门禁守「尺寸/对比度/AX 树」这些**静态**属性；这里逐个元素**真按**，
+ * 记录「期望 vs 实际副作用」，并把「点了完全没反应」单独标成 gap。
+ *
+ * ## 为什么按「状态」枚举（而不是一次性 querySelectorAll）
+ * 四个页面都是状态机，静态 HTML 里能看到的控件只占一部分：
+ * - popup：不选 Pack 就没有输入区；两个折叠面板（多平台 / Studio）不展开就没有子控件；
+ * - settings：`toggle` 的 `<input>` 是 `opacity:0;width:0;height:0`，真人点的是旁边的 `.slider`；
+ * - pack-editor / style-editor：不点「新建 / 编辑」就没有表单，不点「添加步骤」就没有步骤行。
+ * ⇒ 一次性枚举会漏掉大半控件，还会把「视觉隐藏的 input」误判成不存在。
+ *
+ * ## 判据（**四**态 —— 不把「判不了」压成「坏了」）
+ * - `ok`   ：有预期中的可观察副作用
+ * - `warn` ：有反应但值得人看一眼（只改了样式、只弹了确认框、按钮禁用、动作幂等）
+ * - `blind`：**没有任何可观察信号** —— 既证明不了它在工作，也证明不了它坏了
+ * - `gap`  ：有**明确的负面证据**（动作抛错、该出现的没出现）
+ *
+ * 为什么一定要有 `blind`：有些按钮的全部作用就是「让后台重算一遍」或「直接读
+ * storage 再重绘」。数据没变时，它们的执行结果与没执行**在 DOM 上完全一致**。
+ * 把这种情况记成 `gap`，等于把「我看不到」说成「它坏了」——这与
+ * 「读不到 ≠ 盘上为空」是同一类错误，会把人送去修一个没坏的东西。
+ *
+ * ## 安全边界
+ * 1. 只开 `chrome-extension://` 页面，**不打开任何 AI 站点**；
+ * 2. `confirm/alert/prompt` 被接管并记录（默认 cancel）⇒ 走 `confirm` 的破坏性操作只取证不执行；
+ *    ⚠️ 但这**拦不住两段式确认**（清空历史 / 清理重复都是「第一下进确认态、第二下真删」，
+ *    全程不碰 `confirm`）。所以真正的护栏是下一条的「每个元素跑之前把 storage 重置回基线」：
+ *    破坏性动作允许真的发生（那才是它的真实行为），但**不许影响下一条**。
+ * 3. 下载事件被拦截（`download.delete()`），不入盘；
+ * 4. 每个元素动完**重置 storage + 重载回到同一状态**，避免上一条污染下一条；
+ * 5. 结束时对比 storage 快照，差异写入报告。
+ *
+ * 用法：
+ *   node tests/real-machine/walkthrough-interaction-full.mjs                  # 四页全跑
+ *   node tests/real-machine/walkthrough-interaction-full.mjs --page=popup     # 只跑一页
+ *   node tests/real-machine/walkthrough-interaction-full.mjs --inventory      # 只枚举不交互
+ */
+import { chromium } from "playwright";
+import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { launchGuardedContext } from "./profile-lock.mjs";
+import { assertCandidatesAllowed } from "./platform-freeze.mjs";
+import { stubStyleApiOn } from "./style-api-stub.mjs";
+
+const ARGS = process.argv.slice(2);
+const INVENTORY_ONLY = ARGS.includes("--inventory");
+const ONLY_PAGE = (ARGS.find((a) => a.startsWith("--page=")) || "").split("=")[1] || null;
+
+const OUT_DIR = new URL(
+  "../../../collaboration/results/real-machine-runs/evidence/ui-interaction-full/",
+  import.meta.url,
+).pathname;
+const SHOTS = `${OUT_DIR}shots/`;
+// 截图目录由本脚本独占：先清空再生成。
+// 不清的话，单页跑（`--page=X`）会留下 `01-X-*`，而四页全量的编号是跨页连续的
+// （`06-X-*`），两套并存 ⇒ 证据目录里混着两轮不同代码的截图，看的人分不清
+// 哪张对应当前结论（2026-11-25 实测：14 个状态留了 23 张图）。
+rmSync(SHOTS, { recursive: true, force: true });
+mkdirSync(SHOTS, { recursive: true });
+const EXT = new URL("../../dist/", import.meta.url).pathname;
+
+// profile 与它的锁目录要先存在：profile-lock 在「启动之前」就建 `${profile}/.ai-collab-profile-lock`，
+// 而 profile 目录本身是 Playwright 启动时才创建 ⇒ 不预建会报
+// `创建锁目录失败：No such file or directory`（实测 2026-11-25）。
+const PROFILE = "/tmp/ai-collab-interaction-profile";
+mkdirSync(`${PROFILE}/.ai-collab-profile-lock`, { recursive: true });
+
+assertCandidatesAllowed([]);
+
+const results = [];
+const inventory = {};
+const consoleErrors = [];
+let shotSeq = 0;
+
+/**
+ * @param {string} page 页面
+ * @param {string} state 状态
+ * @param {string} el 元素
+ * @param {string} action 做了什么
+ * @param {string} expected 期望
+ * @param {string} actual 实际
+ * @param {"ok"|"warn"|"blind"|"gap"} verdict
+ */
+const rec = (page, state, el, action, expected, actual, verdict) =>
+  results.push({ page, state, el, action, expected, actual, verdict });
+
+const context = await launchGuardedContext(
+  chromium,
+  PROFILE,
+  {
+    headless: false,
+    viewport: { width: 460, height: 940 },
+    ignoreDefaultArgs: ["--disable-extensions"],
+    args: [
+      "--enable-unsafe-extension-debugging",
+      `--disable-extensions-except=${EXT}`,
+      `--load-extension=${EXT}`,
+      "--no-first-run",
+      "--no-default-browser-check",
+      // 物理层的出网闸（`context.route` 只是逻辑层的）。
+      //
+      // 为什么两条都要：点「打开」是 `chrome.tabs.create` 出一个**新标签页**，
+      // 而 Playwright 对新 target 的接管有**时间差** —— 那个标签页的**首个文档请求**
+      // 常常在 route 挂上去之前就发出去了。2026-11-25 实测到证据：
+      // 拦截日志里有 34 条 `chatglm.cn/assets/*` 子资源，却**没有一条**文档级请求
+      // （子资源存在 ⇒ 文档当时是加载了的 ⇒ 文档那次请求没经过拦截器）。
+      // 所以「route 拦住了」不能等于「没出网」。加这条让所有域名在 **DNS 阶段**就失败，
+      // 与 Playwright 什么时候接管无关。
+      //
+      // `MAP *` 只匹配主机名：扩展页走 `chrome-extension://`（无 DNS），
+      // style 桩走 `127.0.0.1`（IP 字面量，不被 `*` 重映射），两边都不受影响。
+      "--host-resolver-rules=MAP * ~NOTFOUND",
+    ],
+  },
+  { purpose: "ui-interaction-full" },
+);
+
+/* ───────── 安全闸：外部站点一律拦下（只记录，不真连） ─────────
+ * 测试必须模拟「点开平台」这个动作，但**不许真的去访问 AI 站点**（与 walkthrough-ui-acceptance
+ * 同一条边界）。拦在 context.route 层：既阻止出网，又能证明「这个按钮确实会跳外站」。
+ */
+const BLOCKED_HOSTS = [
+  "claude.ai", "chatgpt.com", "chat.openai.com", "gemini.google.com", "kimi.moonshot.cn",
+  "qianwen.com", "tongyi.aliyun.com", "chatglm.cn", "longcat.chat", "yuanbao.tencent.com",
+  "yiyan.baidu.com", "chat.deepseek.com", "deepseek.com",
+];
+const outboundAttempts = [];
+// 只拦**目标站点**（用正则让不匹配的请求走原生快路径）。
+// 反面教材：写成 context.route("**/*") 时，扩展页每个资源都要过一次 JS 拦截，
+// 实测把单元素耗时从 ~1s 拖到 ~30s（2026-11-25）。
+const BLOCKED_RE = new RegExp(
+  `^https?://([^/]*\\.)?(${BLOCKED_HOSTS.map((h) => h.replace(/\\./g, "\\.")).join("|")})/`,
+);
+await context.route(BLOCKED_RE, async (route) => {
+  const u = route.request().url();
+  let host = "";
+  try {
+    host = new URL(u).hostname;
+  } catch {
+    host = "";
+  }
+  outboundAttempts.push({ host, url: u.slice(0, 120) });
+  return route.abort();
+});
+
+/**
+ * 这个 URL 是不是「我们自己拦下的外部站点」。
+ *
+ * 为什么要判：点「打开」会真的 `chrome.tabs.create` 出 kimi / 元宝 / DeepSeek 的页面，
+ * 然后被 BLOCKED_RE abort ⇒ 那个页面必然打出一串 `Failed to load resource: net::ERR_FAILED`。
+ * 那是**测试边界生效的证明**，不是被测页面的缺陷。
+ * 实测 2026-11-25：不区分的话 popup 一轮攒出 101 条「页面 JS 报错」，
+ * 全是这些被拦的外站，会把人往「扩展有 101 个 bug」这个方向带。
+ */
+const isBlockedUrl = (u) => {
+  try {
+    return BLOCKED_RE.test(u);
+  } catch {
+    return false;
+  }
+};
+
+context.on("page", (p) => {
+  p.on("pageerror", (e) => {
+    if (isBlockedUrl(p.url())) return;
+    consoleErrors.push({ url: p.url().split("/").pop() || p.url(), error: String(e).slice(0, 300) });
+  });
+  p.on("console", (m) => {
+    if (m.type() !== "error") return;
+    // 被拦站点的资源加载失败属预期，见 isBlockedUrl 的说明
+    if (isBlockedUrl(p.url())) return;
+    consoleErrors.push({ url: p.url().split("/").pop() || p.url(), error: m.text().slice(0, 300) });
+  });
+  p.on("download", async (d) => {
+    results.push({
+      page: p.url().split("/").pop(),
+      state: "-",
+      el: "(download)",
+      action: `触发下载 ${d.suggestedFilename()}`,
+      expected: "可触发，不落盘",
+      actual: "已触发并被拦截",
+      verdict: "ok",
+    });
+    await d.delete().catch(() => {});
+  });
+});
+
+const sw = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
+const extId = new URL(sw.url()).host;
+const url = (p) => `chrome-extension://${extId}/${p}`;
+
+// context 级装桩：点「打开风格编辑器」会 chrome.tabs.create 出新标签页，
+// 那个页不受 page.route 管辖。挂在 context 上，新页自动继承（实测 2026-11-25：
+// 不挂的话每跑一轮都会往 consoleErrors 里塞 ERR_CONNECTION_REFUSED，把
+// 「测试环境没起后端」混成「被测页面有 JS 错」）。
+await stubStyleApiOn(context);
+
+/* ───────── 数据准备 ───────── */
+const REAL_PACK = JSON.parse(
+  readFileSync(new URL("../../../packs/templates/ai_collab_intro.json", import.meta.url), "utf-8"),
+);
+
+const SEED_HISTORY = [
+  {
+    run_id: "seed-run-1",
+    pack_id: "ai-collab-intro",
+    pack_name: "AI协作系统介绍文案生成器",
+    status: "success",
+    started_at: "2026-11-25T10:00:00.000Z",
+    finished_at: "2026-11-25T10:00:12.000Z",
+    output: "种子产出 A",
+  },
+  {
+    run_id: "seed-run-2",
+    pack_id: "knowledge-qa",
+    pack_name: "知识问答",
+    status: "failed",
+    started_at: "2026-11-24T09:00:00.000Z",
+    finished_at: "2026-11-24T09:00:05.000Z",
+    error: "种子失败样本",
+  },
+];
+
+/** 一份「同 pack_id 两条」的数据 —— settings 的「清理重复条目」只在真有重复时才出现。 */
+const DUPLICATE_PACK = {
+  ...REAL_PACK,
+  metadata: { ...REAL_PACK.metadata, name: `${REAL_PACK.metadata?.name || "Pack"}（重复副本）` },
+};
+
+/**
+ * 常驻的种子页：所有 storage 读写都从这里发。
+ *
+ * 为什么不是「每次新开一页写完就关」：一个元素一次 reseed，200+ 个元素就是
+ * 200+ 次导航（每次 ~700ms），纯属把测试时间花在建页面又拆页面上。
+ * 它必须被排除在「清理游离标签页」之外，否则第一条元素跑完就被自己的清理逻辑关掉。
+ */
+const seeder = context.pages()[0] || (await context.newPage());
+await seeder.goto(url("popup.html"), { waitUntil: "domcontentloaded" });
+await seeder.waitForTimeout(800);
+
+/**
+ * storage 基线：扩展**自己初始化完之后**的全量快照。
+ * reseed = `clear()` + 写回基线 + 写回本状态的种子变体 ⇒ 每个元素都从同一个初态出发。
+ *
+ * 为什么连基线都要存：`save-btn` 会把平台开关写进 `settings`，`installId` / schema
+ * 版本这类键由扩展自己维护。只重置 `packs`/`runHistory` 的话，前面元素改过的设置
+ * 会一路带下去，后面的元素其实在测一个「被别人改过的页面」。
+ */
+const BASELINE = await seeder.evaluate(() => chrome.storage.local.get(null));
+
+/**
+ * @param {"clean"|"dup"} variant `dup` 会额外塞一份重复 Pack
+ */
+async function reseed(variant = "clean") {
+  return seeder.evaluate(
+    async ({ baseline, pack, dup, history, variant }) => {
+      await chrome.storage.local.clear();
+      await chrome.storage.local.set(baseline);
+      const packs = [pack];
+      if (variant === "dup") packs.push(dup);
+      await chrome.storage.local.set({ packs, runHistory: history });
+      return packs.length;
+    },
+    { baseline: BASELINE, pack: REAL_PACK, dup: DUPLICATE_PACK, history: SEED_HISTORY, variant },
+  );
+}
+
+const seededN = await reseed("clean");
+console.log(
+  `[setup] 基线 ${Object.keys(BASELINE).length} 个键 · 注入 Pack ${REAL_PACK.metadata?.pack_id} + ${SEED_HISTORY.length} 条历史（packs=${seededN}）`,
+);
+
+/* ───────── 接管原生弹窗 + 观察消息通道 + 接管文件选择器 ───────── */
+async function preparePage(page) {
+  /**
+   * 文件选择器。
+   *
+   * `pack-editor` 的「📥 导入 Pack」是个 `<button>`，点了只是去 `importFile.click()`
+   * —— 真正弹出来的是**系统文件对话框**，它不在页面里，页面 DOM 一动不动。
+   * 不接管就只能记成「无信号，判不了」（实测 2026-11-25），而那是对按钮的冤枉：
+   * 它工作得好好的。接管后「弹出选择器」本身就是一个可观察副作用，
+   * 再把文件喂进去，后面的解析/校验/导入链路也就一起被测到了。
+   */
+  page.__fcCount = 0;
+  page.__fcIds = [];
+  page.on("filechooser", async (fc) => {
+    page.__fcCount += 1;
+    try {
+      page.__fcIds.push(await fc.element().then((h) => h.getAttribute("id")).catch(() => null));
+    } catch {
+      page.__fcIds.push(null);
+    }
+    await fc.setFiles(TMP_PICK_JSON).catch(() => {});
+  });
+
+  await page.addInitScript(() => {
+    window.__dialogs = [];
+    window.__confirmAnswer = false;
+    window.confirm = (msg) => {
+      window.__dialogs.push({ kind: "confirm", msg: String(msg) });
+      return window.__confirmAnswer;
+    };
+    window.alert = (msg) => window.__dialogs.push({ kind: "alert", msg: String(msg) });
+    window.prompt = (msg) => {
+      window.__dialogs.push({ kind: "prompt", msg: String(msg) });
+      return null;
+    };
+
+    /**
+     * 消息通道的观察点。
+     *
+     * 为什么必须记这个：有些按钮的**全部作用**就是「让后台重新算一遍」——
+     * 比如 popup 的「↻ 刷新」。数据没变时重绘出的 DOM 和原来一模一样，
+     * 于是「DOM/storage 均无变化」被判成 gap（实测 2026-11-25：6 个元素里 3 个假 gap）。
+     * 把 `sendMessage` 的 type 记下来，「这个按钮确实让扩展做了一件事」就有了证据，
+     * 而**不需要**去改页面或放宽判据。
+     *
+     * 只记录 type 与条数：既够判定「有没有反应」，又不把整包请求塞进证据文件。
+     */
+    window.__msgs = [];
+    window.__msgPatch = "none";
+    try {
+      const rt = chrome.runtime;
+      const orig = rt.sendMessage.bind(rt);
+      rt.sendMessage = function (...a) {
+        try {
+          const t = a[0] && typeof a[0] === "object" ? a[0].type : typeof a[0];
+          window.__msgs.push(String(t || "?"));
+        } catch {
+          /* 记录失败不该影响被测功能 */
+        }
+        return orig(...a);
+      };
+      window.__msgPatch = "ok";
+    } catch (e) {
+      // 补丁打不上就明说：否则「消息层没有变化」会被误读成「这个按钮没发消息」
+      window.__msgPatch = `fail:${String(e).slice(0, 80)}`;
+    }
+
+    /**
+     * DOM 变更计数器 —— 「有没有反应」的兜底观察通道。
+     *
+     * 为什么需要它：有些响应**不进**我列的任何快照字段。实测 2026-11-25：
+     * pack-editor 点「保存」时校验失败，`showValidationErrors()` 只调
+     * `updateStatus()` 并给 input 加 `.error` 类 —— 如果状态栏文案恰好与
+     * 点击前相同（上一轮已经报过同样的错），快照就完全看不出动过。
+     * 只记条数与前几个变更目标：够回答「有没有反应」，又不把整份 DOM 搬进证据。
+     */
+    window.__mut = 0;
+    window.__mutWhat = [];
+    try {
+      new MutationObserver((recs) => {
+        window.__mut += recs.length;
+        for (const r of recs) {
+          if (window.__mutWhat.length >= 8) break;
+          const t = r.target;
+          const desc =
+            r.type === "attributes"
+              ? `attr:${t.tagName?.toLowerCase()}#${t.id || ""}.${String(r.attributeName || "")}`
+              : `dom:${t.tagName?.toLowerCase()}#${t.id || ""}`;
+          if (!window.__mutWhat.includes(desc)) window.__mutWhat.push(desc);
+        }
+      }).observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        characterData: true,
+      });
+    } catch {
+      window.__mut = -1; // -1 = 这个通道不可用，别当成「没有变更」
+    }
+  });
+}
+
+/* ───────── 枚举 ───────── */
+async function enumerate(page, stateName) {
+  const els = await page.evaluate(() => {
+    const visible = (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const st = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && st.visibility !== "hidden" && st.display !== "none";
+    };
+
+    /**
+     * 「真人能不能真的点到它」——比 `visible()` 严格两档。
+     *
+     * 反面教材（实测 2026-11-25）：popup 的 Pack 卡片是 N111 改造过的原生 radio，
+     * 那个 `<input>` 是 `1px×1px + opacity:0 + pointer-events:none`。
+     * 它**满足** visible()（宽高都 > 0），于是被当成点击目标，Playwright 每次
+     * 都等到 3s 超时报 `locator.click: Timeout` —— 看上去像「卡片点不动」，
+     * 其实真人点的是包住它的 `<label.pack-option>`。
+     * `pointer-events:none` 与「小于 4px」这两条正是「视觉上不可点」的机械判据。
+     */
+    const clickable = (el) => {
+      if (!el) return false;
+      const st = getComputedStyle(el);
+      if (st.pointerEvents === "none") return false;
+      if (st.opacity === "0" || Number(st.opacity) === 0) return false;
+      if (!visible(el)) return false;
+      const r = el.getBoundingClientRect();
+      return r.width >= 4 && r.height >= 4;
+    };
+
+    // 视觉隐藏但真人能点的控件：toggle 的 input 是 0×0，点的是旁边的 .slider / 外层 label
+    const clickTargetOf = (el) => {
+      if (clickable(el)) return el;
+      if (el.id) {
+        const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+        if (clickable(l)) return l;
+      }
+      const wrap = el.closest("label");
+      if (clickable(wrap)) return wrap;
+      for (const sib of [el.nextElementSibling, el.previousElementSibling]) {
+        if (clickable(sib) && sib.matches(".slider, .toggle, .switch")) return sib;
+      }
+      return null;
+    };
+
+    /**
+     * 选择器必须**唯一** —— 不唯一就意味着 actOn 的 `.first()` 可能点在别的元素上，
+     * 测出来的结论与被测对象对不上（比不测更糟）。
+     *
+     * 曾经写成 `parts.length < 5` 截断，结果平台勾选框的选择器变成
+     * `div:nth-child(2) > div:nth-child(1) > …`（没有 id/testid 锚点，4 个平台全同），
+     * `.first()` 永远命中第一个 —— 「点腾讯元宝」实际点在别的行上。
+     * 现在：优先稳定属性锚点，否则一路补到 `body`，保证唯一。
+     */
+    const cssPath = (el) => {
+      if (el.id) return `#${CSS.escape(el.id)}`;
+      const tid = el.getAttribute("data-testid");
+      if (tid) return `[data-testid="${tid}"]`;
+      const plat = el.getAttribute("data-platform");
+      if (plat) return `[data-platform="${plat}"]`;
+      const parts = [];
+      let cur = el;
+      while (cur && cur.nodeType === 1 && cur.tagName.toLowerCase() !== "body") {
+        let part = cur.tagName.toLowerCase();
+        const parent = cur.parentElement;
+        if (!parent) break;
+        part += `:nth-child(${[...parent.children].indexOf(cur) + 1})`;
+        parts.unshift(part);
+        cur = parent;
+      }
+      return ["body", ...parts].join(" > ");
+    };
+
+    const labelOf = (el) => {
+      if (el.id) {
+        const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+        if (l) return l.textContent.replace(/\s+/g, " ").trim();
+      }
+      const wrap = el.closest("label");
+      if (wrap) return wrap.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
+      return el.getAttribute("aria-label") || "";
+    };
+
+    const semantic = [...document.querySelectorAll(
+      "button, input, select, textarea, a[href], [role=button], [role=switch], [role=tab], summary, [contenteditable=true]",
+    )];
+
+    // 非语义但可点的容器（Pack 卡片、风格卡、历史项、步骤行…）
+    let pointer = [...document.querySelectorAll("div, li, span, section, article")].filter((el) => {
+      if (!visible(el)) return false;
+      // 已经被语义控件覆盖的（button 里的 span / label 里的 input）不要重复计数
+      if (el.closest("button, a, label, select")) return false;
+      const cls = String(el.className || "");
+      const looksClickable = el.dataset.id || /(^|[-_])(item|card|row|tab|option|chip|entry|toggle)([-_]|$)/i.test(cls);
+      return looksClickable && getComputedStyle(el).cursor === "pointer";
+    });
+    // 只保留最外层可点容器：否则 li 和它里面的 span 会被枚举成两个元素
+    const pointerSet = new Set(pointer);
+    pointer = pointer.filter((el) => {
+      let cur = el.parentElement;
+      while (cur) {
+        if (pointerSet.has(cur)) return false;
+        cur = cur.parentElement;
+      }
+      return true;
+    });
+
+    const seen = new Set();
+    const out = [];
+    for (const el of [...semantic, ...pointer]) {
+      const target = clickTargetOf(el);
+      if (!target) continue;
+      const clickSel = cssPath(target);
+      // 去重键用**点击目标**：同一个 label 被两个元素指向时只记一次，
+      // 否则同一个动作会被测两遍，把「唯一选择器」这个数字撑虚。
+      if (seen.has(clickSel)) continue;
+      seen.add(clickSel);
+      const r = target.getBoundingClientRect();
+      out.push({
+        sel: cssPath(el),
+        clickSel,
+        tag: el.tagName.toLowerCase(),
+        type: el.getAttribute("type") || "",
+        id: el.id || "",
+        testid: el.getAttribute("data-testid") || "",
+        label: labelOf(el),
+        text: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 50),
+        disabled: !!el.disabled,
+        checked: el.type === "checkbox" || el.type === "radio" ? !!el.checked : null,
+        value: el.value === undefined ? null : String(el.value).slice(0, 40),
+        rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+      });
+    }
+    return out;
+  });
+
+  inventory[stateName] = els;
+  return els;
+}
+
+/* ───────── 状态快照 ───────── */
+async function snapshot(page) {
+  return page.evaluate(async () => {
+    const count = (sel) => document.querySelectorAll(sel).length;
+    const txt = (sel) => (document.querySelector(sel)?.textContent || "").trim().slice(0, 160);
+    let storageLen = 0;
+    let storageKeys = "";
+    try {
+      const all = await chrome.storage.local.get(null);
+      storageKeys = Object.keys(all).sort().join(",");
+      storageLen = JSON.stringify(all).length;
+    } catch {
+      storageKeys = "<unavailable>";
+    }
+    return {
+      url: location.href,
+      bodyLen: document.body.innerText.replace(/\s+/g, " ").trim().length,
+      packs: count(".pack-item"),
+      styles: count(".style-card"),
+      steps: count(".step-item, .step-row, [data-step-index], .step-card"),
+      rows: count("tbody tr"),
+      dialogs: (window.__dialogs || []).length,
+      lastDialog: (window.__dialogs || []).slice(-1)[0]?.msg?.slice(0, 80) || "",
+      status: [txt("#status"), txt("#statusBar"), txt("#save-status"), txt("#toast"), txt("#style-status")].join("|"),
+      storageLen,
+      storageKeys,
+      hiddenPanels: [...document.querySelectorAll("[hidden]")].length,
+      // 输入类控件的当前值：不记这个，「敲了字但页面别处没变」会被误判成「点了没反应」
+      formDigest: [...document.querySelectorAll("input, textarea, select")]
+        .map((n) => `${n.id || n.name || n.type}=${String(n.value ?? "").slice(0, 24)}`)
+        .join("|")
+        .slice(0, 4000),
+      jsonVisible: (() => {
+        const t = document.getElementById("workflowJson");
+        return t ? getComputedStyle(t).display !== "none" : null;
+      })(),
+      checkedCount: count("input:checked"),
+      // 消息层：见 preparePage 里的说明。`msgLast` 让「发了哪个消息」可读，
+      // `msgSeq` 让「有没有新增」可比。
+      msgSeq: (window.__msgs || []).length,
+      msgLast: (window.__msgs || []).slice(-1)[0] || "",
+      msgPatch: window.__msgPatch || "none",
+      // DOM 变更计数：见 preparePage 里的 MutationObserver 说明
+      mut: window.__mut ?? -1,
+      mutWhat: (window.__mutWhat || []).join(","),
+    };
+  });
+}
+
+const diffSnap = (a, b) =>
+  Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+
+/** 快照字段 → 人话。审计报告是给人看的，`bodyLen` 这种名字只对写脚本的人有意义。 */
+const SNAP_LABEL = {
+  url: "URL",
+  bodyLen: "页面文本长度",
+  packs: "Pack 卡片数",
+  styles: "风格卡数",
+  steps: "步骤行数",
+  rows: "表格行数",
+  dialogs: "弹窗记录",
+  lastDialog: "最后弹窗",
+  status: "状态文案",
+  storageLen: "storage 体积",
+  storageKeys: "storage 键",
+  hiddenPanels: "隐藏面板数",
+  formDigest: "表单值",
+  jsonVisible: "JSON 视图",
+  checkedCount: "勾选数",
+  msgSeq: "后台消息",
+  msgLast: "最后消息",
+  msgPatch: "消息钩子",
+  mut: "DOM 变更",
+  mutWhat: "变更目标",
+};
+
+const shot = async (page, name) => {
+  const p = `${String(++shotSeq).padStart(2, "0")}-${name}.png`;
+  await page.screenshot({ path: `${SHOTS}${p}` }).catch(() => {});
+  return p;
+};
+
+/* ───────── 状态机：每个页面「怎么走到某个状态」 ─────────
+ * `seed` 是**数据维度**的状态：同一页面在「无重复 Pack」和「有重复 Pack」下
+ * 出现的是不同的控件集合。把它当成状态的另一半，才能做到「一次只变一个变量」——
+ * 否则 `settings/初始` 会莫名其妙多出「确认清理」按钮，截图和断言都对不上。
+ */
+const STATES = {
+  popup: [
+    { name: "popup/初始", reach: async () => {} },
+    {
+      name: "popup/已选Pack",
+      expect: "#run-pack-btn",
+      reach: async (p) => {
+        await p.locator('.pack-item[data-id="ai-collab-intro"]').click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(500);
+      },
+    },
+    {
+      name: "popup/多平台展开",
+      expect: "#execute-multi-platform-btn",
+      reach: async (p) => {
+        await p.locator("#multi-platform-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+      },
+    },
+    {
+      name: "popup/Studio展开",
+      expect: "#generate-studio-btn",
+      reach: async (p) => {
+        await p.locator("#studio-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+      },
+    },
+    {
+      name: "popup/已选Pack+双面板",
+      expect: "#run-pack-btn",
+      reach: async (p) => {
+        await p.locator('.pack-item[data-id="ai-collab-intro"]').click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(300);
+        await p.locator("#multi-platform-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.locator("#studio-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+      },
+    },
+    // ⚠️ 「popup 有产出」这个状态**本测试不覆盖**，原因写进 result.boundaries：
+    // `#pack-output-fields` 的内容只由 `renderOutputs()` 写，而它唯一的调用点在
+    // 「真的执行完一次」之后（popup.js:740）。没有真实 AI 站点就没法走到。
+    // 手工把 DOM 改成「有产出」的样子属于**伪造被测对象**：面板会显示，
+    // 但模块里的 `lastOutputs` 仍是 null，点「导出 JSON」测到的是另一条分支 ——
+    // 那种绿比不测更糟。所以宁可显式记成边界。
+  ],
+  settings: [
+    { name: "settings/初始", reach: async () => {} },
+    {
+      name: "settings/清空历史已武装",
+      expect: "#cancel-clear-history-btn:not([hidden])",
+      reach: async (p) => {
+        await p.locator("#clear-history-btn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+      },
+    },
+    {
+      name: "settings/去重已武装",
+      seed: "dup",
+      expect: "#cancel-cleanup-btn:not([hidden])",
+      reach: async (p) => {
+        await p.locator("#cleanup-duplicates-btn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+      },
+    },
+  ],
+  packEditor: [
+    { name: "packEditor/列表", reach: async () => {} },
+    {
+      name: "packEditor/新建表单",
+      expect: "#packId",
+      reach: async (p) => {
+        await p.locator("#newPackBtn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(500);
+      },
+    },
+    {
+      name: "packEditor/新建+加步骤",
+      expect: ".step-item, .step-row, [data-step-index], .step-card",
+      reach: async (p) => {
+        await p.locator("#newPackBtn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+        await p.locator("#addStepBtn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(500);
+      },
+    },
+    {
+      name: "packEditor/新建+JSON视图",
+      expect: "#workflowJson:visible",
+      reach: async (p) => {
+        await p.locator("#newPackBtn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(300);
+        await p.locator("#showJsonToggle").check({ force: true, timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+      },
+    },
+  ],
+  styleEditor: [
+    { name: "styleEditor/列表", reach: async () => {} },
+    {
+      name: "styleEditor/新建表单",
+      expect: "#styleName",
+      reach: async (p) => {
+        await p.locator("#createBtn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(500);
+      },
+    },
+  ],
+};
+
+const PAGE_FILE = {
+  popup: "popup.html",
+  settings: "settings.html",
+  packEditor: "pack-editor.html",
+  styleEditor: "style-editor.html",
+};
+
+/**
+ * 开到某个状态。返回 `{ page, ready }` —— **ready 必须逐次判**。
+ *
+ * 曾经的坑：只在 probe 页判一次 expect，然后每个元素都假设「状态还在」。
+ * 结果是 `cancel-clear-history-btn` 点不动报 3s 超时，看着像按钮有病，
+ * 真因是上一个元素（`clear-history-btn` 的第二次点击）**真的把种子历史清空了**，
+ * 这一轮 `armClearHistory()` 因为 `total=0` 直接 early-return，取消按钮根本没出现。
+ * 把「状态没到」和「点了没反应」记成同一件事，就会去改页面 —— 改错地方。
+ */
+async function openState(pageKey, state) {
+  await reseed(state.seed || "clean");
+  const page = await context.newPage();
+  await preparePage(page);
+  await page.goto(url(PAGE_FILE[pageKey]), { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(700);
+  await state.reach(page);
+  await page.waitForTimeout(300);
+  const ready = state.expect ? (await page.locator(state.expect).count().catch(() => 0)) > 0 : true;
+  return { page, ready };
+}
+
+/* ───────── 单元素动作 ───────── */
+const SAMPLE_TEXT = "交互测试样本内容";
+const SAMPLE_NUM = "45";
+/** 模拟「用户挑了一个文件」时喂进去的内容。 */
+const TMP_PICK_JSON = "/tmp/interaction-test-pick.json";
+writeFileSync(
+  TMP_PICK_JSON,
+  JSON.stringify({ metadata: { pack_id: "interaction-pick-pack", pack_name: "交互测试导入" }, workflow: { steps: [] } }, null, 1),
+);
+
+async function actOn(page, el) {
+  const target = page.locator(el.clickSel).first();
+  const kind =
+    el.tag === "input" && el.type === "checkbox"
+      ? "checkbox"
+      : el.tag === "input" && el.type === "radio"
+        ? "radio"
+        : el.tag === "select"
+          ? "select"
+          : el.tag === "textarea"
+            ? "fill"
+            : el.tag === "input" && (el.type === "" || el.type === "text" || el.type === "number" || el.type === "search")
+              ? "fill"
+              : el.tag === "input" && el.type === "file"
+                ? "file"
+                : "click";
+
+  if (el.disabled) {
+    // 禁用的按钮不是「点了没反应」，是**本来就不让点**。把页面自己给出的理由抄下来
+    // （N120 特意写了可见的 `.action-hint` 解释按钮为什么灰着），
+    // 否则报告里只剩「disabled」三个字，看的人不知道这是设计还是 bug。
+    const why = await page
+      .evaluate((sel) => {
+        const n = document.querySelector(sel);
+        if (!n) return "";
+        const out = [];
+        const desc = n.getAttribute("aria-describedby");
+        if (desc) {
+          for (const id of desc.split(/\s+/)) {
+            const h = document.getElementById(id);
+            if (h?.textContent?.trim()) out.push(h.textContent.trim());
+          }
+        }
+        if (n.getAttribute("title")) out.push(n.getAttribute("title"));
+        const sec = n.closest("section");
+        if (sec) {
+          for (const h of sec.querySelectorAll(".action-hint")) {
+            if (h.textContent.trim()) out.push(h.textContent.trim());
+          }
+        }
+        return out.join(" / ").replace(/\s+/g, " ").slice(0, 140);
+      }, el.sel)
+      .catch(() => "");
+    return { kind, note: `disabled（未点击）${why ? `：${why}` : ""}`, skipped: true };
+  }
+
+  switch (kind) {
+    case "checkbox":
+    case "radio": {
+      await target.click({ timeout: 3000 });
+      await page.waitForTimeout(250);
+      return { kind, note: `点击后 checked=${await page.locator(el.sel).first().isChecked().catch(() => "?")}` };
+    }
+    case "fill": {
+      const value =
+        el.type === "number"
+          ? SAMPLE_NUM
+          : el.tag === "textarea"
+            ? `${SAMPLE_TEXT}\n第二行`
+            : el.id === "packId"
+              ? "interaction-test-pack"
+              : SAMPLE_TEXT;
+      await target.click({ timeout: 3000 }).catch(() => {});
+      await target.fill(value, { timeout: 3000 });
+      await page.waitForTimeout(200);
+      return { kind, note: `填入「${value.replace(/\n/g, "⏎")}」` };
+    }
+    case "select": {
+      // ⚠️ 不能写死「切到 index 1」。
+      // 实测 2026-11-25：pack-editor 步骤的「类型」下拉，第 1 项与第 2 项的 value
+      // 是同一个（不同文案、同语义），`selectOption({index:1})` 之后值没变 ⇒
+      // 判成「点了没反应」。真正的「模拟真人」是**挑一个与当前不同的值**。
+      const loc = page.locator(el.sel).first();
+      const cur = await loc.inputValue().catch(() => null);
+      const opts = await loc
+        .locator("option")
+        .evaluateAll((ns) => ns.map((n) => ({ v: n.value, t: n.textContent.trim(), disabled: n.disabled })));
+      const pick = opts.find((o) => o.v !== cur && !o.disabled);
+      if (!pick) return { kind, note: `共 ${opts.length} 个选项，但没有一个与当前值（${cur}）不同` };
+      await loc.selectOption(pick.v, { timeout: 3000 });
+      await page.waitForTimeout(200);
+      return { kind, note: `从「${cur}」切到「${pick.t}」` };
+    }
+    case "file": {
+      const tmp = "/tmp/interaction-test-import.json";
+      writeFileSync(tmp, JSON.stringify({ metadata: { pack_id: "interaction-test-pack" }, workflow: { steps: [] } }, null, 1));
+      await page.locator(el.sel).first().setInputFiles(tmp, { timeout: 3000 });
+      await page.waitForTimeout(400);
+      return { kind, note: "选择了一个临时 JSON 文件" };
+    }
+    default: {
+      await target.click({ timeout: 3000 });
+      await page.waitForTimeout(500);
+      return { kind, note: "" };
+    }
+  }
+}
+
+/* ───────── 跑一个状态里的所有元素 ───────── */
+async function runState(pageKey, state) {
+  const probe = await openState(pageKey, state);
+  const els = await enumerate(probe.page, state.name);
+  await shot(probe.page, state.name.replace(/[\/+]/g, "-"));
+  // 状态是否真的到达：必须在 close 之前判（关掉的 page 上查不到元素）
+  await probe.page.close();
+  console.log(
+    `\n[state] ${state.name}${state.seed ? `（seed=${state.seed}）` : ""} → ${els.length} 个元素${probe.ready ? "" : "（状态未达成）"}`,
+  );
+  if (!probe.ready) {
+    rec(pageKey, state.name, "(状态切换)", state.expect, "该状态应能到达", "触发后目标元素仍未出现", "warn");
+    return;
+  }
+  if (INVENTORY_ONLY) return;
+
+  for (const el of els) {
+    const t0 = Date.now();
+    const opened = await openState(pageKey, state);
+    const page = opened.page;
+    let verdict = "ok";
+    let actual = "";
+    // 这一轮的状态没到 ⇒ 不是元素的责任（多半是上一个元素真的改了数据，
+    // 而 reseed 之后某些初始化是异步的）。单独记一类，别混进 gap。
+    if (!opened.ready) {
+      await page.close().catch(() => {});
+      const label = el.id || el.testid || el.label || el.text || el.sel;
+      rec(pageKey, state.name, label, `${el.tag}${el.type ? `[${el.type}]` : ""}`, "有可观察副作用", `本轮状态未达成（${state.expect}），未点击`, "warn");
+      console.log(`  ! ${label} — 本轮状态未达成，跳过 [${Date.now() - t0}ms]`);
+      continue;
+    }
+    let before = null;
+    let alreadyActive = false;
+    try {
+      before = await snapshot(page);
+      // 点击前就已在目标态（已选中的 radio / 已勾上的 checkbox / 已选中的卡片）：
+      // 这时候「点了没变化」是**设计如此**，不是缺陷。
+      // 实测 2026-11-25：`popup/已选Pack` 里点那张已选中的卡片被判 gap，
+      // 而它唯一能做的就是「保持选中」—— 把它当 bug 会把人送去改一个没坏的东西。
+      alreadyActive = await page
+        .locator(el.sel)
+        .first()
+        .evaluate((n) => {
+          if (n.matches('input[type="radio"], input[type="checkbox"]')) return !!n.checked;
+          return !!n.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked');
+        })
+        .catch(() => false);
+      const pagesBefore = context.pages().length;
+      const fcBefore = page.__fcCount;
+      const acted = await actOn(page, el);
+      await page.waitForTimeout(150);
+      const after = await snapshot(page);
+      const changed = diffSnap(before, after);
+      const dialogs = await page.evaluate(() => window.__dialogs || []);
+      const openedTabs = context.pages().length - pagesBefore;
+      const openedChooser = page.__fcCount - fcBefore;
+      // 元素自身的状态变化（勾选 / 输入）也算副作用，且比整页摘要更直接
+      const selfChanged = await page
+        .locator(el.sel)
+        .first()
+        .evaluate((n, prev) => {
+          const now = n.type === "checkbox" || n.type === "radio" ? String(!!n.checked) : String(n.value ?? "");
+          return now !== prev;
+        }, el.checked !== null ? String(el.checked) : String(el.value ?? ""))
+        .catch(() => false);
+
+      // 「有意义的快照字段变了」——消息/URL/DOM 计数另有专门的表达方式，
+      // 混进 `变化：` 里会把「只跳了个转」说成「页面变了」。
+      const meaningful = changed.filter((k) => !["msgSeq", "msgLast", "mut", "mutWhat", "url"].includes(k));
+      const mutDelta = (after.mut ?? 0) - (before.mut ?? 0);
+      const hasSignal =
+        meaningful.length > 0 || changed.includes("msgSeq") || selfChanged || openedTabs > 0 || openedChooser > 0;
+
+      if (acted.skipped) {
+        verdict = "warn";
+        actual = acted.note;
+      } else if (hasSignal) {
+        verdict = "ok";
+        const parts = [];
+        if (meaningful.length) parts.push(`变化：${meaningful.map((k) => SNAP_LABEL[k] || k).join("/")}`);
+        // 消息单独说：它是「按钮确实让扩展做了一件事」的直接证据，
+        // 也是 refresh 这类**幂等**动作唯一能观察到的副作用。
+        if (changed.includes("msgSeq")) {
+          const from = before.msgLast || "（无）";
+          const to = after.msgLast || "（无）";
+          parts.push(`发消息 ${before.msgSeq}→${after.msgSeq}${to !== from ? `（${to}）` : ""}`);
+        }
+        if (selfChanged) parts.push("自身状态已变");
+        if (openedTabs > 0) parts.push(`新开 ${openedTabs} 个标签页`);
+        if (openedChooser > 0) parts.push("弹出文件选择器并选入文件");
+        if (!parts.length && changed.includes("url")) parts.push("只发生跳转");
+        actual = `${acted.note} · ${parts.join(" + ")}`;
+        if (meaningful.length === 0 && changed.includes("url") && !selfChanged && !changed.includes("msgSeq")) {
+          verdict = "warn";
+          actual += "（只发生跳转）";
+        }
+      } else if (dialogs.length) {
+        verdict = "warn";
+        actual = `${acted.note} · 只弹了 ${dialogs.at(-1).kind}：「${dialogs.at(-1).msg.slice(0, 60)}」`;
+      } else if (mutDelta > 0) {
+        // DOM 动了但快照里没有一个字段变：多半是加/去 CSS 类、改 aria 属性这类
+        // **结构层**响应。它有反应，只是没反映到文字/状态/存储上 —— 值得人看一眼。
+        verdict = "warn";
+        actual = `${acted.note} · 只有 DOM 结构变更（${mutDelta} 处：${after.mutWhat || "?"}），文字/状态/存储都没变`;
+      } else if (alreadyActive) {
+        verdict = "warn";
+        actual = `${acted.note} · 点击前就已是目标态，这一下是幂等的（没有可变化的东西）`;
+      } else {
+        // ⚠️ 这里**不能**叫 gap。
+        // 四条通道（DOM 变更 / 快照字段 / 后台消息 / 弹窗与标签页）全静默，
+        // 只说明**没有可观察信号**，既证明不了它在工作，也证明不了它坏了。
+        // （典型：直接读 storage 再重绘的按钮，数据没变时重绘结果完全相同。）
+        // 压成 gap 就是把「不知道」说成「坏了」，与「读不到 ≠ 盘上为空」是同一类错误。
+        verdict = "blind";
+        actual = `${acted.note} · DOM/快照/消息/弹窗/标签页全无变化 —— 无信号，判不了`;
+      }
+    } catch (err) {
+      const msg = String(err).split("\n")[0].slice(0, 160);
+      verdict = /closed|Target page/i.test(msg) ? "warn" : "gap";
+      actual = `动作抛错：${msg}`;
+    } finally {
+      await page.close().catch(() => {});
+      // 点「打开风格编辑器 / 打开 Pack 编辑器 / 打开平台」会 chrome.tabs.create 新标签，
+      // 不清理就会越积越多（实测：settings 页跑到 7 分钟还没完，全是游离页在抢资源）。
+      // ⚠️ 必须放过常驻的 seeder —— 它也是 context.pages() 里的一员，
+      // 按索引 slice(1) 清理会把它当游离页关掉，之后每次 reseed 都报 Target closed。
+      for (const extra of context.pages()) {
+        if (extra === seeder || extra === page || extra.isClosed()) continue;
+        await extra.close().catch(() => {});
+      }
+    }
+
+    const label = el.id || el.testid || el.label || el.text || el.sel;
+    const ms = Date.now() - t0;
+    const mark = verdict === "ok" ? "✓" : verdict === "warn" ? "!" : verdict === "blind" ? "?" : "✗";
+    console.log(`  ${mark} ${label} — ${actual.slice(0, 90)} [${ms}ms]`);
+    rec(pageKey, state.name, label, `${el.tag}${el.type ? `[${el.type}]` : ""}`, "有可观察副作用", actual, verdict);
+  }
+}
+
+/* ───────── 主流程 ───────── */
+const pageKeys = ONLY_PAGE ? [ONLY_PAGE] : Object.keys(STATES);
+for (const key of pageKeys) {
+  for (const state of STATES[key]) await runState(key, state);
+}
+
+/**
+ * 明确「测不到」的地方 —— 报告里必须写出来，否则「没找到问题」会被读成「没有问题」。
+ */
+const BOUNDARIES = [
+  {
+    area: "popup / 执行产出面板",
+    why: "`#pack-output-fields` 只由 `renderOutputs()` 写，唯一调用点在真的执行完一次之后（popup.js:740）。",
+    detail:
+      "跑一次需要真实登录的 AI 站点，本测试的出网边界不允许。手工改 DOM 造出「有产出」的样子会让面板显示但模块内 lastOutputs 仍是 null，点「导出 JSON」测到的是另一条分支 —— 那种绿比不测更糟。",
+  },
+  {
+    area: "所有 true 破坏性动作的**后果**",
+    why: "清空历史 / 清理重复允许真的执行（那才是它的真实行为），但跑完立刻 reseed 复位。",
+    detail: "因此这里验证的是「点了会不会真的删」，不验证「删完 storage 是否长期一致」（那属 SW 单测与 e2e）。",
+  },
+  {
+    area: "输入框的**校验**与提交结果",
+    why: "只填一段固定样本，不针对每个字段设计非法值。",
+    detail: "字段级校验属单测；这里只回答「这个框能不能输入、输完页面有没有反应」。",
+  },
+];
+
+const totalEls = Object.values(inventory).reduce((n, v) => n + v.length, 0);
+const uniqSels = new Set(Object.values(inventory).flat().map((e) => e.sel));
+
+const byVerdict = results.reduce((acc, r) => {
+  acc[r.verdict] = (acc[r.verdict] || 0) + 1;
+  return acc;
+}, {});
+
+writeFileSync(
+  `${OUT_DIR}inventory.json`,
+  JSON.stringify(
+    { at: new Date().toISOString(), states: Object.keys(inventory).length, totalElements: totalEls, uniqueSelectors: uniqSels.size, inventory },
+    null,
+    1,
+  ),
+);
+// `--inventory` 不写 result.json。
+// 否则「只枚举」这一跑会把上一轮真跑出来的 result.json 覆盖成 `results: []` ——
+// 一次只读操作顺手毁掉唯一的证据文件，而且没人会立刻发现（它照样生成成功）。
+if (!INVENTORY_ONLY) {
+  writeFileSync(
+    `${OUT_DIR}result.json`,
+    JSON.stringify(
+      {
+        at: new Date().toISOString(),
+        pageArg: ONLY_PAGE,
+        totalElements: totalEls,
+        uniqueSelectors: uniqSels.size,
+        byVerdict,
+        consoleErrors,
+        outboundAttempts,
+        boundaries: BOUNDARIES,
+        results,
+      },
+      null,
+      1,
+    ),
+  );
+}
+
+console.log(`\n[summary] 状态 ${Object.keys(inventory).length} 个 · 元素条目 ${totalEls} 个（唯一选择器 ${uniqSels.size}）`);
+console.log(
+  `[summary] ok=${byVerdict.ok || 0} warn=${byVerdict.warn || 0} blind=${byVerdict.blind || 0} gap=${byVerdict.gap || 0}`,
+);
+if (consoleErrors.length) {
+  console.log(`[summary] 页面 JS 报错 ${consoleErrors.length} 条`);
+  for (const e of consoleErrors.slice(0, 6)) console.log(`   · ${e.url}: ${e.error}`);
+}
+console.log(`[out] ${OUT_DIR}inventory.json${INVENTORY_ONLY ? "（--inventory：未写 result.json）" : " / result.json"}`);
+
+await context.close();
