@@ -197,6 +197,45 @@ cd chrome-extension && npm run build     # 把 dist/ 退回修复前
 
 台账回滚：删 `known_gaps.json` 里 `N166`–`N171` 六条即可，其余条目无依赖。
 
+## 补测（09:20–10:05）：上一轮漏掉的「看不看得见」
+
+用户追问「点的时候就没发现 UI 交互不人性的地方？」——有，而且我上一轮漏了最该看的一层。
+上一轮全程用 **1282×923 视口 + fullPage 截图**，那个画幅下页面「一屏能看全」，所有东西都显得在手边。
+**真实 Chrome 扩展弹窗是 400×600**（上限），换成这个画幅，问题立刻现形。
+
+### 实测位置（400×600）
+
+| 元素 | 初始 | 选中 Pack 后 | 出产出后 |
+|---|---|---|---|
+| `#run-pack-btn` | — | 544–582（视野内） | 544–582（视野内） |
+| `#status` | **862** | **1170** | **1563** |
+| `#pack-output-panel` | — | — | **从 595 起**（视口底 600） |
+| 文档高度 | 896 | 1222 | 1615 |
+
+结论：点「运行 Pack」后，失败的红字在下方 **570px**、成功文案在下方 **963px**、产出面板几乎整块在视野外，**页面不会自己动**。
+
+**这一条把上一轮的 N166 打成半成品**：我上轮把状态栏改成 `.status.error` 红色就收工了——看不见的颜色不传递任何信息。
+
+### 本轮补修两条
+
+- **N172（P1，closed）**：执行结束后 `revealAfterRun()` 把该看的东西滚进视野——失败滚 `#status`（`block:'end'`，长错误串整条可见），成功滚产出面板（`block:'start'`）。
+  400×600 复跑：失败 `scrollY 0→677`、`#status` `top=493/bottom=600`（整条可见）；成功 `scrollY 0→607`、产出面板 `top=0/bottom=381`。
+- **N173（P2，closed）**：运行期禁用「运行 Pack」并改文案「执行中…」，`finally` 恢复。实测本 Pack 跑 **88–97 秒**，此前全程可点，每点一次 = 7 次真实投递。
+
+门禁加到 7 条（含尺子自检 + `scrollIntoView` 桩记录「滚了谁」），变异锚加到 4 条，定向复跑 **4/4 全杀**。
+残留：成功时 `#status` 仍在视野外（top=956）——滚的是产出面板，两者兼得需状态条常驻（见 N175）。
+
+### 仍然不人性的四处（已登记，未修）
+
+| # | 现象 | 证据 |
+|---|---|---|
+| **N174（P2）** | 成功后整屏是 **8 行英文 key、全部折叠**，成品 `final_content（892 字）` 排**最后**，第一行 `topic_info（39 字）` 是用户自己刚敲的输入回显 | `05b-after-run-viewport.png` |
+| **N175（P3）** | 首屏被次要功能占满：多平台 281px + Studio 254px，而 Pack 列表只有 176px；主路径「运行 Pack」此时还没出现 | 上表 |
+| **N168（P3）** | 失败后没有「重试」、没有「怎么办」的可点入口，只有一段技术文案 | `05-failed.png` |
+| **N173 残留** | 88 秒里只有「执行中...」，没有第几步/共几步，用户无法判断在跑还是卡死 | `statusTrail` |
+
+其中 **N174 比 N166 严重得多**：N166 只在失败时出现，N174 **每次成功都出现**，而且出现在用户最想要东西的那一刻。
+
 ## 附：证据文件
 
 | 文件 | 内容 |
@@ -204,5 +243,8 @@ cd chrome-extension && npm run build     # 把 dist/ 退回修复前
 | `.runtime/evidence/first-user-2026-11-25/run-no-tab/` | 01 初次打开 / 02 选中 / 03 空跑 / 04 输入 / 05-running / 05-failed + `session.json` |
 | `.runtime/evidence/first-user-2026-11-25/run-with-tab/` | 同上 + `06-output-expanded.png` / `07-after-copy.png` + `session.json` |
 | `.runtime/evidence/first-user-2026-11-25/run-no-tab-after-fix/` | 修复后复跑，含 `finalStatusClass` / `finalStatusColor` |
-| `chrome-extension/tests/real-machine/first-user-session.mjs` | 真人操作脚本（鼠标坐标点按 + 逐字键盘输入，两个模式） |
-| `chrome-extension/tests/popup-status-signal.test.mjs` | N166 门禁（4 条，含尺子自检） |
+| `.runtime/evidence/first-user-2026-11-25/run-400x600-after-fix/` | **真实弹窗画幅**下失败路径：`05b-after-run-viewport.png` 是人眼那一屏 |
+| `.runtime/evidence/first-user-2026-11-25/run-400x600-with-tab/` | **真实弹窗画幅**下成功路径：8 行英文 key 那一屏 |
+| `chrome-extension/tests/real-machine/first-user-session.mjs` | 真人操作脚本（鼠标坐标点按 + 逐字键盘输入，`MODE` / `VIEW` 两个开关） |
+| `chrome-extension/tests/popup-status-signal.test.mjs` | 门禁 7 条（N166 语义色 / N167 前置说明 / N172 滚动 / N173 禁用 + 尺子自检） |
+

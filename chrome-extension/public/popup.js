@@ -355,12 +355,65 @@ async function loadPacks() {
 }
 
 /**
+ * 把「刚发生的结果」滚进视野（N172）
+ *
+ * ## 为什么必须有这一步
+ *
+ * 真实扩展弹窗是 **400×600**（Chrome 弹窗上限），而这个 popup 的文档高度
+ * 初始 896px、选中 Pack 后 1222px、出产出后 1615px。实测三方位置：
+ *
+ *   | 元素 | 初始 | 选中后 | 出产出后 |
+ *   |---|---|---|---|
+ *   | `#run-pack-btn` | — | 544–582（在视野内）| 544–582（在视野内）|
+ *   | `#status` | 862 | 1170 | **1563** |
+ *   | `#pack-output-panel` | — | — | **从 595 起**（视口底 600）|
+ *
+ * 也就是：用户点了运行 →「执行失败」的红字在下方 570px、「执行成功」在下方
+ * 960px、产出面板几乎整块在视野外，而**页面不会自己动**。
+ *
+ * 上一轮只给它加了 `.status.error` 语义色并以为修好了 —— 看不见的颜色
+ * 不传递任何信息。这一步是把「有信号」变成「能看见」。
+ *
+ * ## 为什么包一层 try + 特性检测
+ *
+ * jsdom 没有实现 `scrollIntoView`，直接调用会让整条 popup 测试链抛 TypeError。
+ * 这类平台差异不该让功能代码背锅，也不该让测试环境假装有这个能力。
+ *
+ * @param {Element|null} target
+ * @param {'start'|'end'|'nearest'} [block] 对齐方式
+ */
+function revealAfterRun(target, block = 'nearest') {
+  if (!target || typeof target.scrollIntoView !== 'function') return;
+  try {
+    // behavior:'auto'（瞬时）而不是 'smooth'：弹窗只有 600px 高，动画反而让
+    // 「结果在哪」慢半拍才落定；瞬时滚动也让门禁能量到一个确定的位置。
+    target.scrollIntoView({ block, behavior: 'auto' });
+  } catch {
+    try {
+      target.scrollIntoView();
+    } catch {
+      /* 滚不动就算了，不能因为它把执行结果丢了 */
+    }
+  }
+}
+
+/**
  * 执行 Pack
  * @param {string} packId
  */
 async function executePack(packId, input) {
   updateStatus('执行中...');
   clearOutputs();
+  // N173：运行期禁用「运行 Pack」。
+  //
+  // 实测这个 Pack 要跑 97 秒，而按钮全程可点 —— 期间每点一次就是一轮完整的
+  // 提示词投递（7 次真实发送，消耗站点额度）。同一页的「并发注入并共创」
+  // 是**会**禁用并把文案改成「并发执行中...」的，两处做法不一致。
+  const idleLabel = runPackBtn ? runPackBtn.textContent : '';
+  if (runPackBtn) {
+    runPackBtn.disabled = true;
+    runPackBtn.textContent = '执行中…';
+  }
 
   try {
     const tabId = await getActiveTabId();
@@ -393,12 +446,22 @@ async function executePack(packId, input) {
       );
       const tail = broadcasted ? '（未指定标签页：提示词已广播到所有打开的 AI 页面）' : '';
       updateStatus((count ? `执行成功，${count} 个产出见下` : '执行成功（无产出字段）') + tail, 'success');
+      // N172：成功时把产出面板拉进视野（状态条在它下面，先看产出更符合目的）
+      revealAfterRun(count ? packOutputPanel : statusEl, 'start');
     } else {
       updateStatus(`执行失败: ${response.error}`, 'error');
+      revealAfterRun(statusEl, 'end');
     }
   } catch (error) {
     updateStatus('执行失败', 'error');
     console.error('Execute pack error:', error);
+    revealAfterRun(statusEl, 'end');
+  } finally {
+    // N173：无论成功/失败/抛错都要恢复，否则一次失败就让按钮永远灰着
+    if (runPackBtn) {
+      runPackBtn.disabled = false;
+      runPackBtn.textContent = idleLabel;
+    }
   }
 }
 

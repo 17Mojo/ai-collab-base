@@ -47,19 +47,30 @@ const PACK = {
 /**
  * 起一个 popup 实例，选中 Pack、填好必填项，然后点「运行 Pack」。
  *
- * @param {{success: boolean, error?: string, result?: object}} execReply EXECUTE_PACK 的回执
- * @returns {Promise<{statusEl: any, doc: any}>}
+ * @param {{success: boolean, error?: string, result?: object}|(() => Promise<any>)} execReply
+ *        EXECUTE_PACK 的回执；给函数时由测试自己控制何时 resolve（用来观察「运行中」）
+ * @returns {Promise<{statusEl: any, doc: any, window: any, scrolled: string[]}>}
  */
 async function runOnce(execReply) {
   const dom = new JSDOM(HTML, { url: "https://localhost/", runScripts: "outside-only" });
   const { window } = dom;
+
+  // jsdom 没实现 scrollIntoView。装上桩并把「滚了谁」记下来 ——
+  // 不装的话 revealAfterRun 会走特性检测直接 return，N172 就没法被断言。
+  const scrolled = [];
+  window.Element.prototype.scrollIntoView = function scrollIntoView() {
+    scrolled.push(this.id || this.className || "(anonymous)");
+  };
+
   window.chrome = {
     storage: { local: { get: async () => ({ packs: [PACK] }) } },
     runtime: {
       lastError: null,
       sendMessage: async (msg) => {
         if (msg?.type === "GET_ALL_PACKS") return { packs: [PACK] };
-        if (msg?.type === "EXECUTE_PACK") return execReply;
+        if (msg?.type === "EXECUTE_PACK") {
+          return typeof execReply === "function" ? execReply(msg) : execReply;
+        }
         return { success: true };
       },
       getURL: (p) => `chrome-extension://fake-id/${p}`,
@@ -89,7 +100,12 @@ async function runOnce(execReply) {
   doc.getElementById("run-pack-btn").click();
   for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0));
 
-  return { statusEl: doc.getElementById("status"), doc };
+  return { statusEl: doc.getElementById("status"), doc, window, scrolled };
+}
+
+/** 再等几轮微任务（让被控 promise resolve 之后的链跑完） */
+async function settle() {
+  for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0));
 }
 
 test("执行失败时状态栏必须带 error 语义色（否则和「就绪」长得一样）", async () => {
@@ -139,6 +155,53 @@ test("尺子自检：正常态不许挂语义类（否则「失败必带 error�
   assert.ok(
     statusEl.classList.contains("status"),
     "语义类是**组合**选择器（.status.error），不能把 .status 本体抹掉",
+  );
+});
+
+/**
+ * N172 / N173 —— 真实弹窗尺寸下「看不看得见」与「能不能连点」
+ *
+ * 这两条不是配色问题，是**位置**问题：视口只有 400×600，而文档 896–1615px。
+ * 上一轮把失败态改成红色之后，实测 `#status` 仍在视口下方 570–963px 处 ——
+ * 红字在看不见的地方。所以必须单独钉住「滚进来」这个动作本身。
+ */
+
+test("N173：运行期间「运行 Pack」必须禁用并换文案（否则 97 秒里可以连点）", async () => {
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const { doc } = await runOnce(async () => {
+    await gate;
+    return { success: false, error: "用于观察运行中态" };
+  });
+
+  const btn = doc.getElementById("run-pack-btn");
+  assert.equal(btn.disabled, true, "运行期间按钮必须禁用——实测这个 Pack 跑 97 秒，期间每点一次就是一轮真实投递");
+  assert.match(btn.textContent || "", /执行中/, `运行中按钮要换文案，实际是「${btn.textContent}」`);
+
+  release();
+  await settle();
+  assert.equal(btn.disabled, false, "结束后必须恢复可点，否则一次失败就让按钮永远灰着");
+  assert.match(btn.textContent || "", /运行 Pack/, `文案要还原，实际是「${btn.textContent}」`);
+});
+
+test("N172：执行失败后必须把状态栏滚进视野（它在视口下方 570px）", async () => {
+  const { scrolled } = await runOnce({ success: false, error: "boom" });
+  assert.ok(
+    scrolled.includes("status"),
+    `失败后必须对 #status 调用 scrollIntoView，实际滚了：${JSON.stringify(scrolled)}\n` +
+      "      实测：#status 在 400×600 弹窗里位于 1170–1223px，用户点了运行看不到任何反馈。",
+  );
+});
+
+test("N172：执行成功且有产出后必须把产出面板滚进视野（它从视口底边开始）", async () => {
+  const { scrolled } = await runOnce({
+    success: true,
+    result: { output: { a: "一" }, steps: [] },
+  });
+  assert.ok(
+    scrolled.includes("pack-output-panel"),
+    `成功后必须把产出面板滚进来，实际滚了：${JSON.stringify(scrolled)}\n` +
+      "      实测：产出面板从 y=595 开始（视口底 600），不滚就是「执行成功」但屏幕上什么都没有。",
   );
 });
 

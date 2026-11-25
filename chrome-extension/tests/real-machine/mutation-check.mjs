@@ -3165,6 +3165,33 @@ const MUTATIONS = [
     testFile: "popup-status-signal.test.mjs",
     expectTest: "Pack 输入面板必须写明「AI 步骤发到当前标签页」",
   },
+
+  // ── N172/N173 真实弹窗尺寸下的可用性（2026-11-25）──────────────────
+  //
+  // 这两条守的都是「界面上看不出坏了」的退化：不滚 = 结果在视野外，
+  // 不禁用 = 97 秒里能连点。两者都不会报错，测试也全绿。
+  {
+    name: "执行结束后不再把结果滚进视野（红字在视口下方 570px）",
+    why:
+      "真实弹窗 400×600，文档 896–1615px：#status 在 1170–1563px、产出面板从 595 起。" +
+      "不滚 = 用户点了运行，屏幕上什么都不变。",
+    target: "public/popup.js",
+    find: "      revealAfterRun(count ? packOutputPanel : statusEl);",
+    replace: "      // [变异] 不滚",
+    testFile: "popup-status-signal.test.mjs",
+    expectTest: "执行成功且有产出后必须把产出面板滚进视野",
+  },
+  {
+    name: "运行期不再禁用「运行 Pack」（可以点几次就跑几次）",
+    why:
+      "实测这个 Pack 跑 97 秒；按钮全程可点时，每点一次就是一轮完整投递（7 次真实发送）。" +
+      "同一页的多平台按钮是会禁用并换文案的，两处做法本来就不一致。",
+    target: "public/popup.js",
+    find: "    runPackBtn.disabled = true;",
+    replace: "    // [变异] 不禁用",
+    testFile: "popup-status-signal.test.mjs",
+    expectTest: "运行期间「运行 Pack」必须禁用并换文案",
+  },
 ];
 
 /**

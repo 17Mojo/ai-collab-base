@@ -90,7 +90,9 @@ if (!extId) throw new Error("没找到扩展 service worker —— 先确认 hos
 console.log(`扩展 id: ${extId}   模式: ${MODE}   产出目录: ${OUT}`);
 
 const page = await ctx.newPage();
-await page.setViewportSize({ width: 420, height: 900 }).catch(() => {});
+// 真实 Chrome 弹窗是 400×600 上限；VIEW=400x600 才是「人真正看到的画幅」。
+const [VW, VH] = (process.env.VIEW || "420x900").split("x").map(Number);
+await page.setViewportSize({ width: VW, height: VH }).catch(() => {});
 await page.goto(`chrome-extension://${extId}/popup.html`, { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(1000);
 
@@ -203,6 +205,11 @@ await page.screenshot({ path: `${OUT}/04-typed.png`, fullPage: true });
 // ── S5 点运行，逐秒记状态，直到产出出现 / 明确失败 / 超时 ──
 const runClick2 = await humanClick(page, runBtn, "运行 Pack");
 await page.waitForTimeout(400);
+// N173：点完立刻看按钮是不是变成了不可点（人只有在这里才会知道「它在跑」）
+const runningState = await page.evaluate(() => {
+  const b = document.getElementById("run-pack-btn");
+  return { disabled: b?.disabled, label: (b?.textContent || "").trim() };
+});
 const timeline = [];
 const t0 = Date.now();
 let outcome = "timeout";
@@ -231,8 +238,33 @@ while (Date.now() - t0 < WAIT_SEC * 1000) {
   await page.waitForTimeout(1000);
 }
 if (outcome === "failed") await page.screenshot({ path: `${OUT}/05-failed.png`, fullPage: true });
+// N172：结束后「人到底看不看得见结果」——滚没滚、在不在视野内
+const afterRunView = await page.evaluate(() => {
+  const inView = (el) => {
+    if (!el || el.hidden) return null;
+    const r = el.getBoundingClientRect();
+    return r.top < window.innerHeight && r.bottom > 0;
+  };
+  const r = (el) => {
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    return { top: Math.round(b.top), bottom: Math.round(b.bottom) };
+  };
+  return {
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+    scrollY: Math.round(window.scrollY),
+    statusRect: r(document.getElementById("status")),
+    statusInView: inView(document.getElementById("status")),
+    outputRect: r(document.getElementById("pack-output-panel")),
+    outputInView: inView(document.getElementById("pack-output-panel")),
+    btnLabel: (document.getElementById("run-pack-btn")?.textContent || "").trim(),
+    btnDisabled: document.getElementById("run-pack-btn")?.disabled,
+  };
+});
+await page.screenshot({ path: `${OUT}/05b-after-run-viewport.png` }); // 非 fullPage：人眼看到的那一屏
 rec("S5 运行 Pack", {
   runClick: runClick2,
+  runningState,
   outcome,
   waitedSec: Math.round((Date.now() - t0) / 1000),
   statusTrail: timeline
@@ -240,6 +272,7 @@ rec("S5 运行 Pack", {
     .map((x) => `[${x.s}s] ${x.status}`),
   finalStatusClass: timeline.at(-1)?.statusClass,
   finalStatusColor: timeline.at(-1)?.statusColor,
+  afterRunView,
 });
 
 // ── S6 展开每个产出块，量长度 ──
