@@ -60,11 +60,16 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 import { stubStyleApiOn } from "./style-api-stub.mjs";
-import { diffBaseline, gateViolations } from "./interaction-baseline.mjs";
+import { describeBaselineMeta, diffBaseline, gateViolations, planBaselineUpdate } from "./interaction-baseline.mjs";
+import { execFileSync } from "node:child_process";
 
 const ARGS = process.argv.slice(2);
 const INVENTORY_ONLY = ARGS.includes("--inventory");
 const ONLY_PAGE = (ARGS.find((a) => a.startsWith("--page=")) || "").split("=")[1] || null;
+const argValue = (name) => {
+  const hit = ARGS.find((a) => a.startsWith(`--${name}=`));
+  return hit === undefined ? null : hit.slice(name.length + 3);
+};
 
 const OUT_DIR = new URL(
   "../../../collaboration/results/real-machine-runs/evidence/ui-interaction-full/",
@@ -1127,14 +1132,48 @@ if (baseline) {
 }
 
 if (UPDATE_BASELINE) {
-  // 只替换本次跑过的状态，其余状态沿用旧基线 —— 否则单页跑一次就把基线清成 1/4
-  const keptPrev = (baseline?.items || []).filter((r) => !runStates.has(r.state));
-  const merged = [...keptPrev, ...curItems];
-  writeFileSync(
-    BASELINE_PATH,
-    JSON.stringify({ at: new Date().toISOString(), pageArg: ONLY_PAGE, items: merged }, null, 1),
-  );
-  console.log(`[diff] 基线已更新：${BASELINE_PATH}（${merged.length} 条）`);
+  // 审批痕迹：`--gate` 判「有没有变差」，但变差**也可以被收编** ——
+  // 跑一次 `--update-baseline` 就把更差的现状变成「新的正常」。
+  // 没痕迹的话，下一个人打开 baseline.json 只看到一堆 blind，
+  // 既不知道谁接受的、也不知道为什么。所以放宽必须带理由（见 interaction-baseline.mjs）。
+  const whoami = (() => {
+    try {
+      return execFileSync("git", ["config", "user.name"], { encoding: "utf-8" }).trim();
+    } catch {
+      return null;
+    }
+  })();
+  const gitHead = (() => {
+    try {
+      return execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf-8" }).trim();
+    } catch {
+      return null;
+    }
+  })();
+
+  const plan = planBaselineUpdate({
+    current: curItems,
+    previous: baseline,
+    diff: baselineDiff,
+    request: {
+      reason: argValue("reason"),
+      by: argValue("by") || whoami || "unknown",
+      gitHead,
+      pageArg: ONLY_PAGE,
+      runStates,
+    },
+  });
+
+  if (!plan.ok) {
+    // 不许「先收编再补理由」：拒绝时**一个字节都不写**，否则闸口形同虚设
+    console.log(`\n[baseline] 拒绝收编：${plan.error}`);
+    await context.close();
+    process.exit(1);
+  }
+
+  writeFileSync(BASELINE_PATH, JSON.stringify(plan.baseline, null, 1));
+  console.log(`\n[baseline] 已收编：${BASELINE_PATH}（${plan.baseline.items.length} 条元素记录）`);
+  for (const line of describeBaselineMeta(plan.baseline.meta)) console.log(line);
 }
 
 const totalEls = Object.values(inventory).reduce((n, v) => n + v.length, 0);
@@ -1189,6 +1228,9 @@ if (consoleErrors.length) {
 console.log(`[out] ${OUT_DIR}inventory.json${INVENTORY_ONLY ? "（--inventory：未写 result.json）" : " / result.json"}`);
 
 if (GATE_MODE) {
+  // 审批痕迹要和结论一起出现：写进 JSON 但没人看，等于没写。
+  // 这里回答的是「这些 blind 是谁在什么时候、因为什么接受的」。
+  for (const line of describeBaselineMeta(baseline?.meta)) console.log(line);
   // 门禁只判「相对基线有没有变差」，不判绝对结论（理由见 interaction-baseline.mjs）
   const violations = gateViolations(baselineDiff);
   if (violations.length) {

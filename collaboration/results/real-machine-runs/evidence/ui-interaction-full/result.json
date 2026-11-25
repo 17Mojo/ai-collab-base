@@ -1,5 +1,5 @@
 {
- "at": "2026-11-25T13:47:43.485Z",
+ "at": "2026-11-25T14:07:10.276Z",
  "pageArg": null,
  "totalElements": 224,
  "uniqueSelectors": 89,
@@ -839,7 +839,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2142.json",
+   "action": "触发下载 pack-history-2runs-20261125-2201.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1028,7 +1028,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2142.json",
+   "action": "触发下载 pack-history-2runs-20261125-2202.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1226,7 +1226,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2143.json",
+   "action": "触发下载 pack-history-2runs-20261125-2203.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

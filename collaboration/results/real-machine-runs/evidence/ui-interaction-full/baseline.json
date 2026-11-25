@@ -1,5 +1,5 @@
 {
- "at": "2026-11-25T13:26:28.300Z",
+ "at": "2026-11-25T14:07:10.274Z",
  "pageArg": null,
  "items": [
   {
@@ -428,18 +428,8 @@
    "verdict": "ok"
   },
   {
-   "state": "-",
-   "el": "(download)",
-   "verdict": "ok"
-  },
-  {
    "state": "settings/初始",
    "el": "export-run",
-   "verdict": "ok"
-  },
-  {
-   "state": "-",
-   "el": "(download)",
    "verdict": "ok"
   },
   {
@@ -533,18 +523,8 @@
    "verdict": "ok"
   },
   {
-   "state": "-",
-   "el": "(download)",
-   "verdict": "ok"
-  },
-  {
    "state": "settings/清空历史已武装",
    "el": "export-run",
-   "verdict": "ok"
-  },
-  {
-   "state": "-",
-   "el": "(download)",
    "verdict": "ok"
   },
   {
@@ -643,18 +623,8 @@
    "verdict": "ok"
   },
   {
-   "state": "-",
-   "el": "(download)",
-   "verdict": "ok"
-  },
-  {
    "state": "settings/去重已武装",
    "el": "export-run",
-   "verdict": "ok"
-  },
-  {
-   "state": "-",
-   "el": "(download)",
    "verdict": "ok"
   },
   {
@@ -710,11 +680,6 @@
   {
    "state": "packEditor/列表",
    "el": "编辑",
-   "verdict": "ok"
-  },
-  {
-   "state": "-",
-   "el": "(download)",
    "verdict": "ok"
   },
   {
@@ -815,11 +780,6 @@
   {
    "state": "packEditor/新建表单",
    "el": "cancelBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "-",
-   "el": "(download)",
    "verdict": "ok"
   },
   {
@@ -963,11 +923,6 @@
    "verdict": "ok"
   },
   {
-   "state": "-",
-   "el": "(download)",
-   "verdict": "ok"
-  },
-  {
    "state": "packEditor/新建+加步骤",
    "el": "exportAllBtn",
    "verdict": "ok"
@@ -1073,11 +1028,6 @@
    "verdict": "ok"
   },
   {
-   "state": "-",
-   "el": "(download)",
-   "verdict": "ok"
-  },
-  {
    "state": "packEditor/新建+JSON视图",
    "el": "exportAllBtn",
    "verdict": "ok"
@@ -1172,5 +1122,105 @@
    "el": "cancelBtn",
    "verdict": "ok"
   }
- ]
+ ],
+ "meta": {
+  "at": "2026-11-25T14:07:10.274Z",
+  "by": "AI-Collab Auditor",
+  "reason": "首次收编（N197 修复后）：12 条非 ok 已逐条判读——4 条「点击前已选中」属幂等、4 条 disabled 有页面自带解释、3 条 refreshBtn 直读 storage 重绘无可观察信号、1 条 createBtn 重复打开表单；均非缺陷，明细见 RESULT-UI-INTERACTION-FULL-2026-11-25.md 的 §4/§5",
+  "git_head": "f805445",
+  "accepted_non_ok": [
+   {
+    "state": "popup/Studio展开",
+    "el": "generate-studio-btn",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/Studio展开",
+    "el": "refreshBtn",
+    "verdict": "blind"
+   },
+   {
+    "state": "popup/初始",
+    "el": "refreshBtn",
+    "verdict": "blind"
+   },
+   {
+    "state": "popup/多平台展开",
+    "el": "execute-multi-platform-btn",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/多平台展开",
+    "el": "refreshBtn",
+    "verdict": "blind"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "execute-multi-platform-btn",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "generate-studio-btn",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/已选Pack",
+    "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/已选Pack",
+    "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/新建表单",
+    "el": "createBtn",
+    "verdict": "blind"
+   }
+  ],
+  "history": [
+   {
+    "at": "2026-11-25T14:07:10.274Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "f805445",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "popup/Studio展开",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单"
+    ],
+    "reason": "首次收编（N197 修复后）：12 条非 ok 已逐条判读——4 条「点击前已选中」属幂等、4 条 disabled 有页面自带解释、3 条 refreshBtn 直读 storage 重绘无可观察信号、1 条 createBtn 重复打开表单；均非缺陷，明细见 RESULT-UI-INTERACTION-FULL-2026-11-25.md 的 §4/§5",
+    "diff": {
+     "added": 0,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 12
+   }
+  ]
+ }
 }
