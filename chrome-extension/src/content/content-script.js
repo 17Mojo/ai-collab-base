@@ -20,6 +20,8 @@ import {
 } from "../utils/wait-policy.js";
 // ★「站点生成卡住」检测（2026-11-21 stepfun 真机实证）
 import { findGenerationStuckSignal } from "./generation-stuck-detector.js";
+// N180：登录态探测（只读 DOM，不碰 cookie）
+import { probeLoginState } from "./login-probe.js";
 // 失败语义：超时必须「续等」而不是重发（台账 N21）
 import {
   RESPONSE_TIMEOUT_CODE,
@@ -291,6 +293,18 @@ function failureEnvelope(error) {
 function setupEventListeners() {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     switch (message.type) {
+      // N180：告诉 popup「这个页面上用户登没登录」。
+      //
+      // 不点、不发、不读凭据 —— 只把页面当下可见的东西判一遍。
+      // popup 打开时会对每个平台标签页问一次，用来决定默认勾选谁、
+      // 以及把哪个平台标成「未登录，去登录」。
+      case "PROBE_LOGIN":
+        try {
+          sendResponse({ success: true, result: probeLoginState() });
+        } catch (error) {
+          sendResponse({ success: false, error: error?.message || String(error) });
+        }
+        return false;
       case "INJECT_TEXT":
         handleInjectText(message.text)
           .then(() => sendResponse({ success: true }))

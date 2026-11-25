@@ -938,6 +938,11 @@ test("N20：多平台状态区错误串含 HTML 时不得被解析（2026-11-22 
   assert.ok(topic, "多平台 prompt 输入框必须存在");
   topic.value = "测试主题";
   topic.dispatchEvent(new dom.window.Event("input"));
+  // N180：平台默认不再全勾（等登录探测结果），显式勾上再测错误串。
+  for (const cb of doc.querySelectorAll("#multi-platform-options input[data-platform]")) {
+    cb.checked = true;
+    cb.dispatchEvent(new dom.window.Event("change"));
+  }
   const btn = doc.getElementById("execute-multi-platform-btn");
   assert.equal(btn.disabled, false, "有勾选 + 有 prompt 时触发按钮可点");
 

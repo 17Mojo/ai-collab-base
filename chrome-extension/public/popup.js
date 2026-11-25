@@ -22,25 +22,216 @@ const multiPlatformTopic = document.getElementById('multi-platform-topic');
 const executeMultiPlatformBtn = document.getElementById('execute-multi-platform-btn');
 /** N120：按钮下方那句「差什么」。title 之外必须还有一份可见/可读的。 */
 const multiPlatformHint = document.getElementById('multi-platform-hint');
+/** N180：队列上方的常驻说明（首次使用引导也写在这里）。 */
+const multiPlatformSiteHint = document.getElementById('multi-platform-site-hint');
 const studioHint = document.getElementById('studio-hint');
 const multiPlatformStatusEl = document.getElementById('multi-platform-status');
 const multiPlatformResultEl = document.getElementById('multi-platform-result');
 
-/** 渲染活跃站勾选框。DOM 构建，不把平台名当 HTML。 */
+/**
+ * 平台运行时状态：有没有开着的标签页、页面上登没登录。
+ * key = platformId，value = {platformId, opened, loggedIn, signal, evidence, tabId}
+ */
+const platformStates = new Map();
+
+const PLATFORM_STATE_TEXT = {
+  'logged-in': '已登录',
+  'login-needed': '未登录',
+  closed: '未打开',
+  // 探测过了但判断不出来（页面还在加载 / 不是聊天页）。
+  // 注意与「还没探测」区分：渲染时那一格是「检测中…」，不查这张表。
+  unknown: '状态未知',
+};
+
+/** 把探测结果归成 4 种界面状态之一。 */
+function platformStateKeyOf(st) {
+  if (!st || !st.opened) return 'closed';
+  if (st.loggedIn === true) return 'logged-in';
+  if (st.loggedIn === false) return 'login-needed';
+  return 'unknown';
+}
+
+/**
+ * 渲染活跃站勾选行（N180 改造）。
+ *
+ * ## 改了什么，为什么
+ *
+ * 2026-11-25 用户反馈三点，都指向同一个病根 ——「扩展不知道自己面对的是什么状态」：
+ *   1. 默认 4 个平台全勾 = 替用户做了一个「一次发 4 家」的决定；
+ *   2. 没告诉人「哪个平台现在能用」；
+ *   3. 首次用户不知道怎么登录，而登录正是最挡路的一步。
+ *
+ * 所以每行从「一个 checkbox」变成「勾选 + 名称 + 状态 + 一个明确动作」：
+ *
+ *     [ ] 腾讯元宝  未打开   [打开]
+ *     [x] 智谱清言  已登录
+ *     [ ] 文心一言  未登录   [去登录]
+ *
+ * 默认勾选由探测结果决定：**只勾已登录的**。全都不勾时按钮会说明差什么。
+ * DOM 构建，不把平台名当 HTML。
+ */
 function renderMultiPlatformOptions() {
   if (!multiPlatformOptions) return;
   multiPlatformOptions.textContent = '';
   for (const target of MULTI_PLATFORM_UI_TARGETS) {
+    const row = document.createElement('div');
+    row.className = 'platform-row';
+    row.dataset.platform = target.id;
+
     const label = document.createElement('label');
+    label.className = 'platform-check';
+
     const cb = document.createElement('input');
     cb.type = 'checkbox';
-    cb.checked = true;
     cb.dataset.platform = target.id;
+    // 先不勾：等探测结果回来再按「已登录」决定（以前这里是 checked = true）
+    cb.checked = false;
     cb.addEventListener('change', updateMultiPlatformButtonState);
-    label.append(cb, document.createTextNode(target.name));
-    multiPlatformOptions.appendChild(label);
+
+    const name = document.createElement('span');
+    name.className = 'platform-name';
+    name.textContent = target.name;
+
+    label.append(cb, name);
+
+    const badge = document.createElement('span');
+    badge.className = 'platform-badge';
+    badge.dataset.state = 'unknown';
+    badge.textContent = '检测中…';
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'platform-open';
+    openBtn.dataset.openPlatform = target.id;
+    openBtn.textContent = '打开';
+    openBtn.hidden = true;
+    // 按钮在 label 之外，点它不会顺带切换整行的勾选
+    openBtn.addEventListener('click', () => openPlatformPage(target.id));
+
+    row.append(label, badge, openBtn);
+    multiPlatformOptions.appendChild(row);
   }
 }
+
+/** 探测结果落地：更新徽标、动作按钮、以及**默认勾选**。 */
+function applyPlatformStates(states) {
+  platformStates.clear();
+  for (const st of states || []) {
+    if (st && st.platformId) platformStates.set(st.platformId, st);
+  }
+
+  for (const row of multiPlatformOptions?.querySelectorAll('.platform-row') || []) {
+    const id = row.dataset.platform;
+    const st = platformStates.get(id);
+    const key = platformStateKeyOf(st);
+    const badge = row.querySelector('.platform-badge');
+    const btn = row.querySelector('.platform-open');
+    const cb = row.querySelector('input[data-platform]');
+
+    badge.dataset.state = key;
+    badge.textContent = PLATFORM_STATE_TEXT[key];
+    // 判据细节放进 title：想深究的人有得看，不想看的人不用看
+    if (st?.evidence) badge.title = st.evidence;
+    else badge.removeAttribute('title');
+
+    // 已登录不需要动作；其余状态都给一个明确出口
+    btn.hidden = key === 'logged-in';
+    btn.textContent = key === 'closed' ? '打开' : '去登录';
+
+    // 默认勾选 = 只勾「已登录」。探测失败（unknown）不勾 ——
+    // 不知道能不能用的时候，先别让它参与发送。
+    cb.checked = key === 'logged-in';
+  }
+
+  updateMultiPlatformButtonState();
+  updateMultiPlatformGuidance();
+}
+
+/**
+ * 首屏引导：没有可用平台时，把「你该干什么」写在面板里。
+ *
+ * 以前这里只有一句静态的「需要各自开着页面并已登录」—— 对新用户来说等于
+ * 「我知道该登录，但你没告诉我从哪点」。现在三个状态各有一句话，
+ * 最后一句只有在「一个平台都没打开」时才出现，也就是真正的首次使用。
+ */
+function updateMultiPlatformGuidance() {
+  if (!multiPlatformSiteHint) return;
+  const all = [...platformStates.values()];
+  const ready = all.filter((s) => s.opened && s.loggedIn === true).length;
+  const opened = all.filter((s) => s.opened).length;
+
+  if (ready > 0) {
+    setActionHint(
+      multiPlatformSiteHint,
+      '已勾选已登录的平台；没勾的可以点「打开 / 去登录」补上。',
+    );
+  } else if (opened > 0) {
+    setActionHint(
+      multiPlatformSiteHint,
+      '已打开的平台上还没检测到登录。点「去登录」，登录完关掉那个页面再回到这里即可。',
+    );
+  } else {
+    setActionHint(
+      multiPlatformSiteHint,
+      '第一次用：先点右边的「打开」把某个平台开起来并登录，回到这里就会自动识别。',
+    );
+  }
+}
+
+/** 问后台：4 个平台现在各自什么状态。 */
+async function probeMultiPlatformStates() {
+  if (!multiPlatformOptions) return;
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'PROBE_MULTI_PLATFORM_STATE' });
+    if (res && res.success && Array.isArray(res.result?.states)) {
+      applyPlatformStates(res.result.states);
+      return;
+    }
+    applyPlatformStates(
+      MULTI_PLATFORM_UI_TARGETS.map((t) => ({
+        platformId: t.id,
+        opened: false,
+        loggedIn: null,
+        evidence: res?.error || '探测失败',
+      })),
+    );
+  } catch (error) {
+    // 后台没起来 / 权限不足：按「都不知道」处理，界面仍然可用（用户可手动勾）
+    applyPlatformStates(
+      MULTI_PLATFORM_UI_TARGETS.map((t) => ({
+        platformId: t.id,
+        opened: false,
+        loggedIn: null,
+        evidence: error?.message || String(error),
+      })),
+    );
+  }
+}
+
+/** 打开（或切到）某平台页面，让用户去登录。 */
+async function openPlatformPage(platformId) {
+  const name = platformDisplayName(platformId);
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'OPEN_PLATFORM_TAB', platformId });
+    if (!res || !res.success) {
+      setMultiPlatformStatus(`打开${name}失败：${res?.error || '未知原因'}`, 'error');
+      return;
+    }
+    setMultiPlatformStatus(
+      res.reused
+        ? `已切到${name}页面，登录后关掉它再回来这里`
+        : `已打开${name}，登录后关掉它再回来这里`,
+    );
+    // 新标签页要先加载页面、再注入 content script，2.5 秒后重探一次。
+    // 探测不到也没关系：下次打开 popup 还会再问一次。
+    window.setTimeout(() => {
+      probeMultiPlatformStates();
+    }, 2500);
+  } catch (error) {
+    setMultiPlatformStatus(`打开${name}失败：${error?.message || error}`, 'error');
+  }
+}
+
 
 /** 触发按钮只在「有勾选 + 有 prompt」时可点。 */
 function updateMultiPlatformButtonState() {
@@ -198,6 +389,9 @@ renderMultiPlatformOptions();
 // N118：初始态也要跑一次 —— 否则按钮在首次交互前是灰的但 title 为空，
 // 也就是「在最需要解释的那一刻恰好没有解释」。
 updateMultiPlatformButtonState();
+// N180：立刻问一次「4 个平台各自开着没、登录没」。
+// 结果回来之前每行显示「检测中」，不勾任何一项 —— 不知道能不能用就先别参与发送。
+probeMultiPlatformStates();
 
 /**
  * 取用户当前所在的标签页 id

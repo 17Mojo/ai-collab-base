@@ -213,6 +213,76 @@
       margin-right: 8px;
     }
 
+    /* ── N180：多平台行 = 勾选 + 名称 + 状态 + 动作 ──────────────
+       状态用「颜色 + 文字」双重表达：只靠颜色对色弱用户等于没有状态。
+       下面两条要盖住 `.studio-options label` / `input` 的通用规则
+       （它们靠后代选择器也会命中这里的元素）——用更高特异性的选择器，
+       不去改那两条通用规则。 */
+    .platform-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: var(--pp-fs-md);
+    }
+
+    .platform-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .platform-row .platform-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+
+    .platform-row input[type="checkbox"] {
+      margin-right: 0;
+      flex: 0 0 auto;
+    }
+
+    .platform-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .platform-badge {
+      flex: 0 0 auto;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
+      white-space: nowrap;
+    }
+
+    .platform-badge[data-state="logged-in"] {
+      color: var(--pp-success-text);
+    }
+
+    .platform-badge[data-state="login-needed"] {
+      color: var(--pp-warn-text);
+    }
+
+    .platform-open {
+      flex: 0 0 auto;
+      /* 几何门禁只认 28/32/38 三档按钮高度 */
+      min-height: 28px;
+      padding: 0 12px;
+      font-size: var(--pp-fs-sm);
+      background: var(--pp-surface-2);
+      color: var(--pp-text);
+      border: 1px solid var(--pp-line);
+      border-radius: var(--pp-radius-sm);
+      cursor: pointer;
+    }
+
+    .platform-open[hidden] {
+      display: none;
+    }
+
     .studio-focus input {
       margin-top: 8px;
     }
@@ -323,14 +393,14 @@
       </h2>
       <div id="multi-platform-body" hidden>
       <div id="multi-platform-options" class="studio-options" data-testid="multi-platform-options"></div>
-      <!-- N177：这里默认 4 个平台全勾，填个主题就能一次发 4 家。
-           真实前提是「那 4 个页面都开着并且已登录」——2026-11-25 实测界面一个字没说。
-           与 N167 同一类缺陷（前置条件变成暗知识），N167 只补了 Pack 主路径。 -->
-      <p class="action-hint" id="multi-platform-site-hint" data-testid="multi-platform-site-hint">这些平台需要<b>各自开着页面并已登录</b>；没开的会失败，失败原因显示在下面。</p>
       <div class="studio-focus">
         <input type="text" id="multi-platform-topic" data-testid="multi-platform-topic" placeholder="同一 prompt，并发注入所选平台" aria-label="多平台共创的主题（同一 prompt 并发注入所选平台）" />
       </div>
       <button id="execute-multi-platform-btn" class="btn-secondary btn-block" data-testid="execute-multi-platform-btn" disabled>并发注入并共创</button>
+      <!-- N180：引导文案放在按钮**下方**。
+           放上面会把按钮顶出 400×600 的视野（实测 top 580 + 38 > 600，
+           按钮下半截被切掉）。移下来后按钮仍在视野内，而这句话同屏可见。 -->
+      <p class="action-hint" id="multi-platform-site-hint" data-testid="multi-platform-site-hint">这些平台需要<b>各自开着页面并已登录</b>；没开的会失败，失败原因显示在下面。</p>
       <!-- N120：按钮为什么灰着，写成可见文字。`title` 只在悬停时出现，
            disabled 元素又不可聚焦 ⇒ 键盘与屏幕阅读器用户永远拿不到那个解释。 -->
       <p class="action-hint" id="multi-platform-hint" data-testid="multi-platform-hint"></p>

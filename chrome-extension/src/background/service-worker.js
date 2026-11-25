@@ -24,6 +24,10 @@ import StepFunAdapter from "../platforms/stepfun-adapter.js";
 import PackExecutor from "./pack-executor.js";
 import NotebookLMPackExecutorBridge from "./notebooklm-packexecutor-bridge.js";
 import { DEFAULT_PACKS } from "./default-packs.js";
+// N180：多平台列表与「打开某平台」需要它。此前只有执行器内部用到这份清单，
+// popup 想知道「4 个平台分别是什么状态」必须从后台问 —— popup 自己再抄一份
+// 就是第 N 份拷贝（本仓已经为此吃过苦头，见 platform-registry.test.mjs 的注释）。
+import { MULTI_PLATFORM_TARGETS } from "./multi-platform-targets.js";
 // 执行历史（2026-11-24）：popup 的 `lastOutputs` 只有一份，第二次执行就覆盖
 // 第一次 ⇒ 想留住三次执行的产出只能每次手动导出。记账点必须在后台：
 // popup 一关就没了，而 EXECUTE_PACK 是「执行」的唯一入口。
@@ -737,6 +741,90 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
       })();
       return true;
+
+    // N180：popup 打开时问「4 个平台各自什么状态」。
+    //
+    // 返回每个平台的「有没有开着的标签页」+「页面上登没登录」。
+    // 登录判定由 content script 的 PROBE_LOGIN 做（只读 DOM，不碰 cookie）。
+    case "PROBE_MULTI_PLATFORM_STATE": {
+      if (!multiPlatformExecutor) {
+        sendResponse({ success: false, error: "多平台执行器未初始化" });
+        break;
+      }
+      (async () => {
+        try {
+          const tabs = await multiPlatformExecutor.findPlatformTabs();
+          const wanted =
+            Array.isArray(message.platformIds) && message.platformIds.length
+              ? message.platformIds
+              : MULTI_PLATFORM_TARGETS.map((t) => t.id);
+          const tabByPlatform = new Map();
+          for (const tab of tabs) {
+            // 同一个平台开了多个标签页时取第一个 —— 与执行器的选择保持一致
+            if (!tabByPlatform.has(tab.platformId)) tabByPlatform.set(tab.platformId, tab);
+          }
+
+          const states = [];
+          for (const platformId of wanted) {
+            const hit = tabByPlatform.get(platformId);
+            if (!hit) {
+              states.push({
+                platformId,
+                opened: false,
+                loggedIn: null,
+                signal: "tab-closed",
+                evidence: "没有该平台的标签页",
+              });
+              continue;
+            }
+            let probe = { loggedIn: null, signal: "probe-failed", evidence: "探测没有响应" };
+            try {
+              const res = await chrome.tabs.sendMessage(hit.tabId, { type: "PROBE_LOGIN" });
+              if (res && res.success && res.result) probe = res.result;
+              else if (res && res.error) probe = { ...probe, evidence: res.error };
+            } catch (error) {
+              // 页面刚打开、content script 还没注入时就会走到这里。
+              // 「探测不了」≠「未登录」，所以 loggedIn 保持 null。
+              probe = { ...probe, evidence: error.message };
+            }
+            states.push({ platformId, opened: true, tabId: hit.tabId, ...probe });
+          }
+          sendResponse({ success: true, result: { states } });
+        } catch (error) {
+          sendResponse({ success: false, error: error.message });
+        }
+      })();
+      return true;
+    }
+
+    // N180：打开 / 切到某平台页面，让用户去登录。
+    //
+    // 接上 `MultiPlatformExecutor.openPlatformTab` —— 这个方法 2026-11-22 就写好了，
+    // 但**零调用方**（grep 只命中定义），所以「帮你打开平台首页」的能力一直没入口。
+    case "OPEN_PLATFORM_TAB": {
+      if (!multiPlatformExecutor) {
+        sendResponse({ success: false, error: "多平台执行器未初始化" });
+        break;
+      }
+      (async () => {
+        try {
+          const platformId = message.platformId;
+          // 已经有标签页就切过去，别再开一个（用户点「去登录」时最常遇到的就是这种）
+          const tabs = await multiPlatformExecutor.findPlatformTabs();
+          const existing = tabs.find((t) => t.platformId === platformId);
+          if (existing) {
+            await chrome.tabs.update(existing.tabId, { active: true });
+            sendResponse({ success: true, tabId: existing.tabId, reused: true });
+            return;
+          }
+          const tabId = await multiPlatformExecutor.openPlatformTab(platformId);
+          sendResponse({ success: true, tabId, reused: false });
+        } catch (error) {
+          sendResponse({ success: false, error: error.message });
+        }
+      })();
+      return true;
+    }
 
     default:
       sendResponse({ error: "Unknown message type" });

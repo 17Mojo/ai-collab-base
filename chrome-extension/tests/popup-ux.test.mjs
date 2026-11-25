@@ -95,6 +95,10 @@ async function runMultiPlatform(response) {
   topic.value = "为什么冬天窗玻璃上会结冰花";
   topic.dispatchEvent(new dom.window.Event("input"));
 
+  // N180：平台默认不再全勾（要等「登没登录」的探测结果），所以本测试先显式勾上。
+  // 本测试测的是**结果区文案**，不是默认勾选策略 —— 那条另有专门的门禁。
+  setAllPlatforms(dom, true);
+
   const btn = doc.getElementById("execute-multi-platform-btn");
   assert.equal(btn.disabled, false, "有勾选平台 + 有 prompt 时按钮应当可点");
   btn.click();
@@ -183,16 +187,22 @@ test("★ N120：多平台按钮的「差什么」有可见文字，与 title �
   const hint = doc.getElementById("multi-platform-hint");
   assert.ok(hint, "按钮下方必须有可见提示元素（N120）");
 
-  // 初始态：平台默认全勾，主题为空 ⇒ 缺的是主题
-  assert.equal(btn.disabled, true, "主题为空时按钮应当禁用");
-  assert.equal(hint.textContent, "请先填写主题", "原因必须可见，不能只躺在 title 里");
+  // N180：平台默认**不勾**（要等「开没开、登没登」的探测结果回来）。
+  // 所以初始缺的是平台，不是主题 —— 与 N120 写这条测试时的前提刚好相反。
+  assert.equal(btn.disabled, true, "什么都没填时按钮应当禁用");
+  assert.equal(hint.textContent, "请先勾选至少一个平台", "原因必须可见，不能只躺在 title 里");
   assert.equal(btn.title, hint.textContent, "title 与可见文字必须是同一句");
 
-  // 平台全取消 ⇒ 原因的优先级变成「先选平台」
+  // 勾上平台、主题仍空 ⇒ 原因换成「缺主题」
+  setAllPlatforms(dom, true);
+  assert.equal(btn.disabled, true, "只勾平台、不填主题时仍该禁用");
+  assert.equal(hint.textContent, "请先填写主题", "原因要跟着当前的缺项走");
+  assert.equal(btn.title, hint.textContent, "两处文案不一致比没有更坏");
+
+  // 再取消 ⇒ 回到「缺平台」（顺序不能只测一个方向）
   setAllPlatforms(dom, false);
   assert.equal(btn.disabled, true);
   assert.equal(hint.textContent, "请先勾选至少一个平台");
-  assert.equal(btn.title, hint.textContent, "两处文案不一致比没有更坏");
 
   // 恢复勾选 + 填主题 ⇒ 可点，且提示清空（`.action-hint:empty` 会折叠，不留空白）
   setAllPlatforms(dom, true);

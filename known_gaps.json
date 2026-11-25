@@ -3664,6 +3664,54 @@
         "chrome-extension/tests/real-machine/mutation-check.mjs"
       ],
       "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N180",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "扩展完全不知道「用户登没登录」，也从不告诉人「哪个平台现在能用」：默认全勾、无状态、无登录出口、无首次引导",
+      "reader": "改多平台面板 / 平台交互的人；以及认为「登录是用户自己的事」的人 —— 实测代价是**白等 180 秒**，而且首次用户卡在第一步。",
+      "where": [
+        "chrome-extension/public/popup.js（`renderMultiPlatformOptions` / `MULTI_PLATFORM_UI_TARGETS`）",
+        "chrome-extension/public/popup.html（`#multi-platform-options`）",
+        "chrome-extension/src/content/content-script.js（消息分发）",
+        "chrome-extension/src/background/service-worker.js（消息分发）",
+        "chrome-extension/src/background/multi-platform-executor.js（`openPlatformTab` 零调用）"
+      ],
+      "impact": "用户 2026-11-25 原话：「多平台默认全勾要改，补备注活跃状态，帮助人交互时选用，另人交互时平台的增减删都无法操作，还有最重要的是辅助首次用户登陆这些都没有考虑……否则这个扩展无法实现独立实现人交互」。\n\n磁盘事实（调研核对过）：\n\n| 用户说的 | 改前实际 |\n|---|---|\n| 默认全勾要改 | `cb.checked = true` 写死，4 个平台一律参与 |\n| 补活跃状态 | 每行只有平台名，没有任何状态 |\n| 增删无法操作 | 只有一个 checkbox；`openPlatformTab()` 2026-11-22 就写好了但**零调用方** |\n| 首次登录没考虑 | 生产代码里**没有任何登录态探测**。唯一的 `login` 是可执行的 `overlay-watch.js:53` `isLoginWall()` —— 那是「别把登录墙当遮挡浮层关掉」，不判断登录 |\n\n**未登录的真实代价**（这是本条为什么是 P1）：\n\n| 情形 | 表现 |\n|---|---|\n| 整页是登录页 | 立刻 `Chat input not found` + 一句通用「如要求先登录请先登录」 |\n| **登录弹窗盖住输入框**（chatglm / yuanbao 的真实形态）| **注入成功、点击无效、等满 180 秒** 才报 `SEND_NOT_SUBMITTED` |\n\n根因：这些站点**先把输入框和侧栏渲染出来，再把登录弹窗盖上去**。而 `findElement()` 不判可见性（`adapter-utils.js:184`），所以「找到输入框」被当成了「可以用」。\n\n另有一处口径冲突：`postMessage` 文案说「没开的会失败」，但实际未打开的站点既不失败、也不进 `failedPlatforms`（见 N181）。",
+      "fix": "四件事一起做，缺一条就还是「不知道自己面对什么」：\n\n1. **登录判据搬进生产**：新建 `src/content/login-probe.js`，判据移植自 `tests/real-machine/login-verdict.mjs`（N68/N71/N148 三轮真机误判踩出来的）。优先级：URL 认证路径 → **可见的登录弹窗容器** → 退出登录/登录提示语 → 输入框（弱正向）→ unknown。全部只读 DOM，**不加任何权限、不碰 cookie**。\n2. **content script 加 `PROBE_LOGIN`**，service worker 加 `PROBE_MULTI_PLATFORM_STATE` / `OPEN_PLATFORM_TAB`（后者接上那个零调用的 `openPlatformTab`，并支持「已有标签页就切过去」）。\n3. **面板改成四态**：`已登录 / 未登录 / 未打开 / 状态未知`，每行带徽标 + 动作按钮（已登录隐藏按钮，其余给「打开 / 去登录」）。**默认勾选 = 只勾已登录**；`loggedIn === null` 单独一档，既不勾也不猜。\n4. **首次引导**：按状态给三句话 —— 一个都没开是「第一次用：先点『打开』…」，开了没登录是「点『去登录』…」，有可用平台是「已勾选已登录的平台」。\n\n两个实现细节值得记：\n- `isVisible()` 必须从 `el.ownerDocument.defaultView` 取 `getComputedStyle`，不能用全局那个 —— 否则在 jsdom 里整段样式检查被静默跳过，测试会全绿地证明「隐藏的登录弹窗也算登录墙」。\n- `Number(style.opacity) === 0` 是坑：空字符串会转成 0，把「没设 opacity」判成全透明。",
+      "detail": "门禁 18 条：`tests/login-probe.test.mjs`（10 条）+ `tests/popup-platform-state.test.mjs`（8 条）。变异锚 **8 条，定向 5/5 + 3/3 全杀**。\n\n其中一条锚最初存活，暴露的是**测试自己的洞**：「所有状态都不给动作按钮」变异存活，因为断言只读 `textContent` —— 而 `hidden` 的元素照样读得到文字。补上 `btnHidden === false` 后杀死。\n\n真机 400×600 实测：\n- 面板把「并发注入并共创」按钮顶到 `top 580 + 38 > 600`（下半截被切）⇒ 把引导文案移到按钮**下方**，按钮回到 `top 536 / bottom 574`，`fullyInView: true`。\n- 四个未打开平台正确显示「未打开 + 打开」按钮，首次引导文案生效。\n\n门禁：`npm test` 1197/1197、lint 0、geometry PASS（`.platform-open` 按 28px 档）、a11y 违规 0、ax 拦截 0、pack-select/history/pack-chain PASS、UI 走查 31/31。",
+      "resolved_by": [
+        "chrome-extension/src/content/login-probe.js",
+        "chrome-extension/src/content/content-script.js",
+        "chrome-extension/src/background/service-worker.js",
+        "chrome-extension/src/background/multi-platform-executor.js",
+        "chrome-extension/public/popup.js",
+        "chrome-extension/public/popup.html",
+        "chrome-extension/tests/login-probe.test.mjs",
+        "chrome-extension/tests/popup-platform-state.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-25"
+    },
+    {
+      "id": "N181",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "勾了 4 个平台、只开了 2 个时，另外 2 个既不失败也不出现在失败清单里（与界面文案「没开的会失败」矛盾）",
+      "reader": "改多平台执行器 / 结果区渲染的人；以及相信「失败清单就是全部失败」的人。",
+      "where": [
+        "chrome-extension/src/background/multi-platform-executor.js（`executeAll`）"
+      ],
+      "impact": "`executeAll` 先 `findPlatformTabs()` 再按 `platformIds` 过滤，`totalPlatforms` 只算**找到的**。所以：\n\n```\n勾选：yuanbao / chatglm / yiyan / deepseek\n实际开着：yuanbao / chatglm\n结果：totalPlatforms=2, failed=0, failedPlatforms=[]\n```\n\n用户看到「2 个平台成功、0 个失败」，会以为全部正常 —— 而实际有两个他勾选的平台**根本没被发出去**，永远不知道。\n\n而界面文案写的是「没开的会失败，失败原因显示在下面」（N177 刚补的那句），承诺兑现不了。",
+      "fix": "`executeAll` 增加 `requested` / `missingPlatforms`：把「请求了但没有开着的标签页」的平台补进 `failedPlatforms`（reason：`该平台没有开着的标签页`），并把 `failed` 计入。\n\n**限定条件**：只在调用方**显式点名** `platformIds` 时才这么算。不点名（缺省）= 「把活跃站都发一遍」，那是内部约定，不该反过来说「你有一个平台失败」。popup 永远显式点名，所以用户视角一定看得到。\n\n排除设置页停用的平台（那类由 `skippedDisabledPlatforms` 单独回报，否则同一件事报两遍）。",
+      "detail": "改这条时先撞了一次既有测试：`multiplatform-executor.test.mjs` 的「只对活跃标签页并发 SEND_TO_AI」断言 `failed === 0`，而它不传 `platformIds` ⇒ 被算成「缺 1 个」。这正是加上「只在显式点名时才算」这个限定条件的原因 —— 不是为了让测试过，而是语义本来就该这样。\n\n无独立门禁：由 `multiplatform-executor.test.mjs` 既有链路覆盖，真机走查里四个平台都未打开时也能看到完整清单。",
+      "resolved_by": [
+        "chrome-extension/src/background/multi-platform-executor.js"
+      ],
+      "closed_at": "2026-11-25"
     }
   ]
 }

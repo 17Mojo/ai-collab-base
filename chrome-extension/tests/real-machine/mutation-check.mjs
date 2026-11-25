@@ -3340,6 +3340,84 @@ const MUTATIONS = [
     testFile: "popup-refresh-consistency.test.mjs",
     expectTest: "N177：Studio 必须写明产物发到当前标签页",
   },
+
+  // ── N180 平台登录态与面板状态（2026-11-25 用户反馈）──────────────────
+  {
+    name: "多平台又回到「默认全勾」（填个主题就一次发 4 家）",
+    why:
+      "用户 2026-11-25 明确要求改掉。默认全勾 = 替用户做了并发发送的决定，" +
+      "而多数时候那 4 个平台里只有一两个是登着录的。",
+    target: "public/popup.js",
+    find: "    cb.checked = key === 'logged-in';",
+    replace: "    cb.checked = true;",
+    testFile: "popup-platform-state.test.mjs",
+    expectTest: "N180：已登录的平台才默认勾选",
+  },
+  {
+    name: "把「探测失败」当成已登录（勾上了却发不出去）",
+    why: "loggedIn === null 是「判断不了」，既不能猜已登录（会白发），也不能猜未登录（会误伤）。",
+    target: "public/popup.js",
+    find: "  if (st.loggedIn === true) return 'logged-in';",
+    replace: "  if (st.loggedIn !== false) return 'logged-in';",
+    testFile: "popup-platform-state.test.mjs",
+    expectTest: "N180：四种状态各有自己的徽标",
+  },
+  {
+    name: "所有状态都不给动作按钮（用户知道要登录却无处可点）",
+    why: "「首次用户登录没考虑」的另一半：不给出口等于只告诉他问题、不给他办法。",
+    target: "public/popup.js",
+    find: "    btn.hidden = key === 'logged-in';",
+    replace: "    btn.hidden = true;",
+    testFile: "popup-platform-state.test.mjs",
+    expectTest: "N180：只有可用状态才藏掉按钮",
+  },
+  {
+    name: "点「打开」不再请求后台（按钮变成摆设）",
+    why: "openPlatformTab 2026-11-22 就写好了但零调用方；这条锚守的就是这条接线。",
+    target: "public/popup.js",
+    find: "    openBtn.addEventListener('click', () => openPlatformPage(target.id));",
+    replace: "    // [变异] 不接线",
+    testFile: "popup-platform-state.test.mjs",
+    expectTest: "N180：点「打开」会真的去请求后台",
+  },
+  {
+    name: "一个平台都没打开时不给「第一次用」引导",
+    why: "首次用户最需要的一句话，删了就等于让他自己猜。",
+    target: "public/popup.js",
+    find: "  if (ready > 0) {",
+    replace: "  if (true) {",
+    testFile: "popup-platform-state.test.mjs",
+    expectTest: "N180：一个都没打开时给「第一次用」的引导",
+  },
+  {
+    name: "去掉登录墙判据（输入框可见就当已登录 ⇒ 白等 180 秒）",
+    why:
+      "这就是修复前的真实行为。chatglm / yuanbao 都是「输入框先渲染、登录弹窗后盖上」，" +
+      "所以只看输入框会判成已登录，然后点击无效、等满 180 秒。",
+    target: "src/content/login-probe.js",
+    find: "  const wall = findLoginWall(d);",
+    replace: "  const wall = null;",
+    testFile: "login-probe.test.mjs",
+    expectTest: "输入框可见但登录弹窗盖在上面",
+  },
+  {
+    name: "登录墙不再看尺寸（60×28 的「登录」按钮被当成弹窗）",
+    why: "已登录用户的侧栏也常有「登录」入口按钮；不看尺寸就会把正常页面判成未登录。",
+    target: "src/content/login-probe.js",
+    find: "    if (rect.width < POPUP_MIN_W || rect.height < POPUP_MIN_H) continue;",
+    replace: "    // [变异] 不看尺寸",
+    testFile: "login-probe.test.mjs",
+    expectTest: "小尺寸的「登录按钮」不算登录墙",
+  },
+  {
+    name: "登录入口判据退化成「包含『登录』」（营销 banner 误判）",
+    why: "N68 的原现场：「登录送 100 积分」会把已登录判成未登录。必须整段锚定。",
+    target: "src/content/login-probe.js",
+    find: "export const LOGIN_CTA_EXACT =\n  /^\\s*(立即|去|请)?(微信|手机号|邮箱|账号)?(扫码)?登录\\s*$|^\\s*登录\\s*\\/\\s*注册\\s*$/;",
+    replace: "export const LOGIN_CTA_EXACT = /登录/;",
+    testFile: "login-probe.test.mjs",
+    expectTest: "营销文案",
+  },
 ];
 
 /**

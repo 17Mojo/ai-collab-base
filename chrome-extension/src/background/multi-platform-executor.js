@@ -211,6 +211,16 @@ class MultiPlatformExecutor {
    */
   async executeAll(content, options = {}, preFilteredTabs = null) {
     let platformTabs = preFilteredTabs || (await this.findPlatformTabs());
+    // N180：记住用户**请求了哪些平台**。
+    //
+    // 修复前只按「找到几个标签页」算，于是「勾了 4 个、只开了 2 个」时，
+    // 另外 2 个既不失败、也不出现在 failedPlatforms 里 —— 用户在界面上永远看不到
+    // 「你有一个平台根本没打开」。而 popup 的说明写的是「没开的会失败」。
+    const requested =
+      Array.isArray(options.platformIds) && options.platformIds.length > 0
+        ? [...new Set(options.platformIds)]
+        : MULTI_PLATFORM_TARGETS.map((t) => t.id);
+
     if (Array.isArray(options.platformIds) && options.platformIds.length > 0) {
       const wanted = new Set(options.platformIds);
       platformTabs = platformTabs.filter((t) => wanted.has(t.platformId));
@@ -226,16 +236,34 @@ class MultiPlatformExecutor {
       platformTabs = platformTabs.filter((t) => keep.has(t.platformId));
     }
 
+    // 「请求了、但根本没有开着的标签页」——排除掉设置页停用的（那类另有回报）。
+    //
+    // ⚠️ 只在调用方**显式点名**了平台时才这么算。
+    // 不点名（`platformIds` 缺省）= 「把活跃站都发一遍」，那是内部约定，
+    // 站没开就不该反过来说「你有一个平台失败」。而 popup 永远显式点名
+    // （它从勾选读 platformIds），所以用户视角一定看得到「这个平台没打开」。
+    const foundIds = new Set(platformTabs.map((t) => t.platformId));
+    const disabledSet = new Set(disabled);
+    const explicitRequest = Array.isArray(options.platformIds) && options.platformIds.length > 0;
+    const missingPlatforms = explicitRequest
+      ? requested.filter((id) => !foundIds.has(id) && !disabledSet.has(id))
+      : [];
+
     if (!String(content || "").trim()) {
       throw new Error("多平台执行需要非空 prompt");
     }
     if (platformTabs.length === 0) {
       return {
         totalPlatforms: 0,
+        requestedPlatforms: requested,
         successful: 0,
-        failed: 0,
+        failed: missingPlatforms.length,
         aiResponses: [],
-        failedPlatforms: [],
+        failedPlatforms: missingPlatforms.map((id) => ({
+          platform: id,
+          error: "该平台没有开着的标签页",
+        })),
+        missingPlatforms,
         skippedDisabledPlatforms: disabled,
       };
     }
@@ -250,10 +278,20 @@ class MultiPlatformExecutor {
 
     return {
       totalPlatforms: platformTabs.length,
+      requestedPlatforms: requested,
       successful: aiResponses.length,
-      failed: failedPlatforms.length,
+      failed: failedPlatforms.length + missingPlatforms.length,
       aiResponses,
-      failedPlatforms,
+      // 注入失败的 + 压根没打开的，合成一份完整失败清单。
+      // UI 只读这一个字段就能回答「哪些没成、为什么」。
+      failedPlatforms: [
+        ...failedPlatforms,
+        ...missingPlatforms.map((id) => ({
+          platform: id,
+          error: "该平台没有开着的标签页",
+        })),
+      ],
+      missingPlatforms,
       skippedDisabledPlatforms: disabled,
       duration: Date.now() - startTime,
       injectResult,
