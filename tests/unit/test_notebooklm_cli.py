@@ -329,7 +329,14 @@ class TestTimeoutRecovery:
     TITLE = "中国新能源汽车市场分析"
     NB = "e6f9d046-27f6-44c5-b399-8f7afabf3053"
 
-    def _runner(self, *, notebook_list_json: str, sources_out: str):
+    def _runner(self, *, before_json: str, after_json: str, sources_out: str):
+        """第一次 notebook list 返回「开跑前」的快照，第二次返回「超时后」的快照。
+
+        这个区别是必要的：恢复逻辑会排除开跑前就存在的 notebook，
+        否则同名主题复跑会认领上一轮的旧 notebook。
+        """
+        state = {"lists": 0}
+
         def runner(cmd: list[str], **kwargs: Any):
             args = cmd[1:]
             if args[:2] == ["login", "--check"]:
@@ -337,7 +344,8 @@ class TestTimeoutRecovery:
             if args[:2] == ["research", "start"]:
                 raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
             if args[:2] == ["notebook", "list"]:
-                return fake_result(notebook_list_json)
+                state["lists"] += 1
+                return fake_result(before_json if state["lists"] == 1 else after_json)
             if args[:2] == ["source", "list"]:
                 return fake_result(sources_out)
             return fake_result("", "", 1)
@@ -346,7 +354,8 @@ class TestTimeoutRecovery:
 
     def test_recovers_sources_after_timeout(self):
         runner = self._runner(
-            notebook_list_json=(
+            before_json='[{"id": "other-id", "title": "别的笔记本", "source_count": 1}]',
+            after_json=(
                 '[{"id": "other-id", "title": "别的笔记本", "source_count": 1},'
                 f'{{"id": "{self.NB}", "title": "{self.TITLE}", "source_count": 50}}]'
             ),
@@ -366,7 +375,8 @@ class TestTimeoutRecovery:
     def test_raises_when_title_cannot_be_found(self):
         """找不回 notebook 就如实抛超时，不假装成功。"""
         runner = self._runner(
-            notebook_list_json='[{"id": "x", "title": "完全不相干"}]',
+            before_json='[{"id": "x", "title": "完全不相干"}]',
+            after_json='[{"id": "x", "title": "完全不相干"}]',
             sources_out="",
         )
 
@@ -415,7 +425,14 @@ class TestTimeoutRecovery:
     TITLE = "中国新能源汽车市场分析"
     NB = "e6f9d046-27f6-44c5-b399-8f7afabf3053"
 
-    def _runner(self, *, notebook_list_json: str, sources_out: str):
+    def _runner(self, *, before_json: str, after_json: str, sources_out: str):
+        """第一次 notebook list 返回「开跑前」的快照，第二次返回「超时后」的快照。
+
+        这个区别是必要的：恢复逻辑会排除开跑前就存在的 notebook，
+        否则同名主题复跑会认领上一轮的旧 notebook。
+        """
+        state = {"lists": 0}
+
         def runner(cmd: list[str], **kwargs: Any):
             args = cmd[1:]
             if args[:2] == ["login", "--check"]:
@@ -423,7 +440,8 @@ class TestTimeoutRecovery:
             if args[:2] == ["research", "start"]:
                 raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
             if args[:2] == ["notebook", "list"]:
-                return fake_result(notebook_list_json)
+                state["lists"] += 1
+                return fake_result(before_json if state["lists"] == 1 else after_json)
             if args[:2] == ["source", "list"]:
                 return fake_result(sources_out)
             return fake_result("", "", 1)
@@ -432,7 +450,8 @@ class TestTimeoutRecovery:
 
     def test_recovers_sources_after_timeout(self):
         runner = self._runner(
-            notebook_list_json=(
+            before_json='[{"id": "other-id", "title": "别的笔记本", "source_count": 1}]',
+            after_json=(
                 '[{"id": "other-id", "title": "别的笔记本", "source_count": 1},'
                 f'{{"id": "{self.NB}", "title": "{self.TITLE}", "source_count": 50}}]'
             ),
@@ -452,7 +471,8 @@ class TestTimeoutRecovery:
     def test_raises_when_title_cannot_be_found(self):
         """找不回 notebook 就如实抛超时，不假装成功。"""
         runner = self._runner(
-            notebook_list_json='[{"id": "x", "title": "完全不相干"}]',
+            before_json='[{"id": "x", "title": "完全不相干"}]',
+            after_json='[{"id": "x", "title": "完全不相干"}]',
             sources_out="",
         )
 
@@ -488,3 +508,139 @@ class TestTimeoutRecovery:
 
         assert nc._find_notebook_by_title("目标标题", runner=runner) == "b"
         assert nc._find_notebook_by_title("目标", runner=runner) is None
+
+
+class TestTitleCollisionGuard:
+    """同名主题复跑时，不得认领上一轮的旧 notebook。
+
+    没有这道闸，一次超时就会把旧 notebook 的源当成本次结果，
+    等于用旧成功伪造新取证 —— 比直接报错坏得多。
+    """
+
+    TITLE = "中国新能源汽车市场分析"
+    OLD = "old-notebook-id"
+
+    def test_old_notebook_with_same_title_is_not_claimed(self):
+        same = f'[{{"id": "{self.OLD}", "title": "{self.TITLE}", "source_count": 50}}]'
+
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
+            if args[:2] == ["notebook", "list"]:
+                return fake_result(same)  # 前后都一样：没有新 notebook 出现
+            return fake_result("s1: https://example.com/old\n")
+
+        with pytest.raises(nc.NotebookLMCliError) as exc:
+            nc.deep_research(self.TITLE, notebook_id=None, runner=runner)
+        assert exc.value.state == nc.LOGIN_TIMEOUT
+
+    def test_find_notebook_by_title_respects_exclude(self):
+        def runner(cmd: list[str], **kwargs: Any):
+            return fake_result(
+                f'[{{"id": "{self.OLD}", "title": "{self.TITLE}"}},'
+                ' {"id": "new-id", "title": "' + self.TITLE + '"}]'
+            )
+
+        assert nc._find_notebook_by_title(self.TITLE, runner=runner) == self.OLD
+        assert nc._find_notebook_by_title(
+            self.TITLE, exclude_ids={self.OLD}, runner=runner
+        ) == "new-id"
+
+
+class TestPostFailureSalvage:
+    """最后一公里失败不该毁掉整趟活。
+
+    真实现场（2026-11-25 第二轮）：
+        ✓ Research started  Notebook ID: 661b5ca0-18ec-4d93-b02f-bf7578b78829
+        Research Status: Status: completed, Sources found: 57
+        Importing discovered sources...
+        Error: Failed to import sources: The read operation timed out
+    研究找到 57 条源，只在导入那步读超时；源其实已落进 notebook。
+    旧行为：判 network-error、返回 0 条。
+    """
+
+    NB = "661b5ca0-18ec-4d93-b02f-bf7578b78829"
+
+    IMPORT_TIMEOUT_OUTPUT = (
+        "✓ Created new notebook: 中国新能源汽车市场分析\n"
+        "✓ Research started\n"
+        f"  Notebook ID: {NB}\n"
+        "  Task ID: 389e2990-cfa3-4a6e-8ebf-10ef9d0d8f9a\n"
+        "Waiting for research to complete...\n"
+        "Research Status:\n  Status: completed\n  Sources found: 57\n"
+        "Importing discovered sources...\n"
+        "Error: Failed to import sources: The read operation timed out\n"
+    )
+
+    def _runner(self, *, sources_out: str):
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(self.IMPORT_TIMEOUT_OUTPUT, returncode=1)
+            if args[:2] == ["notebook", "list"]:
+                return fake_result("[]")
+            if args[:2] == ["source", "list"]:
+                return fake_result(sources_out)
+            return fake_result("", "", 1)
+
+        return runner
+
+    def test_salvages_sources_when_import_times_out(self):
+        runner = self._runner(
+            sources_out="s1: https://example.com/a\ns2: https://example.com/b\n"
+        )
+        result = nc.deep_research("中国新能源汽车市场分析", notebook_id=None, runner=runner)
+
+        assert result["salvaged"] is True
+        assert result["notebook_id"] == self.NB
+        assert result["source_count"] == 2
+        assert "timed out" in result["salvage_reason"]
+
+    def test_still_raises_when_nothing_can_be_salvaged(self):
+        """救不回来就如实报错，不把空列表当成功。"""
+        runner = self._runner(sources_out="✗ no sources")
+
+        with pytest.raises(nc.NotebookLMCliError):
+            nc.deep_research("中国新能源汽车市场分析", notebook_id=None, runner=runner)
+
+    def test_normal_success_is_not_marked_salvaged(self):
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(f"✓ Research completed. Notebook: {self.NB}")
+            if args[:2] == ["source", "list"]:
+                return fake_result("s1: https://example.com/a\n")
+            return fake_result("[]")
+
+        result = nc.deep_research("q", notebook_id=None, runner=runner)
+        assert result["salvaged"] is False
+        assert result["recovered_from_timeout"] is False
+
+
+class TestUuidExtraction:
+    """不能「取最后一个 UUID」——真实输出里最后一个 UUID 是 Task ID。
+
+    旧实现取最后一个，结果拿 Task ID 去列源，必然失败。这是被测试抓出来的。
+    """
+
+    def test_prefers_labeled_notebook_id(self):
+        text = (
+            "  Notebook ID: 11111111-2222-3333-4444-555555555555\n"
+            "  Task ID: 99999999-8888-7777-6666-555555555555\n"
+        )
+        assert nc._uuid_in(text) == "11111111-2222-3333-4444-555555555555"
+
+    def test_falls_back_to_first_uuid(self):
+        assert nc._uuid_in("x 99999999-8888-7777-6666-555555555555 y") == (
+            "99999999-8888-7777-6666-555555555555"
+        )
+
+    def test_none_when_absent(self):
+        assert nc._uuid_in("no id here") is None

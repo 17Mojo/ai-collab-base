@@ -1,0 +1,194 @@
+{
+  "task": "范例四 deep_research 单次调用直接返回（D3 取证）",
+  "purpose": "判据要求 deep_research() 单次调用直返真实源 URL；上一轮走的是超时后恢复的间接路径",
+  "query": "中国新能源汽车市场分析",
+  "mode": "deep",
+  "timeout_s": 1200,
+  "started_at": "2026-11-25T17:13:51.141769",
+  "status": "ok",
+  "notebook_id": "aeb37bf2-003b-42bc-80ff-c769d9d43507",
+  "source_count": 43,
+  "recovered_from_timeout": false,
+  "direct_evidence": true,
+  "sources": [
+    {
+      "id": "0c7250b0-432e-45fb-95c8-e06a14bd1743",
+      "url": "https://www.mobilityglobal.com/en-us/automotive-insights/blog/a-breakdown-on-europe-chinese-ev-tariffs"
+    },
+    {
+      "id": "0a011963-2677-4841-bcd2-09bcaf00a7a6",
+      "url": "https://china.trw.co/sectors/automotive/autonomous-driving-and-connected-vehicles/"
+    },
+    {
+      "id": "bd05afc8-ae63-4e65-b7a3-ea138f74453f",
+      "url": "https://www.notebookcheck.net/BYD-leads-Xiaomi-rises-as-Tesla-drops-out-of-top-10-car-brands-in-China.1449847.0.html"
+    },
+    {
+      "id": "5df814e7-aa3e-4d98-8615-295ceff5b7ee",
+      "url": "https://cnevpost.com/2026/11/19/cpca-estimates-china-nov-nev-retail-1-15-million/"
+    },
+    {
+      "id": "424daf3c-a09b-43d1-bcb2-f5f42abc2728",
+      "url": "https://www.steelorbis.com/steel-news/latest-news/cpca-passenger-vehicle-sales-in-china-estimated-at-1648-million-units-in-october-2026-1492742.htm"
+    },
+    {
+      "id": "b991ae09-03db-40b1-b2f4-5305ef0038ba",
+      "url": "https://www.mordorintelligence.com/industry-reports/china-electric-vehicle-charging-infrastructure"
+    },
+    {
+      "id": "5331979d-87b3-4976-84ee-c743ffd2ec9b",
+      "url": "https://cnevpost.com/tag/ev-data/"
+    },
+    {
+      "id": "c4744f13-70b2-4146-b8b0-9f6d6e8096d1",
+      "url": "https://finance.biggo.com/news/660afb71-f75b-4e02-a147-e18e7e96f632"
+    },
+    {
+      "id": "25ccef73-0955-406d-9ff2-a2ee1f15db6b",
+      "url": "https://www.evinfrastructurenews.com/ev-networks/china-ev-charging-network-25-million-connectors"
+    },
+    {
+      "id": "8ff9b67a-3d54-4862-b8dc-4f5ae9d74759",
+      "url": "https://www.digitaltoday.co.kr/en/view/129254/china-ev-share-hits-68-percent-as-market-undergoes-major-shift"
+    },
+    {
+      "id": "518dff92-9251-485c-9c53-63f8862dc258",
+      "url": "https://www.zacarmate.com/insights/industry-insights/china-nev-market-data-2026.html"
+    },
+    {
+      "id": "3067563a-189a-4920-8c7f-1350f66c985b",
+      "url": "https://chinadata.live/data/china-caam-nev-sales/"
+    },
+    {
+      "id": "46f5369a-a1d1-4de1-80ef-6c02d7a7c8b3",
+      "url": "https://cnevpost.com/2026/11/10/china-nev-share-oct-2026/"
+    },
+    {
+      "id": "24ef30fd-593c-4ba4-b5ae-54aa59a5f88a",
+      "url": "https://cnevpost.com/2026/11/11/china-nev-sales-oct-2026-caam/"
+    },
+    {
+      "id": "d1db29eb-195a-4c85-871e-422b3ab569e3",
+      "url": "https://chinaevhome.com/2026/11/23/chinas-ev-charging-and-battery-swap-electricity-use-surges-59-4-in-october/"
+    },
+    {
+      "id": "5abe5730-02f0-47ee-b2ed-b3e90ac959a3",
+      "url": "https://mlq.ai/news/chinas-nevs-set-to-top-70-of-november-car-retail-sales-for-the-first-time-cpca-estimates/"
+    },
+    {
+      "id": "7e72d2d9-1e4c-4509-b0bf-b42cb0fb47a4",
+      "url": "https://www.infineuminsight.com/en-gb/articles/china-s-booming-nev-market/"
+    },
+    {
+      "id": "4deb0d69-ac8f-4fab-8722-f6c02d90200f",
+      "url": "https://www.marketscale.com/industries/energy/chinas-charging-race-turns-to-keeping-248-million-chargers-busy"
+    },
+    {
+      "id": "5962e893-96be-4ccc-9b5d-2e36a2a4a1a5",
+      "url": "https://autonews.gasgoo.com/articles/news/chinese-smart-cockpits-going-global-the-real-battle-has-just-begun-2088519023041200129"
+    },
+    {
+      "id": "01e3dff9-345b-40ba-a4a2-074546509507",
+      "url": "https://autonews.gasgoo.com/articles/news/core-foundation-up-97-ai-business-soars-5886-pateo-connects-dual-engine-landscape-defined-2095115766759505921"
+    },
+    {
+      "id": "54d6e660-8efe-4ebb-ac91-c96f55b40494",
+      "url": "https://rhg.com/research/dont-stop-me-now-chinese-cars-are-having-a-good-time-in-europe/"
+    },
+    {
+      "id": "fd061fd0-c171-488c-ad1f-2e5a46bf8f8e",
+      "url": "https://www.arabwheels.sa/blog/en/eu-ev-tariffs-chinese-brands-europe-saudi-market/"
+    },
+    {
+      "id": "6589374f-7b89-4be5-a01d-2e5c7752003f",
+      "url": "https://www.theguardian.com/business/2026/nov/24/eu-cap-chinese-hybrid-ev-imports-tariff-uk"
+    },
+    {
+      "id": "b3427f6e-6c75-46a9-af6a-d11dc1b7a311",
+      "url": "https://carbon-pulse.com/575098/"
+    },
+    {
+      "id": "6ccbc37e-2235-4b1d-9f80-55d64b30bb10",
+      "url": "https://roadgenius.com/cars/ev/statistics/sales-by-automaker/"
+    },
+    {
+      "id": "cb70c07a-5ef2-4876-9191-f5e8838c4e32",
+      "url": "https://cleantechnica.com/2026/11/21/ev-share-jumps-to-68-and-small-bevs-rise-to-power-china-ev-sales-report-for-october/"
+    },
+    {
+      "id": "a3537374-677c-44d5-9c37-82eef4aad6cb",
+      "url": "https://trendxinsights.com/blogs/electric-vehicle-market-share-2026/"
+    },
+    {
+      "id": "667fdce0-7a6e-4b14-b997-993fef3b080e",
+      "url": "https://english.news18a.com/news/english_316426.html"
+    },
+    {
+      "id": "76871bc3-eb75-410a-867b-51f5ae0c608a",
+      "url": "https://carnewschina.com/2026/11/19/nev-market-share-reached-73-2-in-china-as-the-industry-entered-survival-phase/"
+    },
+    {
+      "id": "ed12771b-dc53-4fbe-9f7f-1bbc8735a564",
+      "url": "https://www.nio.com/news/20260206001"
+    },
+    {
+      "id": "36af5466-c08c-4e7c-bc5b-fdd1babf266e",
+      "url": "https://eu.36kr.com/en/p/3877766778925059"
+    },
+    {
+      "id": "15b6e080-af0a-47f7-9f39-b82c76db1ce9",
+      "url": "https://cnevpost.com/2026/11/03/nio-battery-swaps-130-million/"
+    },
+    {
+      "id": "74f9a32e-78eb-409c-98e6-8d7b1f675fd2",
+      "url": "https://thinkercar.com/qualcomm-leads-china-nev-new-car-making-brands-cockpit-chips-q1-q3-2026/"
+    },
+    {
+      "id": "e08ea3e2-5f82-4410-bf07-044a10b4628d",
+      "url": "https://www.iiss.org/publications/strategic-comments/2024/10/the-eus-approach-to-tariffs-on-chinese-electric-vehicles/"
+    },
+    {
+      "id": "5791bf0a-0710-4eea-b05d-eb041ee300be",
+      "url": "https://autonews.gasgoo.com/articles/news/the-energy-replenishment-battle-enters-a-three-way-era-2123811147895267328"
+    },
+    {
+      "id": "91b64b6e-9788-4bf0-bf50-67bd5024aeb4",
+      "url": "https://www.europarl.europa.eu/RegData/etudes/IDAN/2024/762873/EPRS_IDA(2024)762873_EN.pdf"
+    },
+    {
+      "id": "08a2f0df-2395-4501-afd0-36c34a7fee5b",
+      "url": "https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2"
+    },
+    {
+      "id": "7f961dee-9c3a-4352-a007-821a3880af13",
+      "url": "https://www.csis.org/analysis/unpacking-european-unions-provisional-tariff-hikes-chinese-electric-vehicles"
+    },
+    {
+      "id": "4a5d52be-22c2-42de-86e3-0553f98a4f92",
+      "url": "https://climatepolicydatabase.org/policies/vehicle-purchase-tax-exemption-nevs"
+    },
+    {
+      "id": "d5d0fb33-f38e-4c39-8baa-6517bac0018c",
+      "url": "https://en.eeworld.com.cn/news/qcdz/eic716085.html"
+    },
+    {
+      "id": "56ab4038-451e-4c42-b142-e0ae92a2f1fe",
+      "url": "https://www.autonext.co/news/eu-tariffs-chinese-plug-in-hybrids"
+    },
+    {
+      "id": "6d9fb1b3-8b7d-4601-8d3d-601b6b18a2d7",
+      "url": "https://www.globalchinaev.com/post/cpca-sees-chinas-nev-share-top-70-for-the-first-time-as-petrol-demand-shrinks"
+    },
+    {
+      "id": "7af20a69-fe6c-4337-84f0-82996a86aa85",
+      "url": "https://www.researchinchina.com/Htmls/Report/2026/81188.html"
+    }
+  ],
+  "raw_tail": "✓ Created new notebook: 中国新能源汽车市场分析\n✓ Research started\n  Query: 中国新能源汽车市场分析\n  Source: web\n  Mode: deep\n  Notebook ID: aeb37bf2-003b-42bc-80ff-c769d9d43507\n  Task ID: ChA0YmU4OGZmN2ZhODgzYTRmEAgaAjg4KgNjdXM\n\nWaiting for research to complete...\n⠋ Gathering sources...\n\nResearch Status:\n  Status: completed\n  Task ID: af44ed30-1056-4672-a675-02f0d932167e\n  Sources found: 44\n\nRun 'nlm research import aeb37bf2-003b-42bc-80ff-c769d9d43507 <task-id>' to \nimport sources.\n\nImporting discovered sources...\nError: Failed to import sources: The read operation timed out",
+  "finished_at": "2026-11-25T17:24:18.154475",
+  "elapsed_s": 627.0,
+  "salvaged": true,
+  "import_step": "failed_read_timeout",
+  "sources_found_by_research": 44,
+  "note": "deep_research() 单次调用返回 43 条真实源，recovered_from_timeout=false（没走超时恢复）。但导入步骤报 'The read operation timed out'，43 条是从已部分落盘的 notebook 救回来的（研究自报找到 44 条，落盘 43 条）。这不是干净通过：判据达成，最后一公里靠 salvage 兜住。"
+}

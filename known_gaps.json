@@ -3793,6 +3793,21 @@
       "impact": "真实现场：`research start -m deep --auto-import` 在本地 540s 上限处被打断，适配层返回\n\n```json\n{\"status\": \"error\", \"state\": \"network-error\", \"source_count\": 0}\n```\n\n而事后 `nlm notebook list --json` 显示：notebook 已建、`source_count: 50`。\n\n两个错都犯了：\n1. **归类错**：超时不是网络问题。报成 network-error 会让人去查代理/网络，方向全错；\n2. **丢结果**：`nlm` 是「先建 notebook → 再跑研究 → 最后导入源」，超时时活往往已经干完，\n   直接 `raise` 等于把一次成功丢掉。",
       "fix": "1. 新增独立状态 `LOGIN_TIMEOUT`（`超时（结果未确认）`，action=`retry`），不再与 network-error 混用；\n2. `deep_research` 加超时恢复：若因超时失败且本次是自己按标题新建的 notebook，就用\n   `_find_notebook_by_title()` 精确找回（**只做精确匹配**，不做前缀/模糊猜），再继续 `source list --url` 取源；\n3. 显式传了 `notebook_id` 时**不做**恢复——猜错比报错更坏；\n4. deep 默认超时 480s → 900s（实测 deep 模式 + auto-import 会超过 9 分钟）。\n\n真实数据验证：`_find_notebook_by_title('中国新能源汽车市场分析')` → `e6f9d046-...`，\n该 notebook `list_source_urls` 取回 **50 条真实 URL**。新增 4 条单测覆盖恢复、找不回时如实抛错、显式 id 不恢复、标题只精确匹配。",
       "detail": "这是「观测口径」类缺陷的又一例：把「我们等不及」写成「对方没做成」。与 N185（管道读 $? 造出假成功）正好相反——那条把失败记成成功，这条把成功记成失败，共同点是**用一个代理信号替代了真实状态**。"
+    },
+    {
+      "id": "N187",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "`nlm research start --auto-import` 的导入步骤在本网络下 3/3 次读超时，深度研究只能靠 salvage 拿到源",
+      "reader": "依赖 deep_research 取真实源的人；以及看到 salvaged=true 想不通为什么的人。",
+      "where": [
+        "ai_collab/integrations/notebooklm_cli.py（`deep_research`）",
+        "外部：`nlm` 0.16.2 的 research import 步骤 + 本机到 Google 的链路"
+      ],
+      "impact": "三次真实 deep 研究，导入步骤全部读超时：\n\n```\nrun 1（e6f9d046）：本地 540s 等待超时被打断，事后查 notebook 有 50 条，最终涨到 75 条\nrun 2（661b5ca0）：Error: Failed to import sources: The read operation timed out，落盘 50 条\nrun 3（aeb37bf2）：同上，研究自报 44 条，落盘 43 条\n```\n\n关键事实：**研究本身每次都成功**（`Status: completed`、`Sources found: 44/57`），失败的只是「把发现的源写进 notebook」这一步。\n\n后果：不修的话 `deep_research` 在此网络下永远不可能干净通过，只能靠 salvage 返回部分源。",
+      "fix": "**未根治，已兜住。** 当前 `deep_research` 在失败时会从输出里捞 notebook id、去 `source list --url` 把已落盘的源救回来，并置 `salvaged=True`；救不回来才抛错。\n\n根治方向（未做，需先测）：\n1. 拆步骤：`research start`（不带 `--auto-import`）→ `research status` 轮询到 completed → `research import <nb> <task-id>` **单独重试**（可设 3 次指数退避）→ `source list --url`。现在是一整条命令，中途读超时就把控制权丢了；\n2. 或把 `nlm` 升到 0.16.6 看是否修了导入超时（升级属独立动作，会改动 CLI 行为面）。\n\n**验收标准**：一次 `deep_research` 返回 `salvaged=False` 且 `source_count >= 研究自报源数`。",
+      "detail": "`Sources found: 44` 与落盘 43 的差额说明导入是「边收边写」，读超时时已写进去大部分。这也解释了为什么 salvage 拿到的源数总接近但略少于研究自报数。\n\n另注：这个超时是**读操作**超时，与代理无关——代理是通的（`login --check` 与 `notebook list` 均正常）。所以 `failure_state()` 按「timed out」把它归到 network-error 是**粗了**，但在 salvage 兜住的前提下不影响结果；真要精细化就该给它单独一档。"
     }
   ]
 }

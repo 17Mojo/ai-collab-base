@@ -293,6 +293,28 @@ def health_check(
     return probe_login_state(proxy=proxy, timeout=timeout, runner=runner)["state"] == LOGIN_AUTHENTICATED
 
 
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def _uuid_in(text: str) -> str | None:
+    """从输出里取 notebook id。
+
+    实测输出形态（2026-11-25）：
+        ✓ Research started
+          Notebook ID: 661b5ca0-18ec-4d93-b02f-bf7578b78829
+          Task ID: ChBk...                     ← 不是 UUID
+        Research Status:
+          Task ID: 389e2990-cfa3-4a6e-8ebf-10ef9d0d8f9a   ← 也是 UUID！
+    所以不能「取最后一个」——那会拿到 Task ID，然后去 Task ID 上列源，必然失败。
+    优先认显式标签 `Notebook ID:`，拿不到才退化成「取第一个 UUID」。
+    """
+    labeled = re.search(rf"Notebook ID:\s*({_UUID.pattern})", text or "", re.IGNORECASE)
+    if labeled:
+        return labeled.group(1)
+    found = _UUID.findall(text or "")
+    return found[0] if found else None
+
+
 def _parse_source_urls(text: str) -> list[dict[str, str]]:
     """从 `nlm source list <id> --url` 的输出里取真实源 URL。
 
@@ -350,9 +372,28 @@ def list_source_urls(
     return _parse_source_urls(text)
 
 
+def _list_notebooks(
+    *,
+    proxy: str | None = DEFAULT_PROXY,
+    timeout: float = 90.0,
+    runner: Callable[..., subprocess.CompletedProcess] | None = None,
+) -> list[dict[str, Any]]:
+    """`nlm notebook list --json` 的解析结果；失败返回空列表。"""
+    result = run_cli(["notebook", "list", "--json"], proxy=proxy, timeout=timeout, runner=runner)
+    text = _combined_text(result)
+    if failure_state(text, result.returncode) is not None:
+        return []
+    try:
+        data = json.loads(text[text.index("[") : text.rindex("]") + 1])
+    except (ValueError, json.JSONDecodeError):
+        return []
+    return [it for it in data if isinstance(it, dict)]
+
+
 def _find_notebook_by_title(
     title: str,
     *,
+    exclude_ids: set[str] | None = None,
     proxy: str | None = DEFAULT_PROXY,
     timeout: float = 90.0,
     runner: Callable[..., subprocess.CompletedProcess] | None = None,
@@ -360,17 +401,14 @@ def _find_notebook_by_title(
     """按标题精确找 notebook，找不到返回 None。
 
     用途：`research start` 本地等待超时后，把已经建好的 notebook 找回来。
+
+    参数 `exclude_ids` 用来排除「跑之前就已经存在的」notebook。
+    没有这道闸，同名主题复跑时会认领上一轮那个旧 notebook，把旧源当成本次结果——
+    等于用一次假成功伪造取证。
     """
-    result = run_cli(["notebook", "list", "--json"], proxy=proxy, timeout=timeout, runner=runner)
-    text = _combined_text(result)
-    if failure_state(text, result.returncode) is not None:
-        return None
-    try:
-        data = json.loads(text[text.index("[") : text.rindex("]") + 1])
-    except (ValueError, json.JSONDecodeError):
-        return None
-    for item in data:
-        if isinstance(item, dict) and item.get("title") == title:
+    exclude = exclude_ids or set()
+    for item in _list_notebooks(proxy=proxy, timeout=timeout, runner=runner):
+        if item.get("title") == title and item.get("id") not in exclude:
             return item.get("id")
     return None
 
@@ -414,6 +452,14 @@ def deep_research(
     else:
         args += ["-t", title or query[:80]]
 
+    # 开跑前先记下已有 notebook id。超时恢复只认「跑完之后新出现的」那个，
+    # 否则同名主题复跑会认领上一轮的旧 notebook，拿旧源冒充本次结果。
+    pre_existing: set[str] = set()
+    if title:
+        pre_existing = {
+            str(it.get("id")) for it in _list_notebooks(proxy=proxy, runner=runner) if it.get("id")
+        }
+
     recovered = False
     try:
         result = run_cli(args, proxy=proxy, timeout=timeout, runner=runner)
@@ -423,10 +469,10 @@ def deep_research(
         # 所以超时不要直接放弃，先按标题把 notebook 找回来。
         if exc.state != LOGIN_TIMEOUT or not title:
             raise
-        recovered_nb = _find_notebook_by_title(title, proxy=proxy, runner=runner)
+        recovered_nb = _find_notebook_by_title(title, exclude_ids=pre_existing, proxy=proxy, runner=runner)
         if not recovered_nb:
             raise
-        logger.warning("研究等待超时，但已按标题找回 notebook %s，继续取源", recovered_nb)
+        logger.warning("研究等待超时，但已按标题找回新 notebook %s，继续取源", recovered_nb)
         recovered = True
         result = subprocess.CompletedProcess(args=["nlm", *args], returncode=0, stdout="", stderr="")
         notebook_id = recovered_nb
@@ -434,6 +480,38 @@ def deep_research(
     text = _combined_text(result)
     fail = failure_state(text, result.returncode)
     if fail is not None:
+        # 最后一公里失败不该毁掉整趟活。实测（2026-11-25 两轮）：
+        #   ✓ Research started  Notebook ID: 661b5ca0-...
+        #   Research Status: Status: completed, Sources found: 57
+        #   Importing discovered sources...
+        #   Error: Failed to import sources: The read operation timed out
+        # 研究成功找到 57 条源，只在导入那步读超时，源其实已经落进 notebook 了。
+        # 所以失败时先从输出里捞 notebook id，去把已落盘的源救回来；
+        # 救不回来才如实报错。
+        salvaged_nb = notebook_id or _uuid_in(text)
+        if salvaged_nb:
+            try:
+                salvaged = list_source_urls(salvaged_nb, proxy=proxy, timeout=timeout, runner=runner)
+            except NotebookLMCliError:
+                salvaged = []
+            if salvaged:
+                logger.warning(
+                    "研究/导入阶段报错（%s），但从 notebook %s 救回 %d 条源",
+                    LOGIN_STATE_TEXT.get(fail),
+                    salvaged_nb,
+                    len(salvaged),
+                )
+                return {
+                    "query": query,
+                    "notebook_id": salvaged_nb,
+                    "mode": mode,
+                    "sources": salvaged,
+                    "source_count": len(salvaged),
+                    "recovered_from_timeout": recovered,
+                    "salvaged": True,
+                    "salvage_reason": text[-600:],
+                    "raw": text[:4000],
+                }
         raise NotebookLMCliError(
             f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）",
             state=fail,
@@ -443,8 +521,7 @@ def deep_research(
     # notebook_id 缺失时，从输出里捞一个
     resolved_nb = notebook_id
     if not resolved_nb:
-        m = re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", text)
-        resolved_nb = m.group(1) if m else None
+        resolved_nb = _uuid_in(text)
 
     sources: list[dict[str, str]] = []
     if resolved_nb:
@@ -464,5 +541,6 @@ def deep_research(
         "sources": sources,
         "source_count": len(sources),
         "recovered_from_timeout": recovered,
+        "salvaged": False,
         "raw": text[:4000],
     }
