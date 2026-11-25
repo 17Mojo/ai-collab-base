@@ -293,7 +293,7 @@ await popup.click("#run-pack-btn");
 await popup.waitForTimeout(700);
 const outState = await popup.evaluate(() => ({
   hidden: document.getElementById("pack-output-panel")?.hidden,
-  fields: [...document.querySelectorAll("#pack-output-fields details")].map((d) => d.dataset.field),
+  fields: [...document.querySelectorAll("#pack-output-fields > details")].map((d) => d.dataset.field),
   status: (document.getElementById("status")?.textContent || "").replace(/\s+/g, " ").trim(),
   lastExecute: window.__lastExecute,
 }));
@@ -353,7 +353,7 @@ await popup.waitForTimeout(300);
 await popup.click("#run-pack-btn");
 await popup.waitForTimeout(600);
 const afterSecond = await popup.evaluate(() => ({
-  fields: [...document.querySelectorAll("#pack-output-fields details")].map((d) => d.dataset.field),
+  fields: [...document.querySelectorAll("#pack-output-fields > details")].map((d) => d.dataset.field),
 }));
 
 rec(

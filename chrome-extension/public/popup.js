@@ -162,6 +162,38 @@ async function executeMultiPlatform() {
 
 multiPlatformTopic?.addEventListener('input', updateMultiPlatformButtonState);
 executeMultiPlatformBtn?.addEventListener('click', executeMultiPlatform);
+/**
+ * 绑定次要面板的折叠开关（N175）
+ *
+ * 400×600 实测：初始首屏 `#multi-platform-panel` 299–580（281px）、
+ * `#studio-panel` 592 起（254px），两个合占 535px —— 而 Pack 列表只有 176px。
+ * 新人第一眼看到的是四个默认勾选的平台加一个灰按钮，**主路径「运行 Pack」
+ * 此时还没出现**（没选 Pack 时输入面板是 hidden）。
+ *
+ * 两个面板都默认收起，点标题展开。`hidden` 与 `aria-expanded` 同一次写入，
+ * 「看起来收起 / AT 说是展开」这种分叉在 N111 已经吃过一次亏。
+ *
+ * @param {string} toggleId
+ * @param {string} bodyId
+ */
+function wirePanelToggle(toggleId, bodyId) {
+  const toggle = document.getElementById(toggleId);
+  const body = document.getElementById(bodyId);
+  if (!toggle || !body) return;
+  const mark = toggle.querySelector('.section-toggle-mark');
+  const sync = (expanded) => {
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    body.hidden = !expanded;
+    if (mark) mark.textContent = expanded ? '收起' : '展开';
+  };
+  sync(!body.hidden);
+  toggle.addEventListener('click', () => {
+    sync(body.hidden);
+  });
+}
+wirePanelToggle('multi-platform-toggle', 'multi-platform-body');
+wirePanelToggle('studio-toggle', 'studio-body');
+
 renderMultiPlatformOptions();
 // N118：初始态也要跑一次 —— 否则按钮在首次交互前是灰的但 title 为空，
 // 也就是「在最需要解释的那一刻恰好没有解释」。
@@ -470,6 +502,11 @@ const packInputFields = document.getElementById('pack-input-fields');
 const runPackBtn = document.getElementById('run-pack-btn');
 let selectedPackId = null;
 let selectedRequiredFields = [];
+// N174：产出面板的排序/分组依据，全部来自选中 Pack 的 workflow
+// （`selectedDeliverableField` = 最后一个产出字段；`selectedIntermediateFields`
+//  = 由 local 步骤产出的字段，即输入回显这类中间产物）。
+let selectedDeliverableField = null;
+let selectedIntermediateFields = new Set();
 /** @type {{pack_id: string, pack_name: string}|null} 当前选中的 Pack（导出时写进 _meta） */
 let selectedPackMeta = null;
 
@@ -517,6 +554,24 @@ async function selectPack(packId) {
     selectedRequiredFields = Array.isArray(firstInputStep?.config?.required_fields)
       ? firstInputStep.config.required_fields
       : [];
+
+    // N174：产出面板要「成品优先 + 中间产物靠边」，依据取自 Pack 自己的步骤表：
+    //   - 成品 = 最后一个声明了 output_field 的步骤（fusion 通常就是它）
+    //   - 中间产物 = `local` 步骤的产出（那是数据搬运，不是 AI 写的东西）
+    // 不用「被下游引用」来判定——这个 Pack 里 hook/use_cases 等也被下游引用，
+    // 但它们**是用户要的成品零件**，按那条规则会被误藏。
+    const steps = Array.isArray(pack?.workflow?.steps) ? pack.workflow.steps : [];
+    const outputSteps = steps.filter((s) => s && s.output_field);
+    selectedDeliverableField = outputSteps.length
+      ? outputSteps[outputSteps.length - 1].output_field
+      : null;
+    selectedIntermediateFields = new Set(
+      steps
+        .filter((s) => s && s.type === 'local' && s.output_field)
+        .map((s) => s.output_field)
+        // 万一某个 Pack 只有一条 local 步骤，别把成品也收进「中间产物」
+        .filter((f) => f !== selectedDeliverableField),
+    );
 
     // N2：字段名来自 Pack 作者（IMPORT_PACKS 不做 schema 校验），此前
     // innerHTML 拼接会把它当 HTML/属性解析——伪造输入框骗凭据的注入面。
@@ -687,11 +742,74 @@ function clearOutputs() {
 }
 
 /**
+ * 产出字段的显示名（N174）。
+ *
+ * 没登记就照旧显示原 key 并标「未登记字段」——与输入侧同一做法：
+ * 静默音译比露 key 更容易误导 Pack 作者。
+ *
+ * @param {string} key
+ * @returns {{label: string, registered: boolean}}
+ */
+function describeOutputField(key) {
+  const table = globalThis.PACK_OUTPUT_LABELS || {};
+  const hit = table[key];
+  return hit ? { label: hit.label, registered: true } : { label: key, registered: false };
+}
+
+/**
+ * 造一个产出块（summary + 全文 + 复制）。
+ * @param {string} key
+ * @param {string} text
+ * @param {boolean} open 是否默认展开
+ * @returns {HTMLDetailsElement}
+ */
+function buildOutputItem(key, text, open) {
+  const details = document.createElement('details');
+  details.className = 'output-item';
+  // data-field 仍然是**原 key**：导出 JSON 与「复制这个字段」都靠它，
+  // 显示名只影响 summary 里那行字。
+  details.dataset.field = key;
+  details.open = open;
+
+  const { label, registered } = describeOutputField(key);
+  const summary = document.createElement('summary');
+  summary.textContent = registered
+    ? `${label}（${text.length} 字）`
+    : `${label}（${text.length} 字） · 未登记字段`;
+
+  const body = document.createElement('div');
+  body.className = 'output-text';
+  body.dataset.testid = 'output-text';
+  body.textContent = text;
+
+  const copyBtn = document.createElement('button');
+  copyBtn.className = 'btn-copy';
+  copyBtn.dataset.copyField = key;
+  copyBtn.textContent = '复制';
+
+  details.append(summary, body, copyBtn);
+  return details;
+}
+
+/**
  * 渲染执行产出。
  *
  * 每个 output 字段一个折叠块：字段名 + 长度 + 全文 + 复制按钮；
  * 对象值按 JSON 展开。模型文本**只走 textContent**——产出是不可信内容，
  * 走 innerHTML 就是给 popup 开注入面（台账 N2 同类）。
+ *
+ * ## N174：三条一起才成立
+ *
+ * 2026-11-25 真机走查（400×600）拍到的成功画面是八行英文 key、全部折叠、
+ * 成品 `final_content（892 字）` 排最后、第一行还是用户自己刚敲的 `topic_info`。
+ * 那一天用户最想要东西，屏幕给的是一张 schema 目录。所以：
+ *
+ * 1. **成品优先**：`selectedDeliverableField`（= Pack 最后一个产出字段）排第一；
+ * 2. **默认展开成品**：打开产出面板就能读到正文，不用先点一次；
+ * 3. **中间产物收进一处**：由 `local` 步骤产出的字段（`topic_info` 这类
+ *    输入回显）不是 AI 产物，塞进一个默认收起的「中间产物」块里，不占主列表。
+ *
+ * 排序依据全部来自 Pack 自己的 `workflow.steps`，不猜。
  *
  * @param {object} outputs EXECUTE_PACK 回执的 result.output
  * @returns {number} 渲染出的字段数（0 = 没有产出可展示）
@@ -700,28 +818,36 @@ function renderOutputs(outputs) {
   if (!packOutputPanel || !packOutputFields) return 0;
   const entries = Object.entries(outputs || {}).filter(([, v]) => v != null && v !== '');
   packOutputFields.textContent = '';
+
+  const deliverable = selectedDeliverableField;
+  const intermediate = selectedIntermediateFields;
+  const toText = (v) => (typeof v === 'string' ? v : JSON.stringify(v, null, 2));
+
+  const main = [];
+  const mid = [];
   for (const [key, value] of entries) {
-    const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-    const details = document.createElement('details');
-    details.className = 'output-item';
-    details.dataset.field = key;
-
-    const summary = document.createElement('summary');
-    summary.textContent = `${key}（${text.length} 字）`;
-
-    const body = document.createElement('div');
-    body.className = 'output-text';
-    body.dataset.testid = 'output-text';
-    body.textContent = text;
-
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'btn-copy';
-    copyBtn.dataset.copyField = key;
-    copyBtn.textContent = '复制';
-
-    details.append(summary, body, copyBtn);
-    packOutputFields.appendChild(details);
+    (intermediate.has(key) ? mid : main).push([key, value]);
   }
+  // 成品提到第一位；其余保持回执里的原顺序（stable sort）
+  main.sort((a, b) => Number(b[0] === deliverable) - Number(a[0] === deliverable));
+
+  for (const [key, value] of main) {
+    packOutputFields.appendChild(buildOutputItem(key, toText(value), key === deliverable));
+  }
+
+  if (mid.length) {
+    const box = document.createElement('details');
+    box.className = 'output-item output-intermediate';
+    box.dataset.testid = 'output-intermediate';
+    const head = document.createElement('summary');
+    head.textContent = `中间产物（${mid.length} 项，点开查看）`;
+    box.appendChild(head);
+    for (const [key, value] of mid) {
+      box.appendChild(buildOutputItem(key, toText(value), false));
+    }
+    packOutputFields.appendChild(box);
+  }
+
   lastOutputs = entries.length ? { ...outputs } : null;
   packOutputPanel.hidden = entries.length === 0;
   return entries.length;

@@ -167,6 +167,36 @@
       margin-bottom: 8px;
     }
 
+    /* N175：次要面板的折叠开关。
+       整行可点（button 撑满 h2 的宽度），右侧「展开/收起」是**可见的文字**，
+       不只靠 aria-expanded —— 用键盘或读屏的人拿到属性，用鼠标的人拿到字。 */
+    .section-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      /* 几何门禁只认 28/32/38 三档：`padding:4px 0` 实测会长成 29px。
+         改成定高 + 纵向居中，正好落在紧凑档 28px。 */
+      min-height: 28px;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .section-toggle:hover .section-toggle-mark {
+      color: var(--pp-accent-text);
+    }
+
+    .section-toggle-mark {
+      font-size: var(--pp-fs-xs);
+      font-weight: 400;
+      color: var(--pp-text-dim);
+    }
+
     .studio-options label {
       display: block;
       font-size: var(--pp-fs-md);
@@ -284,8 +314,14 @@
     </section>
 
     <!-- 多平台共创面板（2026-11-22 接线，N36） -->
+    <!-- N175：次要面板默认收起（400×600 里它和 Studio 合占 535px，是 Pack 列表的 3 倍）。
+         折叠按钮放在 h2 里，标题层级不变；`aria-expanded` / `aria-controls` 让读屏也能开关。 -->
     <section id="multi-platform-panel" class="panel" data-testid="multi-platform-panel" aria-labelledby="multi-platform-title">
-      <h2 id="multi-platform-title">多平台共创</h2>
+      <h2 id="multi-platform-title">
+        <button type="button" class="section-toggle" id="multi-platform-toggle" data-testid="multi-platform-toggle"
+                aria-expanded="false" aria-controls="multi-platform-body">多平台共创<span class="section-toggle-mark" aria-hidden="true">展开</span></button>
+      </h2>
+      <div id="multi-platform-body" hidden>
       <div id="multi-platform-options" class="studio-options" data-testid="multi-platform-options"></div>
       <div class="studio-focus">
         <input type="text" id="multi-platform-topic" data-testid="multi-platform-topic" placeholder="同一 prompt，并发注入所选平台" aria-label="多平台共创的主题（同一 prompt 并发注入所选平台）" />
@@ -296,11 +332,16 @@
       <p class="action-hint" id="multi-platform-hint" data-testid="multi-platform-hint"></p>
       <div id="multi-platform-status" class="status-area" data-testid="multi-platform-status" role="status" aria-live="polite"></div>
       <pre id="multi-platform-result" class="output-text" data-testid="multi-platform-result" hidden></pre>
+      </div>
     </section>
 
     <!-- Studio 产物生成面板 -->
     <section id="studio-panel" class="panel" data-testid="studio-panel" aria-labelledby="studio-panel-title">
-      <h2 id="studio-panel-title">Studio 产物生成</h2>
+      <h2 id="studio-panel-title">
+        <button type="button" class="section-toggle" id="studio-toggle" data-testid="studio-toggle"
+                aria-expanded="false" aria-controls="studio-body">Studio 产物生成<span class="section-toggle-mark" aria-hidden="true">展开</span></button>
+      </h2>
+      <div id="studio-body" hidden>
       <div class="studio-options">
         <label><input type="checkbox" id="studio-audio" data-testid="studio-audio" /> Audio 播客</label>
         <label><input type="checkbox" id="studio-video" data-testid="studio-video" /> Video 视频</label>
@@ -312,6 +353,7 @@
       <button id="generate-studio-btn" class="btn-secondary btn-block" data-testid="generate-studio-btn" disabled>生成 Studio 产物</button>
       <p class="action-hint" id="studio-hint" data-testid="studio-hint"></p>
       <div id="studio-status" class="status-area" data-testid="studio-status" role="status" aria-live="polite"></div>
+      </div>
     </section>
   </main>
 

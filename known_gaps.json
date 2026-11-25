@@ -3540,7 +3540,7 @@
     {
       "id": "N174",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
       "title": "成功后那一屏是 8 行英文 key、全部折叠、成品排最后、第一行是用户自己刚敲的输入回显",
       "reader": "改产出面板的人；以及认为「字段名是 schema、不该翻译」的人（用户在这里看到的不是 schema，是成品目录）。",
@@ -3548,14 +3548,20 @@
         "chrome-extension/public/popup.js（renderOutputs）"
       ],
       "impact": "400×600 成功路径截图（`run-400x600-with-tab/05b-after-run-viewport.png`）里，整屏就是：\n\n```\ntopic_info (39 字)\nhook_statement (42 字)\nexplanation_text (415 字)\nuse_cases (112 字)\nboundary_notes (234 字)\ntakeaway_content (101 字)\nvisual_content (433 字)\nfinal_content (892 字)      ← 真正的成品，排在最后\n```\n\n三个叠加的问题：\n1. **英文 snake_case**：输入侧是「主题」「读者层次」（N96 已修），产出侧一个没修——同一页两套语言；\n2. **全部折叠**：拿到成品的瞬间，屏幕上没有一行是内容，只有字段名；\n3. **成品在最后**：`final_content` 是 fusion 步骤的产出，892 字，要第 8 次点击才看到；而第一行 `topic_info` 是用户刚输入的 39 字回显（同 N170）。",
-      "fix": "**未改**。三处要一起动才有效：① 产出字段中文名表（`hook_statement` 叫「开头钩子」还是「一句话钩子」是产品用词，不是实现）；② 排序按「成品优先」——信号现成：Pack `workflow.steps` 最后一个 step 的 `output_field` 就是成品，不必猜；③ 成品块默认展开。\n\n改它会同时影响 `gate:pack-chain`（T8/T9 读产出字段）与 `walkthrough-ui-acceptance`，需要连带核对这些断言。",
-      "detail": "这条比 N166（失败态配色）严重得多：N166 只在失败时出现，这条**每次成功都会出现**，而且出现在用户最想要东西的那一刻。上一轮走查是 1282×923 视口、fullPage 截图，8 行 key 在长图里不刺眼——换成 400×600 的非 fullPage 截图就躲不掉了。",
-      "resolved_by": []
+      "fix": "三条一起做（用户 2026-11-25 选定「成品优先 + 中文名 + 默认展开」）：\n\n1. **成品优先**：`selectedDeliverableField` = Pack `workflow.steps` 里最后一个 `output_field`，排序时提到第一位（`main.sort`，稳定排序保留其余原序）。\n2. **默认展开成品**：`details.open = (key === deliverable)`。非成品仍收起，免得一屏铺满。\n3. **中间产物收进一处**：`selectedIntermediateFields` = `type === 'local'` 步骤的 `output_field`（`topic_info` 这类输入回显），塞进默认收起的「中间产物（N 项）」块。**收起 ≠ 丢掉**，里面仍能复制。\n4. **中文名**：`pack-field-labels.js` 新增 `PACK_OUTPUT_LABELS`（18 条，成品/小红书各段/通用中间产物），未登记仍显示原 key 并标「未登记字段」。\n\n**为什么不用「被下游引用」判中间产物**：这个 Pack 里 `hook_statement` / `use_cases` 也被下游引用，但它们**是用户要的成品零件**，按那条规则会被误藏（实测会把 8 个字段里的 7 个藏起来）。改按步骤类型判，纯元数据，不猜。",
+      "detail": "门禁 `tests/popup-output-order.test.mjs` 5 条：成品排第一 / 成品默认展开 / summary 中文名且 data-field 仍是原 key / 中间产物不占主列表且块默认收起 / 未登记字段显示原 key + 标注。\n\n四个变异全部杀死：去掉 sort（3 红）、`open=false` 写死（1 红）、中间产物不分组（1 红）、显示名退回 key（1 红）。定向复跑 4/4。\n\n`data-field` 与 `btn-copy[data-copy-field]` 保持原 key —— 导出 JSON 与「复制这个字段」都靠它，显示名只影响 summary 那行字。",
+      "resolved_by": [
+        "chrome-extension/public/popup.js",
+        "chrome-extension/public/pack-field-labels.js",
+        "chrome-extension/tests/popup-output-order.test.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-25"
     },
     {
       "id": "N175",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
       "title": "首屏被两个次要功能占满：400×600 里「多平台共创」281px + 「Studio」254px，而 Pack 列表只有 176px",
       "reader": "改 popup 信息架构的人。",
@@ -3563,9 +3569,16 @@
         "chrome-extension/public/popup.html（三个 panel 的顺序）"
       ],
       "impact": "400×600 初始态实测：`#packList` 111–287（176px）、`#multi-platform-panel` 299–580（281px，占首屏 47%）、`#studio-panel` 592 起（只露 8px）、`#status` 862（视口外）。\n\n新人第一眼看到的是 4 个默认勾选的平台 + 一个灰按钮 + 「请先填写主题」，而**主路径「运行 Pack」还没出现**（没选 Pack 时输入面板 hidden）。选中 Pack 之后又整页下移，`#status` 跑到 1170。",
-      "fix": "**未改**。方向：次要面板折叠（`<details>`）或移到底部；状态条常驻（`position:fixed` + body padding）——后者能顺带解决 N172 里「成功时状态栏仍在视野外」的残留。两者都会改 geometry 门禁测到的位置，不是纯样式微调。",
-      "detail": "不做也能用：滚动是有效的，只是每一步都要多滚一次。登记它是因为「新人不知道从哪开始」这件事，在首屏就已经发生了。",
-      "resolved_by": []
+      "fix": "两个面板的 `<h2>` 里放一个撑满宽度的折叠按钮（`aria-expanded` + `aria-controls`），内容包进 `<div id=\"…-body\" hidden>`；右侧「展开/收起」是**可见文字**，不只靠属性。`hidden` 与 `aria-expanded` 在同一次写入里同步（N111 的 `.selected`/`checked` 分叉是同一个坑）。\n\n**连带修了走查里的一个假绿灯**：`walkthrough-ui-acceptance` 的 M1/M2 旧判定是 `mp.visible ? \"gap\" : \"ok\"` —— **不可见等于没问题**。面板默认收起后，这条会在「压根没展开」的状态下记 ok。改写为：先量 M0（默认收起 + 属性同步），再点开，点不开就抛错；M1/M2 改成「展开后仍不可见 ⇒ gap」。\n\n**两处被门禁顶回来的**：\n- 类名原叫 `.panel-toggle`，被 `theme-tokens` 的卡片内边距判据（`/\\.(panel|…)\\b/`）判成卡片类 ⇒ 改名 `.section-toggle`。**没有放宽那条门禁**。\n- 原样式 `padding: 4px 0` 实测高 **29px**，几何门禁只认 28/32/38 ⇒ 改 `min-height: 28px; padding: 0`。",
+      "detail": "400×600 实测（`run-400x600-final`）：\n\n| | 折叠前 | 折叠后 |\n|---|---|---|\n| 文档高度 | 896px（要滚）| **600px（一屏）** |\n| 多平台面板 | 281px | **62px** |\n| Studio 面板 | 254px | **62px** |\n| `#status` | top=862（视野外）| **top=451（视野内）** |\n\n附带收益：初始态状态栏就进了视野，N172 里「成功时状态条仍在视野外」的残留只在执行后才出现。\n\n门禁 `tests/popup-panels-collapse.test.mjs` 3 条（默认收起 / 点击同步翻转 / 收起不影响内部控件存在），2 个变异全杀。走查 `audit:ui-acceptance` 由 30 项变 **31 项、ok 31 / warn 0 / gap 0**。",
+      "resolved_by": [
+        "chrome-extension/public/popup.html",
+        "chrome-extension/public/popup.js",
+        "chrome-extension/tests/popup-panels-collapse.test.mjs",
+        "chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs",
+        "chrome-extension/tests/real-machine/mutation-check.mjs"
+      ],
+      "closed_at": "2026-11-25"
     }
   ]
 }

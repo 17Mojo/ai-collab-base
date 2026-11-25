@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-24T23:49:38.104Z",
-  "total": 30,
-  "ok": 30,
+  "generatedAt": "2026-11-25T02:34:06.642Z",
+  "total": 31,
+  "ok": 31,
   "warn": 0,
   "gap": 0,
   "findings": [
@@ -76,6 +76,15 @@
       "actual": "切到「article-writing」· 本次新增 EXECUTE_PACK 0 次 · 状态「状态: 已选 article-writing，可直接运行」",
       "verdict": "ok",
       "note": "根源：selectPack() 里 `if (fields.length === 0) await executePack(...)`（2026-11-03 起）；N111 改成 radio 后，方向键也走同一条路"
+    },
+    {
+      "id": "M0",
+      "page": "popup",
+      "action": "次要面板默认收起（400×600 首屏还给主路径）",
+      "expected": "两个面板 body 都 hidden、aria-expanded=false、按钮文字「展开」",
+      "actual": "multi-platform-toggle: hidden=true aria=false mark=展开 · studio-toggle: hidden=true aria=false mark=展开",
+      "verdict": "ok",
+      "note": ""
     },
     {
       "id": "M1",
@@ -244,7 +253,7 @@
       "page": "style-editor",
       "action": "改名后点取消",
       "expected": "改动被丢弃、编辑器关闭、列表保持原值",
-      "actual": "编辑器仍开=false · 含脏名字=false · 列表=[\"简洁\",\"温和\",\"验收临时风格-70847-改\"]",
+      "actual": "编辑器仍开=false · 含脏名字=false · 列表=[\"简洁\",\"温和\",\"验收临时风格-39428-改\"]",
       "verdict": "ok",
       "note": ""
     },
@@ -253,7 +262,7 @@
       "page": "style-editor",
       "action": "点删除后取消确认",
       "expected": "二次确认点名是哪一条；取消后条目仍在",
-      "actual": "确认框「确定删除风格 \"验收临时风格-70847-改\"？」· 取消后仍在=true",
+      "actual": "确认框「确定删除风格 \"验收临时风格-39428-改\"？」· 取消后仍在=true",
       "verdict": "ok",
       "note": ""
     },

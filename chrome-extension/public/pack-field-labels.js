@@ -81,3 +81,47 @@ globalThis.PACK_FIELD_LABELS = Object.freeze({
   initial_response: { label: "初始回复", hint: "用于错误处理演示的输入" },
   input_data: { label: "输入数据", hint: "示例或调试用的原始输入" },
 });
+
+/**
+ * 产出字段的显示名（N174）
+ *
+ * ## 为什么输入侧修过了、产出侧还是英文
+ *
+ * 2026-11-25 第一个使用者真机走查（400×600 画幅）拍到的成功画面就是八行
+ * `topic_info (39 字)` / `hook_statement (42 字)` / … / `final_content (892 字)`。
+ * 输入框早就叫「主题」「读者层次」了（N96），产出却把 schema 原样摊出来 ——
+ * 同一页两套语言，而用户在这里看的不是 schema，是**成品目录**。
+ *
+ * ## 约定
+ *
+ * - `label`：给用户看的短名，2–6 字，进 `<summary>`。**不要带「字段」二字**。
+ * - 只登记会出现在 `workflow.steps[].output_field` 里的键；没登记的照旧显示
+ *   原 key 并标「未登记字段」，让 Pack 作者一眼看出该补哪条（与输入侧同一做法，
+ *   静默音译比露 key 更容易误导）。
+ * - 中间产物也登记——它们虽然不在主列表，点开「中间产物」还是看得见。
+ */
+globalThis.PACK_OUTPUT_LABELS = Object.freeze({
+  // ── 成品 / 正文 ──
+  final_content: { label: "成品正文" },
+  final_output: { label: "成品正文" },
+  ai_reply: { label: "AI 回复" },
+  extra_note: { label: "补充说明" },
+  consensus: { label: "各方共识" },
+
+  // ── 小红书图文各段 ──
+  hook_statement: { label: "开头钩子" },
+  explanation_text: { label: "正文解释" },
+  use_cases: { label: "使用场景" },
+  boundary_notes: { label: "适用边界" },
+  takeaway_content: { label: "可带走的话" },
+  visual_content: { label: "配图文案" },
+  topic_info: { label: "主题信息" },
+
+  // ── 通用中间产物 ──
+  topic_analysis: { label: "主题分析" },
+  draft_content: { label: "初稿" },
+  draft_reply: { label: "回信初稿" },
+  outline: { label: "大纲" },
+  summary: { label: "摘要" },
+  metadata: { label: "元信息" },
+});

@@ -137,6 +137,23 @@ const firstSight = await page.evaluate(() => {
     status: txt(document.getElementById("status")),
     // 新人上来能不能看出「这东西还需要一个 AI 站点页面」？
     mentionsAiSite: /AI 站点|先打开|元宝|千问|标签页/.test(document.body.innerText),
+    // 首屏实测（N175）：文档多高、各块占多少、哪些在视野外
+    layout: (() => {
+      const box = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const b = el.getBoundingClientRect();
+        return { top: Math.round(b.top), h: Math.round(b.height), inView: b.top < window.innerHeight && b.bottom > 0 };
+      };
+      return {
+        viewport: `${window.innerWidth}x${window.innerHeight}`,
+        docH: document.documentElement.scrollHeight,
+        packList: box("#packList"),
+        multi: box("#multi-platform-panel"),
+        studio: box("#studio-panel"),
+        status: box("#status"),
+      };
+    })(),
   };
 });
 rec("S1 初次打开", firstSight);
@@ -223,7 +240,7 @@ while (Date.now() - t0 < WAIT_SEC * 1000) {
         statusClass: el?.className,
         statusColor: el ? getComputedStyle(el).color : null,
         outHidden: document.getElementById("pack-output-panel")?.hidden,
-        outItems: document.querySelectorAll("#pack-output-fields details").length,
+        outItems: document.querySelectorAll("#pack-output-fields > details").length,
       };
     },
     STATUS_JS,
@@ -276,34 +293,83 @@ rec("S5 运行 Pack", {
 });
 
 // ── S6 展开每个产出块，量长度 ──
+//
+// N174 之后产出面板里多了一层「中间产物」details（它自己没 data-field，
+// 里面还嵌着子项）⇒ `locator('summary')` 会同时命中父块与子块，strict mode 直接抛。
+// 改成「在页面里一次读结构」，再用坐标点它的直属 summary。
+const shape = await page.evaluate(() => {
+  const boxes = [...document.querySelectorAll("#pack-output-fields > details")];
+  return boxes.map((d, i) => {
+    const sum = d.querySelector(":scope > summary");
+    const body = d.querySelector(":scope > [data-testid='output-text']");
+    return {
+      index: i,
+      field: d.dataset.field || null,
+      group: d.classList.contains("output-intermediate"),
+      summary: (sum?.textContent || "").trim(),
+      open: d.open,
+      chars: (body?.textContent || "").length,
+      head: (body?.textContent || "").replace(/\s+/g, " ").slice(0, 200),
+      summaryBox: sum ? { x: sum.getBoundingClientRect().x, y: sum.getBoundingClientRect().y,
+                          w: sum.getBoundingClientRect().width, h: sum.getBoundingClientRect().height } : null,
+    };
+  });
+});
 const outputs = [];
-const n = await page.locator("#pack-output-fields details").count();
-for (let i = 0; i < n; i++) {
-  const d = page.locator("#pack-output-fields details").nth(i);
-  const summary = (await d.locator("summary").textContent())?.trim();
-  await humanClick(page, d.locator("summary"), `产出块 ${i}`);
-  await page.waitForTimeout(150);
-  const body = await d.locator("[data-testid='output-text']").textContent();
+for (const b of shape) {
+  if (!b.group && b.summaryBox) {
+    // 用真实坐标点一下 summary（人的动作），再把展开后的状态读回来
+    const { x, y, w, h } = b.summaryBox;
+    await page.mouse.move(x + w / 2 - 8, y + h / 2 - 5);
+    await page.mouse.move(x + w / 2, y + h / 2, { steps: 4 });
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(120);
+  }
   outputs.push({
-    summary,
-    open: await d.evaluate((el) => el.open),
-    chars: (body || "").length,
-    head: (body || "").replace(/\s+/g, " ").slice(0, 200),
+    field: b.field,
+    label: b.summary,
+    group: b.group,
+    openBefore: b.open,
+    openAfter: await page.evaluate((i) => document.querySelectorAll("#pack-output-fields > details")[i].open, b.index),
+    chars: b.chars,
+    head: b.head,
   });
 }
+const n = shape.filter((b) => !b.group).length;
 if (n) await page.screenshot({ path: `${OUT}/06-output-expanded.png`, fullPage: true });
-rec("S6 读产出", { blockCount: n, outputs });
+rec("S6 读产出", { blockCount: n, groupCount: shape.filter((b) => b.group).length, outputs });
 
 // ── S7 复制按钮（新人拿到产出后第一件事） ──
+//
+// ⚠️ 必须先把块展开再点复制：折叠状态下 `.btn-copy` 不可见，按坐标点会**落到
+// 别的东西上**。第一版就这么翻过车——S6 把成品块点折叠之后，这一下点中了
+// 「导出 JSON」，状态显示「已导出 JSON」，而剪贴板里还是上一轮的旧内容。
 let copyResult = null;
-const copyBtn = page.locator("#pack-output-fields .btn-copy").first();
-if (await copyBtn.count()) {
+const openFirst = await page.evaluate(() => {
+  const first = document.querySelector("#pack-output-fields > details:not(.output-intermediate)");
+  if (!first) return null;
+  if (!first.open) first.querySelector(":scope > summary")?.click();
+  const btn = first.querySelector(":scope > .btn-copy");
+  if (!btn) return null;
+  const r = btn.getBoundingClientRect();
+  return { field: first.dataset.field, box: { x: r.x, y: r.y, w: r.width, h: r.height } };
+});
+if (openFirst) {
   try {
-    await humanClick(page, copyBtn, "复制");
+    await page.waitForTimeout(120);
+    const { x, y, w, h } = openFirst.box;
+    await page.mouse.move(x + w / 2 - 6, y + h / 2 - 4);
+    await page.mouse.move(x + w / 2, y + h / 2, { steps: 4 });
+    await page.mouse.down();
+    await page.mouse.up();
     await page.waitForTimeout(400);
+    const statusAfter = await page.evaluate((js) => eval(js), STATUS_JS);
     copyResult = {
-      btnTextAfter: (await copyBtn.textContent())?.trim(),
-      statusAfter: await page.evaluate((js) => eval(js), STATUS_JS),
+      field: openFirst.field,
+      statusAfter,
+      // 点对没点对，用状态条自证：点中复制应当是「已复制 <字段>」
+      hitCopy: /已复制/.test(statusAfter),
       clipboardLen: await page.evaluate(() =>
         navigator.clipboard.readText().then((t) => t.length).catch((e) => `unreadable: ${e.message}`),
       ),

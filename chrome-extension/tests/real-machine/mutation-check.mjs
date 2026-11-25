@@ -3176,7 +3176,10 @@ const MUTATIONS = [
       "真实弹窗 400×600，文档 896–1615px：#status 在 1170–1563px、产出面板从 595 起。" +
       "不滚 = 用户点了运行，屏幕上什么都不变。",
     target: "public/popup.js",
-    find: "      revealAfterRun(count ? packOutputPanel : statusEl);",
+    // ⚠️ 锚点只摘「调用」这一行，别抄整句：这条曾因为后来给 revealAfterRun
+    // 加了第二个参数（block）而失配，被记成「存活」——看着像守护有洞，
+    // 实际是锚点漂移（本文件顶部 2026-11-11 那条注释说的就是这件事）。
+    find: "      revealAfterRun(count ? packOutputPanel : statusEl, 'start');",
     replace: "      // [变异] 不滚",
     testFile: "popup-status-signal.test.mjs",
     expectTest: "执行成功且有产出后必须把产出面板滚进视野",
@@ -3191,6 +3194,75 @@ const MUTATIONS = [
     replace: "    // [变异] 不禁用",
     testFile: "popup-status-signal.test.mjs",
     expectTest: "运行期间「运行 Pack」必须禁用并换文案",
+  },
+
+  // ── N174 产出面板可读性（2026-11-25 400×600 走查）────────────────────
+  //
+  // 四条守的都是「界面上不算坏、但用户要多点几次」的退化。全绿的代码一样能
+  // 渲染出八行英文 key + 全折叠，没有任何报错会提醒你。
+  {
+    name: "产出面板不再把成品排第一（回到回执原顺序）",
+    why:
+      "回执里字段按执行顺序给，local 步骤的 topic_info 天然在最前 ⇒ 用户打开产出面板，" +
+      "第一行是自己刚敲的那句话，成品 final_content 排第八且折着。",
+    target: "public/popup.js",
+    find: "  main.sort((a, b) => Number(b[0] === deliverable) - Number(a[0] === deliverable));",
+    replace: "  // [变异] 不排序",
+    testFile: "popup-output-order.test.mjs",
+    expectTest: "成品必须排第一",
+  },
+  {
+    name: "成品块又变回折叠（打开面板先看到一排标题）",
+    why: "拿到成品的那一刻，屏幕上没有一行内容 —— 这正是 2026-11-25 走查拍到的画面。",
+    target: "public/popup.js",
+    find: "  details.open = open;",
+    replace: "  details.open = false;",
+    testFile: "popup-output-order.test.mjs",
+    expectTest: "成品块必须默认展开",
+  },
+  {
+    name: "中间产物（local 步骤输出）又混进主列表",
+    why: "topic_info 是输入回显，占着主列表第一格；它既不该被删掉，也不该跟成品并列。",
+    target: "public/popup.js",
+    find: "    (intermediate.has(key) ? mid : main).push([key, value]);",
+    replace: "    main.push([key, value]);",
+    testFile: "popup-output-order.test.mjs",
+    expectTest: "中间产物（local 步骤的产出）不占主列表",
+  },
+  {
+    name: "产出字段标题又退回英文 key",
+    why:
+      "输入侧早就是「主题」「读者层次」了（N96），产出侧却把 schema 原样摊出来 —— " +
+      "同一页两套语言，而用户看的是成品目录，不是 schema。",
+    target: "public/popup.js",
+    find: "  const hit = table[key];",
+    replace: "  const hit = null;",
+    testFile: "popup-output-order.test.mjs",
+    expectTest: "summary 显示中文名，不裸露英文 key",
+  },
+
+  // ── N175 次要面板折叠（2026-11-25）──────────────────────────────────
+  {
+    name: "多平台面板又默认展开（首屏被 281px 的次要功能占掉）",
+    why:
+      "400×600 首屏里多平台 281px + Studio 254px = 535px，而 Pack 列表只有 176px；" +
+      "此时没选 Pack，「运行 Pack」还没出现。展开着也能用，只是新人不知道从哪开始。",
+    target: "public/popup.html",
+    find: '<div id="multi-platform-body" hidden>',
+    replace: '<div id="multi-platform-body">',
+    testFile: "popup-panels-collapse.test.mjs",
+    expectTest: "两个次要面板默认收起",
+  },
+  {
+    name: "折叠开关不再同步 aria-expanded（视觉收起 / 读屏说展开）",
+    why:
+      "hidden 与 aria-expanded 分叉过一次（N111 的 .selected 与 checked 是同一个坑）：" +
+      "视觉收起、AT 认为展开，两个用户拿到相反的界面状态。",
+    target: "public/popup.js",
+    find: "    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');",
+    replace: "    // [变异] 不同步 aria",
+    testFile: "popup-panels-collapse.test.mjs",
+    expectTest: "点标题展开，hidden 与 aria-expanded 同步翻转",
   },
 ];
 
@@ -3340,8 +3412,11 @@ function main() {
           ? join(TMP_ROOT, m.target)
           : join(COPY_ROOT, m.target);
       if (!existsSync(targetAbs)) {
-        console.error(`✗ ${m.name}：目标文件不存在 ${m.target}`);
-        survivors.push(m);
+        // 同上：`target` 写错是配置问题，不是守护有洞，别让结论词指错方向。
+        console.error(
+          `✗ ${m.name}\n    目标文件不存在：${m.target}（锚点配置错误，与守护无关）`,
+        );
+        invalidAnchors.push(m);
         continue;
       }
       // 锚自己有没有效？—— 先问「未变异时这个测试本来是什么颜色」，再动手改。
@@ -3353,8 +3428,21 @@ function main() {
       }
       const original = readFileSync(targetAbs, "utf-8");
       if (!original.includes(m.find)) {
-        console.error(`✗ ${m.name}：在 ${m.target} 里找不到待替换片段——变异描述与代码脱节`);
-        survivors.push(m);
+        // ⚠️ 2026-11-25：这里原先 push 进 survivors，于是「锚点漂移」被报成
+        //   「变异存活——守护有洞」。两者处置完全不同：
+        //     守护有洞 ⇒ 去补测试断言；
+        //     锚点漂移 ⇒ 去改这一行的 find。
+        //   本轮就是这么误判的：N172 的 find 少了个 `, 'start'`，
+        //   全量跑报「存活 1 条」，实际守护一直是好的。
+        //   ⇒ 归入 invalidAnchors（同为「这条锚证明不了任何事」），
+        //     并在信息里摘出片段形状，省得下次还要翻源码比对。
+        const frag = m.find.trim().split("\n")[0].slice(0, 96);
+        console.error(
+          `✗ ${m.name}\n` +
+            `    在 ${m.target} 里找不到待替换片段——锚点漂移（不是守护有洞）\n` +
+            `    找的是：${frag}${m.find.trim().length > frag.length ? " …" : ""}`,
+        );
+        invalidAnchors.push(m);
         continue;
       }
 

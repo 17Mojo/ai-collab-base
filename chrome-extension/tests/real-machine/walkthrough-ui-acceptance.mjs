@@ -261,6 +261,50 @@ const text = async (page, sel) =>
   );
   await shot(page, "03c-popup-arrow-executed");
 
+  // M0：次要面板默认收起（N175），且能展开
+  //
+  // ⚠️ 必须先量「默认收起 → 点开」，再判 M1/M2 的可见性。否则下面的
+  // `visible=false` 分支会把「面板压根没展开」记成 ok —— 那是假绿灯：
+  // 旧写法 `mp.visible ? "gap" : "ok"` 里，不可见**等于**没问题。
+  const collapsed = await page.evaluate(() => {
+    const pairs = [
+      ["multi-platform-toggle", "multi-platform-body"],
+      ["studio-toggle", "studio-body"],
+    ];
+    return pairs.map(([t, b]) => ({
+      toggle: t,
+      hiddenBody: document.getElementById(b)?.hidden,
+      ariaExpanded: document.getElementById(t)?.getAttribute("aria-expanded"),
+      mark: (document.querySelector(`#${t} .section-toggle-mark`)?.textContent || "").trim(),
+    }));
+  });
+  const collapsedOk =
+    collapsed.every((c) => c.hiddenBody === true && c.ariaExpanded === "false" && c.mark === "展开");
+  rec(
+    "M0",
+    "popup",
+    "次要面板默认收起（400×600 首屏还给主路径）",
+    "两个面板 body 都 hidden、aria-expanded=false、按钮文字「展开」",
+    collapsed.map((c) => `${c.toggle}: hidden=${c.hiddenBody} aria=${c.ariaExpanded} mark=${c.mark}`).join(" · "),
+    collapsedOk ? "ok" : "gap",
+    collapsedOk ? "" : "hidden 与 aria-expanded 分叉，或没默认收起（N175）",
+  );
+
+  // 展开两个面板，后面的可见性断言才有意义
+  for (const id of ["multi-platform-toggle", "studio-toggle"]) {
+    await page.evaluate((tid) => {
+      const t = document.getElementById(tid);
+      if (t && t.getAttribute("aria-expanded") === "false") t.click();
+    }, id);
+  }
+  const expanded = await page.evaluate(() => ({
+    mp: !document.getElementById("multi-platform-body").hidden,
+    studio: !document.getElementById("studio-body").hidden,
+  }));
+  if (!expanded.mp || !expanded.studio) {
+    throw new Error(`面板点不开：${JSON.stringify(expanded)} —— 后面的 M1/M2 会在「看不见」的状态下空转`);
+  }
+
   // M1：多平台共创面板——两个前置条件（勾平台 + 填主题）都没满足时，按钮应禁用且能说明原因
   const mp = await page.evaluate(() => {
     const btn = document.getElementById("execute-multi-platform-btn");
@@ -280,7 +324,8 @@ const text = async (page, sel) =>
     "多平台共创：未勾平台/未填主题",
     "按钮禁用，且用户能知道差什么（title 或文案）",
     `可见=${mp.visible} · 已勾 ${mp.checked}/${mp.total} · 主题空=${mp.topicEmpty} · 禁用=${mp.disabled} · title=${mp.title || "（无）"}`,
-    mp.visible && mp.disabled ? (mp.title ? "ok" : "warn") : mp.visible ? "gap" : "ok",
+    // 展开之后仍不可见 ⇒ 是 gap，不是 ok（旧写法把不可见当没问题）
+    !mp.visible ? "gap" : mp.disabled ? (mp.title ? "ok" : "warn") : "gap",
     mp.disabled && !mp.title ? "按钮禁用但没写原因" : "",
   );
 
@@ -302,7 +347,7 @@ const text = async (page, sel) =>
     "Studio 产物：未选类型",
     "按钮禁用，且用户能知道差什么",
     `可见=${studio.visible} · 已选 ${studio.checked}/${studio.total} · 禁用=${studio.disabled} · title=${studio.title || "（无）"}`,
-    studio.visible && studio.disabled ? (studio.title ? "ok" : "warn") : studio.visible ? "gap" : "ok",
+    !studio.visible ? "gap" : studio.disabled ? (studio.title ? "ok" : "warn") : "gap",
     studio.disabled && !studio.title ? "按钮禁用但没写原因" : "",
   );
   await shot(page, "03b-popup-panels");
