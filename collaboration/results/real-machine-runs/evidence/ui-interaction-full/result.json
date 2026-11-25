@@ -1,11 +1,10 @@
 {
- "at": "2026-11-25T14:07:10.276Z",
+ "at": "2026-11-25T23:37:13.040Z",
  "pageArg": null,
  "totalElements": 224,
  "uniqueSelectors": 89,
  "byVerdict": {
-  "blind": 4,
-  "ok": 222,
+  "ok": 226,
   "warn": 8
  },
  "consoleErrors": [],
@@ -28,7 +27,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-25T13:26:28.300Z",
+  "baseline_at": "2026-11-25T23:28:20.334Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -58,8 +57,8 @@
    "el": "refreshBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · DOM/快照/消息/弹窗/标签页全无变化 —— 无信号，判不了",
-   "verdict": "blind"
+   "actual": " · 变化：状态文案",
+   "verdict": "ok"
   },
   {
    "page": "popup",
@@ -211,8 +210,8 @@
    "el": "refreshBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · DOM/快照/消息/弹窗/标签页全无变化 —— 无信号，判不了",
-   "verdict": "blind"
+   "actual": " · 变化：状态文案",
+   "verdict": "ok"
   },
   {
    "page": "popup",
@@ -355,8 +354,8 @@
    "el": "refreshBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · DOM/快照/消息/弹窗/标签页全无变化 —— 无信号，判不了",
-   "verdict": "blind"
+   "actual": " · 变化：状态文案",
+   "verdict": "ok"
   },
   {
    "page": "popup",
@@ -839,7 +838,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2201.json",
+   "action": "触发下载 pack-history-2runs-20261126-0731.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1028,7 +1027,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2202.json",
+   "action": "触发下载 pack-history-2runs-20261126-0732.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1226,7 +1225,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261125-2203.json",
+   "action": "触发下载 pack-history-2runs-20261126-0733.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2065,8 +2064,8 @@
    "el": "createBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · DOM/快照/消息/弹窗/标签页全无变化 —— 无信号，判不了",
-   "verdict": "blind"
+   "actual": " · 变化：页面文本长度/状态文案",
+   "verdict": "ok"
   },
   {
    "page": "styleEditor",

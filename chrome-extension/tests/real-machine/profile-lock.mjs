@@ -219,6 +219,23 @@ export function acquireProfileLock(profilePath, opts = {}) {
   };
 
   // ① 尝试原子地创建锁目录
+  //
+  // 先预建 profile 目录本身。它可能**还不存在**：Playwright 是启动时才创建 profile，
+  // 而 `/tmp` 会被系统定期清理。实测 2026-11-25：`/tmp` 清过一次之后，`gate:ax`
+  // 与 `gate:a11y` 全都报
+  //   `[profile-lock] 拒绝并发开 /tmp/ai-collab-ax-profile  持有者：null`
+  // —— 把「父目录不存在（ENOENT）」说成了「另一个实例在跑」，而照着这句话去开
+  // `PROFILE_LOCK_FORCE=1` 恰恰是最危险的动作：万一真是并发，强制接管会把两份
+  // profile 的 cookie 互抹（正是 N71 要防的事）。
+  //
+  // 单独 try：预建失败不能吞掉后面的错误语义，更不能让 EEXIST 混进「锁已被持有」
+  // 这条分支（那是「有人占着」的意思，不是「目录建不出来」）。
+  try {
+    mkdirSync(profilePath, { recursive: true });
+  } catch {
+    // 建不出来就算了，交给下面的 mkdirSync(lockDir) 报真实原因
+  }
+
   try {
     mkdirSync(lockDir);
     heartbeat();

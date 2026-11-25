@@ -3987,8 +3987,38 @@
         "回执：collaboration/results/RESULT-UI-INTERACTION-FULL-2026-11-25.md（§7 跨轮基线 / §7.1 审批痕迹）"
       ],
       "impact": "现在的门禁覆盖的是**静态属性**（尺寸 / 对比度 / AX 树 / DOM 契约 / selector 白名单）。它们全绿的状态下，`addStepBtn` 的「点一下就提交整个表单」活了很久（N197）。\n\n全量交互测试能抓出这类问题，但它依赖真实 Chromium、跑一轮 8~9 分钟量级 —— 不适合挂进每次提交。\n\n另一个坑：只看**绝对结论**没有用。绝对结论里必然有 `blind`（幂等按钮就长这样），把它当红灯会让门禁永远是红的，然后所有人学会忽略它。所以还需要**跨轮基线**回答「比上一轮有没有变差」。\n\n第三个坑（补基线的同时才暴露出来）：**变差也可以被收编**。跑一次 `--update-baseline` 就把更差的现状拍成「新的正常」，门禁下一轮照样绿。所以收编本身必须留审批痕迹。",
-      "fix": "已做：\n1. `walkthrough-interaction-full.mjs`（`--inventory` 只枚举 / `--page=` 单页）挂在 `npm run audit:interaction` / `:gate` / `:baseline` 三档；\n2. 跨轮基线 `baseline.json`（224 条）：默认跑完打印 diff，`--gate` 在「变差 / 元素从基线消失 / 新增元素非 ok / 没有基线」时退出码 1，`--update-baseline` 收编且只覆盖本次跑过的状态；\n3. 判据抽成 `interaction-baseline.mjs`（`diffBaseline` / `gateViolations` / `relaxationReasons` / `planBaselineUpdate` / `describeBaselineMeta`），配 **20 条单测**覆盖「新增 / 消失 / 变差 / 变好 / 单页作用域 / 无基线 / 未知等级 / 理由长度边界 / history 截断 / 旧格式基线」——这段逻辑决定要不要拦发布，埋在 1100 行浏览器脚本里就只能靠真跑 9 分钟验，而它失效的症状恰恰是**门禁变绿**；\n4. **收编审批痕迹**：会放宽现状（有变差 / 新增非 ok / 元素消失）时 `--update-baseline` 必须带 `--reason`（≥ 8 字），否则拒绝且**一个字节都不写**；`by` / `git_head` / `reason` / `accepted_non_ok` / `history`（上限 20 条）写进 `baseline.json` 的 `meta`，`--gate` 与收编后都会打印一遍（写进 JSON 没人看等于没写）。端到端验过：注入幽灵元素 → 无理由收编 → 退出码 1、sha 前后一致、无「已收编」输出。\n\n未做：\n1. 没进 `test:all`；跑几次、什么时候跑仍未定（当前建议：发布前 `--gate`）；\n2. `blind` 项的具体原因仍靠人读（`refreshBtn` 幂等 / `createBtn` 重复打开表单）。要根治得给这两条加可观察信号，属改产品代码，不是加强判据能办到的；\n3. `meta.history` 上限 20 条，超出丢最旧（`git log -p baseline.json` 是兜底）。\n\n**验收标准**：发布前 `npm run audit:interaction:gate` 必须 PASS；若不 PASS，逐条判读 diff 后才可 `--update-baseline --reason=\"…\"`，理由要能让下一个人看懂这些降级为什么可以接受。",
-      "detail": "为什么不把它做成硬门禁（挂 pre-commit）：8~9 分钟 + 需要真实显示器的测试挂在提交前，人一定会用 `--no-verify` 绕过，那比没有门禁更糟（门禁变装饰）。放发布前是当前能做到的折中。\n\n三条已实测的边界：\n① 出网闸要两层 —— `context.route` 单独用**不足以**保证「没出网」，因为 Playwright 对新开标签页的接管有时间差（2026-11-25 实测到反例）；真正管用的是 `--host-resolver-rules=MAP * ~NOTFOUND`（DNS 阶段失败）。\n② 元素键含「元素名」，改选择器或文案会显示成「消失 + 新增」。那是提醒人看一眼，不是 bug —— 静默对齐两份 224 行 JSON 才是更坏的选择。\n③ 收编拦的是「放宽」，不是「变化」：基线改差而实际跑好时 diff 报 `变好`，不要求理由（实测过）。逼人给纯同步/纯改善写理由只会训练出敷衍的两字占位。"
+      "fix": "已做：\n1. `walkthrough-interaction-full.mjs`（`--inventory` 只枚举 / `--page=` 单页）挂在 `npm run audit:interaction` / `:gate` / `:baseline` 三档；\n2. 跨轮基线 `baseline.json`（224 条）：默认跑完打印 diff，`--gate` 在「变差 / 元素从基线消失 / 新增元素非 ok / 没有基线」时退出码 1，`--update-baseline` 收编且只覆盖本次跑过的状态；\n3. 判据抽成 `interaction-baseline.mjs`（`diffBaseline` / `gateViolations` / `relaxationReasons` / `planBaselineUpdate` / `describeBaselineMeta`），配 **20 条单测**覆盖「新增 / 消失 / 变差 / 变好 / 单页作用域 / 无基线 / 未知等级 / 理由长度边界 / history 截断 / 旧格式基线」——这段逻辑决定要不要拦发布，埋在 1100 行浏览器脚本里就只能靠真跑 9 分钟验，而它失效的症状恰恰是**门禁变绿**；\n4. **收编审批痕迹**：会放宽现状（有变差 / 新增非 ok / 元素消失）时 `--update-baseline` 必须带 `--reason`（≥ 8 字），否则拒绝且**一个字节都不写**；`by` / `git_head` / `reason` / `accepted_non_ok` / `history`（上限 20 条）写进 `baseline.json` 的 `meta`，`--gate` 与收编后都会打印一遍（写进 JSON 没人看等于没写）。端到端验过：注入幽灵元素 → 无理由收编 → 退出码 1、sha 前后一致、无「已收编」输出。\n\n未做：\n1. 没进 `test:all`；跑几次、什么时候跑仍未定（当前建议：发布前 `--gate`）；\n2. ~~`blind` 项的具体原因仍靠人读~~ —— **本轮已解决**：4 条 `blind` 清零，补的是真实信号（`refreshBtn` 的收尾文案带完成时刻、`createBtn` 重复点击时提示「已在新建表单中」），不是放宽判据。详见回执 §5；\n3. `meta.history` 上限 20 条，超出丢最旧（`git log -p baseline.json` 是兜底）。\n\n**验收标准**：发布前 `npm run audit:interaction:gate` 必须 PASS；若不 PASS，逐条判读 diff 后才可 `--update-baseline --reason=\"…\"`，理由要能让下一个人看懂这些降级为什么可以接受。",
+      "detail": "为什么不把它做成硬门禁（挂 pre-commit）：8~9 分钟 + 需要真实显示器的测试挂在提交前，人一定会用 `--no-verify` 绕过，那比没有门禁更糟（门禁变装饰）。放发布前是当前能做到的折中。\n\n三条已实测的边界：\n① 出网闸要两层 —— `context.route` 单独用**不足以**保证「没出网」，因为 Playwright 对新开标签页的接管有时间差（2026-11-25 实测到反例）；真正管用的是 `--host-resolver-rules=MAP * ~NOTFOUND`（DNS 阶段失败）。\n② 元素键含「元素名」，改选择器或文案会显示成「消失 + 新增」。那是提醒人看一眼，不是 bug —— 静默对齐两份 224 行 JSON 才是更坏的选择。\n③ 收编拦的是「放宽」，不是「变化」：基线改差而实际跑好时 diff 报 `变好`，不要求理由（实测过）。逼人给纯同步/纯改善写理由只会训练出敷衍的两字占位。\n\n④ 「给 blind 加信号」这条路的自欺边界（2026-11-25 实测补充）：给按钮加 `data-*` 属性只能落到「只有 DOM 结构变更」那档（warn），到不了 ok —— 因为属性只有测试看得见，而状态栏文案是快照里的实义字段、也是用户真的会看的地方。真正的红线是「信号必须由工作真的完成才产生」，否则只是把 blind 换成假的 ok，比 blind 更糟。"
+    },
+    {
+      "id": "N199",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "风格编辑器里「+ 创建新风格」会**静默清空**已填写的未保存内容 —— 同一个「离开/重来」的决定，backBtn 会问一句，这里不问",
+      "reader": "改风格编辑器交互的人；以及任何认为「新建按钮不涉及数据删除」的人。",
+      "where": [
+        "chrome-extension/public/style-editor.js（`openEditor(null)` + `createBtn` 的 click 绑定）",
+        "对照物：同文件 `backBtn` 的 `if (formDirty && !confirm(...)) return;`"
+      ],
+      "impact": "在新建表单里填了几个字段（名称/前缀/后缀/tone），再点一次「+ 创建新风格」（很常见的误点，因为它看起来像「再来一个」），`openEditor(null)` 会无条件 `clearForm()`：内容直接消失，没有确认、没有撤销、没有提示。\n\n同一个「丢掉未保存改动」的后果，`backBtn` 是**会问**的（`有未保存的修改，确定离开？`）。两个出口两套后果，用户只会记住被骗的那一次。\n\n这条是本轮做「给 blind 按钮加可观察信号」时**顺出来的**：本来只想加一句「已在新建表单中」的提示，写下去才发现有内容时那句话是在说谎 —— 内容刚被删掉，却说「可直接填写」。",
+      "fix": "`openEditor(null)` 里在改写 `currentEditingStyle` **之前**判断 `alreadyNew`（面板已 active 且当前不在编辑任何风格）；若 `alreadyNew && formDirty`，先 `confirm('当前表单有未保存的内容，重新开始会丢弃它。确定吗？')`，用户取消则整个函数 return（连 `formDirty` 都不清）。\n\n收尾提示按三种情况分别说对：确认丢弃 → 「已清空未保存的内容，重新开始」；本来空着重复点 → 「已在新建表单中，可直接填写」；首次从列表进入 → 不提示（面板展开+表单复位已经是明显变化）。\n\n顺带做了两件小事：新建时 `styleName.focus()`（用户刚点「创建新风格」，下一步就是打字）；重复点时的提示落进 `#toast`，这也是把它从交互测试的 `blind` 抬到 `ok` 的真实信号（见 N198）。",
+      "detail": "为什么 `formDirty` 可信：它只由 `styleForm` 的 `input`/`change` 事件（capture）置真，`openEditor` 填充与 `clearForm()` 的程序化赋值都不触发 —— 所以它精确表示「用户动过手」。\n\n为什么不直接用「有值就确认」：值可能来自「编辑已有风格」时的回填，那不是用户的未保存改动。用 `formDirty` 才不会在只读查看时白问一句。\n\n实测（2026-11-25，UTC）：修复后四页全量 `blind=0 / gap=0`，`styleEditor/新建表单 :: createBtn` 由 `blind → ok`（变化：页面文本长度/状态文案）。"
+    },
+    {
+      "id": "N200",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "profile-lock 把「profile 父目录不存在（ENOENT）」报成「拒绝并发开 … 持有者：null」—— 而它给的下一步 `PROFILE_LOCK_FORCE=1` 恰好在真并发时最危险",
+      "reader": "跑 real-machine 门禁（`gate:ax` / `gate:a11y` / `gate:geometry` …）时看到「拒绝并发开」的人；尤其是在 `/tmp` 被系统清理过之后。",
+      "where": [
+        "chrome-extension/tests/real-machine/profile-lock.mjs（`acquireProfileLock` 里 `mkdirSync(lockDir)` 之前）",
+        "chrome-extension/tests/real-machine/profile-lock.test.mjs"
+      ],
+      "impact": "`lockDir = join(profilePath, LOCK_DIR_NAME)`，而 `mkdirSync(lockDir)` 不带 `recursive`。`/tmp` 被系统清理或首次运行时 `profilePath` 还不存在（Playwright 是启动时才建它）⇒ ENOENT ⇒ 返回的理由是「创建锁目录失败：No such file or directory」，上层打印成\n\n```\n[profile-lock] 拒绝并发开 /tmp/ai-collab-ax-profile\n  持有者：null\n  ⇒ … 确认它已死可用 PROFILE_LOCK_FORCE=1 接管陈旧锁。\n```\n\n两个后果叠在一起最糟：① 读者以为「有别的实例在跑」，去查进程、查半天查不到；② 那句「持有者：null」看起来像「锁坏了」，照着提示 `PROFILE_LOCK_FORCE=1` —— 万一真是并发，强制接管会让两份 profile 互抹 cookie，正是 N71 要防的事。\n\n实测 2026-11-25：`/tmp` 被清过一次后，`gate:ax` 与 `gate:a11y` 连续两条门禁都以这条假故障退出（退出码 3），而代码一行没改。",
+      "fix": "在 `mkdirSync(lockDir)` 之前单独 `try { mkdirSync(profilePath, { recursive: true }) } catch {}`：父目录不存在就建出来，让下面那句 `mkdirSync(lockDir)` 只表达「原子抢锁」这一件事。预建**单独 try**，不能吞掉后续的错误语义 —— 否则 EEXIST 会混进「锁已被持有」分支（那是「有人占着」的意思，不是「目录建不出来」）。\n\n单测新增一条：profile 目录尚不存在时 `acquired === true` 且 `reason === null`，并断言理由里**不出现**「创建锁目录失败」；同一 profile 的第二次抢锁仍必须失败（预建目录不能顺手削弱互斥）。\n\n验证：删掉 `/tmp/ai-collab-axe-profile` 后直接跑 `gate:a11y`，门禁自建目录并通过（退出码 0），不再需要事先 `mkdir`。",
+      "detail": "为什么之前没暴露：交互测试脚本 `walkthrough-interaction-full.mjs` 自己在启动前预建了 profile 与锁目录（那段注释写着「不预建会报 `创建锁目录失败`」）—— 它绕过了这个坑，于是缺陷只在**其它**用 `acquireProfileLock` 的门禁上发作。绕过 bug 的地方越多，bug 越像「环境问题」。\n\n反过来看，这条也是「错误信息把人引向危险操作」的一个样本：当提示里同时出现「持有者：null」和 `FORCE=1` 时，人几乎一定会选后者。"
     }
   ]
 }

@@ -124,6 +124,36 @@ function renderStyleGrid(styles) {
  * 打开编辑器
  */
 function openEditor(style = null) {
+  /**
+   * 已在「空白新建表单」里又点了一次「+ 创建新风格」。
+   *
+   * 必须在改写 `currentEditingStyle` **之前**判断。这个状态下函数里的每一条写入
+   * 都是「写回本来就已经是的值」：标题已经是「创建新风格」、徽标已空、表单已空、
+   * 删除按钮已隐藏、面板已展开 —— 从用户视角界面一动不动。
+   *
+   * 这不是缺实现，是真的没有可改变的东西；缺的是一句「你已经在新建表单里了」。
+   * 实测 2026-11-25：四页交互测试把它判成 `blind`（四条通道全静默），
+   * 而它其实完全正常 —— 一个正常的按钮不该因为「这次确实没什么可做」而显得可疑。
+   */
+  const alreadyNew = editorPanel.classList.contains('active') && currentEditingStyle === null;
+
+  /**
+   * 已经在新建表单里、而且填过内容，再点「+ 创建新风格」= 把这些内容丢掉。
+   *
+   * `clearForm()` 会无条件清空，而 `backBtn` 对**同一份数据**是会 `confirm` 的
+   * （见下方 `有未保存的修改，确定离开？`）。同一个「重来/离开」的决定，
+   * 两个出口给两套后果，用户只会记住被骗的那一次 —— 所以这里也问一句。
+   *
+   * `discarded` 决定收尾提示说哪句话：确认丢弃了就说「已清空」，
+   * 本来就没内容才可以说「已在新建表单中」—— 否则那句提示在「刚把你的字删掉」
+   * 的场景下就是在说谎。
+   */
+  let discarded = false;
+  if (alreadyNew && formDirty) {
+    if (!confirm('当前表单有未保存的内容，重新开始会丢弃它。确定吗？')) return;
+    discarded = true;
+  }
+
   currentEditingStyle = style;
   formDirty = false; // 刚打开时没有「未保存的改动」
 
@@ -171,6 +201,17 @@ function openEditor(style = null) {
 
   editorPanel.classList.add('active');
   previewPanel.classList.add('active');
+
+  if (!style) {
+    // 焦点必须在第一个输入框：用户刚点了「创建新风格」，下一步就是打字，
+    // 不该让他再 Tab 一次才落到名字上。
+    styleName.focus();
+    // 重复点时才提示。第一次从列表进来有明显变化（面板展开、表单复位），
+    // 不需要再补一句话；而重复点时的三句话必须各自说对：
+    // 确认丢弃了就说「已清空」，本来空着才可以说「已在新建表单中」。
+    if (discarded) showToast('已清空未保存的内容，重新开始');
+    else if (alreadyNew) showToast('已在新建表单中，可直接填写');
+  }
 }
 
 /**

@@ -7,13 +7,15 @@
 - 判据：`chrome-extension/tests/real-machine/interaction-baseline.mjs`（跨轮 diff/gate + 收编审批，20 条单测）
 - 入口：`npm run audit:interaction`（只枚举 `:inventory`、发布前门禁 `:gate`、收编基线 `:baseline`）
 - 证据：`collaboration/results/real-machine-runs/evidence/ui-interaction-full/{inventory,result,baseline}.json` + `shots/`
-- 台账：N197 **closed**（P1，本轮发现并修复）、N198 **open**（P2，缺常驻门禁）
+- 台账：N197 **closed**（P1，表单误提交）、N199 **closed**（P2，新建静默清空）、N200 **closed**（P2，门禁假故障）；N198 **open**（P2，缺常驻门禁）
 
 ## 1. 一句话结论
 
 四个页面、**14 个状态**、**224 个元素条目 / 89 个唯一选择器**，逐个真按/真输入：
-**ok 222 · warn 8 · blind 4 · gap 0**，页面 JS 报错 **0**，出网请求 **0**，全量耗时 **8m49s**。
-抓到 **1 个 P1 级缺陷**（「+ 添加步骤」会提交整个表单，把 Pack 悄悄存了并关掉编辑器），已修 + 加了源码级守卫。
+**ok 226 · warn 8 · blind 0 · gap 0**，页面 JS 报错 **0**，出网请求 **0**，全量耗时 **8m45s**。
+抓到 **2 个 P1/P2 级缺陷**：「+ 添加步骤」会提交整个表单把 Pack 悄悄存了（N197，已修），
+「+ 创建新风格」会静默清空未保存内容（N199，已修）；另修掉一个会把排障引向危险操作的门禁假故障（N200）。
+**`blind` 从 4 条清零**：给两个幂等按钮补的是**真实信号**（刷新完成时刻 / 「已在新建表单中」），不是为测试打的戳——见 §5。
 并补上了**跨轮基线**：`--gate` 判的是「比上一轮有没有变差」，本轮 `新增 0 · 消失 0 · 变差 0 · 变好 0` → PASS。
 收编放宽带 `--reason` 硬校验——把更差的现状拍成新基线，必须留下「谁、何时、为什么」，否则门禁只是把现状拍了张照。
 
@@ -32,7 +34,7 @@
 
 **状态也包含数据**：`settings/去重已武装` 需要 storage 里真的有一份同 `pack_id` 的重复 Pack 才会出现「确认清理」按钮。所以种子数据分两种变体（`clean` / `dup`），一次只变一个变量 —— 否则「初始态」会莫名其妙多出一组按钮，截图和断言都对不上。
 
-## 3. 抓到的缺陷（N197，P1）
+## 3. 抓到的缺陷（N197 P1 / N199 P2）
 
 **现象**：pack-editor 的「+ 添加步骤」在 `<form id="packForm">` 内，但没写 `type`，浏览器按 **submit** 处理。
 
@@ -50,6 +52,21 @@ storage：1 个 Pack → 2 个（多出 diag-addstep-pack）
 
 **已做**：补 `type="button"`；新增 `tests/form-button-type.test.mjs` 扫描四页 HTML（form 内 button 必须显式 type），并带扫描器自检与「不吃注释里的示例标签」两条反例。
 
+### 3.1 N199（P2）：「+ 创建新风格」会静默清空未保存内容
+
+**它不是被"找"出来的，是做 §5 时顺出来的。** 本来只想给这个 `blind` 按钮补一句「已在新建表单中」的提示，写完才意识到：如果用户已经填了内容，这句话就是**在说谎**——因为 `openEditor(null)` 第一件事是 `clearForm()`，内容已经没了。
+
+| 场景 | 修复前 | 修复后 |
+|---|---|---|
+| 在新表单里填了几个字段，再点「+ 创建新风格」 | 内容**直接消失**，无确认、无撤销、无提示 | 先 `confirm('当前表单有未保存的内容，重新开始会丢弃它。确定吗？')`；取消则整个函数 return（连 `formDirty` 都不清） |
+| 确认丢弃 | 无提示 | 「已清空未保存的内容，重新开始」 |
+| 表单本来空着，重复点 | 无任何反馈 | 「已在新建表单中，可直接填写」+ 焦点进第一个输入框 |
+| 首次从列表进入新建 | 面板展开（有变化） | 不额外提示（已有明显变化） |
+
+**为什么这是真缺陷而不是「设计如此」**：同一个「丢掉未保存改动」的后果，`backBtn` 是**会问**的（`有未保存的修改，确定离开？`）。两个出口给两套后果，用户只会记住被骗的那一次。而「+ 创建新风格」看起来像「再来一个」，是很容易误点的形状。
+
+判据用的是 `formDirty`：它只由 `styleForm` 的 `input`/`change` 事件（capture）置真，程序化赋值不触发 ⇒ 精确表示「用户动过手」，不会在只读查看时白问一句。
+
 ## 4. 8 个 warn：全部可解释，不是缺陷
 
 | 项 | 次数 | 判读 |
@@ -60,16 +77,48 @@ storage：1 个 Pack → 2 个（多出 diag-addstep-pack）
 
 禁用项不是「点了没反应」，是**本来就不让点**。脚本会把页面自己给出的 `.action-hint` 抓下来写进报告 —— N120 当初特意做了可见解释，测试就该把它读出来，否则报告里只剩「disabled」三个字，看的人分不清是设计还是 bug。
 
-## 5. 4 个 blind：判不了，但知道为什么
+## 5. `blind` 已清零：4 条本来是**两种**不同的病，不能用同一种药
 
-| 项 | 次数 | 为什么判不了 |
+上一版这份回执把 4 条 `blind` 归成一句「幂等动作，没有可变化的东西」。这一版给它们加信号后才发现**这个归并是错的**——它们病根不同，解法也不同：
+
+| 项 | 次数 | 真实成因 | 解法 |
+|---|---|---|---|
+| `popup` 的 `refreshBtn` | 3 | **真的缺信号**：它直接 `chrome.storage.local.get('packs')` 再重绘，不发消息；数据没变时重绘结果与点击前逐字节相同。收尾文案是恒定的「就绪」，所以连状态栏都不变 | 收尾文案带上**完成时刻**（`就绪 · 刷新于 14:23:05`），三个分支 + 失败分支都带 |
+| `styleEditor` 的 `createBtn` | 1 | **不是缺信号，是这次确实没有可做的事**：新建表单已打开，标题、徽标、表单、删除按钮的每一次写入都是「写回本来就是的值」 | 重复点时给一句实话「已在新建表单中，可直接填写」；顺带把焦点送进第一个输入框 |
+
+改完的效果（同一份代码，两次独立全量跑数字一致）：
+
+```
+[diff] 对比基线 2026-11-25T14:07:10.274Z：新增 0 · 消失 0 · 变差 0 · 变好 4
+   ↑ popup/初始 :: refreshBtn — blind → ok
+   ↑ popup/多平台展开 :: refreshBtn — blind → ok
+   ↑ popup/Studio展开 :: refreshBtn — blind → ok
+   ↑ styleEditor/新建表单 :: createBtn — blind → ok
+[summary] ok=226 warn=8 blind=0 gap=0
+```
+
+`createBtn` 这一条**顺出来一个真缺陷**（N199）：既然要认真处理「重复点新建」这个动作，就得看 `clearForm()` 会不会丢东西——会。用户在新表单里填了几个字段再点一次「+ 创建新风格」（它看起来像「再来一个」，很容易误点），内容直接消失，无确认、无撤销、无提示。而 `backBtn` 对**同一份数据**是会 `confirm` 的。已补确认，并把提示按三种情况分别说对：确认丢弃 → 「已清空未保存的内容，重新开始」；本来空着 → 「已在新建表单中」；首次进入 → 不提示（面板展开本身就是明显变化）。
+
+### 5.1 为什么不用「给按钮加 `data-refresh-at` 属性」
+
+这是最省事的做法，也是我最先想到的，但它到不了 `ok`——**不是判据太严，是它本身信息量不够**：
+
+| 信号载体 | 落到哪一档 | 为什么 |
 |---|---|---|
-| `popup` 的 `refreshBtn` | 3 | 它直接 `chrome.storage.local.get('packs')` 再重绘（不发消息）。数据没变时重绘结果与没点**完全相同**。已选中 Pack 的两个状态下它 ok（状态文案被重置），说明按钮本身是好的 |
-| `styleEditor` 的 `createBtn` | 1 | 新建表单已经打开，再点一次「新建」是重复打开同一个表单 |
+| 改 `data-refresh-at` 属性 | **warn**（「只有 DOM 结构变更」） | 属性只有测试看得见，快照里没有一个字段因它而变。判据判的是「有**可观察**副作用」，而 DOM 属性变化只证明「动了」，不证明「做成了什么」 |
+| 改 `#status` 文案 | **ok** | 状态栏是快照里的实义字段，也是**用户真的会看的地方** |
 
-这两个都属于「**幂等动作，没有可变化的东西**」，不是缺陷。脚本没有把它们记成 `gap` —— 见 §6.6。
+两者的差别不是等级游戏。加属性的版本会让报告写「只有 DOM 结构变更」——这句话对本次改动是准确的，但用户点完刷新仍然面对一个静止的界面，问题一点没解决。加文案的版本顺手把那句「观察项」也消掉了。
 
-顺带一条**观察项**（不进 warn）：`refreshBtn` 在没有数据变化时**没有任何反馈**（无 spinner、无「已是最新」提示）。按钮是好的，但用户点完看不出有没有生效。
+### 5.2 但「加信号」很容易滑成自欺，所以定了一条硬线
+
+**信号必须由真实工作产生，不能是点击瞬间无条件打的一个戳。** 这条线怎么守：
+
+- `refreshStamp()` 在 `loadPacks()` 里**先取值、后使用**，但只在三个成功收尾分支与 `catch` 里写。storage 读失败 → 写「加载失败 + 时刻」；按钮没被点到 → 一个字都不写。所以「文案变了」等价于「这次刷新真的跑完了」。
+- `createBtn` 的提示只在 `alreadyNew`（面板已 active **且** 当前不在编辑任何风格）时弹。它不是说「我响应了」，而是说「你已经在你要去的地方了」。
+- 反过来，如果只是为了让测试变绿而加一个无意义的计数器，那就是把 `blind` 换成**假的 `ok`**——比 `blind` 更糟：`blind` 至少诚实地告诉你「我不知道」，假 `ok` 会让你以为已经验证过了。这也是为什么下面这条没做：给 `createBtn` 加「第 N 次新建」计数能让它每轮都变，但那只是给测试造了一个只对测试有意义的状态。
+
+顺带一条仍在的观察项（不进 warn）：`refreshBtn` 现在会显示「刷新于 HH:MM:SS」，但没有 spinner —— 数据量大时用户仍有一小段「不知道在不在转」的时间。真正的修法是 loading 态，属另一件事。
 
 ## 6. 测量方法本身修了什么（这一节比上面的结论更重要）
 
@@ -186,7 +235,7 @@ await page.locator(el.sel).first().evaluate(...)
 - **`meta` 里三层都留时间**：顶层 `at`（给 diff 对比用）、`meta.at`（给打印用）、`history[0].at`（逐次追溯）。少了 `meta.at` 就会打印出「收编于 ?」——一条说不出时间的审批记录等于没有记录。
 - **门禁每次都把它念一遍**。写进 JSON 但没人看等于没写，所以 `--gate` 与收编后都会打印 `describeBaselineMeta`：谁、何时、什么 commit、为什么、接受了多少条 non-ok。旧格式（没有 `meta`）会明说「这份基线没有审批记录」，不静默放过。
 
-真实基线打印出来的样子：
+真实基线打印出来的样子（**第一次**收编时，那时还有 12 条非 ok；现在是 8 条，见 §10）：
 
 ```
 [baseline] 收编于 2026-11-25T14:07:10.274Z by AI-Collab Auditor（f805445）
@@ -213,7 +262,7 @@ await page.locator(el.sel).first().evaluate(...)
 | 破坏性动作的**后果** | 清空历史 / 清理重复允许真的执行（那才是它的真实行为），跑完立刻 reseed 复位。因此验的是「点了会不会真的删」，不验「删完 storage 是否长期一致」（那属 SW 单测与 e2e） |
 | 输入框的字段级校验 | 只填一段固定样本，不针对每个字段设计非法值。字段级校验属单测；这里只回答「这个框能不能输入、输完页面有没有反应」 |
 
-已知开销：全量 8m49s，其中交互动作本身占绝大多数。原先 `backBtn` 每条 31s 的假等待已消掉（真因见 §6.9，**不是** `page.close()`）。若要再压，下一步该看的是「每元素都全页快照 + 全 DOM 序列化」这一步的重复成本，而不是点按本身。
+已知开销：全量 8m45s，其中交互动作本身占绝大多数。原先 `backBtn` 每条 31s 的假等待已消掉（真因见 §6.9，**不是** `page.close()`）。若要再压，下一步该看的是「每元素都全页快照 + 全 DOM 序列化」这一步的重复成本，而不是点按本身。
 
 ## 9. 执行命令
 
@@ -228,22 +277,30 @@ node tests/real-machine/walkthrough-interaction-full.mjs --page=popup
 node tests/real-machine/walkthrough-interaction-full.mjs --page=packEditor
 node tests/real-machine/walkthrough-interaction-full.mjs --page=styleEditor
 
-# ② 修复 N197 后重建 dist
+# ② 修产品代码后重建 dist（每改 public/*.js 都要，dist-freshness 会拦）
 cd chrome-extension && npm run build
 
-# ③ 最终证据（四页全量，不带 --page）
+# ③ 单页先验证改动生效（省 7 分钟）
+node tests/real-machine/walkthrough-interaction-full.mjs --page=popup        # 期望 refreshBtn ×3 blind→ok
+node tests/real-machine/walkthrough-interaction-full.mjs --page=styleEditor   # 期望 createBtn blind→ok
+
+# ④ 最终证据（四页全量，不带 --page）
 node tests/real-machine/walkthrough-interaction-full.mjs
 
-# ④ 收编跨轮基线（会放宽现状时必须带理由），然后跑门禁验证
+# ⑤ 收编跨轮基线（会放宽现状时必须带理由），然后跑门禁验证
 node tests/real-machine/walkthrough-interaction-full.mjs --update-baseline \
-  --reason="首次收编（N197 修复后）：12 条非 ok 已逐条判读，均非缺陷，明细见回执 §4/§5" \
+  --reason="把 4 条 blind 判成 ok：refreshBtn 的收尾文案带上完成时刻（popup 三态），createBtn 重复点击时提示「已在新建表单中」。两者都是真实信号，不是为测试打的戳" \
   --by="AI-Collab Auditor"
 node tests/real-machine/walkthrough-interaction-full.mjs --gate
 
-# ⑤ 单测与 lint
+# ⑥ 改动碰到 DOM 文案/焦点 ⇒ 三道门禁必须过
+npm run gate:ax && npm run gate:a11y && npm run gate:geometry
+
+# ⑦ 单测与 lint
 node --test tests/form-button-type.test.mjs
 node --test tests/real-machine/style-api-stub.test.mjs
 node --test tests/real-machine/interaction-baseline.test.mjs
+node --test tests/real-machine/profile-lock.test.mjs
 npm test
 npm run lint
 ```
@@ -256,7 +313,7 @@ npm run audit:interaction:inventory            # 只枚举，不交互（约 1 �
 npm run audit:interaction:gate                 # 相对基线门禁（发布前跑这个，会先念一遍审批痕迹）
 npm run audit:interaction:baseline             # 纯同步收编（全 ok 时可用；会放宽时这条会被拒绝）
 # 会放宽时必须带理由 —— 经 npm 转参要加 `--`，否则 npm 会把参数吃掉：
-npm run audit:interaction:baseline -- --reason="这轮把执行按钮改成异步，失败态暂时没有可观察信号，已开 N199"
+npm run audit:interaction:baseline -- --reason="这轮把执行按钮改成异步，失败态暂时没有可观察信号，已开 N201 跟踪"
 node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单页
 ```
 
@@ -268,22 +325,29 @@ node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单
 
 | 验收项 | 真实输出 | 结论 |
 |---|---|---|
-| 四页全量交互 | `[summary] 状态 14 个 · 元素条目 224 个（唯一选择器 89）` / `[summary] ok=222 warn=8 blind=4 gap=0` | 通过 |
+| 四页全量交互 | `[summary] 状态 14 个 · 元素条目 224 个（唯一选择器 89）` / `[summary] ok=226 warn=8 blind=0 gap=0` | 通过（两次独立全量数字一致） |
 | 页面 JS 报错 | `result.json` 的 `consoleErrors` 长度 = **0** | 通过（上一轮 settings 单页 4 条，真因是桩没挂 context，已修） |
 | 出网请求 | `result.json` 的 `outboundAttempts` 长度 = **0** | 通过（上一轮 101 条，见 §6.7） |
 | N197 修复前 | 「点『+ 添加步骤』后 storage 从 1 个 Pack 变 2 个、编辑器关闭、步骤没加上」 | 复现成立 |
 | N197 修复后 | `addStepBtn — 变化：页面文本长度/步骤行数/状态文案/表单值`（4 个状态全部 ok，不再提交表单） | 通过 |
 | 守卫测试 | `node --test tests/form-button-type.test.mjs` → `# pass 3 / # fail 0` | 通过 |
 | 桩重构 | `node --test tests/real-machine/style-api-stub.test.mjs` → `# pass 9 / # fail 0` | 通过（四条既有调用方签名未变） |
-| 全量单测 | `npm test` → `# tests 1220 / # pass 1220 / # fail 0`（105 个用例文件） | 通过 |
-| 跨轮门禁 | `--gate` → `[diff] 对比基线 …：新增 0 · 消失 0 · 变差 0 · 变好 0` / `[gate] PASS` | 通过 |
+| 全量单测 | `npm test` → `# tests 1221 / # pass 1221 / # fail 0`（105 个用例文件） | 通过 |
+| 跨轮门禁 | `--gate` → `[diff] 对比基线 2026-11-25T23:28:20.334Z：新增 0 · 消失 0 · 变差 0 · 变好 0` / `[gate] PASS：与基线相比没有变差` | 通过（收编后第三次独立全量） |
+| **blind 清零** | `[diff]：变好 4` → `↑ refreshBtn ×3 / createBtn ×1 — blind → ok`，`blind=0` | 通过（§5） |
+| **信号是真信号** | `refreshBtn` 判 ok 的依据是 `变化：状态文案`（`就绪 · 刷新于 14:23:05`），不是「只发生 DOM 结构变更」那档 warn —— 后者正是「加 data 属性」方案会落到的档位（§5.1） | 通过 |
+| N199 修复 | `openEditor(null)` 在 `alreadyNew && formDirty` 时 `confirm`；三种收尾提示按是否丢内容分别说对 | 通过 |
+| N200 修复 | 删掉 `/tmp/ai-collab-axe-profile` 后直接跑 `gate:a11y` → 自建目录、`exit=0`；单测 `profile-lock.test.mjs` → `# pass 20 / # fail 0`（含「profile 不存在 ≠ 并发冲突」1 条新增） | 通过 |
 | 门禁 FAIL 分支 | 真实数据篡改验证：`ok→gap` → `["1 项变差"]`；删一条 → `["1 项从基线里消失…"]`；无基线 → `["没有基线可比…"]` | 三条都按预期拦下 |
 | 基线判据单测 | `node --test tests/real-machine/interaction-baseline.test.mjs` → `# pass 20 / # fail 0`（10 条 diff/gate + 10 条收编审批） | 通过 |
 | 收编审批：拒绝分支 | 往基线注入一条幽灵元素（`settings/初始 :: ghostBtnForGateTest`）再跑 `--page=settings --update-baseline`（无理由）→ `[diff] 消失 1` → `[baseline] 拒绝收编：本次收编会放宽现状（1 项从基线消失），必须带 --reason="<至少 8 字>"`，`REAL_EXIT_CODE=1`，输出里无「已收编」，前后 sha 一致 `3900e5d3…` | 通过（**零写入**成立） |
 | 收编审批：变好不拦 | 反向篡改（基线 `ok→gap`，实际跑出 ok）→ `[diff] 变好 1` → 不需要理由，按纯同步收编 | 通过（拦的是放宽，不是变化本身） |
-| 收编审批：通过分支 | 带 60 字理由全量收编 → `[baseline] 已收编：…（224 条元素记录）` + `收编于 2026-11-25T14:07:10.274Z by AI-Collab Auditor（f805445）` + `本轮接受的非 ok：12 条（warn 8 · blind 4）` | 通过 |
+| 收编审批：通过分支 | 第二次收编（4 条 blind→ok，属纯改善、按规则不需理由，但仍写了 130 字记录因果）→ `[baseline] 已收编：…（224 条元素记录）` + `收编于 2026-11-25T23:28:20.334Z by AI-Collab Auditor（68812b1）` + `本轮接受的非 ok：8 条（warn 8）` | 通过（接受的非 ok 由 12 降到 8） |
 | 收编审批：旧格式基线 | `describeBaselineMeta(undefined)` → `[baseline] ⚠️ 这份基线没有审批记录（旧格式）…建议收编一次补齐` | 通过（不静默放过） |
-| 全量耗时 | 10m45s → **8m49s**（`backBtn` 的 30s×4 假等待已消除） | 改善 |
+| 全量耗时 | 10m45s → **8m45s**（`backBtn` 的 30s×4 假等待已消除） | 改善 |
+| AX 树门禁 | `npm run gate:ax` → 四页 `拦截 0 · 提示 0`，可操作元素 6/6、16/16、10/10、12/12 有名 | 通过（状态栏文案变长、新建后焦点转移都没破坏朗读稿） |
+| a11y 门禁 | `npm run gate:a11y` → 四页 `违规 0（阻断级 0）`，`exit=0` | 通过 |
+| 几何门禁 | `npm run gate:geometry` → 全页 `OK`，`结论：PASS（0 条）` | 通过（`就绪 · 刷新于 HH:MM:SS` 没有撑坏 400px 弹窗布局） |
 | lint | `npm run lint` → 无输出 | 通过 |
 
 元素覆盖分布（`inventory.json`）：
@@ -295,15 +359,17 @@ pack-editor  9 / 20 / 28 / 21
 style-editor 4 / 12
 ```
 
-### 逐条判读（非 ok 的 12 条）
+### 逐条判读（非 ok 的 **8** 条，全是 warn）
 
-8 条 `warn`：4 条「点击前就已是目标态（幂等）」+ 4 条「按钮 disabled 且页面自带解释文案」。
-4 条 `blind`：3 条 `refreshBtn`（直接读 storage 再重绘，数据没变时重绘结果相同）+ 1 条 `createBtn`（表单已打开，重复打开同一个表单）。
-`gap` 为 0 —— 本轮**没有**任何「有明确负面证据」的项。
+4 条「点击前就已是目标态（幂等）」+ 4 条「按钮 disabled 且页面自带解释文案」。
+`blind` 与 `gap` 都是 0 —— 前者本轮补上真实信号后清零（§5），后者从未出现过「有明确负面证据」的项。
+
+上一版还有 3 条 `refreshBtn` 与 1 条 `createBtn` 是 `blind`，它们在「我们也不知道」这一档待了两轮；本轮证明其中 3 条是**真缺信号**、1 条是**真没可做的事**，两种病两种药。
 
 ## 11. 风险
 
-1. **`blind` 的残余盲区**：已经有基线了，所以「从 ok 变 blind」会被拦（这类最有价值）。但「一直是 blind」看不出来——`refreshBtn` / `createBtn` 本轮判为幂等，若哪天它们真空转了，判据仍只会说 `blind→blind`，不报。→ 已记 N198；要彻底解决得给这两条加可观察信号（改产品代码），不是加强判据能办到的。
+1. **`blind` 清零 ≠ 以后不会有**：本轮是给两条幂等动作补了真实信号，不是把判据放宽。将来新增控件若四条通道全静默，仍会被诚实地标成 `blind` —— 那时该做的是同样的事：问「它是真的没可做的事（补一句实话），还是真的缺信号（补一个由工作产生的痕迹）」。**不要把它改成 warn 或 ok**。
+2. **「加信号」这条路的自欺风险**：它离「为了让测试变绿而加一个无意义的计数器」只有一步。判据是「这个信号是不是只在工作真的完成后才出现」——`refreshBtn` 的时刻写在 storage 读完并重绘之后，`createBtn` 的提示只在判定已在新表单时弹。若要新增类似信号，先回答这个问题（§5.2）。
 2. **单页跑会覆盖 `result.json`**：四页全量的证据只保留最后一次不带 `--page` 的运行。要长期留档需另存。
 3. **基线收编的约束在脚本里，不在权限系统里**：`--reason` 是硬校验（少于 8 字直接拒绝、拒绝时零写入），但能跑这个脚本的人仍然可以自己写一句敷衍的理由。真正的把关仍是「审 diff」——机制只保证「想放宽必须留下可追责的话」，保证不了那句话是实话。
 4. **出网闸依赖 Chromium 启动参数**：`--host-resolver-rules=MAP * ~NOTFOUND` 是本轮新增的**硬**边界；若某天换浏览器内核或 Playwright 改行为，这条要重验（`outboundAttempts=0` 是它的观测指标，不是 0 就说明闸没生效）。
@@ -312,22 +378,30 @@ style-editor 4 / 12
 
 ## 12. 回滚
 
-- 产品代码改动只有 1 行属性：`chrome-extension/public/pack-editor.html` 的 `addStepBtn` 补 `type="button"`。回滚 = 删掉这 7 个字符，然后 `npm run build`。回滚后 N197 复现（点「加步骤」会保存并关闭编辑器），因此**不建议**单独回滚这一行。
+- 产品代码改动三处：
+  1. `public/pack-editor.html` 的 `addStepBtn` 补 `type="button"`（7 个字符，回滚后 N197 复现）；
+  2. `public/popup.js` 的 `loadPacks()` 收尾文案带完成时刻 + 新增 `refreshStamp()`（回滚即回到「点刷新看不出有没有生效」，N198 的四条 blind 会回来，不涉及数据）；
+  3. `public/style-editor.js` 的 `openEditor(null)` 加 `alreadyNew` 判断 + `confirm` + `focus` + 三句提示（**回滚会让 N199 复现：填写后误点「+ 创建新风格」静默丢内容**，因此不建议单独回滚这一处；只想退「提示」而保「确认」的话，删掉末尾那三行 `showToast`/`focus` 即可）。
+  改完都要 `npm run build`，`dist-freshness.test.mjs` 会拦「源码改了没重建」。
 - 测试与工具改动：`tests/form-button-type.test.mjs`（新增，删掉即回到无守卫状态）、`tests/real-machine/walkthrough-interaction-full.mjs`（新增，删掉不影响任何既有门禁）、`tests/real-machine/style-api-stub.mjs`（重构，`stubStyleApi` 签名不变，回滚只需把 `stubStyleApiOn` 内部的 `target.route` 改回 `page.route`）。
+- `tests/real-machine/profile-lock.mjs` 预建父目录（回滚不会造成数据损失，只会让 `/tmp` 被清后所有 real-machine 门禁重现「拒绝并发开」的假故障 —— N200）。
 - `interaction-baseline.mjs` + `interaction-baseline.test.mjs`（新增，纯函数 + 单测，删掉不影响既有门禁）。
 - `package.json` 加了四条 `audit:interaction*` 脚本，不进 `test:all`，回滚无风险。
 - `evidence/ui-interaction-full/baseline.json` 是跨轮门禁的输入：**删掉它会让 `--gate` 判 FAIL（没有基线可比）**，属预期行为，不是故障。它的 `meta` 是审批记录（`at` / `by` / `git_head` / `reason` / `accepted_non_ok` / `history`），回滚到旧格式只会让门禁打印「这份基线没有审批记录」，不会崩。
-- 台账 `known_gaps.json`：N197（closed）/ N198（open）两条追加。回滚时删这两条并把 `updated_at` 改回上一提交的值。
+- 台账 `known_gaps.json`：N197 / N198 / N199 / N200 四条。回滚时删这四条并把 `updated_at` 改回上一提交的值。
 - 证据与回执（`collaboration/results/...`）纯新增，可直接删除。
 
 ## 13. 台账变更
 
 - **N197 closed**（P1）：`addStepBtn` 缺 `type="button"` 导致「加步骤」变成「提交表单」；已修 + `form-button-type.test.mjs` 守卫。
-- **N198 open**（P2）：四页交互行为没有常驻门禁。本轮补上了三档入口（`:interaction` / `:gate` / `:baseline`）与跨轮基线 diff（判据已单测 20 条），`blind` 项从此有基线可比；收编放宽现状必须带 `--reason`（≥ 8 字）并把 `by` / `git_head` / `reason` / `accepted_non_ok` / `history` 写进 `baseline.json` 的 `meta`，拒绝时零写入。仍未进 `test:all`（9 分钟 + 需真实显示器，挂 pre-commit 会被 `--no-verify` 绕过）。台账 198 条 = 186 closed + 4 wontfix + 8 open。
+- **N199 closed**（P2）：风格编辑器里「+ 创建新风格」在已打开的新建表单上重复点，会无条件 `clearForm()` 静默丢弃用户填的内容；`backBtn` 对同一份数据会 `confirm`，这里不会。已补确认 + 三句分别说对的提示 + 新建后聚焦第一个输入框。**这条是做「加可观察信号」时顺出来的**：写了「已在新建表单中」才发现，在有内容的场景下那句话是在说谎。
+- **N200 closed**（P2）：`profile-lock` 把「profile 父目录不存在（ENOENT）」报成「拒绝并发开 … 持有者：null」，而它给出的下一步 `PROFILE_LOCK_FORCE=1` 在真并发时会让两份 profile 互抹 cookie。根因是 `mkdirSync(lockDir)` 不带 `recursive`；已在抢锁前单独预建父目录 + 单测钉住「profile 不存在 ≠ 并发冲突」。
+- **N198 open**（P2）：四页交互行为没有常驻门禁。本轮补上了三档入口（`:interaction` / `:gate` / `:baseline`）与跨轮基线 diff（判据已单测 20 条）；收编放宽现状必须带 `--reason`（≥ 8 字）并把 `by` / `git_head` / `reason` / `accepted_non_ok` / `history` 写进 `baseline.json` 的 `meta`，拒绝时零写入；`blind` 项已清零（补的是真实信号，不是放宽判据）。仍未进 `test:all`（约 9 分钟 + 需真实显示器，挂 pre-commit 会被 `--no-verify` 绕过）。台账 200 条 = 188 closed + 4 wontfix + 8 open。
 
 ## 14. 未做 / 下一轮
 
 1. `popup/有产出` 状态仍未覆盖 —— 需要一个可用的 AI 站点，或给 popup 加一个可测试的产出注入点（改产品代码，需单独决策）。
 2. 基线 `history` 上限 20 条，超出丢最旧；若某段时间收编很频繁，更早的审批理由会消失（当前仓库历史里仍查得到，`git log -p baseline.json` 是兜底）。
-3. `blind` 项的具体原因仍靠人读（本轮是 `refreshBtn` 幂等 / `createBtn` 重复打开表单）；如果哪天它们真的变成空转，判据只会说「still blind」。
+3. `refreshBtn` 现在会显示「刷新于 HH:MM:SS」，但**没有 loading 态**：数据量大时仍有一小段「不知道在不在转」的时间。真正的修法是首帧先给 spinner/禁用态，属另一件事（改交互流程，需单独决策）。这也是它现在还留着的最后一点「观察项」。
 4. 未测：键盘全路径（Tab 序、方向键切 Pack 已由 `gate:pack-select` 覆盖，但四页的完整键盘序没有）。
+5. `style-editor` 的 `openEditor(null)` 新增了 `confirm`，但**没有对它写单测**（该文件目前没有 jsdom 级单测，`createBtn` 只在 real-machine 路径里被点到）。补一条「有内容时点新建会先问」的 jsdom 测试是下一轮的低成本改进。

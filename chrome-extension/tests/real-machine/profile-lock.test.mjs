@@ -342,3 +342,25 @@ test("★ 被拒的事件也要记（谁被拒 + 当时占着谁 = 两个实例�
   assert.equal(rejected[0].purpose, "B");
   assert.equal(rejected[0].holderPid, process.pid, "要记下当时占着的是谁");
 });
+
+test("★ profile 目录还不存在 ⇒ 建出来并拿到锁，不许说成「并发冲突」", () => {
+  // 反面教材（实测 2026-11-25）：`/tmp` 被系统清过之后，`gate:ax` / `gate:a11y`
+  // 全都打印「拒绝并发开 … 持有者：null」。真实原因是 mkdirSync(lockDir) 的父目录
+  // 不存在（ENOENT），而那句话会把人引向 `PROFILE_LOCK_FORCE=1` —— 真并发时强制
+  // 接管会互抹 cookie，正是 N71 要防的。
+  const root = mkdtempSync(join(tmpdir(), "profile-lock-"));
+  const missing = join(root, "not-yet-created", "profile");
+
+  const a = acquireProfileLock(missing, { purpose: "first-run" });
+  assert.equal(a.acquired, true, `profile 不存在不是并发冲突，实际 reason：${a.reason}`);
+  assert.equal(a.reason, null);
+  assert.doesNotMatch(String(a.reason ?? ""), /创建锁目录失败/, "不许把 ENOENT 报成创建失败");
+  a.release();
+
+  // 建出来之后，互斥语义照旧
+  const b = acquireProfileLock(missing, { purpose: "B" });
+  assert.equal(b.acquired, true);
+  const c = acquireProfileLock(missing, { purpose: "C" });
+  assert.equal(c.acquired, false, "第二次必须拿不到 —— 预建目录不能顺手削弱互斥");
+  b.release();
+});

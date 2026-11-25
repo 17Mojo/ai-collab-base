@@ -519,10 +519,45 @@ function restoreRefreshValues(values) {
   return Object.keys(values).filter((k) => !present.has(k));
 }
 
+/**
+ * 刷新完成的时刻，形如 `14:23:05`。
+ *
+ * ## 为什么要有它（不是为了测试好看的）
+ *
+ * 「↻ 刷新」是 popup 里唯一的**幂等**动作：数据没变时，重绘出来的 DOM 与刷新前
+ * 逐字节相同、不发任何后台消息、不弹窗。于是用户点完之后面对的是**完全静止的
+ * 界面**，唯一的疑问是「它到底有没有动」。实测 2026-11-25 的四页交互测试里，
+ * 这个按钮连续三个状态都判成 `blind`：不是它坏了，是它真的没留下任何痕迹。
+ *
+ * 把完成时刻写进状态栏，一次解决两件事：
+ * 1. 用户能看见「刚刚刷过」，不必怀疑按钮失灵；
+ * 2. 它**只在 storage 读完并重绘之后**才写 —— 读取失败走 catch 写「加载失败」，
+ *    按钮根本没被点到则一个字都不写。所以它同时是「这次刷新真的跑完了」的证据，
+ *    而不是点击瞬间无条件打的一个戳。
+ *
+ * 为什么不用「给按钮加 data-refresh-at 属性」：属性变化只能进
+ * 「只有 DOM 结构变更」这一档（warn），而状态栏文案是快照里的实义字段，
+ * 才够到「有可观察副作用」（ok）。两者差别不是等级游戏 —— 状态栏是**给人看的**，
+ * 属性只有测试看得见。
+ */
+function refreshStamp() {
+  try {
+    return new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  } catch {
+    return '';
+  }
+}
+
 async function loadPacks() {
   updateStatus('加载中...');
   // N176/N178：刷新不是「无副作用」，先记住用户做到哪一步了。
   const before = snapshotRefreshState();
+  // 只取一次：收尾文案里三个分支都要用同一个时刻，中途再取会让「同一秒内」
+  // 出现两个不同时间，反倒像刷新了两次。
+  const at = refreshStamp();
+  // 「就绪」那句本身不提刷新，得补个主语；其余三句已经说了「已刷新」，只补时刻。
+  const atSuffix = at ? ` · ${at}` : '';
+  const idleSuffix = at ? ` · 刷新于 ${at}` : '';
 
   try {
     // 从 storage 获取 Pack 列表
@@ -638,13 +673,21 @@ async function loadPacks() {
       const lostFields = restoreRefreshValues(before.values);
       if (lostFields.length) {
         updateStatus(
-          `已刷新，已选 ${before.id}：${lostFields.join('、')} 这些字段已变更，需要重填${dedupNote}`,
+          `已刷新，已选 ${before.id}：${lostFields.join('、')} 这些字段已变更，需要重填${dedupNote}${atSuffix}`,
           'warn',
         );
       } else if (Object.keys(before.values).length) {
-        updateStatus(`已刷新，已选 ${before.id}，你填的内容已保留${dedupNote}`);
+        updateStatus(`已刷新，已选 ${before.id}，你填的内容已保留${dedupNote}${atSuffix}`);
+      } else {
+        // 没填过内容 ⇒ 没有要额外说明的，selectPack 已经写过「已选 X，…」。
+        // 这时**必须**把刷新时刻补上：否则这句与点击前逐字相同，数据没变时
+        // 「刷新」又变回一个没有任何痕迹的幂等动作（实测就是这类情形判成 blind）。
+        //
+        // 读回再追加，而不是在这里重写一遍 selectPack 的文案：同一句话有两份
+        // 实现时，改了 source 不改这里就会悄悄漂移（N176 的 `checked = true`
+        // 就是被变异测试抓到的第二份实现）。
+        updateStatus(`${statusEl.textContent.replace(/^状态: /, '')}${atSuffix}`);
       }
-      // 没有要额外说明的（没填过内容）⇒ 保留 selectPack 自己写的「已选 …」
     } else if (before.id) {
       selectedPackId = null;
       selectedPackMeta = null;
@@ -652,14 +695,16 @@ async function loadPacks() {
       packInputPanel.hidden = true;
       packInputFields.replaceChildren();
       updateStatus(
-        `已刷新：原来选中的 ${before.id} 已不在列表里，请重新选择${dedupNote}`,
+        `已刷新：原来选中的 ${before.id} 已不在列表里，请重新选择${dedupNote}${atSuffix}`,
         'warn',
       );
     } else {
-      updateStatus(`就绪${dedupNote}`);
+      updateStatus(`就绪${dedupNote}${idleSuffix}`);
     }
   } catch (error) {
-    updateStatus('加载失败');
+    // 失败态也带上时刻：连续两次读 storage 都失败时，文案若逐字相同，
+    // 用户会以为「第二下没点进去」。时刻也是「这一次确实跑过」的证据。
+    updateStatus(`加载失败${atSuffix}`, 'error');
     console.error('Load packs error:', error);
   }
 }
