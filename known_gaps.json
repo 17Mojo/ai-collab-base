@@ -3371,6 +3371,26 @@
       "fix": "**不改**，理由分别是：\n\n② 改 id 会牵动 CSS 选择器、JS 绑定、`data-testid` 与若干测试；收益只是「读起来整齐」。**收益 < 风险**。\n\n③ 这是品牌色决策（`--pp-accent-strong` 是主操作填充色），不是缺陷。真要分，得先有第二套语义色，属产品设计范畴。",
       "detail": "从原 N163 拆出：① 已按方案 A2 修完并关闭（见 N163），这两条与 ① 没有依赖关系，只是当时合并登记在一起。\n\n两条都不影响任何功能路径（按钮都绑上了、点击都有响应）；修它们需要视觉决策或大范围改名，收益不抵风险。但它们**真实存在且可见**，写在这里比「感觉还行」诚实。",
       "resolved_by": []
+    },
+    {
+      "id": "N165",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "共识判据把「正文含关键词」当成「共识不可用」—— 6779 字真实共识被 18 字兜底顶掉，成品只剩模板",
+      "reader": "改共识/风格注入链路的人；以及打算用「关键词命中」否决整段文本的任何判据的评审者（这条就是那类判据的代价）。",
+      "where": [
+        "ai_collab/engines/consensus_engine.py（_verify_consensus）",
+        "chrome-extension/src/background/multi-platform-executor.js（消费 consensus 的一侧，未改）"
+      ],
+      "impact": "旧实现：\n\n```python\nif len(consensus) < 50:\n    return \"共识内容不足，需要更多信息\"\nif \"错误\" in consensus or \"不确定\" in consensus:\n    return \"共识内容存在不确定性，需要进一步验证\"\nreturn consensus\n```\n\n`_extract_consensus()` 把四站回复拼成 **6779 字**，随后 `_verify_consensus()` 发现正文第 353 字有「规格**错误**」、第 405 字有「所有『**不确定**』都应在 L2 之前解决」⇒ **整篇丢弃**，替换成 18 字兜底。\n\n链路另一端：`consensus.mode=real_chrome`、`realResponseCount=4`、`problems=[]`、`verdict=PASS`，但 `soulInjection` 只能拿那 18 字去注入 ⇒ **finalOutput 73 字**，全是模板句（`就像…` / `你会发现，这背后有更深的含义。` / `【方法论】…` / `【核心观点】…`）。\n\n⇒ 这是「门禁说 PASS、产出是空的」的典型：`success:true` 原本只能证明链路通，这次连「产出非空」都不成立。",
+      "fix": "判据改为**只否决「整篇就是一句错误信号」的输入**：\n\n```python\nERROR_SIGNALS = (\"错误\", \"不确定\", \"失败\", \"超时\", \"timeout\", \"error\")\nSHORT_ERROR_MAX_CHARS = 200\n\nif len(consensus) < 50:\n    return \"共识内容不足，需要更多信息\"\nstripped = consensus.strip()\nif len(stripped) < SHORT_ERROR_MAX_CHARS and any(w in stripped for w in ERROR_SIGNALS):\n    return \"共识内容存在不确定性，需要进一步验证\"\nreturn consensus\n```\n\n界线取 200：兜底文案 18 字、provider 错误串几十字、真实共识数千字。**长文里的「错误」是论述内容，不是故障信号。**\n\n测试同步改：原来的 `test_verify_consensus_uncertainty_detected` / `test_verify_consensus_error_detected` **断言的就是这个 bug 本身**（`\"x\"*100 + \"不确定\"` ⇒ 必须兜底），已改成守新契约；并新增回归锚 `test_verify_consensus_long_text_with_error_words_is_kept`，样本用真机回执里的真实文字（造的数据很容易不触发旧判据，而这条判据恰恰是被真实文本打穿的）。",
+      "detail": "## 怎么发现的\n\n2026-11-25 用户要求以新主题「视频工作流框架构建和常见通病治理」重跑三范例。范例二回执 `verdict=PASS`、四站回复 2273/1717/705/2078 字齐全，但成品 73 字。顺着 `soulInjection.original_consensus` 回查才发现共识是兜底文案。\n\n## 为什么 11-22 没暴露\n\n那轮主题是「为什么雨后空气闻起来特别清新」，回复里不含「错误 / 不确定」⇒ 判据没触发。**不是代码退步，是这条判据一直不支持「通病 / 错误 / 不确定性」这类话题** —— 而这类话题恰恰是本轮主题。触发是确定性的，不是偶发。\n\n## 修复前后同一主题的真机对照\n\n| | 修复前 | 修复后 |\n|---|---|---|\n| 四站回复 | 4 条，6779 字拼接 | 4 条，16456 字拼接 |\n| `consensus.consensus` | **18 字**（兜底）| **16456 字** |\n| `soulInjection.mode` | fallback | fallback（REAL 未配置，两轮一致）|\n| `finalOutput` | **73 字**（纯模板）| **16511 字** |\n\n证据：`evidence/EXAMPLE2-MULTI-2026-11-25.video-workflow.json`（修前）与 `...video-workflow.after-fix.json`（修后）。\n\n## 一个顺带的边界\n\n`soulInjection` 两轮都是 `fallback`（净增 55 字模板，共识原文未重写）。REAL 链路需 `SOUL_ENGINE_AVAILABLE=true` + `SOUL_AI_SERVICE_URL`，本轮均未配置 —— 与 11-22 同口径，不得表述为「AI 重写了全文」。\n\n## 环境坑（非缺陷，留给下一个人）\n\n`pytest --basetemp` 必须落在 `tempfile.gettempdir()` 之下。用 `/private/tmp/...` 时 `test_state_manager_global_sync.py` 会报「测试前提失效」（`_is_under_temp_dir` 返回 False），3 条失败全是这个原因，换到 `$TMPDIR` 下 14/14 通过。",
+      "resolved_by": [
+        "ai_collab/engines/consensus_engine.py",
+        "tests/unit/test_consensus_engine_extra.py"
+      ],
+      "closed_at": "2026-11-25"
     }
   ]
 }
