@@ -741,3 +741,5 @@ style-editor 4 / 12 / 13 / 12                                     = 41
 | 真机探针 | `no-url` 分支：`url: null` → 提示 + 零请求（截图与 `probe.json` 在 `.runtime/studio-notebook-shots/`） |
 
 一处**必须写下来的测量事实**：`#studio-notebook-hint` 在走查里不可见，因为 inventory 只枚举「能点/能输入」的元素。所以「这行字真的显示出来了」不是走查证明的，是 jsdom 的 `N205-B4` 与真机截图证明的。不要把「走查没报错」读成「这行字验过了」。
+
+**提交**：`ef22b86` `feat(studio): notebookId 改为从当前标签页 URL 解析 —— 只靠 activeTab，不扩权限（N205 续）`。HEAD 上复跑：`npm test` **1276/1276**，受跟踪 **110** / 运行 **110** / 未跟踪 **0** —— 结论是 commit 属性。
