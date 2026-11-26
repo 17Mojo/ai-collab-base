@@ -126,8 +126,15 @@ def _assert_leak_reclaimed(state: dict[str, Any], leaked: str, survivor: str) ->
     assert survivor in state, "存活的工作区必须保留"
 
 
-def test_temp_workspace_entries_are_reclaimed_immediately(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """① 临时工作区消失后，下一次同步就该被回收。"""
+def test_temp_workspace_entries_are_reclaimed_immediately(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path_is_system_temp: Path
+):
+    """① 临时工作区消失后，下一次同步就该被回收。
+
+    「哪个目录算系统临时目录」由 `tmp_path_is_system_temp` 钉住（N182）：默认它
+    就是 `tempfile.gettempdir()`，但那取决于 `--basetemp` 落在哪。指到 `$HOME`
+    里（本机沙箱下必须）时这条规则会整体失效，而红的是这 4 条用例、不是原因。
+    """
     assert StateManager._is_under_temp_dir(str(tmp_path)), (
         "测试前提失效：tmp_path 必须位于系统临时目录下，否则「临时目录死条目立即回收」这条规则不适用"
     )
@@ -161,7 +168,9 @@ def _measure_leak_growth(
     return after_four, after_twelve, size_after_four, size_after_twelve
 
 
-def test_entry_count_does_not_grow_with_repeated_leaked_workspaces(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_entry_count_does_not_grow_with_repeated_leaked_workspaces(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path_is_system_temp: Path
+):
     """工单验收：连续写入 N 个已消失的临时 workspace，条目数/体积不随之无上限增长。"""
     after_four, after_twelve, size_after_four, size_after_twelve = _measure_leak_growth(
         tmp_path / "healthy", monkeypatch
@@ -242,7 +251,9 @@ def test_dead_non_temp_workspace_is_reclaimed_after_grace_period(tmp_path: Path,
 # --------------------------------------------------------------------------- #
 
 
-def test_current_workspace_entry_is_never_reclaimed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_current_workspace_entry_is_never_reclaimed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tmp_path_is_system_temp: Path
+):
     """④ 当前正在写的条目永不被回收——哪怕它自己的路径已经不存在。
 
     关键：这条路径必须**本来就可回收**（在临时目录下、且确实不存在）。

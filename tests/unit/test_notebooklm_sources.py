@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from typing import Any
 
@@ -536,5 +537,102 @@ class TestPlaceholderSources:
         assert result["unfetched"] == ["https://example.com/b"]
         # 占位算在册 → 清单两条都在，不该触发任何补源
         assert not any(c[:2] == ["source", "add"] for c in calls)
+
+
+class TestCountsAreNotInterchangeable:
+    """N190 / N196：「在册」「唯一 URL」「正文取到」是三件事，不许用一个数糊过去。
+
+    这三条钉的不是算术，是**读法**：
+    - `source_count` 是时点行数（notebook 在命令返回后仍在异步写入，实测同一
+      条 notebook 几小时内 43 → 54 → 86，而唯一 URL 只从 43 涨到 43）；
+    - `unique_url_count` 才是可复核的口径；
+    - `import_verified` 只说「清单里的 URL 盘上都有」，占位源也算有 ——
+      `content_verified` 才回答「正文取到了吗」。
+    """
+
+    def _runner_with(self, payload: str):
+        def runner(cmd: list[str], **kwargs: Any):
+            args = cmd[1:]
+            if args[:2] == ["login", "--check"]:
+                return fake_result("✓ Authentication valid")
+            if args[:2] == ["research", "start"]:
+                return fake_result(IMPORT_ERROR_OUTPUT, returncode=1)
+            if args[:2] == ["research", "status"]:
+                return fake_result(STATUS_FULL)
+            if args[:2] == ["source", "list"]:
+                return fake_result(payload)
+            if args[:2] == ["notebook", "list"]:
+                return fake_result("[]")
+            return fake_result("", "", 1)
+
+        return runner
+
+    def test_placeholder_makes_content_verified_false(self):
+        """在册但正文没取到 —— `import_verified` 为真时这个词最容易被读成「内容有了」。"""
+        payload = json.dumps(
+            [
+                {"id": "a", "title": "A", "type": "web_page", "url": "https://example.com/a", "status": 2},
+                {"id": "b", "title": "https://example.com/b", "type": "unknown", "url": "", "status": 2},
+            ]
+        )
+        result = nc.deep_research("q", notebook_id=None, runner=self._runner_with(payload))
+
+        assert result["import_verified"] is True, "前置条件：条目确实都在册"
+        assert result["unfetched_count"] == 1
+        assert result["content_verified"] is False, (
+            "有一条源只有标题没有正文，`content_verified` 不许为真 —— "
+            "否则下游拿它当「全量可用」，摘要里那条等于没读到"
+        )
+
+    def test_all_fetched_makes_content_verified_true(self):
+        # 两条都取到了才叫「正文全量可用」—— 只给一条会被判「其余未落盘」，
+        # 走补源分支，于是验的就不是 content_verified 了。
+        payload = json.dumps(
+            [
+                {"id": "a", "title": "A", "type": "web_page", "url": "https://example.com/a", "status": 2},
+                {"id": "b", "title": "B", "type": "web_page", "url": "https://example.com/b", "status": 2},
+            ]
+        )
+        result = nc.deep_research("q", notebook_id=None, runner=self._runner_with(payload))
+
+        assert result["unfetched_count"] == 0
+        assert result["content_verified"] is True
+
+    def test_duplicate_rows_do_not_inflate_unique_url_count(self):
+        """同一个 URL 在 notebook 里出现两次（实测存在 11 条重复）⇒ 只算一个。
+
+        这条就是「比集合不比数字」的可执行版本：复核者按 URL 去重能复现
+        `unique_url_count`，但永远复现不了 `source_count`。
+        """
+        payload = json.dumps(
+            [
+                {"id": "a1", "title": "A", "type": "web_page", "url": "https://example.com/a", "status": 2},
+                {"id": "a2", "title": "A again", "type": "web_page", "url": "https://example.com/a/", "status": 2},
+                {"id": "b", "title": "B", "type": "web_page", "url": "https://example.com/b", "status": 2},
+            ]
+        )
+        result = nc.deep_research("q", notebook_id=None, runner=self._runner_with(payload))
+
+        assert result["source_count"] == 3, "行数就是 3 —— 这里不粉饰"
+        assert result["unique_url_count"] == 2, (
+            "尾斜杠没归一 ⇒ 同一个页面被算成两个源，集合口径失效（实际是 "
+            f"{result['unique_url_count']}）"
+        )
+
+    def test_observed_at_is_recorded_so_the_number_carries_its_own_expiry(self):
+        """时点值必须自带「什么时候读的」，否则复核者只有一个孤零零的数字。"""
+        payload = json.dumps(
+            [
+                {"id": "a", "title": "A", "type": "web_page", "url": "https://example.com/a", "status": 2},
+                {"id": "b", "title": "B", "type": "web_page", "url": "https://example.com/b", "status": 2},
+            ]
+        )
+        result = nc.deep_research("q", notebook_id=None, runner=self._runner_with(payload))
+
+        stamp = result.get("observed_at")
+        assert stamp, "`source_count` 是时点值，必须带 `observed_at`"
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", stamp), (
+            f"时间戳格式要能被机器解析（UTC ISO8601），实际「{stamp}」"
+        )
 
 

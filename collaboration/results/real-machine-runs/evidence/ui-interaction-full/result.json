@@ -1,10 +1,10 @@
 {
- "at": "2026-11-26T08:57:02.383Z",
+ "at": "2026-11-26T10:15:34.417Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "3ad3cb3576ca2570",
+  "digest": "39b2d1c358317e0b",
   "files": 52,
-  "at": "2026-11-26T08:57:02.398Z"
+  "at": "2026-11-26T10:15:34.431Z"
  },
  "totalElements": 339,
  "uniqueSelectors": 118,
@@ -1065,7 +1065,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261126-1648.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261126-1806.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1263,7 +1263,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1649.json",
+   "action": "触发下载 pack-history-2runs-20261126-1807.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1452,7 +1452,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1649.json",
+   "action": "触发下载 pack-history-2runs-20261126-1808.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1650,7 +1650,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1650.json",
+   "action": "触发下载 pack-history-2runs-20261126-1809.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2876,7 +2876,7 @@
    "el": "编辑风格：简洁",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/表单值",
+   "actual": " · 变化：页面文本长度/隐藏面板数/表单值",
    "verdict": "ok"
   },
   {
@@ -2912,7 +2912,7 @@
    "el": "编辑风格：简洁",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/表单值",
+   "actual": " · 变化：页面文本长度/隐藏面板数/表单值",
    "verdict": "ok"
   },
   {
@@ -3020,7 +3020,7 @@
    "el": "编辑风格：简洁",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/表单值",
+   "actual": " · 变化：页面文本长度/隐藏面板数/表单值",
    "verdict": "ok"
   },
   {
@@ -3128,7 +3128,7 @@
    "el": "createBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/表单值",
+   "actual": " · 变化：页面文本长度/隐藏面板数/表单值",
    "verdict": "ok"
   },
   {
@@ -3146,7 +3146,7 @@
    "el": "编辑风格：温和",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/表单值",
+   "actual": " · 变化：页面文本长度/隐藏面板数/表单值",
    "verdict": "ok"
   },
   {

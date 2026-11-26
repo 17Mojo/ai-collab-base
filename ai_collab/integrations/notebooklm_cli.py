@@ -719,6 +719,13 @@ def deep_research(
 
     Raises:
         NotebookLMCliError: 未登录 / 网络不通 / CLI 缺失。state 字段可区分该做什么。
+
+    Returns:
+        一个 dict，其中**三个计数不能互相替代**：
+        `source_count`（行数，时点值，会因异步导入继续增长）、
+        `unique_url_count`（唯一 URL 数，可复核口径）、
+        `unfetched_count`（在册但正文没取到的占位源数）。
+        `import_verified` 只证明源条目在册；要拿源正文做摘要请看 `content_verified`。
     """
     state = probe_login_state(proxy=proxy, timeout=min(timeout, 60.0), runner=runner)
     if state["state"] != LOGIN_AUTHENTICATED:
@@ -854,18 +861,30 @@ def deep_research(
         )
 
     unfetched = sorted({s["url"] for s in actual if s.get("placeholder")})
-    unfetched = sorted({s["url"] for s in actual if s.get("placeholder")})
+    unique_urls = {s["url"].rstrip("/") for s in actual if s.get("url")}
+    import_verified = bool(discovered) and not still_missing and verify_ok
     return {
         "query": query,
         "notebook_id": resolved_nb,
         "mode": mode,
         "sources": actual,
+        # ── 三个数含义不同，别互相替代 ──────────────────────────────────
+        # `source_count` 是**行数**：既会漏（notebook 里的源可能重复），也会变
+        #（research 在命令返回之后仍在异步写入，同一条 notebook 几小时内能从
+        #  43 涨到 86）。所以它是**时点值**，`observed_at` 是它的有效期起点。
+        # `unique_url_count` 才是可复核的口径：拿 `sources` 里的 URL 去重即可复现。
+        # 复核请比**集合**，不要比数字 —— 数字对不上通常不代表数据被改过。
         "source_count": len(actual),
+        "unique_url_count": len(unique_urls),
+        "observed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "discovered_count": len(discovered),
-        "import_verified": bool(discovered) and not still_missing and verify_ok,
+        # `import_verified` 只证明**源条目在册**（清单里的 URL 盘上都有），
+        # 不证明**正文取到了**：占位源（只有标题、url 为空、由 title 提升而来）
+        # 也算在册。下游若要拿源正文做摘要，必须看 `content_verified`。
+        "import_verified": import_verified,
+        "content_verified": import_verified and not unfetched,
         "topped_up": topped_up,
         "still_missing": still_missing,
-        "unique_url_count": len({s["url"].rstrip("/") for s in actual if s.get("url")}),
         "unfetched": unfetched,
         "unfetched_count": len(unfetched),
         "recovered_from_timeout": recovered,

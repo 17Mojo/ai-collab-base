@@ -27,6 +27,7 @@ const editorPanel = document.getElementById('editorPanel');
 const previewPanel = document.getElementById('previewPanel');
 const editorTitle = document.getElementById('editorTitle');
 const styleBadge = document.getElementById('styleBadge');
+const presetNote = document.getElementById('presetNote');
 const styleForm = document.getElementById('styleForm');
 const createBtn = document.getElementById('createBtn');
 const backBtn = document.getElementById('backBtn');
@@ -203,9 +204,14 @@ function openEditor(style = null) {
       styleKeywords.disabled = true;
       saveBtn.disabled = true;
       deleteBtn.style.display = 'none';
+      // N202：一排灰框必须有解释。此前页面上唯一的线索是右上角徽章「预设」
+      // 和标题「查看风格」—— 对用户来说「灰 + 点了没反应」最常见的解读
+      // 不是「这是预设」，而是「页面坏了 / 我权限不够」。
+      showPresetNote(true);
     } else {
       enableForm();
       deleteBtn.style.display = 'inline-block';
+      showPresetNote(false);
     }
 
     // 更新预览
@@ -214,6 +220,7 @@ function openEditor(style = null) {
     // 新建风格
     editorTitle.textContent = '创建新风格';
     styleBadge.innerHTML = '';
+    showPresetNote(false);
 
     clearForm();
     enableForm();
@@ -233,6 +240,21 @@ function openEditor(style = null) {
     if (discarded) showToast('已清空未保存的内容，重新开始');
     else if (alreadyNew) showToast('已在新建表单中，可直接填写');
   }
+}
+
+/**
+ * 显示/隐藏「预设只读」的解释条（N202）
+ *
+ * 为什么是**常驻**的一行字，而不是打开时弹一次 toast：
+ * 用户在一排灰框前面会停留、会疑惑、会去点一下试试 —— 这个疑问出现在
+ * 「看到灰框」的那一刻，不是「打开面板」的那一刻。toast 会在 3 秒后消失，
+ * 而那个疑问不会。位置也必须在表单**上方**：放在底部等于让用户先疑惑再找到答案。
+ *
+ * @param {boolean} show
+ */
+function showPresetNote(show) {
+  if (!presetNote) return; // 老 HTML 里没有这个节点时不许炸（静态页与缓存都可能对不上）
+  presetNote.hidden = !show;
 }
 
 /**

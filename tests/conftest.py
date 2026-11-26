@@ -52,6 +52,64 @@ def ambient_global_state_file() -> str:
     return REAL_GLOBAL_STATE_FILE
 
 
+# --------------------------------------------------------------------------- #
+# N182：让「环境属性」变成用例里看得见的前提
+# --------------------------------------------------------------------------- #
+#
+# 有 5 条用例（2 条工作区探测 + 3 条全局条目回收）**依赖的不是被测行为，而是
+# 这台机器的环境**：
+#
+#   1. `get_workspace_path()` 从 cwd 逐级**向上**找 `.vscode` / `package.json`。
+#      用例把 cwd 设成 `tmp_path`，注释写「tmp_path 里没有这两个标记」——
+#      对，但**祖先目录里有**。开发机的 `~/.vscode` 存在 ⇒ 逐级上走到 HOME
+#      就命中 ⇒ 返回 HOME 而不是 cwd。
+#   2. `_is_under_temp_dir()` 拿 `tempfile.gettempdir()` 比对。默认 basetemp
+#      在 `/var/folders/...` 下时成立；一旦 `--basetemp` 指到 `$HOME` 里
+#      （本机沙箱下 `/var/folders` 不可写，必须这么指）就恒为假 ⇒ 三回收用例
+#      断言的前提「这条路径本来就可回收」当场失效。
+#
+# 症状都一样：**红了，但与被测代码无关**。改代码的人第一反应是自己弄坏了什么，
+# 于是要么去改产品、要么学会忽略这几条红 —— 两种结局都比这条缺陷本身更贵。
+#
+# 修法不是把断言放宽（那会让用例失去意义），而是把前提**显式注入**：
+
+
+@pytest.fixture
+def no_workspace_markers(monkeypatch: pytest.MonkeyPatch):
+    """让 `get_workspace_path()` 的向上搜索在任何祖先目录都找不到工程标记。
+
+    只拦 `.vscode` 与 `package.json` 这两个探测目标，其余 `os.path.exists`
+    照常走真实实现 —— 用例里造的文件、写进去的状态仍然是真的。
+
+    不这么做就得指望「这台机器的 / /Users 里恰好没有 .vscode」，而开发机几乎
+    全都有（那是 VSCode 的配置目录本身）。
+    """
+
+    real_exists = os.path.exists
+    markers = (os.sep + ".vscode", os.sep + "package.json")
+
+    def fake_exists(path):
+        if str(path).endswith(markers):
+            return False
+        return real_exists(path)
+
+    monkeypatch.setattr(os.path, "exists", fake_exists)
+
+
+@pytest.fixture
+def tmp_path_is_system_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """把「系统临时目录」指到当前的 `tmp_path`。
+
+    `_is_under_temp_dir()` 的语义是「在系统临时目录下 ⇒ 可立即回收」。用例要验的
+    就是这个分支，所以「哪个目录算临时目录」必须由用例决定，不能由 `--basetemp`
+    决定。指到 `tmp_path` 之后，`tmp_path/xxx` 天然落在它下面。
+    """
+    import tempfile
+
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
+    return tmp_path
+
+
 @pytest.fixture(autouse=True)
 def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """把 HOME / USERPROFILE 指向临时目录，隔离全局状态文件。

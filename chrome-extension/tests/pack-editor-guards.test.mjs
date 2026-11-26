@@ -44,6 +44,24 @@ const PACKS_PLAIN = {
 };
 
 /**
+ * 一个**能通过校验**的 Pack：id 合法、名称非空、恰好一个带 id 的步骤。
+ *
+ * 保存路径必须先过 `validatePack()` 才谈得上成功提示，所以「验保存成功之后
+ * 发生了什么」必须从合法状态出发。用 `PACKS_PLAIN`（`steps: []`）去点保存，
+ * 拦下来的是「至少需要添加一个步骤」，与 N203 无关 —— 第一版就是这样，
+ * 报错文本还写着「最终状态里必须有成功提示，实际是验证失败」，一看就知道是
+ * fixture 摆错了。
+ */
+const PACKS_VALID = {
+  packs: [
+    {
+      metadata: { pack_id: "p3", pack_name: "能保存的 Pack", description: "用于测试" },
+      workflow: { steps: [{ id: "s1", name: "分析", type: "analysis", branches: [], config: {} }] },
+    },
+  ],
+};
+
+/**
  * 一个「有分支但分支配不全」的 Pack：目标步骤空着、正则模式空着。
  *
  * 为什么用 fixture 而不是去点「加步骤 / 加分支」的 UI：本文件验的是**校验规则**，
@@ -191,7 +209,18 @@ test("★ 删除成功之后：退回列表，且列表里真的没有它了", a
   assert.match(ed.statusText(), /已加载 0 个 Pack/, `状态条没反映新数量，实际「${ed.statusText()}」`);
 });
 
-test("★ N203 现状：`删除成功!` 是死写入 —— 它被紧随其后的两行状态盖掉了", async () => {
+test("★★ N203 已修：`删除成功!` 与「已加载 N 个」合成一句，能真的留下来", async () => {
+  /*
+   * 这条原来钉的是**现状**（`doesNotMatch`）：「删除成功!」是死写入 —— 它被
+   * `closeEditor()` 的「就绪」与 `loadPacks()` 的「加载中.../已加载 N 个」
+   * 在同一轮里盖掉，浏览器一次都没画。
+   *
+   * 现在钉的是**正确行为**，判据也从「不存在」改成「最终文本里两个事实都在」。
+   *
+   * 为什么「检查最终文本」等价于「它真的画到了屏幕上」：屏幕上留下的就是
+   * **最后一次写入**。所以只要最终文本是这句成功提示，就说明它之后没有任何写入
+   * 覆盖它 —— 而这正是原来缺少的那个必要条件。
+   */
   let listCalls = 0;
   const ed = await loadPackEditor({
     confirmAnswer: true,
@@ -207,12 +236,35 @@ test("★ N203 现状：`删除成功!` 是死写入 —— 它被紧随其后�
   await openEdit(ed);
   await ed.click("deleteBtn");
 
-  assert.doesNotMatch(
-    ed.statusText(),
-    /删除成功/,
-    "如果这句现在能留下，说明 closeEditor/loadPacks 的覆盖顺序变了 —— " +
-      "请回来更新 N203，而不是删掉这条断言",
+  const status = ed.statusText();
+  assert.match(status, /删除成功/, `最终状态里必须有成功提示，实际是「${status}」`);
+  assert.match(
+    status,
+    /已加载 \d+ 个 Pack/,
+    `成功提示不该把「它进列表了吗」这个信息盖掉，实际是「${status}」`,
   );
+  assert.ok(
+    status.indexOf("删除成功") < status.indexOf("已加载"),
+    `顺序应是「先结果、后数量」，实际是「${status}」`,
+  );
+});
+
+test("★★ N203 已修：`保存成功!` 同样能留下来（与删除是同一条路径，但值得各钉一条）", async () => {
+  // 为什么两条都测：save 与 delete 是两个独立的调用点，改一处、漏一处太容易了。
+  // 只测一条时，另一条退回死写入不会有任何信号。
+  const ed = await loadPackEditor({
+    sendMessage: async (msg) => {
+      if (msg.type === "GET_ALL_PACKS") return PACKS_VALID;
+      return { success: true };
+    },
+  });
+  await openEdit(ed);
+  // 编辑已有 Pack 时 packId 被锁，表单本来就是合法的 —— 直接提交即可
+  await submitSave(ed);
+
+  const status = ed.statusText();
+  assert.match(status, /保存成功/, `最终状态里必须有成功提示，实际是「${status}」`);
+  assert.match(status, /已加载 \d+ 个 Pack/, `实际是「${status}」`);
 });
 
 // 失败有两种形态，`: 回执里 success:false` 和 `: 请求本身抛异常`。只验一种等于只验一半

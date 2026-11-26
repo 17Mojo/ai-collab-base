@@ -134,6 +134,30 @@
       font-weight: 500;
     }
 
+    /* N202：预设只读的解释条。
+       用 `--pp-warn-text`（#ffb74d，在 --pp-surface 上 8.0:1）而不是灰色 ——
+       这行字的作用是「解释一排灰框」，灰色会被读成「这里也坏了」。
+       描边而不用实底：与 .style-badge / .toast 同一套做法，避免白字压在
+       彩色底上过不了对比度（theme.css 顶部记的就是这笔账）。
+       `[hidden]` 必须显式写 display:none —— 这里给了 display:block，
+       会把浏览器默认的 `[hidden]{display:none}` 覆盖掉，于是「默认隐藏」
+       变成「默认一直显示」。 */
+    .preset-note {
+      display: block;
+      margin: 0 0 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--pp-warn-text);
+      border-left-width: 3px;
+      border-radius: var(--pp-radius-sm);
+      font-size: var(--pp-fs-sm);
+      line-height: 1.6;
+      color: var(--pp-warn-text);
+    }
+
+    .preset-note[hidden] {
+      display: none;
+    }
+
     .form-group {
       margin-bottom: 16px;
     }
@@ -247,6 +271,14 @@
           <h2 class="editor-title" id="editorTitle">编辑风格</h2>
           <span id="styleBadge"></span>
         </div>
+
+        <!-- N202：预设只读态下 6 个字段 + 保存按钮全是灰的，页面上必须有一句话
+             解释为什么 —— 否则用户看到的不是「这是预设」，而是「页面坏了 /
+             我权限不够」。role="note" 让读屏软件把它当说明而非正文念出来；
+             默认 hidden，只在预设态显示（openEditor 里控制）。 -->
+        <p class="preset-note" id="presetNote" role="note" hidden>
+          预设风格只读，可以看、可以套用，但不能改。想在此基础上调整，请回到列表点「+ 创建新风格」另存一份自定义风格。
+        </p>
 
         <form id="styleForm">
           <div class="form-group">

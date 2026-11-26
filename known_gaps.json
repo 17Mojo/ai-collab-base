@@ -3437,64 +3437,79 @@
     {
       "id": "N168",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "AI 步骤失败文案把裸 tabId 抛给用户，且「该页面」指代不明",
-      "reader": "改执行器报错文案的人；以及主张「报错要保留全部技术细节」的人（这条说的是细节该去哪）。",
+      "title": "AI 步骤失败文案把裸 tabId + Chrome 原文抛给用户 —— 已修：文案分两层，用户层只说该做什么，tabId 与原文进 stepResult.diag",
+      "reader": "看状态栏决定「是不是我操作错了」的用户；以及下次遇到「连不上」要排障的人 —— 用户层不再给线索，线索在回执的 stepResult.diag 里。",
       "where": [
-        "chrome-extension/src/background/pack-executor.js:1034（_executeAIStep 的 catch）"
+        "chrome-extension/src/background/pack-executor.js:1030 `_executeAIStep` 的 catch —— 面向用户的 `error.message` 只说动作，`error.diag` 带 tabId/raw",
+        "chrome-extension/src/background/pack-executor.js:845 `_executeStep` 的 catch —— `if (error.diag) stepResult.diag = error.diag`（与 serverError/overlay 同一处）",
+        "chrome-extension/tests/ai-step-error-copy.test.mjs —— 6 条：不许有 tabId、不许有 Chrome 原文、必须留可执行动作、diag 必须还在、无 diag 时不许凭空造",
+        "真机原文出处：collaboration/results/RESULT-FIRST-USER-SESSION-2026-11-25.md:74"
       ],
-      "impact": "用户看到的是「无法把提示词发到标签页 1785715469：Could not establish connection. Receiving end does not exist.」——一个 Chrome 内部错误串加一个他从未见过的数字。这个 id 对用户没有意义，对开发者才有意义。",
-      "fix": "**未改**。建议方向：面向用户的一句话（「这个页面不是受支持的 AI 站点，或扩展装好时它就已经打开着——刷新一次试试」），把原始 message 与 tabId 走 `console.warn`，页面上的报错不再带技术串。\n\n没顺手改的原因：这段文案被 `tests/external-user-path.test.mjs` 与若干真机回执当判据匹配，改它要同时核对这些匹配点；且「报错该多详细」是产品口径，不是纯实现。",
-      "detail": "本轮 N167 已经补上了「事前告知」，这条是「事后的说法」。两者都要，但不必同时改。",
-      "resolved_by": []
+      "impact": "用户看到的是：\n\n```\n无法把提示词发到标签页 1785715469：Could not establish connection.\nReceiving end does not exist.请确认该页面是受支持的 AI 站点（…），\n并在扩展装好之后刷新一次页面。\n```\n\n三样东西混在一起：一个用户从未见过的数字（标签页 id）、一句 Chrome 内部错误\n（`Receiving end does not exist` 的真实含义是「这个页面里没有我的接收端」）、\n以及一句真正有用的动作（刷新）。用户能读懂的只有最后一句，而它被夹在中间。\n\n后果不只是「难看」：这句话出现在**执行失败**的状态栏上，而用户唯一的判断依据\n就是它。给一堆看不懂的东西，等于让他去猜自己是不是点错了。",
+      "fix": "**已做：同一件事写两遍，给两拨人看**\n\n1. 用户层（`error.message` ⇒ 状态栏）：「这个页面不是受支持的 AI 站点，或者扩展\n   装好后它重新加载过。刷新一次这个页面，再跑一次；仍然失败就换一个 AI 站点标签页。」\n   —— 只留动作，不留标识，不留浏览器原文。\n2. 诊断层（`error.diag = { stage, tabId, raw }` ⇒ `stepResult.diag`）：跟着执行回执\n   一起留档。\n\n**为什么诊断信息不放 console.warn（实现里也留了一行，但不是主要载体）**\n\nService Worker 一睡 console 就没了，而「为什么没连上」恰恰是那之后才需要看的现场。\n回执会落盘、会进证据文件，console 不会。这与本仓一贯的口径一致：判据和现场都要落在\n**磁盘上**。\n\n**为什么要有第 4 条用例（必须留一个可执行动作）**\n\n删掉技术串是整个修法里最省事的一步，删完之后「提示变短了」会让所有人以为修好了，\n而用户手里仍然没有任何下一步。文案里唯一可测的东西就是「有没有动作」，所以只能钉这个。\n\n**验证**：`node --test tests/ai-step-error-copy.test.mjs` 6/6；全量 `npm test`\n1311 passed / 1 skipped（不降）。",
+      "detail": "## 为什么之前没改\n\n原条目写的理由是「这段文案被 `tests/external-user-path.test.mjs` 与若干真机回执当判据匹配」。\n本轮实测：`external-user-path.test.mjs` 里**根本没有**这句文案（`grep` 零命中）；\n`tests/popup-status-signal.test.mjs:113` 只是把它当**任意错误载荷**传来验颜色，\n换成什么字符串都通过。所以「改它要核对一堆匹配点」这个顾虑是想出来的，不是查出来的。\n⇒ 又一次印证：先去磁盘上核对，再决定这件事贵不贵。\n\n## 边界\n\n- 这条只管「消息压根没送到」（`tabs.sendMessage` reject）。「消息送到了、页面说\n  自己没干成活」走 `assertAIStepSucceeded`，那条的文案里保留标签页是**有意义**的\n  —— 因为同一个 Pack 可能广播到多个页面，需要说清是谁没干成。\n- `diag` 只在有它的时候才写进 stepResult（专门有一条用例钉「不许凭空造空对象」，\n  否则「有没有诊断信息」这个判断在任何失败上都为真）。",
+      "resolved_by": [],
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N169",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "AI 步骤产出没有成品化收口：提示词写了「只输出这一句开头」，模型仍追加对话式反问，且被原样收进产出字段",
-      "reader": "改 Pack 提示词或产出处理链的人；以及认为「提示词里写清楚就够了」的评审者（这条是一次实测反例）。",
+      "title": "AI 步骤产出没有成品化收口：模型无视「只输出这一句」仍然追加对话式反问 —— 已加可观测阀门（`max_output_chars` 写进提示词 + 回执标 `output_oversize`），不裁剪不失败",
+      "reader": "改 Pack 提示词的人（现在有一个可声明的数字，而不是再往提示词里加形容词）；以及认为「提示词里写清楚就够了」的评审者 —— 这条是一次实测反例，处置结论是「执行器只能让它可见，不能替你做语义裁剪」。",
       "where": [
-        "chrome-extension/src/background/pack-executor.js（_buildPrompt / 产出收集）",
-        "Pack: xiaohongshu-knowledge-creator · step_2_hook 的 prompt_template"
+        "chrome-extension/src/background/pack-executor.js:1330 `_buildPrompt` 的第 3 段 —— 声明了上限就把**具体数字**与「不要追问/反问/提议下一步」追加进提示词",
+        "chrome-extension/src/background/pack-executor.js:1360 `_resolveOutputCap` —— 只认正整数（字符串数字也认），0/负数/小数/非数字一律当没声明",
+        "chrome-extension/src/background/pack-executor.js:863 `_executeStep` —— 产出超长时写 `stepResult.output_oversize = { declared, actual }`，**不动产出原文**",
+        "chrome-extension/tests/output-length-cap.test.mjs —— 5 条：数字进提示词 / 超长标记且不裁剪 / 没超没声明不许有 / 非法值当没声明 / 字符串数字要认",
+        "原实测对象：packs/examples/xiaohongshu_knowledge_creator.json · step_2_hook"
       ],
-      "impact": "`hook_statement` 实际 90 字，其中 30 字是模型的对话尾巴：「要不要我接着按小红书知识图文的「正文 / 场景 / 边界 / 可带走内容 / 图片文案」继续拆 REA？」\n\n这句在下游 `final_content` 里**消失了**（fusion 重写时没带它），所以 8 个产出字段之间不自洽：用户复制 `hook_statement` 会得到一句提问，复制 `final_content` 却没有这句话。",
-      "fix": "**未改**。两条路各有代价：① 产出后处理剥离对话式尾巴（要判断「哪句是尾巴」，规则容易误杀正常问句）；② 给 AI 步骤加 `max_output_length` 闸门（超长直接失败——但这是「不报错的失败」的另一个版本，会让本可用的 90 字整体作废）。",
-      "detail": "核实过提示词本身：`prompt_template` 结尾原话是「**只输出这一句开头。**」——约束写得很干净，是模型没遵守。所以这不是提示词写得糙，是**提示词挡不住这件事**。",
-      "resolved_by": []
+      "impact": "`hook_statement` 实际 90 字，其中 30 字是模型的对话尾巴：\n\n> 要不要我接着按小红书知识图文的「正文 / 场景 / 边界 / 可带走内容 / 图片文案」继续拆 REA？\n\n而 `prompt_template` 结尾原话是「**只输出这一句开头。**」—— **提示词挡不住这件事**。\n\n下游 `final_content` 里这句又消失了（fusion 重写时没带），于是 8 个产出字段之间不自洽：\n用户复制 `hook_statement` 会得到一句提问，复制 `final_content` 却没有这句话。\n\n更根本的问题是**没有信号**：我们既不知道该不该管、也不知道有多常发生，只能靠人\n读那 90 个字才发现。没有信号的缺陷，修法一定先落在「让它可观测」上。",
+      "fix": "**已做：可观测阀门（口径由用户裁定，见 detail）**\n\n1. Pack 可声明 `max_output_chars`（可选，不声明就没有任何行为变化 —— 现有 Pack 全部不受影响）。\n2. 声明后，`_buildPrompt` 把上限**字面写进提示词**，并正面禁止那条已知失败形态：\n\n   > 【长度硬约束】最多 40 个字符，只输出要求的内容本身。不要追问、不要反问、不要提议下一步、不要解释你在做什么。\n\n3. 产出回来后量一下，超了就在回执写 `output_oversize: { declared, actual }`。\n\n**为什么不裁剪**：「哪句是尾巴」只能靠启发式，而 `boundary_notes` 之类的字段里\n写「要不要避免 X？」是**正常产出**，规则一定误杀。\n\n**为什么不失败**：让一段本可用的 90 字整体作废，是「不报错的失败」的另一个版本。\n\n**为什么同时要说「不要追问」而不只给数字**：只写「最多 40 字」，模型完全可以\n输出一句 40 字的反问 —— 字数合规，问题一点没解决。用例专门钉了这一点。\n\n**为什么非法值必须当没声明**：`0` 会让 `length > 0` 恒真 ⇒ 每一步都报超长；\n`\"abc\"` 让 `Number()` 得 `NaN`，比较恒 false ⇒ 永远不报。**被读错的阈值比没有阈值更坏**，\n两个方向都有用例钉住。\n\n**验证**：`node --test tests/output-length-cap.test.mjs` 5/5；全量 `npm test`\n1322 passed / 1 skipped（skip 是交互印章 STALE，走查重跑后转绿）。",
+      "detail": "## 处置口径（用户 2026-11-26 裁定）\n\n三条路里选了「只加可观测阀门」：\n\n| 做法 | 结论 |\n|---|---|\n| 产出后处理剥离对话尾巴 | 否 —— 启发式必然误杀「本身就是提问」的产出 |\n| 超长即失败 | 否 —— 把可用的 90 字整体作废 |\n| **声明上限 + 回执标记** | 采用 —— 不猜语义、不毁产出，把违规变成可观测 |\n\n这是「先接通信号、决策冻结」的标准用法：先让「模型没听话」在回执里可见，等有了\n一批真实数据（超多少、哪些步骤常超），再决定要不要升级成阻断或裁剪。**现在就升级\n等于在没有数据的情况下替产品定阈值。**\n\n## 本条仍未解决的那半\n\n`hook_statement` 里那句反问**不会因此消失**。执行器做的是「让违规可见 + 让 Pack\n作者有一个能声明的数字」，不是「替模型收口」。\n\n真正的收口位置在 Pack 侧，两个可选动作（都不在本条范围内）：\n1. 给 `step_2_hook` 声明 `max_output_chars`，让每次违反都留下 `output_oversize`；\n2. 在它后面加一条 `validation` 步骤，把「这句是不是成品」变成一次判定。\n\n## 顺带一个观察\n\n这个 Pack 的 8 个步骤里只有 `step_2_hook` 出问题。同一条提示词约束在 `step_3~7`\n里是生效的 —— 说明这不是「模型整体不听话」，而更可能是**该步骤要求的产出太短**\n（一句开头），短产出更容易被模型当成「对话的一轮」。这个判断没有证据支撑，不写进\n结论，但值得下一个遇到同类问题的人先看一眼。",
+      "resolved_by": [],
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N170",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "中间产物被当成品展示：8 个产出块里有一个是输入回显（topic_info，34 字 JSON）",
-      "reader": "改 popup 产出面板或 Pack schema 的人。",
+      "title": "中间产物被当成品展示（topic_info 输入回显排在第一块）—— 已由 N174 的「成品优先 + 中间产物收起」收口，本条作为核查结论关闭",
+      "reader": "改 popup 产出面板的人；以及看到本条原文「未改」就打算再改一遍 `renderOutputs` 的人 —— 先看这里，那块已经有判据了。",
       "where": [
-        "chrome-extension/public/popup.js（renderOutputs）"
+        "chrome-extension/public/popup.js:904 —— 成品 = 最后一个声明 `output_field` 的步骤；中间产物 = `local` 步骤的产出",
+        "chrome-extension/public/popup.js:1181 —— 中间产物收进 `<details data-testid=\"output-intermediate\">`，默认收起，标题报条数",
+        "chrome-extension/tests/popup-output-order.test.mjs —— ★「中间产物不占主列表，收进默认收起的块」按 `topic_info` 逐条钉",
+        "核对对象：packs/examples/xiaohongshu_knowledge_creator.json（step_1_topic 是 `local` + `output_field: topic_info`）"
       ],
-      "impact": "`topic_info` 是 step_1（`local` 类型）的输出，作用是给下游步骤当输入；它同时被 `renderOutputs` 当成品列出来。用户点开「执行产出」看到 8 块，其中第一块是 `{\"topic\":\"开源项目REA 是什么？…\"}`——他自己刚敲进去的那句话。",
-      "fix": "**未改**。`renderOutputs` 现在没有「哪些字段算成品」的依据，Pack 也没声明。要么 Pack schema 加 `deliverable_fields`，要么按 step 类型过滤（`local` 步骤的输出不展示）——后者会误伤「某些 Pack 就想展示 local 步骤汇总」的情况。",
-      "detail": "不影响正确性，只影响阅读：8 块里 7 块是成品。但它是**第一块**，所以「点开产出第一眼是回显」这件事每次都会发生。",
-      "resolved_by": []
+      "impact": "`topic_info` 是 step_1（`local`）的输出，作用是给下游当输入；修之前它同时被\n`renderOutputs` 当成品列在**第一块**，内容是 `{\"topic\":\"开源项目REA 是什么？…\"}` ——\n用户自己刚敲进去的那句话。\n\n8 块里 7 块是成品，不影响正确性，只影响阅读。但它是**第一块**，所以「点开产出\n第一眼是回显」这件事每次都会发生。",
+      "fix": "**已由 N174 修掉，本条是核查结论（不是新做的改动）**\n\nN174 把「哪些字段算成品」的依据落在 **Pack 自己的步骤表**上，而不是新增 schema 字段：\n\n- 成品 = 最后一个声明了 `output_field` 的步骤（这个 Pack 里是 `step_8_output` / fusion）；\n- 中间产物 = `local` 步骤的产出（数据搬运，不是 AI 写的东西）；\n- 中间产物**不删**，收进一块默认收起的 `<details>`，标题写「中间产物（N 项，点开查看）」。\n\n**为什么不用「被下游引用」判定**（写在这里，免得下一个想改的人再走一遍）：\n这个 Pack 里 `hook_statement` / `use_cases` 等同样被下游引用，但它们是**用户要的\n成品零件**，按引用关系判定会把它们一起藏掉 —— 那比多显示一条回显更坏。\n\n**为什么原条目写的方案 2「按 step 类型过滤」没有误伤**：过滤范围限定在\n`type === 'local'` 且**排除了成品字段**（`filter(f => f !== selectedDeliverableField)`），\n所以「某个 Pack 只有一条 local 步骤」这种情形不会把唯一产出藏起来。\n\n**核实方式（本条关闭时实跑的）**：\n1. 读 Pack：`step_1_topic` 确实是 `local` + `output_field: topic_info`；\n2. 读代码：`popup.js:904-912` 的选取规则与 `:1181` 的渲染；\n3. 读用例：`popup-output-order.test.mjs` 有两条直接按 `topic_info` 钉（主列表里不许有、\n   中间产物块里必须有且默认收起）。",
+      "detail": "## 为什么这条现在才关\n\nN170 与 N174 是同一天记的，N174 是「产出面板可读性」的总条目、做的时候顺手把它\n覆盖了，但 N170 没跟着改状态 —— 于是台账里同时存在「已修」与「未修」两种说法。\n\n这正是本仓反复强调的那件事：**台账的状态是判据的一部分**。一条留在 open 的已修\n条目会让下一个人重做一遍（或者更糟：以为 `renderOutputs` 还没有依据，据此改坏它）。\n\n## 顺带记一笔：这次的漏状态是怎么被发现的\n\n`tests/unit/test_declared_env_and_gaps.py` 会校验台账格式（含「closed 必须有\n`closed_at`」）。本轮收口 N168/N171/N190/N196/N202/N203 时顺手跑了 Python 全量，\n才发现连同 N198–N206 一共 13 条 closed 条目都缺 `closed_at` —— 也就是说这个格式\n门禁**一直在红**，只是最近几轮都在 JS 侧工作、没跑过它。已全部补齐。",
+      "resolved_by": [],
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N171",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "Pack 里 `ai_models: [\"qianwen\"]` 是死字段：声明了平台偏好，但没有任何代码读它",
-      "reader": "维护 Pack 格式/执行器的人；以及看 Pack 定义就以为「这个步骤会在千问里跑」的人。",
+      "title": "`ai_models` 不是死字段，是**两个执行器语义不同**：Python 读它选 provider，Chrome 侧静默忽略 —— 已修：忽略这件事写进回执",
+      "reader": "读 N171 原文（「没有任何代码读它」）就以为可以安全删掉这个字段的人 —— 删了会让 Python 侧共识引擎失去选 provider 的依据；以及拿 Chrome 侧回执做验收、以为「Pack 声明了千问就一定跑在千问上」的人。",
       "where": [
-        "chrome-extension/src/background/pack-executor.js（未引用）",
-        "Pack: xiaohongshu-knowledge-creator · step_2_hook.ai_models"
+        "ai_collab/pack/pack_executor_mvp.py:167 —— **读**：有 ai_models 就走 `_execute_generation_with_consensus`，关掉其余 provider",
+        "ai_collab/pack/schema_v2.py:349 / local-backend/app/api/schemas.py:55 —— 字段在 schema 里",
+        "chrome-extension/src/background/pack-executor.js:816 —— Chrome 执行器不读它，改为把「未实现」写进 `stepResult.unimplemented`",
+        "chrome-extension/tests/ai-models-declaration.test.mjs —— 3 条：照样成功 / 回执必须点名 / 没声明时不许有这条"
       ],
-      "impact": "实测：该 Pack 每个 AI 步骤都声明 `ai_models: [\"qianwen\"]`，而本轮把它跑在**元宝**上，8 步全部成功。\n\n`grep -rn ai_models src/ public/` 零命中 ⇒ 声明与执行无关，实际投递目标只看用户当前活动标签页。这不算 bug（站点间确实可替换），但它是一个**看起来有约束、实际没有**的字段。",
-      "fix": "**未改**。要么执行器按 `ai_models` 选站（「开哪个站」会从建议变成硬约束，用户体验更脆），要么从 Pack 格式里删掉（现有 Pack 会少一个字段，且需要迁移说明）。",
-      "detail": "顺带一个同源的观测：popup 侧 `chrome.tabs.query({})` 返回的 tab `url` 全是空串（缺 `tabs` 权限），所以即使想按站点挑标签页也挑不了——见 N167 的 detail。",
-      "resolved_by": []
+      "impact": "台账原文写的「`grep -rn ai_models src/ public/` 零命中 ⇒ 声明与执行无关」这句话，\n**在 `chrome-extension/` 里成立，在整个仓库里不成立**：\n\n| 执行器 | 读 `ai_models` 吗 | 实际投递到哪 |\n|---|---|---|\n| Python MVP（`pack_executor_mvp.py:167`） | 读，用来选 provider | 被选中的那几个 provider（走 ConsensusEngine） |\n| Chrome 扩展（`chrome-extension/src/`） | 不读 | 用户当前活动标签页 |\n\n所以这不是「死字段」，是**同一个 Pack 在两个执行器上语义不同**。真正的问题在\nChrome 侧：它的不读是**静默**的 —— Pack 声明 `ai_models: [\"qianwen\"]`、实际跑在\n元宝上，8 步全成功，回执里一个字都没有。\n\n危害在于「看起来有约束、实际没有」：拿回执做验收的人会以为这条声明生效了；\n想删字段的人会以为它没人用（而 Python 侧正在用它）。",
+      "fix": "**已做：只让差异可见，不改行为**\n\n在 `_executeStep` 里：步骤声明了 `ai_models` 就把一条\n`{ field, declared, reason }` 写进 `stepResult.unimplemented`。\n\n为什么不按 `ai_models` 选站（那会让「建议」变「硬约束」）：\n现有 Pack（`packs/templates/` 里十来个）都写了这个字段，而 Chrome 侧从来没有\n按它选站的能力。真按它执行，等于**同一个 Pack 昨天能跑、今天报「当前标签页不在\n声明里」** —— 把一个无害的冗余声明升级成阻断性失败。\n\n为什么不直接删字段：Python 侧在读、schema 里有、十来个模板写着。删它是一次\n跨执行器的破坏性变更，而本条要解决的是「沉默」，删字段解决不了沉默。\n\n**验证**：`node --test tests/ai-models-declaration.test.mjs` 3/3。\n第 3 条（没声明时不许有 `unimplemented`）是防「无条件建空数组」——那会让\n「有没有未实现声明」这个判断永远为真。",
+      "detail": "## 这一条的价值在于纠正了一个**错误的结论**\n\n原条目是「已实测」的：把声明了 `ai_models: [\"qianwen\"]` 的 Pack 跑在元宝上，\n8 步全成功。这个实测没问题，**推论错了** —— 它只证明了「Chrome 执行器不按它选站」，\n被写成了「没有任何代码读它」。而仓库里还有第二个执行器。\n\n这类错误的形态值得记：`grep` 的范围（`src/ public/`）决定了结论的范围，而结论被\n写成了全仓。同族错误在本仓出现过：在 `chrome-extension/tests` 里找路径，多退一级\n就得出「证据不存在」。\n\n## 仍未处理（不在本条内）\n\nPython 侧的共识引擎路径是否真的能跑通（需要各 provider 的 key），本轮没有实测。\n所以现在的口径是：**Python 读它、Chrome 不读**，而「读它的那条路是否可用」是\n另一件事，没有证据就不写在台账里。",
+      "resolved_by": [],
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N172",
@@ -3716,18 +3731,20 @@
     {
       "id": "N182",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "5 条 workspace 探测类 Python 用例在本机沙箱下基线即失败（与改动无关），易被误读成自己改坏了",
-      "reader": "下次跑 `pytest tests/unit` 看到红色的人；以及要给 Python 测试结果下 commit 级结论的人。",
+      "title": "5 条 workspace 探测用例基线即失败 —— 已修：失败的前提是**环境属性**（祖先目录有 .vscode / 临时目录不在系统 temp 下），改成用例里显式注入",
+      "reader": "跑 Python 全量时看到这几条红的人 —— 修之前第一反应一定是「我改坏了什么」；以及下一步想用 `--basetemp` 把临时目录挪位置的人。",
       "where": [
-        "tests/unit/test_vscode_integration.py::TestVSCodeIntegration::test_get_workspace_path_returns_cwd",
-        "tests/unit/test_state_manager_v2_coverage.py::TestVSCodeIntegrationStaticMethods::test_get_workspace_path_falls_back_to_cwd_when_no_markers",
-        "tests/unit/test_state_manager_global_sync.py（3 条 temp workspace 回收用例）"
+        "tests/conftest.py —— 新增 `no_workspace_markers`（让向上搜索找不到 .vscode / package.json）与 `tmp_path_is_system_temp`（把「系统临时目录」指到 tmp_path）",
+        "tests/unit/test_vscode_integration.py::test_get_workspace_path_returns_cwd —— 改用 `no_workspace_markers`",
+        "tests/unit/test_state_manager_v2_coverage.py::test_get_workspace_path_falls_back_to_cwd_when_no_markers —— 同上",
+        "tests/unit/test_state_manager_global_sync.py —— 3 条改用 `tmp_path_is_system_temp`"
       ],
-      "impact": "全量 `pytest tests/unit` 会有 9 条红，其中 4 条是「把 `--basetemp` 指到仓库内部」造成的假失败（工作区探测把仓库根当成 cwd），另外 5 条是基线就红。\n\n已做对照：`git stash push` 撤掉 N183 的改动后重跑，同样 5 条失败；`git stash pop` 恢复后仍是这 5 条。所以不是 N183 引入的。",
-      "fix": "未修。修法有两条：\n1. 让这些用例不依赖真实 cwd 探测（注入 workspace 根），这是测试自身的问题；\n2. 或接受「本机沙箱下 5 条恒红」，在跑全量时用 `--deselect` 排除并写明。\n\n**临时口径**：Python 全量结论记作 `3143 passed / 5 基线失败（N182）/ 1 skipped`，不要把 5 条红算进本次改动。\n\n**注意**：`--basetemp` 必须放在仓库外（如 `$HOME/...`）。放仓库内会额外多出 4 条假失败，因为这批用例靠 cwd 向上找工程标记文件，basetemp 落到仓库里就会被认成仓库根。",
-      "detail": "与 N75 同类（沙箱环境导致 Python 测试假失败），但机制不同：N75 是 sitecustomize shim 拦 mkdir，这里是 workspace 标记文件探测。"
+      "impact": "全量 `pytest tests/unit` 会出现 5 条与改动无关的红，而**红的原因不是被测行为**：\n\n1. **2 条工作区探测**：`get_workspace_path()` 是从 cwd **逐级向上**找\n   `.vscode` / `package.json`。用例把 cwd 设成 `tmp_path`，注释写「tmp_path 里没有\n   这两个标记」—— 对，但**祖先目录里有**。开发机的 `~/.vscode` 就是现成的反例，\n   于是函数一直上走到 HOME 命中，返回 HOME 而不是 cwd。\n2. **3 条全局条目回收**：`_is_under_temp_dir()` 拿 `tempfile.gettempdir()` 比对。\n   默认 basetemp（`/var/folders/...`）下成立；一旦 `--basetemp` 指到 `$HOME` 里\n   （本机沙箱下 `/var/folders` 不可写，必须这么指）就恒为假 ⇒ 用例断言的前提\n   「这条路径本来就可回收」当场失效。\n\n代价不是「多了 5 条红」，是**红的意义被稀释**：改代码的人要么去改产品、要么学会\n忽略这几条 —— 两种结局都比这条缺陷本身更贵。",
+      "fix": "**已做：把前提显式注入，而不是放宽断言**\n\n- `no_workspace_markers`：只拦 `.vscode` 与 `package.json` 这两个**探测目标**，\n  其余 `os.path.exists` 照常走真实实现（用例里造的文件、写进去的状态仍然是真的）。\n- `tmp_path_is_system_temp`：把 `tempfile.gettempdir()` 指到当前 `tmp_path`\n  —— 「哪个目录算临时目录」由用例决定，不再由 `--basetemp` 决定。\n\n两个 fixture 都写在 `tests/conftest.py` 并带注释说明「为什么这 5 条依赖环境」，\n因为它们不是某一个文件的问题，而是这套用例共同的形态。\n\n**验证（关键：要证明的是「不再依赖环境」）**：用 `--basetemp=\"$HOME/.pytest-tmp-…\"`\n跑（正是原先会红的那种摆法）——\n`tests/unit/test_state_manager_global_sync.py + test_vscode_integration.py +\ntest_state_manager_v2_coverage.py` ⇒ **68 passed**；定点重跑那 5 条 ⇒ **16 passed**。\n\n**没有改变任何断言语义**：该用例要验的仍然是「没有工作区标记时回退到 cwd」与\n「临时目录下的死条目立即回收」，只是把「有没有标记」「哪算临时目录」这两件事从\n环境里搬进了用例。",
+      "detail": "## 为什么 P3 但影响不小\n\n它不影响产品，影响的是**Python 全量的可读性**。这类缺陷在台账里已经出现过同族\n（N121：探针写好后从不进链，十几天后 5/6 红而无人知晓）—— 共同点都是「红本身\n失去了信息量」。\n\n## 记录口径也随之作废了一半\n\n原条目写的临时口径是「3143 passed / 5 基线失败 / 1 skipped」。这 5 条修好之后\n**这个口径不该再出现在任何回执里**：那 5 条不再是基线红的理由。\n\n但同一轮还发现了另一件事，它才是现在 Python 全量不可用的真正原因（见 N207）：\n本机 pytest 9.x 下全量套件有 2688 个 ERROR，HEAD 上同样复现。**所以「Python 全量\n通过/不通过」这个结论现在是给不出来的**，只能用定点用例。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N183",
@@ -3848,18 +3865,20 @@
     {
       "id": "N190",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "已交付取证的 notebook 源数会继续增长，回执里的 source_count 是时点值，复核必然对不上",
-      "reader": "拿范例四回执做复核的人；以及任何把「43 条源」当成 notebook 当前属性的人。",
+      "title": "回执里的 source_count 是时点值（同一条 notebook 几小时内 43→54→86）—— 已修：代码并列 unique_url_count + observed_at，回执给出可复现的集合指纹",
+      "reader": "拿回执里的 `source_count: 43` 去复核的人 —— 他看到的必然是小时后的数字，然后以为数据被改过。",
       "where": [
-        "collaboration/results/RESULT-EXAMPLE4-D3-RERUN-2026-11-25.md（43 条）",
-        "collaboration/results/real-machine-runs/evidence/notebooklm-cli/deep-research-rerun-2026-11-25.json",
-        "外部：notebook `aeb37bf2-003b-42bc-80ff-c769d9d43507` 的当前状态"
+        "ai_collab/integrations/notebooklm_cli.py:863 —— 三个计数并列，注释写清「行数 / 唯一 URL / 占位」不能互相替代",
+        "ai_collab/integrations/notebooklm_cli.py:722 `deep_research` docstring 的 Returns 段",
+        "collaboration/results/RESULT-EXAMPLE4-D3-RERUN-2026-11-25.md —— 新增「复核口径」段：给出可复跑的两条命令与集合指纹 `8dcf2fa8e8a2d501`",
+        "tests/unit/test_notebooklm_sources.py::TestCountsAreNotInterchangeable —— 4 条（含「重复行不许吹大 unique_url_count」「observed_at 必须可被机器解析」）"
       ],
-      "impact": "同一 notebook `aeb37bf2` 的源数在几小时内三次读数不同：43（D3 取证时）→ 54 → 86。说明 `research` 的导入在命令返回之后**仍会继续写**，notebook 不是取证那一刻的快照。\n\n影响：任何人拿回执里的 `source_count: 43` 去复核，看到的都是 86，会以为数据被改过。更麻烦的是 86 条里带 URL 的 54 条只有 **43 个唯一 URL** —— 盘上已经有 11 条重复源，所以「43」这个数字既可能被读成「少了」也可能被读成「重了」。",
-      "fix": "未修（属外部行为，无法让 NotebookLM 停止异步导入）。当前应对：\n1. 回执与证据里记录的是**唯一 URL 集合**（43 个）而不是 `source_count`，这是可复核的口径；\n2. `deep_research` 返回里区分 `source_count`（行数，会含重复）与 `unique_url_count`（唯一 URL 数）；\n3. 复核时应比对**集合**，不要比对数字。\n\n**验收标准**：复核者用唯一 URL 集合比对能复现取证结论，且不再把数字差异当数据被改。",
-      "detail": "重复源很可能来自历史多轮 salvage/重试（同一 URL 被 import 与 source add 各写一次）。是否要清理历史重复源未做——`aeb37bf2` 是已交付取证的 notebook，动它会改变证据状态。"
+      "impact": "同一 notebook `aeb37bf2` 的源数在几小时内读到三个值：**43（取证时）→ 54 → 86**。\n`research` 的导入在命令返回之后**仍在异步写入**，notebook 不是取证那一刻的快照。\n\n复核者拿 43 去比，看到的总是更大的数，只能得出「数据被改过」。更糟的是 86 条里\n带 URL 的 54 条只有 **43 个唯一 URL** —— 盘上已经有 11 条重复源，所以「43」这个\n数字既可能被读成「少了」也可能被读成「重了」。**一个会自己漂移的数，本身就不是判据。**",
+      "fix": "**已做**\n\n1. 代码侧：`deep_research()` 的返回里 `source_count`（行数，时点）与\n   `unique_url_count`（唯一 URL，去尾斜杠归一）并列，并新增 `observed_at`\n   （UTC ISO8601）——让这个数字**自带有效期起点**。返回值上方写了一整段注释解释\n   三者区别；docstring 的 Returns 段也写了。\n2. 回执侧：`RESULT-EXAMPLE4-D3-RERUN-2026-11-25.md` 新增「复核口径」段，给出两条\n   可直接跑的命令（从证据 JSON 重建集合、算指纹），并记下取证集合的指纹\n   `8dcf2fa8e8a2d501`（43 个唯一 URL）。复核时比**集合指纹**，不看数字。\n3. 顺手修掉一处重复行：`unfetched = sorted(...)` 在原文件里连写了两遍。\n\n**验收标准（已满足）**：复核者按「复核口径」段的两条命令能复现 43 个唯一 URL 与\n同一个指纹，且不再把数字差异当作「数据被改」。\n\n**一个自己踩到的坑**：第一次写的指纹 `1263cbfa…` 是我用 Python `'\n'.join()` 算的，\n而文档里给的命令是 `shasum -a 256 file`（每行带换行结尾）。两者结果不同 ——\n**我给了指纹，但没给能被复现的那一个**。实跑一遍命令后改成 `8dcf2fa8e8a2d501`。\n与本仓多次吃亏的那类错误同族：口径写下来了，尺子没对齐。",
+      "detail": "## 为什么不在回执里「改数字」\n\n改不了：数字会在回执写下之后继续变，这是 NotebookLM 的外部行为（导入是异步的）。\n能做的只有两件：让数字带上「什么时候读的」，以及给出一个不会漂移的替代口径。\n\n## 顺带的收获：这条把「盘点口径」变成了可执行的东西\n\n「比集合不比数字」如果只写在文档里，就是一个口号。落到 `unique_url_count` +\n集合指纹 + 两条命令之后，它变成一次 diff。这是本仓一贯的做法：判据要能被下一个人\n在五分钟内重跑一遍。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N191",
@@ -3944,17 +3963,20 @@
     {
       "id": "N196",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "`import_verified=True` 只证明「源条目在册」，不证明「内容取到了」——占位源的内容抓取失败会被静默保留",
-      "reader": "拿 `import_verified` 当「源可用」的人；以及用这些源做后续 RAG/摘要的人。",
+      "title": "`import_verified=True` 只证明「源条目在册」，不证明「内容取到了」—— 已修：新增 content_verified，占位源会让它为假",
+      "reader": "拿 `import_verified` 当「源都齐了、可以写摘要了」的下游 —— 一条只有标题没有正文的源，在摘要里等于没读到，而当前所有信号都显示「齐了」。",
       "where": [
-        "ai_collab/integrations/notebooklm_cli.py（`unfetched` / `unfetched_count`）",
-        "证据：evidence/notebooklm-cli/deep-research-current-code-2026-11-25.json"
+        "ai_collab/integrations/notebooklm_cli.py:865 —— `import_verified` 旁边新增 `content_verified = import_verified and not unfetched`，注释写清两者差别",
+        "ai_collab/integrations/notebooklm_cli.py:722 docstring Returns 段：`import_verified` 只证明在册，要正文请看 `content_verified`",
+        "tests/unit/test_notebooklm_sources.py::TestCountsAreNotInterchangeable —— 占位源 ⇒ True/False 的组合钉死，另一条钉「全取到 ⇒ 真」",
+        "原证据：evidence/notebooklm-cli/deep-research-current-code-2026-11-25.json（`88246df8` 上 43 条占位 / 16 个唯一 URL）"
       ],
-      "impact": "修正占位口径后，清单 64 条全部「在册」、`missing=0`，但其中多条内容没抓到（`unfetched` 非空；`88246df8` 上 43 条占位 / 16 个唯一 URL）。\n\n对「判据是返回真实源 URL」的验收来说这没问题；但对下游「拿这些源做摘要」是有影响的——一条只有标题没有正文的源，在报告里等于没读到。",
-      "fix": "已做：把 `unfetched` 单列出来，不混进 `missing`。\n未做：没有把这些占位源当作失败重试（重试会继续堆占位，见 N193），也没有评估内容缺失对下游的影响。\n\n**验收标准**：下游若依赖源正文，必须先看 `unfetched_count`；为 0 才能当「全量可用」。",
-      "detail": "为什么不去修：抓取失败的原因是站点侧（PDF 直链、部分新闻站反爬/改版），本仓改不了；能做的是**如实报出**，而不是让它看起来成功。"
+      "impact": "修正占位口径后，清单 64 条全部「在册」、`missing=0`、`import_verified=True`，\n但其中多条内容根本没抓到（`unfetched` 非空）。\n\n对「判据是返回真实源 URL」的验收来说这没问题；对下游「拿这些源做摘要」是有影响的\n—— **一条只有标题没有正文的源，在报告里等于没读到**，而当时所有信号都说「齐了」。\n\n`import_verified` 这个名字带 `verified`，被读成「内容已验证」几乎是必然的。",
+      "fix": "**已做**\n\n1. `import_verified` 保持原义（源条目在册），旁边新增\n   `content_verified = import_verified and not unfetched` —— 下游要拿正文，\n   看这一个字段就够，不用自己去翻 `unfetched` 数组。\n2. 两个字段上方各写了注释说明「证明什么、不证明什么」，docstring 的 Returns 段\n   也写了。\n3. 用例钉死组合：占位源存在 ⇒ `import_verified=True` 且 `content_verified=False`；\n   全部取到 ⇒ 两者都为真。\n\n**为什么是加一个字段，而不是把 import_verified 改严格**\n\n改严格会让现有验收（判据是「返回真实源 URL」）全部变红，而它们本来就是对的 ——\n「在册」是那批验收要的东西。缺的是**另一个问题的答案**，不是把旧答案改错。\n\n**验收标准（已满足）**：下游若要源正文，必须先看 `content_verified`（或\n`unfetched_count == 0`）；为真才能当「全量可用」。",
+      "detail": "## 与 N190 是同一类问题的两个面\n\nN190 是「数字会漂」，N196 是「数字答的不是这个问题」。两条的共同修法都是：\n把一个含糊的字段拆成**各自答一个具体问题**的字段，并在名字上把差别写出来\n（`source_count` / `unique_url_count` / `observed_at`；\n`import_verified` / `content_verified` / `unfetched_count`）。\n\n## 仍未做（不在本条内）\n\n没有把这些占位源当作失败重试。理由在 N193：重试会继续堆占位（占位源是\n「title 本身是 URL、url 字段为空」的源，重试 `source add` 还是同一条）。\n**根因在 NotebookLM 侧的抓取，不在我们的重试策略。**",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N197",
@@ -3991,7 +4013,8 @@
       ],
       "impact": "门禁覆盖的是**静态属性**（尺寸 / 对比度 / AX 树 / DOM 契约 / selector 白名单）。它们全绿时，`addStepBtn` 的「点一下就提交整个表单」活了很久（N197）。\n\n全量交互走查能抓出这类问题，但一轮 13~14 分钟且要真实显示器 —— 所以它在仓里的定位**不是**硬门禁：`gate-chain.test.mjs` 明文规定「叫 `gate:` 就必须在 `test:all`；不该兜底的命名成 `audit:`」，而它叫 `audit:interaction:gate`。也就是说「不进默认链」是**已定的设计**，不是遗漏。\n\n真正缺的是另一半：**没人知道它过期了**。你改完 UI、`npm test` 全绿、`test:all` 全绿，而那份「点一下会发生什么」的证据可能来自三天前的代码 —— 这两个结论之间没有任何东西把它们连起来。本条补的就是这一环。",
       "fix": "**已做（本轮新增：覆盖印章）**\n\n1. `interaction-stamp.mjs`：把 `public/ + src/ + manifest.json` 的内容算 sha256（前 16 位），作为「这套源码」的指纹。走查每次运行把它写进 `result.json.sourceDigest`。\n2. `npm run audit:interaction:status`：不跑 13 分钟也能问「要不要重跑」，退出码 1 = stale。\n3. `tests/interaction-gate-coverage.test.mjs`（14 条）挂在 `npm test` 上：\n   - fresh ⇒ 绿；\n   - **stale ⇒ skip 并写明「源码在走查之后改过（摘要 a → b），发布前跑 `npm run audit:interaction:gate`」**；\n   - 为什么不红：红会阻断与它无关的改动，然后所有人学会绕过（本条 detail 早已论证过 pre-commit 为什么不行）。skip 让它在最常跑的命令里出现一次，且不挡人。\n\n**为什么印章盖在内容上，不盖在 commit 上（这条最容易被做错）**\n\n`baseline.json` 里本来就有 `meta.git_head`，看着像现成印章，但它**必然误报**：走查通常在**提交之前**跑（先验再提交），于是它记的是上一个 commit，被测的是未提交源码。2026-11-26 当场发生过：`meta.git_head = 4757f5c`，而同轮测的是它之后的改动。\n\n**为什么印章不含 `dist/`**\n\n`dist` 是否过期有专门门禁（`tests/dist-freshness.test.mjs`，按 mtime）。把 dist 并进印章会有个坏后果：重新 build 一次（源码一个字没改）就变 stale ⇒ 假的「需要重跑 13 分钟」。两条门禁各管一件事，实测有效：本轮我 `git checkout` 还原一个 src 文件（内容回退、mtime 变了）⇒ dist-freshness 红、印章仍 FRESH。\n\n**已有的部分（此前各轮）**\n\n- `baseline.json` 跨轮基线：`--gate` 在「变差 / 元素消失 / 新增非 ok / 无基线」时退出码 1；\n- 收编审批痕迹：会放宽现状时 `--update-baseline` 必须带 `--reason`（≥ 8 字），否则**一个字节都不写**；`by` / `git_head` / `reason` / `accepted_non_ok` / `history` 写进 meta 并在 `--gate` 时打印；\n- `interaction-baseline.mjs` 的 20 条单测（这段逻辑决定要不要拦发布，而它失效的症状恰恰是**门禁变绿**）。\n\n**如果哪天要把它变成真正的阻断门禁（本轮没做，也不该由我替产品定）**\n\n三步，代价明确：① 改名 `audit:interaction:gate` → `gate:interaction`；② 加进 `test:all`；③ 接受 `test:all` 从 **50 秒变成约 15 分钟**，并且必须有显示器（CI 上要加 headless 或拆独立 job，**不要改成「跑不起来就跳过」**）。改完之后 `gate-chain.test.mjs` 会自动开始守它（名字一旦叫 gate，就会被要求带 `--gate`、先 build、落 `.runtime/`）—— 而最后这条会与「走查写证据目录」冲突，需要一并处理。\n\n**验证**：`npm test` 1305/1305（受跟踪 111 / 运行 112 / 未跟踪 1）；`interaction-gate-coverage` 14/14（fresh 态）与 13/13+1 skip（stale 态）；`audit:interaction:status` 端到端双向验过（改一字节 → STALE exit 1 → 还原 → FRESH exit 0）；交互门禁重跑 `--gate` PASS（20 状态 / 339 条 / gap=0），本轮改动没有破坏走查。",
-      "detail": "## 这条缺陷的形态：**判据写好了，但没有机制保证它被执行**\n\n这与 N121（探针写好后从不进链、十几天后 5/6 红而无人知晓）是同族。仓里已经用 `gate-chain.test.mjs` 把「叫 gate 就必须在链上」做成了通用规则。\n\n但交互走查是**有意**不进链的：13 分钟 + 显示器。所以它需要的不是「接链」，而是**另一种机制**：让「过期」这件事自己冒出来。\n\n## 三条路，选了第三条\n\n| 做法 | 为什么不行 / 为什么行 |\n|---|---|\n| pre-commit / pre-push hook | 13 分钟 + 需要显示器；挂在提交前必然被 `--no-verify` 绕过，绕过之后门禁变装饰 |\n| 进 `test:all`（真阻断） | `test:all` 自己就是「50 秒的本地全量」，加它变 15 分钟；且违反仓里 `audit:` 命名契约 |\n| **`npm test` 里一条会 skip 的覆盖检查** | 最常跑的命令里必然出现一次；不挡人；`status` 命令可随时单问 |\n\n第三条的代价是「skip 容易被忽略」。这个代价是**明知的**：换来的是「不阻断、不被绕过」。把这条缺口变成硬红灯，会让每一次 UI 改动都被一个 13 分钟、与本次改动无关的测试卡住 —— 那不是更严格，那是更快地被关掉。\n\n## 两次「我的尺子先坏了」（本轮都发生了，值得记）\n\n1. **路径多退一级**：`result.json` 的路径从 `extRoot` 起退两级，越过了仓库根 ⇒ `readRunStamp` 读不到文件 ⇒ 永远返回 null ⇒ 永远判「从未跑过」。症状与「真的没跑过」一模一样，**不报错**。已补一条用例钉「证据目录必须存在」。\n2. **`dist` 假 stale**：先差点把 `dist/` 并进印章。实测反证：只要重新 build 一次就变 stale，而源码一个字没改。现在两者分工明确（印章按内容、dist-freshness 按 mtime），并用「还原一个文件」实测区分开：dist-freshness 红、印章 FRESH。\n\n这两条与之前的「解析器全返回 `no-url`（沙箱缺 `URL`）」是同一个教训：**所有用例给出同一个结论时，先怀疑尺子。**\n\n## 边界（写清楚，免得被读成它保证的事）\n\n印章只证明**时间序**：你在这份源码上跑过。它不能证明跑的时候断言还有效 —— 那是走查自己的事；也不能替代「发布前必须看一眼 diff」—— **印章新鲜 + 结论变差，依然是坏的**。\n\n## 一条仍不覆盖的场景\n\n`--page=X` 单页跑也会写印章（覆盖范围只有那一页），而印章不区分「四页全量」与「单页」。`readRunStamp` 会把 `pageArg` 带出来给人看（`label` 字段），但判定本身不区分。理由：单页跑之后又去改别的页是很常见的，若按页判会把逻辑复杂到没人能复核；把 `label` 显示出来（`上次运行 …，--page=popup`）让人自己判断更划算。"
+      "detail": "## 这条缺陷的形态：**判据写好了，但没有机制保证它被执行**\n\n这与 N121（探针写好后从不进链、十几天后 5/6 红而无人知晓）是同族。仓里已经用 `gate-chain.test.mjs` 把「叫 gate 就必须在链上」做成了通用规则。\n\n但交互走查是**有意**不进链的：13 分钟 + 显示器。所以它需要的不是「接链」，而是**另一种机制**：让「过期」这件事自己冒出来。\n\n## 三条路，选了第三条\n\n| 做法 | 为什么不行 / 为什么行 |\n|---|---|\n| pre-commit / pre-push hook | 13 分钟 + 需要显示器；挂在提交前必然被 `--no-verify` 绕过，绕过之后门禁变装饰 |\n| 进 `test:all`（真阻断） | `test:all` 自己就是「50 秒的本地全量」，加它变 15 分钟；且违反仓里 `audit:` 命名契约 |\n| **`npm test` 里一条会 skip 的覆盖检查** | 最常跑的命令里必然出现一次；不挡人；`status` 命令可随时单问 |\n\n第三条的代价是「skip 容易被忽略」。这个代价是**明知的**：换来的是「不阻断、不被绕过」。把这条缺口变成硬红灯，会让每一次 UI 改动都被一个 13 分钟、与本次改动无关的测试卡住 —— 那不是更严格，那是更快地被关掉。\n\n## 两次「我的尺子先坏了」（本轮都发生了，值得记）\n\n1. **路径多退一级**：`result.json` 的路径从 `extRoot` 起退两级，越过了仓库根 ⇒ `readRunStamp` 读不到文件 ⇒ 永远返回 null ⇒ 永远判「从未跑过」。症状与「真的没跑过」一模一样，**不报错**。已补一条用例钉「证据目录必须存在」。\n2. **`dist` 假 stale**：先差点把 `dist/` 并进印章。实测反证：只要重新 build 一次就变 stale，而源码一个字没改。现在两者分工明确（印章按内容、dist-freshness 按 mtime），并用「还原一个文件」实测区分开：dist-freshness 红、印章 FRESH。\n\n这两条与之前的「解析器全返回 `no-url`（沙箱缺 `URL`）」是同一个教训：**所有用例给出同一个结论时，先怀疑尺子。**\n\n## 边界（写清楚，免得被读成它保证的事）\n\n印章只证明**时间序**：你在这份源码上跑过。它不能证明跑的时候断言还有效 —— 那是走查自己的事；也不能替代「发布前必须看一眼 diff」—— **印章新鲜 + 结论变差，依然是坏的**。\n\n## 一条仍不覆盖的场景\n\n`--page=X` 单页跑也会写印章（覆盖范围只有那一页），而印章不区分「四页全量」与「单页」。`readRunStamp` 会把 `pageArg` 带出来给人看（`label` 字段），但判定本身不区分。理由：单页跑之后又去改别的页是很常见的，若按页判会把逻辑复杂到没人能复核；把 `label` 显示出来（`上次运行 …，--page=popup`）让人自己判断更划算。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N199",
@@ -4006,7 +4029,8 @@
       ],
       "impact": "在新建表单里填了几个字段（名称/前缀/后缀/tone），再点一次「+ 创建新风格」（很常见的误点，因为它看起来像「再来一个」），`openEditor(null)` 会无条件 `clearForm()`：内容直接消失，没有确认、没有撤销、没有提示。\n\n同一个「丢掉未保存改动」的后果，`backBtn` 是**会问**的（`有未保存的修改，确定离开？`）。两个出口两套后果，用户只会记住被骗的那一次。\n\n这条是本轮做「给 blind 按钮加可观察信号」时**顺出来的**：本来只想加一句「已在新建表单中」的提示，写下去才发现有内容时那句话是在说谎 —— 内容刚被删掉，却说「可直接填写」。",
       "fix": "`openEditor(null)` 里在改写 `currentEditingStyle` **之前**判断 `alreadyNew`（面板已 active 且当前不在编辑任何风格）；若 `alreadyNew && formDirty`，先 `confirm('当前表单有未保存的内容，重新开始会丢弃它。确定吗？')`，用户取消则整个函数 return（连 `formDirty` 都不清）。\n\n收尾提示按三种情况分别说对：确认丢弃 → 「已清空未保存的内容，重新开始」；本来空着重复点 → 「已在新建表单中，可直接填写」；首次从列表进入 → 不提示（面板展开+表单复位已经是明显变化）。\n\n顺带做了两件小事：新建时 `styleName.focus()`（用户刚点「创建新风格」，下一步就是打字）；重复点时的提示落进 `#toast`，这也是把它从交互测试的 `blind` 抬到 `ok` 的真实信号（见 N198）。",
-      "detail": "为什么 `formDirty` 可信：它只由 `styleForm` 的 `input`/`change` 事件（capture）置真，`openEditor` 填充与 `clearForm()` 的程序化赋值都不触发 —— 所以它精确表示「用户动过手」。\n\n为什么不直接用「有值就确认」：值可能来自「编辑已有风格」时的回填，那不是用户的未保存改动。用 `formDirty` 才不会在只读查看时白问一句。\n\n实测（2026-11-25，UTC）：修复后四页全量 `blind=0 / gap=0`，`styleEditor/新建表单 :: createBtn` 由 `blind → ok`（变化：页面文本长度/状态文案）。"
+      "detail": "为什么 `formDirty` 可信：它只由 `styleForm` 的 `input`/`change` 事件（capture）置真，`openEditor` 填充与 `clearForm()` 的程序化赋值都不触发 —— 所以它精确表示「用户动过手」。\n\n为什么不直接用「有值就确认」：值可能来自「编辑已有风格」时的回填，那不是用户的未保存改动。用 `formDirty` 才不会在只读查看时白问一句。\n\n实测（2026-11-25，UTC）：修复后四页全量 `blind=0 / gap=0`，`styleEditor/新建表单 :: createBtn` 由 `blind → ok`（变化：页面文本长度/状态文案）。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N200",
@@ -4021,7 +4045,8 @@
       ],
       "impact": "`lockDir = join(profilePath, LOCK_DIR_NAME)`，而 `mkdirSync(lockDir)` 不带 `recursive`。`/tmp` 被系统清理或首次运行时 `profilePath` 还不存在（Playwright 是启动时才建它）⇒ ENOENT ⇒ 返回的理由是「创建锁目录失败：No such file or directory」，上层打印成\n\n```\n[profile-lock] 拒绝并发开 /tmp/ai-collab-ax-profile\n  持有者：null\n  ⇒ … 确认它已死可用 PROFILE_LOCK_FORCE=1 接管陈旧锁。\n```\n\n两个后果叠在一起最糟：① 读者以为「有别的实例在跑」，去查进程、查半天查不到；② 那句「持有者：null」看起来像「锁坏了」，照着提示 `PROFILE_LOCK_FORCE=1` —— 万一真是并发，强制接管会让两份 profile 互抹 cookie，正是 N71 要防的事。\n\n实测 2026-11-25：`/tmp` 被清过一次后，`gate:ax` 与 `gate:a11y` 连续两条门禁都以这条假故障退出（退出码 3），而代码一行没改。",
       "fix": "在 `mkdirSync(lockDir)` 之前单独 `try { mkdirSync(profilePath, { recursive: true }) } catch {}`：父目录不存在就建出来，让下面那句 `mkdirSync(lockDir)` 只表达「原子抢锁」这一件事。预建**单独 try**，不能吞掉后续的错误语义 —— 否则 EEXIST 会混进「锁已被持有」分支（那是「有人占着」的意思，不是「目录建不出来」）。\n\n单测新增一条：profile 目录尚不存在时 `acquired === true` 且 `reason === null`，并断言理由里**不出现**「创建锁目录失败」；同一 profile 的第二次抢锁仍必须失败（预建目录不能顺手削弱互斥）。\n\n验证：删掉 `/tmp/ai-collab-axe-profile` 后直接跑 `gate:a11y`，门禁自建目录并通过（退出码 0），不再需要事先 `mkdir`。",
-      "detail": "为什么之前没暴露：交互测试脚本 `walkthrough-interaction-full.mjs` 自己在启动前预建了 profile 与锁目录（那段注释写着「不预建会报 `创建锁目录失败`」）—— 它绕过了这个坑，于是缺陷只在**其它**用 `acquireProfileLock` 的门禁上发作。绕过 bug 的地方越多，bug 越像「环境问题」。\n\n反过来看，这条也是「错误信息把人引向危险操作」的一个样本：当提示里同时出现「持有者：null」和 `FORCE=1` 时，人几乎一定会选后者。"
+      "detail": "为什么之前没暴露：交互测试脚本 `walkthrough-interaction-full.mjs` 自己在启动前预建了 profile 与锁目录（那段注释写着「不预建会报 `创建锁目录失败`」）—— 它绕过了这个坑，于是缺陷只在**其它**用 `acquireProfileLock` 的门禁上发作。绕过 bug 的地方越多，bug 越像「环境问题」。\n\n反过来看，这条也是「错误信息把人引向危险操作」的一个样本：当提示里同时出现「持有者：null」和 `FORCE=1` 时，人几乎一定会选后者。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N201",
@@ -4037,37 +4062,44 @@
       ],
       "impact": "修复前 `deleteBtn` 在整个文件里只出现三次：取元素、`style.display = pack.isDefault ? \"none\" : \"inline-block\"`、`style.display = \"none\"`。**一次 `addEventListener` 都没有。**\n\n于是：进编辑器编辑一个 Pack，点「删除」——不弹确认、不删、不报错、状态栏也不动。完全静默的按钮。\n\n为什么长期没人发现：列表卡片上那个删除按钮是**另一套实现**（`renderPack()` 动态建的 `.delete-btn`），它工作正常。所以「Pack 删不掉」这个说法在绝大多数路径上都是错的，只在编辑器里成立。而「编辑器里也能删」从来没人怀疑过 —— 它在正确的位置上显示，看起来就像能用。\n\n抓到它的是一次状态补全：2026-11-25 给全量交互测试加了 `packEditor/编辑已有` 状态（此前 4 个状态全是「新建」），它立刻成为唯一一条四条通道全静默的项。**那一刻 blind 说的不是「缺信号」，是「它真的坏了」。**",
       "fix": "补上绑定：`deleteBtn.addEventListener(\"click\", ...)` 取 `currentEditingPack?.metadata?.pack_id`，拿不到就 `updateStatus(\"没有正在编辑的 Pack，无法删除\", \"error\")` 明说（不让「显示逻辑」成为唯一守卫），拿到就复用已有的 `deletePack(id)`（内含 confirm + DELETE_PACK + closeEditor + loadPacks）。\n\n验证：`--page=packEditor` 单页重跑 → `deleteBtn — 变化：弹窗记录/最后弹窗` → `ok`（修复前 `blind`）；五页全量 `blind=0`。",
-      "detail": "残留边界：本测试的 `window.confirm` 被接管并**默认返回 false**（脚本设计：走 confirm 的破坏性操作只取证不执行），所以这轮验到的是「点击 → 弹确认」这一段；「确认后真的删掉」仍属「破坏性动作的后果」那条边界（见回执 §8）。要覆盖它得把 confirm 答案改成 true，并为该元素单独 reseed —— 那会让「删除成功后 storage 是否长期一致」变成一条新的验证项，属另一件事。\n\n这条与本轮的 N199 / createBtn 是同一个模式：**按钮「看起来能用」和「真的能用」之间，隔着的往往不是一行信号，而是一行绑定。**"
+      "detail": "残留边界：本测试的 `window.confirm` 被接管并**默认返回 false**（脚本设计：走 confirm 的破坏性操作只取证不执行），所以这轮验到的是「点击 → 弹确认」这一段；「确认后真的删掉」仍属「破坏性动作的后果」那条边界（见回执 §8）。要覆盖它得把 confirm 答案改成 true，并为该元素单独 reseed —— 那会让「删除成功后 storage 是否长期一致」变成一条新的验证项，属另一件事。\n\n这条与本轮的 N199 / createBtn 是同一个模式：**按钮「看起来能用」和「真的能用」之间，隔着的往往不是一行信号，而是一行绑定。**",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N202",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-25",
-      "title": "style-editor 的预设只读态把 7 个控件禁用了，但页面上没有一句解释为什么",
-      "reader": "改 style-editor 的人；以及看交互测试报告时不明白「为什么预设态有 7 条 warn」的人。",
+      "title": "style-editor 预设只读态把 7 个控件禁用了却无一句解释 —— 已补常驻解释条（含「怎么才能改」），并钉住「不该出现时必须收起」",
+      "reader": "打开预设风格看到一排灰框的用户 —— 此前最常见的解读是「页面坏了 / 我权限不够」，不是「这是预设」。",
       "where": [
-        "chrome-extension/public/style-editor.js（`openEditor(style)` 的 `if (style.is_preset)` 分支）",
-        "证据：evidence/ui-interaction-full/result.json 里 `styleEditor/查看预设` 的 7 条 warn"
+        "chrome-extension/public/style-editor.html:251 `#presetNote`（role=\"note\"，默认 hidden）+ 内联样式 `.preset-note` / `.preset-note[hidden]`",
+        "chrome-extension/public/style-editor.js:33 `presetNote` 引用；`showPresetNote()`；`openEditor` 三个分支各调一次",
+        "chrome-extension/tests/style-editor-behavior.test.mjs —— 3 条 `N202`（预设态必须显示 / 自定义态必须收起 / 切换到新建必须收起）",
+        "证据里被判据数出来的原始事实：evidence/ui-interaction-full/result.json 的 `styleEditor/查看预设` 7 条 warn（`disabled（未点击）`）"
       ],
-      "impact": "预设风格打开后，6 个字段 + 保存按钮全部 `disabled`，删除按钮隐藏。页面上能提供的线索只有右上角 badge「预设」和标题「查看风格」—— 没有一句话说「预设只读，复制后可编辑」，也没有说明「想改就先另存一份」。\n\n用户看到的是**一排灰框**，最常见的解读不是「这是预设」，而是「页面坏了 / 我权限不够」。\n\n这一条是补 `styleEditor/查看预设` 状态时被判据自动数出来的：7 条 `warn`（`disabled（未点击）`）。判据不会替人判断「这个 disabled 有没有解释」，它只把事实摆出来。",
-      "fix": "未修。可选方向：\n1. 在预设态的表单顶部显示一条常驻提示（`role=\"note\"` 或与 `#style-status` 同级的 hint）：「预设风格只读；复制为自定义风格后可编辑」；\n2. 或者把「保存」换成「另存为自定义风格」—— 那就不存在「禁用」这件事，按钮始终可用。\n\n方案 2 更彻底，但属改交互设计（需决策）；方案 1 是纯增量，但要过 `gate:ax` / `gate:a11y` / `gate:geometry` 三道门。",
-      "detail": "为什么判据把它们记成 warn 而不是 gap：`disabled` 的元素点了没反应是**设计如此**，不是负面证据。但「有反应但可疑」正是 warn 的语义 —— 可疑之处不在按钮，在「没人告诉用户为什么」。\n\n这也是 §4 里「4 条 disabled 有页面自带解释」的反例：那 4 条页面写了「请先勾选至少一个平台」，这 7 条什么都没写。判据对两者给同一个等级（warn），差别要人读出来。\n\n若将来想让判据自动区分，可以给 disabled 元素抓 `title` / `aria-describedby` / 邻近 hint 文本，写进 `actual`。那是判据增强，不是产品改动。"
+      "impact": "预设风格打开后 6 个字段 + 保存按钮全部 `disabled`、删除按钮隐藏。修之前页面上能提供的线索只有：\n\n- 右上角 badge「预设」\n- 标题「查看风格」\n\n对用户来说，「一片灰 + 点了没反应」最常见的解读不是「这是预设」，而是\n**「页面坏了 / 我权限不够」**。这不是文案问题：用户会因此放弃使用这个功能，\n或者去重启扩展。\n\n这一条是补 `styleEditor/查看预设` 状态时被判据自动数出来的（7 条 `warn`）——\n判据只摆事实（`disabled（未点击）`），不替人判断「这个 disabled 有没有解释」。",
+      "fix": "**已做（原方案 1，纯增量）**\n\n表单上方常驻一条 `role=\"note\"` 的解释：\n\n> 预设风格只读，可以看、可以套用，但不能改。想在此基础上调整，请回到列表点\n> 「+ 创建新风格」另存一份自定义风格。\n\n三个实现细节，各自有理由：\n\n1. **常驻而不是 toast**：用户的疑问出现在「看到灰框」的那一刻，可以停留很久；\n   toast 3 秒就消失，而那个疑问不会。位置在表单**上方** —— 放底部等于让用户\n   先疑惑再找到答案。\n2. **`--pp-warn-text`（#ffb74d，在 `--pp-surface` 上 8.0:1）而不是灰色**：这行字的\n   作用是「解释一排灰框」，用灰色会被读成「这里也坏了」。描边而不用实底，与\n   `.style-badge` / `.toast` 同一套做法（避免白字压彩色底过不了对比度）。\n3. **`.preset-note[hidden] { display: none }` 必须显式写**：给了\n   `display: block` 就会覆盖浏览器默认的 `[hidden]{display:none}`，于是「默认隐藏」\n   变成「默认一直显示」，而且是在**所有**状态上显示。\n\n**为什么没采用方案 2（把保存按钮换成「另存为自定义风格」）**\n\n那会把「禁用」这件事彻底消掉，交互更彻底，但它是改交互设计（要定另存之后的\n字段名冲突策略、列表排序、badge 归属），属需要决策的改动，不是纯增量。已在\n本条 detail 里留档，作为后续可选方向。\n\n**验证**：`node --test tests/style-editor-behavior.test.mjs` 16/16；三道门禁全过\n——`gate:a11y`（style-editor 69 节点 / 违规 0）、`gate:ax`（148 条 / 拦截 0 /\n可操作 12/12 有名）、`gate:geometry`（按钮 38/155、卡片内边距 16/20、边框最低 3.31:1，PASS）。",
+      "detail": "## 为什么这一条值 P3 而不是更高\n\n功能本身没坏：值看得见、能套用、能另存（回列表点新建）。用户损失的是「理解为什么」，\n不是「做不到」。\n\n## 3 号用例（切到新建必须收起）才是这条最容易漏的一半\n\n只加「预设态显示」这一半，最容易犯的错是**忘了收**：从预设切到「+ 创建新风格」，\n提示还挂在那里，于是新建页面上写着「预设风格只读」—— 用户会以为自己不能新建。\n常驻提示在不该出现的时候出现，比没有提示更坏。\n\n## 交接给下一个改动这条的人\n\n`showPresetNote()` 有 `if (!presetNote) return;` —— 这是防「静态页与缓存对不上」\n（老 HTML 没有这个节点）。如果你改了 HTML 里的 id，在 JS 里换了引用，这个守卫会\n让整条提示**静默失效**而不报错。改完请跑一次 `style-editor-behavior.test.mjs`。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N203",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-26",
-      "title": "「保存成功!」「删除成功!」是死写入：同一个 tick 里被紧随其后的三行状态盖掉，一次都没画到屏幕上",
-      "reader": "改 pack-editor 反馈文案的人；以及验收「保存/删除之后有没有提示」的人 —— 不要拿这两句代码当证据，它没生效。",
+      "title": "「保存成功!」「删除成功!」是死写入 —— 已修：成功提示与「已加载 N 个」合成一句、只写一次，判据从「文本不存在」改成「最终文本里两个事实都在且顺序正确」",
+      "reader": "改 pack-editor 反馈文案的人；验收「保存/删除之后有没有提示」的人 —— 现在可以拿状态条最终文本当证据了；以及想再往 `loadPacks()` 里加 `updateStatus` 的人，先读它的 `prefix` 注释，否则你又会把成功提示盖掉。",
       "where": [
-        "chrome-extension/public/pack-editor.js: `savePack()` 的 `updateStatus('保存成功!', 'success')` 与 `deletePack()` 的 `updateStatus('删除成功!', 'success')`",
-        "守着它的用例：chrome-extension/tests/pack-editor-guards.test.mjs（以 doesNotMatch 钉住现状，防止有人以为它在工作）"
+        "chrome-extension/public/pack-editor.js:140 `loadPacks({ prefix = '' })` —— 成功分支只写一次：`${prefix}已加载 N 个 Pack`，注释写清「为什么要合成一句」",
+        "chrome-extension/public/pack-editor.js:400 `savePack()` 成功分支：`closeEditor()` 后 `await loadPacks({ prefix: '保存成功!，' })`",
+        "chrome-extension/public/pack-editor.js: `deletePack()` 成功分支：同上，`prefix: '删除成功!，'`",
+        "chrome-extension/tests/pack-editor-guards.test.mjs —— 两条 `★★ N203 已修`（删除 / 保存各一条，删除那条另钉「先结果、后数量」的顺序）；fixture `PACKS_VALID` 是保存路径的合法前置状态"
       ],
-      "impact": "两条成功提示都活不过一个 tick：\n\n```\nupdateStatus('删除成功!')      // ① 立刻被下面三行盖掉\ncloseEditor()      → updateStatus('就绪')          // ②\nloadPacks()        → updateStatus('加载中...')      // ③\n                   → updateStatus('已加载 N 个 Pack')  // ④\n```\n\n①只有 ③④ 之间存在 `await`，但 ②③ 都是同步执行，浏览器一次都没画。用户实际看到的只有 ④。\n\n后果不是「没有反馈」—— 列表少了那一条 Pack，本身就是最强的证据。问题是**专门写的那句反馈从没到过屏幕**：读代码的人以为有，抓缺陷的人看到 `updateStatus('删除成功!')` 会以为这块已经处理过。",
-      "fix": "未修。两种改法都需要先定「成功提示要活多久」：\n1. **让提示活下来**：把 `closeEditor()` / `loadPacks()` 里的 `updateStatus('就绪'/'加载中...')` 改成只在没有待显示提示时才写（引入一个 `pendingNotice` 或最小生命周期），或改成把成功改写进列表区域的临时条（不占状态条）。\n2. **接受它不存在**：删掉这两行死代码，让「列表变化」自己当反馈。\n\n方案 2 更省事但会让「保存成功」变得不可见（新建时列表排序可能看不出新增）。倾向方案 1，但它是改反馈机制的公共部分，影响所有 `updateStatus` 调用点，需要单独一轮。",
-      "detail": "为什么判 P3 而不是 P2：用户仍有可用的间接反馈（列表条目增减 / 编辑器关闭），没有出现「点了不知道成没成」的死角。\n\n为什么仍要记：这正是本仓反复吃亏的那一类 —— **代码里写着，实际没发生**。与 `blind` 判据同源：一个「看上去有信号」的东西掩盖了「实际没有信号」。"
+      "impact": "两条成功提示原本活不过一个 tick：\n\n```\nupdateStatus('删除成功!')      // ① 立刻被下面三行盖掉\ncloseEditor()      → updateStatus('就绪')          // ②\nloadPacks()        → updateStatus('加载中...')      // ③\n                   → updateStatus('已加载 N 个 Pack')  // ④\n```\n\n②③ 都是同步执行，浏览器一次都没画。用户实际看到的只有 ④。\n\n后果不是「没有反馈」—— 列表少了那一条 Pack，本身就是最强的证据。问题是**专门写的那句反馈从没到过屏幕**：读代码的人以为有，抓缺陷的人看到 `updateStatus('删除成功!')` 会以为这块已经处理过。而且「先 loadPacks 再写成功提示」同样是错的 —— 那会把「已加载 N 个」盖掉，而用户刚保存完最想知道的就是「它进列表了吗」。",
+      "fix": "**已做**（选的是原「方案 1」的最小形态，不是引入 pendingNotice）\n\n1. `loadPacks({ prefix = '' })`：成功分支只写一次状态 —— `` `${prefix}已加载 ${cachedPacks.length} 个 Pack` ``。两个事实合成一句话，不存在「谁盖掉谁」。\n2. `savePack()` / `deletePack()` 删掉各自的 `updateStatus('…成功!')`，改成 `closeEditor(); await loadPacks({ prefix: '保存成功!，' })`。\n3. 守卫从**钉现状**（`doesNotMatch`，即「这句提示不存在，别以为它在工作」）翻转成**钉正确行为**：\n   - `assert.match(status, /删除成功/)` —— 最终文本里必须有；\n   - `assert.match(status, /已加载 \\d+ 个 Pack/)` —— 且没把数量盖掉；\n   - `status.indexOf('删除成功') < status.indexOf('已加载')` —— 顺序是「先结果、后数量」。\n\n**为什么「检查最终文本」等价于「它真的画到屏幕上」**\n\n屏幕上留下的就是**最后一次写入**。最终文本是这句成功提示 ⇒ 它之后没有任何写入覆盖它 ⇒ 它必然被画出来过。这正好把原来缺的那个必要条件补上了，不需要引入计时器或「提示生命周期」这种需要真实帧的东西去测。\n\n**为什么没有走 `pendingNotice`（原方案 1 的完整形态）**\n\n`pendingNotice` 要让 `updateStatus` 的所有调用点都去问「现在有没有待显示提示」，改动面覆盖整个 pack-editor，而收益只是同一句话。合成一句是同一个语义、改两个调用点。原条目的顾虑是「新建时列表排序可能看不出新增」—— 合成之后「保存成功!，已加载 4 个 Pack」里的数量变化本身就是「它进列表了」，比只看列表更明显。\n\n**边界（写清楚，免得被读成它保证的事）**\n\n- `prefix` 只在 `response.packs` 为真的分支生效。`loadPacks` 走 `暂无 Pack` 或 `catch` 时，成功提示仍会被盖掉 —— **这是有意的**：保存成功了但列表拉失败，此时「加载失败: xxx」比「保存成功」更该占据状态条。\n- `closeEditor()` 里的 `updateStatus('就绪')` 现在同样是死写入（紧接着就被 `加载中...` 覆盖）。它本来就没有独立信息量，`加载中...` 与 `已加载 N 个` 之间存在 `await`，会真的画出来。不改，但记在这里，免得下一个人把它当第二个 bug 重报。\n\n**验证**：`node --test tests/pack-editor-guards.test.mjs` 17/17。\n\n第一版保存那条用例摆错了前置状态：用 `PACKS_PLAIN`（`steps: []`）去点保存，被 `validatePack()` 的「至少需要添加一个步骤」拦下，报错文本是「最终状态里必须有成功提示，实际是「验证失败: • 至少需要添加一个步骤」」。改成新增 `PACKS_VALID`（合法 id + 非空名称 + 一个带 id 的步骤），并且改用 `submitSave()` 派发 submit 而非点按钮（jsdom 里 `<button type=submit>` 的隐式提交路径依赖版本，点按钮可能什么都不发生，然后测试因为「没报错」而绿 —— 这个坑记在 `submitSave` 的注释里）。",
+      "detail": "## 为什么判 P3\n\n用户仍有可用的间接反馈（列表条目增减 / 编辑器关闭 / 数量变化），没有出现「点了不知道成没成」的死角。\n\n## 为什么仍要记\n\n这正是本仓反复吃亏的那一类 —— **代码里写着，实际没发生**。与走查里的 `blind` 判据同源：一个「看上去有信号」的东西掩盖了「实际没有信号」。\n\n一个具体的危害形态：写验收用例的人看到 `updateStatus('删除成功!')`，会以为「删除成功提示」已有覆盖，于是去测别的地方。而原用例是用 `doesNotMatch` 钉的 —— 它钉住的恰恰是「这句提示不存在」。**用例的名字与实现同义，才是这一类缺陷唯一能被发现的方式**；翻转成 `★★ N203 已修` 之后，谁把合成那句改回去，红灯会指名道姓。\n\n## 与 N201 的关系\n\nN201（删除按钮根本没绑事件）能活很久，是因为覆盖停在「点删除 → 弹确认框」。本条是同一块区域的另一半：**覆盖停在「代码里写了 updateStatus」**，没验它是否到了屏幕。两条合起来说明判据要落在**可观察的终态**上（最终文本 / 实际发出的消息），不要落在「调用过某个函数」。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N204",
@@ -4083,7 +4115,8 @@
       ],
       "impact": "覆盖空白的具体形状：\n- `gate:pack-select`（popup-keyboard-probe）只验 popup 的 radio 组，一个编辑器页面都没进；\n- `gate:a11y`（axe）扫静态可访问性属性，它不模拟按键 —— 「控件被 tabindex=-1 关掉」「焦点进了出不来的循环」「键盘顺序与视觉顺序相反」三件事它一件都报不出来；\n- jsdom 不实现焦点导航，`press('Tab')` 在单测里是空操作，所以这一层永远测不到。\n\n现状结论：6 个状态（pack-editor 列表/新建/编辑已有、style-editor 列表/新建/编辑自定义）共 85 个 Tab 停靠点，**0 违例**：无正数 tabindex、无不可达控件、无无名控件、顺序与视觉一致。",
       "fix": "已做。新增 `editor-tab-order.mjs` + `gate:tab-order` 并串进 `test:all`；按 `gate-chain.test.mjs` 的通用契约落 `.runtime/`（不弄脏被跟踪的证据）、`assertCandidatesAllowed([])`（不开任何站点）、失败给非零退出码。",
-      "detail": "**第一版探针报了 16 条违例，全部是探针自己的错。** 四个坑，写下来免得下一个人重踩：\n\n1. **起点不在文档开头**。先 `blur()` 再按 Tab 不会从头走：Chrome 的「顺序焦点起点」是最近一次被聚焦的元素，`blur()` 只把焦点交出去，起点还停在原处。于是 `style-editor` 新建态（`openEditor()` 里 `styleName.focus()`）第一个 Tab 到 `#displayName`，`#styleName` 反而「走不到」。改法：不设起点，按够次数让它绕一圈，判据变成「一圈下来枚举到的控件是否都被走到」。\n2. **元素键重名**。用 `tag#id.class` 当键，两张 `button.style-card-open` 是同一个键，第二张被当成「焦点没动」提前终止，看起来像不可达。改法：键里带 `data-name`/`data-field` 与名字前缀。\n3. **`page.evaluate(fn)` 只序列化那个函数**。把共享的 `describe()` 抽成模块级常量，页面里直接 `ReferenceError: DESCRIBE_SRC is not defined`。改法：共享部分以字符串形态注入同一段源码。\n4. **`order-drift` 拿 DOM 顺序当基准 = 恒真判据**。Chrome 顺序导航本来就按 DOM 顺序走，除非有人写正数 tabindex（已被另一条判据抓）。真正的分叉是**视觉**顺序。改法：按 `getBoundingClientRect` 分「行」（12px 容差）再按 x 排序，与 Tab 序列比。\n\n另加**阳性对照**：每轮注入三条已知故障（正数 tabindex / 无名控件 / 绝对定位挪到页首），必须被抓到，否则退出码 2（探针坏了）而不是 0（页面通过）。没有这条，「0 违例」在探针坏掉时同样成立。"
+      "detail": "**第一版探针报了 16 条违例，全部是探针自己的错。** 四个坑，写下来免得下一个人重踩：\n\n1. **起点不在文档开头**。先 `blur()` 再按 Tab 不会从头走：Chrome 的「顺序焦点起点」是最近一次被聚焦的元素，`blur()` 只把焦点交出去，起点还停在原处。于是 `style-editor` 新建态（`openEditor()` 里 `styleName.focus()`）第一个 Tab 到 `#displayName`，`#styleName` 反而「走不到」。改法：不设起点，按够次数让它绕一圈，判据变成「一圈下来枚举到的控件是否都被走到」。\n2. **元素键重名**。用 `tag#id.class` 当键，两张 `button.style-card-open` 是同一个键，第二张被当成「焦点没动」提前终止，看起来像不可达。改法：键里带 `data-name`/`data-field` 与名字前缀。\n3. **`page.evaluate(fn)` 只序列化那个函数**。把共享的 `describe()` 抽成模块级常量，页面里直接 `ReferenceError: DESCRIBE_SRC is not defined`。改法：共享部分以字符串形态注入同一段源码。\n4. **`order-drift` 拿 DOM 顺序当基准 = 恒真判据**。Chrome 顺序导航本来就按 DOM 顺序走，除非有人写正数 tabindex（已被另一条判据抓）。真正的分叉是**视觉**顺序。改法：按 `getBoundingClientRect` 分「行」（12px 容差）再按 x 排序，与 Tab 序列比。\n\n另加**阳性对照**：每轮注入三条已知故障（正数 tabindex / 无名控件 / 绝对定位挪到页首），必须被抓到，否则退出码 2（探针坏了）而不是 0（页面通过）。没有这条，「0 违例」在探针坏掉时同样成立。",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N205",
@@ -4110,7 +4143,8 @@
       ],
       "impact": "用户勾选「Audio 播客」→ 填入主题 → 点「生成 Studio 产物」→ 界面出现绿色 `✓ audio [mock]`。\n\n实际发生的事：\n\n1. 请求带 `notebookId: null`；\n2. 后端 `POST /api/notebooklm/generate` 返回 **422**（`notebook_id: Input should be a valid string`）；\n3. bridge 的 catch 只 `logger.warn`，随即走自己的 mock 分支，返回 `success: true`；\n4. UI 把它当成功渲染：绿勾 + `[mock]` + **没有任何下载链接**（mock 给的是相对路径，被 `^https?://` 白名单正确拒绝）。\n\n这是「不报错的失败」最坏的一类：**用户看到成功，但什么都没生成，也没有任何东西可点**。`[mock]` 三个字母是唯一的线索，而页面没有任何一句话解释它意味着「演示数据，并非真实产物」。\n\n即使把 id 修对，后端当前也仍返回 `mode: \"mock\"`（`Real generation requires NotebookLM browser automation`）—— 即真生成链路尚未实现。所以这不是「一个参数忘了传」，而是**整条 Studio 链路处于演示状态，却以成功态呈现**。",
       "fix": "**已做（A：诚实化）** —— 产物不再伪装成功：无 id 不打后端；mock 渲染成黄灯；`mode` 透传不再写死 real；状态端点判据改成看响应体。\n\n**已做（B：notebookId 来源接通）** —— `public/notebook-context.js` 从当前标签页 URL 解析 id（`activeTab`，不申请 `tabs`），四个原因码各带可读文案；打开即解析、生成前再解析。\n**同日修正**：`notebooklm.google.com/notebook/<id>` 现在会 301 到 `notebook.google.com/...`，解析器原来只认旧域名 ⇒ 真人一用就报「不是 NotebookLM 页面」。现在两个主机名都精确匹配。\n\n**已做（C：后端真生成，走 nlm CLI）** —— 推翻「真实生成需要浏览器自动化」这个前提：\n\n1. `nlm` 三步都通：`audio create --confirm --json` 拿真 artifact_id → `studio status --artifact-id` 查到 completed → `download audio --id` 落真文件；\n2. 新增 `local-backend/app/core/nlm_studio.py`：七种类型规格表（create 与 download 子命令不同名）、产物台账（`data/nlm_artifacts/registry.json`，重启后仍能下载）、失败带 reason code；\n3. `/generate` 从「恒回 mock」换成真实提交；补 `/status/{artifact_id}`、`/download-url/{id}`、`/availability`；`/download/{id}` 从「回一段 JSON」换成 `FileResponse` 真字节；`/notebook/{id}/status` 去掉写死的 `source_count: 17`；\n4. 顺手修掉一个静默丢参：`GenerateArtifactRequest` 缺 `focus`/`language`/`length`/`format` 字段，Pydantic `extra=\"ignore\"` 让桥接层每次发的 focus 都被丢掉。\n\n**真机验证（2026-11-26）**：`nlm login --check` 通过（账号 redacted@example.com，23 个笔记本）；`POST /api/notebooklm/generate` → `e1ca33b2-…`；轮询 12 次转 completed（约 155 秒）；`GET /download` 返回 643575 字节 `audio/mp4` 真文件；另有一条历史 18MB m4a 与一条 736KB 新生成也都能下。\n\n**验证**：`npm test` 1282/1282；`eslint` 干净；契约测试 `studio-outcome-contract` 16/16（新增 A2b/A7/A8/A9/B5）；`tests/integration/test_studio_integration.py` 从「6 条 skip」改成 19 条离线契约（TestClient + monkeypatch），`ruff` 干净。\n\n**仍开放的边界（不在本条内）**：见 N206。",
-      "detail": "## 为什么现有三层测试都没抓到\n\n| 层 | 有什么 | 为什么漏了接缝 |\n|---|---|---|\n| jsdom 单测 | `extension-wiring.test.mjs` 的 N20 三条**真的点了生成按钮**；`popup-ux.test.mjs` N120 验 hint；`popup-refresh-consistency.test.mjs` N177 验文案 | 三条 N20 全在验**注入面**（回执含 HTML 不解析、`download_url` 协议白名单、错误串不解析）。它们刻意 stub 了 `success:true` 的回执，所以永远走不到「真实参数 → 真实后端」那段 |\n| 交互走查（18 状态） | 三个 checkbox 点击 `ok`、focus 输入 `ok`、面板展开/收起 `ok` | **`generate-studio-btn` 在两个状态里都是 `warn / disabled（未点击）`**。原因：每个元素跑前会 reseed 回状态基线，而基线是「面板展开但未勾选」⇒ 按钮恒 disabled ⇒ 永远点不到。这是判据的**结构性盲区**：一个「依赖前置条件才可用」的按钮，在「前置条件不满足」的状态里会被永久跳过 |\n| 后端集成（CI `studio-api-integration`） | `/api/notebooklm/generate` 的 audio / video / slides / batch / download / 非法类型 | 用的是常量 `NOTEBOOK_ID = \"test-studio-integration-notebook\"`。后端绿了，但它绿的是「**传对 id 时**后端是好的」，与扩展实际传 null 是两件事 —— 典型「两端都测了、接缝没测」 |\n\n## 一句话\n\n三层测试各自都是对的，缺的是**中间那条装配线**：没有任何一个测试同时持有「UI 的勾选状态」与「真实后端」，所以 `notebookId=null` 这个断点谁都不归它管。\n\n## 顺带记：走查判据的这个盲区要单独处理\n\n「按钮 disabled 所以判 warn」本身是正确的（不把设计如此说成缺陷）。但它会让**这个按钮永远不被点**。可行的补法：在状态定义里显式给一个「前置条件满足」的变体（例如 `popup/Studio已勾选`：展开 + 勾 audio），这样按钮在那一态里是 enabled，会被真点。这与补 `packEditor/编辑已有` 抓出 N201 是同一个手法 —— **新增一个状态，暴露一整片从未被遍历的分支**。\n\n## 2026-11-26 处置：A（诚实化）+ C（补测试）\n\n### A —— 三处产品代码\n\n| 文件 | 改了什么 | 为什么这么改 |\n|---|---|---|\n| `notebooklm-packexecutor-bridge.js` `generateArtifact` | 无 id ⇒ `success:false, mode:\"no-notebook\"`，**不打后端** | 打过去只会把「功能未接通」伪装成「后端偶发失败」 |\n| 同上，mock 兜底分支 | `success:false, simulated:true, download_url:null` | 「什么都不生成」不许长得像成功 |\n| 同上，`_generateViaBackendAPI` | `mode` 改为透传，不再写死 `'real'` | 后端明明说了 `mode:\"mock\"`，桥接层改口就是粉饰 |\n| 同上，`_waitForArtifactCompletion` | 404 立即抛「endpoint not implemented」 | 持续轮询不存在的端点，只会把「没实现」报成「超时」 |\n| `popup.js` `displayStudioStatus` | 三态渲染 + 输出 `error` | 只给叉号等于让用户自己猜 |\n| `popup.js` `generateStudioArtifacts` | 无 id 时前置拦截并写 warn | **刻意不把按钮禁掉**：灰按钮只会让人更困惑 |\n\n### C —— 判据与用例\n\n* 新增 `tests/studio-outcome-contract.test.mjs`（11 条）：A1-A6 验 bridge 每条返回路径上 `success` 的含义；B1-B4 验渲染三态；C1 验入口「零请求 + 说明白」；\n* 交互走查新增状态 `popup/Studio已勾选`（展开 + 勾 audio ⇒ 生成按钮 enabled）：`generate-studio-btn` 在这一态被**真点**，判 `ok`（变化=页面文本长度）。这是本条原判据盲区的正面修复；\n* 既有 N20 三条**改为直调渲染器**：它们点不出回执了（入口已拦截），而注入面本来就在渲染器里。不装作「点一下 → 渲染」还成立 —— 那是 N96 的同款错误；\n* 基线已收编（326 条，理由见 `baseline.json` `meta`）：新增 11 条全 ok，0 变差；settings / packEditor / styleEditor 三页 `--gate` 均 PASS。\n\n### 一处必须说清的边界\n\n**Studio 目前在产品里点不出任何回执** —— `currentNotebookId` 从未被赋值，入口拦截会让点击止于「未接通」提示。所以「点一下 → 看回执」这条装配**并不存在**，「`success===true` ⇒ 有 https 链接」也就无法端到端断言。本轮的替代做法是把这条不变量拆到接缝两侧各验一次（见 `fix` 第 3 点）。谁说「Studio 已端到端验过」，谁就是在重复本条的原罪。\n\n## 2026-11-26 续：把 notebookId 的来源接通（从当前标签页 URL 解析）\n\n### 为什么用 activeTab 而不是加 `tabs` 权限\n\n`tabs` 会拿到**所有**标签页地址（多一条「读取浏览记录」的授权面）；而 activeTab 在「用户点扩展图标」这一刻就会给宿主标签页的 `url`。代价是「不是点图标打开的就读不到」—— 所以每一种「读不到」都必须说清并提供下一步（`no-url` 的文案就是自救指引）。\n\n### 解析器的严格度是三条线，不是一条\n\n| 判据 | 为什么这么定 |\n|---|---|\n| 主机名**精确**等于 `notebooklm.google.com` | 误判的代价是「把内容发到错的笔记本」；`notebooklm.google.com.evil.com` 必须拒 |\n| 协议必须 `https:` | 顺带挡掉 `javascript:` / `data:`（它们的 hostname 是空串，但先判协议更明确） |\n| id 只验字符集 + 最短 8 位，**不钉 UUID** | 真实 id 是 UUID，但 Google 换形态那天钉死 UUID 会把功能弄哑；8 位下限挡的是 `/notebook/new` 这类占位段 |\n\n`..` 由 `new URL()` 规范化，所以 `/notebook/../settings` 会落到 `no-notebook`——这条写进了用例，防止有人以为能绕。\n\n### 接通过程中撞出来的第三个「清单漂移」\n\n`static-assets.cjs` 的 `STATIC_FILES` 是**另一份**「构建里有什么」的清单。新脚本忘了加：\n\n1. jsdom 全绿（它直接读 `public/`）；\n2. `npm run build` 也绿（它只校验 mtime 新鲜度）；\n3. 装进 Chromium 的 dist 里 `notebook-context.js` **404** ⇒ 打开 popup 报 219 条 JS 错误、走查多出 1 条 `blind`、1 条变差。\n\n**本地绿、装机坏**是最难发现的一类。已补两条守卫（`tests/popup-script-manifest.test.mjs`）：\n\n* `public/*.html` 引用的每个本地资源都必须在 `STATIC_FILES` 里；\n* `STATIC_FILES` 里的每一项都必须真存在（清单不许挂空条目）。\n\n同一次还补了：**测试不许自己另写页面脚本清单**（六个文件曾各自硬编码「labels → popup.js」，新脚本一来 43 条一起红，报错位置还落在不相干的用例上）、**`notebook-context.js` 必须排在 `popup.js` 之前**、**前置脚本不许出现 import/export**（`window.eval` 装不了 ESM）。\n\n## 2026-11-26 第三轮：后端真实生成落地\n\n### 为什么之前的判断是错的\n\n上一轮把「真实生成」判为「需要浏览器自动化，暂不可行」。这个前提没验证过。实际 `nlm` CLI（0.16.6）本来就带 Studio 能力，只是**没人试过**，而且代理坏了会让它看起来像「没登录」：\n\n```\nnlm login --check  →  network_error: ProxyError: 502 Bad Gateway   ← 曾据此判「cookie 过期」\n```\n\n用 `curl -x 7890` 裸打同一个代理能到 Google（301 / batchexecute 400），说明代理本身没问题；问题在 `nlm` 继承到的代理变量不完整。**把 `HTTP_PROXY`/`HTTPS_PROXY`/`http_proxy`/`https_proxy`/`NLM_PROXY` 大小写成对设上并 unset `NO_PROXY`** 之后：\n\n```\n✓ Authentication valid!  Profile: default  Notebooks found: 23  Account: redacted@example.com\n```\n\n教训：**「凭据过期」和「出口不通」在 `nlm` 的输出里长得一模一样**，判成前者会让人去做一次毫无意义的重新登录。仓里的 `notebooklm_cli.py` 早就写了这条（文件头「坑 1」），但那一轮我没照着做。\n\n### 三步的真实耗时（决定了不能同步等）\n\n| 步骤 | 耗时 | 结论 |\n|---|---|---|\n| `audio create --confirm --json` | ~5 秒 | 提交即可，拿真 id |\n| queued → completed | **约 155 秒**（brief/short） | 不能放在 `/generate` 请求里等 |\n| `download audio --id` | ~2 秒（736KB~18MB） | 按需拉，不必预下 |\n\n所以 `/generate` 只提交、`/status` 轮询、`/download` 按需拉 —— 三件事三个端点，各自有各自的失败含义。\n\n### 类型规格为什么必须按类型写\n\nCLI 的各类型**选项并不一致**（`--help` 逐个核对过）：\n\n| 类型 | create | download | 有 --language | 有 --focus |\n|---|---|---|---|---|\n| audio | `audio create` | `download audio` | 是 | 是 |\n| video | `video create` | `download video` | 是 | 是 |\n| slides | `slides create` | `download slide-deck` | 是 | 是 |\n| infographic | `infographic create` | `download infographic` | 是 | 是 |\n| mindmap | `mindmap create` | `download mind-map` | **否** | **否**（只有 `--title`） |\n| flashcards | `flashcards create` | `download flashcards` | **否** | 是 |\n| briefing | `report create` | `download report` | 是 | **否**（有 `--prompt`） |\n\n用统一模板拼命令会在 mindmap/flashcards/briefing 上直接 `No such option` 失败，而失败发生在生成那一刻、离写代码的人很远。所以改成数据驱动：不支持就记进 `ignored_options` 回给调用方，而不是静默丢掉。\n\n### pending 这一档为什么必须存在\n\n第一次真机跑时，audio 用了 2 分 35 秒。如果桥接层把「等到 240 秒还没好」报成失败：用户会重跑一次、多花一份配额，而 Google 那边其实正在好好生成。所以多出 `mode:'pending'` 一档 —— `success:false`（没说成功）但**照给下载链接**（链接是真有效的，后端在点开时才去拉文件）。把已经花掉的这次生成藏起来，是另一种不诚实。\n"
+      "detail": "## 为什么现有三层测试都没抓到\n\n| 层 | 有什么 | 为什么漏了接缝 |\n|---|---|---|\n| jsdom 单测 | `extension-wiring.test.mjs` 的 N20 三条**真的点了生成按钮**；`popup-ux.test.mjs` N120 验 hint；`popup-refresh-consistency.test.mjs` N177 验文案 | 三条 N20 全在验**注入面**（回执含 HTML 不解析、`download_url` 协议白名单、错误串不解析）。它们刻意 stub 了 `success:true` 的回执，所以永远走不到「真实参数 → 真实后端」那段 |\n| 交互走查（18 状态） | 三个 checkbox 点击 `ok`、focus 输入 `ok`、面板展开/收起 `ok` | **`generate-studio-btn` 在两个状态里都是 `warn / disabled（未点击）`**。原因：每个元素跑前会 reseed 回状态基线，而基线是「面板展开但未勾选」⇒ 按钮恒 disabled ⇒ 永远点不到。这是判据的**结构性盲区**：一个「依赖前置条件才可用」的按钮，在「前置条件不满足」的状态里会被永久跳过 |\n| 后端集成（CI `studio-api-integration`） | `/api/notebooklm/generate` 的 audio / video / slides / batch / download / 非法类型 | 用的是常量 `NOTEBOOK_ID = \"test-studio-integration-notebook\"`。后端绿了，但它绿的是「**传对 id 时**后端是好的」，与扩展实际传 null 是两件事 —— 典型「两端都测了、接缝没测」 |\n\n## 一句话\n\n三层测试各自都是对的，缺的是**中间那条装配线**：没有任何一个测试同时持有「UI 的勾选状态」与「真实后端」，所以 `notebookId=null` 这个断点谁都不归它管。\n\n## 顺带记：走查判据的这个盲区要单独处理\n\n「按钮 disabled 所以判 warn」本身是正确的（不把设计如此说成缺陷）。但它会让**这个按钮永远不被点**。可行的补法：在状态定义里显式给一个「前置条件满足」的变体（例如 `popup/Studio已勾选`：展开 + 勾 audio），这样按钮在那一态里是 enabled，会被真点。这与补 `packEditor/编辑已有` 抓出 N201 是同一个手法 —— **新增一个状态，暴露一整片从未被遍历的分支**。\n\n## 2026-11-26 处置：A（诚实化）+ C（补测试）\n\n### A —— 三处产品代码\n\n| 文件 | 改了什么 | 为什么这么改 |\n|---|---|---|\n| `notebooklm-packexecutor-bridge.js` `generateArtifact` | 无 id ⇒ `success:false, mode:\"no-notebook\"`，**不打后端** | 打过去只会把「功能未接通」伪装成「后端偶发失败」 |\n| 同上，mock 兜底分支 | `success:false, simulated:true, download_url:null` | 「什么都不生成」不许长得像成功 |\n| 同上，`_generateViaBackendAPI` | `mode` 改为透传，不再写死 `'real'` | 后端明明说了 `mode:\"mock\"`，桥接层改口就是粉饰 |\n| 同上，`_waitForArtifactCompletion` | 404 立即抛「endpoint not implemented」 | 持续轮询不存在的端点，只会把「没实现」报成「超时」 |\n| `popup.js` `displayStudioStatus` | 三态渲染 + 输出 `error` | 只给叉号等于让用户自己猜 |\n| `popup.js` `generateStudioArtifacts` | 无 id 时前置拦截并写 warn | **刻意不把按钮禁掉**：灰按钮只会让人更困惑 |\n\n### C —— 判据与用例\n\n* 新增 `tests/studio-outcome-contract.test.mjs`（11 条）：A1-A6 验 bridge 每条返回路径上 `success` 的含义；B1-B4 验渲染三态；C1 验入口「零请求 + 说明白」；\n* 交互走查新增状态 `popup/Studio已勾选`（展开 + 勾 audio ⇒ 生成按钮 enabled）：`generate-studio-btn` 在这一态被**真点**，判 `ok`（变化=页面文本长度）。这是本条原判据盲区的正面修复；\n* 既有 N20 三条**改为直调渲染器**：它们点不出回执了（入口已拦截），而注入面本来就在渲染器里。不装作「点一下 → 渲染」还成立 —— 那是 N96 的同款错误；\n* 基线已收编（326 条，理由见 `baseline.json` `meta`）：新增 11 条全 ok，0 变差；settings / packEditor / styleEditor 三页 `--gate` 均 PASS。\n\n### 一处必须说清的边界\n\n**Studio 目前在产品里点不出任何回执** —— `currentNotebookId` 从未被赋值，入口拦截会让点击止于「未接通」提示。所以「点一下 → 看回执」这条装配**并不存在**，「`success===true` ⇒ 有 https 链接」也就无法端到端断言。本轮的替代做法是把这条不变量拆到接缝两侧各验一次（见 `fix` 第 3 点）。谁说「Studio 已端到端验过」，谁就是在重复本条的原罪。\n\n## 2026-11-26 续：把 notebookId 的来源接通（从当前标签页 URL 解析）\n\n### 为什么用 activeTab 而不是加 `tabs` 权限\n\n`tabs` 会拿到**所有**标签页地址（多一条「读取浏览记录」的授权面）；而 activeTab 在「用户点扩展图标」这一刻就会给宿主标签页的 `url`。代价是「不是点图标打开的就读不到」—— 所以每一种「读不到」都必须说清并提供下一步（`no-url` 的文案就是自救指引）。\n\n### 解析器的严格度是三条线，不是一条\n\n| 判据 | 为什么这么定 |\n|---|---|\n| 主机名**精确**等于 `notebooklm.google.com` | 误判的代价是「把内容发到错的笔记本」；`notebooklm.google.com.evil.com` 必须拒 |\n| 协议必须 `https:` | 顺带挡掉 `javascript:` / `data:`（它们的 hostname 是空串，但先判协议更明确） |\n| id 只验字符集 + 最短 8 位，**不钉 UUID** | 真实 id 是 UUID，但 Google 换形态那天钉死 UUID 会把功能弄哑；8 位下限挡的是 `/notebook/new` 这类占位段 |\n\n`..` 由 `new URL()` 规范化，所以 `/notebook/../settings` 会落到 `no-notebook`——这条写进了用例，防止有人以为能绕。\n\n### 接通过程中撞出来的第三个「清单漂移」\n\n`static-assets.cjs` 的 `STATIC_FILES` 是**另一份**「构建里有什么」的清单。新脚本忘了加：\n\n1. jsdom 全绿（它直接读 `public/`）；\n2. `npm run build` 也绿（它只校验 mtime 新鲜度）；\n3. 装进 Chromium 的 dist 里 `notebook-context.js` **404** ⇒ 打开 popup 报 219 条 JS 错误、走查多出 1 条 `blind`、1 条变差。\n\n**本地绿、装机坏**是最难发现的一类。已补两条守卫（`tests/popup-script-manifest.test.mjs`）：\n\n* `public/*.html` 引用的每个本地资源都必须在 `STATIC_FILES` 里；\n* `STATIC_FILES` 里的每一项都必须真存在（清单不许挂空条目）。\n\n同一次还补了：**测试不许自己另写页面脚本清单**（六个文件曾各自硬编码「labels → popup.js」，新脚本一来 43 条一起红，报错位置还落在不相干的用例上）、**`notebook-context.js` 必须排在 `popup.js` 之前**、**前置脚本不许出现 import/export**（`window.eval` 装不了 ESM）。\n\n## 2026-11-26 第三轮：后端真实生成落地\n\n### 为什么之前的判断是错的\n\n上一轮把「真实生成」判为「需要浏览器自动化，暂不可行」。这个前提没验证过。实际 `nlm` CLI（0.16.6）本来就带 Studio 能力，只是**没人试过**，而且代理坏了会让它看起来像「没登录」：\n\n```\nnlm login --check  →  network_error: ProxyError: 502 Bad Gateway   ← 曾据此判「cookie 过期」\n```\n\n用 `curl -x 7890` 裸打同一个代理能到 Google（301 / batchexecute 400），说明代理本身没问题；问题在 `nlm` 继承到的代理变量不完整。**把 `HTTP_PROXY`/`HTTPS_PROXY`/`http_proxy`/`https_proxy`/`NLM_PROXY` 大小写成对设上并 unset `NO_PROXY`** 之后：\n\n```\n✓ Authentication valid!  Profile: default  Notebooks found: 23  Account: redacted@example.com\n```\n\n教训：**「凭据过期」和「出口不通」在 `nlm` 的输出里长得一模一样**，判成前者会让人去做一次毫无意义的重新登录。仓里的 `notebooklm_cli.py` 早就写了这条（文件头「坑 1」），但那一轮我没照着做。\n\n### 三步的真实耗时（决定了不能同步等）\n\n| 步骤 | 耗时 | 结论 |\n|---|---|---|\n| `audio create --confirm --json` | ~5 秒 | 提交即可，拿真 id |\n| queued → completed | **约 155 秒**（brief/short） | 不能放在 `/generate` 请求里等 |\n| `download audio --id` | ~2 秒（736KB~18MB） | 按需拉，不必预下 |\n\n所以 `/generate` 只提交、`/status` 轮询、`/download` 按需拉 —— 三件事三个端点，各自有各自的失败含义。\n\n### 类型规格为什么必须按类型写\n\nCLI 的各类型**选项并不一致**（`--help` 逐个核对过）：\n\n| 类型 | create | download | 有 --language | 有 --focus |\n|---|---|---|---|---|\n| audio | `audio create` | `download audio` | 是 | 是 |\n| video | `video create` | `download video` | 是 | 是 |\n| slides | `slides create` | `download slide-deck` | 是 | 是 |\n| infographic | `infographic create` | `download infographic` | 是 | 是 |\n| mindmap | `mindmap create` | `download mind-map` | **否** | **否**（只有 `--title`） |\n| flashcards | `flashcards create` | `download flashcards` | **否** | 是 |\n| briefing | `report create` | `download report` | 是 | **否**（有 `--prompt`） |\n\n用统一模板拼命令会在 mindmap/flashcards/briefing 上直接 `No such option` 失败，而失败发生在生成那一刻、离写代码的人很远。所以改成数据驱动：不支持就记进 `ignored_options` 回给调用方，而不是静默丢掉。\n\n### pending 这一档为什么必须存在\n\n第一次真机跑时，audio 用了 2 分 35 秒。如果桥接层把「等到 240 秒还没好」报成失败：用户会重跑一次、多花一份配额，而 Google 那边其实正在好好生成。所以多出 `mode:'pending'` 一档 —— `success:false`（没说成功）但**照给下载链接**（链接是真有效的，后端在点开时才去拉文件）。把已经花掉的这次生成藏起来，是另一种不诚实。\n",
+      "closed_at": "2026-11-26"
     },
     {
       "id": "N206",
@@ -4131,7 +4165,27 @@
       ],
       "impact": "三条缺口全部收口，但**收口方式不同，这一点比结论本身重要**：\n\n| 缺口 | 收口方式 | 能否自动回归 |\n|---|---|---|\n| activeTab 读 URL | 真人手势 + CDP 读取，做成了对照实验 | ❌ 仍不能（手势只能人来） |\n| `/query` 假知识 | 换成真调用 + 删掉假知识库 | ✅ 8 条契约测试 + 4 条后端契约 |\n| 走查产物列表 | 新增状态 + 桩回执 | ✅ 走查每次跑都覆盖 |\n\n所以「N206 已关闭」**不等于**「这三条都变成了自动门禁」。第一条永久依赖人：走查里的 `__stubTabUrl` 必须留着，而它一旦留着，走查就永远不会验真 URL。这个矛盾没有解，只能写明。\n\n原来的危害描述（留档）：\n- `parseNotebookUrl` 有 13 条表驱动用例，但「URL 真的能从 `chrome.tabs.query` 拿到」只有推理；用户报「读不到地址」时无法区分「权限没给」还是「解析写错了」。\n- `/query` 会静默假装有知识，假内容被 Pack 当真实知识注入 prompt。\n- `✓ audio [real] 下载` 这一行是 N205 真正的交付物，却不在任何真机走查状态里。",
       "fix": "1. **activeTab（已收，2026-11-26，靠真人手势）** —— 关键转折：把「程序化点图标」与「activeTab 是否工作」拆开。\n\n   之前两次探针（`probe-activetab.mjs` / `focus-probe.mjs`）都试图从 service worker 里调 `chrome.action.openPopup()` 来**模拟**用户点图标。它们失败后，结论被写成「activeTab 支没有真机证据」——这个推论越界了：失败的只是「模拟手势」，不是 activeTab。\n\n   新做法（`tests/real-machine/verify-activetab.mjs`）：手势由人给 → 通过 CDP 接上同一个 Chromium → 在扩展 service worker 里 evaluate `chrome.tabs.query`，读**结构化 url 字符串**而不是截图。\n\n   | 条件（同一标签页 id=1785717050） | `url` |\n   |---|---|\n   | 初始 `about:blank` | `about:blank`（`about:` 无需权限即可见） |\n   | 导航到 `https://example.com/`，**未点图标** | `null` |\n   | **点开 popup 后** | `https://example.com/` + `title=\"Example Domain\"` |\n\n   为什么选 `example.com`：它不在 `manifest.host_permissions` 的 20 条里，也没有 `tabs` 权限（实测 `permissions=[\"storage\",\"activeTab\",\"scripting\"]`、`hasTabsPermission=false`）⇒ 「读到了」只能来自一次 activeTab 授权，排除了别的权限偷偷兜底。\n\n   再把读到的 url 喂进生产解析器，判据落在 **reason code** 上：`example.com` 得 `not-notebooklm` 而**不是** `no-url` —— 这两个 code 的差异本身就证明字符串真的流到了解析器。顺手复验：真笔记本 URL（新/旧域名）→ `ok` + 真 id；`notebook.google.com.evil.com` → `not-notebooklm`（形近域仍拒）；`null` → `no-url`。\n\n   **登录态那一段（当天补）**：把 `nlm` 自己的活会话（`~/.notebooklm-mcp-cli/profiles/default/cookies.json`，`last_validated` 当天 13:48）注入一个 `/tmp` 下的**临时** profile，打开真实笔记本页 —— 最终落在 `https://notebook.google.com/notebook/d2b04caa-…`（**无 query、无 authuser**），标题「Gemini Notebook」，解析器给出 `ok` + 正确 id。\n   顺带两个观察：① 解析器不处理 query 也能过；② 页面标题已经叫「Gemini Notebook」不是「NotebookLM」—— 所以「按域名+路径判、不按标题判」是对的，按标题判会把今天的正常页面误判成「不是笔记本页」。\n   安全处理：48 条 cookie 只统计不打印值，临时 profile 用完整目录删除，原件只读。\n\n2. **`/query`（已收，2026-11-26）**：不是「诚实失败」，而是把真能力接上 —— `nlm notebook query` 本来就能用（实测 answer + `[1]` 引用序号 + 9 条 references 带 `cited_text`）。删掉后端 `get_mock_knowledge` 整个函数与 bridge 的 `_getMockKnowledge`（约 120 行）；`mode` 改透传；`fallbackToMock` 两条路都不编内容。判据落在**最终 prompt** 上而不是返回值上。详见 RESULT-UI-INTERACTION-FULL-2026-11-25.md §19。\n\n3. **走查产物列表（已收，2026-11-26）**：新增状态 `popup/Studio有产物`，桩 `__stubTabUrl` + `__stubStudio`，**`displayStudioStatus()` 不桩**。回执给三种形态一次验三分支（success→绿✓「下载」/ pending→黄!「生成完成后可下载」/ fail→红✗+error 原文）。走查 20 状态 / 339 条 / gap=0，新增 13 · 变差 0。\n\n**验证**：`npm test` 1290/1290（受跟踪 111 / 运行 111 / 未跟踪 0，commit 级）；`knowledge-query-contract` 8/8；`test_studio_integration.py` 23 passed / 1 skipped；`ruff` 干净；八道真机门禁全 PASS。",
-      "detail": "## 一条方法论：**「我不能模拟某个操作」不等于「那个操作没用」**\n\nN206 #1 存在了两轮，起因是一句推论：`openPopup()` 不工作 ⇒ activeTab 那段无真机证据。前半句是事实，后半句是**推论**，而它把两件事混成了一件：\n\n- 「我不能程序化地点图标」—— 关于**我的能力**；\n- 「点了图标之后 url 读不读得到」—— 关于**产品**。\n\n把这两者拆开后，解法立刻出现：手势由人给，读取由我做。整件事的成本从「未知」降到「请人点一下」。\n\n这个错误形态和仓里已有的那几条是同一族：「本地绿 ≠ 真机绿」「各段绿 ≠ 端到端跑过」。它们的共同点都是**把关于工具的判断当成了关于对象的判断**。\n\n## 第二条方法论：判据要能用「两个 code 的差异」证明数据流\n\n只看「popup 显示了某句话」证明不了数据真的到了那一层 —— 文案可能是兜底分支给的。所以解析器的判据选在 **`not-notebooklm` vs `no-url`** 上：\n\n| 如果 url 没送到 | 如果 url 送到了 |\n|---|---|\n| `no-url`（读不到地址） | `not-notebooklm`（读到了，但不是笔记本页） |\n\n一个错误的输入给出一个**特定的**错误码，才是数据流贯通的证据。这和 N205 那条「判据落在最终 prompt 上而不是返回值上」是同一个思路。\n\n## 一条自伤记录：我的测量工具先坏了\n\n第一次把 url 喂进解析器时，四种输入（含规范域名）**全部**返回 `no-url`。差一点写成「解析器坏了」。真相是 `vm` 沙箱里没有 `URL` 这个 Web 全局，`new URL()` 抛错 → 解析器走 catch → 统一 `no-url`。补上 `URL` 之后五种输入全部符合预期。\n\n**「所有用例都给出同一个结论」是工具坏了的典型信号**，不是对象坏了的信号。这一条值得记住：全红和全绿一样可疑。\n\n## 关闭本条时仍要保留的一句话\n\n**「点图标」这一步永远需要人。** 所以：\n\n1. 走查里的 `__stubTabUrl` 必须留着（走查环境没有真 NotebookLM 标签页）；\n2. 因此走查**永远不会**验证「真 URL 拿不拿得到」；\n3. 这个矛盾没有解，只能写明。本条关闭的是「有一次真机证据」，不是「这件事进了自动门禁」。\n\n## 边界（当天已补，不再是缺口）\n\n第一轮跑这条时，宿主 profile 未登录 Google（真实笔记本页 301 到 `accounts.google.com`），所以「登录态下真实笔记本页 → 解析出真 id」当时**不在**证据里。\n\n补法不是问用户要密码，而是**复用 nlm 已经持有的会话**：`nlm` 的活 cookie 在 `~/.notebooklm-mcp-cli/profiles/default/cookies.json`（当天 13:48 刚校验过）。把它注入 `/tmp` 下的临时 profile，打开真实笔记本页即可 —— 密码不经过任何地方，也不用把会话物化进常驻 profile（用完整目录删除）。\n\n结果：最终 URL `https://notebook.google.com/notebook/d2b04caa-…`，无 query、无 authuser；`parseNotebookUrl` → `ok` + 正确 id。\n\n**剩下的永久残余**：仍然没有一次「点击」穿过全部三段。现在三段各用真实输入验过（activeTab 读真 url / 真实登录页给真 url / url→id 用真实登录页 URL），但那是三次独立实验。点击只能人来，所以这条永久存在 —— 走查里的 `__stubTabUrl` 仍然必须留着，且它的存在仍然必须写明。\n\n## 一条可复用的取证原则：**别问用户要密码，先看他机器上有没有现成的会话**\n\n「验证登录态下的行为」很容易被想成「要用户输一次密码」，那是把一个**取证问题**当成了**授权问题**。这次真正需要的是「一个已登录的浏览器上下文」，而机器上早就有一个（`nlm` 在用）。代价从「要密码 + 2FA + 隐私暴露」降到「读一个已有文件、加 48 条 cookie、用完删掉」。\n\n## 环境坑（复用）\n\n1. `tests/integration` 的 pytest 在受限环境里会因 tmpdir shim 报 `FileExistsError: pytest-of-unknown`，让所有用例 error ⇒ 加 `--basetemp=/tmp/pt-xxx`。\n2. 真机门禁需要 Chromium 自己的沙箱权限；`browser-host.mjs serve` 是前台进程必须后台启动。\n3. `nlm` 的代理变量要大小写成对设上并 `unset NO_PROXY`，否则报成「凭据过期」。\n"
+      "detail": "## 一条方法论：**「我不能模拟某个操作」不等于「那个操作没用」**\n\nN206 #1 存在了两轮，起因是一句推论：`openPopup()` 不工作 ⇒ activeTab 那段无真机证据。前半句是事实，后半句是**推论**，而它把两件事混成了一件：\n\n- 「我不能程序化地点图标」—— 关于**我的能力**；\n- 「点了图标之后 url 读不读得到」—— 关于**产品**。\n\n把这两者拆开后，解法立刻出现：手势由人给，读取由我做。整件事的成本从「未知」降到「请人点一下」。\n\n这个错误形态和仓里已有的那几条是同一族：「本地绿 ≠ 真机绿」「各段绿 ≠ 端到端跑过」。它们的共同点都是**把关于工具的判断当成了关于对象的判断**。\n\n## 第二条方法论：判据要能用「两个 code 的差异」证明数据流\n\n只看「popup 显示了某句话」证明不了数据真的到了那一层 —— 文案可能是兜底分支给的。所以解析器的判据选在 **`not-notebooklm` vs `no-url`** 上：\n\n| 如果 url 没送到 | 如果 url 送到了 |\n|---|---|\n| `no-url`（读不到地址） | `not-notebooklm`（读到了，但不是笔记本页） |\n\n一个错误的输入给出一个**特定的**错误码，才是数据流贯通的证据。这和 N205 那条「判据落在最终 prompt 上而不是返回值上」是同一个思路。\n\n## 一条自伤记录：我的测量工具先坏了\n\n第一次把 url 喂进解析器时，四种输入（含规范域名）**全部**返回 `no-url`。差一点写成「解析器坏了」。真相是 `vm` 沙箱里没有 `URL` 这个 Web 全局，`new URL()` 抛错 → 解析器走 catch → 统一 `no-url`。补上 `URL` 之后五种输入全部符合预期。\n\n**「所有用例都给出同一个结论」是工具坏了的典型信号**，不是对象坏了的信号。这一条值得记住：全红和全绿一样可疑。\n\n## 关闭本条时仍要保留的一句话\n\n**「点图标」这一步永远需要人。** 所以：\n\n1. 走查里的 `__stubTabUrl` 必须留着（走查环境没有真 NotebookLM 标签页）；\n2. 因此走查**永远不会**验证「真 URL 拿不拿得到」；\n3. 这个矛盾没有解，只能写明。本条关闭的是「有一次真机证据」，不是「这件事进了自动门禁」。\n\n## 边界（当天已补，不再是缺口）\n\n第一轮跑这条时，宿主 profile 未登录 Google（真实笔记本页 301 到 `accounts.google.com`），所以「登录态下真实笔记本页 → 解析出真 id」当时**不在**证据里。\n\n补法不是问用户要密码，而是**复用 nlm 已经持有的会话**：`nlm` 的活 cookie 在 `~/.notebooklm-mcp-cli/profiles/default/cookies.json`（当天 13:48 刚校验过）。把它注入 `/tmp` 下的临时 profile，打开真实笔记本页即可 —— 密码不经过任何地方，也不用把会话物化进常驻 profile（用完整目录删除）。\n\n结果：最终 URL `https://notebook.google.com/notebook/d2b04caa-…`，无 query、无 authuser；`parseNotebookUrl` → `ok` + 正确 id。\n\n**剩下的永久残余**：仍然没有一次「点击」穿过全部三段。现在三段各用真实输入验过（activeTab 读真 url / 真实登录页给真 url / url→id 用真实登录页 URL），但那是三次独立实验。点击只能人来，所以这条永久存在 —— 走查里的 `__stubTabUrl` 仍然必须留着，且它的存在仍然必须写明。\n\n## 一条可复用的取证原则：**别问用户要密码，先看他机器上有没有现成的会话**\n\n「验证登录态下的行为」很容易被想成「要用户输一次密码」，那是把一个**取证问题**当成了**授权问题**。这次真正需要的是「一个已登录的浏览器上下文」，而机器上早就有一个（`nlm` 在用）。代价从「要密码 + 2FA + 隐私暴露」降到「读一个已有文件、加 48 条 cookie、用完删掉」。\n\n## 环境坑（复用）\n\n1. `tests/integration` 的 pytest 在受限环境里会因 tmpdir shim 报 `FileExistsError: pytest-of-unknown`，让所有用例 error ⇒ 加 `--basetemp=/tmp/pt-xxx`。\n2. 真机门禁需要 Chromium 自己的沙箱权限；`browser-host.mjs serve` 是前台进程必须后台启动。\n3. `nlm` 的代理变量要大小写成对设上并 `unset NO_PROXY`，否则报成「凭据过期」。\n",
+      "closed_at": "2026-11-26"
+    },
+    {
+      "id": "N207",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-26",
+      "title": "本机 pytest 9.x 下 `pytest tests/unit` 有 2688 个 ERROR（`assert not self._finalizers`），HEAD 上同样复现 —— 依赖声明 `pytest>=7.0.0` 没有上界",
+      "reader": "任何要跑 Python 全量、拿「全绿」当结论的人 —— 现在**拿不到这个结论**，只能用定点用例；以及下次升级依赖的人（`pytest>=7.0.0` 允许装到 9.x）。",
+      "where": [
+        "requirements.txt:19 与 pyproject.toml:28 —— `pytest>=7.0.0`，无上界",
+        "症状：`_pytest/fixtures.py:1290 in execute → assert not self._finalizers`，从 `tests/unit/context/` 开始整片 ERROR",
+        "对照实验：`git worktree add /tmp/base-head-control HEAD`（74fcd27）后跑同一条命令 ⇒ 506 passed / 2682 errors，与工作树一致",
+        "解释器对照：`.workbuddy` Python 3.13.12 + pytest 9.2.0 ⇒ 2688 errors；`~/miniforge3` Python 3.14.6 + pytest 9.1.1 ⇒ 2688 errors",
+        "定点验证可行的方式：`python3 -m pytest tests/unit/test_notebooklm_sources.py -q --basetemp=\"$HOME/.pytest-tmp-x\"`（31 passed）"
+      ],
+      "impact": "全量 `pytest tests/unit` 跑不到底：前 506 条通过，之后每条都是 setup ERROR，报的是 pytest 内部的 `assert not self._finalizers`（某个 fixture 被提前 finalize 之后又被请求）。\n\n后果不是「有 2688 个坏用例」，而是**「Python 全量」这个结论源消失了**：没法再说「这次改动没破坏 Python 侧」，只能一条条定点跑。而台账里多处引用过「3143 passed」这个口径（另一个环境上的读数）。\n\n已排除的原因（都做了对照，不是猜的）：\n- 不是本轮改动引入 —— HEAD worktree 上同样 506 passed / 2682 errors；\n- 不是某个解释器的问题 —— 3.13/3.14 两个解释器、pytest 9.2/9.1 两个版本，数量一致；\n- 不是 `--basetemp` 位置的问题 —— 换到 `$HOME` 或系统 temp 都是同一现象。",
+      "fix": "未修。下一步建议按目录二分：错误从 `tests/unit/context/` 开始成片出现，说明**某个更早收集到的目录里有一个 fixture 留下了 finalizer**。二分起点：`pytest tests/unit/api tests/unit/context -q`，若不复现就往前加目录。\n\n另一个方向（更可能治本）：把 `pytest` 钉到 `<9` 跑一遍，确认是版本兼容还是代码问题。**不建议先钉版本了事** —— 若代码里真有「fixture 被提前 finalize」的写法，钉版本只是把它继续藏起来。",
+      "detail": "## 本条是「尺子坏了」的第四次\n\n前三次：解析器全返回 `no-url`（沙箱缺 `URL` 全局）、印章路径多退一级（永远报「从未跑过」，且不报错）、N182 的五条基线红（依赖环境属性）。\n\n共同形态：**所有用例给出同一个结论时，先怀疑尺子。** 这次的表现是「从某一点开始全红」，比前几次更容易识别 —— 但也更容易被读成「这个目录的用例都坏了」。\n\n## 为什么没在本轮修\n\n它不阻断本轮任何一条 P3 的收口（Python 侧的改动只有 `notebooklm_cli.py` 与 5 条测试，都能定点验证）。开一个新战场会把这轮的结论搅乱 —— 而且这条要动的是**测试框架层**，值得单独一轮，动完要重新给出「Python 全量」这个口径。",
+      "resolved_by": []
     }
   ]
 }

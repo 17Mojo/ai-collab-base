@@ -119,8 +119,25 @@ function updateStatus(text, type = 'normal') {
 
 /**
  * 加载 Pack 列表
+ *
+ * `prefix` 是给「这轮加载是某个动作的收尾」用的（N203）。
+ *
+ * ## 为什么要有这个参数，而不是在调用方 loadPacks 之后再写一句提示
+ *
+ * 原来的写法是 `updateStatus('保存成功!')` → `closeEditor()`（写「就绪」）
+ * → `await loadPacks()`（写「加载中...」再写「已加载 N 个」）。三句都在同一轮里，
+ * 浏览器只画最后一句 ⇒ **那句「保存成功!」一次都没到过屏幕**。
+ *
+ * 反过来「先 loadPacks 再写成功提示」也错：它会把「已加载 N 个」盖掉，
+ * 而用户刚保存完，最想知道的恰恰是「它进列表了吗」。
+ *
+ * 所以两个事实必须合成**一句**、只写一次：`保存成功!，已加载 3 个 Pack`。
+ * 判据也随之变得可测 —— 见 tests/pack-editor-guards.test.mjs：
+ * 检查的是**最终**状态文本，而「最终文本是成功提示」等价于「它之后没人再覆盖」。
+ *
+ * @param {{prefix?: string}} [opts]
  */
-async function loadPacks() {
+async function loadPacks({ prefix = '' } = {}) {
   updateStatus('加载中...');
 
   try {
@@ -129,7 +146,7 @@ async function loadPacks() {
     if (response && response.packs) {
       cachedPacks = response.packs;
       renderPackList(cachedPacks);
-      updateStatus(`已加载 ${cachedPacks.length} 个 Pack`, 'success');
+      updateStatus(`${prefix}已加载 ${cachedPacks.length} 个 Pack`, 'success');
     } else {
       renderEmptyState();
       updateStatus('暂无 Pack', 'error');
@@ -382,9 +399,9 @@ async function savePack(event) {
 
     if (response.success) {
       clearDirty();
-      updateStatus('保存成功!', 'success');
+      // N203：成功提示与「已加载 N 个」必须合成一句（见 loadPacks 的 prefix 注释）
       closeEditor();
-      await loadPacks();
+      await loadPacks({ prefix: '保存成功!，' });
     } else {
       updateStatus('保存失败: ' + response.error, 'error');
     }
@@ -411,9 +428,9 @@ async function deletePack(packId) {
     });
 
     if (response.success) {
-      updateStatus('删除成功!', 'success');
+      // N203：同 savePack —— 单独一句会被 closeEditor/loadPacks 在同一轮里盖掉
       closeEditor();
-      await loadPacks();
+      await loadPacks({ prefix: '删除成功!，' });
     } else {
       updateStatus('删除失败: ' + response.error, 'error');
     }

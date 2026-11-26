@@ -818,6 +818,29 @@ class PackExecutor {
       return stepResult;
     }
 
+    // ── 声明了但本执行器不实现的字段（N171）────────────────────────
+    //
+    // `ai_models: ["qianwen"]` 在 **Python 执行器**里是有作用的：它会关掉其余
+    // provider 并走 ConsensusEngine（`pack_executor_mvp.py:167`）。本执行器
+    // （Chrome 侧）没有这条路径 —— 投递目标只看用户当前活动标签页。
+    //
+    // 于是同一个 Pack 在两个执行器上语义不同，而且 Chrome 侧是**静默**不同：
+    // 声明了千问、跑在元宝上，8 步照样全成功，回执里一个字都没有。
+    // 「看起来有约束、实际没有」正是这一类字段最坏的地方。
+    //
+    // 这里不改行为（强行按 ai_models 选站会从建议变硬约束，直接拒绝用户的
+    // 现有 Pack），只把差异**写进回执**：谁声明了没被实现的字段，回执里就能看见。
+    if (Array.isArray(step.ai_models) && step.ai_models.length) {
+      stepResult.unimplemented = [
+        {
+          field: "ai_models",
+          declared: step.ai_models.slice(),
+          reason:
+            "Chrome 执行器按当前活动标签页投递，不读 ai_models（Python 执行器才用它选 provider / 走共识引擎）",
+        },
+      ];
+    }
+
     try {
       switch (step.type) {
         case "local":
@@ -837,6 +860,23 @@ class PackExecutor {
           throw new Error(`Unknown step type: ${step.type}`);
       }
 
+      // 产出长度阀门（N169）：量一下，超了就在回执里标出来。
+      //
+      // 不截断、不失败 —— 只让「模型没听话」这件事第一次变得可见。
+      // 修之前的状态是：提示词写着「只输出这一句开头」，模型多写了 30 字反问，
+      // 而我们既没有信号也没有判据，只能靠人去读那 90 个字才发现。
+      //
+      // 为什么判据放在这里而不是 `_executeAIStep` 里：那个函数只返回内容字符串，
+      // 携带不了「超了多少」；而 `output_oversize` 属于**这一步的诊断**，
+      // 跟 `diag` / `unimplemented` 是同一类东西，应该落在同一个地方。
+      const cap = this._resolveOutputCap(step);
+      if (cap && typeof stepResult.output === "string" && stepResult.output.length > cap) {
+        stepResult.output_oversize = {
+          declared: cap,
+          actual: stepResult.output.length,
+        };
+      }
+
       stepResult.success = true;
     } catch (error) {
       stepResult.error = error.message;
@@ -844,6 +884,10 @@ class PackExecutor {
       // 「服务端说了什么」，而不只是「我们等超时了」。
       if (error.serverError) stepResult.serverError = error.serverError;
       if (error.overlay) stepResult.overlay = error.overlay;
+      // 文案分层的另一半（N168）：`error.message` 只说该做什么，
+      // 排查用的 tabId + 原始 message 走这里，跟着回执一起留档。
+      // 没有它，「连不上」就只剩一句面向用户的话，而这句话对定位毫无用处。
+      if (error.diag) stepResult.diag = error.diag;
 
       // ── 重试前的语义分流（N21 的根治）─────────────────────────────
       //
@@ -1030,11 +1074,33 @@ class PackExecutor {
       } catch (error) {
         // 最常见的原因：那个标签页不是受支持的 AI 站点，
         // 或者页面在扩展装好之前就打开着（内容脚本没注入）。
-        throw new Error(
-          `无法把提示词发到标签页 ${targetTabId}：${error.message}。` +
-            "请确认该页面是受支持的 AI 站点（千问/文心/元宝/Kimi/…），" +
-            "并在扩展装好之后刷新一次页面。",
+        //
+        // ── 文案分两层（N168）──────────────────────────────────────
+        //
+        // 用户看到的（`error.message`，最终进状态栏）**只说该做什么**：
+        // 原来的写法把 `标签页 1785715469` 和 Chrome 原文
+        // `Could not establish connection. Receiving end does not exist.`
+        // 一起塞进状态栏 —— 一个用户从没见过的数字加一句浏览器内部错误。
+        // 那句原文的意思其实是「页面里没有我的接收端」，用户能做的最有效的
+        // 动作只有一个：刷新。所以只留这个动作。
+        //
+        // 排查需要的（tabId + 原始 message）走 `error.diag`，由上层
+        // `_executeStep` 落到 `stepResult.diag`，跟着执行回执一起存下来 ——
+        // 比 `console.warn` 更可靠：Service Worker 一睡，console 就没了，
+        // 而这条信息恰恰是「为什么没连上」唯一的现场。
+        console.warn(
+          `[pack-executor] tabs.sendMessage 失败 tabId=${targetTabId}: ${error.message}`,
         );
+        const friendly = new Error(
+          "这个页面不是受支持的 AI 站点，或者扩展装好后它重新加载过。" +
+            "刷新一次这个页面，再跑一次；仍然失败就换一个 AI 站点标签页。",
+        );
+        friendly.diag = {
+          stage: "tabs.sendMessage",
+          tabId: targetTabId,
+          raw: error.message,
+        };
+        throw friendly;
       }
       // 消息**送达**了，但内容脚本可能报告自己没干成活
       // （例如页面上是登录墙，提示词压根没发出去）。
@@ -1288,7 +1354,45 @@ class PackExecutor {
       }
     }
 
+    // 3. 长度约束写进提示词（N169）
+    //
+    // 背景：`xiaohongshu-knowledge-creator` 的 step_2_hook 结尾原话是
+    // 「**只输出这一句开头。**」，模型仍然追加了 30 字反问
+    //（「要不要我接着按…继续拆 REA？」）。也就是说**提示词挡不住这件事**，
+    // 光靠「写得再清楚一点」是无效的方向。
+    //
+    // 所以约束变成 Pack 的可选声明 `max_output_chars`，执行器做两件事：
+    //   ① 把数字**字面写进提示词**（模型对具体数字的遵守率高于形容词）；
+    //   ② 回来后量一下，超了就在回执里标 `output_oversize`（见 _executeStep）。
+    //
+    // 只是「可观测」，不裁剪、不失败 —— 理由见 N169 的处置结论：
+    // 自动判断「哪句是模型的对话尾巴」会误杀正常问句（有些产出本身就是一句提问），
+    // 而「超长即失败」会让一段本可用的 90 字整体作废。
+    const cap = this._resolveOutputCap(step);
+    if (cap) {
+      prompt +=
+        `\n\n【长度硬约束】最多 ${cap} 个字符，只输出要求的内容本身。` +
+        `不要追问、不要反问、不要提议下一步、不要解释你在做什么。`;
+    }
+
     return prompt;
+  }
+
+  /**
+   * 读出这一步声明的输出长度上限（N169）
+   *
+   * 只认**正整数**。字符串 `"80"` 也认（Pack 是手写 JSON，作者不一定记得写数字），
+   * 但 `0` / 负数 / 小数 / 非数字一律当没声明 —— 一个被读错的阈值比没有阈值更坏：
+   * 它会让每一步都报超长（`0`），或者永远不报（`NaN` 比较恒为 false）。
+   *
+   * @param {Object} step
+   * @returns {number|null}
+   */
+  _resolveOutputCap(step) {
+    const raw = step?.max_output_chars;
+    if (raw === undefined || raw === null || raw === "") return null;
+    const n = Number(raw);
+    return Number.isInteger(n) && n > 0 ? n : null;
   }
 
   /**

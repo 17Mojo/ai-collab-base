@@ -147,10 +147,13 @@ class TestVSCodeIntegrationStaticMethods:
         # 环境变量设置了,workspace 应当指向它
         assert result == os.path.abspath(str(tmp_path))
 
-    def test_get_workspace_path_falls_back_to_cwd_when_no_markers(self, tmp_path: Path, monkeypatch):
+    def test_get_workspace_path_falls_back_to_cwd_when_no_markers(
+        self, tmp_path: Path, monkeypatch, no_workspace_markers
+    ):
         monkeypatch.delenv("VSCODE_CWD", raising=False)
         monkeypatch.setattr(os, "getcwd", lambda: str(tmp_path))
-        # tmp_path 里没有 .vscode/ 也没有 package.json,应回退到 cwd
+        # 前提：**任何一个祖先目录**都没有 .vscode/ 与 package.json。
+        # 只保证 tmp_path 干净是不够的 —— 这个函数会逐级往上走（N182）。
         result = VSCodeIntegration.get_workspace_path()
         assert result == os.path.abspath(str(tmp_path))
 

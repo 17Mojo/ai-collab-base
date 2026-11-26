@@ -194,3 +194,29 @@ git revert <this-commit>
 
 另外更正本文一处判断：本文写过「落盘 43 / 自报 44，差一条」。**这是错的** ——
 `Sources found: 44` 的第 44 条是报告本身（清单 `[0]` 位），逐条对账两边 43 条完全一致。
+
+---
+
+## 复核口径（N190 收口，2026-11-26）：比集合，不比数字
+
+同一个 notebook `aeb37bf2` 的源数在几小时内读到过三个值：**43 → 54 → 86**。
+这不是数据被改过 —— `research` 的导入在命令返回之后**仍在异步写入**，所以
+`source_count` 是**时点值**。拿本文的 43 去复核，看到的必然是小时后的数字。
+
+可复核的口径是**唯一 URL 集合**，不是行数：
+
+```bash
+# 从证据文件重建取证那一刻的集合（43 个唯一 URL），并算指纹
+jq -r '.sources[].url' collaboration/results/real-machine-runs/evidence/notebooklm-cli/deep-research-rerun-2026-11-25.json \
+  | sed 's:/*$::' | sort -u | tee /tmp/d3-urls.txt | wc -l    # 43
+shasum -a 256 /tmp/d3-urls.txt | cut -c1-16                  # 8dcf2fa8e8a2d501
+```
+
+- **取证集合指纹**：`8dcf2fa8e8a2d501`（43 个唯一 URL，按去尾斜杠归一后排序）。
+  复核时把当时的集合算一遍指纹，一致就是同一批源；数字不一致不影响这个结论。
+- 行数 43 与唯一 URL 43 在取证那一刻相等（无重复）。后来的 86 里有 11 条重复源
+  （54 条带 URL 只有 43 个唯一 URL）——**「43」既可能被读成少了，也可能被读成重了**，
+  这正是不能比数字的原因。
+- 代码侧已跟进（`deep_research()` 返回值）：`source_count`（行数，时点）与
+  `unique_url_count`（唯一 URL）并列，并新增 `observed_at` 记录读数的时刻；
+  `import_verified` 旁边新增 `content_verified`（见 N196）。

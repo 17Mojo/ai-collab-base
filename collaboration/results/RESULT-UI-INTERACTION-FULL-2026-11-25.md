@@ -1211,3 +1211,110 @@ N198 从 11-25 挂到现在，title 写的是「没有常驻门禁」，但它�
 | `interaction-gate-coverage` | **14 / 14**（fresh 态）；构造 stale 态时 **13 + 1 skip** |
 | `audit:interaction:status` | 端到端双向：改一字节 → `STALE` exit 1 → 还原 → `FRESH` exit 0 |
 | 交互门禁重跑 | `--gate` **PASS**，20 状态 / 339 条 / `ok=329 warn=22 blind=0 gap=0`，diff 全 0 |
+
+---
+
+## 21. P3 台账清零（2026-11-26 本轮）
+
+起点：`open=9`（N168 N169 N170 N171 N182 N190 N196 N202 N203）。终点：**9 条全关，新增 1 条 P2（N207）**。
+
+台账现状：`closed=202 / wontfix=4 / open=1`。
+
+### 21.1 九条各自的落点
+
+| 条目 | 一句话 | 落点 |
+|---|---|---|
+| N168 | 失败文案把裸 tabId + Chrome 原文抛给用户 | **修**：文案分两层，用户层只说动作，`tabId`/原文进 `stepResult.diag` |
+| N169 | 模型无视「只输出这一句」，追加 30 字反问 | **修（可观测阀门）**：Pack 可声明 `max_output_chars`，写进提示词 + 回执标 `output_oversize`，**不裁剪不失败** |
+| N170 | `topic_info` 输入回显被当成品排第一 | **早已由 N174 修掉**，本条只是没改状态 —— 核查后关闭 |
+| N171 | `ai_models` 是死字段 | **原文结论是错的**：Python 执行器读它（选 provider / 走共识引擎），Chrome 侧静默忽略 ⇒ 改成把「未实现」写进回执 |
+| N182 | 5 条 workspace 探测用例基线即红 | **修**：失败前提是**环境属性**（祖先有 `.vscode` / 临时目录不在系统 temp 下），改成交用例显式注入 |
+| N190 | `source_count` 是时点值，复核必然对不上 | **修**：`unique_url_count` + `observed_at` 并列；回执给出可复现的集合指纹 |
+| N196 | `import_verified` 不证明正文取到了 | **修**：新增 `content_verified`（占位源会让它为假） |
+| N202 | 预设只读态一排灰框无解释 | **修**：常驻 `role="note"` 解释条（含「怎么才能改」），并钉住「不该出现时必须收起」 |
+| N203 | 「保存成功!」是死写入 | **修**：成功提示与「已加载 N 个」合成一句、只写一次 |
+
+### 21.2 三条值得单独说的
+
+**① N171：台账里写着「已实测」的结论，范围搞错了。**
+
+原文：`grep -rn ai_models src/ public/` 零命中 ⇒「没有任何代码读它」。这个 grep 只在
+`chrome-extension/` 里跑过，结论却写成了全仓。仓库里还有第二个执行器
+（`pack_executor_mvp.py:167`），它**读**这个字段，而且读得很重：有 `ai_models` 就关掉
+其余 provider、改走 `ConsensusEngine`。
+
+所以这不是「死字段」，是**同一个 Pack 在两个执行器上语义不同**，而 Chrome 侧的不同是
+**静默**的（声明千问、跑在元宝上、8 步全成功、回执一个字都没有）。
+
+修法因此不是删字段（那会让 Python 侧失去依据），也不是按它选站（那会把建议变硬约束、
+直接拒绝用户现有 Pack），而是**把差异写进回执**：`stepResult.unimplemented`。
+
+**② N203：判据从「文本不存在」翻转成「最终文本里两个事实都在」。**
+
+原来的守卫用 `doesNotMatch(/保存成功/)` 钉住现状（「这句提示不存在，别以为它在工作」）。
+修完之后判据必须换成**可观察的终态**：
+
+- `assert.match(status, /保存成功/)` —— 最终文本里有；
+- `assert.match(status, /已加载 \d+ 个 Pack/)` —— 且没把数量盖掉；
+- `status.indexOf('保存成功') < status.indexOf('已加载')` —— 顺序是先结果后数量。
+
+「检查最终文本」为什么等价于「它真的画到了屏幕上」：屏幕上留下的就是**最后一次写入**。
+最终文本是这句成功提示 ⇒ 它之后没有任何写入覆盖它 ⇒ 它必然被画出来过。这补上的正是
+原来缺的那个必要条件，而且不需要引入计时器或「提示生命周期」这种要真实帧才能测的东西。
+
+**③ N202：只做「预设态显示提示」这一半，最容易犯的错是忘了收。**
+
+从预设切到「+ 创建新风格」，提示还挂在那里 ⇒ 新建页面上写着「预设风格只读」⇒ 用户以为
+自己不能新建。**常驻提示在不该出现的时候出现，比没有提示更坏。** 所以第三条用例钉的是
+「切换到新建必须收起」。
+
+一个实现细节值得记：`.preset-note[hidden] { display: none }` **必须显式写**。给了
+`display: block` 就会覆盖浏览器默认的 `[hidden]{display:none}`，于是「默认隐藏」变成
+「默认一直显示」，且是在**所有**状态上显示。
+
+### 21.3 本轮踩到的四个「尺子」问题
+
+1. **集合指纹算错口径**：文档里给的命令是 `shasum -a 256 file`（每行带换行结尾），
+   我第一次的指纹是用 Python `'\n'.join()` 算的，两者不同。**我给了指纹，但不是能被
+   复现的那一个。** 实跑命令后改正。
+2. **台账格式门禁一直在红**：`test_declared_env_and_gaps.py` 要求 closed 条目必须有
+   `closed_at`，而有 13 条（N168 N171 N190 N196 N198–N206）都没有 —— 最近几轮都在 JS
+   侧工作，没跑过它。已全部补齐。这是「判据写好了但没人执行」的第 N 次。
+3. **4px 网格门禁抓到我自己**：`padding: 8px 10px`（10 不在网格上）。改成 `8px 12px`。
+   门禁有效。
+4. **Python 全量跑不完**（见 21.4）：先怀疑自己改坏了，做了 HEAD worktree 对照
+   （506 passed / 2682 errors，与工作树一致）才确认与本轮无关。
+
+### 21.4 新增 N207（P2，open）：本机 pytest 9.x 下 Python 全量不可用
+
+`pytest tests/unit` 前 506 条通过，之后每条都是 setup ERROR，报 pytest 内部的
+`assert not self._finalizers`。做了三组对照：
+
+| 对照 | 结果 |
+|---|---|
+| HEAD worktree（74fcd27）跑同一命令 | 506 passed / **2682 errors** —— 与本轮改动无关 |
+| Python 3.13.12 + pytest 9.2.0 | 2688 errors |
+| Python 3.14.6 + pytest 9.1.1 | 2688 errors |
+
+`requirements.txt` / `pyproject.toml` 里写的是 `pytest>=7.0.0`，**没有上界**，所以装到
+9.x 是「符合声明」的。后果不是「有 2688 个坏用例」，而是**「Python 全量」这个结论源
+消失了** —— 本轮 Python 侧的结论因此全部用定点用例给出（每个文件的 passed 数都写在各条
+`fix` 里）。
+
+**没在本轮修**：它不阻断任何一条 P3 的收口，而它要动的是测试框架层，值得单独一轮。
+下一步建议按目录二分（错误从 `tests/unit/context/` 开始成片出现 ⇒ 某个更早收集到的目录
+里有一个 fixture 留下了 finalizer）；**不建议先钉版本了事** —— 若代码里真有「fixture 被
+提前 finalize」的写法，钉版本只是把它继续藏起来。
+
+### 21.5 验证
+
+| 项 | 结果 |
+|---|---|
+| `npm test`（chrome-extension） | **1323 / 1323**，0 skipped（走查重跑后印章 FRESH，那条 skip 转绿） |
+| 交互门禁 `audit:interaction:gate` | **PASS**：20 状态 / 339 条 / `ok=329 warn=22 blind=0 gap=0`，与基线相比 **新增 0 · 消失 0 · 变差 0**；印章 `FRESH`（39b2d1c358317e0b，52 个源码文件） |
+| 新增 3 个测试文件 | `ai-step-error-copy` 6/6 · `ai-models-declaration` 3/3 · `output-length-cap` 5/5 |
+| pack-editor 守卫 | 17/17（N203 两条从 `doesNotMatch` 翻转为 `match`） |
+| style-editor 行为 | 16/16（含 N202 三条） |
+| 三道 UI 门禁 | `gate:a11y` 违规 0 · `gate:ax` 拦截 0（style-editor 148 条 / 可操作 12/12 有名）· `gate:geometry` PASS（边框最低 3.31:1）· `gate:tab-order` 违例 0 |
+| Python 定点 | `test_notebooklm_sources` 31/31 · `test_declared_env_and_gaps` 6/6 · N182 相关三文件 68/68 · 那 5 条定点 16/16 |
+| 台账格式 | `closed=202 / wontfix=4 / open=1`，门禁 6/6 |

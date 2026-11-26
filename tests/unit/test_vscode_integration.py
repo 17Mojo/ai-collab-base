@@ -79,8 +79,13 @@ class TestVSCodeIntegration:
         result = VSCodeIntegration.get_workspace_path()
         assert result == str(tmp_path.absolute())
 
-    def test_get_workspace_path_returns_cwd(self, tmp_path, monkeypatch):
-        """Test get_workspace_path returns cwd when no workspace found"""
+    def test_get_workspace_path_returns_cwd(self, tmp_path, monkeypatch, no_workspace_markers):
+        """Test get_workspace_path returns cwd when no workspace found
+
+        前提由 `no_workspace_markers` 显式给出（N182）：这个函数是**逐级向上**
+        找 `.vscode` / `package.json`，所以「tmp_path 里没有」不等于「祖先里没有」
+        —— 开发机的 `~/.vscode` 就是现成的反例。
+        """
         monkeypatch.chdir(tmp_path)
 
         # Remove VSCODE_CWD from environment if exists

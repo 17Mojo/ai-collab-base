@@ -124,6 +124,74 @@ test("★ 预设风格：6 字段 + 保存全 disabled、删除隐藏、标题�
   assert.equal(p.fieldValue("#styleName"), "concise");
 });
 
+// ─────────────────────────────────────────────────────────────────────
+// N202：一排灰框必须有解释
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * 预设态下 6 个字段 + 保存按钮全是灰的。修之前页面上能提供的线索只有右上角
+ * 徽章「预设」和标题「查看风格」—— 一模一样的灰，也可以解读成「页面坏了」
+ * 或「我权限不够」。
+ *
+ * 这一组钉三件事，缺一件修法就是假的：
+ *   1. 预设态**必须**有那条解释；
+ *   2. 自定义态 / 新建态**必须没有**（常驻提示在不该出现的时候出现，会被读成
+ *      「这个风格也是只读的」）；
+ *   3. 解释里要说清**怎么办**（另存一份），而不只是「不能改」——
+ *      「不能改」是事实，「怎么才能改」才是用户要的。
+ */
+test("★★ N202：预设只读态必须有一句解释 —— 一排灰框不等于「这是预设」", async () => {
+  const p = await loadStyleEditor();
+  await p.click(PRESET);
+
+  const note = p.document.getElementById("presetNote");
+  assert.ok(note, "页面上必须有 #presetNote（解释条）");
+  assert.equal(note.hidden, false, `预设态下解释条必须显示出来。实际 hidden=${note.hidden}`);
+
+  const text = note.textContent.trim();
+  assert.ok(text.length >= 10, `解释条不能是空的占位。实际「${text}」`);
+  // 要说清「为什么灰」——只说「不能改」等于什么都没解释
+  assert.match(text, /只读|不可编辑/, `要说明这是只读状态。实际「${text}」`);
+  // 要说清「怎么才能改」——这是用户真正的下一个动作
+  assert.match(
+    text,
+    /另存|新建|创建/,
+    `要说清想改该怎么办（另存/新建一份）。只说「不能改」，用户仍然只能离开。实际「${text}」`,
+  );
+  assert.equal(
+    note.getAttribute("role"),
+    "note",
+    "读屏软件要把它当说明念，而不是当正文淹没在表单里",
+  );
+});
+
+test("★★ N202：自定义态不该出现那条解释 —— 常驻提示在不该出现时会变成误导", async () => {
+  const p = await loadStyleEditor();
+  await p.click(CUSTOM);
+
+  const note = p.document.getElementById("presetNote");
+  assert.ok(note, "节点要在（只是藏起来）");
+  assert.equal(
+    note.hidden,
+    true,
+    `自定义风格是可编辑的，这里挂着「只读」提示会让人以为自己不能改。实际 hidden=${note.hidden}`,
+  );
+});
+
+test("★ N202：新建态同样不显示，且从预设切到新建时会收起来", async () => {
+  const p = await loadStyleEditor();
+  await p.click(PRESET);
+  assert.equal(p.document.getElementById("presetNote").hidden, false, "前置条件：先让它是显示的");
+
+  await p.click("#createBtn");
+  assert.equal(p.title(), "创建新风格");
+  assert.equal(
+    p.document.getElementById("presetNote").hidden,
+    true,
+    "新建态是可编辑的 —— 上一个状态留下的提示必须收起，否则它就成了常驻噪音",
+  );
+});
+
 test("★ alreadySame：重复点同一张卡只提示，不重填 —— 未保存的改动不许被冲掉", async () => {
   const p = await loadStyleEditor();
   await p.click(CUSTOM);
