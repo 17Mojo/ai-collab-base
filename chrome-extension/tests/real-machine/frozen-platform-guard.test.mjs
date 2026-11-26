@@ -78,6 +78,26 @@ function scripts() {
 const COMPONENT_MODULES = new Set(["profile-lock.mjs", "browser-attach.mjs", "browser-host.mjs"]);
 
 /**
+ * **只连不导航**的脚本：接上已开的浏览器，但从不 `goto`。
+ *
+ * 2026-11-26 新增 `verify-activetab.mjs`（N206 #1 的取证探针）。它用
+ * `connectOverCDP` 接常驻实例 —— 于是被 `touchesSites` 判成「会打开站点页面」，
+ * 要求接冻结闸门。可它**只读 tab 列表**，一个 URL 都不打开。
+ *
+ * 为什么不给它塞一个 `guardPlatforms({})`：那是一枚**假闸门** ——
+ * 参数为空、什么也不拦，只是让静态检查变绿。用假闸门换真豁免，是把
+ * 「闸门存在」这件事本身变成表演（这与 N161 那条「说明文字被当成代码扫到」
+ * 是同一类问题的反面：那次是判据太粗，这次是判据对了但类别不全）。
+ *
+ * 所以改成显式登记，并把「它够不到站点」做成**可检验的断言**（见文件末尾那条
+ * ★ 测试：这组脚本不许出现 `.goto(`，也不许出现站点 URL）。
+ */
+const READ_ONLY_ATTACH = new Set(["verify-activetab.mjs"]);
+
+/** 豁免了冻结闸门、因此必须自证「够不到站点」的全部脚本 */
+const EXEMPT_FROM_GATE = new Set([...COMPONENT_MODULES, ...READ_ONLY_ATTACH]);
+
+/**
  * 剥掉 JS 注释。
  *
  * ⚠️ 2026-11-25（N161）：不剥注释时，**说明文字**会被当成代码扫到。
@@ -116,7 +136,7 @@ function hasFreezeGuard(src) {
 
 const all = scripts();
 const touching = all.filter(
-  (f) => touchesSites(readFileSync(f, "utf8")) && !COMPONENT_MODULES.has(f.split("/").pop()),
+  (f) => touchesSites(readFileSync(f, "utf8")) && !EXEMPT_FROM_GATE.has(f.split("/").pop()),
 );
 const unguarded = touching.filter((f) => !hasFreezeGuard(readFileSync(f, "utf8")));
 
@@ -135,20 +155,43 @@ test("每个会打开站点页面的真机脚本都必须接冻结闸门", () =>
   );
 });
 
-test("★ 组件模块自己不得 goto 任何站点（它们被豁免闸门，靠这条兜住）", () => {
-  // 组件模块被豁免冻结闸门的前提是：它们**碰不到站点**。
-  // ⇒ 它们不得出现 `.goto(` / `.newPage(` / 站点 URL。
+test("★ 组件模块与只连不导航的脚本自己不得 goto 任何站点（它们被豁免闸门，靠这条兜住）", () => {
+  // 被豁免冻结闸门的前提是：它们**碰不到站点**。
+  // ⇒ 它们不得出现 `.goto(` / 站点 URL。
+  //
+  // 豁免清单有两个来源（都不是「我保证不碰」的口头承诺）：
+  //   - COMPONENT_MODULES：库，站点由调用方给；
+  //   - READ_ONLY_ATTACH：只连已开浏览器读 tab，从不导航。
+  // 两者共用这一条兜底断言 —— 由此「豁免」与「证明够不到站点」被绑定在一起，
+  // 谁想往清单里加名字，就得同时接受这条断言的约束。
   const offenders = [];
-  for (const name of COMPONENT_MODULES) {
+  for (const name of EXEMPT_FROM_GATE) {
     const p = join(HERE, name);
     if (!existsSync(p)) continue;
-    const src = readFileSync(p, "utf8");
+    // ★ 必须剥注释再扫 —— 与 `touchesSites` 保持一致。
+    //
+    // 2026-11-26 实测踩到：`verify-activetab.mjs` 的**注释**里写了一句
+    // 「不许出现 `.goto(` 与站点 URL」，于是这条断言把「解释这条规则」的说明文字
+    // 判成了「真的调用了 goto」。这与 N161（同文件顶部那段）是同一个坑的第二次：
+    // 那次是 `touchesSites` 没剥注释，这次是**这条兜底断言**没剥。
+    //
+    // 修法不是让后来者把注释写歪，而是让判据只看代码 —— 注释不会 goto。
+    const src = stripComments(readFileSync(p, "utf8"));
     if (/\.goto\s*\(/.test(src)) offenders.push(`${name}（有 .goto()）`);
     if (/https?:\/\/(www\.)?(chatgpt|claude|gemini|deepseek|kimi|longcat|qianwen|yiyan|yuanbao|chatglm|stepfun)\./.test(src)) {
       offenders.push(`${name}（硬编码了站点 URL）`);
     }
   }
   assert.deepEqual(offenders, [], offenders.join("; "));
+});
+
+test("★ 兜底断言本身不是空转：把一条真 goto 塞进去必须能被抓到", () => {
+  // 上面那条用 `stripComments` 之后有个新风险：**剥过头** ⇒ 永远抓不到。
+  // 这里用一段合成源码做阳性对照，钉住「剥注释 ≠ 把代码也剥掉」。
+  const clean = stripComments("/** 注释里写 `.goto(x)` 不算 */\nconst a = 1;\n");
+  assert.ok(!/\.goto\s*\(/.test(clean), "注释里的 goto 必须被剥掉");
+  const dirty = stripComments("/** 注释 */\nawait page.goto('https://x.test');\n");
+  assert.ok(/\.goto\s*\(/.test(dirty), "真代码里的 goto 必须留下 —— 剥过头会让上一条断言变成假绿");
 });
 
 test("盘点本身不是空转（判据写坏了要能看出来）", () => {

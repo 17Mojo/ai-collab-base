@@ -1,0 +1,117 @@
+{
+ "topic": "activeTab 授权后 chrome.tabs.query 能否读到 url（台账 N206 #1 收口证据）",
+ "at": "2026-11-26",
+ "browser": "Chrome/147.0.7727.15",
+ "extension": "dist/（unpacked 加载）",
+ "method": "不由程序模拟「点图标」（chrome.action.openPopup() 在本机不抛错也不弹出），改为：真实用户手势由人给 → 我通过 CDP 接上同一个 Chromium，在扩展 service worker 里 evaluate chrome.tabs.query，读结构化 url 字符串。这样证据是一行可比对的数据，而不是一张要人去读的截图。",
+ "controlled_variable": "同一标签页（id 1785717050）、同一浏览器、同一权限表；唯一变化是「有没有用户手势授权」",
+ "runs": [
+  {
+   "at": "2026-11-26T07:29:17.515Z",
+   "label": "before",
+   "swFound": true,
+   "activeTab": {
+    "id": 1785717050,
+    "url": "about:blank",
+    "title": "about:blank"
+   },
+   "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+   ],
+   "hasTabsPermission": false
+  },
+  {
+   "at": "2026-11-26T07:29:42.127Z",
+   "label": "no-gesture",
+   "swFound": true,
+   "activeTab": {
+    "id": 1785717050,
+    "url": null,
+    "title": null
+   },
+   "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+   ],
+   "hasTabsPermission": false
+  },
+  {
+   "at": "2026-11-26T07:51:50.367Z",
+   "label": "after-gesture",
+   "swFound": true,
+   "activeTab": {
+    "id": 1785717050,
+    "url": "https://example.com/",
+    "title": "Example Domain"
+   },
+   "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+   ],
+   "hasTabsPermission": false
+  }
+ ],
+ "control": {
+  "no_gesture": "url = null（读不到）",
+  "after_gesture": "url = https://example.com/（读到）",
+  "why_example_com": "example.com 不在 manifest.host_permissions 的 20 条里，也没有 tabs 权限 —— 所以「读到了」只能来自一次 activeTab 授权，排除了「别的权限在偷偷兜底」。",
+  "permissions_declared": [
+   "storage",
+   "activeTab",
+   "scripting"
+  ],
+  "has_tabs_permission": false
+ },
+ "parser_handoff": {
+  "note": "把真机读到的 url 喂进生产解析器（public/notebook-context.js 的 parseNotebookUrl）。判据落在 reason code 上：url 若没真送到解析器，只会得到 no-url；实际得到 not-notebooklm，说明字符串确实流到了解析器这一层。",
+  "cases": [
+   {
+    "in": "https://example.com/",
+    "code": "not-notebooklm",
+    "id": null,
+    "expect": "not-notebooklm"
+   },
+   {
+    "in": "https://notebook.google.com/notebook/d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+    "code": "ok",
+    "id": "d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+    "expect": "ok"
+   },
+   {
+    "in": "https://notebooklm.google.com/notebook/d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+    "code": "ok",
+    "id": "d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+    "expect": "ok（旧域名仍兼容）"
+   },
+   {
+    "in": "https://notebook.google.com.evil.com/notebook/aaaaaaaa-1111",
+    "code": "not-notebooklm",
+    "id": null,
+    "expect": "not-notebooklm（形近域必须拒）"
+   },
+   {
+    "in": null,
+    "code": "no-url",
+    "id": null,
+    "expect": "no-url"
+   }
+  ]
+ },
+ "boundaries": [
+  "宿主 profile 未登录 Google：打开真实笔记本页会 301 到 accounts.google.com，所以「登录态下真实笔记本页 → 解析出真 id」这一段**没有**在本轮真机证据里。解析器那一层由 13 条表驱动用例 + 本轮的真实 url 交接覆盖；缺口只是账号，不是代码。",
+  "本轮没登录任何 Google 账号 —— 为验一次功能去登用户账号，代价与收益不成比例。",
+  "「用户点图标」这一步用的是人，不是程序。任何声称「所以这条链能自动化回归」的读法都是错的：自动化仍然只能桩掉 url（走查里的 __stubTabUrl）。"
+ ],
+ "conclusion": "activeTab 授权后 chrome.tabs.query 能读到真实 URL —— 从「只有静态推理」升级为「有对照组真机证据」。N206 #1 可以关闭；但「点图标」这一步永远需要人，所以走查里的 __stubTabUrl 仍应保留，且它的存在必须在台账里写明（否则下一个人会以为走查验过真 URL）。",
+ "rerun": [
+  "node tests/real-machine/browser-host.mjs serve   # 后台（Chromium 需自己的沙箱权限）",
+  "node tests/real-machine/verify-activetab.mjs --label=before",
+  "（请人在浏览器里点一下扩展图标，popup 不要关）",
+  "node tests/real-machine/verify-activetab.mjs --label=after-gesture"
+ ],
+ "note_on_commit": "探针已进版本库（tests/real-machine/verify-activetab.mjs），否则本文件指向的脚本不存在 ⇒ 证据不可复现。它被登记为 frozen-platform-guard 的 READ_ONLY_ATTACH：用 connectOverCDP 但从不 goto，并与 COMPONENT_MODULES 共用同一条「不许有 .goto( 与站点 URL」兜底断言。"
+}

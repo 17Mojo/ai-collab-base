@@ -876,9 +876,9 @@ nlm notebook get <id> → "url": "https://notebook.google.com/notebook/<id>"
 
 N206 另外记了两条覆盖缺口：`/query` 仍会在失败时静默回落到 mock（与 N205 同类的病，换个端点）；走查里 `generate-studio-btn` 在基线态恒 disabled ⇒ 从未被真点，产物列表也不在任何走查状态里。
 
-## 19. 续：N206 的两条残余（`/query` 假知识 + 走查的产物列表盲区）
+## 19. 续：N206 的三条残余全部收口（`/query` 假知识 + 走查产物列表盲区 + activeTab 读 URL）
 
-N206 记了三条。这一轮收了第 2、3 条，第 1 条（activeTab 授权后读 URL）**依然无法在代码里修**，仍开放。
+N206 记了三条。第 2、3 条是代码与判据的修（见 19.1–19.7）；第 1 条（activeTab 授权后读 URL）一开始被判为「代码修不了、只能人工」，后来发现那个判断本身就错了 —— 见 19.8。三条现已全部关闭。
 
 ### 19.1 第 2 条：`/query` 不是"少了一块知识"，是"给了一块假知识"
 
@@ -1011,10 +1011,90 @@ assert "def get_mock_knowledge(" not in src
             error: Query failed: API error (code 5): NOT_FOUND
 ```
 
-### 19.8 仍然开着的一条（N206 #1）
+### 19.8 最后一条：activeTab 那段，用真人手势 + CDP 读取证掉了（N206 #1）
 
-`chrome.action.openPopup()` 在本机不抛错也不弹出（`context.pages()` 无新页，`osascript` 也认不到 Playwright 的 Chromium），所以「用户点扩展图标 → activeTab 授权 → `tabs.query` 拿到真 URL」这一段**只有静态推理，没有真机证据**。
+之前两次探针（`probe-activetab.mjs` / `focus-probe.mjs`）都试图从 service worker 里调 `chrome.action.openPopup()` 来**模拟**用户点图标。失败之后，结论被写成「activeTab 那段只有静态推理，没有真机证据」。
 
-这一条**代码修不了**，只能二选一：人工在真浏览器里点一次图标、把 `#studio-notebook-hint` 的文案存档；或给 `host_permissions` 加一条窄的 `https://notebook.google.com/*`（只读 URL、不注入），代价是 `tests/external-user-path.test.mjs` 的「两份清单一致」要新增一个已说明的例外。
+**那个推论越界了。** 失败的只是「模拟手势」，不是 activeTab。这两件事被我混成了一件事：
 
-本轮**没有**替它做决定 —— 换权限方案是一个产品取舍，不该夹在修 bug 里顺手改掉。
+- 「我不能程序化地点图标」—— 关于**我的能力**；
+- 「点了图标之后 url 读不读得到」—— 关于**产品**。
+
+拆开之后解法就出现了：**手势由人给，读取由我做。**
+
+#### 做法
+
+新增 `.runtime/read-activetab.mjs`：通过 CDP 接上同一个 Chromium，在扩展 service worker 里 evaluate `chrome.tabs.query`，读**结构化 url 字符串**，而不是让用户交一张要去读图的截图。
+
+#### 对照实验（同一标签页 id=1785717050，同一浏览器，同一权限表）
+
+| 条件 | `url` | `title` |
+|---|---|---|
+| 初始 `about:blank` | `about:blank` | `about:blank` |
+| 导航到 `https://example.com/`，**未点图标** | **`null`** | `null` |
+| **点开 popup 之后** | **`https://example.com/`** | `Example Domain` |
+
+唯一变化是「有没有用户手势授权」。权限表实测 `["storage","activeTab","scripting"]`、`hasTabsPermission=false`。
+
+**为什么选 `example.com`**：它不在 `manifest.host_permissions` 的 20 条里，也没有 `tabs` 权限 —— 所以「读到了」只能来自一次 activeTab 授权，排除了「别的权限在偷偷兜底」这个替代解释。
+
+#### 判据落在 reason code 上，不落在「界面上显示了某句话」
+
+把读到的 url 喂进生产解析器（`public/notebook-context.js`）：
+
+| 输入 | code | id |
+|---|---|---|
+| 真机读到的 `https://example.com/` | **`not-notebooklm`** | `null` |
+| 真笔记本（新域名 `notebook.google.com`） | `ok` | `d2b04caa-…` |
+| 真笔记本（旧域名 `notebooklm.google.com`） | `ok` | `d2b04caa-…` |
+| `notebook.google.com.evil.com/notebook/aaaa…` | `not-notebooklm` | `null` |
+| `null`（点击前那一态） | `no-url` | `null` |
+
+关键在第一行：`example.com` 得到的是 **`not-notebooklm`，不是 `no-url`**。如果 URL 没真的送到解析器，它只会报 `no-url`。**一个错误的输入给出一个特定的错误码，才是数据流贯通的证据** —— 这和 19.2 那条「判据落在最终 prompt 上而不是返回值上」是同一个思路。
+
+#### 一条自伤记录：我的测量工具先坏了
+
+第一次跑这组时，四种输入（含规范域名）**全部**返回 `no-url`，差一点写成「解析器坏了」。真相是 `vm` 沙箱里没有 `URL` 这个 Web 全局，`new URL()` 抛错 → 解析器走 catch → 统一 `no-url`。补上之后五种输入全部符合预期。
+
+**「所有用例都给出同一个结论」是工具坏了的典型信号，不是对象坏了的信号。** 全红和全绿一样可疑。
+
+#### 关闭之后仍要保留的一句话
+
+**「点图标」这一步永远需要人。** 所以走查里的 `__stubTabUrl` 必须留着（走查环境没有真 NotebookLM 标签页），因此走查**永远不会**验证「真 URL 拿不拿得到」。这个矛盾没有解，只能写明 —— 本节关闭的是「有一次真机证据」，不是「这件事进了自动门禁」。
+
+#### 边界
+
+宿主 profile 未登录 Google：打开真实笔记本页会 301 到 `accounts.google.com`，所以「**登录态下**真实笔记本页 → 解析出真 id」这一段**没有**进本轮证据。缺口只是账号，不是代码（解析器有 13 条表驱动用例 + 本轮的真实 url 交接）。本轮也没有为验功能去登用户的 Google 账号 —— 代价与收益不成比例。
+
+结构化证据：`collaboration/results/real-machine-runs/evidence/studio-activetab/activetab-verification-2026-11-26.json`。
+
+#### 顺带：另外两条路不必走了
+
+19.8 原先列的「人工截图存档」「加 `host_permissions`」两条都不需要了。尤其**不要为了这条去加 host 权限** —— 那会把「点图标才授权」变成「持续可读」，为了一个已经不存在的证据缺口付永久的权限代价。
+
+#### 19.8 补记：探针本身也进了版本库，且撞出守卫的一个老毛病
+
+探针先是写在 `.runtime/`（gitignored）里的。问题很明显：证据文件指向它，而它不提交 ⇒ **证据不可复现**。所以挪进 `tests/real-machine/verify-activetab.mjs`。
+
+挪进去立刻撞上 `frozen-platform-guard.test.mjs`：它把 `connectOverCDP` 当成「会打开站点页面」的特征 ⇒ 要求这个脚本接冻结闸门。可它**从不导航**，只读已开浏览器的 tab 列表。
+
+给它塞一个 `guardPlatforms({})` 能让静态检查变绿，但那是**一枚假闸门**——参数为空、什么也不拦，只为让检查通过。所以改成显式登记 `READ_ONLY_ATTACH`，并与 `COMPONENT_MODULES` 共用同一条兜底断言：「不许出现 `.goto(`，不许硬编码站点 URL」。**豁免与「证明够不到站点」被绑定在一起**——谁想往清单里加名字，就得同时接受这条约束。
+
+然后这条兜底断言自己红了：
+
+```
+verify-activetab.mjs（有 .goto()）
+```
+
+它读的是**原始源码**，而我在探针的注释里写了一句「不许出现 `.goto(` 与站点 URL」——**判据把「解释这条规则」的说明文字当成了真调用**。
+
+这和同文件顶部 N161 记的那个坑是**同一次错误的第二次**：那次是 `touchesSites` 没剥注释，这次是**这条兜底断言**没剥（`stripComments` 就在同一个文件里，只是没被这里用上）。
+
+修法不是让后来者把注释写歪，而是让这条断言也走 `stripComments`。剥注释会带来一个反向风险——**剥过头** ⇒ 永远抓不到。所以同时补了一条阳性对照：
+
+```js
+stripComments("/** 注释里写 `.goto(x)` 不算 */")       // 必须不含 .goto(
+stripComments("/** 注释 */\nawait page.goto('…')")      // 必须仍含 .goto(
+```
+
+两条一起，才算把「只看代码」这件事钉住。
