@@ -61,6 +61,7 @@ import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 import { stubStyleApiOn } from "./style-api-stub.mjs";
 import { describeBaselineMeta, diffBaseline, gateViolations, planBaselineUpdate } from "./interaction-baseline.mjs";
+import { computeSourceDigest } from "./interaction-stamp.mjs";
 import { execFileSync } from "node:child_process";
 
 const ARGS = process.argv.slice(2);
@@ -1444,12 +1445,27 @@ writeFileSync(
 // 否则「只枚举」这一跑会把上一轮真跑出来的 result.json 覆盖成 `results: []` ——
 // 一次只读操作顺手毁掉唯一的证据文件，而且没人会立刻发现（它照样生成成功）。
 if (!INVENTORY_ONLY) {
+  /*
+   * 序号（`sourceDigest`）—— 台账 N198「什么时候跑」的机制化部分。
+   *
+   * `baseline.json` 里的 `meta.git_head` 看着像现成的印章，但它必然误报：走查通常在
+   * **提交之前**跑（先验再提交），于是它记的是上一个 commit，而被测的是尚未提交的源码
+   * （2026-11-26 当场发生过：`meta.git_head = 4757f5c`，实际测的是它之后的改动）。
+   *
+   * 所以印章盖在源码内容上，见 interaction-stamp.mjs 的模块注释。
+   * 每次运行都写（不只 `--update-baseline` 时写）：判断「这笔源码被覆盖过没有」
+   * 要用**最后一次运行**，而不是最后一次收编。
+   */
   writeFileSync(
     `${OUT_DIR}result.json`,
     JSON.stringify(
       {
         at: new Date().toISOString(),
         pageArg: ONLY_PAGE,
+        sourceDigest: {
+          ...computeSourceDigest(new URL("../../", import.meta.url).pathname),
+          at: new Date().toISOString(),
+        },
         totalElements: totalEls,
         uniqueSelectors: uniqSels.size,
         byVerdict,

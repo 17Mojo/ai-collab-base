@@ -25,6 +25,7 @@
     "gate:tab-order": "node build.js && node tests/real-machine/editor-tab-order.mjs --gate",
     "audit:tab-order": "node build.js && node tests/real-machine/editor-tab-order.mjs",
     "audit:ui-acceptance": "node build.js && node tests/real-machine/walkthrough-ui-acceptance.mjs",
+    "audit:interaction:status": "node tests/real-machine/interaction-stamp.mjs",
     "audit:interaction": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs",
     "audit:interaction:inventory": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs --inventory",
     "audit:interaction:gate": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs --gate",
