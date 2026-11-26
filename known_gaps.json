@@ -4019,6 +4019,37 @@
       "impact": "`lockDir = join(profilePath, LOCK_DIR_NAME)`，而 `mkdirSync(lockDir)` 不带 `recursive`。`/tmp` 被系统清理或首次运行时 `profilePath` 还不存在（Playwright 是启动时才建它）⇒ ENOENT ⇒ 返回的理由是「创建锁目录失败：No such file or directory」，上层打印成\n\n```\n[profile-lock] 拒绝并发开 /tmp/ai-collab-ax-profile\n  持有者：null\n  ⇒ … 确认它已死可用 PROFILE_LOCK_FORCE=1 接管陈旧锁。\n```\n\n两个后果叠在一起最糟：① 读者以为「有别的实例在跑」，去查进程、查半天查不到；② 那句「持有者：null」看起来像「锁坏了」，照着提示 `PROFILE_LOCK_FORCE=1` —— 万一真是并发，强制接管会让两份 profile 互抹 cookie，正是 N71 要防的事。\n\n实测 2026-11-25：`/tmp` 被清过一次后，`gate:ax` 与 `gate:a11y` 连续两条门禁都以这条假故障退出（退出码 3），而代码一行没改。",
       "fix": "在 `mkdirSync(lockDir)` 之前单独 `try { mkdirSync(profilePath, { recursive: true }) } catch {}`：父目录不存在就建出来，让下面那句 `mkdirSync(lockDir)` 只表达「原子抢锁」这一件事。预建**单独 try**，不能吞掉后续的错误语义 —— 否则 EEXIST 会混进「锁已被持有」分支（那是「有人占着」的意思，不是「目录建不出来」）。\n\n单测新增一条：profile 目录尚不存在时 `acquired === true` 且 `reason === null`，并断言理由里**不出现**「创建锁目录失败」；同一 profile 的第二次抢锁仍必须失败（预建目录不能顺手削弱互斥）。\n\n验证：删掉 `/tmp/ai-collab-axe-profile` 后直接跑 `gate:a11y`，门禁自建目录并通过（退出码 0），不再需要事先 `mkdir`。",
       "detail": "为什么之前没暴露：交互测试脚本 `walkthrough-interaction-full.mjs` 自己在启动前预建了 profile 与锁目录（那段注释写着「不预建会报 `创建锁目录失败`」）—— 它绕过了这个坑，于是缺陷只在**其它**用 `acquireProfileLock` 的门禁上发作。绕过 bug 的地方越多，bug 越像「环境问题」。\n\n反过来看，这条也是「错误信息把人引向危险操作」的一个样本：当提示里同时出现「持有者：null」和 `FORCE=1` 时，人几乎一定会选后者。"
+    },
+    {
+      "id": "N201",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-25",
+      "title": "pack-editor 编辑器里的「删除」按钮**没有绑定任何事件** —— 它被正确地显示/隐藏，却从来没接过 click",
+      "reader": "改 pack-editor 交互的人；以及任何认为「列表上的删除能用 ⇒ 编辑器里的删除也能用」的人。",
+      "where": [
+        "chrome-extension/public/pack-editor.js（`const deleteBtn = ...` 与 `deleteBtn.addEventListener(...)`）",
+        "chrome-extension/public/pack-editor.html:479（`<button class=\"delete-btn\" id=\"deleteBtn\">`）",
+        "对照物：`renderPack()` 里卡片上的 `.delete-btn`（那一套是好的，绑在 `deletePack`）"
+      ],
+      "impact": "修复前 `deleteBtn` 在整个文件里只出现三次：取元素、`style.display = pack.isDefault ? \"none\" : \"inline-block\"`、`style.display = \"none\"`。**一次 `addEventListener` 都没有。**\n\n于是：进编辑器编辑一个 Pack，点「删除」——不弹确认、不删、不报错、状态栏也不动。完全静默的按钮。\n\n为什么长期没人发现：列表卡片上那个删除按钮是**另一套实现**（`renderPack()` 动态建的 `.delete-btn`），它工作正常。所以「Pack 删不掉」这个说法在绝大多数路径上都是错的，只在编辑器里成立。而「编辑器里也能删」从来没人怀疑过 —— 它在正确的位置上显示，看起来就像能用。\n\n抓到它的是一次状态补全：2026-11-25 给全量交互测试加了 `packEditor/编辑已有` 状态（此前 4 个状态全是「新建」），它立刻成为唯一一条四条通道全静默的项。**那一刻 blind 说的不是「缺信号」，是「它真的坏了」。**",
+      "fix": "补上绑定：`deleteBtn.addEventListener(\"click\", ...)` 取 `currentEditingPack?.metadata?.pack_id`，拿不到就 `updateStatus(\"没有正在编辑的 Pack，无法删除\", \"error\")` 明说（不让「显示逻辑」成为唯一守卫），拿到就复用已有的 `deletePack(id)`（内含 confirm + DELETE_PACK + closeEditor + loadPacks）。\n\n验证：`--page=packEditor` 单页重跑 → `deleteBtn — 变化：弹窗记录/最后弹窗` → `ok`（修复前 `blind`）；五页全量 `blind=0`。",
+      "detail": "残留边界：本测试的 `window.confirm` 被接管并**默认返回 false**（脚本设计：走 confirm 的破坏性操作只取证不执行），所以这轮验到的是「点击 → 弹确认」这一段；「确认后真的删掉」仍属「破坏性动作的后果」那条边界（见回执 §8）。要覆盖它得把 confirm 答案改成 true，并为该元素单独 reseed —— 那会让「删除成功后 storage 是否长期一致」变成一条新的验证项，属另一件事。\n\n这条与本轮的 N199 / createBtn 是同一个模式：**按钮「看起来能用」和「真的能用」之间，隔着的往往不是一行信号，而是一行绑定。**"
+    },
+    {
+      "id": "N202",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-25",
+      "title": "style-editor 的预设只读态把 7 个控件禁用了，但页面上没有一句解释为什么",
+      "reader": "改 style-editor 的人；以及看交互测试报告时不明白「为什么预设态有 7 条 warn」的人。",
+      "where": [
+        "chrome-extension/public/style-editor.js（`openEditor(style)` 的 `if (style.is_preset)` 分支）",
+        "证据：evidence/ui-interaction-full/result.json 里 `styleEditor/查看预设` 的 7 条 warn"
+      ],
+      "impact": "预设风格打开后，6 个字段 + 保存按钮全部 `disabled`，删除按钮隐藏。页面上能提供的线索只有右上角 badge「预设」和标题「查看风格」—— 没有一句话说「预设只读，复制后可编辑」，也没有说明「想改就先另存一份」。\n\n用户看到的是**一排灰框**，最常见的解读不是「这是预设」，而是「页面坏了 / 我权限不够」。\n\n这一条是补 `styleEditor/查看预设` 状态时被判据自动数出来的：7 条 `warn`（`disabled（未点击）`）。判据不会替人判断「这个 disabled 有没有解释」，它只把事实摆出来。",
+      "fix": "未修。可选方向：\n1. 在预设态的表单顶部显示一条常驻提示（`role=\"note\"` 或与 `#style-status` 同级的 hint）：「预设风格只读；复制为自定义风格后可编辑」；\n2. 或者把「保存」换成「另存为自定义风格」—— 那就不存在「禁用」这件事，按钮始终可用。\n\n方案 2 更彻底，但属改交互设计（需决策）；方案 1 是纯增量，但要过 `gate:ax` / `gate:a11y` / `gate:geometry` 三道门。",
+      "detail": "为什么判据把它们记成 warn 而不是 gap：`disabled` 的元素点了没反应是**设计如此**，不是负面证据。但「有反应但可疑」正是 warn 的语义 —— 可疑之处不在按钮，在「没人告诉用户为什么」。\n\n这也是 §4 里「4 条 disabled 有页面自带解释」的反例：那 4 条页面写了「请先勾选至少一个平台」，这 7 条什么都没写。判据对两者给同一个等级（warn），差别要人读出来。\n\n若将来想让判据自动区分，可以给 disabled 元素抓 `title` / `aria-describedby` / 邻近 hint 文本，写进 `actual`。那是判据增强，不是产品改动。"
     }
   ]
 }

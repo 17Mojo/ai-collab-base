@@ -38,6 +38,32 @@ const refreshBtn = document.getElementById('refreshBtn');
 const newPackBtn = document.getElementById('newPackBtn');
 const cancelBtn = document.getElementById('cancelBtn');
 const deleteBtn = document.getElementById('deleteBtn');
+
+/**
+ * 编辑器里的「删除」按钮 —— **这条绑定此前根本不存在**。
+ *
+ * 修之前 `deleteBtn` 只出现在两处：取元素、`style.display = ...`。也就是说它被
+ * 精心地显示/隐藏在正确的位置上，却从来没接过 click。用户在编辑 Pack 时点「删除」
+ * 什么都不发生：不删、不确认、不提示、不报错。
+ *
+ * 为什么一直没人发现：列表卡片上那个删除按钮是**另一套实现**（`renderPack()` 里
+ * 动态建的 `.delete-btn`，绑在 `deletePack`），它工作正常 —— 所以「Pack 删不掉」
+ * 这个说法在绝大多数路径上都是错的，只有在编辑器里成立。
+ *
+ * 抓到它的是一次状态补全：2026-11-25 给全量交互测试加了 `packEditor/编辑已有`
+ * 状态之后，它是唯一一条「DOM/快照/消息/弹窗/标签页全静默」的项。那一刻 blind
+ * 说的不是「缺信号」，而是**它真的坏了**。
+ */
+deleteBtn.addEventListener('click', async () => {
+  const id = currentEditingPack?.metadata?.pack_id;
+  // 正常路径下按钮只会在编辑态显示（`pack ? inline-block : none`），
+  // 但别让「显示逻辑」成为唯一的守卫：拿不到 id 就明说，而不是静默返回。
+  if (!id) {
+    updateStatus('没有正在编辑的 Pack，无法删除', 'error');
+    return;
+  }
+  await deletePack(id);
+});
 const saveBtn = document.getElementById('saveBtn');
 
 const exportAllBtn = document.getElementById('exportAllBtn');

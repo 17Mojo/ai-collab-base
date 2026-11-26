@@ -1,8 +1,8 @@
 {
- "at": "2026-11-25T23:37:13.038Z",
- "states": 14,
- "totalElements": 224,
- "uniqueSelectors": 89,
+ "at": "2026-11-26T00:24:38.862Z",
+ "states": 17,
+ "totalElements": 294,
+ "uniqueSelectors": 106,
  "inventory": {
   "popup/初始": [
    {
@@ -3045,6 +3045,863 @@
     }
    }
   ],
+  "packEditor/编辑已有": [
+   {
+    "sel": "#backBtn",
+    "clickSel": "#backBtn",
+    "tag": "button",
+    "type": "",
+    "id": "backBtn",
+    "testid": "",
+    "label": "",
+    "text": "← 返回",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 354,
+     "y": 16,
+     "w": 75,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#packId",
+    "clickSel": "#packId",
+    "tag": "input",
+    "type": "text",
+    "id": "packId",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": true,
+    "checked": null,
+    "value": "ai-collab-intro",
+    "rect": {
+     "x": 16,
+     "y": 142,
+     "w": 413,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#packName",
+    "clickSel": "#packName",
+    "tag": "input",
+    "type": "text",
+    "id": "packName",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "AI协作系统介绍文案生成器",
+    "rect": {
+     "x": 16,
+     "y": 212,
+     "w": 413,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#packDescription",
+    "clickSel": "#packDescription",
+    "tag": "textarea",
+    "type": "",
+    "id": "packDescription",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "生成AI协作系统的介绍文案，支持多种风格和平台",
+    "rect": {
+     "x": 16,
+     "y": 282,
+     "w": 413,
+     "h": 71
+    }
+   },
+   {
+    "sel": "#packCategory",
+    "clickSel": "#packCategory",
+    "tag": "select",
+    "type": "",
+    "id": "packCategory",
+    "testid": "",
+    "label": "",
+    "text": "生产力 创意 分析 商业 教育 自定义",
+    "disabled": false,
+    "checked": null,
+    "value": "creative",
+    "rect": {
+     "x": 16,
+     "y": 391,
+     "w": 413,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#addStepBtn",
+    "clickSel": "#addStepBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "addStepBtn",
+    "testid": "",
+    "label": "",
+    "text": "+ 添加步骤",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 331,
+     "y": 461,
+     "w": 98,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "step_1_collect",
+    "rect": {
+     "x": 28,
+     "y": 556,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "收集用户输入",
+    "rect": {
+     "x": 227,
+     "y": 556,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+    "disabled": false,
+    "checked": null,
+    "value": "local",
+    "rect": {
+     "x": 28,
+     "y": 596,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "collected_inputs",
+    "rect": {
+     "x": 227,
+     "y": 596,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "+ 添加分支",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 307,
+     "y": 652,
+     "w": 98,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 28,
+     "y": 726,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 186,
+     "y": 726,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "删除步骤",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 344,
+     "y": 726,
+     "w": 66,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "step_2_analyze",
+    "rect": {
+     "x": 28,
+     "y": 827,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "分析内容特征",
+    "rect": {
+     "x": 227,
+     "y": 827,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+    "disabled": false,
+    "checked": null,
+    "value": "analysis",
+    "rect": {
+     "x": 28,
+     "y": 867,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "analysis_result",
+    "rect": {
+     "x": 227,
+     "y": 867,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "+ 添加分支",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 307,
+     "y": 923,
+     "w": 98,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 28,
+     "y": 997,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 186,
+     "y": 997,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "删除步骤",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 344,
+     "y": 997,
+     "w": 66,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "step_3_generate",
+    "rect": {
+     "x": 28,
+     "y": 1098,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "生成介绍文案",
+    "rect": {
+     "x": 227,
+     "y": 1098,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+    "disabled": false,
+    "checked": null,
+    "value": "generation",
+    "rect": {
+     "x": 28,
+     "y": 1138,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "intro_copy",
+    "rect": {
+     "x": 227,
+     "y": 1138,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "+ 添加分支",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 307,
+     "y": 1194,
+     "w": 98,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 28,
+     "y": 1268,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 186,
+     "y": 1268,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "删除步骤",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 344,
+     "y": 1268,
+     "w": 66,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "step_4_validate",
+    "rect": {
+     "x": 28,
+     "y": 1369,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "验证文案质量",
+    "rect": {
+     "x": 227,
+     "y": 1369,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+    "disabled": false,
+    "checked": null,
+    "value": "validation",
+    "rect": {
+     "x": 28,
+     "y": 1409,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+    "tag": "input",
+    "type": "text",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "validation_result",
+    "rect": {
+     "x": 227,
+     "y": 1409,
+     "w": 191,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "+ 添加分支",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 307,
+     "y": 1465,
+     "w": 98,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 28,
+     "y": 1539,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
+    "tag": "select",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 186,
+     "y": 1539,
+     "w": 150,
+     "h": 32
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "删除步骤",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 344,
+     "y": 1539,
+     "w": 66,
+     "h": 32
+    }
+   },
+   {
+    "sel": "#showJsonToggle",
+    "clickSel": "#showJsonToggle",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "showJsonToggle",
+    "testid": "",
+    "label": "显示原始 JSON",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 16,
+     "y": 1596,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#saveBtn",
+    "clickSel": "#saveBtn",
+    "tag": "button",
+    "type": "submit",
+    "id": "saveBtn",
+    "testid": "",
+    "label": "",
+    "text": "保存",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 16,
+     "y": 1651,
+     "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#cancelBtn",
+    "clickSel": "#cancelBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "cancelBtn",
+    "testid": "",
+    "label": "",
+    "text": "取消",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 84,
+     "y": 1651,
+     "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#deleteBtn",
+    "clickSel": "#deleteBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "deleteBtn",
+    "testid": "",
+    "label": "",
+    "text": "删除",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 152,
+     "y": 1651,
+     "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#exportAllBtn",
+    "clickSel": "#exportAllBtn",
+    "tag": "button",
+    "type": "",
+    "id": "exportAllBtn",
+    "testid": "",
+    "label": "",
+    "text": "📤 导出全部",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 1751,
+     "w": 103,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#exportSelectedBtn",
+    "clickSel": "#exportSelectedBtn",
+    "tag": "button",
+    "type": "",
+    "id": "exportSelectedBtn",
+    "testid": "",
+    "label": "",
+    "text": "📤 导出选中",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 140,
+     "y": 1751,
+     "w": 103,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#importBtn",
+    "clickSel": "#importBtn",
+    "tag": "button",
+    "type": "",
+    "id": "importBtn",
+    "testid": "",
+    "label": "",
+    "text": "📥 导入 Pack",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 250,
+     "y": 1751,
+     "w": 109,
+     "h": 38
+    }
+   }
+  ],
   "packEditor/新建+加步骤": [
    {
     "sel": "#backBtn",
@@ -4283,6 +5140,485 @@
     "rect": {
      "x": 131,
      "y": 1043,
+     "w": 60,
+     "h": 38
+    }
+   }
+  ],
+  "styleEditor/编辑自定义": [
+   {
+    "sel": "#backBtn",
+    "clickSel": "#backBtn",
+    "tag": "button",
+    "type": "",
+    "id": "backBtn",
+    "testid": "",
+    "label": "",
+    "text": "← 返回设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 328,
+     "y": 16,
+     "w": 101,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#createBtn",
+    "clickSel": "#createBtn",
+    "tag": "button",
+    "type": "",
+    "id": "createBtn",
+    "testid": "",
+    "label": "",
+    "text": "+ 创建新风格",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 16,
+     "y": 87,
+     "w": 111,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "编辑风格：简洁",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 17,
+     "y": 179,
+     "w": 199,
+     "h": 155
+    }
+   },
+   {
+    "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "编辑风格：温和",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 230,
+     "y": 179,
+     "w": 199,
+     "h": 155
+    }
+   },
+   {
+    "sel": "#styleName",
+    "clickSel": "#styleName",
+    "tag": "input",
+    "type": "text",
+    "id": "styleName",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "warm",
+    "rect": {
+     "x": 37,
+     "y": 460,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#displayName",
+    "clickSel": "#displayName",
+    "tag": "input",
+    "type": "text",
+    "id": "displayName",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "温和",
+    "rect": {
+     "x": 37,
+     "y": 556,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#stylePrefix",
+    "clickSel": "#stylePrefix",
+    "tag": "textarea",
+    "type": "",
+    "id": "stylePrefix",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "请温和地：",
+    "rect": {
+     "x": 37,
+     "y": 630,
+     "w": 371,
+     "h": 80
+    }
+   },
+   {
+    "sel": "#styleSuffix",
+    "clickSel": "#styleSuffix",
+    "tag": "textarea",
+    "type": "",
+    "id": "styleSuffix",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "谢谢。",
+    "rect": {
+     "x": 37,
+     "y": 775,
+     "w": 371,
+     "h": 80
+    }
+   },
+   {
+    "sel": "#styleTone",
+    "clickSel": "#styleTone",
+    "tag": "input",
+    "type": "text",
+    "id": "styleTone",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "先共情再给建议",
+    "rect": {
+     "x": 37,
+     "y": 919,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#styleKeywords",
+    "clickSel": "#styleKeywords",
+    "tag": "input",
+    "type": "text",
+    "id": "styleKeywords",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "共情, 建议",
+    "rect": {
+     "x": 37,
+     "y": 993,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#saveBtn",
+    "clickSel": "#saveBtn",
+    "tag": "button",
+    "type": "submit",
+    "id": "saveBtn",
+    "testid": "",
+    "label": "",
+    "text": "保存风格",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 37,
+     "y": 1049,
+     "w": 86,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#cancelBtn",
+    "clickSel": "#cancelBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "cancelBtn",
+    "testid": "",
+    "label": "",
+    "text": "取消",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 131,
+     "y": 1049,
+     "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#deleteBtn",
+    "clickSel": "#deleteBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "deleteBtn",
+    "testid": "",
+    "label": "",
+    "text": "删除风格",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 199,
+     "y": 1049,
+     "w": 86,
+     "h": 38
+    }
+   }
+  ],
+  "styleEditor/查看预设": [
+   {
+    "sel": "#backBtn",
+    "clickSel": "#backBtn",
+    "tag": "button",
+    "type": "",
+    "id": "backBtn",
+    "testid": "",
+    "label": "",
+    "text": "← 返回设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 328,
+     "y": 16,
+     "w": 101,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#createBtn",
+    "clickSel": "#createBtn",
+    "tag": "button",
+    "type": "",
+    "id": "createBtn",
+    "testid": "",
+    "label": "",
+    "text": "+ 创建新风格",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 16,
+     "y": 87,
+     "w": 111,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "编辑风格：简洁",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 17,
+     "y": 179,
+     "w": 199,
+     "h": 155
+    }
+   },
+   {
+    "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "编辑风格：温和",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 230,
+     "y": 179,
+     "w": 199,
+     "h": 155
+    }
+   },
+   {
+    "sel": "#styleName",
+    "clickSel": "#styleName",
+    "tag": "input",
+    "type": "text",
+    "id": "styleName",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": true,
+    "checked": null,
+    "value": "concise",
+    "rect": {
+     "x": 37,
+     "y": 460,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#displayName",
+    "clickSel": "#displayName",
+    "tag": "input",
+    "type": "text",
+    "id": "displayName",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": true,
+    "checked": null,
+    "value": "简洁",
+    "rect": {
+     "x": 37,
+     "y": 556,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#stylePrefix",
+    "clickSel": "#stylePrefix",
+    "tag": "textarea",
+    "type": "",
+    "id": "stylePrefix",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": true,
+    "checked": null,
+    "value": "请简洁回答：",
+    "rect": {
+     "x": 37,
+     "y": 630,
+     "w": 371,
+     "h": 80
+    }
+   },
+   {
+    "sel": "#styleSuffix",
+    "clickSel": "#styleSuffix",
+    "tag": "textarea",
+    "type": "",
+    "id": "styleSuffix",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": true,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 37,
+     "y": 775,
+     "w": 371,
+     "h": 80
+    }
+   },
+   {
+    "sel": "#styleTone",
+    "clickSel": "#styleTone",
+    "tag": "input",
+    "type": "text",
+    "id": "styleTone",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": true,
+    "checked": null,
+    "value": "直接、少形容词",
+    "rect": {
+     "x": 37,
+     "y": 919,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#styleKeywords",
+    "clickSel": "#styleKeywords",
+    "tag": "input",
+    "type": "text",
+    "id": "styleKeywords",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": true,
+    "checked": null,
+    "value": "简洁, 要点",
+    "rect": {
+     "x": 37,
+     "y": 993,
+     "w": 371,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#saveBtn",
+    "clickSel": "#saveBtn",
+    "tag": "button",
+    "type": "submit",
+    "id": "saveBtn",
+    "testid": "",
+    "label": "",
+    "text": "保存风格",
+    "disabled": true,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 37,
+     "y": 1049,
+     "w": 86,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#cancelBtn",
+    "clickSel": "#cancelBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "cancelBtn",
+    "testid": "",
+    "label": "",
+    "text": "取消",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 131,
+     "y": 1049,
      "w": 60,
      "h": 38
     }

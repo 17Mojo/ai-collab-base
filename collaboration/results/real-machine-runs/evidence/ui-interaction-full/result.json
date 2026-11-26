@@ -1,11 +1,11 @@
 {
- "at": "2026-11-25T23:37:13.040Z",
+ "at": "2026-11-26T00:24:38.864Z",
  "pageArg": null,
- "totalElements": 224,
- "uniqueSelectors": 89,
+ "totalElements": 294,
+ "uniqueSelectors": 106,
  "byVerdict": {
-  "ok": 226,
-  "warn": 8
+  "ok": 289,
+  "warn": 16
  },
  "consoleErrors": [],
  "outboundAttempts": [],
@@ -27,7 +27,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-25T23:28:20.334Z",
+  "baseline_at": "2026-11-26T00:13:15.648Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -39,10 +39,13 @@
    "settings/去重已武装",
    "packEditor/列表",
    "packEditor/新建表单",
+   "packEditor/编辑已有",
    "packEditor/新建+加步骤",
    "packEditor/新建+JSON视图",
    "styleEditor/列表",
-   "styleEditor/新建表单"
+   "styleEditor/新建表单",
+   "styleEditor/编辑自定义",
+   "styleEditor/查看预设"
   ],
   "added": [],
   "gone": [],
@@ -838,7 +841,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0731.json",
+   "action": "触发下载 pack-history-2runs-20261126-0816.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1027,7 +1030,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0732.json",
+   "action": "触发下载 pack-history-2runs-20261126-0817.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1225,7 +1228,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0733.json",
+   "action": "触发下载 pack-history-2runs-20261126-0818.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1333,7 +1336,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-25.json",
+   "action": "触发下载 prompt-packs-2026-11-26.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1522,7 +1525,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-25.json",
+   "action": "触发下载 prompt-packs-2026-11-26.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1548,6 +1551,420 @@
   {
    "page": "packEditor",
    "state": "packEditor/新建表单",
+   "el": "importBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案/表单值 + 弹出文件选择器并选入文件",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "backBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 原元素随跳转消失",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "packId",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "packName",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "packDescription",
+   "action": "textarea",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "packCategory",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「creative」切到「生产力」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "addStepBtn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/状态文案/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「local」切到「AI 分析」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「结束流程」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「错误: 收集用户输入」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/弹窗记录/最后弹窗/状态文案/storage 体积/表单值 + 发消息 1→3",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「analysis」切到「本地处理」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「结束流程」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「错误: 收集用户输入」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/弹窗记录/最后弹窗/状态文案/storage 体积/表单值 + 发消息 1→3",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「generation」切到「本地处理」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「结束流程」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「错误: 收集用户输入」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/弹窗记录/最后弹窗/状态文案/storage 体积/表单值 + 发消息 1→3",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「validation」切到「本地处理」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「结束流程」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "action": "select",
+   "expected": "有可观察副作用",
+   "actual": "从「」切到「错误: 收集用户输入」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/弹窗记录/最后弹窗/状态文案/storage 体积/表单值 + 发消息 1→3",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "showJsonToggle",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：JSON 视图/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "saveBtn",
+   "action": "button[submit]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/状态文案/storage 体积/表单值 + 发消息 1→3",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "cancelBtn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/步骤行数/状态文案/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "deleteBtn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：弹窗记录/最后弹窗",
+   "verdict": "ok"
+  },
+  {
+   "page": "pack-editor.html",
+   "state": "-",
+   "el": "(download)",
+   "action": "触发下载 prompt-packs-2026-11-26.json",
+   "expected": "可触发，不落盘",
+   "actual": "已触发并被拦截",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "exportAllBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案 + 发消息 1→2（EXPORT_PACKS）",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
+   "el": "exportSelectedBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "packEditor",
+   "state": "packEditor/编辑已有",
    "el": "importBtn",
    "action": "button",
    "expected": "有可观察副作用",
@@ -1783,7 +2200,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-25.json",
+   "action": "触发下载 prompt-packs-2026-11-26.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1981,7 +2398,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-25.json",
+   "action": "触发下载 prompt-packs-2026-11-26.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2155,6 +2572,231 @@
    "action": "button[button]",
    "expected": "有可观察副作用",
    "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "backBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 原元素随跳转消失",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "createBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "编辑风格：简洁",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "编辑风格：温和",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "styleName",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "displayName",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "stylePrefix",
+   "action": "textarea",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：页面文本长度/表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "styleSuffix",
+   "action": "textarea",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：页面文本长度/表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "styleTone",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "styleKeywords",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "saveBtn",
+   "action": "button[submit]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "cancelBtn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/编辑自定义",
+   "el": "deleteBtn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：弹窗记录/最后弹窗",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "backBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 原元素随跳转消失",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "createBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "编辑风格：简洁",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "编辑风格：温和",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
+   "verdict": "ok"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "styleName",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "displayName",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "stylePrefix",
+   "action": "textarea",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "styleSuffix",
+   "action": "textarea",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "styleTone",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "styleKeywords",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "saveBtn",
+   "action": "button[submit]",
+   "expected": "有可观察副作用",
+   "actual": "disabled（未点击）",
+   "verdict": "warn"
+  },
+  {
+   "page": "styleEditor",
+   "state": "styleEditor/查看预设",
+   "el": "cancelBtn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/表单值",
    "verdict": "ok"
   }
  ]

@@ -693,9 +693,24 @@ const STATES = {
     { name: "packEditor/列表", reach: async () => {} },
     {
       name: "packEditor/新建表单",
-      expect: "#packId",
+      // `:not([disabled])` 是必须的，不是装饰：编辑态与新建态都能让 `#packId` 可见，
+      // 若 expect 只写 `#packId`，reach 点错（点了「编辑」）也会被当成「新建态达成」，
+      // 两个状态就会测成同一个东西。ID 框可改 = 新建，锁定 = 编辑，这是它们唯一
+      // 稳定互斥的机械标记（openEditor 里 `packIdInput.disabled = true` 那一行）。
+      expect: "#packId:not([disabled])",
       reach: async (p) => {
         await p.locator("#newPackBtn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(500);
+      },
+    },
+    {
+      // 「编辑已有 Pack」这条分支此前**从未被遍历过**：4 个状态全是新建。
+      // 它和一键新建不一样的地方在于 ID 被锁定、删除按钮冒出来、表单被真实数据填充，
+      // 而「填进去的值对不对」正是 populateForm 最容易出错的地方。
+      name: "packEditor/编辑已有",
+      expect: "#packId[disabled]",
+      reach: async (p) => {
+        await p.locator(".edit-btn").first().click({ timeout: 2500 }).catch(() => {});
         await p.waitForTimeout(500);
       },
     },
@@ -727,6 +742,28 @@ const STATES = {
       expect: "#styleName",
       reach: async (p) => {
         await p.locator("#createBtn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(500);
+      },
+    },
+    {
+      // 「编辑自定义风格」：删除按钮可见是它与新建态的唯一稳定区别
+      // （openEditor 里 `deleteBtn.style.display = 'inline-block'`）。
+      name: "styleEditor/编辑自定义",
+      expect: "#deleteBtn:visible",
+      reach: async (p) => {
+        await p.locator('.style-card[data-name="warm"] .style-card-open').click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(500);
+      },
+    },
+    {
+      // 「查看预设风格」：整段 `if (style.is_preset)` 分支此前没有任何测试走过 ——
+      // 6 个字段全部 disabled、保存禁用、删除按钮隐藏、标题变「查看风格」。
+      // 这是四页里逻辑密度最高、却最没被验证的一段。
+      // 判据用 `#styleName[disabled]`：只有预设分支会把字段锁上。
+      name: "styleEditor/查看预设",
+      expect: "#styleName[disabled]",
+      reach: async (p) => {
+        await p.locator('.style-card[data-name="concise"] .style-card-open').click({ timeout: 2500 }).catch(() => {});
         await p.waitForTimeout(500);
       },
     },

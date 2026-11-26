@@ -138,6 +138,27 @@ function openEditor(style = null) {
   const alreadyNew = editorPanel.classList.contains('active') && currentEditingStyle === null;
 
   /**
+   * 点的是「当前正在看的那一张卡」。
+   *
+   * 这时**不能**往下走 `populateForm(style)`：那会把用户刚改、还没保存的内容
+   * 冲回原值 —— 与 N199 完全同构（同一份数据，两个出口给两套后果）。
+   * 正确做法是原地不动、只回一句「你已经在这张卡上」。
+   *
+   * 顺带这也是这条分支的**可观察信号**：不改表单就一个快照字段都不会变，
+   * 交互测试只能判 `blind`（实测 2026-11-25：新增编辑态后立刻抓到 2 条）。
+   */
+  const alreadySame =
+    editorPanel.classList.contains('active') &&
+    !!style &&
+    currentEditingStyle?.name === style.name;
+
+  if (alreadySame) {
+    // 预设是只读的，说「查看」比「编辑」准确
+    showToast(style.is_preset ? `正在查看：${style.display_name}` : `正在编辑：${style.display_name}`);
+    return;
+  }
+
+  /**
    * 已经在新建表单里、而且填过内容，再点「+ 创建新风格」= 把这些内容丢掉。
    *
    * `clearForm()` 会无条件清空，而 `backBtn` 对**同一份数据**是会 `confirm` 的

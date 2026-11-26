@@ -1,5 +1,5 @@
 {
- "at": "2026-11-25T23:28:20.334Z",
+ "at": "2026-11-26T00:13:15.648Z",
  "pageArg": null,
  "items": [
   {
@@ -798,6 +798,231 @@
    "verdict": "ok"
   },
   {
+   "state": "packEditor/编辑已有",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "packId",
+   "verdict": "warn"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "packName",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "packDescription",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "packCategory",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "addStepBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "本地处理 AI 分析 AI 生成 交叉验证 智能融合",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "+ 添加分支",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "顺序执行 结束流程 跳转: 收集用户输入 跳转: 分析内容特征 跳转: 生成介绍文案 跳转: 验证文",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "无错误处理 错误: 收集用户输入 错误: 分析内容特征 错误: 生成介绍文案 错误: 验证文案质量",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "删除步骤",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "showJsonToggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "saveBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "cancelBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "deleteBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "exportAllBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "exportSelectedBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "importBtn",
+   "verdict": "ok"
+  },
+  {
    "state": "packEditor/新建+加步骤",
    "el": "backBtn",
    "verdict": "ok"
@@ -1121,14 +1346,144 @@
    "state": "styleEditor/新建表单",
    "el": "cancelBtn",
    "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "createBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "编辑风格：简洁",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "编辑风格：温和",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "styleName",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "displayName",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "stylePrefix",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "styleSuffix",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "styleTone",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "styleKeywords",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "saveBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "cancelBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/编辑自定义",
+   "el": "deleteBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "backBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "createBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "编辑风格：简洁",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "编辑风格：温和",
+   "verdict": "ok"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "styleName",
+   "verdict": "warn"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "displayName",
+   "verdict": "warn"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "stylePrefix",
+   "verdict": "warn"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "styleSuffix",
+   "verdict": "warn"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "styleTone",
+   "verdict": "warn"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "styleKeywords",
+   "verdict": "warn"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "saveBtn",
+   "verdict": "warn"
+  },
+  {
+   "state": "styleEditor/查看预设",
+   "el": "cancelBtn",
+   "verdict": "ok"
   }
  ],
  "meta": {
-  "at": "2026-11-25T23:28:20.334Z",
+  "at": "2026-11-26T00:13:15.648Z",
   "by": "AI-Collab Auditor",
-  "reason": "把 4 条 blind 判成 ok：refreshBtn 的收尾文案带上完成时刻（popup 三态），createBtn 重复点击时提示「已在新建表单中」。两者都是真实信号——前者只在 storage 读完并重绘后写，后者只在判定已在新表单时弹，不是为测试打的戳",
-  "git_head": "68812b1",
+  "reason": "补 3 个「编辑已有」状态（packEditor/编辑已有、styleEditor/编辑自定义、styleEditor/查看预设），新增 70 条；其中 8 条 disabled 属设计如此（ID 在编辑态锁定 1 条 + 预设只读 7 条，后者已记 N202）。同轮修掉 N201：编辑器里的「删除」按钮此前从未绑定事件。",
+  "git_head": "fccaa96",
   "accepted_non_ok": [
+   {
+    "state": "packEditor/编辑已有",
+    "el": "packId",
+    "verdict": "warn"
+   },
    {
     "state": "popup/Studio展开",
     "el": "generate-studio-btn",
@@ -1168,9 +1523,77 @@
     "state": "popup/已选Pack",
     "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
     "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/查看预设",
+    "el": "displayName",
+    "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/查看预设",
+    "el": "saveBtn",
+    "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/查看预设",
+    "el": "styleKeywords",
+    "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/查看预设",
+    "el": "styleName",
+    "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/查看预设",
+    "el": "stylePrefix",
+    "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/查看预设",
+    "el": "styleSuffix",
+    "verdict": "warn"
+   },
+   {
+    "state": "styleEditor/查看预设",
+    "el": "styleTone",
+    "verdict": "warn"
    }
   ],
   "history": [
+   {
+    "at": "2026-11-26T00:13:15.648Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "fccaa96",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "补 3 个「编辑已有」状态（packEditor/编辑已有、styleEditor/编辑自定义、styleEditor/查看预设），新增 70 条；其中 8 条 disabled 属设计如此（ID 在编辑态锁定 1 条 + 预设只读 7 条，后者已记 N202）。同轮修掉 N201：编辑器里的「删除」按钮此前从未绑定事件。",
+    "diff": {
+     "added": 70,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 16
+   },
    {
     "at": "2026-11-25T23:28:20.334Z",
     "by": "AI-Collab Auditor",
