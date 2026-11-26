@@ -755,9 +755,9 @@
       "updated_at": "2026-11-22",
       "reader": "读 `docs/APPLICATION-EXAMPLES.md` 范例二并打算照做的人——文档阶段 1 写的是 `findPlatformTabs → Promise.allSettled 并发注入`，读者会去找「多平台执行模式」的勾选界面，找不到；以及任何对外说「AI Collab Base 支持多平台 AI 共创」的人——阶段 1 这一步在磁盘上完全没有入口，只有阶段 2/3 的后端 API 可独立调用。",
       "where": [
-        "chrome-extension/src/background/multi-platform-executor.js:45（class MultiPlatformExecutor 定义；条目初记 :16，已按 2026-11-18 文件变长重核）",
-        "chrome-extension/src/background/multi-platform-executor.js:461（export default；初记 :432）",
-        "chrome-extension/src/background/multi-platform-executor.js:370（executeAll 唯一调用点，类内自调；初记 :341）",
+        "chrome-extension/src/background/multi-platform-executor.js:47（`class MultiPlatformExecutor`；条目初记 :16、上一版记 :45，本次 2026-11-26 重核为 47）",
+        "chrome-extension/src/background/multi-platform-executor.js:416（`export default`；初记 :432、上一版记 :461，本次重核为 416 —— 文件现在总共 416 行）",
+        "chrome-extension/src/background/multi-platform-executor.js:315（`executeAll` 类内自调，唯一调用点；初记 :341、上一版记 :370）",
         "chrome-extension/src/background/multi-platform-executor.js:1-35（@unwired 标记块：四路证据 + 启用三件事 + 保留理由）",
         "chrome-extension/src/（全仓对 multi-platform-executor 的 import 数：0）",
         "chrome-extension/dist/service-worker.js / dist/content-script.js（MultiPlatformExecutor 命中数：各 0）",
@@ -1578,7 +1578,7 @@
         "tests/unit/cli/test_cli_framework_demo.py（4 条）",
         "tests/unit/test_state_manager_global_sync.py（3 条）",
         "tests/unit/test_compat.py（1 条）",
-        "WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/sitecustomize.py:617"
+        "/Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/sitecustomize.py:723（`_broker_path_mkdir` 里的 `_broker_request_host_operation(\"mkdir\", …)` 分支，即「mkdir 被宿主接管」这一层；初记 :617 已随 shim 更新漂移）"
       ],
       "detail": "2026-11-20 18:45 跑 `pytest tests/unit/` 全量时，**73 个测试失败**，看起来像是我的改动炸了。\n\n实际原因：**WorkBuddy 沙箱的 `sitecustomize.py` shim** 拦截了 `mkdir`，\n当目标目录**已存在**时抛：\n\n```\nFileExistsError: [Errno 17] EEXIST: file already exists, mkdir '/Users/raymondna/Documents/AI-collab/ai-collab-base/data'\n```\n\n`data/` 目录是 **2026-11-19 21:32** 就存在的（不是今天建的）。\n\n**证实它与我无关**：在**今天第一个提交之前**的基线提交（58673a9）上跑\n`tests/unit/cli/test_pack_version_cli.py` ⇒ **同样 23 failed**。\n\n统计：`tests/unit/cli/` 里 138 处 `FileExistsError` / EEXIST。\n\n⚠️ **为什么这类假失败特别危险**：\n- 它**成批**出现（73 个），看起来像系统性崩坏；\n- 失败信息指向 `mkdir` 与路径，**与被测逻辑毫无关系**；\n- 如果不去核对基线，很容易去**「修」一个根本没坏的东西**。",
       "impact": "① 73 个假失败淹没真信号；② 更容易误导：去改那些根本没坏的 CLI 代码；\n③ 每次跑全量都要重新确认一遍，浪费时间。",
@@ -1907,7 +1907,7 @@
       "where": [
         "chrome-extension/public/pack-editor.js:418-429（getSelectedPackIds 读勾选）",
         "chrome-extension/public/pack-editor.js:130-150（createPackCard 前置勾选框）",
-        "chrome-extension/public/pack-editor.html:662（按钮文案：📤 导出选中）"
+        "chrome-extension/public/pack-editor.html:492（按钮文案：📤 导出选中；原记 :662，文件现在 515 行）"
       ],
       "detail": "`getSelectedPackIds()` 完全不看用户选择，直接 `cachedPacks.filter(p => !p.isDefault)`；而 Pack 列表项也没有 checkbox/多选态。于是：\n\n- 只有 1 个自定义 Pack 时，「导出选中」== 「导出全部自定义」，**看不出异常**；\n- 有多个自定义 Pack 时，用户无法只导其中一个，且文案仍在承诺「选中」。\n\n空态兜底是好的：0 个自定义时提示「请先选择 Pack」并中止。",
       "fix": "`createPackCard()` 前置一个 `input.pack-select` 勾选框（默认 Pack 置灰并给 title 说明为什么不参与），`getSelectedPackIds()` 改为读 `.pack-select:checked` → `closest('.pack-card').dataset.packId`。\n\n验证（真机点按）：不勾选点「导出选中」→ `#statusBar` = 「请先选择 Pack」；勾选 1 个 → 导出的 JSON 里 `packs[].metadata.pack_id` 恰好等于勾上的那一个（截获 blob 比对，不是只看「导出成功」文案）。",
@@ -2362,8 +2362,8 @@
       "title": "两个编辑器的「返回」文案与行为不符：写着「返回」/「返回设置」，实际都是关窗",
       "reader": "从设置页点进编辑器、想再回到设置页的用户 —— 点「返回设置」窗口直接没了，得重新点开设置。",
       "where": [
-        "chrome-extension/public/pack-editor.js:526 + pack-editor.html:404（文案「← 返回」）",
-        "chrome-extension/public/style-editor.js:318 + style-editor.html:236（文案「← 返回设置」）"
+        "chrome-extension/public/pack-editor.js:688（`backBtn.addEventListener`）+ chrome-extension/public/pack-editor.html:387（文案「← 返回」）",
+        "chrome-extension/public/style-editor.js:451（`backBtn.addEventListener`）+ chrome-extension/public/style-editor.html:253（文案「← 返回设置」）"
       ],
       "impact": "两页的 backBtn 都只做 `window.close()`。pack-editor 的「返回」含糊（返回哪？），style-editor 的「返回设置」是明确承诺，两者都没兑现。用户不会丢数据（设置页本身还在另一个标签），但会多一步、且与预期不符。",
       "fix": "**已修（2026-11-24）：两个编辑器的「返回」都真的回设置页。**\n\n新增 `goBackToSettings()`：`chrome.tabs.getCurrent()` → `chrome.tabs.update(tab.id, {url: settings.html})`，\n拿不到 tab 时降级为 `window.close()`（有出口总比按钮没反应好）。\n\n实测：pack-editor `← 返回` → `settings.html`；style-editor `← 返回设置` → `settings.html`。\n两页文案本来就承诺了这个行为，现在行为对上了。",
@@ -3443,8 +3443,8 @@
       "title": "AI 步骤失败文案把裸 tabId + Chrome 原文抛给用户 —— 已修：文案分两层，用户层只说该做什么，tabId 与原文进 stepResult.diag",
       "reader": "看状态栏决定「是不是我操作错了」的用户；以及下次遇到「连不上」要排障的人 —— 用户层不再给线索，线索在回执的 stepResult.diag 里。",
       "where": [
-        "chrome-extension/src/background/pack-executor.js:1030 `_executeAIStep` 的 catch —— 面向用户的 `error.message` 只说动作，`error.diag` 带 tabId/raw",
-        "chrome-extension/src/background/pack-executor.js:845 `_executeStep` 的 catch —— `if (error.diag) stepResult.diag = error.diag`（与 serverError/overlay 同一处）",
+        "chrome-extension/src/background/pack-executor.js:1094 `_executeAIStep` 的 catch —— 面向用户的 `friendly` 只说动作；`friendly.diag = { stage, tabId, raw }` 带排查信息",
+        "chrome-extension/src/background/pack-executor.js:890 `_executeStep` 的 catch —— `if (error.diag) stepResult.diag = error.diag`（与 serverError/overlay 同一处）",
         "chrome-extension/tests/ai-step-error-copy.test.mjs —— 6 条：不许有 tabId、不许有 Chrome 原文、必须留可执行动作、diag 必须还在、无 diag 时不许凭空造",
         "真机原文出处：collaboration/results/RESULT-FIRST-USER-SESSION-2026-11-25.md:74"
       ],
@@ -3462,9 +3462,9 @@
       "title": "AI 步骤产出没有成品化收口：模型无视「只输出这一句」仍然追加对话式反问 —— 已加可观测阀门（`max_output_chars` 写进提示词 + 回执标 `output_oversize`），不裁剪不失败",
       "reader": "改 Pack 提示词的人（现在有一个可声明的数字，而不是再往提示词里加形容词）；以及认为「提示词里写清楚就够了」的评审者 —— 这条是一次实测反例，处置结论是「执行器只能让它可见，不能替你做语义裁剪」。",
       "where": [
-        "chrome-extension/src/background/pack-executor.js:1330 `_buildPrompt` 的第 3 段 —— 声明了上限就把**具体数字**与「不要追问/反问/提议下一步」追加进提示词",
-        "chrome-extension/src/background/pack-executor.js:1360 `_resolveOutputCap` —— 只认正整数（字符串数字也认），0/负数/小数/非数字一律当没声明",
-        "chrome-extension/src/background/pack-executor.js:863 `_executeStep` —— 产出超长时写 `stepResult.output_oversize = { declared, actual }`，**不动产出原文**",
+        "chrome-extension/src/background/pack-executor.js:1357 `_buildPrompt` 的第 3 段 —— 声明了上限就把**具体数字**与「不要追问/反问/提议下一步」追加进提示词",
+        "chrome-extension/src/background/pack-executor.js:1391 `_resolveOutputCap` —— 只认正整数（字符串数字也认），0/负数/小数/非数字一律当没声明",
+        "chrome-extension/src/background/pack-executor.js:874 `_executeStep` —— 产出超长时写 `stepResult.output_oversize = { declared, actual }`，**不动产出原文**",
         "chrome-extension/tests/output-length-cap.test.mjs —— 5 条：数字进提示词 / 超长标记且不裁剪 / 没超没声明不许有 / 非法值当没声明 / 字符串数字要认",
         "原实测对象：packs/examples/xiaohongshu_knowledge_creator.json · step_2_hook"
       ],
@@ -3503,7 +3503,7 @@
       "where": [
         "ai_collab/pack/pack_executor_mvp.py:167 —— **读**：有 ai_models 就走 `_execute_generation_with_consensus`，关掉其余 provider",
         "ai_collab/pack/schema_v2.py:349 / local-backend/app/api/schemas.py:55 —— 字段在 schema 里",
-        "chrome-extension/src/background/pack-executor.js:816 —— Chrome 执行器不读它，改为把「未实现」写进 `stepResult.unimplemented`",
+        "chrome-extension/src/background/pack-executor.js:833 —— Chrome 执行器不读它，改为把「未实现」写进 `stepResult.unimplemented`",
         "chrome-extension/tests/ai-models-declaration.test.mjs —— 3 条：照样成功 / 回执必须点名 / 没声明时不许有这条"
       ],
       "impact": "台账原文写的「`grep -rn ai_models src/ public/` 零命中 ⇒ 声明与执行无关」这句话，\n**在 `chrome-extension/` 里成立，在整个仓库里不成立**：\n\n| 执行器 | 读 `ai_models` 吗 | 实际投递到哪 |\n|---|---|---|\n| Python MVP（`pack_executor_mvp.py:167`） | 读，用来选 provider | 被选中的那几个 provider（走 ConsensusEngine） |\n| Chrome 扩展（`chrome-extension/src/`） | 不读 | 用户当前活动标签页 |\n\n所以这不是「死字段」，是**同一个 Pack 在两个执行器上语义不同**。真正的问题在\nChrome 侧：它的不读是**静默**的 —— Pack 声明 `ai_models: [\"qianwen\"]`、实际跑在\n元宝上，8 步全成功，回执里一个字都没有。\n\n危害在于「看起来有约束、实际没有」：拿回执做验收的人会以为这条声明生效了；\n想删字段的人会以为它没人用（而 Python 侧正在用它）。",
@@ -3871,9 +3871,9 @@
       "title": "回执里的 source_count 是时点值（同一条 notebook 几小时内 43→54→86）—— 已修：代码并列 unique_url_count + observed_at，回执给出可复现的集合指纹",
       "reader": "拿回执里的 `source_count: 43` 去复核的人 —— 他看到的必然是小时后的数字，然后以为数据被改过。",
       "where": [
-        "ai_collab/integrations/notebooklm_cli.py:863 —— 三个计数并列，注释写清「行数 / 唯一 URL / 占位」不能互相替代",
-        "ai_collab/integrations/notebooklm_cli.py:722 `deep_research` docstring 的 Returns 段",
-        "collaboration/results/RESULT-EXAMPLE4-D3-RERUN-2026-11-25.md —— 新增「复核口径」段：给出可复跑的两条命令与集合指纹 `8dcf2fa8e8a2d501`",
+        "ai_collab/integrations/notebooklm_cli.py:877 —— `source_count` / `unique_url_count`（:878）/ `observed_at`（:879）三个计数并列，注释写清不能互相替代",
+        "ai_collab/integrations/notebooklm_cli.py:724 `deep_research` docstring 的 Returns 段",
+        "collaboration/results/RESULT-EXAMPLE4-D3-RERUN-2026-11-25.md —— 「复核口径」段：给出可复跑的两条命令与集合指纹 `8dcf2fa8e8a2d501`",
         "tests/unit/test_notebooklm_sources.py::TestCountsAreNotInterchangeable —— 4 条（含「重复行不许吹大 unique_url_count」「observed_at 必须可被机器解析」）"
       ],
       "impact": "同一 notebook `aeb37bf2` 的源数在几小时内读到三个值：**43（取证时）→ 54 → 86**。\n`research` 的导入在命令返回之后**仍在异步写入**，notebook 不是取证那一刻的快照。\n\n复核者拿 43 去比，看到的总是更大的数，只能得出「数据被改过」。更糟的是 86 条里\n带 URL 的 54 条只有 **43 个唯一 URL** —— 盘上已经有 11 条重复源，所以「43」这个\n数字既可能被读成「少了」也可能被读成「重了」。**一个会自己漂移的数，本身就不是判据。**",
@@ -3969,8 +3969,8 @@
       "title": "`import_verified=True` 只证明「源条目在册」，不证明「内容取到了」—— 已修：新增 content_verified，占位源会让它为假",
       "reader": "拿 `import_verified` 当「源都齐了、可以写摘要了」的下游 —— 一条只有标题没有正文的源，在摘要里等于没读到，而当前所有信号都显示「齐了」。",
       "where": [
-        "ai_collab/integrations/notebooklm_cli.py:865 —— `import_verified` 旁边新增 `content_verified = import_verified and not unfetched`，注释写清两者差别",
-        "ai_collab/integrations/notebooklm_cli.py:722 docstring Returns 段：`import_verified` 只证明在册，要正文请看 `content_verified`",
+        "ai_collab/integrations/notebooklm_cli.py:885 —— `content_verified = import_verified and not unfetched`，上方注释写清两者差别",
+        "ai_collab/integrations/notebooklm_cli.py:724 `deep_research` docstring Returns 段：`import_verified` 只证明在册，要正文请看 `content_verified`",
         "tests/unit/test_notebooklm_sources.py::TestCountsAreNotInterchangeable —— 占位源 ⇒ True/False 的组合钉死，另一条钉「全取到 ⇒ 真」",
         "原证据：evidence/notebooklm-cli/deep-research-current-code-2026-11-25.json（`88246df8` 上 43 条占位 / 16 个唯一 URL）"
       ],
@@ -4074,8 +4074,8 @@
       "title": "style-editor 预设只读态把 7 个控件禁用了却无一句解释 —— 已补常驻解释条（含「怎么才能改」），并钉住「不该出现时必须收起」",
       "reader": "打开预设风格看到一排灰框的用户 —— 此前最常见的解读是「页面坏了 / 我权限不够」，不是「这是预设」。",
       "where": [
-        "chrome-extension/public/style-editor.html:251 `#presetNote`（role=\"note\"，默认 hidden）+ 内联样式 `.preset-note` / `.preset-note[hidden]`",
-        "chrome-extension/public/style-editor.js:33 `presetNote` 引用；`showPresetNote()`；`openEditor` 三个分支各调一次",
+        "chrome-extension/public/style-editor.html:279 `#presetNote`（role=\"note\"，默认 hidden）+ 内联样式 `.preset-note` / `.preset-note[hidden]`",
+        "chrome-extension/public/style-editor.js:30 `presetNote` 引用；:255 `showPresetNote()`；`openEditor` 三个分支各调一次",
         "chrome-extension/tests/style-editor-behavior.test.mjs —— 3 条 `N202`（预设态必须显示 / 自定义态必须收起 / 切换到新建必须收起）",
         "证据里被判据数出来的原始事实：evidence/ui-interaction-full/result.json 的 `styleEditor/查看预设` 7 条 warn（`disabled（未点击）`）"
       ],
@@ -4093,8 +4093,8 @@
       "reader": "改 pack-editor 反馈文案的人；验收「保存/删除之后有没有提示」的人 —— 现在可以拿状态条最终文本当证据了；以及想再往 `loadPacks()` 里加 `updateStatus` 的人，先读它的 `prefix` 注释，否则你又会把成功提示盖掉。",
       "where": [
         "chrome-extension/public/pack-editor.js:140 `loadPacks({ prefix = '' })` —— 成功分支只写一次：`${prefix}已加载 N 个 Pack`，注释写清「为什么要合成一句」",
-        "chrome-extension/public/pack-editor.js:400 `savePack()` 成功分支：`closeEditor()` 后 `await loadPacks({ prefix: '保存成功!，' })`",
-        "chrome-extension/public/pack-editor.js: `deletePack()` 成功分支：同上，`prefix: '删除成功!，'`",
+        "chrome-extension/public/pack-editor.js:404 `savePack()` 成功分支：`closeEditor()` 后 `await loadPacks({ prefix: '保存成功!，' })`",
+        "chrome-extension/public/pack-editor.js:433 `deletePack()` 成功分支：同上，`prefix: '删除成功!，'`",
         "chrome-extension/tests/pack-editor-guards.test.mjs —— 两条 `★★ N203 已修`（删除 / 保存各一条，删除那条另钉「先结果、后数量」的顺序）；fixture `PACKS_VALID` 是保存路径的合法前置状态"
       ],
       "impact": "两条成功提示原本活不过一个 tick：\n\n```\nupdateStatus('删除成功!')      // ① 立刻被下面三行盖掉\ncloseEditor()      → updateStatus('就绪')          // ②\nloadPacks()        → updateStatus('加载中...')      // ③\n                   → updateStatus('已加载 N 个 Pack')  // ④\n```\n\n②③ 都是同步执行，浏览器一次都没画。用户实际看到的只有 ④。\n\n后果不是「没有反馈」—— 列表少了那一条 Pack，本身就是最强的证据。问题是**专门写的那句反馈从没到过屏幕**：读代码的人以为有，抓缺陷的人看到 `updateStatus('删除成功!')` 会以为这块已经处理过。而且「先 loadPacks 再写成功提示」同样是错的 —— 那会把「已加载 N 个」盖掉，而用户刚保存完最想知道的就是「它进列表了吗」。",
@@ -4127,19 +4127,18 @@
       "title": "「生成 Studio 产物」曾是假成功：notebookId 恒为 null ⇒ 后端 422 ⇒ bridge 回落 mock 并报 success ⇒ 界面绿勾、零产物（2026-11-26 闭环：id 来源接通 + 后端换成 nlm CLI 真生成，真机取到真文件）",
       "reader": "用或改 Studio 产物生成的人；以及以为「Studio 有后端集成测试所以没问题」的人 —— 那套测试传的是常量 id，扩展实际传 null。",
       "where": [
-        "chrome-extension/public/notebook-context.js:32-42 —— `NOTEBOOKLM_HOSTS` 两个精确主机名；`parseNotebookUrl()` 在 88-100 行做协议/主机/路径/id 四道判定，四个 miss 各有原因码",
+        "chrome-extension/public/notebook-context.js:41 —— `NOTEBOOKLM_HOSTS` 两个精确主机名；`parseNotebookUrl()` 在 :87 做协议/主机/路径/id 四道判定，四个 miss 各有原因码",
         "chrome-extension/public/popup.js:1362 —— `resolveNotebookContext()`：读当前标签页 → 解析 → 写 `currentNotebookId` + 渲染 `#studio-notebook-hint`",
         "chrome-extension/public/popup.js:1442 —— `displayStudioStatus()`：绿勾只给 success；链接只要绝对 http(s) 就给（pending 也带链接，文案改成「生成完成后可下载」）",
-        "chrome-extension/public/popup.js:1508 —— 生成前**每次**重新解析；解析不出就零请求 + 写一条 warn",
-        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js:538-640 —— `generateArtifact()`：无 id 不打后端 / 后端结构化失败原样透传 / backend-mock 不再被洗成 real",
-        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js:678-820 —— `_generateViaBackendAPI()`：提交拿 id → 轮询 → 四档结局（completed / failed / running / unknown）",
-        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js:826-878 —— `_waitForArtifactCompletion()`：判据从「HTTP 404」改成「响应体 found 字段」",
-        "local-backend/app/core/nlm_studio.py:71-190 —— `CONTENT_TYPE_SPECS` 七种产物：create 与 download 子命令不同名（slides→slide-deck、mindmap→mind-map、briefing→report），且各类型支持的 flag 不一致",
-        "local-backend/app/core/nlm_studio.py:480-545 —— `create_artifact()`：提交并拿到真 id；CLI 不给 id 就报 bad-response，**不拿时间戳造**",
-        "local-backend/app/core/nlm_studio.py:547-627 —— `refresh_status()` / `ensure_download()`：查状态、拉文件（先写 .part 再 rename）",
-        "local-backend/app/api/notebooklm.py:384-451 —— `POST /generate`：真实提交；失败回 200 + `mode:\"unavailable\"` + `reason`（不再是 mock）",
-        "local-backend/app/api/notebooklm.py:453-495 —— `GET /status/{artifact_id}`：恒回 200 + `found` 字段（404 留给「端点不存在」这个历史含义）",
-        "local-backend/app/api/notebooklm.py:559-616 —— `GET /download/{artifact_id}`：FileResponse 真字节；未好回 425、不认识回 404、CLI 失败回 502",
+        "chrome-extension/public/popup.js:1495 —— `generateStudioArtifacts()`：生成前**每次**重新解析（:1510 的 `const verdict = await resolveNotebookContext()`）；解析不出就零请求 + 写一条 warn",
+        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js:458 —— `generateArtifact()`：无 id 不打后端 / 后端结构化失败原样透传 / backend-mock 不再被洗成 real",
+        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js:598 —— `_generateViaBackendAPI()`：提交拿 id → 轮询 → 四档结局（completed / failed / running / unknown）",
+        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js:746 —— `_waitForArtifactCompletion()`：判据从「HTTP 404」改成「响应体 found 字段」",
+        "local-backend/app/core/nlm_studio.py:480 —— `create_artifact()`：提交并拿到真 id；CLI 不给 id 就报 bad-response，**不拿时间戳造**",
+        "local-backend/app/core/nlm_studio.py:547 —— `refresh_status()`；:595 `ensure_download()`：查状态、拉文件（先写 .part 再 rename）",
+        "local-backend/app/api/notebooklm.py:217 —— `POST /generate`：真实提交；失败回 200 + `mode:\"unavailable\"` + `reason`（不再是 mock）",
+        "local-backend/app/api/notebooklm.py:286 —— `GET /status/{artifact_id}`：恒回 200 + `found` 字段（404 留给「端点不存在」这个历史含义）",
+        "local-backend/app/api/notebooklm.py:392 —— `GET /download/{artifact_id}`：FileResponse 真字节；未好回 425、不认识回 404、CLI 失败回 502",
         "实测证据：artifact e1ca33b2-5608-42ef-aeff-04cabab00e89（audio brief/short，queued→completed 约 2 分 35 秒，下载 643575 字节 m4a）"
       ],
       "impact": "用户勾选「Audio 播客」→ 填入主题 → 点「生成 Studio 产物」→ 界面出现绿色 `✓ audio [mock]`。\n\n实际发生的事：\n\n1. 请求带 `notebookId: null`；\n2. 后端 `POST /api/notebooklm/generate` 返回 **422**（`notebook_id: Input should be a valid string`）；\n3. bridge 的 catch 只 `logger.warn`，随即走自己的 mock 分支，返回 `success: true`；\n4. UI 把它当成功渲染：绿勾 + `[mock]` + **没有任何下载链接**（mock 给的是相对路径，被 `^https?://` 白名单正确拒绝）。\n\n这是「不报错的失败」最坏的一类：**用户看到成功，但什么都没生成，也没有任何东西可点**。`[mock]` 三个字母是唯一的线索，而页面没有任何一句话解释它意味着「演示数据，并非真实产物」。\n\n即使把 id 修对，后端当前也仍返回 `mode: \"mock\"`（`Real generation requires NotebookLM browser automation`）—— 即真生成链路尚未实现。所以这不是「一个参数忘了传」，而是**整条 Studio 链路处于演示状态，却以成功态呈现**。",
@@ -4179,8 +4178,8 @@
       "where": [
         "**决定性 A/B（2026-11-26 同日、同一份代码、同一条命令）**：放行执行 ⇒ 3194 passed / 1 skipped（138s）；沙箱内执行 ⇒ 506 passed / 2688 errors（135s）。唯一变量是沙箱是否生效",
         "沙箱 shim：/Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/sitecustomize.py:1129 `_try_trash` → `_check_bulk_delete_guard` → `_exit_bulk_guard_control`（raise SystemExit(1)）",
-        "阈值在：同目录 `safe-delete-bulk-guard.cjs:13` `DEFAULT_THRESHOLD = 50`，`scope: 'turn'`，按 `CODEBUDDY_TOOL_CALL_ID` 累计",
-        "现场：首条 ERROR 的 traceback 是 `pytest_asyncio/plugin.py:936 in pytest_fixture_setup` → shim `_safe_path_unlink` → `SystemExit: 1`，随后的都是 `_pytest/fixtures.py:1290 assert not self._finalizers`",
+        "阈值在：同目录 `/Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/safe-delete-bulk-guard.cjs:13` `DEFAULT_THRESHOLD = 50`，`scope: 'turn'`，按 `CODEBUDDY_TOOL_CALL_ID` 累计",
+        "现场：首条 ERROR 的 traceback 是 `pytest_asyncio/plugin.py` 的 `pytest_fixture_setup`（traceback 内引用，非仓库文件） → shim `_safe_path_unlink` → `SystemExit: 1`，随后的都是 `_pytest/fixtures.py` 的 `assert not self._finalizers`（traceback 内引用，非仓库文件）",
         "对照（同一命令）：沙箱内跑 ⇒ 506 passed / 2688 errors；沙箱外（放行）跑 ⇒ **3194 passed / 1 skipped**",
         "自查入口：`make check-gaps`（Makefile:51）"
       ],

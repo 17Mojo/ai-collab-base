@@ -1375,3 +1375,70 @@ pytest 跑测试 → 大量 unlink / rmtree
 | Python 定点 | `test_notebooklm_sources` 31/31 · `test_declared_env_and_gaps` 6/6 · N182 相关三文件 68/68 · 那 5 条定点 16/16 |
 | 台账格式自查入口 | `make check-gaps` 6/6（0.2 秒；受限环境加 `BASETEMP=...`） |
 | 台账状态 | `closed=203 / wontfix=4 / open=0` |
+
+---
+
+## 22. 台账引用自查（2026-11-26 收尾）
+
+收口完 10 条条目之后，台账里全是 `文件:行号`。台账自己的 `conventions` 写着
+「行号会随提交漂移，引用前请重新核对」——**漂移是预期内的，问题是没人核**。而我这一轮
+刚在这几个文件里插了几十行代码，行号必然已经偏了。
+
+于是按「机器能诚实判断的那一半」做成了门禁，而没有停在人工扫一遍。
+
+### 22.1 先扫一遍：22 处引用里 7 处指不到实处
+
+手写脚本核对 10 条条目的全部 `path:line` 引用，发现：
+
+| 类型 | 例 | 数量 |
+|---|---|---|
+| 行号越界 | `multi-platform-executor.js:461`（文件现在 416 行） | 3 |
+| 路径不可解析 | `WorkBuddy.app/Content/…`（缺 `/Applications/`）、`safe-delete-bulk-guard.cjs:13`（只写「同目录」） | 2 |
+| 裸文件名 | `pack-editor.html:404`（无目录前缀） | 2 |
+
+更糟的是**越界的里面还夹着「指到了别的语句上」**：`export default` 记 461 实际 416、
+`📤 导出选中` 记 662 实际 492、`GET /download/{artifact_id}` 记 559 实际 392。这些
+**不越界时一个都不会被发现**，因为引用「看起来是对的」。
+
+### 22.2 于是把它变成门禁：只验存在性与边界
+
+`tests/unit/test_declared_env_and_gaps.py` 新增：
+
+- `test_where_citations_point_into_existing_files` —— 每条 `path:line` 必须指进真实文件、行号不越界；
+- `test_extractor_keeps_absolute_path_intact` / `test_extractor_does_not_start_mid_path_on_slash` /
+  `test_extractor_keeps_extension_in_the_path` —— 三条**尺子自检**；
+- `test_where_citation_extractor_actually_extracts` —— 阳性对照（剥不出引用时上面那条会永远绿）。
+
+**它不能证明那一行「说的是同一件事」** —— 这一点写进了断言旁边。一条会绿的假判据比没有
+判据更坏：如果读者以为「引用检查过了」等于「引用是对的」，那么下次真漂移时他会更不设防。
+
+### 22.3 写这个门禁时，我的尺子连坏了三次（都是假阳性）
+
+三个错误全都长得像「台账有问题」：
+
+1. **绝对路径被截掉前导 `/`** —— `/Applications/…/a.py:12` 被读成 `Applications/…`，报「文件不存在」；
+2. **扩展名落在正则的命名组外** —— `a/b.js:12` 的 path 变成 `a/b`，同样报「文件不存在」；
+3. **绝对路径分支不要求扩展名** —— `chrome-extension/.gitignore:83` 从中间的斜杠起算，变成
+   `/.gitignore`，报「文件不存在 `/.gitignore`」。
+
+三次都是同一件事：**提取器的假阳性和台账真漂移，症状完全一样**。所以三条各配一个自检用例，
+把「尺子怎么坏」钉在用例里，而不是只钉「台账该干净」。
+
+### 22.4 顺手把 6 条条目的引用按现状重核
+
+- **N36**（多平台执行器）：三处锚点全部漂移 → 47 / 416 / 315，并在条目里保留历次记录（:16→:45→:47）；
+- **N75**（shim 假失败）：路径补 `/Applications/`；`:617` 已不是 mkdir 拦截点 → 改 `:723`
+  （`_broker_request_host_operation("mkdir", …)` 那一层）；
+- **N93**（导出选中）：`:662` → `:492`；
+- **N117**（两个「返回」）：四处全偏 → `pack-editor.js:688` + `pack-editor.html:387`、
+  `style-editor.js:451` + `style-editor.html:253`；
+- **N205**（Studio 假成功）：15 处按现状重核（路由三条本来全偏：`:217` / `:286` / `:392`）；
+- **N207**：guard 改绝对路径。
+
+### 22.5 验证
+
+| 项 | 结果 |
+|---|---|
+| `make check-gaps` | **11 / 11**（原 6 条 + 引用门禁 1 条 + 尺子自检 3 条 + 阳性对照 1 条），0.4 秒 |
+| 全台账引用 | 越界 0 · 不可解析 0（10 条条目、22 处引用逐条打印核对） |
+| 新锚点内容 | 抽检 7 处（`class` / `export default` / `executeAll` 自调 / 导出选中 / 两个 `backBtn` / shim mkdir）逐行对上 |
