@@ -689,6 +689,32 @@ const STATES = {
       },
     },
     {
+      /*
+       * 「已勾选」界面态 —— 2026-11-26 新增（台账 N205）。
+       *
+       * 加它的原因不是「多覆盖一个勾选框」，而是原文的判据有**结构性盲区**：
+       * 每个元素跑之前都把页面重置回基线态（Studio 展开但**未勾选**），
+       * 而 `updateGenerateBtnState()` 在未勾选时把生成按钮设成 disabled，
+       * 于是 `#generate-studio-btn` 在每次枚举里都以「disabled ⇒ warn，未点击」
+       * 结案 —— **这个按钮从来没有被真点过**。而它恰恰就是假成功的那个入口。
+       *
+       * 补法与当初补 `packEditor/编辑已有` 抓出 N201 是同一手法：
+       * 把「前置条件满足」做成一个独立状态，让被判元素在这一态里真的可点。
+       *
+       * `expect` 挂在 `#generate-studio-btn:not([disabled])` 上：如果哪天有人
+       * 改成永久禁用（比如「为诚实起见直接禁掉」），这一态会先变红，
+       * 提醒「你顺手把可点性也拿掉了」。
+       */
+      name: "popup/Studio已勾选",
+      expect: "#generate-studio-btn:not([disabled])",
+      reach: async (p) => {
+        await p.locator("#studio-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(300);
+        await p.locator("#studio-audio").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(300);
+      },
+    },
+    {
       name: "popup/已选Pack+双面板",
       expect: "#run-pack-btn",
       reach: async (p) => {

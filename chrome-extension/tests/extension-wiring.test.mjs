@@ -831,23 +831,23 @@ test("N8：广播投递时 popup 要提示用户（不能让他以为只发了�
 // 信任边界与 N2 不同（数据来自 GENERATE_STUDIO_ARTIFACTS 后端回执与
 // 消息错误串，不来自 Pack 作者），但修法同款：DOM 构建 + textContent；
 // download_url 另加 ^https?:// 协议白名单——javascript: 伪协议是其中最实的一条。
+//
+// ⚠️ 2026-11-26 调整：这三条原先都是「勾上 → 点生成 → 看渲染」。
+// 现在点不出来了 —— popup 的 `currentNotebookId` 是个从未被赋值的死变量，
+// 入口拦截（N205）会让点击止于「未连接笔记本」那句提示，**一个请求都不发**。
+// 也就是说「点一下 → 渲染回执」这条装配在产品里目前不存在。
+//
+// 那就不装作它存在（N96 的教训：测试不许跑生产里走不到的状态；jsdom 里 `let`
+// 声明是 eval 私有的，也没有任何办法从外部把 id 塞进去）。
+// 于是改成**直调渲染器** —— 注入面本来就在渲染器里，字符串拼接不是风险点。
+// 「入口零请求 + 说明白原因」由 `studio-outcome-contract.test.mjs` 的 N205-C1 锁住。
 // ─────────────────────────────────────────────────────────────────────
 
 test("N20：Studio 回执字段含 HTML 时不得被解析", async () => {
   const EVIL_TYPE = '<img src=x data-evil="1">播客';
   const EVIL_MODE = '<i data-evil="1">异步</i>';
-  const dom = await loadPopupWithPacks([], async (msg) => {
-    if (msg?.type === "GENERATE_STUDIO_ARTIFACTS") {
-      return {
-        success: true,
-        artifacts: [{ success: true, content_type: EVIL_TYPE, mode: EVIL_MODE }],
-      };
-    }
-    return { success: true };
-  });
-  dom.window.document.getElementById("studio-audio").click();
-  dom.window.document.getElementById("generate-studio-btn").click();
-  await new Promise((r) => setTimeout(r, 0));
+  const dom = await loadPopupWithPacks([], async () => ({ success: true }));
+  dom.window.displayStudioStatus([{ success: true, content_type: EVIL_TYPE, mode: EVIL_MODE }]);
 
   const status = dom.window.document.getElementById("studio-status");
   assert.equal(status.querySelector("img"), null, "content_type 里的 <img> 不许被解析成元素");
@@ -859,29 +859,19 @@ test("N20：Studio 回执字段含 HTML 时不得被解析", async () => {
 });
 
 test("N20：download_url 非 http(s) 时不许进 href", async () => {
-  const dom = await loadPopupWithPacks([], async (msg) => {
-    if (msg?.type === "GENERATE_STUDIO_ARTIFACTS") {
-      return {
-        success: true,
-        artifacts: [
-          {
-            success: true,
-            content_type: "audio",
-            download_url: "javascript:alert(1)",
-          },
-          {
-            success: true,
-            content_type: "video",
-            download_url: "https://example.com/a.mp3",
-          },
-        ],
-      };
-    }
-    return { success: true };
-  });
-  dom.window.document.getElementById("studio-audio").click();
-  dom.window.document.getElementById("generate-studio-btn").click();
-  await new Promise((r) => setTimeout(r, 0));
+  const dom = await loadPopupWithPacks([], async () => ({ success: true }));
+  dom.window.displayStudioStatus([
+    {
+      success: true,
+      content_type: "audio",
+      download_url: "javascript:alert(1)",
+    },
+    {
+      success: true,
+      content_type: "video",
+      download_url: "https://example.com/a.mp3",
+    },
+  ]);
 
   const status = dom.window.document.getElementById("studio-status");
   const links = status.querySelectorAll("a");
@@ -894,28 +884,16 @@ test("N20：download_url 非 http(s) 时不许进 href", async () => {
 });
 
 test("N20：错误串（response.error / error.message）含 HTML 时不得被解析", async () => {
-  let call = 0;
-  const dom = await loadPopupWithPacks([], async (msg) => {
-    if (msg?.type === "GENERATE_STUDIO_ARTIFACTS") {
-      call += 1;
-      if (call === 1) {
-        return { success: false, error: '<img src=x data-evil="1">失败原因' };
-      }
-      throw new Error('<img src=x data-evil="2">通信崩了');
-    }
-    return { success: true };
-  });
+  const dom = await loadPopupWithPacks([], async () => ({ success: true }));
   const doc = dom.window.document;
-  doc.getElementById("studio-audio").click();
-
-  doc.getElementById("generate-studio-btn").click();
-  await new Promise((r) => setTimeout(r, 0));
+  // 两条生产分支的文案照抄一遍：`生成失败: ...` 与 `通信错误: ...`。
+  // 验的是「渲染器不解析 HTML」，不是「字符串怎么拼」。
+  dom.window.setStudioStatusMessage("生成失败: <img src=x data-evil=\"1\">失败原因", "error");
   let status = doc.getElementById("studio-status");
   assert.equal(status.querySelector("img"), null, "response.error 里的 <img> 不许被解析成元素");
   assert.ok(status.textContent.includes("生成失败"), "错误行还得显示出来");
 
-  doc.getElementById("generate-studio-btn").click();
-  await new Promise((r) => setTimeout(r, 0));
+  dom.window.setStudioStatusMessage("通信错误: <img src=x data-evil=\"2\">通信崩了", "error");
   status = doc.getElementById("studio-status");
   assert.equal(status.querySelector("img"), null, "error.message 里的 <img> 不许被解析成元素");
   assert.ok(status.textContent.includes("通信错误"), "通信错误行还得显示出来");

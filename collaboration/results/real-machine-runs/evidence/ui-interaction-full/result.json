@@ -1,10 +1,10 @@
 {
- "at": "2026-11-26T01:46:12.144Z",
+ "at": "2026-11-26T03:32:21.057Z",
  "pageArg": null,
- "totalElements": 315,
+ "totalElements": 326,
  "uniqueSelectors": 116,
  "byVerdict": {
-  "ok": 305,
+  "ok": 316,
   "warn": 22
  },
  "consoleErrors": [],
@@ -27,12 +27,13 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-26T01:33:31.369Z",
+  "baseline_at": "2026-11-26T02:55:12.709Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
    "popup/多平台展开",
    "popup/Studio展开",
+   "popup/Studio已勾选",
    "popup/已选Pack+双面板",
    "popup/有产出",
    "settings/初始",
@@ -453,6 +454,105 @@
   },
   {
    "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "refreshBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "openPackEditorBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "input[radio]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/状态文案/隐藏面板数/表单值/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "multi-platform-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-audio",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=false · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-video",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-slides",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-focus-text",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "generate-studio-btn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "li",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案/隐藏面板数/表单值/勾选数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
    "state": "popup/已选Pack+双面板",
    "el": "refreshBtn",
    "action": "button",
@@ -842,7 +942,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261126-0937.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261126-1123.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1040,7 +1140,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0938.json",
+   "action": "触发下载 pack-history-2runs-20261126-1124.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1229,7 +1329,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0938.json",
+   "action": "触发下载 pack-history-2runs-20261126-1125.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1427,7 +1527,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0939.json",
+   "action": "触发下载 pack-history-2runs-20261126-1125.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

@@ -1,462 +1,7 @@
 {
- "at": "2026-11-26T01:33:31.369Z",
- "pageArg": null,
+ "at": "2026-11-26T02:55:12.709Z",
+ "pageArg": "popup",
  "items": [
-  {
-   "state": "popup/初始",
-   "el": "refreshBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/初始",
-   "el": "openPackEditorBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/初始",
-   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/初始",
-   "el": "multi-platform-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/初始",
-   "el": "studio-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/初始",
-   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "refreshBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "openPackEditorBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "pack-field-0",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "pack-field-1",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "pack-field-2",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "pack-field-3",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "run-pack-btn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "multi-platform-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "studio-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack",
-   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "refreshBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "openPackEditorBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "multi-platform-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "腾讯元宝",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "智谱清言",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "文心一言",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "DeepSeek",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "multi-platform-topic",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "execute-multi-platform-btn",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "studio-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/多平台展开",
-   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "refreshBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "openPackEditorBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "multi-platform-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "studio-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "studio-audio",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "studio-video",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "studio-slides",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "studio-focus-text",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "generate-studio-btn",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/Studio展开",
-   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "refreshBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "openPackEditorBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "pack-field-0",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "pack-field-1",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "pack-field-2",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "pack-field-3",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "run-pack-btn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "multi-platform-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "腾讯元宝",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "智谱清言",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "文心一言",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "DeepSeek",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "打开",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "multi-platform-topic",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "execute-multi-platform-btn",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "studio-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "studio-audio",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "studio-video",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "studio-slides",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "studio-focus-text",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "generate-studio-btn",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/已选Pack+双面板",
-   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "refreshBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "openPackEditorBtn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "pack-field-0",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "pack-field-1",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "pack-field-2",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "pack-field-3",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "run-pack-btn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "validation_result（20 字） · 未登记字段",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "复制",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "analysis_result（33 字） · 未登记字段",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > button:nth-child(3)",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "intro_copy（66 字） · 未登记字段",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > button:nth-child(3)",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "中间产物（1 项，点开查看）",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > button:nth-child(3)",
-   "verdict": "warn"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "export-output-btn",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "multi-platform-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "studio-toggle",
-   "verdict": "ok"
-  },
-  {
-   "state": "popup/有产出",
-   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
-   "verdict": "warn"
-  },
   {
    "state": "settings/初始",
    "el": "platform-claude",
@@ -1576,19 +1121,524 @@
    "state": "styleEditor/查看预设",
    "el": "cancelBtn",
    "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-0",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-1",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-2",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "pack-field-3",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "run-pack-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "腾讯元宝",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "智谱清言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "文心一言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "DeepSeek",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "multi-platform-topic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "execute-multi-platform-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-audio",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-video",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-slides",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-focus-text",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "generate-studio-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-audio",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-video",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-slides",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-focus-text",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "generate-studio-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-0",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-1",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-2",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "pack-field-3",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "run-pack-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "腾讯元宝",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "智谱清言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "文心一言",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "DeepSeek",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "multi-platform-topic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "execute-multi-platform-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-audio",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-video",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-slides",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-focus-text",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "generate-studio-btn",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-0",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-1",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-2",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-3",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "run-pack-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "validation_result（20 字） · 未登记字段",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "复制",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "analysis_result（33 字） · 未登记字段",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > button:nth-child(3)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "intro_copy（66 字） · 未登记字段",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > button:nth-child(3)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "中间产物（1 项，点开查看）",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > button:nth-child(3)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "export-output-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
   }
  ],
  "meta": {
-  "at": "2026-11-26T01:33:31.369Z",
+  "at": "2026-11-26T02:55:12.709Z",
   "by": "AI-Collab Auditor",
-  "reason": "popup/有产出 是新增状态：4 条 warn 是收起 details 里需展开才能点的复制按钮（设计如此），2 条是 Pack 卡片选中态幂等点击；均为新增元素，不存在原有元素 ok→warn/gap 的降级",
-  "git_head": "5015a9f",
+  "reason": "N205：新增 popup/Studio已勾选 状态。原判据里生成按钮在基线态恒 disabled，走查永远以「disabled（未点击）」结案，这个入口从未被真点过；补这一态让它在可点条件下被覆盖（本轮 11 条全 ok，0 变差）。",
+  "git_head": "c20f670",
   "accepted_non_ok": [
-   {
-    "state": "packEditor/编辑已有",
-    "el": "packId",
-    "verdict": "warn"
-   },
    {
     "state": "popup/Studio展开",
     "el": "generate-studio-btn",
@@ -1658,44 +1708,32 @@
     "state": "popup/有产出",
     "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
     "verdict": "warn"
-   },
-   {
-    "state": "styleEditor/查看预设",
-    "el": "displayName",
-    "verdict": "warn"
-   },
-   {
-    "state": "styleEditor/查看预设",
-    "el": "saveBtn",
-    "verdict": "warn"
-   },
-   {
-    "state": "styleEditor/查看预设",
-    "el": "styleKeywords",
-    "verdict": "warn"
-   },
-   {
-    "state": "styleEditor/查看预设",
-    "el": "styleName",
-    "verdict": "warn"
-   },
-   {
-    "state": "styleEditor/查看预设",
-    "el": "stylePrefix",
-    "verdict": "warn"
-   },
-   {
-    "state": "styleEditor/查看预设",
-    "el": "styleSuffix",
-    "verdict": "warn"
-   },
-   {
-    "state": "styleEditor/查看预设",
-    "el": "styleTone",
-    "verdict": "warn"
    }
   ],
   "history": [
+   {
+    "at": "2026-11-26T02:55:12.709Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "c20f670",
+    "pageArg": "popup",
+    "states": [
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/有产出"
+    ],
+    "reason": "N205：新增 popup/Studio已勾选 状态。原判据里生成按钮在基线态恒 disabled，走查永远以「disabled（未点击）」结案，这个入口从未被真点过；补这一态让它在可点条件下被覆盖（本轮 11 条全 ok，0 变差）。",
+    "diff": {
+     "added": 11,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 14
+   },
    {
     "at": "2026-11-26T01:33:31.369Z",
     "by": "AI-Collab Auditor",

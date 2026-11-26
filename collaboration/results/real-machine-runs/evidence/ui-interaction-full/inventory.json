@@ -1,7 +1,7 @@
 {
- "at": "2026-11-26T01:46:12.142Z",
- "states": 18,
- "totalElements": 315,
+ "at": "2026-11-26T03:32:21.055Z",
+ "states": 19,
+ "totalElements": 326,
  "uniqueSelectors": 116,
  "inventory": {
   "popup/初始": [
@@ -862,6 +862,228 @@
     "label": "",
     "text": "生成 Studio 产物",
     "disabled": true,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 501,
+     "w": 262,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "tag": "li",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+    "disabled": false,
+    "checked": null,
+    "value": "0",
+    "rect": {
+     "x": 16,
+     "y": 111,
+     "w": 288,
+     "h": 84
+    }
+   }
+  ],
+  "popup/Studio已勾选": [
+   {
+    "sel": "#refreshBtn",
+    "inClosedDetails": false,
+    "clickSel": "#refreshBtn",
+    "tag": "button",
+    "type": "",
+    "id": "refreshBtn",
+    "testid": "refresh-btn",
+    "label": "",
+    "text": "↻ 刷新",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 149,
+     "y": 75,
+     "w": 55,
+     "h": 28
+    }
+   },
+   {
+    "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openPackEditorBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openPackEditorBtn",
+    "testid": "open-pack-editor",
+    "label": "",
+    "text": "📥 导入 / 管理",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 212,
+     "y": 75,
+     "w": 92,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1) > input:nth-child(1)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1)",
+    "tag": "input",
+    "type": "radio",
+    "id": "",
+    "testid": "",
+    "label": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "ai-collab-intro",
+    "rect": {
+     "x": 17,
+     "y": 112,
+     "w": 286,
+     "h": 82
+    }
+   },
+   {
+    "sel": "#multi-platform-toggle",
+    "inClosedDetails": false,
+    "clickSel": "#multi-platform-toggle",
+    "tag": "button",
+    "type": "button",
+    "id": "multi-platform-toggle",
+    "testid": "multi-platform-toggle",
+    "label": "",
+    "text": "多平台共创 展开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 220,
+     "w": 262,
+     "h": 28
+    }
+   },
+   {
+    "sel": "#studio-toggle",
+    "inClosedDetails": false,
+    "clickSel": "#studio-toggle",
+    "tag": "button",
+    "type": "button",
+    "id": "studio-toggle",
+    "testid": "studio-toggle",
+    "label": "",
+    "text": "Studio 产物生成 收起",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 294,
+     "w": 262,
+     "h": 28
+    }
+   },
+   {
+    "sel": "#studio-audio",
+    "inClosedDetails": false,
+    "clickSel": "#studio-audio",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-audio",
+    "testid": "studio-audio",
+    "label": "Audio 播客",
+    "text": "",
+    "disabled": false,
+    "checked": true,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 332,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-video",
+    "inClosedDetails": false,
+    "clickSel": "#studio-video",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-video",
+    "testid": "studio-video",
+    "label": "Video 视频",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 359,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-slides",
+    "inClosedDetails": false,
+    "clickSel": "#studio-slides",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-slides",
+    "testid": "studio-slides",
+    "label": "Slides 幻灯片",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 387,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-focus-text",
+    "inClosedDetails": false,
+    "clickSel": "#studio-focus-text",
+    "tag": "input",
+    "type": "text",
+    "id": "studio-focus-text",
+    "testid": "studio-focus-text",
+    "label": "Studio 产物主题焦点（可选）",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 457,
+     "w": 262,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#generate-studio-btn",
+    "inClosedDetails": false,
+    "clickSel": "#generate-studio-btn",
+    "tag": "button",
+    "type": "",
+    "id": "generate-studio-btn",
+    "testid": "generate-studio-btn",
+    "label": "",
+    "text": "生成 Studio 产物",
+    "disabled": false,
     "checked": null,
     "value": "",
     "rect": {

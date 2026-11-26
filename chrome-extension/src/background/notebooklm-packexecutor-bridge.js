@@ -506,6 +506,22 @@ ${knowledgeContext}
 
   /**
    * 独立产物生成（不依赖 Pack）
+   *
+   * ## `success` 的含义（N205，2026-11-26 收紧）
+   *
+   * **`success === true` 必须意味着「产物真的可用」** —— 至少有一个可下载的产物。
+   * 此前不成立：`notebookId` 为 null 时后端回 422，catch 只 `warn` 一句就掉进
+   * 自己的 mock 分支，返回 `success: true` + 一个毫秒时间戳的假 artifact_id。
+   * 结果用户看到绿色 `✓ audio [mock]`，**什么都没生成、也没有任何东西可点**。
+   * 这是「不报错的失败」最坏的一类，也是台账 N205 的成因。
+   *
+   * 现在三层都按这个语义重新划线：
+   *   - 没 notebookId      → `success:false, mode:'no-notebook'`（**不打后端**，避免拿 422 当正常流程）
+   *   - 后端自述 mock       → 不算成功（后端 `/generate` 目前**永远**回 `mode:"mock"`，
+   *                          桥接层原先把它洗成 `mode:'real'`，见 `_generateViaBackendAPI`）
+   *   - 后端/MCP 都失败     → `success:false, simulated:true, mode:'mock'`（不是成功，但也不是报错崩溃）
+   *   - 真拿到 artifact_id → `success:true, mode:'real'`
+   *
    * @param {string} notebookId - Notebook ID
    * @param {string} contentType - 内容类型 (audio/video/slides/infographic/mindmap/flashcards/briefing)
    * @param {Object} options - 生成选项
@@ -523,11 +539,32 @@ ${knowledgeContext}
       };
     }
 
+    // 没有 notebook id 就**不要往下打**：后端对 null 明确回 422（不只是拒绝，是契约不符），
+    // 打过去只会把「功能未接通」伪装成「后端偶发失败」。
+    if (typeof notebookId !== 'string' || !notebookId.trim()) {
+      this._logger.warn(`[Bridge] 拒绝生成 ${contentType}：没有 notebook id`);
+      return {
+        success: false,
+        simulated: false,
+        content_type: contentType,
+        mode: 'no-notebook',
+        error: '未连接 NotebookLM 笔记本：当前没有可用的 notebook id，生成功能尚未接通',
+      };
+    }
+
     // 尝试 Backend API 调用（推荐方式）
     try {
       const result = await this._generateViaBackendAPI(notebookId, contentType, options);
-      if (result && result.success) {
+      // 后端当前**总是**返回 `success:true` + `artifact_id:"mock-<type>-<ts>"` + `mode:"mock"`
+      // （见 local-backend/app/api/notebooklm.py:generate_artifact）。
+      // 所以「HTTP 200 且 success 为真」不等于有产物，还得看它是不是 mock、
+      // 以及到底有没有东西可拿。此前这里只判 `result.success`，于是后端的诚实
+      // 自述（mode:"mock"）在桥接层被洗成了成功。
+      if (result && result.success && result.mode !== 'mock' && (result.artifact_id || result.download_url)) {
         return result;
+      }
+      if (result && result.mode === 'mock') {
+        this._logger.warn('[Bridge] 后端处于 mock 模式：没有真实产物');
       }
     } catch (apiError) {
       this._logger.warn('[Bridge] Backend API generate failed:', apiError);
@@ -554,14 +591,16 @@ ${knowledgeContext}
       this._logger.warn('[Bridge] Studio create MCP failed:', mcpError);
     }
 
-    // Mock 模式
+    // 走到这里说明「后端与 MCP 都没给出真产物」。
+    // 此前这里返回 `success: true` + 假 artifact_id + 一个相对路径的 download_url，
+    // 于是 UI 显示绿勾、点不动任何东西（N205）。现在明确说「不是成功、也没有产物」。
     return {
-      success: true,
-      artifact_id: `mock-${contentType}-${Date.now()}`,
+      success: false,
+      simulated: true,
       content_type: contentType,
       mode: 'mock',
-      message: 'Studio artifact generated in mock mode',
-      download_url: `/api/notebooklm/download/mock-${contentType}-${Date.now()}`
+      error: '演示模式：后端未实现 NotebookLM 真实生成，本次没有产生产物',
+      download_url: null,
     };
   }
 
@@ -607,7 +646,10 @@ ${knowledgeContext}
         success: data.success,
         artifact_id: artifactId,
         content_type: data.content_type || contentType,
-        mode: 'real',
+        // 此处原先写死 `mode: 'real'`，把后端自述的 `mode:"mock"` 直接洗成 real。
+        // 那是本台账里最隐蔽的一处粉饰：上层据此认定「拿到真产物了」。
+        // 现在原样透传，让 mock 就是 mock。
+        mode: data.mode || (artifactId ? 'real' : 'error'),
         message: data.message,
         download_url: artifactId ? await this._getDownloadUrl(artifactId, backendUrl) : null
       };
@@ -629,9 +671,16 @@ ${knowledgeContext}
     const startTime = Date.now();
 
     while (Date.now() - startTime < maxWaitMs) {
+      let stopReason = null;
       try {
         const response = await fetch(`${backendUrl}/api/notebooklm/status/${artifactId}`);
-        if (response.ok) {
+        // 404 **不是**「还没生成好」，是「这个端点不存在」。
+        // 实测后端只有 `/api/notebooklm/notebook/{id}/status`，没有 `status/{artifact_id}`；
+        // 继续轮询只会白等满 maxWaitMs，最后把「端点不存在」报成「生成超时」——
+        // 一句误导性结论，掩盖了「真实生成根本没实现」这个事实。
+        if (response.status === 404) {
+          stopReason = `Artifact status endpoint not implemented (404: /status/${artifactId})`;
+        } else if (response.ok) {
           const data = await response.json();
           if (data.status === 'completed') return;
           if (data.status === 'failed') throw new Error(`Artifact generation failed: ${data.error || 'unknown'}`);
@@ -639,6 +688,7 @@ ${knowledgeContext}
       } catch (e) {
         if (e.message.includes('failed')) throw e;
       }
+      if (stopReason) throw new Error(stopReason);
       await new Promise(resolve => setTimeout(resolve, pollInterval));
     }
     throw new Error('Artifact generation timed out');

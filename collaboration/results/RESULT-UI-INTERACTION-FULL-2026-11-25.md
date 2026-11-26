@@ -580,3 +580,63 @@ style-editor 4 / 12 / 13 / 12                                     = 41
 `preparePage` 的 init script 已经 patched 了 `chrome.runtime.sendMessage`（为了记消息类型）。再加一行：`EXECUTE_PACK` 且 `window.__stubExecute` 已设置时，直接返回那份假回执。于是 `renderOutputs()` 真跑、`lastOutputs` 与 `lastOutputMeta` 真被赋值、复制与导出按钮走的全是生产分支。**唯一假的是「AI 站点那一段」**，而它本来就不在 UI 走查范围里（真跑要登录 + 几十秒，门禁不该依赖它）。
 
 副作用：新状态里有 4 个复制按钮在**默认收起的 `<details>`** 里，`clickable()` 的判据（rect 非 0 / opacity 非 0 / pointer-events 非 none）放行了它们，但 Playwright 拒点 ⇒ 超时 ⇒ 记成 `gap`。那是把**探针的口径差异**说成了**产品缺陷**。改法：枚举时标记 `inClosedDetails`，这一支降级为 `warn` 并写明「要先展开才能点」。`gap` 的定义是「有明确的负面证据」，不满足就不该占这个位置。
+
+## 16. 续：N205「Studio 假成功」的处置（A 诚实化 + C 补判据）
+
+§15 之后有人问了一句：「Studio 做过全量测试吗？」——**没有**。而且查下去发现它比「没测」更糟：它是**假成功**。本节是这次处置的收口，与 §15 的四条缺口并列记在同一个文件里，因为它是同一套判据的同一个盲区结出的果。
+
+### 16.1 事实链（不是推断，是实测）
+
+| # | 环节 | 实测结果 |
+|---|---|---|
+| 1 | UI 发请求 | `req.notebookId === null`（`popup.js` 的 `currentNotebookId` 全仓库从未被赋值） |
+| 2 | 后端收 null | `POST /api/notebooklm/generate` → **422**，`notebook_id: Input should be a valid string` |
+| 3 | bridge 兜底 | catch 只 `logger.warn` 一句，掉进自带 mock 分支 → 返回 **`success: true`** |
+| 4 | UI 渲染 | 绿色 `✓ audio [mock]`，`links: []` —— **零产物、零下载链接** |
+
+`[mock]` 三个字母是唯一线索，而页面没有一句话解释它。即使把 id 修对也没用：后端 `/generate` 当前**永远**返回 `mode:"mock"`（`Real generation requires NotebookLM browser automation`）——整条链路处于演示态，却以成功态呈现。
+
+**为什么三层测试都没抓到**：jsdom 三条 N20 全在验注入面（回执被 stub 成 `success:true`）；走查里 `generate-studio-btn` 在两个状态**都是** `warn / disabled（未点击）`（reseed 回基线是「展开但未勾选」⇒ 按钮恒 disabled ⇒ 永远点不到）；后端集成传的是常量 `NOTEBOOK_ID`，它绿的是「传对 id 时后端是好的」。**两端都测了，接缝没测。**
+
+### 16.2 A：产品代码五处改动
+
+| 位置 | 改了什么 | 为什么 |
+|---|---|---|
+| `bridge.generateArtifact` | 无 notebookId ⇒ `success:false, mode:'no-notebook'`，**一个请求都不打** | 打过去只会把「功能未接通」伪装成「后端偶发失败」 |
+| 同上，mock 兜底 | `success:false, simulated:true, download_url:null` | 「什么都不生成」不许长得像成功 |
+| `_generateViaBackendAPI` | `mode` 由写死 `'real'` 改为**透传** | 后端明明说了 `mode:"mock"`，桥接层改口就是粉饰 |
+| `_waitForArtifactCompletion` | 状态端点 404 ⇒ 立即抛「not implemented」 | 见 16.4 |
+| `popup.displayStudioStatus` | 三态：success `✓` / simulated `!`(warn) / error `✗`，失败与模拟**都把 `error` 写出来** | 此前只显示 `✗ audio`，原因整个丢掉，等于让用户自己猜 |
+| `popup.generateStudioArtifacts` | 无 id ⇒ 前置拦截，写一条 warn 并 return | **刻意不把按钮禁掉**：灰按钮只会让人更困惑，「点了问出为什么」更好 |
+
+### 16.3 C：判据与用例
+
+| 动作 | 内容 |
+|---|---|
+| 新增 `tests/studio-outcome-contract.test.mjs`（11 条） | A1-A6：bridge 每条返回路径上 `success` 的含义（含**照抄后端真实回执**的 A4）；B1-B4：渲染三态；C1：入口「零请求 + 说明白」，且按钮**保持可点** |
+| 走查新增状态 `popup/Studio已勾选` | 展开 + 勾 audio ⇒ 生成按钮 `disabled: false`，**被真点**，判 `ok`（变化=页面文本长度）。这是 §15 记的那个盲区的正面修复 |
+| 既有 N20 三条**改判** | 改为直调渲染器。它们点不出回执了（入口已拦截），而注入面本来就在渲染器里 —— 不装作「点一下 → 渲染」还成立，那是 N96 的同款错误 |
+| 基线收编 | 326 条，理由入 `meta`：新增 11 条全 ok、0 变差；settings / packEditor / styleEditor 三页 `--gate` 均 **PASS** |
+
+真机复验（`.runtime/probe-studio.mjs`，有界面 Chromium + 真实 dist）：点下去 **`req: null`（一条消息都没发）**，状态区是 `artifact-item warn` + 「未连接 NotebookLM 笔记本：当前页面没有可用的 notebook id，生成功能尚未接通，本次没有产生产物」，黄色三行不出界。截图：`.runtime/studio-probe-shots/2-after.png`。
+
+### 16.4 写测试时顺出来的两个附带发现
+
+1. **`mode` 洗白**：`_generateViaBackendAPI` 写死 `mode: 'real'`，把后端诚实自述的 `mode:"mock"` 抹掉。这条不做成用例基本发现不了 —— 它是「后端说了实话、中间层替它撒谎」。
+2. **120 秒空等**：后端根本没有 `/api/notebooklm/status/{artifact_id}` 端点（只有 `/notebook/{id}/status`）。`_waitForArtifactCompletion` 不判 404，会盲轮询满 120s，最后把「端点不存在」报成 **`Artifact generation timed out`** —— 一句误导性结论，正好掩盖「真实生成没实现」。写 A4 时测试进程被挂死，才显形。
+
+### 16.5 必须说清的边界
+
+**Studio 目前在产品里点不出任何回执。** 所以「勾选 → 点生成 → `success===true ⇒ 至少一个 https 下载链接`」这条端到端断言**无法端到端跑**。本轮不假装它跑了，而是把这条不变量拆到接缝两侧各验一次（bridge 侧 A1-A6、渲染侧 B1-B4、入口侧 C1）。
+
+要真正闭环，还缺两件事，都不是「补测试」能解决的：
+
+1. **notebookId 的来源**（选项 A 从当前标签页 URL 解析，与面板文案「请先在那个页面上打开」一致；B 后端自建；C 面板加输入框）；
+2. **后端真实生成**（`/generate` 现在只有 mock 分支，且缺状态端点）。
+
+在那之前，谁写「Studio 已端到端验过」，谁就在重复 N205 的原罪。
+
+### 16.6 台账
+
+- **N205 open**（P2，新增）：标题由「是假成功」改为「曾是假成功……（已诚实化；真实生成仍未接通）」。`where` 记 8 处（含后端行号）、`fix` 分「已做 5 条 / 仍开放 3 条」、`detail` 追加本次处置表与边界。**不 closed 的理由**：接通那两件事没做，功能仍不可用；闭合它等于把「不撒谎」说成「能用」。
+- 台账 205 条 = 190 closed + 4 wontfix + **11 open**。

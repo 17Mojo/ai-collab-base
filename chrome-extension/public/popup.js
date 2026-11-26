@@ -1360,22 +1360,53 @@ function setStudioStatusMessage(text, cls) {
 }
 
 /**
- * 显示 Studio 产物状态
+ * 渲染 Studio 产物回执。
  *
  * N20：artifacts 是 GENERATE_STUDIO_ARTIFACTS 的后端回执，字段
- * （content_type/mode/download_url）不许当 HTML 解析——DOM 构建 + 文本节点。
- * download_url 仅放行 ^https?:// 白名单，javascript: 等伪协议不进 href。
- * @param {object[]} artifacts
+ * （content_type/mode/download_url/error）**不许当 HTML 解析**——DOM 构建 + 文本节点。
+ * `download_url` 仅放行 ^https?:// 白名单，`javascript:` 等伪协议不进 href。
+ *
+ * ## 三态，不是两态（N205）
+ *
+ * 此前只有 `success ? '✓' : '✗'` 两种。问题是 mock 那条路返回了
+ * `success: true` —— 于是「什么都没生成」被渲染成绿色对勾，还带一个
+ * 永远点不动的下载链接（相对路径过不了 `^https?://` 白名单）。
+ *
+ * 现在按**产物是否真的可用**分三档：
+ *   - `success` 且链接合法 → 绿 ✓「下载」可点
+ *   - `simulated`（桥接层明说这次是模拟）→ **黄 !**，不是失败，但必须被看见
+ *   - 其余 → 红 ✗，并**把 `error` 写出来**（此前只显示 content_type，失败原因整个丢掉，
+ *     用户只知道「✗ audio」却不知道为什么）
+ *
+ * ## 为什么链接仍然只认 `^https?://`
+ *
+ * 这条不能放松。`download_url` 来自后端回执，若不限协议，`javascript:` 会直接进 href
+ * （N20 就是这么来的）。mock 那种相对路径本来就不可用，正确的修法是
+ * **不给这个字段**（见 bridge），而不是放宽白名单。
+ *
+ * @param {Array<object>} artifacts
  */
 function displayStudioStatus(artifacts) {
   studioStatusEl.textContent = '';
   for (const a of Array.isArray(artifacts) ? artifacts : []) {
+    const hasDownload =
+      a && a.success === true && typeof a.download_url === 'string' && /^https?:\/\//i.test(a.download_url);
+
+    const kind = a && a.success === true ? 'success' : a && a.simulated ? 'warn' : 'error';
+    const icon = kind === 'success' ? '✓' : kind === 'warn' ? '!' : '✗';
+    const mode = a && a.mode ? ` [${a.mode}]` : '';
+
     const item = document.createElement('div');
-    item.className = `artifact-item ${a.success ? 'success' : 'error'}`;
-    const icon = a.success ? '✓' : '✗';
-    const mode = a.mode ? ` [${a.mode}]` : '';
-    item.appendChild(document.createTextNode(`${icon} ${a.content_type}${mode}`));
-    if (a.success && typeof a.download_url === 'string' && /^https?:\/\//i.test(a.download_url)) {
+    item.className = `artifact-item ${kind}`;
+    item.appendChild(document.createTextNode(`${icon} ${a?.content_type ?? '?'}${mode}`));
+
+    // 失败/模拟都要说清原因。只给一个叉号等于让用户自己猜。
+    const detail = kind === 'success' ? '' : String(a?.error || '').trim();
+    if (detail) {
+      item.appendChild(document.createTextNode(` — ${detail}`));
+    }
+
+    if (hasDownload) {
       item.appendChild(document.createTextNode(' '));
       const link = document.createElement('a');
       link.href = a.download_url;
@@ -1397,6 +1428,24 @@ function displayStudioStatus(artifacts) {
 async function generateStudioArtifacts() {
   const selectedTypes = getSelectedStudioTypes();
   if (selectedTypes.length === 0) return;
+
+  /*
+   * 没有 notebook id 就**不发请求**（N205）。
+   *
+   * 此前会照发：`notebookId: null` → 后端 422 → 桥接层 catch 吞掉 → 回落 mock
+   * → UI 显示绿色 `✓ audio [mock]`。用户以为生成成功，实际零产物、零下载链接。
+   *
+   * 现在在这里就停住并说清原因。为什么不在 `updateGenerateBtnState` 里把按钮
+   * 直接禁掉：那样用户只能看到一个灰按钮，**不知道是为什么**；而这一句提示
+   * 把「未连接笔记本」这个事实摆在眼前。按钮保持可点，是保留「点了能问出为什么」。
+   */
+  if (!currentNotebookId) {
+    setStudioStatusMessage(
+      '未连接 NotebookLM 笔记本：当前页面没有可用的 notebook id，生成功能尚未接通，本次没有产生产物',
+      'warn',
+    );
+    return;
+  }
 
   const focusText = document.getElementById('studio-focus-text').value;
   generateStudioBtn.disabled = true;
