@@ -645,3 +645,76 @@ def get_notebook_info(notebook_id: str) -> dict[str, Any]:
     if not isinstance(info, dict):
         raise NlmStudioError(REASON_BAD_RESPONSE, "notebook get 的输出不是对象", raw=out)
     return info
+
+
+QUERY_TIMEOUT = float(os.getenv("NLM_QUERY_TIMEOUT", "180"))
+
+
+def query_notebook(
+    notebook_id: str,
+    question: str,
+    *,
+    new_conversation: bool = True,
+    timeout: float | None = None,
+) -> dict[str, Any]:
+    """向笔记本提问，取回带引用的真答案。
+
+    为什么要有它
+    ------------
+    `notebooklm.py::query_notebooklm` 此前在一连串失败分支上都会 `return
+    get_mock_knowledge(query)` —— 一份写死的「小红书创作原则」。也就是说：
+    **问什么都答那段话，而 `mode:"mock"` 只有三个字母提示**。上层把它当知识
+    注入 prompt，产出的东西看着有依据、实际是硬编码文案。这与 Studio 那边的
+    「假成功」是同一类病（N205），只是换了个端点（记在 N206）。
+
+    `nlm notebook query` 本身是真能力（实测返回 answer + citations + references
+    的 cited_text），所以这里不需要退化成「诚实失败」，直接把真能力接上。
+
+    Returns:
+        {
+          "answer": str,
+          "question": str,
+          "conversation_id": str,
+          "sources": [source_id, ...],        # 与 answer 里的 [n] 序号一一对应
+          "references": [{source_id, citation_number, cited_text}, ...],
+        }
+    """
+    if not str(question or "").strip():
+        raise NlmStudioError(REASON_INVALID_TYPE, "question 为空")
+
+    args = [
+        "notebook", "query", notebook_id, str(question).strip(),
+        "--json", "--timeout", str(timeout if timeout is not None else QUERY_TIMEOUT),
+    ]
+    if new_conversation:
+        args.append("--new-conversation")
+
+    out = _run(args, timeout=(timeout or QUERY_TIMEOUT) + 30)
+    payload = _extract_json(out)
+    if not isinstance(payload, dict):
+        raise NlmStudioError(REASON_BAD_RESPONSE, "notebook query 的输出不是对象", raw=out)
+
+    answer = payload.get("answer")
+    if not isinstance(answer, str) or not answer.strip():
+        # 有响应但没有答案：不能当成「答案为空」糊过去，那会让上层以为查成功了。
+        raise NlmStudioError(
+            REASON_BAD_RESPONSE,
+            "notebook query 没有返回 answer",
+            raw=out,
+        )
+
+    refs = payload.get("references") or []
+    sources: list[str] = []
+    for ref in refs if isinstance(refs, list) else []:
+        if isinstance(ref, dict) and ref.get("source_id"):
+            sources.append(str(ref["source_id"]))
+    if not sources:
+        sources = [str(s) for s in (payload.get("sources_used") or []) if s]
+
+    return {
+        "answer": answer.strip(),
+        "question": str(payload.get("question") or question),
+        "conversation_id": str(payload.get("conversation_id") or ""),
+        "sources": sources,
+        "references": refs if isinstance(refs, list) else [],
+    }

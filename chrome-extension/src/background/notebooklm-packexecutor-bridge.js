@@ -196,6 +196,18 @@ class NotebookLMPackExecutorBridge {
       if (result && result.response) {
         return result;
       }
+      /*
+       * 后端明确说「没查到」时，**不要继续往下走**。
+       *
+       * 往下走会依次试 MCP（普通扩展里不存在）和本类自己的 mock 分支，最后
+       * 拿到一段写死的「小红书创作原则」—— 说得像知识、实际与这个笔记本无关。
+       * 上层把它当参考资料注入 prompt，产出的东西看着有依据，其实是硬编码文案。
+       * 这与 Studio 那边的「假成功」是同一类病（N205 / N206），
+       * 所以这里直接把后端的诚实结论往上传。
+       */
+      if (result && result.success === false) {
+        return result;
+      }
     } catch (apiError) {
       this._logger.warn('[Bridge] Backend API query failed:', apiError);
     }
@@ -208,11 +220,15 @@ class NotebookLMPackExecutorBridge {
           query: query
         });
 
-        return {
-          response: result.answer || result.response || '',
-          sources: this._extractSources(result.references || []),
-          mode: 'real'
-        };
+        const answer = result.answer || result.response || '';
+        if (answer) {
+          return {
+            success: true,
+            response: answer,
+            sources: this._extractSources(result.references || []),
+            mode: 'real'
+          };
+        }
       }
     } catch (mcpError) {
       this._logger.warn('[Bridge] MCP query failed:', mcpError);
@@ -228,16 +244,23 @@ class NotebookLMPackExecutorBridge {
       this._logger.warn('[Bridge] nlm CLI query failed:', cliError);
     }
 
-    // Mock 模式
-    if (this.notebooklmConfig.fallbackToMock) {
-      return this._getMockKnowledge(topic, context);
-    }
-
+    /*
+     * 走到这里说明真要不到知识。
+     *
+     * `fallbackToMock` 这个配置位仍然被读，但它**不再意味着「编一段给你」**：
+     * 编造的知识一旦被当成参考资料注入 prompt，比没有知识更坏 ——
+     * 没有知识时 prompt 只是缺了这块；有假知识时它会被照着写。
+     * 所以两条路都返回「空的、说得清的失败」，区别只在 reason 措辞。
+     */
     return {
-      error: 'NotebookLM query failed',
+      success: false,
       response: '',
       sources: [],
-      mode: 'error'
+      mode: 'unavailable',
+      reason: this.notebooklmConfig.fallbackToMock ? 'no-knowledge' : 'query-failed',
+      error: this.notebooklmConfig.fallbackToMock
+        ? `没能从笔记本取到知识（topic=${topic || '未指定'}）；本次不注入任何参考资料，以免用编造的原文影响产出`
+        : 'NotebookLM query failed：后端与 MCP 都没有给出答案',
     };
   }
 
@@ -268,10 +291,15 @@ class NotebookLMPackExecutorBridge {
 
       const data = await response.json();
 
+      // 此处原先写死 `mode: 'real'` —— 后端自述 `mode:"mock"` 时会被洗成 real，
+      // 上层据此认定「这是真知识」。现在原样透传。
       return {
+        success: data.success !== false,
         response: data.response || '',
         sources: data.sources || [],
-        mode: 'real',
+        mode: data.mode || 'real',
+        reason: data.reason || '',
+        error: data.error || '',
         notebook_id: data.notebook_id,
         query: data.query
       };
@@ -304,131 +332,23 @@ class NotebookLMPackExecutorBridge {
     return references.map(ref => ref.source_title || ref.title || '未知来源');
   }
 
-  /**
-   * Mock 知识查询（用于测试/fallback）
-   * @param {string} topic - 主题
-   * @param {string} context - 上下文
-   * @returns {Object} - Mock 知识结果
+  /*
+   * 这里曾有一个 `_getMockKnowledge(topic, context)`：一张写死的「小红书创作原则 /
+   * 图片格式 / 避坑指南」表，按 topic 关键字匹配，匹配不上就返回「创作原则」。
+   *
+   * 它被删掉的原因不是「代码不优雅」，而是**它会骗人**：
+   *   - 问任何笔记本、任何问题，都能拿到一段读起来很像知识的文本；
+   *   - `mode:"mock"` 是唯一线索，而 `_enhancePrompt` 不看它 —— 它只判
+   *     `knowledgeContext` 是否非空，非空就拼进 prompt 的「参考知识（必须遵循）」段；
+   *   - 于是模型照着这段与当前笔记本无关的硬编码文本创作，产出看着有依据。
+   *
+   * 这与 Studio 那边的「绿勾但零产物」是同一类病（N205），只是这条更隐蔽：
+   * 它至少产出了文本，只是那文本是假的。
+   *
+   * 现在要不到知识就返回空 + 说清原因（见 `_queryKnowledge` 末尾），
+   * `_enhancePrompt` 在 context 为空时直接返回 systemPrompt —— 少一块参考，
+   * 而不是多一块假的。
    */
-  _getMockKnowledge(topic, context) {
-    // 小红书创作规范 Mock 数据
-    const mockKnowledgeBase = {
-      '创作原则': {
-        response: `
-## 小红书知识型内容创作原则
-
-1. **先给结论，再解释原因**
-   - 开头必须是明确观点或反常识判断
-   - 避免铺垫、背景介绍、学术定义
-
-2. **讲人话，不讲术语**
-   - 能不用专业名词就不用，必须用时一句话翻译
-   - 多用生活类比、工作场景、真实体验
-
-3. **场景化表达**
-   - 每条内容包含至少1个具体场景
-   - 明确：谁 + 在做什么 + 为什么用到它
-
-4. **小红书友好结构**
-   - 一句话结论 / 反直觉观点
-   - 2-4个短段落解释（每段只讲1点）
-   - 一个真实例子或对比
-   - 一个避坑点 / 行内经验
-
-5. **主动标注边界**
-   - 允许说"目前还不成熟"
-   - 明确什么人适合、什么人不适合
-   - 不做"万能工具"叙事
-
-6. **结尾给可带走的东西**
-   - 一个判断标准
-   - 一个简单框架
-   - 一个可立即尝试的小动作
-`,
-        sources: ['小红书知识型博主创作指南.md', '小红书内容规范.md']
-      },
-      '图片格式': {
-        response: `
-## 小红书图片格式规范
-
-1. **基础参数**
-   - 比例：3:4 竖版（最佳）
-   - 分辨率：1080×1440px
-   - 数量：3-6张
-   - 格式：PNG/JPG，单张 ≤ 20MB
-
-2. **封面图要求**
-   - 超大标题（占画面1/3以上）
-   - 字号：80-120px
-   - 高对比度（黑底白字/黄底黑字）
-   - 一句话核心观点
-
-3. **内容图要求**
-   - 每张图只讲1个点
-   - 文字占比 ≤ 40%
-   - 字号：标题60-80px，正文40-50px
-   - 序号提示（如2/5）
-
-4. **配色规范**
-   - 主色调：黑白灰 + 1个高亮色
-   - 禁止超过4种颜色
-   - 禁止低对比度
-
-5. **字体规范**
-   - 推荐：思源黑体、阿里巴巴普惠体、苹方
-   - 禁止：花体、艺术字、过细字体
-`,
-        sources: ['小红书图片格式规范.md', '小红书视觉指南.md']
-      },
-      '避坑指南': {
-        response: `
-## 小红书创作避坑指南
-
-❌ **禁止事项**:
-- 标题党但内容空
-- 过度乐观或恐吓式表达
-- 把复杂问题一句话"神化解决"
-- 明显的割韭菜话术
-- 虚假宣传或夸大功效
-
-⚠️ **常见错误**:
-- 开头铺垫太多，读者3秒内不知道值不值得看
-- 使用太多专业术语，普通人看不懂
-- 没有具体场景，泛泛而谈
-- 没有标注边界，读者不知道适不适合自己
-- 结尾没有可带走的东西，看完就忘
-
-✅ **正确做法**:
-- 3秒内让读者知道核心观点
-- 用生活类比解释复杂概念
-- 至少1个具体使用场景
-- 明确适用人群和不适用人群
-- 结尾给判断标准或小动作
-`,
-        sources: ['小红书避坑指南.md', '内容合规规范.md']
-      }
-    };
-
-    // 查找匹配的知识
-    const knowledgeKey = Object.keys(mockKnowledgeBase).find(key =>
-      context.includes(key) || topic.toLowerCase().includes(key.toLowerCase())
-    );
-
-    if (knowledgeKey) {
-      return {
-        response: mockKnowledgeBase[knowledgeKey].response,
-        sources: mockKnowledgeBase[knowledgeKey].sources,
-        mode: 'mock'
-      };
-    }
-
-    // 默认返回创作原则
-    return {
-      response: mockKnowledgeBase['创作原则'].response,
-      sources: mockKnowledgeBase['创作原则'].sources,
-      mode: 'mock'
-    };
-  }
 
   /**
    * 增强 Prompt

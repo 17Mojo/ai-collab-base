@@ -192,6 +192,24 @@ class TestBridgeRealCall:
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+def _code_only(src: str) -> str:
+    """剥掉注释与字符串字面量（含 docstring），只留可执行代码的 token 串
+
+    静态闸用它区分「注释里提到某标识符」与「代码里真的用它」。裸子串或行首
+    正则都做不到这件事：前者会把解释历史的注释判成回退，后者漏掉
+    `foo = get_mock_knowledge(x)` 这种写法。
+    """
+    import io
+    import tokenize
+
+    kept = [
+        tok.string
+        for tok in tokenize.generate_tokens(io.StringIO(src).readline)
+        if tok.type not in (tokenize.COMMENT, tokenize.STRING)
+    ]
+    return " ".join(kept)
+
+
 def _import_router():
     """导入本仓的 notebooklm 路由模块。
 
@@ -398,6 +416,114 @@ class TestStudioEndpointContract:
         assert body["found"] is False
         assert body["status"] == "unavailable"
         assert body["reason"] == "network-error"
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# D2. `/query` 的契约（N206 第 2 条）
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# 与 Studio 同类的第二个出口：`query_notebooklm` 此前在**每一条**失败分支上都
+# `return get_mock_knowledge(query)` —— 一张写死的「小红书创作原则」表，问什么都
+# 答它，而 `mode:"mock"` 是唯一线索。上层把它当知识注入 prompt，产出看着有依据。
+#
+# 这一组钉的是「拿不到就说拿不到」：`success:false` + 空 `response` + `reason`。
+
+
+class TestQueryEndpointContract:
+    """`/query` `/batch-query` 不许用编造的原文冒充知识"""
+
+    def test_query_success_is_real_answer(self, api, monkeypatch):
+        client, mod = api
+        monkeypatch.setattr(
+            mod.nlm_studio,
+            "query_notebook",
+            lambda nb, q, **k: {
+                "answer": "三大组件是 Chrome Extension、Local Backend、NotebookLM [1]。",
+                "question": q,
+                "conversation_id": "conv-1",
+                "sources": ["7768d66f-c678-4e32-8d17-5d9e1f2e8510"],
+                "references": [],
+            },
+        )
+
+        body = client.post(
+            "/api/notebooklm/query",
+            json={"notebook_id": "nb-1", "query": "有哪三大组件"},
+        ).json()
+
+        assert body["success"] is True
+        assert body["mode"] == "real", "真答案不许被标成 mock"
+        assert body["response"].startswith("三大组件")
+        assert body["sources"] == ["7768d66f-c678-4e32-8d17-5d9e1f2e8510"]
+        assert body["conversation_id"] == "conv-1"
+
+    def test_query_failure_has_no_fabricated_answer(self, api, monkeypatch):
+        client, mod = api
+
+        def boom(nb, q, **k):
+            raise mod.nlm_studio.NlmStudioError(mod.nlm_studio.REASON_NOT_AUTHENTICATED, "cookie 过期")
+
+        monkeypatch.setattr(mod.nlm_studio, "query_notebook", boom)
+
+        r = client.post("/api/notebooklm/query", json={"notebook_id": "nb-1", "query": "随便问问"})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["success"] is False
+        assert body["mode"] == "unavailable"
+        assert body["response"] == "", "查不到就必须是空，不许填一段写死的文本"
+        assert body["reason"] == "not-authenticated"
+        # 旧实现在这里会返回「小红书知识型内容创作原则」
+        assert "小红书" not in body["response"]
+        assert "小红书" not in body["error"]
+
+    def test_batch_query_reports_per_item_outcome(self, api, monkeypatch):
+        """一条成功一条失败时，两条各自表态 —— 不许整批看起来都成功"""
+        client, mod = api
+        calls = {"n": 0}
+
+        def flaky(nb, q, **k):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return {"answer": "真答案", "question": q, "conversation_id": "", "sources": [], "references": []}
+            raise mod.nlm_studio.NlmStudioError(mod.nlm_studio.REASON_CLI_FAILED, "boom")
+
+        monkeypatch.setattr(mod.nlm_studio, "query_notebook", flaky)
+
+        items = client.post(
+            "/api/notebooklm/batch-query",
+            json=[
+                {"notebook_id": "nb-1", "query": "q1"},
+                {"notebook_id": "nb-1", "query": "q2"},
+            ],
+        ).json()
+
+        assert [i["success"] for i in items] == [True, False]
+        assert items[0]["response"] == "真答案"
+        assert items[1]["response"] == ""
+        assert items[1]["reason"] == "cli-failed"
+
+    def test_no_hardcoded_knowledge_remains_in_source(self):
+        """静态守卫：`get_mock_knowledge` 不许再被任何路径自动调用
+
+        这条是回归闸。修好行为之后，最容易发生的回退是「某个分支又加一句
+        `return get_mock_knowledge(...)`」。
+
+        判据不能用裸子串，也不能用行首正则：
+        - 裸子串会把模块 docstring 里那句「每一条失败分支都
+          `return get_mock_knowledge(query)`」判成回退 —— 闸不该要求后来者
+          删掉对历史的解释；
+        - 行首正则漏 `foo = get_mock_knowledge(x)` 这类写法（`=` 不在行首）。
+
+        所以先用 `tokenize` 把注释与字符串字面量整体剥掉，再在**剩下的可执行
+        代码**里查标识符。这样「提到」与「真的用」被结构性地分开了，与书写
+        姿势无关。
+        """
+        path = REPO_ROOT / "local-backend" / "app" / "api" / "notebooklm.py"
+        src = path.read_text(encoding="utf-8")
+        assert "get_mock_knowledge" not in _code_only(src), (
+            "get_mock_knowledge 又出现在可执行代码里 —— "
+            "拿不到知识就该诚实失败，不许拿硬编码顶替"
+        )
 
 
 # ─────────────────────────────────────────────────────────────────────────────

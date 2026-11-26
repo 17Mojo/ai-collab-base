@@ -875,3 +875,146 @@ nlm notebook get <id> → "url": "https://notebook.google.com/notebook/<id>"
 所以**「从 popup 点击到产物落盘」这条最完整的链路，没有一次跑通**。它是由三段各自验证拼起来的：nlm 层（本文件 18.9）、后端端点层（TestClient 打真 nlm）、桥接层（16 条契约测试）。这个差别写在 N206 里，否则下一个人会把「各段都绿」读成「端到端跑过」。
 
 N206 另外记了两条覆盖缺口：`/query` 仍会在失败时静默回落到 mock（与 N205 同类的病，换个端点）；走查里 `generate-studio-btn` 在基线态恒 disabled ⇒ 从未被真点，产物列表也不在任何走查状态里。
+
+## 19. 续：N206 的两条残余（`/query` 假知识 + 走查的产物列表盲区）
+
+N206 记了三条。这一轮收了第 2、3 条，第 1 条（activeTab 授权后读 URL）**依然无法在代码里修**，仍开放。
+
+### 19.1 第 2 条：`/query` 不是"少了一块知识"，是"给了一块假知识"
+
+N205 修的是「绿勾 + 零产物」。`/query` 那条更隐蔽：**它至少产出了文本**。
+
+`query_notebooklm()` 的每一条失败分支都是 `return get_mock_knowledge(query)` —— 一份写死的「小红书创作原则」，问什么都答它，唯一的线索是返回值里 `mode:"mock"`。而消费端 `_enhancePrompt` 只判 `knowledgeContext` 非空就往 prompt 里拼一段「参考知识（必须遵循）」。
+
+于是链路变成：**笔记本里没有相关内容 → 拿到一段与本次任务无关的硬编码文本 → 模型照着它创作 → 产出看起来有依据**。
+
+| 状态 | prompt 里多出来的东西 | 后果 |
+|---|---|---|
+| 没有知识 | 什么都没有 | 模型按自己的常识写，最多是泛 |
+| 假知识（原状） | 一段"必须遵循"的假原文 | 模型**被要求**照假内容写 |
+
+「没有」比「假的」好。所以修法不是退化成"诚实失败"，而是**把真能力接上**：`nlm notebook query` 本来就能用。
+
+```
+nlm notebook query <nb> "<question>" --json --new-conversation --timeout 180
+→ {answer, question, conversation_id, sources_used[], citations{1:uuid,...},
+   references[{source_id, citation_number, cited_text}]}
+```
+
+实测返回的是真答案（含 `[1]` 引用序号）+ 9 条 references，每条带 `cited_text`。所以不必降级。
+
+### 19.2 改了什么
+
+| 文件 | 改动 |
+|---|---|
+| `local-backend/app/core/nlm_studio.py` | 新增 `query_notebook()`（约 70 行）：`--json` 解析、`answer` 缺失即 `bad-response`、`sources` 取 `references[].source_id`（退化用 `sources_used`）、新增 `NLM_QUERY_TIMEOUT`(180) |
+| `local-backend/app/api/notebooklm.py` | `query_notebooklm()` 整体重写（5295→1537 字节）；**删除 `get_mock_knowledge` 整个函数**；`QueryResponse` 增 `success`/`reason`/`error`/`conversation_id`；`/query` 与 `/batch-query` 都透传 |
+| bridge `_queryKnowledge` | 后端说 `success:false` 就**原样上递**（原来会落到自己的 mock 分支）；**删除 `_getMockKnowledge`（约 120 行）** |
+| bridge `_queryViaBackendAPI` | `mode` 改透传（原来写死 `'real'`，把后端的 `mode:"mock"` 洗掉 —— 与 N205 同一手法第二次出现） |
+| bridge `fallbackToMock` 分支 | 配置位仍被读，但**两条路都不编内容**：返回空 `response` + `mode:"unavailable"`，区别只在 reason 措辞 |
+
+`fallbackToMock` 这个名字现在名不副实（它不再 fallback 到 mock）。**没改名的理由**：README 与用户设置里都是这个名字，改名会让已存的配置静默失效；注释里写清了语义已经变成「失败时是说清原因、还是只说 query-failed」。
+
+### 19.3 判据必须落在最终 prompt 上，不是返回值上
+
+「返回值不是空的」不足以证明没编 —— 编出来的也是非空。所以契约测试有两条直接断言 prompt：
+
+* 拿不到知识 ⇒ `ctx.enhancedPrompt === "原始系统提示词"`、不含「参考知识」、`input.knowledge_context === ""`、`sources` 为空；
+* 拿到真答案 ⇒ 才出现「参考知识」段，且内容来自答案。
+
+这也解释了为什么删函数之外还要加一条**静态回归闸**：修好之后最容易的回退是"某个分支又加一句 `return get_mock_knowledge(...)`"。
+
+### 19.4 那道具名闸自己先失败了 —— 判据不该是字符串
+
+第一版写的是子串断言：
+
+```python
+assert "return get_mock_knowledge(" not in src
+assert "def get_mock_knowledge(" not in src
+```
+
+它红了。原因很直白：模块 docstring 里为了说明历史，保留了那句「每一条失败分支都 `return get_mock_knowledge(query)`」——**闸把"解释这段历史"判成了"又把假知识请回来了"**。
+
+改成行首正则之后仍不成立：
+
+| 写法 | 行首正则 | 应判 |
+|---|---|---|
+| 注释里的历史说明 | ALLOW | ALLOW ✓ |
+| `return get_mock_knowledge(x)` | BLOCK | BLOCK ✓ |
+| `foo = get_mock_knowledge(x)` | **ALLOW** | BLOCK ✗ |
+| 重新定义 | BLOCK | BLOCK ✓ |
+| 缩进后 `return` | BLOCK | BLOCK ✓ |
+
+`=` 不在行首，所以赋值写法整个漏掉。**判据要落在语法上，不能落在书写姿势上。** 最终方案是 `tokenize` 剥掉 `COMMENT` / `STRING` 两类 token，再在剩下的可执行代码里查标识符 —— "提到"与"真的用"被结构性地分开，与怎么对齐无关。六种写法逐一验过（含作为参数传递 `map(get_mock_knowledge, xs)`）。
+
+### 19.5 第 3 条：产物列表第一次进入真机证据
+
+上一轮加了 `popup/Studio已勾选`，解决了"按钮恒 disabled 所以从不被点"。但**点下去仍然走不到产物列表**：
+
+`generateStudioArtifacts()` 第一件事是 `resolveNotebookContext()` → `chrome.tabs.query({active:true})` 读当前标签页 URL。走查里 popup 是直接 `goto` 打开的扩展页面，当前标签页就是它自己（`chrome-extension://.../popup.html`）⇒ 永远解析不出笔记本 ⇒ 早退成「无法生成：…」。
+
+所以 `#studio-status` 的 `.artifact-item` **在真机状态里一次也没渲染过**。唯一覆盖到的分支是那条错误提示。
+
+新增状态 `popup/Studio有产物`：桩两件，不桩第三件。
+
+| 桩什么 | 为什么 |
+|---|---|
+| `window.__stubTabUrl` | 走查环境里没有真的 NotebookLM 标签页 |
+| `window.__stubStudio`（`GENERATE_STUDIO_ARTIFACTS` 回执） | 真跑 2~4 分钟且消耗配额，门禁不该依赖它 |
+| **`displayStudioStatus()` 不桩** | 三态判色、`^https?://` 白名单、失败时把 `error` 写出来 —— 这些正是要测的东西 |
+
+回执特意给三种形态，一次渲染同时验三分支：
+
+| 回执 | 期望渲染 | 实测 |
+|---|---|---|
+| audio：`success:true` + 合法 https | 绿 ✓ + 「下载」 | ✓ |
+| video：`mode:'pending'` | 黄 ! + 「生成完成后可下载」 | ✓ |
+| slides：`success:false` + error | 红 ✗ + error 原文 | ✓ |
+
+走查结果：
+
+```
+[state] popup/Studio有产物 → 13 个元素
+  ✓ generate-studio-btn — · 变化：…
+  ✓ 下载 — · 变化：…
+  ✓ 生成完成后可下载 — · 变化：…
+[diff] 对比基线：新增 13 · 消失 0 · 变差 0 · 变好 0
+[summary] 状态 20 个 · 元素条目 339 个（唯一选择器 118）
+[summary] ok=329 warn=22 blind=0 gap=0
+```
+
+「下载」与「生成完成后可下载」这两条**只在 pending 与 success 同时出现时才存在**（它们是链接的文案，不是固定控件）—— 所以它们被判 ok，本身就是"三分支都渲染到了"的证据。
+
+### 19.6 一条流程上的事实：收编基线不必重跑
+
+`planBaselineUpdate()` 是纯函数，只吃 `(current, previous, diff, request)`。既然走查已经把 `result.json` 写出来了，"收编"这一步不需要再碰浏览器。所以这轮写了个一次性脚本从 `result.json` 套用，判据、是否需要 `--reason`、`JSON.stringify(x, null, 1)` 的写法与走查里那段逐字一致 —— 否则就成了"另一份基线"。
+
+省下的是 13 分钟，不是判据。
+
+### 19.7 验证
+
+| 项 | 结果 |
+|---|---|
+| `npm test` | **1290 / 1290**（受跟踪 110 / 运行 111 / 未跟踪 1 —— 那 1 个是本轮新增的 `knowledge-query-contract.test.mjs`，提交后归零） |
+| `knowledge-query-contract` | **8 / 8**（新增；Q1–Q6 验 bridge 不编，R1–R2 验最终 prompt） |
+| `tests/integration/test_studio_integration.py` | **23 passed / 1 skipped**（新增 D2 段 4 条：真答案 / 失败无编造 / batch 逐条成败 / 静态回归闸） |
+| 全量走查 | 20 状态 · 339 条 · ok=329 warn=22 blind=0 **gap=0** |
+| `ruff check` | 干净 |
+
+端到端两条路都真打过：
+
+```
+真笔记本  → 200 · success=True · mode=real · sources=1
+            「AI 协作系统的三大核心组件为：… Chrome Extension、Local Backend（FastAPI 本地后端），
+             以及… NotebookLM [1]。」
+假笔记本  → 200 · success=False · mode=unavailable · reason=cli-failed · response=""
+            error: Query failed: API error (code 5): NOT_FOUND
+```
+
+### 19.8 仍然开着的一条（N206 #1）
+
+`chrome.action.openPopup()` 在本机不抛错也不弹出（`context.pages()` 无新页，`osascript` 也认不到 Playwright 的 Chromium），所以「用户点扩展图标 → activeTab 授权 → `tabs.query` 拿到真 URL」这一段**只有静态推理，没有真机证据**。
+
+这一条**代码修不了**，只能二选一：人工在真浏览器里点一次图标、把 `#studio-notebook-hint` 的文案存档；或给 `host_permissions` 加一条窄的 `https://notebook.google.com/*`（只读 URL、不注入），代价是 `tests/external-user-path.test.mjs` 的「两份清单一致」要新增一个已说明的例外。
+
+本轮**没有**替它做决定 —— 换权限方案是一个产品取舍，不该夹在修 bug 里顺手改掉。

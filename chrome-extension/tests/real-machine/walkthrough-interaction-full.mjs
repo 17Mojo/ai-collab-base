@@ -363,6 +363,41 @@ async function preparePage(page) {
      * 这边短路它是为了**不必真的外发也能走到「有产出」这个界面状态**。
      */
     window.__stubExecute = null;
+    /**
+     * `GENERATE_STUDIO_ARTIFACTS` 的桩回执 + 当前标签页 URL 的桩（默认 null = 不短路）。
+     *
+     * ## 为什么这两个必须一起桩（台账 N206 #3）
+     *
+     * `popup/Studio已勾选` 让 `#generate-studio-btn` 真的可点了，但点下去**还是不会**
+     * 走到产物列表：`generateStudioArtifacts()` 第一件事是 `resolveNotebookContext()`
+     * 去 `chrome.tabs.query({active:true})` 读当前标签页 URL，解析不出笔记本 id 就
+     * `setStudioStatusMessage('无法生成：…')` 之后 return。
+     *
+     * 走查里 popup 是直接 `goto` 打开的扩展页面，当前标签页就是它自己
+     * （`chrome-extension://.../popup.html`）—— 永远解析不出笔记本。
+     * 于是 `#studio-status` 的**产物列表在真机状态里一次也没出现过**：
+     * 唯一覆盖到的分支是「认不出笔记本」那条错误提示。
+     *
+     * 这与 N205「绿勾但零产物」是同一个盲区的两面：那边是「假成功没人抓」，
+     * 这边是「成功的样子从来没被渲染过」。桩掉 URL + 回执之后，
+     * `displayStudioStatus()` 整个函数（三态判色、白名单 href、error 文案）
+     * 走的都是生产分支，假的只有「NotebookLM 那一段生成」——
+     * 那段真跑要 2~4 分钟并消耗配额，门禁不该依赖它。
+     */
+    window.__stubStudio = null;
+    window.__stubTabUrl = null;
+    try {
+      const tabs = chrome.tabs;
+      const origQuery = tabs.query.bind(tabs);
+      tabs.query = function (q, ...rest) {
+        if (window.__stubTabUrl) {
+          return Promise.resolve([{ id: 1, active: true, url: window.__stubTabUrl }]);
+        }
+        return origQuery(q, ...rest);
+      };
+    } catch {
+      /* 补丁打不上时 __stubTabUrl 保持无效，reach 里的断言会因此变红而不是假绿 */
+    }
     try {
       const rt = chrome.runtime;
       const orig = rt.sendMessage.bind(rt);
@@ -376,6 +411,9 @@ async function preparePage(page) {
         }
         if (t === "EXECUTE_PACK" && window.__stubExecute) {
           return Promise.resolve(window.__stubExecute);
+        }
+        if (t === "GENERATE_STUDIO_ARTIFACTS" && window.__stubStudio) {
+          return Promise.resolve(window.__stubStudio);
         }
         return orig(...a);
       };
@@ -712,6 +750,64 @@ const STATES = {
         await p.waitForTimeout(300);
         await p.locator("#studio-audio").click({ timeout: 2500 }).catch(() => {});
         await p.waitForTimeout(300);
+      },
+    },
+    {
+      /*
+       * 「Studio 有产物」界面态 —— 2026-11-26 新增（台账 N206 #3）。
+       *
+       * `popup/Studio已勾选` 只解决「按钮可点」，点下去仍然走不到产物列表：
+       * `generateStudioArtifacts()` 先 `resolveNotebookContext()` 读当前标签页 URL，
+       * 而走查里 popup 自己就是当前标签页（`chrome-extension://.../popup.html`）
+       * ⇒ 永远解析不出笔记本 ⇒ 早退成「无法生成：…」。
+       * 于是 `#studio-status` 的 `.artifact-item` **在真机状态里一次也没渲染过**，
+       * 而它正是 N205「绿勾但零产物」那个 bug 的现场。
+       *
+       * 桩两件、不桩第三件：URL（本机没有真的 NotebookLM 标签页）、
+       * GENERATE_STUDIO_ARTIFACTS 回执（真跑 2~4 分钟且消耗配额）；
+       * `displayStudioStatus()` 本身**不桩** —— 三态判色、`^https?://` 白名单、
+       * 失败时把 error 写出来，这些全走生产分支，正是要测的东西。
+       *
+       * 回执特意给三条不同形态，一处渲染就能同时验到三分支：
+       *   - audio：`success:true` + 合法 https 链接 → 绿 ✓ + 可点「下载」
+       *   - video：`mode:'pending'` → 黄 ! + 「生成完成后可下载」
+       *   - slides：`success:false` → 红 ✗ + 把 error 原文带出来
+       */
+      name: "popup/Studio有产物",
+      expect: "#studio-status .artifact-item",
+      reach: async (p) => {
+        await p.locator("#studio-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(300);
+        await p.locator("#studio-audio").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(200);
+        await p.evaluate(() => {
+          window.__stubTabUrl = "https://notebooklm.google.com/notebook/aaaaaaaa-1111-2222-3333-444444444444";
+          window.__stubStudio = {
+            success: true,
+            artifacts: [
+              {
+                content_type: "audio",
+                success: true,
+                mode: "real",
+                download_url: "https://example.invalid/stub-audio.m4a",
+              },
+              {
+                content_type: "video",
+                success: false,
+                mode: "pending",
+                download_url: "https://example.invalid/stub-video.mp4",
+              },
+              {
+                content_type: "slides",
+                success: false,
+                mode: "unavailable",
+                error: "NotebookLM 侧生成失败：quota exhausted",
+              },
+            ],
+          };
+        });
+        await p.locator("#generate-studio-btn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(900);
       },
     },
     {

@@ -1,12 +1,22 @@
 """
 NotebookLM API Router
 NotebookLM 知识查询集成
+
+## 两个端点都走 `nlm` CLI，都不再有「假数据」这一档
+
+2026-11-26 之前这里有两处「不报错的假成功」：
+
+- `/generate`：恒回 `success:true` + `artifact_id:"mock-<type>-<ts>"` + `mode:"mock"`；
+- `/query`：每一条失败分支都 `return get_mock_knowledge(query)` —— 一份写死的
+  「小红书创作原则」，问什么都答它，而调用方只看得到 `mode:"mock"`。
+
+两者是同一类病：**产出看起来有依据，实际是硬编码**。现在都换成真调用
+（`nlm studio` / `nlm notebook query`），失败就带 reason 说清为什么。
 """
 
 import asyncio
 import os
 import time
-from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
@@ -16,17 +26,8 @@ from app.core import nlm_studio
 
 router = APIRouter()
 
-# NotebookLM 配置
+# 默认笔记本（调用方不传 notebook_id 时用它）
 NOTEBOOK_ID = os.getenv("NOTEBOOKLM_NOTEBOOK_ID", "d2b04caa-257a-4aad-82b0-f58c28e0dad5")
-
-# NotebookLM Skill 路径
-SKILL_DIR = Path.home() / ".claude" / "skills" / "notebooklm"
-SCRIPTS_DIR = SKILL_DIR / "scripts"
-RUN_WRAPPER = SCRIPTS_DIR / "run.py"
-ASK_QUESTION_SCRIPT = SCRIPTS_DIR / "ask_question.py"
-
-# 默认 Notebook URL
-DEFAULT_NOTEBOOK_URL = f"https://notebooklm.google.com/notebook/{NOTEBOOK_ID}"
 
 
 class QueryRequest(BaseModel):
@@ -38,13 +39,27 @@ class QueryRequest(BaseModel):
 
 
 class QueryResponse(BaseModel):
-    """知识查询响应"""
+    """知识查询响应
+
+    ## 为什么要多一个 `success`
+
+    此前只有 `response` / `mode`，于是「查到了」和「没查到、给你一段写死的
+    fallback」在结构上无法区分 —— 调用方只能拿 `mode == "mock"` 三个字母去猜，
+    而猜错的代价是把假知识当真知识注入 prompt。
+
+    `success=True` 现在意味着「这段答案是从这个笔记本里真问出来的」。
+    失败时 `response` 为空 + `reason` 说明原因，**不再有「假答案」这一档**。
+    """
 
     response: str
     sources: list[str] = []
-    mode: str = "real"
+    mode: str = "real"  # real | unavailable
     notebook_id: str
     query: str
+    success: bool = True
+    reason: str = ""
+    error: str = ""
+    conversation_id: str = ""
 
 
 class GenerateArtifactRequest(BaseModel):
@@ -94,247 +109,61 @@ class GenerateArtifactResponse(BaseModel):
 
 
 async def query_notebooklm(notebook_id: str, query: str) -> dict:
-    """
-    通过 NotebookLM Skill 查询 NotebookLM
+    """向笔记本提问（真实，走 `nlm notebook query`）
 
-    Args:
-        notebook_id: Notebook ID
-        query: 查询问题
+    ## 为什么重写
+
+    此前这个函数在**每一条**失败分支上都 `return get_mock_knowledge(query)` ——
+    一份写死的「小红书创作原则」。也就是说：问什么都答同一段话，而调用方只看
+    得到 `mode:"mock"` 三个字母。上层把它当真实知识注入 prompt，产出的东西
+    看着有依据、实际是硬编码文案。这与 Studio 那轮的「假成功」是同一类病
+    （N205），只是换了个端点（记在 N206）。
+
+    现在不再有「假知识」这一档：要么拿到真答案，要么返回可读的失败原因。
 
     Returns:
-        dict: 查询结果
+        dict: 成功 {success:True, response, sources, mode:"real", ...}
+              失败 {success:False, response:"", sources:[], mode:"unavailable",
+                    reason, error}
     """
     try:
-        # 构建 Notebook URL
-        notebook_url = f"https://notebooklm.google.com/notebook/{notebook_id}"
+        result = await asyncio.to_thread(nlm_studio.query_notebook, notebook_id, query)
+    except nlm_studio.NlmStudioError as exc:
+        return {
+            "success": False,
+            "response": "",
+            "sources": [],
+            "mode": "unavailable",
+            "reason": exc.code,
+            "error": str(exc),
+        }
+    except Exception as exc:  # noqa: BLE001 - 未预期异常也要说清，而不是伪装成查到了
+        return {
+            "success": False,
+            "response": "",
+            "sources": [],
+            "mode": "unavailable",
+            "reason": nlm_studio.REASON_CLI_FAILED,
+            "error": str(exc),
+        }
 
-        # 使用 NotebookLM Skill 的 run.py wrapper
-        if RUN_WRAPPER.exists() and ASK_QUESTION_SCRIPT.exists():
-            # 构建命令
-            cmd = [
-                "python",
-                str(RUN_WRAPPER),
-                str(ASK_QUESTION_SCRIPT.name),
-                "--question",
-                query,
-                "--notebook-url",
-                notebook_url,
-            ]
-
-            # 执行命令（使用 asyncio）
-            process = await asyncio.create_subprocess_exec(
-                *cmd,
-                cwd=str(SCRIPTS_DIR),
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-            )
-
-            stdout, stderr = await process.communicate()
-
-            if process.returncode != 0:
-                error_msg = stderr.decode() if stderr else "Unknown error"
-                # 如果认证失败，返回 Mock 数据
-                if "Not authenticated" in error_msg or "authentication" in error_msg.lower():
-                    return {
-                        "response": "",
-                        "sources": [],
-                        "mode": "auth_required",
-                        "error": "NotebookLM authentication required",
-                    }
-                # 网络错误，返回 Mock fallback
-                if "ERR_CONNECTION" in error_msg or "network" in error_msg.lower():
-                    return get_mock_knowledge(query)
-
-            # 解析输出
-            output = stdout.decode()
-
-            # 移除 Follow-up reminder
-            if "EXTREMELY IMPORTANT: Is that ALL" in output:
-                output = output.split("EXTREMELY IMPORTANT: Is that ALL")[0].strip()
-
-            # 提取回答和来源
-            response_text = output
-            sources = []
-
-            # 尝试解析来源（如果输出包含来源信息）
-            if "Sources:" in output or "来源:" in output:
-                parts = output.split("Sources:") if "Sources:" in output else output.split("来源:")
-                response_text = parts[0].strip()
-                if len(parts) > 1:
-                    sources_text = parts[1].strip()
-                    sources = [s.strip() for s in sources_text.split("\n") if s.strip() and s.strip() != "None"]
-
-            return {"response": response_text, "sources": sources, "mode": "real"}
-
-        else:
-            # Skill scripts not found, return mock
-            return get_mock_knowledge(query)
-
-    except FileNotFoundError:
-        # Return mock data fallback
-        return get_mock_knowledge(query)
-    except Exception:
-        # Network or other errors, return mock fallback
-        return get_mock_knowledge(query)
-
-
-def get_mock_knowledge(query: str) -> dict:
-    """
-    获取 Mock 知识数据（用于 fallback）
-
-    Args:
-        query: 查询问题
-
-    Returns:
-        dict: Mock 知识结果
-    """
-    # 小红书创作规范 Mock 数据
-    mock_knowledge = {
-        "创作原则": {
-            "response": """
-## 小红书知识型内容创作原则
-
-1. **先给结论，再解释原因**
-   - 开头必须是明确观点或反常识判断
-   - 避免铺垫、背景介绍、学术定义
-
-2. **讲人话，不讲术语**
-   - 能不用专业名词就不用，必须用时一句话翻译
-   - 多用生活类比、工作场景、真实体验
-
-3. **场景化表达**
-   - 每条内容包含至少1个具体场景
-   - 明确：谁 + 在做什么 + 为什么用到它
-
-4. **小红书友好结构**
-   - 一句话结论 / 反直觉观点
-   - 2-4个短段落解释（每段只讲1点）
-   - 一个真实例子或对比
-   - 一个避坑点 / 行内经验
-
-5. **主动标注边界**
-   - 允许说"目前还不成熟"
-   - 明确什么人适合、什么人不适合
-   - 不做"万能工具"叙事
-
-6. **结尾给可带走的东西**
-   - 一个判断标准
-   - 一个简单框架
-   - 一个可立即尝试的小动作
-""",
-            "sources": ["小红书知识型博主创作指南.md", "小红书内容规范.md"],
-        },
-        "图片格式": {
-            "response": """
-## 小红书图片格式规范
-
-1. **基础参数**
-   - 比例：3:4 竖版（最佳）
-   - 分辨率：1080×1440px
-   - 数量：3-6张
-   - 格式：PNG/JPG，单张 ≤ 20MB
-
-2. **封面图要求**
-   - 超大标题（占画面1/3以上）
-   - 字号：80-120px
-   - 高对比度（黑底白字/黄底黑字）
-   - 一句话核心观点
-
-3. **内容图要求**
-   - 每张图只讲1个点
-   - 文字占比 ≤ 40%
-   - 字号：标题60-80px，正文40-50px
-   - 序号提示（如2/5）
-
-4. **配色规范**
-   - 主色调：黑白灰 + 1个高亮色
-   - 禁止超过4种颜色
-   - 禁止低对比度
-""",
-            "sources": ["小红书图片格式规范.md", "小红书视觉指南.md"],
-        },
-        "避坑指南": {
-            "response": """
-## 小红书创作避坑指南
-
-❌ **禁止事项**:
-- 标题党但内容空
-- 过度乐观或恐吓式表达
-- 把复杂问题一句话"神化解决"
-- 明显的割韭菜话术
-- 虚假宣传或夸大功效
-
-⚠️ **常见错误**:
-- 开头铺垫太多，读者3秒内不知道值不值得看
-- 使用太多专业术语，普通人看不懂
-- 没有具体场景，泛泛而谈
-- 没有标注边界，读者不知道适不适合自己
-- 结尾没有可带走的东西，看完就忘
-
-✅ **正确做法**:
-- 3秒内让读者知道核心观点
-- 用生活类比解释复杂概念
-- 至少1个具体使用场景
-- 明确适用人群和不适用人群
-- 结尾给判断标准或小动作
-""",
-            "sources": ["小红书避坑指南.md", "内容合规规范.md"],
-        },
-        "旅游攻略": {
-            "response": """
-## 旅游攻略创作原则
-
-1. **实用优先**
-   - 提供具体地址、交通路线、价格信息
-   - 标注开放时间、预约方式
-   - 给出真实体验评价
-
-2. **场景化推荐**
-   - 适合什么人群（亲子/情侣/独行）
-   - 最佳游玩时间
-   - 天气影响因素
-
-3. **安全提示**
-   - 天气注意事项
-   - 紧急联系方式
-   - 当地风俗禁忌
-
-4. **预算参考**
-   - 交通费用明细
-   - 住宿推荐档次
-   - 餐饮预算范围
-""",
-            "sources": ["旅游攻略创作指南.md", "北方旅游注意事项.md"],
-        },
-    }
-
-    # 查找匹配的知识
-    for key, knowledge in mock_knowledge.items():
-        if key in query or query in key:
-            return {
-                "response": knowledge["response"],
-                "sources": knowledge["sources"],
-                "mode": "mock",
-            }
-
-    # 默认返回创作原则
     return {
-        "response": mock_knowledge["创作原则"]["response"],
-        "sources": mock_knowledge["创作原则"]["sources"],
-        "mode": "mock",
+        "success": True,
+        "response": result["answer"],
+        # sources 与答案里的 [1..n] 序号一一对应：给 id 而不是标题，
+        # 因为「哪一段被引用了」比「来源叫什么」更能被核实。
+        "sources": result["sources"],
+        "mode": "real",
+        "conversation_id": result.get("conversation_id", ""),
     }
 
 
 @router.post("/query", response_model=QueryResponse)
 async def query_knowledge(request: QueryRequest):
-    """
-    查询 NotebookLM 知识
+    """查询 NotebookLM 知识（真实，走 `nlm notebook query`）
 
-    Args:
-        request: 查询请求
-
-    Returns:
-        QueryResponse: 查询结果
+    失败时回 200 + `success:false` + `reason`，理由同 `/generate`：
+    这个端点的契约是「告诉我发生了什么」，回 5xx 会让调用方丢掉结构化原因。
     """
     result = await query_notebooklm(request.notebook_id, request.query)
 
@@ -344,6 +173,10 @@ async def query_knowledge(request: QueryRequest):
         mode=result["mode"],
         notebook_id=request.notebook_id,
         query=request.query,
+        success=result.get("success", True),
+        reason=result.get("reason", ""),
+        error=result.get("error", ""),
+        conversation_id=result.get("conversation_id", ""),
     )
 
 
@@ -617,14 +450,10 @@ async def download_artifact(artifact_id: str):
 
 @router.post("/batch-query")
 async def batch_query_knowledge(requests: list[QueryRequest]):
-    """
-    批量查询 NotebookLM 知识
+    """批量查询 NotebookLM 知识
 
-    Args:
-        requests: 查询请求列表
-
-    Returns:
-        list: 查询结果列表
+    每条独立成败：一条问不出来不该让整批失败，也不该让那一条看起来成功。
+    所以结果里逐条带 `success` / `reason`（此前逐条都是 `mode:"mock"` 的假答案）。
     """
     results = []
     for req in requests:
@@ -636,6 +465,10 @@ async def batch_query_knowledge(requests: list[QueryRequest]):
                 mode=result["mode"],
                 notebook_id=req.notebook_id,
                 query=req.query,
+                success=result.get("success", True),
+                reason=result.get("reason", ""),
+                error=result.get("error", ""),
+                conversation_id=result.get("conversation_id", ""),
             )
         )
     return results
