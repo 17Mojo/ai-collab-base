@@ -1,19 +1,19 @@
 {
- "at": "2026-11-26T00:24:38.864Z",
+ "at": "2026-11-26T01:46:12.144Z",
  "pageArg": null,
- "totalElements": 294,
- "uniqueSelectors": 106,
+ "totalElements": 315,
+ "uniqueSelectors": 116,
  "byVerdict": {
-  "ok": 289,
-  "warn": 16
+  "ok": 305,
+  "warn": 22
  },
  "consoleErrors": [],
  "outboundAttempts": [],
  "boundaries": [
   {
-   "area": "popup / 执行产出面板",
-   "why": "`#pack-output-fields` 只由 `renderOutputs()` 写，唯一调用点在真的执行完一次之后（popup.js:740）。",
-   "detail": "跑一次需要真实登录的 AI 站点，本测试的出网边界不允许。手工改 DOM 造出「有产出」的样子会让面板显示但模块内 lastOutputs 仍是 null，点「导出 JSON」测到的是另一条分支 —— 那种绿比不测更糟。"
+   "area": "popup / 产出面板的**内容真实性**",
+   "why": "面板本身已覆盖（`popup/有产出`，回执由 `__stubExecute` 短路，渲染走生产分支）。但产出文字是桩造的，不是真的 AI 回包。",
+   "detail": "本测试能验「渲染顺序 / 折叠态 / 中文名 / 复制与导出按钮的可用性 / 400×600 下的排版」，验不了「真回包的字段集与 manifest 一致」「产出文字确实是模型输出」。后者要有真实登录态，属 e2e。"
   },
   {
    "area": "所有 true 破坏性动作的**后果**",
@@ -27,13 +27,14 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-26T00:13:15.648Z",
+  "baseline_at": "2026-11-26T01:33:31.369Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
    "popup/多平台展开",
    "popup/Studio展开",
    "popup/已选Pack+双面板",
+   "popup/有产出",
    "settings/初始",
    "settings/清空历史已武装",
    "settings/去重已武装",
@@ -685,6 +686,204 @@
    "verdict": "warn"
   },
   {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "refreshBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "openPackEditorBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "input[radio]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 点击前就已是目标态，这一下是幂等的（没有可变化的东西）",
+   "verdict": "warn"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "pack-field-0",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "pack-field-1",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "pack-field-2",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "pack-field-3",
+   "action": "input[text]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "run-pack-btn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 发消息 2→3",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "validation_result（20 字） · 未登记字段",
+   "action": "summary",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "复制",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "analysis_result（33 字） · 未登记字段",
+   "action": "summary",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > button:nth-child(3)",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": "在默认收起的 <details> 里，展开后才可点（TimeoutError: locator.click: Timeout 3000ms exceeded.）",
+   "verdict": "warn"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "intro_copy（66 字） · 未登记字段",
+   "action": "summary",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > button:nth-child(3)",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": "在默认收起的 <details> 里，展开后才可点（TimeoutError: locator.click: Timeout 3000ms exceeded.）",
+   "verdict": "warn"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "中间产物（1 项，点开查看）",
+   "action": "summary",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
+   "action": "summary",
+   "expected": "有可观察副作用",
+   "actual": "在默认收起的 <details> 里，展开后才可点（TimeoutError: locator.click: Timeout 3000ms exceeded.）",
+   "verdict": "warn"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > button:nth-child(3)",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": "在默认收起的 <details> 里，展开后才可点（TimeoutError: locator.click: Timeout 3000ms exceeded.）",
+   "verdict": "warn"
+  },
+  {
+   "page": "popup.html",
+   "state": "-",
+   "el": "(download)",
+   "action": "触发下载 pack-output-ai-collab-intro-20261126-0937.json",
+   "expected": "可触发，不落盘",
+   "actual": "已触发并被拦截",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "export-output-btn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "multi-platform-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "studio-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/有产出",
+   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "li",
+   "expected": "有可观察副作用",
+   "actual": " · 点击前就已是目标态，这一下是幂等的（没有可变化的东西）",
+   "verdict": "warn"
+  },
+  {
    "page": "settings",
    "state": "settings/初始",
    "el": "platform-claude",
@@ -841,7 +1040,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0816.json",
+   "action": "触发下载 pack-history-2runs-20261126-0938.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1030,7 +1229,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0817.json",
+   "action": "触发下载 pack-history-2runs-20261126-0938.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1228,7 +1427,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-0818.json",
+   "action": "触发下载 pack-history-2runs-20261126-0939.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

@@ -1,5 +1,5 @@
 {
- "at": "2026-11-26T00:13:15.648Z",
+ "at": "2026-11-26T01:33:31.369Z",
  "pageArg": null,
  "items": [
   {
@@ -349,6 +349,111 @@
   },
   {
    "state": "popup/已选Pack+双面板",
+   "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-0",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-1",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-2",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "pack-field-3",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "run-pack-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "validation_result（20 字） · 未登记字段",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "复制",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "analysis_result（33 字） · 未登记字段",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > button:nth-child(3)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "intro_copy（66 字） · 未登记字段",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > button:nth-child(3)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "中间产物（1 项，点开查看）",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > button:nth-child(3)",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "export-output-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
    "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
    "verdict": "warn"
   },
@@ -1474,10 +1579,10 @@
   }
  ],
  "meta": {
-  "at": "2026-11-26T00:13:15.648Z",
+  "at": "2026-11-26T01:33:31.369Z",
   "by": "AI-Collab Auditor",
-  "reason": "补 3 个「编辑已有」状态（packEditor/编辑已有、styleEditor/编辑自定义、styleEditor/查看预设），新增 70 条；其中 8 条 disabled 属设计如此（ID 在编辑态锁定 1 条 + 预设只读 7 条，后者已记 N202）。同轮修掉 N201：编辑器里的「删除」按钮此前从未绑定事件。",
-  "git_head": "fccaa96",
+  "reason": "popup/有产出 是新增状态：4 条 warn 是收起 details 里需展开才能点的复制按钮（设计如此），2 条是 Pack 卡片选中态幂等点击；均为新增元素，不存在原有元素 ok→warn/gap 的降级",
+  "git_head": "5015a9f",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -1525,6 +1630,36 @@
     "verdict": "warn"
    },
    {
+    "state": "popup/有产出",
+    "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/有产出",
+    "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/有产出",
+    "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > button:nth-child(3)",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/有产出",
+    "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > button:nth-child(3)",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/有产出",
+    "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > button:nth-child(3)",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/有产出",
+    "el": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
+    "verdict": "warn"
+   },
+   {
     "state": "styleEditor/查看预设",
     "el": "displayName",
     "verdict": "warn"
@@ -1561,6 +1696,40 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-11-26T01:33:31.369Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "5015a9f",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/有产出",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "popup/有产出 是新增状态：4 条 warn 是收起 details 里需展开才能点的复制按钮（设计如此），2 条是 Pack 卡片选中态幂等点击；均为新增元素，不存在原有元素 ok→warn/gap 的降级",
+    "diff": {
+     "added": 21,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 22
+   },
    {
     "at": "2026-11-26T00:13:15.648Z",
     "by": "AI-Collab Auditor",

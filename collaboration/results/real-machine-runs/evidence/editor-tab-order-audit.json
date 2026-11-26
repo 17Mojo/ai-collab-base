@@ -1,0 +1,229 @@
+{
+  "mode": "audit",
+  "ranAt": "2026-11-26T00:54:36.510Z",
+  "viewport": "460x940",
+  "states": [
+    {
+      "page": "pack-editor",
+      "state": "列表",
+      "selfTest": false,
+      "expectedRules": null,
+      "stops": 9,
+      "expected": 9,
+      "closed": true,
+      "sequence": [
+        "button#backBtn.header-btn||← 返回「← 返回」",
+        "button#refreshBtn.btn-secondary||🔄 刷新「🔄 刷新」",
+        "button#newPackBtn.btn-primary||+ 新建「+ 新建」",
+        "input.pack-select|pack-select-ai-collab-intro|勾选后可「导出选中」「勾选后可「导出选中」」",
+        "button.delete-btn||删除「删除」",
+        "button.edit-btn||编辑「编辑」",
+        "button#exportAllBtn.io-btn||📤 导出全部「📤 导出全部」",
+        "button#exportSelectedBtn.io-btn||📤 导出选中「📤 导出选中」",
+        "button#importBtn.io-btn||📥 导入 Pack「📥 导入 Pack」"
+      ],
+      "violations": []
+    },
+    {
+      "page": "pack-editor",
+      "state": "新建",
+      "selfTest": false,
+      "expectedRules": null,
+      "stops": 20,
+      "expected": 20,
+      "closed": true,
+      "sequence": [
+        "input#packId.form-input||例如: my-custom-pack「例如: my-custom-pack」",
+        "input#packName.form-input||例如: 我的自定义Pack「例如: 我的自定义Pack」",
+        "textarea#packDescription.form-textarea||Pack 功能描述...「Pack 功能描述...」",
+        "select#packCategory.form-select||生产力 创意 分析 商业 教育 自定义「生产力 创意 分析 商业 教育 自定义」",
+        "button#addStepBtn.add-branch-btn||+ 添加步骤「+ 添加步骤」",
+        "input.field-input.step-id-input|id|步骤 ID「步骤 ID」",
+        "input.field-input.step-name-input|name|步骤名称「步骤名称」",
+        "select.field-input.step-type-select|type|本地处理AI 分析AI 生成交叉验证智能融合「本地处理AI 分析AI 生成交叉验证智能融合」",
+        "input.field-input.step-output-input|output_field|输出字段「输出字段」",
+        "button.add-branch-btn||+ 添加分支「+ 添加分支」",
+        "select.field-input.step-next-step-select|next_step|顺序执行 结束流程 跳转: AI 查询「顺序执行 结束流程 跳转: AI 查询」",
+        "select.field-input.step-on-error-select|on_error|无错误处理 错误: AI 查询「无错误处理 错误: AI 查询」",
+        "button.branch-btn.delete-step-btn||删除步骤「删除步骤」",
+        "input#showJsonToggle.form-check||显示原始 JSON「显示原始 JSON」",
+        "button#saveBtn.btn-primary||保存「保存」",
+        "button#cancelBtn.btn-secondary||取消「取消」",
+        "button#exportAllBtn.io-btn||📤 导出全部「📤 导出全部」",
+        "button#exportSelectedBtn.io-btn||📤 导出选中「📤 导出选中」",
+        "button#importBtn.io-btn||📥 导入 Pack「📥 导入 Pack」",
+        "button#backBtn.header-btn||← 返回「← 返回」"
+      ],
+      "violations": []
+    },
+    {
+      "page": "pack-editor",
+      "state": "编辑已有",
+      "selfTest": false,
+      "expectedRules": null,
+      "stops": 49,
+      "expected": 44,
+      "closed": false,
+      "sequence": [
+        "input#packName.form-input||例如: 我的自定义Pack「例如: 我的自定义Pack」",
+        "textarea#packDescription.form-textarea||Pack 功能描述...「Pack 功能描述...」",
+        "select#packCategory.form-select||生产力 创意 分析 商业 教育 自定义「生产力 创意 分析 商业 教育 自定义」",
+        "button#addStepBtn.add-branch-btn||+ 添加步骤「+ 添加步骤」",
+        "input.field-input.step-id-input|id|步骤 ID「步骤 ID」",
+        "input.field-input.step-name-input|name|步骤名称「步骤名称」",
+        "select.field-input.step-type-select|type|本地处理AI 分析AI 生成交叉验证智能融合「本地处理AI 分析AI 生成交叉验证智能融合」",
+        "input.field-input.step-output-input|output_field|输出字段「输出字段」",
+        "button.add-branch-btn||+ 添加分支「+ 添加分支」",
+        "select.field-input.step-next-step-select|next_step|顺序执行 结束流程 跳转: 收集用户输入跳转: 「顺序执行 结束流程 跳转: 收集用户输入跳转: 分析内容特征跳转: 生成介绍文案跳转: 验证文案质量」",
+        "select.field-input.step-on-error-select|on_error|无错误处理 错误: 收集用户输入错误: 分析内容「无错误处理 错误: 收集用户输入错误: 分析内容特征错误: 生成介绍文案错误: 验证文案质量」",
+        "button.branch-btn.delete-step-btn||删除步骤「删除步骤」",
+        "input.field-input.step-id-input|id|步骤 ID「步骤 ID」",
+        "input.field-input.step-name-input|name|步骤名称「步骤名称」",
+        "select.field-input.step-type-select|type|本地处理AI 分析AI 生成交叉验证智能融合「本地处理AI 分析AI 生成交叉验证智能融合」",
+        "input.field-input.step-output-input|output_field|输出字段「输出字段」",
+        "button.add-branch-btn||+ 添加分支「+ 添加分支」",
+        "select.field-input.step-next-step-select|next_step|顺序执行 结束流程 跳转: 收集用户输入跳转: 「顺序执行 结束流程 跳转: 收集用户输入跳转: 分析内容特征跳转: 生成介绍文案跳转: 验证文案质量」",
+        "select.field-input.step-on-error-select|on_error|无错误处理 错误: 收集用户输入错误: 分析内容「无错误处理 错误: 收集用户输入错误: 分析内容特征错误: 生成介绍文案错误: 验证文案质量」",
+        "button.branch-btn.delete-step-btn||删除步骤「删除步骤」",
+        "input.field-input.step-id-input|id|步骤 ID「步骤 ID」",
+        "input.field-input.step-name-input|name|步骤名称「步骤名称」",
+        "select.field-input.step-type-select|type|本地处理AI 分析AI 生成交叉验证智能融合「本地处理AI 分析AI 生成交叉验证智能融合」",
+        "input.field-input.step-output-input|output_field|输出字段「输出字段」",
+        "button.add-branch-btn||+ 添加分支「+ 添加分支」",
+        "select.field-input.step-next-step-select|next_step|顺序执行 结束流程 跳转: 收集用户输入跳转: 「顺序执行 结束流程 跳转: 收集用户输入跳转: 分析内容特征跳转: 生成介绍文案跳转: 验证文案质量」",
+        "select.field-input.step-on-error-select|on_error|无错误处理 错误: 收集用户输入错误: 分析内容「无错误处理 错误: 收集用户输入错误: 分析内容特征错误: 生成介绍文案错误: 验证文案质量」",
+        "button.branch-btn.delete-step-btn||删除步骤「删除步骤」",
+        "input.field-input.step-id-input|id|步骤 ID「步骤 ID」",
+        "input.field-input.step-name-input|name|步骤名称「步骤名称」",
+        "select.field-input.step-type-select|type|本地处理AI 分析AI 生成交叉验证智能融合「本地处理AI 分析AI 生成交叉验证智能融合」",
+        "input.field-input.step-output-input|output_field|输出字段「输出字段」",
+        "button.add-branch-btn||+ 添加分支「+ 添加分支」",
+        "select.field-input.step-next-step-select|next_step|顺序执行 结束流程 跳转: 收集用户输入跳转: 「顺序执行 结束流程 跳转: 收集用户输入跳转: 分析内容特征跳转: 生成介绍文案跳转: 验证文案质量」",
+        "select.field-input.step-on-error-select|on_error|无错误处理 错误: 收集用户输入错误: 分析内容「无错误处理 错误: 收集用户输入错误: 分析内容特征错误: 生成介绍文案错误: 验证文案质量」",
+        "button.branch-btn.delete-step-btn||删除步骤「删除步骤」",
+        "input#showJsonToggle.form-check||显示原始 JSON「显示原始 JSON」",
+        "button#saveBtn.btn-primary||保存「保存」",
+        "button#cancelBtn.btn-secondary||取消「取消」",
+        "button#deleteBtn.delete-btn||删除「删除」",
+        "button#exportAllBtn.io-btn||📤 导出全部「📤 导出全部」",
+        "button#exportSelectedBtn.io-btn||📤 导出选中「📤 导出选中」",
+        "button#importBtn.io-btn||📥 导入 Pack「📥 导入 Pack」",
+        "button#backBtn.header-btn||← 返回「← 返回」",
+        "input#packName.form-input||例如: 我的自定义Pack「例如: 我的自定义Pack」",
+        "textarea#packDescription.form-textarea||Pack 功能描述...「Pack 功能描述...」",
+        "select#packCategory.form-select||生产力 创意 分析 商业 教育 自定义「生产力 创意 分析 商业 教育 自定义」",
+        "button#addStepBtn.add-branch-btn||+ 添加步骤「+ 添加步骤」",
+        "input.field-input.step-id-input|id|步骤 ID「步骤 ID」"
+      ],
+      "violations": []
+    },
+    {
+      "page": "style-editor",
+      "state": "列表",
+      "selfTest": false,
+      "expectedRules": null,
+      "stops": 4,
+      "expected": 4,
+      "closed": true,
+      "sequence": [
+        "button#backBtn.back-btn||← 返回设置「← 返回设置」",
+        "button#createBtn.create-btn||+ 创建新风格「+ 创建新风格」",
+        "button.style-card-open||编辑风格：简洁「编辑风格：简洁」",
+        "button.style-card-open||编辑风格：温和「编辑风格：温和」"
+      ],
+      "violations": []
+    },
+    {
+      "page": "style-editor",
+      "state": "新建",
+      "selfTest": false,
+      "expectedRules": null,
+      "stops": 12,
+      "expected": 12,
+      "closed": true,
+      "sequence": [
+        "input#displayName.form-input||例如：技术博主风格「例如：技术博主风格」",
+        "textarea#stylePrefix.form-input.form-textarea||例如：我跟你讲，「例如：我跟你讲，」",
+        "textarea#styleSuffix.form-input.form-textarea||例如：\\n\\n别整那些虚的，直接说重点。「例如：\\n\\n别整那些虚的，直接说重点。」",
+        "input#styleTone.form-input||例如：直率、幽默、有态度「例如：直率、幽默、有态度」",
+        "input#styleKeywords.form-input||例如：我跟你讲,这才是,别整虚的「例如：我跟你讲,这才是,别整虚的」",
+        "button#saveBtn.btn.btn-primary||保存风格「保存风格」",
+        "button#cancelBtn.btn.btn-secondary||取消「取消」",
+        "button#backBtn.back-btn||← 返回设置「← 返回设置」",
+        "button#createBtn.create-btn||+ 创建新风格「+ 创建新风格」",
+        "button.style-card-open||编辑风格：简洁「编辑风格：简洁」",
+        "button.style-card-open||编辑风格：温和「编辑风格：温和」",
+        "input#styleName.form-input||例如：tech-blogger「例如：tech-blogger」"
+      ],
+      "violations": []
+    },
+    {
+      "page": "style-editor",
+      "state": "编辑自定义",
+      "selfTest": false,
+      "expectedRules": null,
+      "stops": 13,
+      "expected": 13,
+      "closed": true,
+      "sequence": [
+        "input#styleName.form-input||例如：tech-blogger「例如：tech-blogger」",
+        "input#displayName.form-input||例如：技术博主风格「例如：技术博主风格」",
+        "textarea#stylePrefix.form-input.form-textarea||例如：我跟你讲，「例如：我跟你讲，」",
+        "textarea#styleSuffix.form-input.form-textarea||例如：\\n\\n别整那些虚的，直接说重点。「例如：\\n\\n别整那些虚的，直接说重点。」",
+        "input#styleTone.form-input||例如：直率、幽默、有态度「例如：直率、幽默、有态度」",
+        "input#styleKeywords.form-input||例如：我跟你讲,这才是,别整虚的「例如：我跟你讲,这才是,别整虚的」",
+        "button#saveBtn.btn.btn-primary||保存风格「保存风格」",
+        "button#cancelBtn.btn.btn-secondary||取消「取消」",
+        "button#deleteBtn.btn.btn-danger||删除风格「删除风格」",
+        "button#backBtn.back-btn||← 返回设置「← 返回设置」",
+        "button#createBtn.create-btn||+ 创建新风格「+ 创建新风格」",
+        "button.style-card-open||编辑风格：简洁「编辑风格：简洁」",
+        "button.style-card-open||编辑风格：温和「编辑风格：温和」"
+      ],
+      "violations": []
+    },
+    {
+      "page": "pack-editor",
+      "state": "(阳性对照)注入三条已知故障",
+      "selfTest": true,
+      "expectedRules": [
+        "positive-tabindex",
+        "nameless",
+        "order-drift"
+      ],
+      "stops": 9,
+      "expected": 9,
+      "closed": true,
+      "sequence": [
+        "button#exportAllBtn.io-btn||📤 导出全部「📤 导出全部」",
+        "button#backBtn.header-btn||← 返回「← 返回」",
+        "button#refreshBtn.btn-secondary||🔄 刷新「🔄 刷新」",
+        "button#newPackBtn.btn-primary||+ 新建「+ 新建」",
+        "input.pack-select|pack-select-ai-collab-intro|勾选后可「导出选中」「勾选后可「导出选中」」",
+        "button.delete-btn||删除「删除」",
+        "button.edit-btn||编辑「编辑」",
+        "button#exportSelectedBtn.io-btn||「」",
+        "button#importBtn.io-btn||📥 导入 Pack「📥 导入 Pack」"
+      ],
+      "violations": [
+        {
+          "rule": "positive-tabindex",
+          "detail": "button#exportAllBtn.io-btn||📤 导出全部 上写着 tabindex=\"3\" —— 它会盖掉整页 DOM 顺序"
+        },
+        {
+          "rule": "nameless",
+          "detail": "button#exportSelectedBtn.io-btn|| 拿不到任何可读名字（屏幕阅读器只会念标签名）"
+        },
+        {
+          "rule": "order-drift",
+          "detail": "视觉上第 1 个是 button#importBtn.io-btn||📥 导入 Pack，Tab 却走到 button#exportAllBtn.io-btn||📤 导出全部（且不是整体旋转能解释的偏移 ⇒ 键盘顺序与看到的顺序分叉了）"
+        }
+      ]
+    }
+  ],
+  "totalViolations": 0,
+  "selfTest": {
+    "passed": true,
+    "missedRules": []
+  }
+}

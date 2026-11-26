@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-11-26",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4050,6 +4050,37 @@
       "impact": "预设风格打开后，6 个字段 + 保存按钮全部 `disabled`，删除按钮隐藏。页面上能提供的线索只有右上角 badge「预设」和标题「查看风格」—— 没有一句话说「预设只读，复制后可编辑」，也没有说明「想改就先另存一份」。\n\n用户看到的是**一排灰框**，最常见的解读不是「这是预设」，而是「页面坏了 / 我权限不够」。\n\n这一条是补 `styleEditor/查看预设` 状态时被判据自动数出来的：7 条 `warn`（`disabled（未点击）`）。判据不会替人判断「这个 disabled 有没有解释」，它只把事实摆出来。",
       "fix": "未修。可选方向：\n1. 在预设态的表单顶部显示一条常驻提示（`role=\"note\"` 或与 `#style-status` 同级的 hint）：「预设风格只读；复制为自定义风格后可编辑」；\n2. 或者把「保存」换成「另存为自定义风格」—— 那就不存在「禁用」这件事，按钮始终可用。\n\n方案 2 更彻底，但属改交互设计（需决策）；方案 1 是纯增量，但要过 `gate:ax` / `gate:a11y` / `gate:geometry` 三道门。",
       "detail": "为什么判据把它们记成 warn 而不是 gap：`disabled` 的元素点了没反应是**设计如此**，不是负面证据。但「有反应但可疑」正是 warn 的语义 —— 可疑之处不在按钮，在「没人告诉用户为什么」。\n\n这也是 §4 里「4 条 disabled 有页面自带解释」的反例：那 4 条页面写了「请先勾选至少一个平台」，这 7 条什么都没写。判据对两者给同一个等级（warn），差别要人读出来。\n\n若将来想让判据自动区分，可以给 disabled 元素抓 `title` / `aria-describedby` / 邻近 hint 文本，写进 `actual`。那是判据增强，不是产品改动。"
+    },
+    {
+      "id": "N203",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-26",
+      "title": "「保存成功!」「删除成功!」是死写入：同一个 tick 里被紧随其后的三行状态盖掉，一次都没画到屏幕上",
+      "reader": "改 pack-editor 反馈文案的人；以及验收「保存/删除之后有没有提示」的人 —— 不要拿这两句代码当证据，它没生效。",
+      "where": [
+        "chrome-extension/public/pack-editor.js: `savePack()` 的 `updateStatus('保存成功!', 'success')` 与 `deletePack()` 的 `updateStatus('删除成功!', 'success')`",
+        "守着它的用例：chrome-extension/tests/pack-editor-guards.test.mjs（以 doesNotMatch 钉住现状，防止有人以为它在工作）"
+      ],
+      "impact": "两条成功提示都活不过一个 tick：\n\n```\nupdateStatus('删除成功!')      // ① 立刻被下面三行盖掉\ncloseEditor()      → updateStatus('就绪')          // ②\nloadPacks()        → updateStatus('加载中...')      // ③\n                   → updateStatus('已加载 N 个 Pack')  // ④\n```\n\n①只有 ③④ 之间存在 `await`，但 ②③ 都是同步执行，浏览器一次都没画。用户实际看到的只有 ④。\n\n后果不是「没有反馈」—— 列表少了那一条 Pack，本身就是最强的证据。问题是**专门写的那句反馈从没到过屏幕**：读代码的人以为有，抓缺陷的人看到 `updateStatus('删除成功!')` 会以为这块已经处理过。",
+      "fix": "未修。两种改法都需要先定「成功提示要活多久」：\n1. **让提示活下来**：把 `closeEditor()` / `loadPacks()` 里的 `updateStatus('就绪'/'加载中...')` 改成只在没有待显示提示时才写（引入一个 `pendingNotice` 或最小生命周期），或改成把成功改写进列表区域的临时条（不占状态条）。\n2. **接受它不存在**：删掉这两行死代码，让「列表变化」自己当反馈。\n\n方案 2 更省事但会让「保存成功」变得不可见（新建时列表排序可能看不出新增）。倾向方案 1，但它是改反馈机制的公共部分，影响所有 `updateStatus` 调用点，需要单独一轮。",
+      "detail": "为什么判 P3 而不是 P2：用户仍有可用的间接反馈（列表条目增减 / 编辑器关闭），没有出现「点了不知道成没成」的死角。\n\n为什么仍要记：这正是本仓反复吃亏的那一类 —— **代码里写着，实际没发生**。与 `blind` 判据同源：一个「看上去有信号」的东西掩盖了「实际没有信号」。"
+    },
+    {
+      "id": "N204",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-26",
+      "title": "两个编辑器的键盘 Tab 顺序此前没有任何门禁覆盖；且第一版探针的 16 条违例全是探针自己的错",
+      "reader": "改 pack-editor / style-editor 布局或按钮顺序的人；以及下次写「真机探针」的人 —— 第二段那四个坑每个都会让你报出一堆假阳。",
+      "where": [
+        "新增：chrome-extension/tests/real-machine/editor-tab-order.mjs",
+        "接线：chrome-extension/package.json 的 `gate:tab-order`（已进 `test:all`）、`audit:tab-order`",
+        "证据：collaboration/results/real-machine-runs/evidence/editor-tab-order-audit.json"
+      ],
+      "impact": "覆盖空白的具体形状：\n- `gate:pack-select`（popup-keyboard-probe）只验 popup 的 radio 组，一个编辑器页面都没进；\n- `gate:a11y`（axe）扫静态可访问性属性，它不模拟按键 —— 「控件被 tabindex=-1 关掉」「焦点进了出不来的循环」「键盘顺序与视觉顺序相反」三件事它一件都报不出来；\n- jsdom 不实现焦点导航，`press('Tab')` 在单测里是空操作，所以这一层永远测不到。\n\n现状结论：6 个状态（pack-editor 列表/新建/编辑已有、style-editor 列表/新建/编辑自定义）共 85 个 Tab 停靠点，**0 违例**：无正数 tabindex、无不可达控件、无无名控件、顺序与视觉一致。",
+      "fix": "已做。新增 `editor-tab-order.mjs` + `gate:tab-order` 并串进 `test:all`；按 `gate-chain.test.mjs` 的通用契约落 `.runtime/`（不弄脏被跟踪的证据）、`assertCandidatesAllowed([])`（不开任何站点）、失败给非零退出码。",
+      "detail": "**第一版探针报了 16 条违例，全部是探针自己的错。** 四个坑，写下来免得下一个人重踩：\n\n1. **起点不在文档开头**。先 `blur()` 再按 Tab 不会从头走：Chrome 的「顺序焦点起点」是最近一次被聚焦的元素，`blur()` 只把焦点交出去，起点还停在原处。于是 `style-editor` 新建态（`openEditor()` 里 `styleName.focus()`）第一个 Tab 到 `#displayName`，`#styleName` 反而「走不到」。改法：不设起点，按够次数让它绕一圈，判据变成「一圈下来枚举到的控件是否都被走到」。\n2. **元素键重名**。用 `tag#id.class` 当键，两张 `button.style-card-open` 是同一个键，第二张被当成「焦点没动」提前终止，看起来像不可达。改法：键里带 `data-name`/`data-field` 与名字前缀。\n3. **`page.evaluate(fn)` 只序列化那个函数**。把共享的 `describe()` 抽成模块级常量，页面里直接 `ReferenceError: DESCRIBE_SRC is not defined`。改法：共享部分以字符串形态注入同一段源码。\n4. **`order-drift` 拿 DOM 顺序当基准 = 恒真判据**。Chrome 顺序导航本来就按 DOM 顺序走，除非有人写正数 tabindex（已被另一条判据抓）。真正的分叉是**视觉**顺序。改法：按 `getBoundingClientRect` 分「行」（12px 容差）再按 x 排序，与 Tab 序列比。\n\n另加**阳性对照**：每轮注入三条已知故障（正数 tabindex / 无名控件 / 绝对定位挪到页首），必须被抓到，否则退出码 2（探针坏了）而不是 0（页面通过）。没有这条，「0 违例」在探针坏掉时同样成立。"
     }
   ]
 }

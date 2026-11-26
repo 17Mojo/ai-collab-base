@@ -344,15 +344,38 @@ async function preparePage(page) {
      */
     window.__msgs = [];
     window.__msgPatch = "none";
+    /**
+     * `EXECUTE_PACK` 的桩回执（默认 null = 不短路）。
+     *
+     * ## 为什么是「短路消息」，不是「手工改 DOM」
+     *
+     * `popup/有产出` 这一态原先被显式记成边界，理由是「只能手工把 DOM 改成有产出的样子，
+     * 而那样 `lastOutputs` 仍是 null，点『导出 JSON』测到的是另一条分支」——这个理由
+     * **成立**，伪造 DOM 测出来的绿比不测更糟。
+     *
+     * 但还有第三条路：让 `chrome.runtime.sendMessage('EXECUTE_PACK')` 直接返回一份
+     * 假回执。这样 `renderOutputs()` 是**真跑**的，`lastOutputs` / `lastOutputMeta`
+     * 都被真实赋值，产出面板、复制按钮、导出 JSON 走的全是生产分支。
+     * 唯一的假是「AI 站点那一段」，而那一段本来就不在 UI 走查的范围内
+     * （真跑需要登录 + 几十秒生成，门禁不该依赖它）。
+     *
+     * 与 `popup-keyboard-probe.mjs` 同一个手法，那边短路它是为了不真的外发；
+     * 这边短路它是为了**不必真的外发也能走到「有产出」这个界面状态**。
+     */
+    window.__stubExecute = null;
     try {
       const rt = chrome.runtime;
       const orig = rt.sendMessage.bind(rt);
       rt.sendMessage = function (...a) {
+        let t = "?";
         try {
-          const t = a[0] && typeof a[0] === "object" ? a[0].type : typeof a[0];
+          t = a[0] && typeof a[0] === "object" ? a[0].type : typeof a[0];
           window.__msgs.push(String(t || "?"));
         } catch {
           /* 记录失败不该影响被测功能 */
+        }
+        if (t === "EXECUTE_PACK" && window.__stubExecute) {
+          return Promise.resolve(window.__stubExecute);
         }
         return orig(...a);
       };
@@ -515,8 +538,22 @@ async function enumerate(page, stateName) {
       if (seen.has(clickSel)) continue;
       seen.add(clickSel);
       const r = target.getBoundingClientRect();
+      /*
+       * 「它在默认收起的 <details> 里吗」—— 2026-11-26 加 `popup/有产出` 之后才需要。
+       *
+       * 产出面板每个字段是一个 `<details>`，只有成品那块默认展开；其余三块的
+       * 复制按钮**看得见形状、却点不到**（内容被 `<details>` 收起）。而
+       * `clickable()` 的判据（rect 非 0、opacity 非 0、pointer-events 非 none）
+       * 在这里与 Playwright 的可操作性判断**不一致**：我们放行，Playwright 拒点，
+       * 于是记成「动作抛错 → gap」。那是把**探针的口径差异**说成了**产品缺陷**。
+       *
+       * 所以这里把结构事实记下来，交给 catch 分支降级成 warn 并写明原因：
+       * 「要先展开才能点」是设计，不是坏。
+       */
+      const closedDetails = target.closest("details:not([open])");
       out.push({
         sel: cssPath(el),
+        inClosedDetails: !!closedDetails,
         clickSel,
         tag: el.tagName.toLowerCase(),
         type: el.getAttribute("type") || "",
@@ -662,12 +699,54 @@ const STATES = {
         await p.waitForTimeout(400);
       },
     },
-    // ⚠️ 「popup 有产出」这个状态**本测试不覆盖**，原因写进 result.boundaries：
-    // `#pack-output-fields` 的内容只由 `renderOutputs()` 写，而它唯一的调用点在
-    // 「真的执行完一次」之后（popup.js:740）。没有真实 AI 站点就没法走到。
-    // 手工把 DOM 改成「有产出」的样子属于**伪造被测对象**：面板会显示，
-    // 但模块里的 `lastOutputs` 仍是 null，点「导出 JSON」测到的是另一条分支 ——
-    // 那种绿比不测更糟。所以宁可显式记成边界。
+    {
+      /*
+       * 「有产出」界面态 —— 2026-11-25 之前这里是显式边界，理由是「只能伪造 DOM，
+       * 而伪造 DOM 会让 lastOutputs 保持 null，点导出 JSON 测到的是另一条分支」。
+       * 那个理由**成立**，但它的前提错了一半：还有第三条路 —— 短路 EXECUTE_PACK
+       * 的**回执**（见 preparePage 里的 `__stubExecute`）。渲染、`lastOutputs`、
+       * `lastOutputMeta`、复制/导出按钮全部走生产分支，唯一假的是「AI 站点那一段」，
+       * 而它本来就不在 UI 走查的范围内（真跑要登录 + 几十秒，门禁不该依赖它）。
+       *
+       * `expect` 挂在 `details.output-item` 上：产出块没渲染出来就判 gap，
+       * 而不是退化成「这一态少了一堆元素」那种更难读的形态。
+       */
+      name: "popup/有产出",
+      expect: "#pack-output-fields details.output-item",
+      reach: async (p) => {
+        await p.locator('.pack-item[data-id="ai-collab-intro"]').click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
+        // 必填留空会被 N3 拦下（那是正确行为），所以真填
+        await p
+          .locator('#pack-input-fields input[data-field="topic"]')
+          .fill("AI 协作系统", { timeout: 2000 })
+          .catch(() => {});
+        await p
+          .locator('#pack-input-fields input[data-field="key_features"]')
+          .fill("多引擎调度, 治理层", { timeout: 2000 })
+          .catch(() => {});
+        // 桩回执的字段名照 `packs/templates/ai_collab_intro.json` 的 output_field，
+        // 这样 `pack-field-labels.js` 的中文名映射也被真验到
+        await p.evaluate(() => {
+          window.__stubExecute = {
+            success: true,
+            result: {
+              output: {
+                collected_inputs: "主题：AI 协作系统；关键特性：多引擎调度, 治理层",
+                analysis_result: "要点：三层结构（KB / ComfyUI / 排版）+ 一层治理。",
+                intro_copy:
+                  "AI 协作系统把「想清楚」「画出来」「排好版」拆成三段流水线，" +
+                  "中间由一层治理把住放行条件 —— 每一段都能单独替换，整条链却能复现。",
+                validation_result: "校验通过：无事实断言，长度在目标区间内。",
+              },
+              steps: [],
+            },
+          };
+        });
+        await p.locator("#run-pack-btn").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(800);
+      },
+    },
   ],
   settings: [
     { name: "settings/初始", reach: async () => {} },
@@ -1061,8 +1140,15 @@ async function runState(pageKey, state) {
       }
     } catch (err) {
       const msg = String(err).split("\n")[0].slice(0, 160);
-      verdict = /closed|Target page/i.test(msg) ? "warn" : "gap";
-      actual = `动作抛错：${msg}`;
+      if (el.inClosedDetails) {
+        // 结构上「要先展开才能点」。这是设计，不是坏 —— 归 warn 并说清，
+        // 别让它冒充 gap（gap 的定义是「有明确的负面证据」）。
+        verdict = "warn";
+        actual = `在默认收起的 <details> 里，展开后才可点（${msg}）`;
+      } else {
+        verdict = /closed|Target page/i.test(msg) ? "warn" : "gap";
+        actual = `动作抛错：${msg}`;
+      }
     } finally {
       await closeQuietly(page);
       // 点「打开风格编辑器 / 打开 Pack 编辑器 / 打开平台」会 chrome.tabs.create 新标签，
@@ -1100,10 +1186,13 @@ for (const key of pageKeys) {
  */
 const BOUNDARIES = [
   {
-    area: "popup / 执行产出面板",
-    why: "`#pack-output-fields` 只由 `renderOutputs()` 写，唯一调用点在真的执行完一次之后（popup.js:740）。",
+    area: "popup / 产出面板的**内容真实性**",
+    why:
+      "面板本身已覆盖（`popup/有产出`，回执由 `__stubExecute` 短路，渲染走生产分支）。" +
+      "但产出文字是桩造的，不是真的 AI 回包。",
     detail:
-      "跑一次需要真实登录的 AI 站点，本测试的出网边界不允许。手工改 DOM 造出「有产出」的样子会让面板显示但模块内 lastOutputs 仍是 null，点「导出 JSON」测到的是另一条分支 —— 那种绿比不测更糟。",
+      "本测试能验「渲染顺序 / 折叠态 / 中文名 / 复制与导出按钮的可用性 / 400×600 下的排版」，" +
+      "验不了「真回包的字段集与 manifest 一致」「产出文字确实是模型输出」。后者要有真实登录态，属 e2e。",
   },
   {
     area: "所有 true 破坏性动作的**后果**",

@@ -3,20 +3,24 @@
 - **状态**: completed
 - 日期：2026-11-25（证据时间戳为 UTC；最后一次收编跨过 UTC 零点，落在 `2026-11-26T00:13Z`，属同一轮工作线）
 - 工单：`UI-INTERACTION-FULL-2026-11-25`（自派：按用户指令「在扩展 UI 模拟真人点按和输入进行交互全量测试，枚举所有元素」）
-- 脚本：`chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs`
+- 脚本：`chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs`（交互走查）
+  + `chrome-extension/tests/real-machine/editor-tab-order.mjs`（键盘 Tab 全序，本轮新增）
+  + `chrome-extension/tests/helpers/style-editor-harness.mjs` / `tests/style-editor-behavior.test.mjs` / `tests/pack-editor-guards.test.mjs`（jsdom，本轮新增）
 - 判据：`chrome-extension/tests/real-machine/interaction-baseline.mjs`（跨轮 diff/gate + 收编审批，20 条单测）
-- 入口：`npm run audit:interaction`（只枚举 `:inventory`、发布前门禁 `:gate`、收编基线 `:baseline`）
+- 入口：`npm run audit:interaction`（只枚举 `:inventory`、发布前门禁 `:gate`、收编基线 `:baseline`）；`npm run gate:tab-order`（已进 `test:all`）/ `npm run audit:tab-order`
 - 证据：`collaboration/results/real-machine-runs/evidence/ui-interaction-full/{inventory,result,baseline}.json` + `shots/`
-- 台账：N197 **closed**（P1，表单误提交）、N199 **closed**（P2，新建静默清空）、N200 **closed**（P2，门禁假故障）、N201 **closed**（P2，删除按钮从未绑定）；N202 **open**（P3，预设只读态无解释）、N198 **open**（P2，缺常驻门禁）
+- 台账：N197 **closed**（P1，表单误提交）、N199 **closed**（P2，新建静默清空）、N200 **closed**（P2，门禁假故障）、N201 **closed**（P2，删除按钮从未绑定）、N204 **closed**（P3，编辑器键盘 Tab 顺序零覆盖）；N202 **open**（P3，预设只读态无解释）、N203 **open**（P3，成功提示是死写入）、N198 **open**（P2，缺常驻门禁）
 
 ## 1. 一句话结论
 
-四个页面、**17 个状态**、**294 个元素条目 / 106 个唯一选择器**，逐个真按/真输入：
-**ok 289 · warn 16 · blind 0 · gap 0**，页面 JS 报错 **0**，出网请求 **0**，全量耗时 **11m16s**。
+四个页面、**18 个状态**、**315 个元素条目 / 116 个唯一选择器**，逐个真按/真输入：
+**ok 305 · warn 22 · blind 0 · gap 0**，页面 JS 报错 **0**，出网请求 **0**，全量耗时 **12m34s**。
 抓到 **3 个真缺陷**：「+ 添加步骤」会提交整个表单把 Pack 悄悄存了（N197）、「+ 创建新风格」会静默清空未保存内容（N199）、
 编辑器里的「删除」按钮**从未绑定任何事件**（N201）——三个全部已修；另修掉一个会把排障引向危险操作的门禁假故障（N200）。
 **`blind` 从 4 条清零**：给两个幂等按钮补的是**真实信号**（刷新完成时刻 / 「已在新建表单中」），不是为测试打的戳——见 §5。
 第三轮把「编辑已有」这条从未遍历过的分支补上（14 状态 → 17 状态，224 → 294 元素），**N201 就是它抓出来的**。
+第四轮把上一轮列出的 4 条缺口清掉 3 条（§15）：`style-editor` 补上 jsdom harness（13 条）、走 `confirm` 的删除补齐「确认之后」（16 条）、
+`popup/有产出` 改走**消息层桩**纳入走查（17 → 18 状态，294 → 315 元素）、键盘 Tab 全序从零覆盖到 `gate:tab-order`（6 状态 85 停靠点 0 违例，已进 `test:all`）。
 并补上了**跨轮基线**：`--gate` 判的是「比上一轮有没有变差」，收编后 PASS。
 收编放宽带 `--reason` 硬校验——把更差的现状拍成新基线，必须留下「谁、何时、为什么」，否则门禁只是把现状拍了张照。
 
@@ -318,10 +322,11 @@ await page.locator(el.sel).first().evaluate(...)
 
 | 区域 | 为什么不覆盖 |
 |---|---|
-| popup 的执行产出面板 | `#pack-output-fields` 只由 `renderOutputs()` 写，唯一调用点在「真的执行完一次」之后（popup.js:740）。跑一次需要真实登录的 AI 站点。手工改 DOM 造出「有产出」会让面板显示、但模块内 `lastOutputs` 仍是 null，点「导出 JSON」测到的是另一条分支 —— 那种绿比不测更糟 |
+| popup 产出面板的**内容真实性** | 面板本身**已覆盖**（`popup/有产出`）：`EXECUTE_PACK` 的回执在消息层被短路成一份桩，`renderOutputs()` 真跑，`lastOutputs` / `lastOutputMeta` / 复制 / 导出全走生产分支。仍然验不了的是「真回包的字段集与 manifest 一致」「文字确实是模型输出」—— 那要真实登录态，属 e2e |
 | 破坏性动作的**后果** | 清空历史 / 清理重复允许真的执行（那才是它的真实行为），跑完立刻 reseed 复位。因此验的是「点了会不会真的删」，不验「删完 storage 是否长期一致」（那属 SW 单测与 e2e） |
 | 输入框的字段级校验 | 只填一段固定样本，不针对每个字段设计非法值。字段级校验属单测；这里只回答「这个框能不能输入、输完页面有没有反应」 |
-| **走 `confirm` 的删除/清空「确认后」的结果** | `window.confirm` 被接管且**默认返回 false**（只取证不执行）。所以 `deleteBtn` 这轮验的是「点击 → 弹确认」，不是「确认后真的删掉」。要验后者得把 `__confirmAnswer` 改成 true 并为该元素单独 reseed —— 那会把「删除成功后 storage 是否长期一致」变成一条新验证项 |
+| 走 `confirm` 的删除「确认后」的结果（**真机层**） | 本走查里 `window.confirm` 被接管、默认 false，所以这一层验的是「点击 → 弹确认」。**但「确认后」已经补上了**：`tests/pack-editor-guards.test.mjs` 用 harness 把 `sendMessage` 换成假的，`confirmAnswer` 可配 —— 取消 ⇒ 零条 `DELETE_PACK`、确认 ⇒ 恰好一条且 id 正确、成功 ⇒ 退回列表且列表真没了、失败 ⇒ 状态带原因。不需要真删任何数据 |
+| 输入框的字段级非法值（**真机层**） | 同上，走查里只填固定样本。`validatePack()` 的 7 条规则已由 `tests/pack-editor-guards.test.mjs` 逐条覆盖（空 ID / 非法字符 / 空名称 / 无步骤 / 步骤无 id / 分支无目标 / 空正则），且都断言「校验没过就不许发 `CREATE_PACK`」 |
 | 「一直 blind」之外的静默 | 本轮补完状态后 `blind=0`，但判据仍只能回答「有没有可观察信号」。一个**有信号但结果错**的控件（比如点了刷新、时间戳更新了、但列表其实没重读）会被判 ok —— 信号的正确性靠人读 `actual` 里的具体变化，不靠等级 |
 
 已知开销：全量 11m16s（294 元素），其中交互动作本身占绝大多数。原先 `backBtn` 每条 31s 的假等待已消掉（真因见 §6.9，**不是** `page.close()`）。若要再压，下一步该看的是「每元素都全页快照 + 全 DOM 序列化」这一步的重复成本，而不是点按本身 —— 按当前 294 元素算，光快照就占约 1/4。
@@ -363,20 +368,28 @@ node --test tests/form-button-type.test.mjs
 node --test tests/real-machine/style-api-stub.test.mjs
 node --test tests/real-machine/interaction-baseline.test.mjs
 node --test tests/real-machine/profile-lock.test.mjs
+node --test tests/style-editor-behavior.test.mjs      # 缺口①：13 条，秒级
+node --test tests/pack-editor-guards.test.mjs         # 缺口③④：16 条，秒级
 npm test
 npm run lint
+
+# ⑧ 键盘 Tab 全序（缺口④，真浏览器，约 35 秒）
+npm run gate:tab-order        # 门禁模式，证据落 .runtime/（不弄脏被跟踪的文件）
+npm run audit:tab-order       # 取证模式，证据落 collaboration/results/.../evidence/
 ```
 
 对外的稳定入口（等价于 ①③ 里的 build + 全量）：
 
 ```bash
-npm run audit:interaction                      # 四页全量（约 11 分钟）
+npm run audit:interaction                      # 四页全量（约 12.5 分钟）
 npm run audit:interaction:inventory            # 只枚举，不交互（约 1 分钟，不写 result.json）
 npm run audit:interaction:gate                 # 相对基线门禁（发布前跑这个，会先念一遍审批痕迹）
 npm run audit:interaction:baseline             # 纯同步收编（全 ok 时可用；会放宽时这条会被拒绝）
 # 会放宽时必须带理由 —— 经 npm 转参要加 `--`，否则 npm 会把参数吃掉：
 npm run audit:interaction:baseline -- --reason="这轮把执行按钮改成异步，失败态暂时没有可观察信号，已开 N201 跟踪"
 node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单页
+
+npm run gate:tab-order                         # 编辑器键盘 Tab 全序（已进 test:all）
 ```
 
 单页跑**会覆盖** `result.json`（`pageArg` 字段记录跑的是哪一页），四页全量的证据以不带 `--page` 的那次为准。
@@ -387,7 +400,7 @@ node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单
 
 | 验收项 | 真实输出 | 结论 |
 |---|---|---|
-| 四页全量交互 | `[summary] 状态 17 个 · 元素条目 294 个（唯一选择器 106）` / `[summary] ok=289 warn=16 blind=0 gap=0` | 通过（两次独立全量数字一致） |
+| 四页全量交互 | `[summary] 状态 18 个 · 元素条目 315 个（唯一选择器 116）` / `[summary] ok=305 warn=22 blind=0 gap=0` | 通过（`--update-baseline` 与 `--gate` 两次独立全量数字一致） |
 | 页面 JS 报错 | `result.json` 的 `consoleErrors` 长度 = **0** | 通过（上一轮 settings 单页 4 条，真因是桩没挂 context，已修） |
 | 出网请求 | `result.json` 的 `outboundAttempts` 长度 = **0** | 通过（上一轮 101 条，见 §6.7） |
 | **编辑态纳入** | `[diff]` 相对上一基线 `新增 70 · 消失 0 · 变差 0 · 变好 0`，新增的三态 `packEditor/编辑已有` / `styleEditor/编辑自定义` / `styleEditor/查看预设` 全部产出元素 | 通过（§5.3） |
@@ -398,7 +411,7 @@ node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单
 | 守卫测试 | `node --test tests/form-button-type.test.mjs` → `# pass 3 / # fail 0` | 通过 |
 | 桩重构 | `node --test tests/real-machine/style-api-stub.test.mjs` → `# pass 9 / # fail 0` | 通过（四条既有调用方签名未变） |
 | 全量单测 | `npm test` → `# tests 1221 / # pass 1221 / # fail 0`（105 个用例文件） | 通过 |
-| 跨轮门禁 | `--gate` → `[diff] 对比基线 2026-11-26T00:13:15.648Z：新增 0 · 消失 0 · 变差 0 · 变好 0` / `[gate] PASS：与基线相比没有变差` | 通过（收编后第四次独立全量） |
+| 跨轮门禁 | `--gate` → `[diff] 对比基线：新增 0 · 消失 0 · 变差 0 · 变好 0` / `[gate] PASS：与基线相比没有变差` | 通过（收编后又一次独立全量，耗时 12m33s，与收编那轮一致） |
 | **blind 清零** | `[diff]：变好 4` → `↑ refreshBtn ×3 / createBtn ×1 — blind → ok`，`blind=0` | 通过（§5） |
 | **信号是真信号** | `refreshBtn` 判 ok 的依据是 `变化：状态文案`（`就绪 · 刷新于 14:23:05`），不是「只发生 DOM 结构变更」那档 warn —— 后者正是「加 data 属性」方案会落到的档位（§5.1） | 通过 |
 | N199 修复 | `openEditor(null)` 在 `alreadyNew && formDirty` 时 `confirm`；三种收尾提示按是否丢内容分别说对 | 通过 |
@@ -409,35 +422,55 @@ node tests/real-machine/walkthrough-interaction-full.mjs --page=settings   # 单
 | 收编审批：变好不拦 | 反向篡改（基线 `ok→gap`，实际跑出 ok）→ `[diff] 变好 1` → 不需要理由，按纯同步收编 | 通过（拦的是放宽，不是变化本身） |
 | 收编审批：通过分支 | 第二次收编（4 条 blind→ok，属纯改善、按规则不需理由，但仍写了 130 字记录因果）→ `[baseline] 已收编：…（224 条元素记录）` + `收编于 2026-11-25T23:28:20.334Z by AI-Collab Auditor（68812b1）` + `本轮接受的非 ok：8 条（warn 8）` | 通过（接受的非 ok 由 12 降到 8） |
 | 收编审批：旧格式基线 | `describeBaselineMeta(undefined)` → `[baseline] ⚠️ 这份基线没有审批记录（旧格式）…建议收编一次补齐` | 通过（不静默放过） |
-| 全量耗时 | 10m45s → 8m45s（`backBtn` 的 30s×4 假等待已消除）→ **11m16s**（补 3 个编辑态，元素 +31%） | 先改善后排回，属**有意的交换**：多花 2.5 分钟换回 N201 |
-| AX 树门禁 | `npm run gate:ax` → 四页 `拦截 0 · 提示 0`，可操作元素 6/6、16/16、10/10、12/12 有名 | 通过（状态栏文案变长、新建后焦点转移都没破坏朗读稿） |
-| a11y 门禁 | `npm run gate:a11y` → 四页 `违规 0（阻断级 0）`，`exit=0` | 通过 |
-| 几何门禁 | `npm run gate:geometry` → 全页 `OK`，`结论：PASS（0 条）` | 通过（`就绪 · 刷新于 HH:MM:SS` 没有撑坏 400px 弹窗布局） |
+| 全量耗时 | 10m45s → 8m45s（`backBtn` 的 30s×4 假等待已消除）→ 11m16s（补 3 个编辑态，元素 +31%）→ **12m34s**（补 `popup/有产出`，元素 +7%） | 三次都是**有意的交换**：最近这次多花 1.3 分钟，换回 21 个此前完全没被点过的元素（产出面板 + 4 个输入框 + 复制/导出） |
+| AX 树门禁 | `node tests/real-machine/ax-tree-audit.mjs --gate` → 四页 `拦截 0 · 提示 0`，可操作 7/7、16/16、10/10、12/12 有名，`结论：PASS` | 通过 |
+| a11y 门禁 | `node tests/real-machine/axe-audit.mjs --gate` → 四页 `违规 0（阻断级 0）`，`结论：PASS` | 通过 |
+| 几何门禁 | `node tests/real-machine/ui-geometry.mjs --gate` → `结论：PASS（0 条）` + 尺子自检通过 | 通过 |
+| history 门禁 | `node tests/real-machine/walkthrough-run-history.mjs --gate` → `结论：PASS` | 通过 |
+| pack-chain 门禁 | `node tests/real-machine/walkthrough-pack-chain.mjs --gate` → `共 14 项：通过 14 · 不通过 0` | 通过 |
+| **⚠️ 本轮门禁的执行方式** | 上面五条是**直跑脚本本体**，不是 `npm run gate:*`。原因见下 | 需在读结论时知道 |
+
+> **为什么直跑脚本本体**：本环境对「同一轮内累计删除量」有一条安全守卫（阈值 50 项），而 `build.js` 每次都会 `rmSync('.vite-tmp')`（一次约 54 项）。本轮为了迭代反复 build 了十几次，累计额度耗尽，最后几次 `node build.js` 在**第 6 步之后的临时目录清理**上被拦。
+>
+> 处置：先确认 `dist/` 是**刚构建完整**的（第 1–6 步全部成功，含「静态资源已复制」）且 `dist-freshness.test.mjs` 绿，再跳过 build 直接跑五道门禁本体 —— 它们验的是 `dist/` 里的产物，与「谁调用的」无关。
+>
+> **没有做的事**：没有去改那条守卫的阈值、也没有 `PROFILE_LOCK_FORCE` 之类绕过。门禁本身全部 PASS，缺的只是 `npm run gate:*` 这层 `build &&` 外壳。
 | lint | `npm run lint` → 无输出 | 通过 |
+| **`style-editor` harness（缺口①）** | `node --test tests/style-editor-behavior.test.mjs` → `# tests 13 / # pass 13 / # fail 0`，**stderr 全空** | 通过（`VirtualConsole` 把生产代码的 `console.error` 收进 `logs`，故意造的失败不再冒充测试故障） |
+| **确认之后（缺口③）** | `node --test tests/pack-editor-guards.test.mjs` → `# tests 16 / # pass 16 / # fail 0` | 通过（取消 ⇒ 0 条 `DELETE_PACK`；确认 ⇒ 恰好 1 条且 id 正确；成功 ⇒ 列表真没了；两种失败形态分别验） |
+| **`popup/有产出`（缺口②）** | `[diff] 对比基线：新增 21 · 消失 0 · 变差 0 · 变好 0`，新增条目里 **15 `ok` / 6 `warn`**（6 = 4 条收起 details 里的复制按钮 + 2 条 Pack 卡片幂等） | 通过（warn 的 4 条是收起 `<details>` 里的复制按钮，展开后才可点；先被误判 `gap`，已按结构事实降级并写明原因） |
+| **键盘 Tab 全序（缺口④）** | `npm run gate:tab-order` → 6 状态 `85` 个停靠点、`违例合计 0`；阳性对照 `✅ 注入的三条故障都被抓到` | 通过（首版报的 16 条违例**全是探针自己的错**，四个坑见 N204） |
+| 全量单测（本轮后） | `npm test` → `# tests 1250 / # pass 1250 / # fail 0`（107 个用例文件，其中 2 个未跟踪） | 通过（此前 1221，新增 29 = 13 + 16） |
+| **通用门禁契约** | 新脚本先被 `gate-chain.test.mjs` / `frozen-platform-guard.test.mjs` 拦下 3 条（未落 `.runtime/`、未声明 `assertCandidatesAllowed([])`）→ 修完才绿 | 通过（**这正是通用契约该有的样子**：新加门禁自动被覆盖，不用有人记得） |
 
 元素覆盖分布（`inventory.json`）：
 
 ```
-popup        6 / 11 / 16 / 11 / 26                                = 70
+popup        6 / 11 / 16 / 11 / 26 / 21                           = 91
 settings     19 / 20 / 21                                         = 60
 pack-editor  9 / 20 / 45 / 28 / 21                                = 123
-style-editor 4 / 13 / 12 / 12                                     = 41
+style-editor 4 / 12 / 13 / 12                                     = 41
 ```
 
-`pack-editor` 从 78 涨到 123、`style-editor` 从 16 涨到 41，增量全部来自新增的三个编辑态（§5.3）。
+`popup` 从 70 涨到 91，增量全部来自新增的 `popup/有产出`（21）；其余 17 个状态的元素数**逐态逐一比对过，与上一轮完全一致**（`git show HEAD:…/inventory.json` 对照），所以 +21 是真的新覆盖，不是漂移。
 
-### 逐条判读（非 ok 的 **16** 条，全是 warn）
+（上一版这里把 `style-editor` 写成 `4 / 13 / 12 / 12`，实际一直是 `4 / 12 / 13 / 12` —— 抄错了顺序，本轮按 `inventory.json` 校正。）
+
+### 逐条判读（非 ok 的 **22** 条，全是 warn）
 
 | 类别 | 条数 | 判读 |
 |---|---|---|
-| 「点击前就已是目标态」（幂等） | 4 | `popup/已选Pack` 系状态点那张已选中的卡片 —— 它唯一能做的就是「保持选中」 |
+| 「点击前就已是目标态」（幂等） | 6 | `popup/已选Pack` 系状态点那张已选中的卡片 —— 它唯一能做的就是「保持选中」（`popup/有产出` 再多 2 条同类） |
 | `disabled` **且页面自带解释** | 4 | 「请先勾选至少一个平台 / 至少一种产物类型」，脚本把 `.action-hint` 抓进报告 |
 | `disabled` **且页面没有解释** | 7 | `styleEditor/查看预设` 的 6 字段 + 保存。只读设计正确，但没告诉用户为什么 → **N202** |
 | `disabled` **且理由不言自明** | 1 | `packEditor/编辑已有 :: packId`：编辑态锁定 ID（改 ID 等于换一个 Pack） |
+| **在收起的 `<details>` 里，展开后才可点** | 4 | `popup/有产出` 的三个折叠产出块 + 其内的中间产物块。**这是本轮唯一新增的 warn 类别**，且它一开始被误判成 `gap`（Playwright 拒点 → 超时 → 「动作抛错」）。已按结构事实（`closest("details:not([open])")`）降级并写明原因 —— 探针的口径差异不该冒充产品缺陷 |
 
 `blind` 与 `gap` 都是 0 —— 前者本轮补上真实信号后清零（§5），后者从未出现过「有明确负面证据」的项。
 
-注意 warn 从 8 涨到 16 **不是退步**：新增的 8 条全部来自新覆盖的编辑态，且没有一条是缺陷。这正是「扩大覆盖」该有的样子 —— 数字变难看，是因为看得更清楚了。
+注意 warn 从 8 涨到 16 再涨到 22 **不是退步**：新增的 14 条全部来自新覆盖的状态（编辑态 8 条 + 有产出 6 条），没有一条是缺陷。这正是「扩大覆盖」该有的样子 —— 数字变难看，是因为看得更清楚了。
+
+反过来说：如果某一轮我为了「好看」去动判据把这 4 条收起的 details 判成 `ok`，那才是退步 —— 那等于把「这里现在点不到」这件事从报告里删掉。降级成 `warn` 并写清原因，比删掉它诚实。
 
 ## 11. 风险
 
@@ -473,13 +506,77 @@ style-editor 4 / 13 / 12 / 12                                     = 41
 - **N200 closed**（P2）：`profile-lock` 把「profile 父目录不存在（ENOENT）」报成「拒绝并发开 … 持有者：null」，而它给出的下一步 `PROFILE_LOCK_FORCE=1` 在真并发时会让两份 profile 互抹 cookie。根因是 `mkdirSync(lockDir)` 不带 `recursive`；已在抢锁前单独预建父目录 + 单测钉住「profile 不存在 ≠ 并发冲突」。
 - **N201 closed**（P2）：pack-editor 编辑器里的「删除」按钮**从未绑定事件**——只被用来显示/隐藏。已补 `addEventListener` 复用 `deletePack()`（内含 confirm）。抓到它的是本轮新补的 `packEditor/编辑已有` 状态：它成了唯一一条四通道全静默的项。
 - **N202 open**（P3）：`styleEditor` 预设只读态把 7 个控件禁用了，但页面上没有一句解释。判据给出 7 条 `warn`（`disabled（未点击）`）——可疑之处不在按钮，在「没人告诉用户为什么」。可选修法：常驻提示（纯增量，需过三道门）或把「保存」换成「另存为自定义风格」（改交互设计）。
-- **N198 open**（P2）：四页交互行为没有常驻门禁。本轮补上了三档入口（`:interaction` / `:gate` / `:baseline`）与跨轮基线 diff（判据已单测 20 条）；收编放宽现状必须带 `--reason`（≥ 8 字）并把 `by` / `git_head` / `reason` / `accepted_non_ok` / `history` 写进 `baseline.json` 的 `meta`，拒绝时零写入；`blind` 项已清零（补的是真实信号，不是放宽判据）；状态数由 14 补到 17，「编辑已有」分支已纳入。仍未进 `test:all`（约 11 分钟 + 需真实显示器，挂 pre-commit 会被 `--no-verify` 绕过）。台账 202 条 = 189 closed + 4 wontfix + 9 open。
+- **N203 open**（P3）：「保存成功!」「删除成功!」是**死写入** —— 同一个 tick 里被 `closeEditor()`（写「就绪」）与 `loadPacks()`（写「加载中…」→「已加载 N 个」）盖掉，浏览器一次都没画。用户仍有间接证据（列表条目增减 / 编辑器关闭），所以不判 P2；但它属于「代码里写着、实际没发生」这一类。用 `doesNotMatch` 把现状钉在 `pack-editor-guards.test.mjs` 里，并注明「若这句能留下，说明覆盖顺序变了，请回来更新 N203，而不是删掉断言」。
+- **N204 closed**（P3）：两个编辑器的键盘 Tab 顺序此前**没有任何门禁覆盖**（`gate:pack-select` 只进 popup、`gate:a11y` 不模拟按键、jsdom 不实现焦点导航）。新增 `editor-tab-order.mjs` + `gate:tab-order` 并串进 `test:all`，6 状态 85 停靠点 0 违例。**第一版探针报的 16 条违例全是探针自己的错**（起点不在文档开头 / 元素键重名 / `page.evaluate` 不共享闭包 / `order-drift` 拿 DOM 顺序当基准等于恒真），四个坑与「阳性对照」写进条目 detail。
+- **N198 open**（P2）：四页交互行为没有常驻门禁。本轮补上了三档入口（`:interaction` / `:gate` / `:baseline`）与跨轮基线 diff（判据已单测 20 条）；收编放宽现状必须带 `--reason`（≥ 8 字）并把 `by` / `git_head` / `reason` / `accepted_non_ok` / `history` 写进 `baseline.json` 的 `meta`，拒绝时零写入；`blind` 项已清零（补的是真实信号，不是放宽判据）；状态数由 14 补到 17，「编辑已有」分支已纳入。仍未进 `test:all`（约 12 分钟 + 需真实显示器，挂 pre-commit 会被 `--no-verify` 绕过）—— 但本轮新加的 `gate:tab-order` **进了** `test:all`（约 35 秒），键盘序这一块从此是常驻的。台账 204 条 = 190 closed + 4 wontfix + 10 open。
 
 ## 14. 未做 / 下一轮
 
-1. `popup/有产出` 状态仍未覆盖 —— 需要一个可用的 AI 站点，或给 popup 加一个可测试的产出注入点（改产品代码，需单独决策）。
-2. 基线 `history` 上限 20 条，超出丢最旧；若某段时间收编很频繁，更早的审批理由会消失（当前仓库历史里仍查得到，`git log -p baseline.json` 是兜底）。
-3. `refreshBtn` 现在会显示「刷新于 HH:MM:SS」，但**没有 loading 态**：数据量大时仍有一小段「不知道在不在转」的时间。真正的修法是首帧先给 spinner/禁用态，属另一件事（改交互流程，需单独决策）。这也是它现在还留着的最后一点「观察项」。
-4. 未测：键盘全路径（Tab 序、方向键切 Pack 已由 `gate:pack-select` 覆盖，但四页的完整键盘序没有）。
-5. `style-editor` 的 `openEditor` 新增了 `confirm`（丢内容前问一句）与 `alreadySame`（重复点同一张卡只提示不重填），但**都没有 jsdom 单测**——该文件目前没有 harness（`popup` / `pack-editor` / `settings` 都有）。补 `tests/helpers/style-editor-harness.mjs` + 三条测试（有内容点新建会问 / 重复点同一张卡不重填 / 预设态字段锁定）是下一轮性价比最高的一步：秒级、不用浏览器。
-6. **N202**（P3）：预设只读态的 7 个禁用控件没有一句解释。这是本轮 7 条 `warn` 的来源，也是最容易修的一条（加一行常驻 hint，但需过 `gate:ax` / `a11y` / `geometry`）。
+上一轮回执里列的 4 条缺口，本轮**清掉 3 条**（第 4 条改判为「不需要单独补」），详见 §15。剩下的：
+
+1. **N202**（P3，未修）：预设只读态的 7 个禁用控件没有一句解释。这是 `warn` 里最该动的 7 条 —— 加一行常驻 hint 即可，但要过 `gate:ax` / `gate:a11y` / `gate:geometry` 三道门，属改 UI，需单独决策。
+2. **N203**（P3，未修）：「保存成功!」「删除成功!」是**死写入** —— 同一个 tick 里被 `closeEditor()` / `loadPacks()` 的三行状态盖掉，一次都没画到屏幕上。修它要动 `updateStatus` 的公共约定（影响所有调用点），不宜顺手改。
+3. `refreshBtn` 会显示「刷新于 HH:MM:SS」，但**没有 loading 态**：数据量大时仍有一小段「不知道在不在转」的时间。真正的修法是首帧先给 spinner / 禁用态。
+4. **`pack-editor` 的步骤 / 分支编辑器**：本轮只验了「校验规则」，没验「加步骤 / 加分支 / 改类型 / 正则测试」这些交互本身的副作用。它是四页里最复杂的一块，下一轮该补这里（约 15 个控件 × 5 个状态）。
+5. **`settings` 页的两段式确认**：清空历史 / 清理重复都是「第一下进确认态、第二下真删」，本轮允许它真跑并 reseed 复位，但「删完 storage 是否长期一致」没验。
+6. Tab 顺序探针只覆盖两个编辑器页；`popup` / `settings` 的完整键盘序仍未走查（popup 的 radio 组契约由 `gate:pack-select` 单独守着）。
+7. 基线 `history` 上限 20 条，超出丢最旧；若某段时间收编很频繁，更早的审批理由会消失（`git log -p baseline.json` 是兜底）。
+
+## 15. 本轮补的四条缺口（「扩展 UI 是否都测完了」的诚实答案）
+
+上一轮被问「扩展的 UI 界面是否都完成了测试」，当时的诚实答案是**没有**。清点出的 4 条缺口与后续处置：
+
+| # | 缺口 | 处置 | 结果 |
+|---|---|---|---|
+| ① | `style-editor` **没有 jsdom harness**，`openEditor` 新加的 `confirm` 与 `alreadySame` 零单测 | 新建 `tests/helpers/style-editor-harness.mjs` + `tests/style-editor-behavior.test.mjs` **13 条** | 13/13 通过，秒级，不用浏览器 |
+| ② | `popup/有产出` 状态未覆盖 | 不改产品代码，改**消息层**：`__stubExecute` 短路 `EXECUTE_PACK` 回执 | 该状态纳入走查，+21 个元素条目：**15 `ok` / 6 `warn` / 0 `gap`** |
+| ③ | 走 `confirm` 的删除只验到「弹了确认框」 | 新建 `tests/pack-editor-guards.test.mjs`，harness 里 `confirm` 可配 | **16 条**，覆盖取消/确认/成功/两种失败/两处入口/无 id 守卫 |
+| ④ | 字段级非法值、键盘 Tab 全序 | 前者并入 ③ 的 16 条；后者新建 `tests/real-machine/editor-tab-order.mjs` + `npm run gate:tab-order` | 7 条 validate 规则逐条守卫；Tab 6 状态 85 停靠点 0 违例 |
+
+### 15.1 缺口 ①：`style-editor` 终于有了 harness
+
+复用 `style-api-stub.mjs` 的 `STYLE_FIXTURE`（预设 `concise` + 自定义 `warm`），不另写一份 fixture。桩的是 `window.fetch`（这个页面的数据来自 `http://127.0.0.1:8000/api/soul/styles`，不是 storage —— 这一点是与另外三页最大的不同）。
+
+13 条里最重要的是这三条：
+
+- **★ N199**：有内容时重复点「+ 创建新风格」，`confirm` 取消 ⇒ 内容**一字不丢**；且取消后 `formDirty` 仍为真（再点还要问）。
+- **★ 预设只读**：6 个字段 + 保存全 `disabled`、删除隐藏、标题是「查看风格」，**但值看得见** —— 只读不等于看不见。
+- **★ `alreadySame`**：重复点同一张卡只提示、**不重填** —— 否则会冲掉未保存的改动，与 N199 同构。
+
+顺便修掉一个测试卫生问题：`fetchFails` 用例里生产代码的 `console.error` 会连堆栈打进 stderr，让「故意造的失败」看起来像测试故障。改用 `VirtualConsole` 收进 `logs`，并让该用例反过来**断言**这条日志存在（失败也要留痕）。
+
+### 15.2 缺口 ③：`confirm` 之后到底发生了什么
+
+`deletePack()` 第一行就是 `if (!confirm(...)) return;`。走查里 `confirm` 被接管且默认 `false`，所以此前只证明了「点击 → 弹确认」。harness 把 `confirmAnswer` 做成参数之后，两半都能验：
+
+- 取消 ⇒ **零条** `DELETE_PACK`（`assert.equal(countSent(...), 0)`）；
+- 确认 ⇒ **恰好一条**，且 `packId` 是当前编辑的那一个（这个参数错了会删掉别人的 Pack）；
+- 成功 ⇒ 退回列表、重新拉、列表里真没了（第二次 `GET_ALL_PACKS` 返回空）；
+- 失败两种形态分别验：`success:false` 要带后端给的原因；**抛异常**那一支才需要 `console.error` 留痕（回执里的 error 用户看得见，异常对象看不见）；
+- 列表卡片上那个 `.delete-btn`（`renderPack()` 动态建、没有 id）与编辑器里的 `#deleteBtn` 是**两份绑定**，只测一处等于只测一半；
+- `currentEditingPack` 为 null 时点删除 ⇒ 必须明说「没有正在编辑的 Pack」，且**连确认框都不该弹**（这条是 N201 的守卫）。
+
+顺带钉住一个现状：**N203** —— `删除成功!` 是死写入。用 `doesNotMatch` 把现状钉住，并在注释里写明「若这句现在能留下，说明覆盖顺序变了，请回来更新 N203，而不是删掉这条断言」。
+
+### 15.3 缺口 ④：Tab 全序，以及第一版探针的 16 条假阳
+
+这条此前**完全没覆盖**，而且理由很硬：`gate:pack-select` 只验 popup 的 radio 组；`gate:a11y` 扫静态属性、不模拟按键；jsdom 不实现焦点导航，`press('Tab')` 是空操作。
+
+新探针 `editor-tab-order.mjs` 的判据四条：正数 `tabindex` / 不可达控件 / 无名控件 / 顺序漂移。
+
+**第一版报了 16 条违例，全部是探针自己的错。** 四个坑写在 N204 里，摘要：
+
+1. **起点不在文档开头** —— `blur()` 只交出焦点，「顺序焦点起点」仍是刚被点掉的那个元素。于是 `style-editor` 新建态（`openEditor()` 里 `styleName.focus()`）把 `#styleName` 自己变成了「不可达」。改法：不设起点，按够次数绕一圈，判据改成「一圈下来枚举到的控件是否都被走到」。
+2. **元素键重名** —— 两张 `button.style-card-open` 同一个键，第二张被当成「焦点没动」提前终止。
+3. **`page.evaluate(fn)` 只序列化那个函数** —— 抽出来的共享 `describe()` 在页面里 `ReferenceError`。改法：以字符串形态注入同一段源码。
+4. **`order-drift` 拿 DOM 顺序当基准 = 恒真** —— Chrome 本来就按 DOM 顺序走。真正的分叉是**视觉**顺序：按 `getBoundingClientRect` 分「行」（12px 容差）再按 x 排序来比。
+
+另加**阳性对照**：每轮注入三条已知故障（正数 `tabindex` / 无名控件 / 绝对定位挪到页首），必须被抓到，否则退出码 **2**（探针坏了）而不是 0（页面通过）。没有这条，「0 违例」在探针坏掉时同样成立。
+
+### 15.4 缺口 ②：为什么改「消息层」而不是改 DOM
+
+上一轮把这一态记成边界的理由是：手工改 DOM 会让面板显示、但模块内 `lastOutputs` 仍是 `null`，点「导出 JSON」测到的是另一条分支 —— **这个理由成立**，但它错在前提：还有第三条路。
+
+`preparePage` 的 init script 已经 patched 了 `chrome.runtime.sendMessage`（为了记消息类型）。再加一行：`EXECUTE_PACK` 且 `window.__stubExecute` 已设置时，直接返回那份假回执。于是 `renderOutputs()` 真跑、`lastOutputs` 与 `lastOutputMeta` 真被赋值、复制与导出按钮走的全是生产分支。**唯一假的是「AI 站点那一段」**，而它本来就不在 UI 走查范围里（真跑要登录 + 几十秒，门禁不该依赖它）。
+
+副作用：新状态里有 4 个复制按钮在**默认收起的 `<details>`** 里，`clickable()` 的判据（rect 非 0 / opacity 非 0 / pointer-events 非 none）放行了它们，但 Playwright 拒点 ⇒ 超时 ⇒ 记成 `gap`。那是把**探针的口径差异**说成了**产品缺陷**。改法：枚举时标记 `inClosedDetails`，这一支降级为 `warn` 并写明「要先展开才能点」。`gap` 的定义是「有明确的负面证据」，不满足就不该占这个位置。

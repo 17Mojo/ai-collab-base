@@ -1,12 +1,13 @@
 {
- "at": "2026-11-26T00:24:38.862Z",
- "states": 17,
- "totalElements": 294,
- "uniqueSelectors": 106,
+ "at": "2026-11-26T01:46:12.142Z",
+ "states": 18,
+ "totalElements": 315,
+ "uniqueSelectors": 116,
  "inventory": {
   "popup/初始": [
    {
     "sel": "#refreshBtn",
+    "inClosedDetails": false,
     "clickSel": "#refreshBtn",
     "tag": "button",
     "type": "",
@@ -26,6 +27,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -45,6 +47,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1)",
     "tag": "input",
     "type": "radio",
@@ -64,6 +67,7 @@
    },
    {
     "sel": "#multi-platform-toggle",
+    "inClosedDetails": false,
     "clickSel": "#multi-platform-toggle",
     "tag": "button",
     "type": "button",
@@ -83,6 +87,7 @@
    },
    {
     "sel": "#studio-toggle",
+    "inClosedDetails": false,
     "clickSel": "#studio-toggle",
     "tag": "button",
     "type": "button",
@@ -102,6 +107,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
     "tag": "li",
     "type": "",
@@ -123,6 +129,7 @@
   "popup/已选Pack": [
    {
     "sel": "#refreshBtn",
+    "inClosedDetails": false,
     "clickSel": "#refreshBtn",
     "tag": "button",
     "type": "",
@@ -142,6 +149,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -161,6 +169,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1)",
     "tag": "input",
     "type": "radio",
@@ -180,6 +189,7 @@
    },
    {
     "sel": "#pack-field-0",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-0",
     "tag": "input",
     "type": "text",
@@ -199,6 +209,7 @@
    },
    {
     "sel": "#pack-field-1",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-1",
     "tag": "input",
     "type": "text",
@@ -218,6 +229,7 @@
    },
    {
     "sel": "#pack-field-2",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-2",
     "tag": "input",
     "type": "text",
@@ -237,6 +249,7 @@
    },
    {
     "sel": "#pack-field-3",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-3",
     "tag": "input",
     "type": "text",
@@ -256,6 +269,7 @@
    },
    {
     "sel": "#run-pack-btn",
+    "inClosedDetails": false,
     "clickSel": "#run-pack-btn",
     "tag": "button",
     "type": "",
@@ -275,6 +289,7 @@
    },
    {
     "sel": "#multi-platform-toggle",
+    "inClosedDetails": false,
     "clickSel": "#multi-platform-toggle",
     "tag": "button",
     "type": "button",
@@ -294,6 +309,7 @@
    },
    {
     "sel": "#studio-toggle",
+    "inClosedDetails": false,
     "clickSel": "#studio-toggle",
     "tag": "button",
     "type": "button",
@@ -313,6 +329,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
     "tag": "li",
     "type": "",
@@ -334,6 +351,7 @@
   "popup/多平台展开": [
    {
     "sel": "#refreshBtn",
+    "inClosedDetails": false,
     "clickSel": "#refreshBtn",
     "tag": "button",
     "type": "",
@@ -353,6 +371,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -372,6 +391,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1)",
     "tag": "input",
     "type": "radio",
@@ -391,6 +411,7 @@
    },
    {
     "sel": "#multi-platform-toggle",
+    "inClosedDetails": false,
     "clickSel": "#multi-platform-toggle",
     "tag": "button",
     "type": "button",
@@ -410,6 +431,7 @@
    },
    {
     "sel": "[data-platform=\"yuanbao\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"yuanbao\"]",
     "tag": "input",
     "type": "checkbox",
@@ -429,6 +451,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -448,6 +471,7 @@
    },
    {
     "sel": "[data-platform=\"chatglm\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"chatglm\"]",
     "tag": "input",
     "type": "checkbox",
@@ -467,6 +491,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -486,6 +511,7 @@
    },
    {
     "sel": "[data-platform=\"yiyan\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"yiyan\"]",
     "tag": "input",
     "type": "checkbox",
@@ -505,6 +531,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -524,6 +551,7 @@
    },
    {
     "sel": "[data-platform=\"deepseek\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"deepseek\"]",
     "tag": "input",
     "type": "checkbox",
@@ -543,6 +571,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -562,6 +591,7 @@
    },
    {
     "sel": "#multi-platform-topic",
+    "inClosedDetails": false,
     "clickSel": "#multi-platform-topic",
     "tag": "input",
     "type": "text",
@@ -581,6 +611,7 @@
    },
    {
     "sel": "#execute-multi-platform-btn",
+    "inClosedDetails": false,
     "clickSel": "#execute-multi-platform-btn",
     "tag": "button",
     "type": "",
@@ -600,6 +631,7 @@
    },
    {
     "sel": "#studio-toggle",
+    "inClosedDetails": false,
     "clickSel": "#studio-toggle",
     "tag": "button",
     "type": "button",
@@ -619,6 +651,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
     "tag": "li",
     "type": "",
@@ -640,6 +673,7 @@
   "popup/Studio展开": [
    {
     "sel": "#refreshBtn",
+    "inClosedDetails": false,
     "clickSel": "#refreshBtn",
     "tag": "button",
     "type": "",
@@ -659,6 +693,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -678,6 +713,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1)",
     "tag": "input",
     "type": "radio",
@@ -697,6 +733,7 @@
    },
    {
     "sel": "#multi-platform-toggle",
+    "inClosedDetails": false,
     "clickSel": "#multi-platform-toggle",
     "tag": "button",
     "type": "button",
@@ -716,6 +753,7 @@
    },
    {
     "sel": "#studio-toggle",
+    "inClosedDetails": false,
     "clickSel": "#studio-toggle",
     "tag": "button",
     "type": "button",
@@ -735,6 +773,7 @@
    },
    {
     "sel": "#studio-audio",
+    "inClosedDetails": false,
     "clickSel": "#studio-audio",
     "tag": "input",
     "type": "checkbox",
@@ -754,6 +793,7 @@
    },
    {
     "sel": "#studio-video",
+    "inClosedDetails": false,
     "clickSel": "#studio-video",
     "tag": "input",
     "type": "checkbox",
@@ -773,6 +813,7 @@
    },
    {
     "sel": "#studio-slides",
+    "inClosedDetails": false,
     "clickSel": "#studio-slides",
     "tag": "input",
     "type": "checkbox",
@@ -792,6 +833,7 @@
    },
    {
     "sel": "#studio-focus-text",
+    "inClosedDetails": false,
     "clickSel": "#studio-focus-text",
     "tag": "input",
     "type": "text",
@@ -811,6 +853,7 @@
    },
    {
     "sel": "#generate-studio-btn",
+    "inClosedDetails": false,
     "clickSel": "#generate-studio-btn",
     "tag": "button",
     "type": "",
@@ -830,6 +873,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
     "tag": "li",
     "type": "",
@@ -851,6 +895,7 @@
   "popup/已选Pack+双面板": [
    {
     "sel": "#refreshBtn",
+    "inClosedDetails": false,
     "clickSel": "#refreshBtn",
     "tag": "button",
     "type": "",
@@ -870,6 +915,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -889,6 +935,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1)",
     "tag": "input",
     "type": "radio",
@@ -908,6 +955,7 @@
    },
    {
     "sel": "#pack-field-0",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-0",
     "tag": "input",
     "type": "text",
@@ -927,6 +975,7 @@
    },
    {
     "sel": "#pack-field-1",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-1",
     "tag": "input",
     "type": "text",
@@ -946,6 +995,7 @@
    },
    {
     "sel": "#pack-field-2",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-2",
     "tag": "input",
     "type": "text",
@@ -965,6 +1015,7 @@
    },
    {
     "sel": "#pack-field-3",
+    "inClosedDetails": false,
     "clickSel": "#pack-field-3",
     "tag": "input",
     "type": "text",
@@ -984,6 +1035,7 @@
    },
    {
     "sel": "#run-pack-btn",
+    "inClosedDetails": false,
     "clickSel": "#run-pack-btn",
     "tag": "button",
     "type": "",
@@ -1003,6 +1055,7 @@
    },
    {
     "sel": "#multi-platform-toggle",
+    "inClosedDetails": false,
     "clickSel": "#multi-platform-toggle",
     "tag": "button",
     "type": "button",
@@ -1022,6 +1075,7 @@
    },
    {
     "sel": "[data-platform=\"yuanbao\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"yuanbao\"]",
     "tag": "input",
     "type": "checkbox",
@@ -1041,6 +1095,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -1060,6 +1115,7 @@
    },
    {
     "sel": "[data-platform=\"chatglm\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"chatglm\"]",
     "tag": "input",
     "type": "checkbox",
@@ -1079,6 +1135,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -1098,6 +1155,7 @@
    },
    {
     "sel": "[data-platform=\"yiyan\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"yiyan\"]",
     "tag": "input",
     "type": "checkbox",
@@ -1117,6 +1175,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -1136,6 +1195,7 @@
    },
    {
     "sel": "[data-platform=\"deepseek\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-platform=\"deepseek\"]",
     "tag": "input",
     "type": "checkbox",
@@ -1155,6 +1215,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(5) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "button",
@@ -1174,6 +1235,7 @@
    },
    {
     "sel": "#multi-platform-topic",
+    "inClosedDetails": false,
     "clickSel": "#multi-platform-topic",
     "tag": "input",
     "type": "text",
@@ -1193,6 +1255,7 @@
    },
    {
     "sel": "#execute-multi-platform-btn",
+    "inClosedDetails": false,
     "clickSel": "#execute-multi-platform-btn",
     "tag": "button",
     "type": "",
@@ -1212,6 +1275,7 @@
    },
    {
     "sel": "#studio-toggle",
+    "inClosedDetails": false,
     "clickSel": "#studio-toggle",
     "tag": "button",
     "type": "button",
@@ -1231,6 +1295,7 @@
    },
    {
     "sel": "#studio-audio",
+    "inClosedDetails": false,
     "clickSel": "#studio-audio",
     "tag": "input",
     "type": "checkbox",
@@ -1250,6 +1315,7 @@
    },
    {
     "sel": "#studio-video",
+    "inClosedDetails": false,
     "clickSel": "#studio-video",
     "tag": "input",
     "type": "checkbox",
@@ -1269,6 +1335,7 @@
    },
    {
     "sel": "#studio-slides",
+    "inClosedDetails": false,
     "clickSel": "#studio-slides",
     "tag": "input",
     "type": "checkbox",
@@ -1288,6 +1355,7 @@
    },
    {
     "sel": "#studio-focus-text",
+    "inClosedDetails": false,
     "clickSel": "#studio-focus-text",
     "tag": "input",
     "type": "text",
@@ -1307,6 +1375,7 @@
    },
    {
     "sel": "#generate-studio-btn",
+    "inClosedDetails": false,
     "clickSel": "#generate-studio-btn",
     "tag": "button",
     "type": "",
@@ -1326,6 +1395,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
     "tag": "li",
     "type": "",
@@ -1344,9 +1414,432 @@
     }
    }
   ],
+  "popup/有产出": [
+   {
+    "sel": "#refreshBtn",
+    "inClosedDetails": false,
+    "clickSel": "#refreshBtn",
+    "tag": "button",
+    "type": "",
+    "id": "refreshBtn",
+    "testid": "refresh-btn",
+    "label": "",
+    "text": "↻ 刷新",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 149,
+     "y": -157,
+     "w": 55,
+     "h": 28
+    }
+   },
+   {
+    "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openPackEditorBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openPackEditorBtn",
+    "testid": "open-pack-editor",
+    "label": "",
+    "text": "📥 导入 / 管理",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 212,
+     "y": -157,
+     "w": 92,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1) > input:nth-child(1)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1) > label:nth-child(1)",
+    "tag": "input",
+    "type": "radio",
+    "id": "",
+    "testid": "",
+    "label": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+    "text": "",
+    "disabled": false,
+    "checked": true,
+    "value": "ai-collab-intro",
+    "rect": {
+     "x": 17,
+     "y": -120,
+     "w": 286,
+     "h": 82
+    }
+   },
+   {
+    "sel": "#pack-field-0",
+    "inClosedDetails": false,
+    "clickSel": "#pack-field-0",
+    "tag": "input",
+    "type": "text",
+    "id": "pack-field-0",
+    "testid": "",
+    "label": "主题 *",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "AI 协作系统",
+    "rect": {
+     "x": 29,
+     "y": 45,
+     "w": 262,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#pack-field-1",
+    "inClosedDetails": false,
+    "clickSel": "#pack-field-1",
+    "tag": "input",
+    "type": "text",
+    "id": "pack-field-1",
+    "testid": "",
+    "label": "核心亮点 *",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "多引擎调度, 治理层",
+    "rect": {
+     "x": 29,
+     "y": 114,
+     "w": 262,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#pack-field-2",
+    "inClosedDetails": false,
+    "clickSel": "#pack-field-2",
+    "tag": "input",
+    "type": "text",
+    "id": "pack-field-2",
+    "testid": "",
+    "label": "目标读者",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 184,
+     "w": 262,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#pack-field-3",
+    "inClosedDetails": false,
+    "clickSel": "#pack-field-3",
+    "tag": "input",
+    "type": "text",
+    "id": "pack-field-3",
+    "testid": "",
+    "label": "风格",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 253,
+     "w": 262,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#run-pack-btn",
+    "inClosedDetails": false,
+    "clickSel": "#run-pack-btn",
+    "tag": "button",
+    "type": "",
+    "id": "run-pack-btn",
+    "testid": "run-pack-btn",
+    "label": "",
+    "text": "运行 Pack",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 359,
+     "w": 262,
+     "h": 38
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(1) > summary:nth-child(1)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(1) > summary:nth-child(1)",
+    "tag": "summary",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "validation_result（20 字） · 未登记字段",
+    "disabled": false,
+    "checked": null,
+    "value": null,
+    "rect": {
+     "x": 29,
+     "y": 472,
+     "w": 262,
+     "h": 18
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(1) > button:nth-child(3)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(1) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 540,
+     "w": 42,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > summary:nth-child(1)",
+    "inClosedDetails": true,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > summary:nth-child(1)",
+    "tag": "summary",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "analysis_result（33 字） · 未登记字段",
+    "disabled": false,
+    "checked": null,
+    "value": null,
+    "rect": {
+     "x": 29,
+     "y": 585,
+     "w": 262,
+     "h": 18
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > button:nth-child(3)",
+    "inClosedDetails": true,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(2) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 671,
+     "w": 42,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > summary:nth-child(1)",
+    "inClosedDetails": true,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > summary:nth-child(1)",
+    "tag": "summary",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "intro_copy（66 字） · 未登记字段",
+    "disabled": false,
+    "checked": null,
+    "value": null,
+    "rect": {
+     "x": 29,
+     "y": 620,
+     "w": 262,
+     "h": 18
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > button:nth-child(3)",
+    "inClosedDetails": true,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(3) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 742,
+     "w": 42,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > summary:nth-child(1)",
+    "inClosedDetails": true,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > summary:nth-child(1)",
+    "tag": "summary",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "中间产物（1 项，点开查看）",
+    "disabled": false,
+    "checked": null,
+    "value": null,
+    "rect": {
+     "x": 29,
+     "y": 655,
+     "w": 262,
+     "h": 18
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
+    "inClosedDetails": true,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > summary:nth-child(1)",
+    "tag": "summary",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": null,
+    "rect": {
+     "x": 29,
+     "y": 681,
+     "w": 262,
+     "h": 18
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > button:nth-child(3)",
+    "inClosedDetails": true,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(4) > div:nth-child(2) > details:nth-child(4) > details:nth-child(2) > button:nth-child(3)",
+    "tag": "button",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 767,
+     "w": 42,
+     "h": 28
+    }
+   },
+   {
+    "sel": "#export-output-btn",
+    "inClosedDetails": false,
+    "clickSel": "#export-output-btn",
+    "tag": "button",
+    "type": "",
+    "id": "export-output-btn",
+    "testid": "export-output-btn",
+    "label": "",
+    "text": "导出 JSON",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 690,
+     "w": 262,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#multi-platform-toggle",
+    "inClosedDetails": false,
+    "clickSel": "#multi-platform-toggle",
+    "tag": "button",
+    "type": "button",
+    "id": "multi-platform-toggle",
+    "testid": "multi-platform-toggle",
+    "label": "",
+    "text": "多平台共创 展开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 766,
+     "w": 262,
+     "h": 28
+    }
+   },
+   {
+    "sel": "#studio-toggle",
+    "inClosedDetails": false,
+    "clickSel": "#studio-toggle",
+    "tag": "button",
+    "type": "button",
+    "id": "studio-toggle",
+    "testid": "studio-toggle",
+    "label": "",
+    "text": "Studio 产物生成 展开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 840,
+     "w": 262,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
+    "tag": "li",
+    "type": "",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
+    "disabled": false,
+    "checked": null,
+    "value": "0",
+    "rect": {
+     "x": 16,
+     "y": -121,
+     "w": 288,
+     "h": 84
+    }
+   }
+  ],
   "settings/初始": [
    {
     "sel": "#platform-claude",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1366,6 +1859,7 @@
    },
    {
     "sel": "#platform-chatgpt",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1385,6 +1879,7 @@
    },
    {
     "sel": "#platform-gemini",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1404,6 +1899,7 @@
    },
    {
     "sel": "#platform-kimi",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1423,6 +1919,7 @@
    },
    {
     "sel": "#platform-qianwen",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1442,6 +1939,7 @@
    },
    {
     "sel": "#platform-chatglm",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1461,6 +1959,7 @@
    },
    {
     "sel": "#platform-longcat",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1480,6 +1979,7 @@
    },
    {
     "sel": "#platform-yuanbao",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1499,6 +1999,7 @@
    },
    {
     "sel": "#platform-yiyan",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1518,6 +2019,7 @@
    },
    {
     "sel": "#platform-deepseek",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(11) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1537,6 +2039,7 @@
    },
    {
     "sel": "#timeout",
+    "inClosedDetails": false,
     "clickSel": "#timeout",
     "tag": "input",
     "type": "number",
@@ -1556,6 +2059,7 @@
    },
    {
     "sel": "#retries",
+    "inClosedDetails": false,
     "clickSel": "#retries",
     "tag": "input",
     "type": "number",
@@ -1575,6 +2079,7 @@
    },
    {
     "sel": "#retry-delay",
+    "inClosedDetails": false,
     "clickSel": "#retry-delay",
     "tag": "input",
     "type": "number",
@@ -1594,6 +2099,7 @@
    },
    {
     "sel": "#openStyleEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openStyleEditorBtn",
     "tag": "button",
     "type": "",
@@ -1613,6 +2119,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -1632,6 +2139,7 @@
    },
    {
     "sel": "[data-testid=\"export-run\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-testid=\"export-run\"]",
     "tag": "button",
     "type": "button",
@@ -1651,6 +2159,7 @@
    },
    {
     "sel": "#export-all-history-btn",
+    "inClosedDetails": false,
     "clickSel": "#export-all-history-btn",
     "tag": "button",
     "type": "",
@@ -1670,6 +2179,7 @@
    },
    {
     "sel": "#clear-history-btn",
+    "inClosedDetails": false,
     "clickSel": "#clear-history-btn",
     "tag": "button",
     "type": "",
@@ -1689,6 +2199,7 @@
    },
    {
     "sel": "#save-btn",
+    "inClosedDetails": false,
     "clickSel": "#save-btn",
     "tag": "button",
     "type": "",
@@ -1710,6 +2221,7 @@
   "settings/清空历史已武装": [
    {
     "sel": "#platform-claude",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1729,6 +2241,7 @@
    },
    {
     "sel": "#platform-chatgpt",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1748,6 +2261,7 @@
    },
    {
     "sel": "#platform-gemini",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1767,6 +2281,7 @@
    },
    {
     "sel": "#platform-kimi",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1786,6 +2301,7 @@
    },
    {
     "sel": "#platform-qianwen",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1805,6 +2321,7 @@
    },
    {
     "sel": "#platform-chatglm",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1824,6 +2341,7 @@
    },
    {
     "sel": "#platform-longcat",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1843,6 +2361,7 @@
    },
    {
     "sel": "#platform-yuanbao",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1862,6 +2381,7 @@
    },
    {
     "sel": "#platform-yiyan",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1881,6 +2401,7 @@
    },
    {
     "sel": "#platform-deepseek",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(11) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -1900,6 +2421,7 @@
    },
    {
     "sel": "#timeout",
+    "inClosedDetails": false,
     "clickSel": "#timeout",
     "tag": "input",
     "type": "number",
@@ -1919,6 +2441,7 @@
    },
    {
     "sel": "#retries",
+    "inClosedDetails": false,
     "clickSel": "#retries",
     "tag": "input",
     "type": "number",
@@ -1938,6 +2461,7 @@
    },
    {
     "sel": "#retry-delay",
+    "inClosedDetails": false,
     "clickSel": "#retry-delay",
     "tag": "input",
     "type": "number",
@@ -1957,6 +2481,7 @@
    },
    {
     "sel": "#openStyleEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openStyleEditorBtn",
     "tag": "button",
     "type": "",
@@ -1976,6 +2501,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -1995,6 +2521,7 @@
    },
    {
     "sel": "[data-testid=\"export-run\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-testid=\"export-run\"]",
     "tag": "button",
     "type": "button",
@@ -2014,6 +2541,7 @@
    },
    {
     "sel": "#export-all-history-btn",
+    "inClosedDetails": false,
     "clickSel": "#export-all-history-btn",
     "tag": "button",
     "type": "",
@@ -2033,6 +2561,7 @@
    },
    {
     "sel": "#clear-history-btn",
+    "inClosedDetails": false,
     "clickSel": "#clear-history-btn",
     "tag": "button",
     "type": "",
@@ -2052,6 +2581,7 @@
    },
    {
     "sel": "#cancel-clear-history-btn",
+    "inClosedDetails": false,
     "clickSel": "#cancel-clear-history-btn",
     "tag": "button",
     "type": "",
@@ -2071,6 +2601,7 @@
    },
    {
     "sel": "#save-btn",
+    "inClosedDetails": false,
     "clickSel": "#save-btn",
     "tag": "button",
     "type": "",
@@ -2092,6 +2623,7 @@
   "settings/去重已武装": [
    {
     "sel": "#platform-claude",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2111,6 +2643,7 @@
    },
    {
     "sel": "#platform-chatgpt",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2130,6 +2663,7 @@
    },
    {
     "sel": "#platform-gemini",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2149,6 +2683,7 @@
    },
    {
     "sel": "#platform-kimi",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2168,6 +2703,7 @@
    },
    {
     "sel": "#platform-qianwen",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2187,6 +2723,7 @@
    },
    {
     "sel": "#platform-chatglm",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2206,6 +2743,7 @@
    },
    {
     "sel": "#platform-longcat",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2225,6 +2763,7 @@
    },
    {
     "sel": "#platform-yuanbao",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2244,6 +2783,7 @@
    },
    {
     "sel": "#platform-yiyan",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2263,6 +2803,7 @@
    },
    {
     "sel": "#platform-deepseek",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(11) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
@@ -2282,6 +2823,7 @@
    },
    {
     "sel": "#timeout",
+    "inClosedDetails": false,
     "clickSel": "#timeout",
     "tag": "input",
     "type": "number",
@@ -2301,6 +2843,7 @@
    },
    {
     "sel": "#retries",
+    "inClosedDetails": false,
     "clickSel": "#retries",
     "tag": "input",
     "type": "number",
@@ -2320,6 +2863,7 @@
    },
    {
     "sel": "#retry-delay",
+    "inClosedDetails": false,
     "clickSel": "#retry-delay",
     "tag": "input",
     "type": "number",
@@ -2339,6 +2883,7 @@
    },
    {
     "sel": "#openStyleEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openStyleEditorBtn",
     "tag": "button",
     "type": "",
@@ -2358,6 +2903,7 @@
    },
    {
     "sel": "#openPackEditorBtn",
+    "inClosedDetails": false,
     "clickSel": "#openPackEditorBtn",
     "tag": "button",
     "type": "",
@@ -2377,6 +2923,7 @@
    },
    {
     "sel": "[data-testid=\"export-run\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-testid=\"export-run\"]",
     "tag": "button",
     "type": "button",
@@ -2396,6 +2943,7 @@
    },
    {
     "sel": "#export-all-history-btn",
+    "inClosedDetails": false,
     "clickSel": "#export-all-history-btn",
     "tag": "button",
     "type": "",
@@ -2415,6 +2963,7 @@
    },
    {
     "sel": "#clear-history-btn",
+    "inClosedDetails": false,
     "clickSel": "#clear-history-btn",
     "tag": "button",
     "type": "",
@@ -2434,6 +2983,7 @@
    },
    {
     "sel": "#cleanup-duplicates-btn",
+    "inClosedDetails": false,
     "clickSel": "#cleanup-duplicates-btn",
     "tag": "button",
     "type": "",
@@ -2453,6 +3003,7 @@
    },
    {
     "sel": "#cancel-cleanup-btn",
+    "inClosedDetails": false,
     "clickSel": "#cancel-cleanup-btn",
     "tag": "button",
     "type": "",
@@ -2472,6 +3023,7 @@
    },
    {
     "sel": "#save-btn",
+    "inClosedDetails": false,
     "clickSel": "#save-btn",
     "tag": "button",
     "type": "",
@@ -2493,6 +3045,7 @@
   "packEditor/列表": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -2512,6 +3065,7 @@
    },
    {
     "sel": "#refreshBtn",
+    "inClosedDetails": false,
     "clickSel": "#refreshBtn",
     "tag": "button",
     "type": "",
@@ -2531,6 +3085,7 @@
    },
    {
     "sel": "#newPackBtn",
+    "inClosedDetails": false,
     "clickSel": "#newPackBtn",
     "tag": "button",
     "type": "",
@@ -2550,6 +3105,7 @@
    },
    {
     "sel": "[data-testid=\"pack-select-ai-collab-intro\"]",
+    "inClosedDetails": false,
     "clickSel": "[data-testid=\"pack-select-ai-collab-intro\"]",
     "tag": "input",
     "type": "checkbox",
@@ -2569,6 +3125,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(1)",
     "tag": "button",
     "type": "",
@@ -2588,6 +3145,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -2607,6 +3165,7 @@
    },
    {
     "sel": "#exportAllBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportAllBtn",
     "tag": "button",
     "type": "",
@@ -2626,6 +3185,7 @@
    },
    {
     "sel": "#exportSelectedBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportSelectedBtn",
     "tag": "button",
     "type": "",
@@ -2645,6 +3205,7 @@
    },
    {
     "sel": "#importBtn",
+    "inClosedDetails": false,
     "clickSel": "#importBtn",
     "tag": "button",
     "type": "",
@@ -2666,6 +3227,7 @@
   "packEditor/新建表单": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -2685,6 +3247,7 @@
    },
    {
     "sel": "#packId",
+    "inClosedDetails": false,
     "clickSel": "#packId",
     "tag": "input",
     "type": "text",
@@ -2704,6 +3267,7 @@
    },
    {
     "sel": "#packName",
+    "inClosedDetails": false,
     "clickSel": "#packName",
     "tag": "input",
     "type": "text",
@@ -2723,6 +3287,7 @@
    },
    {
     "sel": "#packDescription",
+    "inClosedDetails": false,
     "clickSel": "#packDescription",
     "tag": "textarea",
     "type": "",
@@ -2742,6 +3307,7 @@
    },
    {
     "sel": "#packCategory",
+    "inClosedDetails": false,
     "clickSel": "#packCategory",
     "tag": "select",
     "type": "",
@@ -2761,6 +3327,7 @@
    },
    {
     "sel": "#addStepBtn",
+    "inClosedDetails": false,
     "clickSel": "#addStepBtn",
     "tag": "button",
     "type": "button",
@@ -2780,6 +3347,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -2799,6 +3367,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -2818,6 +3387,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -2837,6 +3407,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -2856,6 +3427,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -2875,6 +3447,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -2894,6 +3467,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -2913,6 +3487,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -2932,6 +3507,7 @@
    },
    {
     "sel": "#showJsonToggle",
+    "inClosedDetails": false,
     "clickSel": "#showJsonToggle",
     "tag": "input",
     "type": "checkbox",
@@ -2951,6 +3527,7 @@
    },
    {
     "sel": "#saveBtn",
+    "inClosedDetails": false,
     "clickSel": "#saveBtn",
     "tag": "button",
     "type": "submit",
@@ -2970,6 +3547,7 @@
    },
    {
     "sel": "#cancelBtn",
+    "inClosedDetails": false,
     "clickSel": "#cancelBtn",
     "tag": "button",
     "type": "button",
@@ -2989,6 +3567,7 @@
    },
    {
     "sel": "#exportAllBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportAllBtn",
     "tag": "button",
     "type": "",
@@ -3008,6 +3587,7 @@
    },
    {
     "sel": "#exportSelectedBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportSelectedBtn",
     "tag": "button",
     "type": "",
@@ -3027,6 +3607,7 @@
    },
    {
     "sel": "#importBtn",
+    "inClosedDetails": false,
     "clickSel": "#importBtn",
     "tag": "button",
     "type": "",
@@ -3048,6 +3629,7 @@
   "packEditor/编辑已有": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -3067,6 +3649,7 @@
    },
    {
     "sel": "#packId",
+    "inClosedDetails": false,
     "clickSel": "#packId",
     "tag": "input",
     "type": "text",
@@ -3086,6 +3669,7 @@
    },
    {
     "sel": "#packName",
+    "inClosedDetails": false,
     "clickSel": "#packName",
     "tag": "input",
     "type": "text",
@@ -3105,6 +3689,7 @@
    },
    {
     "sel": "#packDescription",
+    "inClosedDetails": false,
     "clickSel": "#packDescription",
     "tag": "textarea",
     "type": "",
@@ -3124,6 +3709,7 @@
    },
    {
     "sel": "#packCategory",
+    "inClosedDetails": false,
     "clickSel": "#packCategory",
     "tag": "select",
     "type": "",
@@ -3143,6 +3729,7 @@
    },
    {
     "sel": "#addStepBtn",
+    "inClosedDetails": false,
     "clickSel": "#addStepBtn",
     "tag": "button",
     "type": "button",
@@ -3162,6 +3749,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -3181,6 +3769,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -3200,6 +3789,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -3219,6 +3809,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -3238,6 +3829,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -3257,6 +3849,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -3276,6 +3869,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -3295,6 +3889,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -3314,6 +3909,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -3333,6 +3929,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -3352,6 +3949,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -3371,6 +3969,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -3390,6 +3989,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -3409,6 +4009,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -3428,6 +4029,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -3447,6 +4049,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -3466,6 +4069,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -3485,6 +4089,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -3504,6 +4109,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -3523,6 +4129,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -3542,6 +4149,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -3561,6 +4169,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -3580,6 +4189,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -3599,6 +4209,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -3618,6 +4229,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -3637,6 +4249,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -3656,6 +4269,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -3675,6 +4289,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -3694,6 +4309,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -3713,6 +4329,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -3732,6 +4349,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -3751,6 +4369,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -3770,6 +4389,7 @@
    },
    {
     "sel": "#showJsonToggle",
+    "inClosedDetails": false,
     "clickSel": "#showJsonToggle",
     "tag": "input",
     "type": "checkbox",
@@ -3789,6 +4409,7 @@
    },
    {
     "sel": "#saveBtn",
+    "inClosedDetails": false,
     "clickSel": "#saveBtn",
     "tag": "button",
     "type": "submit",
@@ -3808,6 +4429,7 @@
    },
    {
     "sel": "#cancelBtn",
+    "inClosedDetails": false,
     "clickSel": "#cancelBtn",
     "tag": "button",
     "type": "button",
@@ -3827,6 +4449,7 @@
    },
    {
     "sel": "#deleteBtn",
+    "inClosedDetails": false,
     "clickSel": "#deleteBtn",
     "tag": "button",
     "type": "button",
@@ -3846,6 +4469,7 @@
    },
    {
     "sel": "#exportAllBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportAllBtn",
     "tag": "button",
     "type": "",
@@ -3865,6 +4489,7 @@
    },
    {
     "sel": "#exportSelectedBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportSelectedBtn",
     "tag": "button",
     "type": "",
@@ -3884,6 +4509,7 @@
    },
    {
     "sel": "#importBtn",
+    "inClosedDetails": false,
     "clickSel": "#importBtn",
     "tag": "button",
     "type": "",
@@ -3905,6 +4531,7 @@
   "packEditor/新建+加步骤": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -3924,6 +4551,7 @@
    },
    {
     "sel": "#packId",
+    "inClosedDetails": false,
     "clickSel": "#packId",
     "tag": "input",
     "type": "text",
@@ -3943,6 +4571,7 @@
    },
    {
     "sel": "#packName",
+    "inClosedDetails": false,
     "clickSel": "#packName",
     "tag": "input",
     "type": "text",
@@ -3962,6 +4591,7 @@
    },
    {
     "sel": "#packDescription",
+    "inClosedDetails": false,
     "clickSel": "#packDescription",
     "tag": "textarea",
     "type": "",
@@ -3981,6 +4611,7 @@
    },
    {
     "sel": "#packCategory",
+    "inClosedDetails": false,
     "clickSel": "#packCategory",
     "tag": "select",
     "type": "",
@@ -4000,6 +4631,7 @@
    },
    {
     "sel": "#addStepBtn",
+    "inClosedDetails": false,
     "clickSel": "#addStepBtn",
     "tag": "button",
     "type": "button",
@@ -4019,6 +4651,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -4038,6 +4671,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -4057,6 +4691,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -4076,6 +4711,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -4095,6 +4731,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -4114,6 +4751,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -4133,6 +4771,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -4152,6 +4791,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -4171,6 +4811,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -4190,6 +4831,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -4209,6 +4851,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -4228,6 +4871,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -4247,6 +4891,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -4266,6 +4911,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -4285,6 +4931,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -4304,6 +4951,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -4323,6 +4971,7 @@
    },
    {
     "sel": "#showJsonToggle",
+    "inClosedDetails": false,
     "clickSel": "#showJsonToggle",
     "tag": "input",
     "type": "checkbox",
@@ -4342,6 +4991,7 @@
    },
    {
     "sel": "#saveBtn",
+    "inClosedDetails": false,
     "clickSel": "#saveBtn",
     "tag": "button",
     "type": "submit",
@@ -4361,6 +5011,7 @@
    },
    {
     "sel": "#cancelBtn",
+    "inClosedDetails": false,
     "clickSel": "#cancelBtn",
     "tag": "button",
     "type": "button",
@@ -4380,6 +5031,7 @@
    },
    {
     "sel": "#exportAllBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportAllBtn",
     "tag": "button",
     "type": "",
@@ -4399,6 +5051,7 @@
    },
    {
     "sel": "#exportSelectedBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportSelectedBtn",
     "tag": "button",
     "type": "",
@@ -4418,6 +5071,7 @@
    },
    {
     "sel": "#importBtn",
+    "inClosedDetails": false,
     "clickSel": "#importBtn",
     "tag": "button",
     "type": "",
@@ -4439,6 +5093,7 @@
   "packEditor/新建+JSON视图": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -4458,6 +5113,7 @@
    },
    {
     "sel": "#packId",
+    "inClosedDetails": false,
     "clickSel": "#packId",
     "tag": "input",
     "type": "text",
@@ -4477,6 +5133,7 @@
    },
    {
     "sel": "#packName",
+    "inClosedDetails": false,
     "clickSel": "#packName",
     "tag": "input",
     "type": "text",
@@ -4496,6 +5153,7 @@
    },
    {
     "sel": "#packDescription",
+    "inClosedDetails": false,
     "clickSel": "#packDescription",
     "tag": "textarea",
     "type": "",
@@ -4515,6 +5173,7 @@
    },
    {
     "sel": "#packCategory",
+    "inClosedDetails": false,
     "clickSel": "#packCategory",
     "tag": "select",
     "type": "",
@@ -4534,6 +5193,7 @@
    },
    {
     "sel": "#addStepBtn",
+    "inClosedDetails": false,
     "clickSel": "#addStepBtn",
     "tag": "button",
     "type": "button",
@@ -4553,6 +5213,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
@@ -4572,6 +5233,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
@@ -4591,6 +5253,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
@@ -4610,6 +5273,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
@@ -4629,6 +5293,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
@@ -4648,6 +5313,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
@@ -4667,6 +5333,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
@@ -4686,6 +5353,7 @@
    },
    {
     "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
@@ -4705,6 +5373,7 @@
    },
    {
     "sel": "#showJsonToggle",
+    "inClosedDetails": false,
     "clickSel": "#showJsonToggle",
     "tag": "input",
     "type": "checkbox",
@@ -4724,6 +5393,7 @@
    },
    {
     "sel": "#workflowJson",
+    "inClosedDetails": false,
     "clickSel": "#workflowJson",
     "tag": "textarea",
     "type": "",
@@ -4743,6 +5413,7 @@
    },
    {
     "sel": "#saveBtn",
+    "inClosedDetails": false,
     "clickSel": "#saveBtn",
     "tag": "button",
     "type": "submit",
@@ -4762,6 +5433,7 @@
    },
    {
     "sel": "#cancelBtn",
+    "inClosedDetails": false,
     "clickSel": "#cancelBtn",
     "tag": "button",
     "type": "button",
@@ -4781,6 +5453,7 @@
    },
    {
     "sel": "#exportAllBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportAllBtn",
     "tag": "button",
     "type": "",
@@ -4800,6 +5473,7 @@
    },
    {
     "sel": "#exportSelectedBtn",
+    "inClosedDetails": false,
     "clickSel": "#exportSelectedBtn",
     "tag": "button",
     "type": "",
@@ -4819,6 +5493,7 @@
    },
    {
     "sel": "#importBtn",
+    "inClosedDetails": false,
     "clickSel": "#importBtn",
     "tag": "button",
     "type": "",
@@ -4840,6 +5515,7 @@
   "styleEditor/列表": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -4859,6 +5535,7 @@
    },
    {
     "sel": "#createBtn",
+    "inClosedDetails": false,
     "clickSel": "#createBtn",
     "tag": "button",
     "type": "",
@@ -4878,6 +5555,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -4897,6 +5575,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -4918,6 +5597,7 @@
   "styleEditor/新建表单": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -4937,6 +5617,7 @@
    },
    {
     "sel": "#createBtn",
+    "inClosedDetails": false,
     "clickSel": "#createBtn",
     "tag": "button",
     "type": "",
@@ -4956,6 +5637,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -4975,6 +5657,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -4994,6 +5677,7 @@
    },
    {
     "sel": "#styleName",
+    "inClosedDetails": false,
     "clickSel": "#styleName",
     "tag": "input",
     "type": "text",
@@ -5013,6 +5697,7 @@
    },
    {
     "sel": "#displayName",
+    "inClosedDetails": false,
     "clickSel": "#displayName",
     "tag": "input",
     "type": "text",
@@ -5032,6 +5717,7 @@
    },
    {
     "sel": "#stylePrefix",
+    "inClosedDetails": false,
     "clickSel": "#stylePrefix",
     "tag": "textarea",
     "type": "",
@@ -5051,6 +5737,7 @@
    },
    {
     "sel": "#styleSuffix",
+    "inClosedDetails": false,
     "clickSel": "#styleSuffix",
     "tag": "textarea",
     "type": "",
@@ -5070,6 +5757,7 @@
    },
    {
     "sel": "#styleTone",
+    "inClosedDetails": false,
     "clickSel": "#styleTone",
     "tag": "input",
     "type": "text",
@@ -5089,6 +5777,7 @@
    },
    {
     "sel": "#styleKeywords",
+    "inClosedDetails": false,
     "clickSel": "#styleKeywords",
     "tag": "input",
     "type": "text",
@@ -5108,6 +5797,7 @@
    },
    {
     "sel": "#saveBtn",
+    "inClosedDetails": false,
     "clickSel": "#saveBtn",
     "tag": "button",
     "type": "submit",
@@ -5127,6 +5817,7 @@
    },
    {
     "sel": "#cancelBtn",
+    "inClosedDetails": false,
     "clickSel": "#cancelBtn",
     "tag": "button",
     "type": "button",
@@ -5148,6 +5839,7 @@
   "styleEditor/编辑自定义": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -5167,6 +5859,7 @@
    },
    {
     "sel": "#createBtn",
+    "inClosedDetails": false,
     "clickSel": "#createBtn",
     "tag": "button",
     "type": "",
@@ -5186,6 +5879,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -5205,6 +5899,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -5224,6 +5919,7 @@
    },
    {
     "sel": "#styleName",
+    "inClosedDetails": false,
     "clickSel": "#styleName",
     "tag": "input",
     "type": "text",
@@ -5243,6 +5939,7 @@
    },
    {
     "sel": "#displayName",
+    "inClosedDetails": false,
     "clickSel": "#displayName",
     "tag": "input",
     "type": "text",
@@ -5262,6 +5959,7 @@
    },
    {
     "sel": "#stylePrefix",
+    "inClosedDetails": false,
     "clickSel": "#stylePrefix",
     "tag": "textarea",
     "type": "",
@@ -5281,6 +5979,7 @@
    },
    {
     "sel": "#styleSuffix",
+    "inClosedDetails": false,
     "clickSel": "#styleSuffix",
     "tag": "textarea",
     "type": "",
@@ -5300,6 +5999,7 @@
    },
    {
     "sel": "#styleTone",
+    "inClosedDetails": false,
     "clickSel": "#styleTone",
     "tag": "input",
     "type": "text",
@@ -5319,6 +6019,7 @@
    },
    {
     "sel": "#styleKeywords",
+    "inClosedDetails": false,
     "clickSel": "#styleKeywords",
     "tag": "input",
     "type": "text",
@@ -5338,6 +6039,7 @@
    },
    {
     "sel": "#saveBtn",
+    "inClosedDetails": false,
     "clickSel": "#saveBtn",
     "tag": "button",
     "type": "submit",
@@ -5357,6 +6059,7 @@
    },
    {
     "sel": "#cancelBtn",
+    "inClosedDetails": false,
     "clickSel": "#cancelBtn",
     "tag": "button",
     "type": "button",
@@ -5376,6 +6079,7 @@
    },
    {
     "sel": "#deleteBtn",
+    "inClosedDetails": false,
     "clickSel": "#deleteBtn",
     "tag": "button",
     "type": "button",
@@ -5397,6 +6101,7 @@
   "styleEditor/查看预设": [
    {
     "sel": "#backBtn",
+    "inClosedDetails": false,
     "clickSel": "#backBtn",
     "tag": "button",
     "type": "",
@@ -5416,6 +6121,7 @@
    },
    {
     "sel": "#createBtn",
+    "inClosedDetails": false,
     "clickSel": "#createBtn",
     "tag": "button",
     "type": "",
@@ -5435,6 +6141,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -5454,6 +6161,7 @@
    },
    {
     "sel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
+    "inClosedDetails": false,
     "clickSel": "body > div:nth-child(1) > main:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(5)",
     "tag": "button",
     "type": "button",
@@ -5473,6 +6181,7 @@
    },
    {
     "sel": "#styleName",
+    "inClosedDetails": false,
     "clickSel": "#styleName",
     "tag": "input",
     "type": "text",
@@ -5492,6 +6201,7 @@
    },
    {
     "sel": "#displayName",
+    "inClosedDetails": false,
     "clickSel": "#displayName",
     "tag": "input",
     "type": "text",
@@ -5511,6 +6221,7 @@
    },
    {
     "sel": "#stylePrefix",
+    "inClosedDetails": false,
     "clickSel": "#stylePrefix",
     "tag": "textarea",
     "type": "",
@@ -5530,6 +6241,7 @@
    },
    {
     "sel": "#styleSuffix",
+    "inClosedDetails": false,
     "clickSel": "#styleSuffix",
     "tag": "textarea",
     "type": "",
@@ -5549,6 +6261,7 @@
    },
    {
     "sel": "#styleTone",
+    "inClosedDetails": false,
     "clickSel": "#styleTone",
     "tag": "input",
     "type": "text",
@@ -5568,6 +6281,7 @@
    },
    {
     "sel": "#styleKeywords",
+    "inClosedDetails": false,
     "clickSel": "#styleKeywords",
     "tag": "input",
     "type": "text",
@@ -5587,6 +6301,7 @@
    },
    {
     "sel": "#saveBtn",
+    "inClosedDetails": false,
     "clickSel": "#saveBtn",
     "tag": "button",
     "type": "submit",
@@ -5606,6 +6321,7 @@
    },
    {
     "sel": "#cancelBtn",
+    "inClosedDetails": false,
     "clickSel": "#cancelBtn",
     "tag": "button",
     "type": "button",
