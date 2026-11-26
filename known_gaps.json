@@ -12,7 +12,8 @@
     },
     "reader": "每条必须写 reader：具体谁会因为这个缺陷被坑。写不出 reader 的条目说明还没想清楚影响。",
     "where": "文件:行号。行号会随提交漂移，引用前请重新核对；对不上就更新，别照抄旧值。",
-    "status": "open / closed / wontfix"
+    "status": "open / closed / wontfix",
+    "close": "关闭时必须写 closed_at（YYYY-MM-DD）。写完跑 `make check-gaps`（0.2 秒）确认格式；受限环境（/var/folders 不可写）加 `BASETEMP=\"$HOME/.pytest-tmp\"`。2026-11-26 发现 13 条 closed 条目缺 closed_at，而这项检查当时已经在 tests/unit 里——点位没错，错的是没人跑（那几轮都在 JS 侧工作）。"
   },
   "gaps": [
     {
@@ -4171,21 +4172,23 @@
     {
       "id": "N207",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-26",
-      "title": "本机 pytest 9.x 下 `pytest tests/unit` 有 2688 个 ERROR（`assert not self._finalizers`），HEAD 上同样复现 —— 依赖声明 `pytest>=7.0.0` 没有上界",
-      "reader": "任何要跑 Python 全量、拿「全绿」当结论的人 —— 现在**拿不到这个结论**，只能用定点用例；以及下次升级依赖的人（`pytest>=7.0.0` 允许装到 9.x）。",
+      "title": "本机沙箱的「单轮删除量」保护（阈值 50）在全量 pytest 跑到一半时 SystemExit(1)，把 fixture 状态打断成 2688 条 setup ERROR —— **不是 pytest 9 也不是依赖声明问题**",
+      "reader": "在本机沙箱里跑 Python 全量、看到「前 N 条绿、之后整片 ERROR」的人 —— 第一反应会是「pytest 版本不兼容」或「我改坏了」，两个都错；以及想按我上一版结论去把 `pytest>=7.0.0` 加个上界的人：**别加，那修不了任何东西**。",
       "where": [
-        "requirements.txt:19 与 pyproject.toml:28 —— `pytest>=7.0.0`，无上界",
-        "症状：`_pytest/fixtures.py:1290 in execute → assert not self._finalizers`，从 `tests/unit/context/` 开始整片 ERROR",
-        "对照实验：`git worktree add /tmp/base-head-control HEAD`（74fcd27）后跑同一条命令 ⇒ 506 passed / 2682 errors，与工作树一致",
-        "解释器对照：`.workbuddy` Python 3.13.12 + pytest 9.2.0 ⇒ 2688 errors；`~/miniforge3` Python 3.14.6 + pytest 9.1.1 ⇒ 2688 errors",
-        "定点验证可行的方式：`python3 -m pytest tests/unit/test_notebooklm_sources.py -q --basetemp=\"$HOME/.pytest-tmp-x\"`（31 passed）"
+        "**决定性 A/B（2026-11-26 同日、同一份代码、同一条命令）**：放行执行 ⇒ 3194 passed / 1 skipped（138s）；沙箱内执行 ⇒ 506 passed / 2688 errors（135s）。唯一变量是沙箱是否生效",
+        "沙箱 shim：/Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/sitecustomize.py:1129 `_try_trash` → `_check_bulk_delete_guard` → `_exit_bulk_guard_control`（raise SystemExit(1)）",
+        "阈值在：同目录 `safe-delete-bulk-guard.cjs:13` `DEFAULT_THRESHOLD = 50`，`scope: 'turn'`，按 `CODEBUDDY_TOOL_CALL_ID` 累计",
+        "现场：首条 ERROR 的 traceback 是 `pytest_asyncio/plugin.py:936 in pytest_fixture_setup` → shim `_safe_path_unlink` → `SystemExit: 1`，随后的都是 `_pytest/fixtures.py:1290 assert not self._finalizers`",
+        "对照（同一命令）：沙箱内跑 ⇒ 506 passed / 2688 errors；沙箱外（放行）跑 ⇒ **3194 passed / 1 skipped**",
+        "自查入口：`make check-gaps`（Makefile:51）"
       ],
-      "impact": "全量 `pytest tests/unit` 跑不到底：前 506 条通过，之后每条都是 setup ERROR，报的是 pytest 内部的 `assert not self._finalizers`（某个 fixture 被提前 finalize 之后又被请求）。\n\n后果不是「有 2688 个坏用例」，而是**「Python 全量」这个结论源消失了**：没法再说「这次改动没破坏 Python 侧」，只能一条条定点跑。而台账里多处引用过「3143 passed」这个口径（另一个环境上的读数）。\n\n已排除的原因（都做了对照，不是猜的）：\n- 不是本轮改动引入 —— HEAD worktree 上同样 506 passed / 2682 errors；\n- 不是某个解释器的问题 —— 3.13/3.14 两个解释器、pytest 9.2/9.1 两个版本，数量一致；\n- 不是 `--basetemp` 位置的问题 —— 换到 `$HOME` 或系统 temp 都是同一现象。",
-      "fix": "未修。下一步建议按目录二分：错误从 `tests/unit/context/` 开始成片出现，说明**某个更早收集到的目录里有一个 fixture 留下了 finalizer**。二分起点：`pytest tests/unit/api tests/unit/context -q`，若不复现就往前加目录。\n\n另一个方向（更可能治本）：把 `pytest` 钉到 `<9` 跑一遍，确认是版本兼容还是代码问题。**不建议先钉版本了事** —— 若代码里真有「fixture 被提前 finalize」的写法，钉版本只是把它继续藏起来。",
-      "detail": "## 本条是「尺子坏了」的第四次\n\n前三次：解析器全返回 `no-url`（沙箱缺 `URL` 全局）、印章路径多退一级（永远报「从未跑过」，且不报错）、N182 的五条基线红（依赖环境属性）。\n\n共同形态：**所有用例给出同一个结论时，先怀疑尺子。** 这次的表现是「从某一点开始全红」，比前几次更容易识别 —— 但也更容易被读成「这个目录的用例都坏了」。\n\n## 为什么没在本轮修\n\n它不阻断本轮任何一条 P3 的收口（Python 侧的改动只有 `notebooklm_cli.py` 与 5 条测试，都能定点验证）。开一个新战场会把这轮的结论搅乱 —— 而且这条要动的是**测试框架层**，值得单独一轮，动完要重新给出「Python 全量」这个口径。",
-      "resolved_by": []
+      "impact": "全量 `pytest tests/unit` 在**沙箱内**跑：前 506 条通过，之后每条都是 setup ERROR，\n共 2688 条。第一条 ERROR 的 traceback 里有 `SystemExit: 1`，来源是沙箱 shim 的\n`safe-path-unlink` → `_check_bulk_delete_guard`；**第二条起**才是 pytest 自己的\n`assert not self._finalizers`（fixture 被提前 finalize，于是后续每条都要 `ERROR`）。\n\n危害不在「有 2688 个坏用例」，而在**「Python 全量」这个结论源暂时消失**：\n没法再说「这次改动没破坏 Python 侧」。\n\n**我上一版把这条写错了，留在这里当反面教材。** 当时的结论是「pytest 9.x 不兼容 +\n`pytest>=7.0.0` 没有上界」，还建议「下一步钉到 <9」。三组对照（HEAD worktree、\n两个解释器、两个 pytest 9.x 版本）本来已经指向「与代码和版本都无关」——数量完全一致\n这一点就是提示：**一个会随版本/改动漂移的东西，不会给出同一个数字三次**。我却把它\n当成了「稳定的复现」，正好用反了。",
+      "fix": "**已定位，不是缺陷：是本机沙箱的保护机制与「跑全量」这个动作天然冲突**\n\n机制链条（每一环都能在磁盘上指出来）：\n\n```\npytest 跑测试 → 大量 unlink / rmtree\n  → shim sitecustomize.py 的 _safe_path_unlink\n    → _try_trash → _check_bulk_delete_guard\n      → node helper `check --target <path>`（safe-delete-bulk-guard.cjs）\n        totalCount >= DEFAULT_THRESHOLD(50) 且本 toolCallId 未获批准\n          → confirmRequired\n            → shim _exit_bulk_guard_control → raise SystemExit(1)\n```\n\n`SystemExit` 落在 `pytest_asyncio` 的 `pytest_fixture_setup` 里 ⇒ 那条测试的 setup 被\n从中间掐断 ⇒ pytest 把已缓存的 fixture 提前 finalize ⇒ **之后每一条**请求同一个\nfixture 的测试都报 `assert not self._finalizers`。所以「506 条之后全红」不是 2688 个\n独立故障，是**一次 SystemExit 的余波**。\n\n**判据（下次不用再二分）**：看到「前 N 条绿、之后整片 ERROR」，且首条 traceback 里\n有 `_check_bulk_delete_guard` / `SAFE_DELETE_BULK` / `SystemExit: 1` ⇒ 就是这条，\n不必怀疑 pytest 版本、不必怀疑自己改坏了。\n\n**这条 A/B 是本节最硬的证据**：同一天里，同一份工作树、同一条 `pytest tests/unit`，\n放行执行 3194 passed、沙箱内执行 506 passed + 2688 errors。两次之间我只改了\n`known_gaps.json` 与 `Makefile`（都不影响这些用例），**唯一的变量是沙箱是否生效**。\n\n**三种跑法（按优先级）**：\n1. 全量在**沙箱外/放行**执行 —— 实测 `3194 passed / 1 skipped`；\n2. 沙箱内必须跑时**分批**（一次工具调用别删超过 50 个文件）：按目录分开跑；\n3. 只改台账 / 单文件时用定点：`make check-gaps`（0.2 秒）。\n\n**明确不要做的两件事**：\n- 别为了它把 `pytest>=7.0.0` 加上界 —— 版本与此无关，加上了只是让下一个人以为修好了；\n- 别把「沙箱内炸」当成「套件坏了」去改用例 —— 那会把一个环境限制写进产品测试。",
+      "detail": "## 为什么这个数字（50）值得记\n\n阈值是**单轮工具调用**的累计删除量，不是「单次 rmtree 的文件数」。所以它惩罚的不是\n「删了一个大目录」，而是「一次命令里做了很多删除」——而跑测试恰好就是这个形状。\n一个 3000 条的套件、每测试要清 tmp，跨过 50 是必然的，跟被测代码质量毫无关系。\n\n## 与 N182 是同一族\n\nN182 的 5 条基线红也是「环境属性被误读成代码问题」（祖先目录有 `~/.vscode`、\n临时目录不在系统 temp 下）。两次的共同收尾方式也一样：**把环境前提显式化**。\n这次的显式化就是上面那条判据（首个 traceback 里找 `safe_delete_bulk`）。\n\n## 「绿」的两种含义（这条最容易被忽略）\n\n- **真绿**：沙箱外 3194 passed —— 结论成立；\n- **假绿**：如果某个跑法恰好没触发阈值（例如分批、或用全新 basetemp 少了清理动作），\n  也会绿。绿的原因不写清楚，下一个人会把「这次绿」当成「问题解决了」。\n\n所以本条把两侧的数据都写下来：沙箱内 506/2688，沙箱外 3194/1skip。**任一侧只写一个数，\n都会让人得出错误结论。**",
+      "resolved_by": [],
+      "closed_at": "2026-11-26"
     }
   ]
 }

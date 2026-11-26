@@ -1283,28 +1283,83 @@ N198 从 11-25 挂到现在，title 写的是「没有常驻门禁」，但它�
 3. **4px 网格门禁抓到我自己**：`padding: 8px 10px`（10 不在网格上）。改成 `8px 12px`。
    门禁有效。
 4. **Python 全量跑不完**（见 21.4）：先怀疑自己改坏了，做了 HEAD worktree 对照
-   （506 passed / 2682 errors，与工作树一致）才确认与本轮无关。
+   （506 passed / 2682 errors，与工作树一致）才确认与本轮无关 —— 但真正的根因是
+   沙箱的「单轮删除量」保护，而**我第一版把根因写成了 pytest 9 兼容问题**，已在 21.4 改正。
 
-### 21.4 新增 N207（P2，open）：本机 pytest 9.x 下 Python 全量不可用
+### 21.4 N207 收口：**不是 pytest 9，也不是依赖声明** —— 是沙箱的「单轮删除量」保护
 
-`pytest tests/unit` 前 506 条通过，之后每条都是 setup ERROR，报 pytest 内部的
-`assert not self._finalizers`。做了三组对照：
+（这一节在初版里写的是「pytest 9.x 不兼容 + `pytest>=7.0.0` 没有上界」。**那个结论是错的**，
+原文保留在下面第 3 小节当反面教材。）
+
+#### 1. 现象与真实机制
+
+`pytest tests/unit` 在**沙箱内**跑：前 506 条通过，之后每条都是 setup ERROR（共 2688 条）。
+第一条 ERROR 的 traceback 里写着 `SystemExit: 1`，来源是沙箱 shim：
+
+```
+pytest 跑测试 → 大量 unlink / rmtree
+  → sitecustomize.py `_safe_path_unlink` → `_try_trash` → `_check_bulk_delete_guard`
+    → node helper `check --target <path>`（safe-delete-bulk-guard.cjs）
+      totalCount >= DEFAULT_THRESHOLD(50) 且本 toolCallId 未获批准
+        → confirmRequired → `_exit_bulk_guard_control` → raise SystemExit(1)
+```
+
+`SystemExit` 落在 `pytest_asyncio` 的 `pytest_fixture_setup` 里 ⇒ 那条测试的 setup 被从中间
+掐断 ⇒ pytest 把已缓存的 fixture **提前 finalize** ⇒ 之后**每一条**请求同一个 fixture 的测试
+都报 `assert not self._finalizers`。
+
+**所以「506 条之后全红」不是 2688 个独立故障，是一次 `SystemExit` 的余波。** 阈值是
+`DEFAULT_THRESHOLD = 50`，且按 `CODEBUDDY_TOOL_CALL_ID` **单轮累计** —— 惩罚的不是「删了
+一个大目录」，而是「一次命令里做了很多删除」，而跑测试恰好就是这个形状。
+
+**决定性 A/B —— 同一天、同一份工作树、同一条 `pytest tests/unit`：**
+
+| 跑法 | 结果 | 耗时 |
+|---|---|---|
+| 沙箱内 | 506 passed / **2688 errors** | 135s |
+| 沙箱外（放行） | **3194 passed / 1 skipped** | 138s |
+
+两次之间只改了 `known_gaps.json` 与 `Makefile`（都不影响这些用例），**唯一变量是沙箱是否
+生效**。两个数一起看才是完整证据：只报「2688 errors」会得出「套件坏了」，只报
+「3194 passed」会得出「没事」——**都不对**。
+
+#### 2. 下次不用再二分：判据
+
+看到「前 N 条绿、之后整片 ERROR」，且**首条** traceback 里有
+`_check_bulk_delete_guard` / `SAFE_DELETE_BULK` / `SystemExit: 1` ⇒ 就是这条。
+不要怀疑 pytest 版本，不要怀疑自己改坏了。
+
+三种跑法（按优先级）：① 全量在沙箱外跑；② 沙箱内**分批**（一次工具调用别删超过 50 个文件）；
+③ 只改台账时用 `make check-gaps`（0.2 秒）。
+
+#### 3. 我上一版错在哪（保留，当反面教材）
+
+初版写的三组对照本身没错：
 
 | 对照 | 结果 |
 |---|---|
-| HEAD worktree（74fcd27）跑同一命令 | 506 passed / **2682 errors** —— 与本轮改动无关 |
+| HEAD worktree（74fcd27）跑同一命令 | 506 passed / 2682 errors |
 | Python 3.13.12 + pytest 9.2.0 | 2688 errors |
 | Python 3.14.6 + pytest 9.1.1 | 2688 errors |
 
-`requirements.txt` / `pyproject.toml` 里写的是 `pytest>=7.0.0`，**没有上界**，所以装到
-9.x 是「符合声明」的。后果不是「有 2688 个坏用例」，而是**「Python 全量」这个结论源
-消失了** —— 本轮 Python 侧的结论因此全部用定点用例给出（每个文件的 passed 数都写在各条
-`fix` 里）。
+错在**解读**：三次都是同一个数字，我读成了「稳定复现 ⇒ 与改动无关，那就是版本兼容问题」。
+可「与版本无关」和「与版本有关」给出的是**同一组证据** —— 数量一致恰恰说明变量不在
+代码/解释器/版本上。**一个会随版本漂移的东西，不会给出三次相同的数字。**
 
-**没在本轮修**：它不阻断任何一条 P3 的收口，而它要动的是测试框架层，值得单独一轮。
-下一步建议按目录二分（错误从 `tests/unit/context/` 开始成片出现 ⇒ 某个更早收集到的目录
-里有一个 fixture 留下了 finalizer）；**不建议先钉版本了事** —— 若代码里真有「fixture 被
-提前 finalize」的写法，钉版本只是把它继续藏起来。
+更该警觉的是：我当时手上已经有「-x 那一次跑到了 1647 passed」这条反证（同一条命令、
+同一份代码，一次能过 1647 条、一次 506 条就崩）——「不稳定」本身就排除了「稳定不兼容」。
+
+于是差点给出一个错误的修法建议：「把 `pytest>=7.0.0` 加上界」。**那条改动修不了任何东西**，
+只会让下一个人以为修好了。已在台账里明确写「不要做」。
+
+#### 4. 附带处理：把「台账格式」的自查成本降下来
+
+`known_gaps.json` 的格式门禁（`closed` 必须有 `closed_at`）一直在 `tests/unit` 里，点位没错
+—— 错的是**没人跑**：最近几轮都在 JS 侧工作，`make test-unit`（2 分钟）一次都没跑，于是
+13 条 closed 条目缺字段这件事红了不知道多少轮。
+
+加了 `make check-gaps`（0.2 秒）+ 在台账 `conventions.close` 里写明「改完跑这条命令」：
+**成本降下来，它才会真的被执行。** 受限环境加 `BASETEMP="$HOME/.pytest-tmp"`。
 
 ### 21.5 验证
 
@@ -1316,5 +1371,7 @@ N198 从 11-25 挂到现在，title 写的是「没有常驻门禁」，但它�
 | pack-editor 守卫 | 17/17（N203 两条从 `doesNotMatch` 翻转为 `match`） |
 | style-editor 行为 | 16/16（含 N202 三条） |
 | 三道 UI 门禁 | `gate:a11y` 违规 0 · `gate:ax` 拦截 0（style-editor 148 条 / 可操作 12/12 有名）· `gate:geometry` PASS（边框最低 3.31:1）· `gate:tab-order` 违例 0 |
+| Python 全量（沙箱外） | **3194 passed / 1 skipped**（`pytest tests/unit`，138 秒）—— 「Python 全量」这个结论源已恢复 |
 | Python 定点 | `test_notebooklm_sources` 31/31 · `test_declared_env_and_gaps` 6/6 · N182 相关三文件 68/68 · 那 5 条定点 16/16 |
-| 台账格式 | `closed=202 / wontfix=4 / open=1`，门禁 6/6 |
+| 台账格式自查入口 | `make check-gaps` 6/6（0.2 秒；受限环境加 `BASETEMP=...`） |
+| 台账状态 | `closed=203 / wontfix=4 / open=0` |
