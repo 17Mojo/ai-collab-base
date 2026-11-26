@@ -656,3 +656,88 @@ style-editor 4 / 12 / 13 / 12                                     = 41
 证据目录：`collaboration/results/real-machine-runs/evidence/ui-interaction-full/`（19 张截图，新增 `05-popup-Studio已勾选.png`；插入新状态后其后编号整体后移一位）。
 
 第一次全量跑是**前景**跑的，被 10 分钟上限 SIGTERM 杀掉（286 行处停在 packEditor）。四页合计约 13 分钟，必须放后台 —— 与 `audit:interaction` 的 `npm` 脚本无关，是执行方式的问题，记在这里免得下一个人重踩。
+
+## 17. 续：把 notebookId 的来源接通（从当前标签页 URL 解析）
+
+§16 把「假成功」改成了「诚实地说没接通」，但功能本身仍然不可用 —— `currentNotebookId` 全仓库无人赋值。本节把这条路接上：**产物从哪个笔记本生成，取自用户当前打开的那个 NotebookLM 页面。**
+
+### 17.1 为什么用 `activeTab`，而不是加 `tabs` 权限
+
+| 方案 | 能读到什么 | 代价 |
+|---|---|---|
+| `tabs` | 所有标签页的地址 | 多一条「读取浏览记录」的授权面，为一个只读当前页的功能不值 |
+| **`activeTab`（采用）** | **用户在扩展图标上点一下**那一刻的宿主标签页地址 | 不是点图标打开的就读不到 |
+
+代价必须被正面处理，不能静默：拿不到 URL 时不是返回 `null` 了事，而是给一句**能自救**的话 ——
+
+> 读不到当前标签页的地址 —— 请先切到 NotebookLM 笔记本页，再重新点扩展图标（扩展只在点图标时拿到读取该页的权限）
+
+这正是 §16 那套「不报错的失败最坏」的延续：**「不知道为什么」和「不知道怎么办」是同一种坑。**
+
+### 17.2 解析器的严格度是三条线，不是一条
+
+| 判据 | 为什么这么定 |
+|---|---|
+| 主机名**精确**等于 `notebooklm.google.com` | 误判的代价是「把内容发到错的笔记本」，比「看不懂就说看不懂」贵得多。`notebooklm.google.com.evil.com`、`notebooklm.google.com.cn` 必须拒 |
+| 协议必须 `https:` | 顺带挡掉 `javascript:` / `data:`（它们的 `hostname` 是空串，但先判协议更明确） |
+| id 只验字符集 `[A-Za-z0-9_-]+` + 最短 8 位，**不钉 UUID** | 真实 id 是 UUID，但钉死 UUID 会在 Google 换形态那天把功能弄哑；8 位下限挡的是 `/notebook/new`、`/notebook/` 这类占位段 |
+
+四种「没有 id」各有原因码，UI 与测试引同一份文案：`no-url` / `not-notebooklm` / `no-notebook` / `bad-id`。
+
+`..` 由 `new URL()` 规范化，所以 `/notebook/../settings` 会落到 `no-notebook` —— 这条写进了用例，防止有人以为能绕。
+
+另外：`popup` 打开时解析一次，**每次生成前再解析一次**。popup 是「点图标才出现」的浮层，用户完全可能在打开它之前刚切过标签页；一次 `tabs.query` 很便宜，而**用错笔记本生成产物是不可撤销的**。
+
+### 17.3 又撞出一次「清单漂移」—— 这次是构建清单
+
+`static-assets.cjs` 的 `STATIC_FILES` 是**另一份**「构建产物里有什么」的清单，与 `popup.html` 的 `<script src>` 无关。新脚本忘了加，于是：
+
+1. jsdom 全绿（它直接读 `public/`）；
+2. `npm run build` 也绿（`dist-freshness` 只校验 mtime 新鲜度）；
+3. 装进 Chromium 的 dist 里 `notebook-context.js` **404** ⇒ 打开 popup 报 **219 条 JS 错误**、走查多出 1 条 `blind` + 1 条变差。
+
+**本地绿、装机坏**是最难发现的一类，因为没有任何一步会报错。已补两条守卫（`tests/popup-script-manifest.test.mjs`）：
+
+- `public/*.html` 引用的每个本地资源都必须在 `STATIC_FILES` 里；
+- `STATIC_FILES` 里的每一项都必须真存在（清单不许挂空条目）。
+
+同一次还补上三条同类守卫：
+
+- **测试不许自己另写页面脚本清单** —— 加新脚本时**六个**测试文件同时炸（它们各自硬编码「先 labels 再 popup.js」），43 条一起红，而报错位置落在**不相干了的上一条用例**上（unhandledRejection 在测试结束后触发）。现在统一走 `loadPopupScripts(window)`，清单只有 `popup.html` 一个来源；
+- **`notebook-context.js` 必须排在 `popup.js` 之前** —— popup 初始化就调用 `NotebookContext`，顺序反了整个 popup 停在第一行（连 Pack 列表都出不来）；
+- **前置脚本不许出现 `import`/`export`** —— `window.eval` 装不了 ESM，给「好测一点」加个 export 会让所有 jsdom 测试一起炸。
+
+后三条里，第一条本身也是尺子：它扫测试源码里「读 `public/popup.js` + `eval`」的组合，扫到了就红并指向 `loadPopupScripts`。
+
+### 17.4 真机验到了什么，没验到什么
+
+**验到了**（`.runtime/probe-studio-notebook.mjs`，有界面 Chromium + 真实 dist + 本机后端）：
+
+- 用 `context.route` 伪造 `https://notebooklm.google.com/notebook/<uuid>?authuser=0`（Fetch 拦截在 DNS 之前，绕得过出网闸），宿主标签页 URL 就是真实形态；
+- `chrome.tabs.query` 读回 `url: null` ⇒ 页面显示「读不到当前标签页的地址…请重新点扩展图标」⇒ 点生成**零请求**。这条正是 `no-url` 分支的真机证据，也说明**没有 activeTab 授权时我们确实不猜**。
+
+**没验到**：「用户点图标 → activeTab 授权 → 读到 URL」这一支。`chrome.action.openPopup()` 在本机不抛错但也不弹出（`context.pages()` 无新页、`url` 仍 null），`osascript` 也认不到 Playwright 的 Chromium 进程，因此**无法程序化点击工具栏上的扩展图标**。
+
+这一段只由两件事支撑，得说清楚别再被当成「已真机验收」：
+
+1. Chrome 官方语义：activeTab 在用户调用扩展（点图标）时授予，可读该标签页 `url`；
+2. jsdom 用例（`studio-notebook-id.test.mjs` B1/B4）以 `tabUrl` 注入**带 url 的 tab**，验证解析 → 发请求 → 提示渲染这条链。
+
+若将来有人报「读不到」，**首选修法**是给 `host_permissions` 加一条**窄**的 `https://notebooklm.google.com/*`（只读 URL、不注入内容脚本）——代价是 `tests/external-user-path.test.mjs` 那条「host_permissions 与 content_scripts.matches 必须同一份清单」要新增一个**写明理由**的例外（现在只有 `http://127.0.0.1:8000/*` 一个例外）。本轮没这么做：为了「好测」而扩权限，方向是反的。
+
+### 17.5 验证
+
+| 项 | 结果 |
+|---|---|
+| `npm test` | **1276 / 1276**（新增 `studio-notebook-id.test.mjs` 10 条、`popup-script-manifest.test.mjs` 5 条） |
+| `npm run lint` | 干净 |
+| 四页走查 `--gate` | **PASS**：19 状态 / 326 元素 / 116 唯一选择器，`ok=316 warn=22 blind=0 gap=0`，页面 JS 报错 **0** |
+| 走查 diff | 新增 0 / 消失 0 / 变差 0 / 变好 0 —— `#studio-notebook-hint` 是 `<p>`，不进「可交互元素」清单，所以不产生新条目（它由 jsdom 的 B4 覆盖） |
+| `gate:a11y` | PASS（4 页 + 选中态，违规 0 / 阻断 0） |
+| `gate:ax` | PASS（可操作控件全部有名，拦截 0） |
+| `gate:geometry` | PASS（0 条；尺子自检通过） |
+| `gate:pack-select` | PASS（含阳性对照） |
+| `gate:tab-order` | PASS（违例 0，阳性对照三条全被抓到） |
+| 真机探针 | `no-url` 分支：`url: null` → 提示 + 零请求（截图与 `probe.json` 在 `.runtime/studio-notebook-shots/`） |
+
+一处**必须写下来的测量事实**：`#studio-notebook-hint` 在走查里不可见，因为 inventory 只枚举「能点/能输入」的元素。所以「这行字真的显示出来了」不是走查证明的，是 jsdom 的 `N205-B4` 与真机截图证明的。不要把「走查没报错」读成「这行字验过了」。

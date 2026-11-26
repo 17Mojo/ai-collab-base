@@ -30,13 +30,39 @@ export function popupScriptSources() {
 }
 
 /**
+ * 把 popup.html 声明的**全部**页面脚本按序 eval 进给定的 window。
+ *
+ * 给「自己搭 DOM / 自己桩 chrome」的测试用 —— 它们不该各自维护一份脚本清单。
+ * 2026-11-26 实测：新增 `notebook-context.js` 后，六个文件因为硬编码了
+ * 「先 labels 再 popup.js」，全部在测试结束后抛
+ * `ReferenceError: NotebookContext is not defined`（以 unhandledRejection 形式，
+ * 报错位置还落在不相干的上一条用例上，很难读）。
+ *
+ * 这正是本文件头写的那个坑：**测试跑的脚本清单一旦和 popup.html 分叉，
+ * 它测的就是生产里不存在的状态**。所以清单只有一个来源，就是 popup.html。
+ *
+ * @param {Window} window 一个 `runScripts: "outside-only"` 的 jsdom window
+ */
+export function loadPopupScripts(window) {
+  for (const src of popupScriptSources()) {
+    window.eval(readFileSync(join(PUBLIC, src), "utf-8"));
+  }
+}
+
+/**
  * 装一个跑了 popup 脚本的 jsdom 窗口。
  *
  * @param {Array<object>} packs 让 `chrome.storage.local.get('packs')` 返回的内容
  * @param {(msg: object) => Promise<object>} [onMessage] `chrome.runtime.sendMessage` 的实现
+ * @param {object} [options]
+ * @param {string|null} [options.tabUrl] 当前标签页地址。**默认 `null` ⇒ 返回的 tab 里没有 `url`**，
+ *   模拟 `activeTab` 拿不到地址的情形（N205 里 Studio 的前置拦截就靠这个分支）。
+ * @param {() => Promise<Array<object>>} [options.tabQuery] 整个替换 `chrome.tabs.query`
+ *   （要模拟「查询抛错」时用）
  * @returns {Promise<JSDOM>}
  */
-export async function loadPopup(packs, onMessage) {
+export async function loadPopup(packs, onMessage, options = {}) {
+  const { tabUrl = null, tabQuery = null } = options;
   const html = readFileSync(join(PUBLIC, "popup.html"), "utf-8");
   // runScripts: "outside-only" —— 让 window.eval 在**窗口自己的 realm** 里跑。
   // 不加这一项时 jsdom 不会给窗口脚本环境，eval 会落到 Node 的 realm，
@@ -50,15 +76,12 @@ export async function loadPopup(packs, onMessage) {
       getURL: (p) => `chrome-extension://fake-id/${p}`,
     },
     tabs: {
-      query: async () => [{ id: 7 }],
+      query: tabQuery || (async () => (tabUrl === null ? [{ id: 7 }] : [{ id: 7, url: tabUrl }])),
       create: async () => ({ id: 8 }),
     },
   };
 
-  for (const src of popupScriptSources()) {
-    const file = join(PUBLIC, src);
-    dom.window.eval(readFileSync(file, "utf-8"));
-  }
+  loadPopupScripts(dom.window);
   await new Promise((r) => setTimeout(r, 0));
   return dom;
 }

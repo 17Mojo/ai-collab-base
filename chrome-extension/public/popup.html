@@ -423,6 +423,9 @@
       </div>
       <!-- N177：同理。Studio 也是往外发东西，也得先说清发到哪。 -->
       <p class="action-hint" id="studio-site-hint" data-testid="studio-site-hint">会把主题发到<b>当前标签页</b>的 AI 站点，请先在那个页面上打开。</p>
+      <!-- N205：产物从哪个笔记本生成 —— 取自当前标签页地址，取不到要说清为什么。
+           初始文案是「正在确认」，popup 打开后立刻被真实结论替换（不留一个说谎的默认值）。 -->
+      <p class="action-hint" id="studio-notebook-hint" data-testid="studio-notebook-hint">正在确认当前标签页是哪个笔记本…</p>
       <div class="studio-focus">
         <input type="text" id="studio-focus-text" data-testid="studio-focus-text" placeholder="生成主题焦点（可选）" aria-label="Studio 产物主题焦点（可选）" />
       </div>
@@ -438,6 +441,7 @@
   </footer>
 
   <!-- N96：字段显示名表必须先于 popup.js 加载（经典脚本，挂到 globalThis） -->
+  <script src="notebook-context.js"></script>
   <script src="pack-field-labels.js"></script>
   <script src="popup.js"></script>
 </body>

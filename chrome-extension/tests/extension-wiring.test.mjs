@@ -68,7 +68,7 @@ import vm from "node:vm";
 
 import { loadServiceWorker } from "./helpers/service-worker-harness.mjs";
 import { installSlateSiteIfNeeded } from "./helpers/slate-site.mjs";
-import { loadPopup } from "./helpers/popup-harness.mjs";
+import { loadPopup, loadPopupScripts } from "./helpers/popup-harness.mjs";
 import { packsDir } from "./helpers/repo-paths.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -520,7 +520,6 @@ test("后台要把目标标签页一路传到 AI 步骤（中间断一截就退�
 
 test("popup 渲染出来的 data-id 必须是 metadata.pack_id", async () => {
   const html = readFileSync(join(EXT_ROOT, "public", "popup.html"), "utf-8");
-  const popupJs = readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8");
 
   // runScripts: "outside-only" —— 让 window.eval 在**窗口自己的 realm** 里跑。
   // 不加这一项时 jsdom 不会给窗口脚本环境，eval 会落到 Node 的 realm，
@@ -543,8 +542,8 @@ test("popup 渲染出来的 data-id 必须是 metadata.pack_id", async () => {
     },
   };
 
-  // popup.js 是普通脚本（不是模块），直接在页面上下文里跑
-  dom.window.eval(popupJs);
+  // 页面脚本（含前置的 labels / notebook-context）按 popup.html 的顺序装载
+  loadPopupScripts(dom.window);
   await new Promise((r) => setTimeout(r, 0));
 
   const item = dom.window.document.querySelector(".pack-item");
@@ -585,7 +584,7 @@ test("popup 要把用户当前所在的标签页告诉后台（否则 AI 步骤�
     },
   };
 
-  dom.window.eval(readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8"));
+  loadPopupScripts(dom.window);
   await new Promise((r) => setTimeout(r, 0));
 
   const item = dom.window.document.querySelector(".pack-item");
@@ -629,7 +628,7 @@ test("★ N114：选中 Pack 只做选中，绝不发 EXECUTE_PACK（浏览不�
     tabs: { query: async () => [{ id: 7 }], create: async () => ({ id: 8 }) },
   };
 
-  dom.window.eval(readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8"));
+  loadPopupScripts(dom.window);
   await new Promise((r) => setTimeout(r, 0));
 
   const execCount = () => sent.filter((m) => m?.type === "EXECUTE_PACK").length;
@@ -683,7 +682,7 @@ test("popup 必填输入留空不放行（N3：空串出城会拼出残句提示
     },
   };
 
-  dom.window.eval(readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8"));
+  loadPopupScripts(dom.window);
   await new Promise((r) => setTimeout(r, 0));
 
   dom.window.document.querySelector(".pack-item").click();
@@ -969,7 +968,7 @@ async function drivePopupExecution(outputs) {
       create: async () => ({ id: 8 }),
     },
   };
-  dom.window.eval(readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8"));
+  loadPopupScripts(dom.window);
   await new Promise((r) => setTimeout(r, 0));
   dom.window.document.querySelector(".pack-item").click();
   await new Promise((r) => setTimeout(r, 0));
@@ -1298,7 +1297,7 @@ test("popup 必须有「导入 Pack」的入口（否则外部用户卡在第一
       },
     },
   };
-  dom.window.eval(readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8"));
+  loadPopupScripts(dom.window);
   await new Promise((r) => setTimeout(r, 0));
 
   const btn = dom.window.document.querySelector('[data-testid="open-pack-editor"]');

@@ -23,11 +23,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+// 脚本清单只认 popup.html —— 不许在这份文件里另写一份（2026-11-26 的教训见 helper 头注释）
+import { loadPopupScripts } from "./helpers/popup-harness.mjs";
 
 const EXT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HTML = readFileSync(join(EXT_ROOT, "public", "popup.html"), "utf-8");
-const POPUP_JS = readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8");
-const LABELS_JS = readFileSync(join(EXT_ROOT, "public", "pack-field-labels.js"), "utf-8");
 
 /** 与 xiaohongshu-knowledge-creator 同形：local 打头、fusion 收尾 */
 const PACK = {
@@ -76,9 +76,8 @@ async function render() {
     tabs: { query: async () => [{ id: 7 }], sendMessage: async () => ({ success: true }) },
   };
 
-  // 与 popup.html 的 <script> 顺序一致：标签表在前
-  window.eval(LABELS_JS);
-  window.eval(POPUP_JS);
+  // 脚本按 popup.html 的顺序装载（清单不在这里重复写一份）
+  loadPopupScripts(window);
   const settle = async () => {
     for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0));
   };

@@ -1,5 +1,5 @@
 {
- "at": "2026-11-26T03:32:21.057Z",
+ "at": "2026-11-26T05:17:15.348Z",
  "pageArg": null,
  "totalElements": 326,
  "uniqueSelectors": 116,
@@ -440,7 +440,7 @@
    "el": "generate-studio-btn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": "disabled（未点击）：请先勾选至少一种产物类型 / 会把主题发到当前标签页的 AI 站点，请先在那个页面上打开。 / 请先勾选至少一种产物类型",
+   "actual": "disabled（未点击）：请先勾选至少一种产物类型 / 会把主题发到当前标签页的 AI 站点，请先在那个页面上打开。 / 未连接笔记本：读不到当前标签页的地址 —— 请先切到 NotebookLM 笔记本页，再重新点扩展图标（扩展只在点图标时拿到读取该页的权限） / 请先勾选至少一种产物类型",
    "verdict": "warn"
   },
   {
@@ -773,7 +773,7 @@
    "el": "generate-studio-btn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": "disabled（未点击）：请先勾选至少一种产物类型 / 会把主题发到当前标签页的 AI 站点，请先在那个页面上打开。 / 请先勾选至少一种产物类型",
+   "actual": "disabled（未点击）：请先勾选至少一种产物类型 / 会把主题发到当前标签页的 AI 站点，请先在那个页面上打开。 / 未连接笔记本：读不到当前标签页的地址 —— 请先切到 NotebookLM 笔记本页，再重新点扩展图标（扩展只在点图标时拿到读取该页的权限） / 请先勾选至少一种产物类型",
    "verdict": "warn"
   },
   {
@@ -942,7 +942,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261126-1123.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261126-1308.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1140,7 +1140,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1124.json",
+   "action": "触发下载 pack-history-2runs-20261126-1309.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1329,7 +1329,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1125.json",
+   "action": "触发下载 pack-history-2runs-20261126-1309.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1527,7 +1527,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1125.json",
+   "action": "触发下载 pack-history-2runs-20261126-1310.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

@@ -14,10 +14,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+// 脚本清单只认 popup.html —— 不许在这份文件里另写一份（2026-11-26 的教训见 helper 头注释）
+import { loadPopupScripts } from "./helpers/popup-harness.mjs";
 
 const EXT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HTML = readFileSync(join(EXT_ROOT, "public", "popup.html"), "utf-8");
-const POPUP_JS = readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8");
 
 function boot() {
   const dom = new JSDOM(HTML, { url: "https://localhost/", runScripts: "outside-only" });
@@ -31,8 +32,7 @@ function boot() {
     },
     tabs: { query: async () => [{ id: 7 }], sendMessage: async () => ({ success: true }) },
   };
-  window.eval(readFileSync(join(EXT_ROOT, "public", "pack-field-labels.js"), "utf-8"));
-  window.eval(POPUP_JS);
+  loadPopupScripts(window);
   return window.document;
 }
 

@@ -25,11 +25,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+// 脚本清单只认 popup.html —— 不许在这份文件里另写一份（2026-11-26 的教训见 helper 头注释）
+import { loadPopupScripts } from "./helpers/popup-harness.mjs";
 
 const EXT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HTML = readFileSync(join(EXT_ROOT, "public", "popup.html"), "utf-8");
-const POPUP_JS = readFileSync(join(EXT_ROOT, "public", "popup.js"), "utf-8");
-const LABELS_JS = readFileSync(join(EXT_ROOT, "public", "pack-field-labels.js"), "utf-8");
 
 const IDS = ["yuanbao", "chatglm", "yiyan", "deepseek"];
 
@@ -60,8 +60,7 @@ async function load(states) {
     tabs: { query: async () => [], sendMessage: async () => ({}) },
   };
 
-  window.eval(LABELS_JS);
-  window.eval(POPUP_JS);
+  loadPopupScripts(window);
   // probeMultiPlatformStates 是异步的：多轮微任务让它跑完
   for (let i = 0; i < 12; i += 1) await new Promise((r) => setTimeout(r, 0));
 

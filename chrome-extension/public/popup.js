@@ -1320,7 +1320,60 @@ const studioSlidesCb = document.getElementById('studio-slides');
 const generateStudioBtn = document.getElementById('generate-studio-btn');
 const studioStatusEl = document.getElementById('studio-status');
 
+/**
+ * 当前标签页里的 NotebookLM 笔记本 id（由 `resolveNotebookContext()` 赋值）。
+ *
+ * N205：这个变量此前是 `let currentNotebookId = null;` 加一句注释就结束了 ——
+ * **全仓库没有任何地方给它赋值**，于是请求永远带 `notebookId: null`，后端必回 422。
+ * 现在它的唯一写入口是 `resolveNotebookContext()`，取值来源是当前标签页地址。
+ *
+ * @type {string|null}
+ */
 let currentNotebookId = null;
+
+/**
+ * 把解析结论显示在面板上（`#studio-notebook-hint`）。
+ *
+ * 为什么要显示：只看生成按钮可不可点，用户无法判断「为什么点下去没产物」。
+ * 这句话把「当前认的是哪个笔记本 / 认不出来是因为什么」摆在按按钮之前，
+ * 而不是等失败之后再猜。
+ *
+ * @param {{id: string|null, reason: string|null}} verdict
+ */
+function renderNotebookHint(verdict) {
+  const el = document.getElementById('studio-notebook-hint');
+  if (!el) return;
+  // 只写文本。id 来自 URL（外部输入），不拼 HTML。
+  el.textContent = NotebookContext.describeNotebookContext(verdict);
+}
+
+/**
+ * 读当前标签页并解析出笔记本 id。
+ *
+ * 为什么每次生成前都重新解析，而不是打开 popup 时算一次就存着：
+ * popup 是「点图标才出现」的浮层，用户完全可能在打开它之前刚切过标签页；
+ * 一次 `tabs.query` 很便宜，而**用错的笔记本生成产物**是不可撤销的。
+ *
+ * 读不到 URL 不算异常：`activeTab` 只在「用户点了图标」这个时机授权，
+ * 拿不到时返回 `undefined`。此时 `NotebookContext` 会给出可读的原因。
+ *
+ * @returns {Promise<{id: string|null, code: string, reason: string|null}>}
+ */
+async function resolveNotebookContext() {
+  let tab = null;
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    tab = tabs?.[0] ?? null;
+  } catch (error) {
+    // 拿不到标签页就当作「没有 URL」，原因由 parseNotebookUrl 统一给出。
+    console.warn('Get active tab for notebook context failed:', error);
+  }
+
+  const verdict = NotebookContext.parseNotebookUrl(tab?.url);
+  currentNotebookId = verdict.id;
+  renderNotebookHint(verdict);
+  return verdict;
+}
 
 /**
  * 获取选中的 Studio 产物类型
@@ -1435,15 +1488,14 @@ async function generateStudioArtifacts() {
    * 此前会照发：`notebookId: null` → 后端 422 → 桥接层 catch 吞掉 → 回落 mock
    * → UI 显示绿色 `✓ audio [mock]`。用户以为生成成功，实际零产物、零下载链接。
    *
-   * 现在在这里就停住并说清原因。为什么不在 `updateGenerateBtnState` 里把按钮
-   * 直接禁掉：那样用户只能看到一个灰按钮，**不知道是为什么**；而这一句提示
-   * 把「未连接笔记本」这个事实摆在眼前。按钮保持可点，是保留「点了能问出为什么」。
+   * 现在先解析一次当前标签页（见 resolveNotebookContext），拿不到就停住并说清原因。
+   * 为什么不在 `updateGenerateBtnState` 里把按钮直接禁掉：那样用户只能看到一个
+   * 灰按钮，**不知道是为什么**；而这一句提示把「认不出笔记本，因为……」摆在眼前。
+   * 按钮保持可点，是保留「点了能问出为什么」。
    */
-  if (!currentNotebookId) {
-    setStudioStatusMessage(
-      '未连接 NotebookLM 笔记本：当前页面没有可用的 notebook id，生成功能尚未接通，本次没有产生产物',
-      'warn',
-    );
+  const verdict = await resolveNotebookContext();
+  if (!verdict.id) {
+    setStudioStatusMessage(`无法生成：${verdict.reason}。本次没有产生产物`, 'warn');
     return;
   }
 
@@ -1481,6 +1533,11 @@ async function generateStudioArtifacts() {
 
 generateStudioBtn.addEventListener('click', generateStudioArtifacts);
 updateGenerateBtnState(); // N118：同上，初始禁用时就要有 title
+
+// N205：打开 popup 就先认一次笔记本，别等用户点了才告诉他「认不出来」。
+// 失败原因会写进 #studio-notebook-hint（那条初始文案是「正在确认…」，
+// 不留一个可能说谎的默认值）。
+resolveNotebookContext();
 
 // 初始化
 loadPacks();

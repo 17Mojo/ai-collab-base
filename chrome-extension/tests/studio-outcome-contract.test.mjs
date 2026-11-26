@@ -315,8 +315,9 @@ test("N205-B4：success 但链接是相对路径时，不渲染出点不动的�
  * C. 装配层：入口拦截
  * ───────────────────────────────────────────────────────────── */
 
-test("N205-C1：没有 notebook id 时点生成，零请求 + 一条说明白的状态", async () => {
+test("N205-C1：解析不出 notebook id 时点生成，零请求 + 说清「为什么解析不出」", async () => {
   const sent = [];
+  // 默认 harness 的 tab 没有 url ⇒ activeTab 拿不到地址这一支
   const dom = await loadPopup([], async (msg) => {
     sent.push(msg);
     return { success: true, artifacts: [] };
@@ -333,10 +334,13 @@ test("N205-C1：没有 notebook id 时点生成，零请求 + 一条说明白的
 
   const item = doc.querySelector("#studio-status .artifact-item");
   assert.ok(item, "点了要有反应，不能静默");
-  assert.ok(item.classList.contains("warn"), "这是「没接通」，不是「失败」");
+  assert.ok(item.classList.contains("warn"), "这是「认不出笔记本」，不是「生成失败」");
+  // 2026-11-26 接上真实来源后文案由「尚未接通」改为「无法生成：<具体原因>」。
+  // 要的是「说清为什么」，所以断言拆成两段：结论 + 原因。
+  assert.ok(item.textContent.includes("无法生成"), `要给出结论，实际「${item.textContent}」`);
   assert.ok(
-    item.textContent.includes("尚未接通"),
-    `要说清是功能没接通，实际「${item.textContent}」`,
+    item.textContent.includes("读不到"),
+    `要说清是「读不到地址」（不是「不是 NotebookLM 页」——那是另一条原因），实际「${item.textContent}」`,
   );
   assert.ok(
     !doc.getElementById("generate-studio-btn").disabled,
