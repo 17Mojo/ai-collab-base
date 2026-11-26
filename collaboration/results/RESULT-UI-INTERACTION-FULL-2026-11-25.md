@@ -640,3 +640,19 @@ style-editor 4 / 12 / 13 / 12                                     = 41
 
 - **N205 open**（P2，新增）：标题由「是假成功」改为「曾是假成功……（已诚实化；真实生成仍未接通）」。`where` 记 8 处（含后端行号）、`fix` 分「已做 5 条 / 仍开放 3 条」、`detail` 追加本次处置表与边界。**不 closed 的理由**：接通那两件事没做，功能仍不可用；闭合它等于把「不撒谎」说成「能用」。
 - 台账 205 条 = 190 closed + 4 wontfix + **11 open**。
+
+### 16.7 验证与提交
+
+| 项 | 结果 |
+|---|---|
+| `npm test` | **1261 / 1261**（+11，新增文件即 `studio-outcome-contract.test.mjs`） |
+| 用例清单口径 | 受跟踪 **108** / 本次运行 **108** / 未跟踪 **0** ⇒ 结论是**commit 属性**，不是工作区属性（N39） |
+| `npm run lint` | 干净 |
+| 四页全量走查 | **19 状态 / 326 元素 / 116 唯一选择器**，`ok=316 warn=22 blind=0 gap=0`，页面 JS 报错 0、出网 0 |
+| `--gate` | **PASS**（对比基线：新增 0 / 消失 0 / 变差 0 / 变好 0） |
+| 基线 | 已收编 **326** 条，理由与 `by` / `git_head` / `accepted_non_ok` 写入 `meta` |
+| 提交 | `30e17c8` `fix(studio): 「生成 Studio 产物」不再假成功 —— 5 处粉饰与判据盲区（N205 open）` |
+
+证据目录：`collaboration/results/real-machine-runs/evidence/ui-interaction-full/`（19 张截图，新增 `05-popup-Studio已勾选.png`；插入新状态后其后编号整体后移一位）。
+
+第一次全量跑是**前景**跑的，被 10 分钟上限 SIGTERM 杀掉（286 行处停在 packEditor）。四页合计约 13 分钟，必须放后台 —— 与 `audit:interaction` 的 `npm` 脚本无关，是执行方式的问题，记在这里免得下一个人重踩。
