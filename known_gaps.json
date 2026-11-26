@@ -4206,6 +4206,107 @@
       "detail": "2026-11-26 跑全量时 `tests/perf/` 两条红：batch dispatch 2.467s（阈值 2.0s）、single state update 0.248s（阈值 0.1s）。\n\n**先排除负载噪声**：连跑三次 2.505 / 2.517 / 2.557 与 0.257 / 0.254 / 0.262，波动 ±2% —— 是系统性变慢，不是抖动。\n\n**再定位机制**（cProfile 单次 update，174.2ms）：\n```\n20215 次 socket.recv        0.126s\n1 次 select.poll            0.030s\n44 次 _broker_readline      0.130s  ← sitecustomize.py:444\n```\n130ms / 174ms 是到宿主的 IPC，产品逻辑只占几十毫秒。shim 把写类文件操作转成 `_broker_request_host_operation`，而一次状态更新（原子写 = 临时文件 + rename，再叠 `_sync_to_global()`）正好撞上数次。\n\n**决定性 A/B（同一工作树、同一命令、紧邻执行）**：\n| 环境 | 结果 |\n|---|---|\n| 带 shim（PYTHONPATH 指向 shim） | 2 failed / 5 passed / 11.88s |\n| 去 shim（`PYTHONPATH=`） | 7 passed / 0.38s |\n\n差距量化：去 shim 后单次 update 实测 **0.001s**，带 shim 0.253s ⇒ **253 倍**。阈值 0.1s 落在两个数量级之间，本来就没有可比性。\n\n**为什么不是「改大阈值」**：阈值 0.1s 在裸机上是合理的（真值 0.001s，余量 100 倍）。改大到 0.3s 会把「退化到 0.25s」也放过去。要改的是「在什么环境下这条判据成立」，不是判据本身。",
       "fix": "检测到 shim 就 skip 那两条绝对延迟用例，reason 写清：实测数字（174ms 中 130ms 是 IPC）、阈值为何不适用、以及复跑真值的命令 `PYTHONPATH= python3 -m pytest tests/perf/ -q`。没检测到 shim 就照常跑 —— 宁可红，不要假绿。\n\n阈值一字未改。反向验证做了两层：\n① 去 shim 时 7 passed ⇒ skip 不是无条件写的；\n② 去 shim + 把 `state_update_single` 变异成 0.0001 ⇒ 立刻红（`took 0.001s, threshold is 0.0001s`）⇒ 判据本身还留着牙。",
       "closed_at": "2026-11-26"
+    },
+    {
+      "id": "N209",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-11-26",
+      "title": "video 选 style=custom 时生成的命令缺 --style-prompt，CLI 必然拒绝；而生成侧 ignored 为空，失败要到 CLI 才暴露",
+      "reader": "任何调 POST /api/notebooklm/generate（或走 Pack）传 style=custom 的人 —— 拿到「生成失败」，但回执里 ignored_options 是空的，他没有任何线索知道是缺了 style-prompt；以及改 CLI 适配层的人 —— 命令看起来完全合法。",
+      "where": [
+        "local-backend/app/core/nlm_studio.py:462 style_value 处理段 —— spec 的 video.styles 含 custom，会拼出 `video create NB --style custom`",
+        "local-backend/app/core/nlm_studio.py:100-110 video 的 styles 声明（含 custom）与 progress_flag",
+        "tests/unit/test_nlm_studio_error_mapping.py —— 同批新增的错误分档用例，本条的回归测试尚未写"
+      ],
+      "impact": "选 custom 必失败；而四个自定义风格选项里 custom 是唯一「需要额外参数」的那个，用户最容易在它上面花时间试。更坏的是它静默：ignored 为空意味着系统认为「一切都被采纳了」。",
+      "detail": "2026-11-26 全量实测（62 条探针，假 notebook_id，不需要登录）发现：\n\n```\n$ nlm video create NB --style custom --confirm --json\n{ \"status\": \"error\", \"error\": \"--style custom requires --style-prompt\" }\n```\n\n而 `_build_create_args(\"NB\", \"video\", style=\"custom\")` 生成的是\n`video create NB --style custom --confirm --json`，`ignored` 为 `[]`。\n\n两层都没报：生成侧认为 style 合法（它确实在 spec 的白名单里），CLI 侧只在真正调用时拒绝。\n这正是 `_build_create_args` docstring 自己说要避免的情况——「报错发生在生成那一刻、离改代码的人很远」。\n\n顺带确认：CLI 的 `--style` **不校验枚举**（`--style sketch_note` 在 video 上也返回 OK），\n所以 spec 的白名单是唯一的防护，它一旦漏掉前置条件就不会有任何兜底。",
+      "fix": "两条一起改：\n① `_build_create_args` 里 style==\"custom\" 时必须有 style_prompt，没有就把 style 判为 ignored（并说明「custom 需要自定义提示词」），而不是拼一条注定失败的命令；\n② spec 增加 `style_prompt` 位并透传到 CLI（`--style-prompt` 已实测可用，见 N213）。\n\n验证：`nlm video create fake --style custom` 不应再作为生成结果出现；单测覆盖「custom 无 prompt ⇒ ignored 且不加 --style」「custom 有 prompt ⇒ 两条都加」。"
+    },
+    {
+      "id": "N210",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-11-26",
+      "title": "briefing 选 format='Create Your Own' 但没填 focus 时命令缺 --prompt，CLI 必然拒绝",
+      "reader": "在 briefing 上选「Create Your Own」却没填焦点的人 —— 命令注定失败，而回执与 UI 都没说「这个格式必须配一句自定义指令」。",
+      "where": [
+        "local-backend/app/core/nlm_studio.py:439-460 format 段 —— fmt='Create Your Own' 且无 focus 时只加 --format，不补 --prompt",
+        "local-backend/app/core/nlm_studio.py:142-152 briefing 的 formats 声明（含 'Create Your Own'）"
+      ],
+      "impact": "该格式是 report 里唯一「必须配自定义指令」的一项，选了它不填焦点就必失败；且失败信息来自 CLI，用户在 UI 上看不到。",
+      "detail": "2026-11-26 实测：\n\n```\n$ nlm report create NB --format \"Create Your Own\" --confirm --json\nError: --prompt is required when format is 'Create Your Own'\n```\n\n对照：`_build_create_args(\"NB\", \"briefing\", fmt=\"Create Your Own\", focus=\"重点\")`\n会正确拼成 `--format Create Your Own --prompt 重点`（这条路径是通的）。\n\n所以缺陷只在「选了该格式但没填 focus」这一支——而这一支 `ignored` 同样是空的。",
+      "fix": "format=='Create Your Own' 且 focus 为空时：把它判为 ignored 并说明「该格式需要一句自定义指令（填焦点）」，或回落到一个默认格式。二选一，不能继续拼注定失败的命令。"
+    },
+    {
+      "id": "N211",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-11-26",
+      "title": "/api/generate-studio 是假实现（硬编码 size_mb + status completed，下载端点 501），却在 OpenAPI 公开暴露、零测试覆盖，UAT 文档还在推荐它",
+      "reader": "照 tests/uat/UAT_SCENARIOS.md「后端 API /api/generate-studio 可用」做验收的人 —— 会拿到 status=completed 与假的 size_mb，验收通过但一个字节都没生成；以及任何读 OpenAPI 接入的调用方。",
+      "where": [
+        "local-backend/app/api/executor.py:138 generate_studio —— 注释直说「模拟产物生成 (实际生成需要调用 NotebookLM API)」，返回硬编码 size_mb 与 status=completed",
+        "local-backend/app/api/executor.py:201-211 download_studio_artifact —— 直接 raise 501 NOT_IMPLEMENTED",
+        "local-backend/app/main.py:202 executor.router 挂在 /api 前缀下（所以该路由在 OpenAPI 里可见）",
+        "tests/uat/UAT_SCENARIOS.md:83 「后端 API /api/generate-studio 可用」",
+        "真实现对照：local-backend/app/api/notebooklm.py:217 POST /generate（N205 收口的那条）"
+      ],
+      "impact": "这是 N205「Studio 假成功」的同族漏网：真链路的假成功修了，但另一个同名入口还留着假实现，而且它在 OpenAPI 里、被 UAT 文档推荐。照它验收会得到「通过」。",
+      "detail": "2026-11-26 全量实测时发现两条同名不同命的入口：\n\n| 入口 | 实现 | 消费者 | 测试 |\n|---|---|---|---|\n| `POST /api/notebooklm/generate` | 真（走 nlm CLI） | 扩展 popup → service-worker → bridge | 有（含 live 用例） |\n| `POST /api/generate-studio` | 假（硬编码） | **无** | **零** |\n\n`grep -rn 'generate-studio'` 全仓只有 DOM id 与 UAT 文档命中，**没有一处 fetch 调它**。\n但它在 OpenAPI 里可见、被 UAT 文档列为验收项。\n\n另外它的 `valid_artifacts` 只认 3 种（audio/video/slides），与真实现的 7 种也不一致。",
+      "fix": "删掉这两条路由（含 501 的下载端点），或改成 410 Gone + 指向 /api/notebooklm/generate 的说明。同时修 UAT 文档指向真接口。删除前先确认没有外部调用方（本仓已确认 0 处）。"
+    },
+    {
+      "id": "N212",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-26",
+      "title": "7 种产物类型里 4 种（infographic / mindmap / flashcards / briefing）在 UI 与全链路都没有入口",
+      "reader": "想生成思维导图、闪卡、信息图或简报的用户 —— UI 上只有 Audio / Video / Slides 三个勾选框，这四种完全点不到；以及以为「后端支持 7 种就等于能用 7 种」的人。",
+      "where": [
+        "chrome-extension/public/popup.html:420-422 只有 studio-audio / studio-video / studio-slides 三个 checkbox",
+        "chrome-extension/public/popup.js:1382-1388 getSelectedStudioTypes 只读这三个",
+        "chrome-extension/src/background/service-worker.js:429 generateArtifact 的唯一调用方，contentTypes 来自上面那个函数",
+        "local-backend/app/api/notebooklm.py:239 后端 valid_types 是 7 种"
+      ],
+      "impact": "后端能力有一半以上用户碰不到。而 live 测试此前也只覆盖 audio，所以「7 种都能用」从未被任何一层验证过。",
+      "detail": "2026-11-26 核对：`generateArtifact` 的唯一调用方是 service-worker 对 `GENERATE_STUDIO_ARTIFACTS` 的处理，\n而该消息的 `contentTypes` 只可能来自 `getSelectedStudioTypes()`（三个 checkbox）。\n也就是说 Pack 与 UI 都没有第二条入口 ⇒ 这 4 种**全链路不可达**。\n\n配套缺口：`tests/integration/test_studio_integration.py` 的 live 用例此前硬编码 `content_type=\"audio\"`，\n本次已参数化为 7 种（默认仍只跑 audio，`STUDIO_TEST_TYPES=all` 全跑），至少让真机信号可以覆盖到。",
+      "fix": "按优先级补 UI 入口：mindmap / flashcards 产物轻、等待短，先上；infographic / briefing 各自有专属参数（orientation / format）需配控件。补之前先修 N209/N210 两个参数前置条件。"
+    },
+    {
+      "id": "N213",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-26",
+      "title": "CLI 支持但 CONTENT_TYPE_SPECS 未声明的 4 个选项：--style-prompt（video）、--template（report）、infographic 的 --style 与 --detail",
+      "reader": "想给 video 指定自定义画风、给 report 套模板、给信息图选视觉风格或细节层级的人 —— 这些能力在 CLI 上存在且可用，但 spec 没声明，所以 API 与 UI 都传不过去。",
+      "where": [
+        "local-backend/app/core/nlm_studio.py:71-152 CONTENT_TYPE_SPECS —— 四个选项均未声明",
+        "video: --style-prompt（explainer/brief 隐含 --style custom；cinematic/short 会映射到 --focus）",
+        "briefing/report: --template",
+        "infographic: --style（auto_select/sketch_note/professional/bento_grid/editorial/instructional/bricks/clay/anime/kawaii…）、--detail（concise/standard/detailed）"
+      ],
+      "impact": "能力缺口感：不是错误，但「CLI 有、我们用不到」。其中 --style-prompt 直接关系到 N209 的修法。",
+      "detail": "2026-11-26 用假 notebook_id 逐个探测（判定信号见 N209 的 detail）：\n\n| 类型 | 选项 | 结果 |\n|---|---|---|\n| video | `--style-prompt \"probe prompt\"` | OK（被 CLI 接受） |\n| briefing | `--template \"probe template\"` | OK |\n| infographic | `--style sketch_note` | OK |\n| infographic | `--detail detailed` | OK |\n\n同时确认 download 子命令的 7 个名字全部正确（`slide-deck` / `mind-map` / `report` 三个特殊名都对）。",
+      "fix": "按需逐个加进 spec（连同 UI 控件）。加 --style-prompt 时一并修 N209。"
+    },
+    {
+      "id": "N214",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-26",
+      "closed_at": "2026-11-26",
+      "title": "凭据过期时 generate 报 cli-failed（「详见 raw 输出」），而 availability 同一时刻报 expired（「请执行 nlm login」）—— 两条路径对同一状态结论相反（已修：判定表收敛为一份）",
+      "reader": "凭据过期时点「生成 Studio 产物」的用户 —— 修之前得到的是「nlm 执行失败，详见 raw 输出」，不知道该去重新登录；以及排查「到底是不是登录问题」的人 —— 两个接口给相反答案。",
+      "where": [
+        "local-backend/app/core/nlm_studio.py:331 _run 的认证分档 —— 改为复用 AUTH_EXPIRED_MARKERS",
+        "ai_collab/integrations/notebooklm_cli.py:94 AUTH_EXPIRED_MARKERS —— 判定表的唯一来源（含 run 'nlm login' 与 profile 'default' not found）",
+        "ai_collab/integrations/notebooklm_cli.py:81 NETWORK_ERROR_MARKERS —— 同上，网络标记必须最先判",
+        "tests/unit/test_nlm_studio_error_mapping.py —— 6 条，含「判据只有一份」与「两条路径结论一致」"
+      ],
+      "impact": "指引反向：用户去翻日志，而正确动作是重新登录。与 N37（两个门禁对同一状态结论相反）同族。",
+      "detail": "2026-11-26 实测原文（凭据目录丢失时 CLI 的输出）：\n\n```\nError: Profile 'default' not found. Run 'nlm login' first.\n```\n\n而 `_run` 当时的关键词表是 `(\"expired\", \"not logged in\", \"unauthenticated\", \"auth\")`，\n一条都不命中 ⇒ 落 `cli-failed`。同时 `describe_availability` 走 `probe_login_state` 正确判 `expired`。\n\n根因不是「漏了一个词」，而是**同一件事有两份判据**：`notebooklm_cli` 里那份是完整的，\n`nlm_studio._run` 自己又复制了一份且抄漏。",
+      "fix": "把两张判定表升级为 `notebooklm_cli` 的公共常量（NETWORK_ERROR_MARKERS / AUTH_EXPIRED_MARKERS），\n`_run` 直接导入使用，删掉自己那份；并补一条 `profile 'default' not found` 兜底（防有人只截前半句）。\n\n验证：单测 6 条；变异（去掉 `_run` 的认证分档）⇒ 4 条红、2 条仍绿（网络优先与普通失败本不依赖认证分档）；还原后 6 绿。全量 3459 passed / 4 skipped。"
     }
   ]
 }

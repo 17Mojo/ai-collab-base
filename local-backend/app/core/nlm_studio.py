@@ -52,9 +52,11 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from ai_collab.integrations.notebooklm_cli import (  # noqa: E402
+    AUTH_EXPIRED_MARKERS,
     LOGIN_AUTHENTICATED,
     LOGIN_NETWORK_ERROR,
     LOGIN_TIMEOUT,
+    NETWORK_ERROR_MARKERS,
     NotebookLMCliError,
     probe_login_state,
     run_cli,
@@ -317,12 +319,16 @@ def _run(args: list[str], *, timeout: float) -> str:
 
     out = f"{result.stdout or ''}\n{result.stderr or ''}".strip()
     if result.returncode != 0:
-        # 网络故障会伪装成认证失败（见 notebooklm_cli 模块头的坑 1）：
-        # 输出里同时有 "Authentication failed" 和 "ProxyError" 时，先认网络。
+        # 网络故障会伪装成认证失败（见 notebooklm_cli 模块头的坑 1）。
+        # 判定表与判定顺序都复用 notebooklm_cli 的那一份，**不在这里另写**：
+        # 2026-11-26 实测——本函数曾自己写了一份，漏掉 `run 'nlm login'`，
+        # 于是凭据过期时这里报 `cli-failed`（「详见 raw 输出」），而同一时刻
+        # `describe_availability` 报 `expired`（「请执行 nlm login」）。
+        # 用户点「生成」得到的指引是去看 raw 输出，而不是去重新登录。
         low = out.lower()
-        if any(m in low for m in ("proxy", "502", "bad gateway", "connection", "timed out", "network")):
+        if any(m in low for m in NETWORK_ERROR_MARKERS):
             raise NlmStudioError(REASON_NETWORK_ERROR, out[-800:], raw=out)
-        if any(m in low for m in ("expired", "not logged in", "unauthenticated", "auth")):
+        if any(m in low for m in AUTH_EXPIRED_MARKERS):
             raise NlmStudioError(REASON_NOT_AUTHENTICATED, out[-800:], raw=out)
         raise NlmStudioError(REASON_CLI_FAILED, out[-800:], raw=out)
     return out

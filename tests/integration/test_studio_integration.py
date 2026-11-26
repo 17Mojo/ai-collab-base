@@ -532,55 +532,131 @@ class TestQueryEndpointContract:
 #
 # 要真跑，先 `nlm login`，然后：
 #   STUDIO_TEST_NOTEBOOK_ID=<真实笔记本 id> python3 -m pytest tests/integration/test_studio_integration.py -k live
+# 全 7 种类型都跑（每种消耗一次配额，合计约 15–25 分钟）：
+#   STUDIO_TEST_NOTEBOOK_ID=<id> STUDIO_TEST_TYPES=all python3 -m pytest tests/integration/test_studio_integration.py -k live
+# 只跑指定几种：
+#   STUDIO_TEST_NOTEBOOK_ID=<id> STUDIO_TEST_TYPES=mindmap,flashcards python3 -m pytest ... -k live
 #
-# 为什么不给默认值：这条会**消耗一次真实生成配额**（audio 约 2~3 分钟）。
-# 给个默认 id 就等于让每次跑测试都往用户账号里塞产物。
+# 为什么不给默认 id：这条会**消耗真实生成配额**（audio brief/short 约 2–3 分钟，
+# video 更长）。给个默认 id 就等于让每次跑测试都往用户账号里塞产物。
+# 为什么默认只跑 audio：2026-11-26 之前这个类**只测 audio 一种**，其余 6 种
+# 从没有过真机信号。补全时不能顺手把默认改成全跑 —— 那会让「跑一次 live」
+# 从 3 分钟变成 20+ 分钟并烧 7 次配额，实际后果是没人再跑。
 
 LIVE_NOTEBOOK_ID = os.environ.get("STUDIO_TEST_NOTEBOOK_ID", "")
+
+# 每种类型的真机参数、产物最小字节数、等待上限。
+#
+# 参数**不能统一给**：mindmap 没有 --language、briefing 的 format 带空格、
+# flashcards 用 style 位承载 difficulty、video 的 style=custom 还必须带
+# --style-prompt（本条 2026-11-26 实测：缺了它 CLI 直接拒，且生成侧
+# ignored 为空，见台账 N209）。统一模板拼出来的命令会以 `No such option`
+# 失败，而失败发生在生成那一刻、离改代码的人很远。
+#
+# min_bytes 只验「不是空壳」，不验内容质量 —— 具体内容需要人听/看一遍。
+# 数取保守下限：产物结构不同，json 天然比音视频小两个数量级。
+LIVE_CASES: dict[str, dict] = {
+    "audio": {
+        "payload": {"format": "brief", "length": "short", "language": "zh-CN"},
+        "min_bytes": 10_000,
+        "wait": 600,
+    },
+    "video": {
+        "payload": {"format": "brief"},
+        "min_bytes": 50_000,
+        "wait": 1200,
+    },
+    "slides": {
+        "payload": {"format": "detailed_deck", "length": "short", "language": "zh-CN"},
+        "min_bytes": 5_000,
+        "wait": 600,
+    },
+    "infographic": {
+        "payload": {"orientation": "landscape", "language": "zh-CN"},
+        "min_bytes": 5_000,
+        "wait": 600,
+    },
+    "mindmap": {
+        "payload": {},
+        "min_bytes": 100,
+        "wait": 300,
+    },
+    "flashcards": {
+        # difficulty 走 style 位（UI 没有独立难度控件）
+        "payload": {"style": "easy"},
+        "min_bytes": 100,
+        "wait": 300,
+    },
+    "briefing": {
+        "payload": {"format": "Study Guide", "language": "zh-CN"},
+        "min_bytes": 100,
+        "wait": 600,
+    },
+}
+
+
+def _live_selected_types() -> list[str]:
+    """按 STUDIO_TEST_TYPES 解析要真跑的类型。未设时只跑 audio。"""
+    raw = (os.environ.get("STUDIO_TEST_TYPES") or "audio").strip()
+    if raw.lower() == "all":
+        return list(LIVE_CASES)
+    picked = [t.strip() for t in raw.split(",") if t.strip()]
+    unknown = [t for t in picked if t not in LIVE_CASES]
+    if unknown:
+        raise ValueError(f"STUDIO_TEST_TYPES 里有未知类型 {unknown}；可选 {list(LIVE_CASES)}")
+    return picked or ["audio"]
 
 
 @pytest.mark.skipif(not LIVE_NOTEBOOK_ID, reason="未设 STUDIO_TEST_NOTEBOOK_ID（会消耗真实配额）")
 class TestStudioLive:
-    """真机：提交 → 轮询 → 下载，全走 nlm CLI"""
+    """真机：提交 → 轮询 → 下载，全走 nlm CLI
 
-    def test_full_loop(self):
+    参数化覆盖 CONTENT_TYPE_SPECS 的全部 7 种类型。默认只跑 audio
+    （见文件头 LIVE_CASES 上的说明），STUDIO_TEST_TYPES=all 才全跑。
+    """
+
+    @pytest.mark.parametrize("content_type", _live_selected_types())
+    def test_full_loop(self, content_type):
         pytest.importorskip("fastapi")
         from fastapi import FastAPI
         from fastapi.testclient import TestClient
 
+        case = LIVE_CASES[content_type]
         mod = _import_router()
         app = FastAPI()
         app.include_router(mod.router, prefix="/api/notebooklm")
         client = TestClient(app)
 
-        gen = client.post(
-            "/api/notebooklm/generate",
-            json={
-                "content_type": "audio",
-                "notebook_id": LIVE_NOTEBOOK_ID,
-                "focus": "端到端自检",
-                "language": "zh-CN",
-                "format": "brief",
-                "length": "short",
-            },
-        )
+        payload = {
+            "content_type": content_type,
+            "notebook_id": LIVE_NOTEBOOK_ID,
+            "focus": "端到端自检",
+            **case["payload"],
+        }
+        gen = client.post("/api/notebooklm/generate", json=payload)
         body = gen.json()
-        assert body["success"] is True, body
-        assert body["mode"] == "real"
+        assert body["success"] is True, f"{content_type}: {body}"
+        assert body["mode"] == "real", f"{content_type} 落到了 {body['mode']}"
         artifact_id = body["artifact_id"]
         assert artifact_id and not artifact_id.startswith("mock-"), "不许是造出来的 id"
 
+        # 生成侧说不清的丢弃项要在回执里点名（N169 同族：不静默）
+        assert "ignored_options" in body, "回执必须带 ignored_options，哪怕是空"
+
         import time
 
-        deadline = time.time() + 600
+        deadline = time.time() + case["wait"]
         status = None
         while time.time() < deadline:
             status = client.get(f"/api/notebooklm/status/{artifact_id}").json()["status"]
             if status in ("completed", "failed"):
                 break
             time.sleep(10)
-        assert status == "completed", f"最终状态 {status}"
+        assert status == "completed", f"{content_type}: {case['wait']}s 内最终状态 {status}"
 
         dl = client.get(f"/api/notebooklm/download/{artifact_id}")
-        assert dl.status_code == 200
-        assert len(dl.content) > 10_000, f"只有 {len(dl.content)} 字节"
+        assert dl.status_code == 200, f"{content_type}: 下载 HTTP {dl.status_code}"
+        assert len(dl.content) > case["min_bytes"], (
+            f"{content_type}: 只有 {len(dl.content)} 字节（下限 {case['min_bytes']}，"
+            f"只验不是空壳）"
+        )

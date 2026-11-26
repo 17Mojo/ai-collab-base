@@ -72,7 +72,13 @@ LOGIN_STATE_TEXT: dict[str, str] = {
 }
 
 # 判定顺序敏感：网络标记必须最先判。
-_NETWORK_MARKERS = (
+#
+# 这两张表（NETWORK_ERROR_MARKERS / AUTH_EXPIRED_MARKERS）是「CLI 输出怎么分档」
+# 的**唯一来源**，跨模块复用（local-backend/app/core/nlm_studio.py 也导入它们）。
+# 2026-11-26 实测教训：nlm_studio 曾自己维护一份关键词表，漏了 `run 'nlm login'`，
+# 于是凭据过期时 generate 报 `cli-failed`（「详见 raw 输出」），而同一时刻
+# availability 报 `expired`（「请执行 nlm login」）—— 两条路径对同一状态结论相反。
+NETWORK_ERROR_MARKERS = (
     "proxyerror",
     "network_error",
     "502 bad gateway",
@@ -85,15 +91,19 @@ _NETWORK_MARKERS = (
     "getaddrinfo",
 )
 
-_AUTH_EXPIRED_MARKERS = (
+AUTH_EXPIRED_MARKERS = (
     "authentication expired",
     "credentials have expired",
-    "re-authenticate",
     "re-authenticate",
     "run 'nlm login'",
     'run "nlm login"',
     "not signed in",
     "authentication failed",
+    # 2026-11-26 补：本机实测到的最常见一条。CLI 在凭据目录整个丢失时
+    # 输出的是 `Error: Profile 'default' not found. Run 'nlm login' first.`
+    # —— 同一句话里已有 "run 'nlm login'"，这里再单列是为了让「有人只截取了
+    # 前半句」时也不至于掉进 cli-failed。
+    "profile 'default' not found",
 )
 
 # 任何一项出现都说明"这次没成"，即使 returncode 是 0。
@@ -204,10 +214,10 @@ def failure_state(text: str, returncode: int = 0) -> str | None:
     """
     low = text.lower()
 
-    if any(m in low for m in _NETWORK_MARKERS):
+    if any(m in low for m in NETWORK_ERROR_MARKERS):
         return LOGIN_NETWORK_ERROR
 
-    if any(m in low for m in _AUTH_EXPIRED_MARKERS):
+    if any(m in low for m in AUTH_EXPIRED_MARKERS):
         return LOGIN_EXPIRED
 
     if returncode != 0:
