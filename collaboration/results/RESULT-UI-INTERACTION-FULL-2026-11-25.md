@@ -995,7 +995,7 @@ assert "def get_mock_knowledge(" not in src
 
 | 项 | 结果 |
 |---|---|
-| `npm test` | **1290 / 1290**（受跟踪 110 / 运行 111 / 未跟踪 1 —— 那 1 个是本轮新增的 `knowledge-query-contract.test.mjs`，提交后归零） |
+| `npm test` | **1290 / 1290**（受跟踪 111 / 运行 111 / 未跟踪 **0** —— 提交后复跑，结论是 commit 级；提交前那次是 110/111/1，收尾器自己标了「含未提交用例，不可作为 commit 级结论引用」，两次用例数一致） |
 | `knowledge-query-contract` | **8 / 8**（新增；Q1–Q6 验 bridge 不编，R1–R2 验最终 prompt） |
 | `tests/integration/test_studio_integration.py` | **23 passed / 1 skipped**（新增 D2 段 4 条：真答案 / 失败无编造 / batch 逐条成败 / 静态回归闸） |
 | 全量走查 | 20 状态 · 339 条 · ok=329 warn=22 blind=0 **gap=0** |
