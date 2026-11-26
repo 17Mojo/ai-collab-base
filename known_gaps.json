@@ -4188,6 +4188,24 @@
       "detail": "## 为什么这个数字（50）值得记\n\n阈值是**单轮工具调用**的累计删除量，不是「单次 rmtree 的文件数」。所以它惩罚的不是\n「删了一个大目录」，而是「一次命令里做了很多删除」——而跑测试恰好就是这个形状。\n一个 3000 条的套件、每测试要清 tmp，跨过 50 是必然的，跟被测代码质量毫无关系。\n\n## 与 N182 是同一族\n\nN182 的 5 条基线红也是「环境属性被误读成代码问题」（祖先目录有 `~/.vscode`、\n临时目录不在系统 temp 下）。两次的共同收尾方式也一样：**把环境前提显式化**。\n这次的显式化就是上面那条判据（首个 traceback 里找 `safe_delete_bulk`）。\n\n## 「绿」的两种含义（这条最容易被忽略）\n\n- **真绿**：沙箱外 3194 passed —— 结论成立；\n- **假绿**：如果某个跑法恰好没触发阈值（例如分批、或用全新 basetemp 少了清理动作），\n  也会绿。绿的原因不写清楚，下一个人会把「这次绿」当成「问题解决了」。\n\n所以本条把两侧的数据都写下来：沙箱内 506/2688，沙箱外 3194/1skip。**任一侧只写一个数，\n都会让人得出错误结论。**",
       "resolved_by": [],
       "closed_at": "2026-11-26"
+    },
+    {
+      "id": "N208",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-26",
+      "title": "性能基线的两条「绝对延迟」用例在沙箱 shim 下恒红 —— 阈值测的是宿主 IPC 往返：已把前提显式化（skip 并说明），不放宽阈值",
+      "reader": "任何在本机跑 `pytest tests` 的人 —— 2026-11-26 会在 3453 passed 里看到 2 failed，以为是自己的改动炸了；以及看 2026-10-24 那份复核结论「环境性计时抖动」的人 —— 那句结论把结构性前提不清读成了抖动，随后 tests/perf 被移出 CI，一条真判据因此整体失效。",
+      "where": [
+        "tests/perf/conftest.py:_sandbox_broker_shim / sandbox_broker fixture —— 检测 sitecustomize 或 PYTHONPATH 是否指向 sandbox-center-runtime-kit，命中才 skip",
+        "tests/perf/test_performance_baseline.py:44（dispatch）与 :83（state update）—— `if sandbox_broker: pytest.skip(...)`，reason 写清实测数字与复跑命令",
+        "tests/perf/test_performance_baseline.py:18-24 —— PERF_THRESHOLDS 六项**未改动**（放宽阈值等于把尺子改短去迁就环境）",
+        "/Applications/WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim/sitecustomize.py:444 `_broker_readline` / :585 `_broker_request_host_operation` —— 写类操作（mkdir/rename/copy/link/chmod/delete/touch）被改写成宿主 RPC"
+      ],
+      "impact": "① 每次全量回归固定 2 failed，淹没真信号；② 更坏的是它培养出一种读法：「perf 那两条本来就红」，于是真退化也读不出来；③ 2026-10-24 已经付过一次代价：0.101s vs 0.1s 被判为「环境性计时抖动」，处置是「tests/perf 不纳入 PR 门禁」——把一条判据整体关掉了，而不是把前提写清楚。",
+      "detail": "2026-11-26 跑全量时 `tests/perf/` 两条红：batch dispatch 2.467s（阈值 2.0s）、single state update 0.248s（阈值 0.1s）。\n\n**先排除负载噪声**：连跑三次 2.505 / 2.517 / 2.557 与 0.257 / 0.254 / 0.262，波动 ±2% —— 是系统性变慢，不是抖动。\n\n**再定位机制**（cProfile 单次 update，174.2ms）：\n```\n20215 次 socket.recv        0.126s\n1 次 select.poll            0.030s\n44 次 _broker_readline      0.130s  ← sitecustomize.py:444\n```\n130ms / 174ms 是到宿主的 IPC，产品逻辑只占几十毫秒。shim 把写类文件操作转成 `_broker_request_host_operation`，而一次状态更新（原子写 = 临时文件 + rename，再叠 `_sync_to_global()`）正好撞上数次。\n\n**决定性 A/B（同一工作树、同一命令、紧邻执行）**：\n| 环境 | 结果 |\n|---|---|\n| 带 shim（PYTHONPATH 指向 shim） | 2 failed / 5 passed / 11.88s |\n| 去 shim（`PYTHONPATH=`） | 7 passed / 0.38s |\n\n差距量化：去 shim 后单次 update 实测 **0.001s**，带 shim 0.253s ⇒ **253 倍**。阈值 0.1s 落在两个数量级之间，本来就没有可比性。\n\n**为什么不是「改大阈值」**：阈值 0.1s 在裸机上是合理的（真值 0.001s，余量 100 倍）。改大到 0.3s 会把「退化到 0.25s」也放过去。要改的是「在什么环境下这条判据成立」，不是判据本身。",
+      "fix": "检测到 shim 就 skip 那两条绝对延迟用例，reason 写清：实测数字（174ms 中 130ms 是 IPC）、阈值为何不适用、以及复跑真值的命令 `PYTHONPATH= python3 -m pytest tests/perf/ -q`。没检测到 shim 就照常跑 —— 宁可红，不要假绿。\n\n阈值一字未改。反向验证做了两层：\n① 去 shim 时 7 passed ⇒ skip 不是无条件写的；\n② 去 shim + 把 `state_update_single` 变异成 0.0001 ⇒ 立刻红（`took 0.001s, threshold is 0.0001s`）⇒ 判据本身还留着牙。",
+      "closed_at": "2026-11-26"
     }
   ]
 }

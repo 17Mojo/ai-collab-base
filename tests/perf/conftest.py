@@ -21,9 +21,55 @@ ai_collab.cli`）继承同一环境，隔离对它们同样成立。
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 
 import pytest
+
+
+# --------------------------------------------------------------------------
+# 第二层环境前提：写类文件操作可能被沙箱 shim 改写成「宿主 RPC」（2026-11-26）
+# --------------------------------------------------------------------------
+# 上面的 `isolated_home` 解决的是「全局状态文件累积到 5.4MB」这一层。修掉之后
+# `test_state_update_performance` 仍然稳定超阈 2.5 倍（0.253s / 0.257s / 0.254s，
+# 三次波动 ±2%，不是负载噪声）。cProfile 定位到真正开销：
+#
+#     20215 次 `socket.recv` + 1 次 `select.poll`，累计 130ms，
+#     全部在 sandbox-center-runtime-kit/shim/sitecustomize.py:444 `_broker_readline`
+#
+# 也就是说：单次状态更新 174ms 里约 130ms 是**到宿主的 IPC 往返**，产品逻辑本身
+# 只占几十毫秒。shim 把 `mkdir` / `rename` / `copy` / `link` / `chmod` / `delete` /
+# `touch` 这些写类操作逐个转成宿主 RPC（`_broker_request_host_operation`），而一次
+# 状态更新（原子写 = 临时文件 + rename，再加 `_sync_to_global()`）正好撞上好几次。
+#
+# 决定性 A/B（同一工作树、同一命令、紧邻执行）：
+#   带 shim   2 failed / 5 passed / 11.88s
+#   去 shim   7 passed            /  0.38s
+#
+# 所以这不是性能退化。但「阈值在 shim 下不可达」这个前提过去没写下来，代价是
+# 2026-10-24 那次 0.101s vs 0.1s 被读成「环境性计时抖动」，随后干脆把
+# `tests/perf/` 移出 CI —— 一条真判据因为前提不清而整体失效。
+#
+# 处置：把前提显式化，**不放宽阈值**（放宽是把尺子改短去迁就环境）。shim 激活时
+# 那两条「绝对延迟」用例 skip 并说明原因与复跑方法；没检测到 shim 就照常跑，
+# 红了也是真信号 —— 宁可红，不要假绿。
+def _sandbox_broker_shim() -> str | None:
+    """检测「写类文件操作被改写成宿主 RPC」的 shim，命中返回其路径/条目。"""
+    module = sys.modules.get("sitecustomize")
+    path = getattr(module, "__file__", "") or ""
+    if "sandbox-center-runtime-kit" in path:
+        return path
+    for entry in (os.environ.get("PYTHONPATH") or "").split(os.pathsep):
+        if "sandbox-center-runtime-kit" in entry:
+            return entry
+    return None
+
+
+@pytest.fixture(scope="session")
+def sandbox_broker() -> str | None:
+    """命中即「本次测量的 I/O 实现不是裸文件系统」，绝对延迟阈值不适用。"""
+    return _sandbox_broker_shim()
 
 
 @pytest.fixture(autouse=True)

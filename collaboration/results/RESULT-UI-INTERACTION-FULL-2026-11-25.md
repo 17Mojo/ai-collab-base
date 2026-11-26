@@ -1462,3 +1462,90 @@ pytest 跑测试 → 大量 unlink / rmtree
 
 **这一步为什么必须做**：如果没做，§22.5 的「11/11」只是「我今天没把台账改坏」，
 而不是「台账坏了我能知道」。区别在下次真漂移时是否有人会看见。
+
+---
+
+## 23. 交付门禁整轮收口（2026-11-26）
+
+### 23.0 先纠正前提：G1–G10 不存在
+
+我请你选下一步时写的是「跑一遍 G1–G10 交付门禁」。**这个前提本身是错的。**
+
+`grep -o 'G[0-9]\+' collaboration/PROTOCOL.md | sort -u` → **`G1 G11 G2 G3 G4`**。
+5 到 10 这一段**从未定义**。PROTOCOL §14.5 表下就挂着这条注：
+
+> 2026-11-18 就有人据一份旧 plan 里「门禁从 1 到 10 都齐」的说法，凭空凑出「第 7 条写入门」
+> 「第 10 条 worktree-vs-commit」，并以「这两条要求用户确认」为由挡住了一次合法提交（台账 N38）。
+
+我这次是从自己的记忆里把「G1–G10 完整门禁系统（tag/HEAD、smoke、cert recheck ……）」当成事实复述了一遍——
+**同一个错误第二次发生**。旧 plan 的那句口径污染了记忆，记忆又污染了我的提问。
+（顺带一句：`npm run build` 后比对 dist 与源码 hash 属**构建一致性检查**，PROTOCOL 明说不借门禁编号描述它。）
+
+真实待跑的是这五条 + 三项非门禁的交叉检查。
+
+### 23.1 逐条结果
+
+| 项 | 性质 | 结果 |
+|---|---|---|
+| **G1** 分支漂移 | 硬门禁 | ✅ `branch: main (expected: main)` |
+| **G2** 基线过期 | 硬门禁 | ⚠️→✅ 先报 stale（8 个 watched path），确认全是自己的改动后重新基线 |
+| **G3** 归属不清 | 软警告 | ✅ `foreign: 0 files (severity: none)` |
+| **G4** 测试污染 | 测试层修复 | ✅ `isolated_home` autouse 隔离；隔离守卫用例 9/9 |
+| **G11** 工作树分支冲突 | 硬门禁 | ✅ `worktrees: 1 (collisions: none)` |
+| governance preflight | 六项 | ✅ 6/6 PASS（修完必读清单后） |
+| `governance check-writes` | 统一入口 | ✅ 受管账本写入路径 0 处绕过 |
+| `bootstrap --check` | 环境 | ✅ 7/7（python 3.13.12 / deps / 两个 hook / memory 镜像 / dist） |
+| 全量 Python | 回归 | ✅ **3453 passed / 4 skipped / 0 failed** |
+| 全量 JS | 回归 | ✅ **1323 / 1323**（受跟踪 115/115/未跟踪 0） |
+| `make check-gaps` | 台账 | ✅ 11/11 |
+
+### 23.2 整轮里真正发生的两件事（都不是「跑一下就好」）
+
+**① 必读清单声明早就失效了。** preflight 首跑 FAIL：`已声明 4 条，核验通过 3/4；内容已变更（需重读）: ['collaboration/PROTOCOL.md']`。
+PROTOCOL 在 2026-11-18 基线之后被 4 个提交改过（+96/−3 行）。按门禁语义，
+**要重读才能重新声明** —— 所以我先把这 96 行读完了（§7.4.1 匹配规则、§7.4.2 撞上门禁怎么改），
+再 `sessions ack-reads`，才 4/4 通过。直接刷哈希是最省事的做法，也是把这条门禁变假的最快方式。
+
+**② G2 那条 stale 是「正常的」，但不能靠「我知道是自己改的」过关。** 判定材料是 `foreign: 0 files`：
+基线 `5ae7732` → HEAD `d742e94` 之间 8 个 watched path 全变（`known_gaps.json` 就 3324 行），
+但**没有一处外来并发改动**。据此才重新基线，复跑 `allowed: True`、`0 watched path(s) changed`。
+
+### 23.3 顺带抓到 N208：性能基线两条用例在沙箱 shim 下恒红
+
+全量跑出来 `2 failed`，都在 `tests/perf/`。这一条花的时间最多，也最值得记：
+
+| 步骤 | 做法 | 结论 |
+|---|---|---|
+| 排除抖动 | 连跑三次 | 2.505 / 2.517 / 2.557 与 0.257 / 0.254 / 0.262，**±2%** ⇒ 系统性，不是噪声 |
+| 定位机制 | cProfile 单次 update（174.2ms） | `20215` 次 `socket.recv` + `select.poll` 共 **130ms**，全在 `sitecustomize.py:444 _broker_readline` |
+| 确认原因 | 读 shim | 写类操作（`mkdir`/`rename`/`copy`/`link`/`chmod`/`delete`/`touch`）被转成宿主 RPC |
+| 决定性 A/B | 同工作树同命令紧邻跑 | 带 shim **2 failed / 11.88s**；`PYTHONPATH=` 去 shim **7 passed / 0.38s** |
+| 量化差距 | 变异测试顺带读出 | 去 shim 单次 update **0.001s**，带 shim **0.253s** ⇒ **253 倍** |
+
+**处置是「显式化前提」，不是「放宽阈值」。** 阈值 0.1s 在裸机上余量 100 倍，是合理的；
+改大到 0.3s 会把「真退化到 0.25s」一起放过去。所以：检测到 shim 就 skip 那两条绝对延迟用例
+（reason 里写实测数字 + 复跑命令），检测不到就照常跑——**宁可红，不要假绿**。
+
+反向验证做了两层，缺一层这套改动就只是「让红灯闭嘴」：
+1. 去 shim 时 **7 passed** ⇒ skip 不是无条件写的；
+2. 去 shim + 把阈值变异成 0.0001 ⇒ **立刻红**（`took 0.001s, threshold is 0.0001s`）⇒ 判据还留着牙。
+
+**这条的历史比今天更值得看**：2026-10-24 那次是 `0.101s vs 0.1s`，只超 0.001s，被读成
+「环境性计时抖动」，处置是「`tests/perf/` 不纳入 PR 门禁」。一条真判据因为前提没写清，
+被整体关掉了。今天这 0.253s 只是同一根因长到 253 倍之后终于看得出来。
+
+### 23.4 仍然开着的一件事（不隐瞒）
+
+`concurrent guard` 每次都报 `warning: ahead of upstream by 191 commits (threshold=20)`。
+本地 `main` 领先远端 191 个提交。这不是门禁失败项（在 `warning` 不在 `violation`），
+但它意味着**这些交付在远端不可见**。推不推由你定，我不擅自 push。
+
+### 23.5 这一轮的诚实边界
+
+- 门禁是**在本机受管环境**下跑的。`tests/perf/` 两条在别的环境（无 shim）才有真判，
+  所以「全绿」准确说是「3453 passed / 4 skipped / 0 failed，其中 2 skipped 是本环境不适用」。
+- `governance preflight` 的「状态机时效」只报了时间戳（`2026-11-25T08:08:15`），
+  它判的是「多久没更新」，不是「内容对不对」。
+- 我没有重跑 `test:all` 里的真机门禁（`gate:ax` / `gate:a11y` / `gate:geometry` /
+  `gate:history` / `gate:pack-chain` / `gate:tab-order`）。它们要真浏览器与 `npm run build`，
+  不在「Python/JS 单测 + 治理门禁」这条收口链上；要跑我另开一轮，不在这里冒充跑过。
