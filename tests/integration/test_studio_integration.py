@@ -178,96 +178,283 @@ class TestBridgeRealCall:
         assert "/api/notebooklm/download-url/" in content
 
 
-@pytest.mark.skipif(not BACKEND_REACHABLE or not BACKEND_AVAILABLE, reason="Backend not running on 127.0.0.1:8000")
-class TestStudioAPIEndpoints:
-    """测试 Studio API 端点（需要 Backend 运行）"""
+# ─────────────────────────────────────────────────────────────────────────────
+# D. 端点契约（离线：TestClient + monkeypatch）
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# 这一组**不需要后端进程、不需要出网**，所以它平时真的在跑。
+#
+# 为什么要把原来的「后端没启动就 skip」改掉：那 6 条长期是 skip 的，
+# 也就是说 `/generate` 恒回 mock 这件事，没有任何一条测试在看着。
+# 换成 monkeypatch 之后，契约本身（success 必须带真 id / 失败必须带 reason）
+# 就变成了每次都会执行的断言。
 
-    @pytest.mark.skipif(not BACKEND_AVAILABLE, reason="httpx not installed")
-    def test_studio_audio_generation(self, client):
-        """测试 Audio 产物生成"""
-        try:
-            response = client.post(
-                "/api/notebooklm/generate",
-                json={"content_type": "audio", "notebook_id": NOTEBOOK_ID},
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _import_router():
+    """导入本仓的 notebooklm 路由模块。
+
+    `app.api.__init__` 会连带导入 packs（它要 `ai_collab`），所以两个路径都要在。
+    """
+    import sys
+
+    for p in (str(REPO_ROOT), str(REPO_ROOT / "local-backend")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    from app.api import notebooklm as mod
+
+    return mod
+
+
+@pytest.fixture
+def api(monkeypatch):
+    """返回 (TestClient, 模块, monkeypatch)，用来打端点并替换 CLI 调用。"""
+    pytest.importorskip("fastapi")
+    pytest.importorskip("starlette.testclient")
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    mod = _import_router()
+    app = FastAPI()
+    app.include_router(mod.router, prefix="/api/notebooklm")
+    return TestClient(app), mod
+
+
+class TestStudioEndpointContract:
+    """`/generate` `/status` `/download` 的契约（不依赖后端进程与网络）"""
+
+    def test_generate_success_carries_real_id(self, api, monkeypatch):
+        """成功 ⇒ 真 artifact_id + mode=real + 绝对下载地址"""
+        client, mod = api
+        record = mod.nlm_studio.ArtifactRecord(
+            artifact_id="9f1c0d2e-aaaa-bbbb-cccc-1234567890ab",
+            notebook_id="d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+            content_type="audio",
+            status="queued",
+        )
+        monkeypatch.setattr(mod.nlm_studio, "create_artifact", lambda *a, **k: record)
+
+        r = client.post(
+            "/api/notebooklm/generate",
+            json={"content_type": "audio", "notebook_id": record.notebook_id},
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["success"] is True
+        assert body["mode"] == "real", "真产物不许被标成 mock"
+        assert body["artifact_id"] == record.artifact_id, "id 必须是 CLI 给的那个"
+        assert body["status"] == "queued", "只提交，不等完成"
+        # 下载地址必须是绝对 http(s)：扩展页面里解析相对路径会变成 chrome-extension://
+        assert body["download_url"].startswith("http")
+        assert record.artifact_id in body["download_url"]
+
+    def test_generate_failure_has_no_fake_id_and_keeps_reason(self, api, monkeypatch):
+        """失败 ⇒ 不造 id、不假装成功、reason 要说清下一步做什么"""
+        client, mod = api
+
+        def boom(*a, **k):
+            raise mod.nlm_studio.NlmStudioError(
+                mod.nlm_studio.REASON_NOT_AUTHENTICATED, "cookie 过期"
             )
-            assert response.status_code == 200
-            data = response.json()
-            assert data.get("success") or data.get("artifact_id")
-        except httpx.ConnectError:
-            pytest.skip("Backend not running")
 
-    @pytest.mark.skipif(not BACKEND_AVAILABLE, reason="httpx not installed")
-    def test_studio_video_generation(self, client):
-        """测试 Video 产物生成"""
+        monkeypatch.setattr(mod.nlm_studio, "create_artifact", boom)
+
+        r = client.post(
+            "/api/notebooklm/generate",
+            json={"content_type": "audio", "notebook_id": "whatever"},
+        )
+        # 刻意回 200：调用方需要结构化原因，回 5xx 会让 body 被丢掉
+        assert r.status_code == 200
+        body = r.json()
+        assert body["success"] is False
+        assert body["artifact_id"] == "", "失败时绝不能用时间戳造一个假 id"
+        assert body["mode"] == "unavailable", "不许把失败说成 mock"
+        assert body["reason"] == "not-authenticated"
+        assert "nlm login" in body["error"], f"要说清怎么自救，实际 {body['error']}"
+
+    def test_generate_rejects_unknown_content_type(self, api):
+        """错误路径：非法 content_type 必须 400 拒绝"""
+        client, _ = api
+        r = client.post(
+            "/api/notebooklm/generate",
+            json={"content_type": "not-a-real-type", "notebook_id": "x"},
+        )
+        assert r.status_code == 400
+        assert "Invalid content_type" in str(r.json().get("detail", ""))
+
+    def test_status_of_unknown_artifact_is_200_found_false(self, api):
+        """台账里没有这个 id ⇒ 200 + found:false（不是 404）
+
+        桥接层把 `/status/` 的 404 读作「这个端点不存在」，若继续用 404 表示
+        「id 不存在」，就会报出「真实生成没实现」这种彻底误导的话。
+        """
+        client, _ = api
+        r = client.get("/api/notebooklm/status/00000000-0000-0000-0000-000000000000")
+        assert r.status_code == 200
+        body = r.json()
+        assert body["found"] is False
+        assert body["reason"] == "not-found"
+
+    def test_status_completed_reflects_cli(self, api, monkeypatch):
+        """状态来自 CLI，不是预设值"""
+        client, mod = api
+        record = mod.nlm_studio.ArtifactRecord(
+            artifact_id="aid-1", notebook_id="nb-1", content_type="slides", status="queued"
+        )
+        monkeypatch.setattr(mod.nlm_studio, "load_record", lambda _id: record)
+
+        def done(rec):
+            rec.status = rec.raw_status = "completed"
+            return rec
+
+        monkeypatch.setattr(mod.nlm_studio, "refresh_status", done)
+
+        body = client.get("/api/notebooklm/status/aid-1").json()
+        assert body["found"] is True
+        assert body["status"] == "completed"
+        assert body["content_type"] == "slides"
+        assert body["download_url"].startswith("http")
+
+    def test_download_unknown_artifact_is_404(self, api):
+        """不认识这个 id ⇒ 404，并且说清是「不认识」而不是「后端坏了」"""
+        client, _ = api
+        r = client.get("/api/notebooklm/download/00000000-0000-0000-0000-000000000000")
+        assert r.status_code == 404
+        assert "artifact_id" in str(r.json().get("detail", ""))
+
+    def test_download_returns_real_bytes(self, api, monkeypatch):
+        """已完成 ⇒ 真的返回文件字节与正确 mime/文件名（此前回的是 JSON 描述）"""
+        import shutil
+        import tempfile
+
+        client, mod = api
+        # 刻意不用 pytest 的 `tmp_path`：它在某些沙箱环境里会因 tmpdir 工厂
+        # 建目录冲突而让**所有**用例一起报错（实测 FileExistsError:
+        # pytest-of-unknown）。这条测试只需要一个临时目录，自己建更稳。
+        workdir = tempfile.mkdtemp(prefix="nlm-dl-test-")
         try:
-            response = client.post(
-                "/api/notebooklm/generate",
-                json={"content_type": "video", "notebook_id": NOTEBOOK_ID},
+            f = Path(workdir) / "aid-file.m4a"
+            f.write_bytes(b"\x00\x00\x00\x20ftypM4A fake-audio-bytes")
+
+            record = mod.nlm_studio.ArtifactRecord(
+                artifact_id="aid-file", notebook_id="nb-1", content_type="audio", status="queued"
             )
-            assert response.status_code == 200
-        except httpx.ConnectError:
-            pytest.skip("Backend not running")
+            monkeypatch.setattr(mod.nlm_studio, "load_record", lambda _id: record)
 
-    @pytest.mark.skipif(not BACKEND_AVAILABLE, reason="httpx not installed")
-    def test_studio_slides_generation(self, client):
-        """测试 Slides 产物生成"""
-        try:
-            response = client.post(
-                "/api/notebooklm/generate",
-                json={"content_type": "slides", "notebook_id": NOTEBOOK_ID},
-            )
-            assert response.status_code == 200
-        except httpx.ConnectError:
-            pytest.skip("Backend not running")
+            def done(rec):
+                rec.status = rec.raw_status = "completed"
+                return rec
 
-    @pytest.mark.skipif(not BACKEND_AVAILABLE, reason="httpx not installed")
-    def test_studio_batch_generation(self, client):
-        """测试批量生成 Audio + Video + Slides"""
-        try:
-            results = []
-            for content_type in ["audio", "video", "slides"]:
-                response = client.post(
-                    "/api/notebooklm/generate",
-                    json={"content_type": content_type, "notebook_id": NOTEBOOK_ID},
-                )
-                results.append(response.status_code)
-            assert all(code == 200 for code in results)
-        except httpx.ConnectError:
-            pytest.skip("Backend not running")
+            monkeypatch.setattr(mod.nlm_studio, "refresh_status", done)
+            monkeypatch.setattr(mod.nlm_studio, "ensure_download", lambda rec: f)
 
-    @pytest.mark.skipif(not BACKEND_AVAILABLE, reason="httpx not installed")
-    def test_artifact_download(self, client):
-        """测试产物下载"""
-        try:
-            # 先生成
-            gen_response = client.post(
-                "/api/notebooklm/generate",
-                json={"content_type": "audio", "notebook_id": NOTEBOOK_ID},
-            )
-            if gen_response.status_code != 200:
-                pytest.skip("Generate failed")
+            r = client.get("/api/notebooklm/download/aid-file")
+            assert r.status_code == 200
+            assert r.content == f.read_bytes(), "必须是真的文件内容"
+            assert r.headers["content-type"].startswith("audio/"), r.headers.get("content-type")
+            assert "aid-file.m4a" in r.headers.get("content-disposition", "")
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
 
-            artifact_id = gen_response.json().get("artifact_id")
-            if not artifact_id:
-                pytest.skip("No artifact_id returned")
+    def test_download_when_still_running_is_425(self, api, monkeypatch):
+        """还在生成 ⇒ 425 Too Early + 说清「稍后再点」，不许报成失败"""
+        client, mod = api
+        monkeypatch.setenv("NLM_DOWNLOAD_WAIT", "0")
 
-            # 再下载
-            dl_response = client.get(f"/api/notebooklm/download/{artifact_id}")
-            assert dl_response.status_code in (200, 302)
-        except httpx.ConnectError:
-            pytest.skip("Backend not running")
+        record = mod.nlm_studio.ArtifactRecord(
+            artifact_id="aid-wait", notebook_id="nb-1", content_type="audio"
+        )
+        monkeypatch.setattr(mod.nlm_studio, "load_record", lambda _id: record)
+        # 永远 queued
+        monkeypatch.setattr(mod.nlm_studio, "refresh_status", lambda rec: rec)
 
-    @pytest.mark.skipif(not BACKEND_AVAILABLE, reason="httpx not installed")
-    def test_studio_invalid_content_type_rejected(self, client):
-        """错误路径：非法 content_type 必须 400 拒绝（此前只验过 happy path）"""
-        try:
-            response = client.post(
-                "/api/notebooklm/generate",
-                json={"content_type": "not-a-real-type", "notebook_id": NOTEBOOK_ID},
-            )
-            assert response.status_code == 400
-            body = response.json()
-            # FastAPI HTTPException 的 detail 必须带回绝理由
-            assert "Invalid content_type" in str(body.get("detail", ""))
-        except httpx.ConnectError:
-            pytest.skip("Backend not running")
+        r = client.get("/api/notebooklm/download/aid-wait")
+        assert r.status_code == 425, f"实际 {r.status_code}"
+        detail = str(r.json().get("detail", ""))
+        assert "仍在生成" in detail
+        assert "稍后再点" in detail, "要告诉用户这条链接还有效"
+
+    def test_notebook_status_is_not_hardcoded(self, api, monkeypatch):
+        """`source_count` 必须来自 CLI，不许是写死的 17"""
+        client, mod = api
+        monkeypatch.setattr(
+            mod.nlm_studio,
+            "get_notebook_info",
+            lambda nb: {"notebook_id": nb, "title": "T", "source_count": 42},
+        )
+        body = client.get("/api/notebooklm/notebook/nb-x/status").json()
+        assert body["found"] is True
+        assert body["source_count"] == 42, "写死的数字比没有端点更坏"
+
+    def test_notebook_status_unavailable_says_so(self, api, monkeypatch):
+        client, mod = api
+
+        def boom(_nb):
+            raise mod.nlm_studio.NlmStudioError(mod.nlm_studio.REASON_NETWORK_ERROR, "502")
+
+        monkeypatch.setattr(mod.nlm_studio, "get_notebook_info", boom)
+        body = client.get("/api/notebooklm/notebook/nb-x/status").json()
+        assert body["found"] is False
+        assert body["status"] == "unavailable"
+        assert body["reason"] == "network-error"
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# E. 真机端到端（默认跳过）
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# 要真跑，先 `nlm login`，然后：
+#   STUDIO_TEST_NOTEBOOK_ID=<真实笔记本 id> python3 -m pytest tests/integration/test_studio_integration.py -k live
+#
+# 为什么不给默认值：这条会**消耗一次真实生成配额**（audio 约 2~3 分钟）。
+# 给个默认 id 就等于让每次跑测试都往用户账号里塞产物。
+
+LIVE_NOTEBOOK_ID = os.environ.get("STUDIO_TEST_NOTEBOOK_ID", "")
+
+
+@pytest.mark.skipif(not LIVE_NOTEBOOK_ID, reason="未设 STUDIO_TEST_NOTEBOOK_ID（会消耗真实配额）")
+class TestStudioLive:
+    """真机：提交 → 轮询 → 下载，全走 nlm CLI"""
+
+    def test_full_loop(self):
+        pytest.importorskip("fastapi")
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+
+        mod = _import_router()
+        app = FastAPI()
+        app.include_router(mod.router, prefix="/api/notebooklm")
+        client = TestClient(app)
+
+        gen = client.post(
+            "/api/notebooklm/generate",
+            json={
+                "content_type": "audio",
+                "notebook_id": LIVE_NOTEBOOK_ID,
+                "focus": "端到端自检",
+                "language": "zh-CN",
+                "format": "brief",
+                "length": "short",
+            },
+        )
+        body = gen.json()
+        assert body["success"] is True, body
+        assert body["mode"] == "real"
+        artifact_id = body["artifact_id"]
+        assert artifact_id and not artifact_id.startswith("mock-"), "不许是造出来的 id"
+
+        import time
+
+        deadline = time.time() + 600
+        status = None
+        while time.time() < deadline:
+            status = client.get(f"/api/notebooklm/status/{artifact_id}").json()["status"]
+            if status in ("completed", "failed"):
+                break
+            time.sleep(10)
+        assert status == "completed", f"最终状态 {status}"
+
+        dl = client.get(f"/api/notebooklm/download/{artifact_id}")
+        assert dl.status_code == 200
+        assert len(dl.content) > 10_000, f"只有 {len(dl.content)} 字节"

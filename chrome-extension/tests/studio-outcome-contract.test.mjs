@@ -113,31 +113,61 @@ test("N205-A1：没有 notebook id 时一个请求都不发，且明说没接通
   }
 });
 
-test("N205-A2：后端打不通时回落 mock，但 mock 不是成功、也没有下载链接", async () => {
+test("N205-A2：后端没启动（网络层抛错）时，不许说成「模拟成功」", async () => {
   const muted = muteLogger();
-  // 后端对 notebook_id=null 的实测回执是 422 + 「Input should be a valid string」。
-  // 这里复现「非 2xx」这条，验 bridge 不会把它包装成成功。
+  // fetch 直接抛错 = 压根连不上。这是「后端没启动」这一档。
   const f = stubFetch(() => {
-    const err = new Error("Backend API error: 422");
+    const err = new Error("Failed to fetch");
     return err;
   });
   try {
     const bridge = new NotebookLMPackExecutorBridge();
     const r = await bridge.generateArtifact("real-notebook-id", "audio");
     assert.equal(r.success, false, "后端失败不能算成功");
-    assert.equal(r.simulated, true, "要标出这是模拟，别让用户以为真生成了");
-    assert.equal(r.mode, "mock");
-    assert.equal(r.download_url, null, "mock 不许给下载地址");
-    // 相对路径曾经过不了 `^https?://` 白名单，结果渲染出一个永远点不动的链接。
-    assert.ok(
-      r.download_url === null || /^https?:\/\//i.test(r.download_url),
-      "如果将来真要给地址，也必须是绝对 http(s)，不许相对路径",
-    );
+    assert.equal(r.mode, "unreachable", "网络层真抛错 = 连不上，这是 unreachable 那一档");
+    assert.equal(r.simulated, false, "「连不上」不是「模拟成功」，别拿 mock 当兜底理由");
+    assert.equal(r.download_url, null, "没有产物就没有下载地址");
     assert.ok(r.error, "必须给出原因，否则 UI 只能显示一个叉号");
+    assert.ok(/后端/.test(r.error), `要指向后端，实际「${r.error}」`);
   } finally {
     f.restore();
     muted();
   }
+});
+
+test("N205-A2b：backend-error 与 unreachable 必须是两句不同的话", async () => {
+  const muted = muteLogger();
+
+  // ① HTTP 有回音，但状态码不对
+  const f1 = stubFetch(() => ({ __status: 422, body: { detail: "Input should be a valid string" } }));
+  let viaHttp;
+  try {
+    const bridge = new NotebookLMPackExecutorBridge();
+    viaHttp = await bridge.generateArtifact("real-notebook-id", "audio");
+  } finally {
+    f1.restore();
+  }
+
+  // ② 压根没连上
+  const f2 = stubFetch(() => new Error("Failed to fetch"));
+  let viaNetwork;
+  try {
+    const bridge = new NotebookLMPackExecutorBridge();
+    viaNetwork = await bridge.generateArtifact("real-notebook-id", "audio");
+  } finally {
+    f2.restore();
+    muted();
+  }
+
+  assert.equal(viaHttp.success, false);
+  assert.equal(viaHttp.reason, "backend-error", `实际 ${viaHttp.reason}`);
+  assert.ok(/422/.test(viaHttp.error), `要说清是几几，实际「${viaHttp.error}」`);
+
+  assert.equal(viaNetwork.success, false);
+  assert.equal(viaNetwork.reason, "backend-unreachable", `实际 ${viaNetwork.reason}`);
+
+  // 两者的 reason 不同是重点：一个让人去看请求体，一个让人去查进程。
+  assert.notEqual(viaHttp.reason, viaNetwork.reason);
 });
 
 test("N205-A3：后端声称成功但没有 artifact_id 时，仍然明说没有产物", async () => {
@@ -227,6 +257,115 @@ test("N205-A6：非法 content_type 走 error 分支，不冒充分成功/模拟
   }
 });
 
+test("N205-A7：后端的结构化失败原因必须原样透传，不许被洗成 mock", async () => {
+  /*
+   * 后端（2026-11-26 起）在失败时回 200 + `success:false` + `mode:"unavailable"`
+   * + `reason`（no-cli / not-authenticated / network-error / ...）。
+   *
+   * 改之前：桥接层只 `warn` 一句就继续往下走，最后统一回一句自己的
+   * 「演示模式：后端未实现真实生成」。那句在今天已是假话，而且把三种
+   * **下一步动作完全不同**的原因压成了同一句。
+   */
+  const muted = muteLogger();
+  for (const reason of ["no-cli", "not-authenticated", "network-error"]) {
+    const f = stubFetch(() => ({
+      success: false,
+      artifact_id: "",
+      content_type: "audio",
+      mode: "unavailable",
+      reason,
+      error: `后端说：${reason}`,
+    }));
+    try {
+      const bridge = new NotebookLMPackExecutorBridge();
+      const r = await bridge.generateArtifact("real-notebook-id", "audio");
+      assert.equal(r.success, false);
+      assert.equal(r.reason, reason, `reason 要原样带出，实际 ${r.reason}`);
+      assert.notEqual(r.mode, "mock", "原因不是 mock，别拿它当兜底");
+      assert.equal(r.simulated, false, "这不是模拟，是后端真的做不了");
+      assert.ok(
+        String(r.error).includes(reason),
+        `错误串要由后端来写（含 ${reason}），实际「${r.error}」`,
+      );
+      assert.equal(r.download_url, null, "没有产物就不许给下载地址");
+    } finally {
+      f.restore();
+    }
+  }
+  muted();
+});
+
+test("N205-A8：生成还没完（status 一直 queued）⇒ pending + 仍然给出可用下载链接", async () => {
+  /*
+   * 这一档是真机实测出来的：audio brief 从 queued 到 completed 约 2 分 35 秒
+   * （2026-11-26，artifact e1ca33b2）。若把它报成「失败」，用户会重跑一次、
+   * 多花一份配额，而 Google 那边其实正在好好生成。
+   *
+   * 正确说法是「已提交，仍在生成」，并且**链接照给** —— 后端在点开时才去拉文件，
+   * 那时候通常已经好了。
+   */
+  const muted = muteLogger();
+  const f = stubFetch((url) => {
+    if (url.includes("/status/")) {
+      return { success: true, found: true, status: "queued", content_type: "audio" };
+    }
+    if (url.includes("/download-url/")) {
+      return { success: true, download_url: "http://127.0.0.1:8000/api/notebooklm/download/abc" };
+    }
+    return {
+      success: true,
+      artifact_id: "e1ca33b2-5608-42ef-aeff-04cabab00e89",
+      content_type: "audio",
+      mode: "real",
+      status: "queued",
+      download_url: "http://127.0.0.1:8000/api/notebooklm/download/e1ca33b2",
+    };
+  });
+  try {
+    const bridge = new NotebookLMPackExecutorBridge();
+    // 缩短等待预算，否则这条要真等 4 分钟。轮询也调快。
+    const r = await bridge.generateArtifact("real-notebook-id", "audio", { waitMs: 1500, pollMs: 300 });
+
+    assert.equal(r.success, false, "还没生成完就不许报成功");
+    assert.equal(r.mode, "pending", `这是「进行中」，不是「失败」，实际 ${r.mode}`);
+    assert.equal(r.reason, "still-running");
+    assert.ok(/仍在生成/.test(r.error), `要说清还在跑，实际「${r.error}」`);
+    assert.equal(
+      r.download_url,
+      "http://127.0.0.1:8000/api/notebooklm/download/e1ca33b2",
+      "进行中也必须给出链接（稍后点开就有文件）",
+    );
+    assert.equal(r.artifact_id, "e1ca33b2-5608-42ef-aeff-04cabab00e89", "artifact_id 要留住");
+  } finally {
+    f.restore();
+    muted();
+  }
+});
+
+test("N205-A9：status 查不到这个 id（found:false）⇒ 立刻收手，不白等", async () => {
+  const muted = muteLogger();
+  const f = stubFetch((url) => {
+    if (url.includes("/status/")) {
+      return { success: false, found: false, status: "unknown", reason: "not-found", error: "台账里没有" };
+    }
+    if (url.includes("/download-url/")) return { success: false };
+    return { success: true, artifact_id: "abc12345", content_type: "audio", mode: "real" };
+  });
+  try {
+    const bridge = new NotebookLMPackExecutorBridge();
+    const t0 = Date.now();
+    const r = await bridge.generateArtifact("real-notebook-id", "audio", { waitMs: 60000, pollMs: 200 });
+    const elapsed = Date.now() - t0;
+
+    assert.ok(elapsed < 5000, `found:false 要立刻收手，实际耗时 ${elapsed}ms`);
+    assert.equal(r.success, false);
+    assert.equal(r.reason, "not-found", `实际 ${r.reason}`);
+  } finally {
+    f.restore();
+    muted();
+  }
+});
+
 /* ─────────────────────────────────────────────────────────────
  * B. 渲染层：三态
  *    （N20 已覆盖「注入面」，这里只验「成功/模拟/失败长得不一样」）
@@ -277,7 +416,7 @@ test("N205-B2：no-notebook 回执渲染成 error，并说清缺什么", async (
   assert.equal(doc.querySelector("#studio-status a"), null);
 });
 
-test("N205-B3：只有 success 且链接是绝对 http(s) 时才是绿勾 + 可点下载", async () => {
+test("N205-B3：绿勾只给 success；链接只要绝对 http(s) 就给", async () => {
   const dom = await loadPopup([]);
   const doc = dom.window.document;
   dom.window.displayStudioStatus([
@@ -308,6 +447,41 @@ test("N205-B4：success 但链接是相对路径时，不渲染出点不动的�
     doc.querySelectorAll("#studio-status a").length,
     0,
     "相对路径过不了白名单，与其渲染一个点了没反应的链接，不如不渲染",
+  );
+});
+
+test("N205-B5：pending（还在生成）渲染成 warn + 链接文案说清「之后才可下载」", async () => {
+  /*
+   * pending 不是失败：产物已在 NotebookLM 那边生成中。用 error 的红叉会误导，
+   * 用 success 的绿勾则是撒谎。黄灯 + 一句「仍在生成」才是准确的那一档。
+   */
+  const dom = await loadPopup([]);
+  const doc = dom.window.document;
+  dom.window.displayStudioStatus([
+    {
+      success: false,
+      content_type: "audio",
+      mode: "pending",
+      reason: "still-running",
+      status: "queued",
+      error: "已提交到 NotebookLM Studio，仍在生成（当前 queued）",
+      download_url: "http://127.0.0.1:8000/api/notebooklm/download/abc",
+    },
+  ]);
+
+  const item = doc.querySelector("#studio-status .artifact-item");
+  assert.ok(item.classList.contains("warn"), "进行中要用 warn，不是 error 也不是 success");
+  assert.ok(item.textContent.startsWith("!"), `图标应是 !，实际「${item.textContent}」`);
+  assert.ok(item.textContent.includes("仍在生成"), "要说清在跑");
+  assert.ok(!item.textContent.includes("✗"), "还在生成，不该给失败图标");
+
+  const links = doc.querySelectorAll("#studio-status a");
+  assert.equal(links.length, 1, "进行中也要给链接：稍后点开就有文件");
+  assert.equal(links[0].getAttribute("href"), "http://127.0.0.1:8000/api/notebooklm/download/abc");
+  assert.equal(
+    links[0].textContent,
+    "生成完成后可下载",
+    "链接文案要提前说清「现在点可能还要等」，否则用户看到 425 会以为坏了",
   );
 });
 

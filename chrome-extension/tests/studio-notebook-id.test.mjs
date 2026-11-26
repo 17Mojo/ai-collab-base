@@ -62,15 +62,42 @@ test("N205-A1：标准笔记本地址能解析出 id（含 authuser / 尾斜杠 
   }
 });
 
-test("N205-A2：主机名必须是 notebooklm.google.com —— 仿冒域与 http 一律拒", async () => {
+test("N205-A1b：规范域名 notebook.google.com 同样要认（旧域名会 301 过去）", async () => {
+  /*
+   * 这一条是 2026-11-26 真机对账补的：`curl -I https://notebooklm.google.com/notebook/<id>`
+   * 回 301 → `https://notebook.google.com/notebook/<id>`，`nlm notebook get` 的
+   * `url` 字段也是新域名。用户地址栏里看到的是**新**域名，只认旧域名时
+   * 功能会对着一个完全正常的笔记本页说「不是 NotebookLM 页面」。
+   */
+  const ctx = await loadContext();
+  const cases = [
+    `https://notebook.google.com/notebook/${UUID}`,
+    `https://notebook.google.com/notebook/${UUID}/`,
+    `https://notebook.google.com/notebook/${UUID}?authuser=0`,
+    `https://notebook.google.com/notebook/${UUID}#x`,
+  ];
+  for (const url of cases) {
+    const v = ctx.parseNotebookUrl(url);
+    assert.equal(v.id, UUID, `应解析出 id：${url}`);
+    assert.equal(v.code, "ok");
+  }
+});
+
+test("N205-A2：主机名必须是这两个之一 —— 仿冒域与 http 一律拒", async () => {
   const ctx = await loadContext();
   const bad = [
     // 仿冒：hostname 比较必须精确，不能 startsWith / includes
     `https://notebooklm.google.com.evil.com/notebook/${UUID}`,
+    `https://notebook.google.com.evil.com/notebook/${UUID}`,
     `https://evil.com/notebook/${UUID}`,
     `https://notebooklm.google.com.cn/notebook/${UUID}`,
+    // 形近但不相等：多一个 s、少一个点
+    `https://notebooks.google.com/notebook/${UUID}`,
+    `https://notebookgoogle.com/notebook/${UUID}`,
     // 协议不对：真实世界没有 http 的 NotebookLM，伪协议的 hostname 是空串
     `http://notebooklm.google.com/notebook/${UUID}`,
+    // 新域名也必须是 https —— 不能因为「换了主机名」就顺手把协议判定放松
+    `http://notebook.google.com/notebook/${UUID}`,
     `javascript:alert(1)//notebook/${UUID}`,
     `data:text/html,<b>x</b>`,
   ];

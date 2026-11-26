@@ -1442,10 +1442,22 @@ function setStudioStatusMessage(text, cls) {
 function displayStudioStatus(artifacts) {
   studioStatusEl.textContent = '';
   for (const a of Array.isArray(artifacts) ? artifacts : []) {
+    /*
+     * 链接的判据只看「是不是一个能点的绝对 http(s) 地址」，**不再要求 success**。
+     *
+     * 因为 mode:'pending' 这一档是真实存在的：产物已经在 NotebookLM 那边提交成功、
+     * 正在生成，只是还没好。此时下载链接是有效的（后端在点开时才去拉文件，
+     * 到那会儿通常已经完成）。把链接藏起来等于把「已经花掉的这次生成」藏起来。
+     *
+     * 相对路径仍然一律不给 —— 在扩展页面里它会被解析成 chrome-extension://，
+     * 点了必然失败，不如不渲染（N205-B4 钉的就是这条）。
+     */
     const hasDownload =
-      a && a.success === true && typeof a.download_url === 'string' && /^https?:\/\//i.test(a.download_url);
+      a && typeof a.download_url === 'string' && /^https?:\/\//i.test(a.download_url);
 
-    const kind = a && a.success === true ? 'success' : a && a.simulated ? 'warn' : 'error';
+    const isPending = Boolean(a) && a.mode === 'pending';
+    // pending 不是失败：生成在进行中。用 warn 而不是 error， цвета与图标才不会说「坏了」。
+    const kind = a && a.success === true ? 'success' : (isPending || (a && a.simulated)) ? 'warn' : 'error';
     const icon = kind === 'success' ? '✓' : kind === 'warn' ? '!' : '✗';
     const mode = a && a.mode ? ` [${a.mode}]` : '';
 
@@ -1453,7 +1465,7 @@ function displayStudioStatus(artifacts) {
     item.className = `artifact-item ${kind}`;
     item.appendChild(document.createTextNode(`${icon} ${a?.content_type ?? '?'}${mode}`));
 
-    // 失败/模拟都要说清原因。只给一个叉号等于让用户自己猜。
+    // 失败/模拟/进行中都要说清原因。只给一个叉号等于让用户自己猜。
     const detail = kind === 'success' ? '' : String(a?.error || '').trim();
     if (detail) {
       item.appendChild(document.createTextNode(` — ${detail}`));
@@ -1468,7 +1480,9 @@ function displayStudioStatus(artifacts) {
       // 下载链接：--pp-link 就是为这个场景定义的 token（6.4:1），
       // 此前写的是另一支浅蓝近色，等于在色板外又开了一个颜色源。
       link.style.color = 'var(--pp-link)';
-      link.textContent = '下载';
+      // 还没生成完时，链接文案要说清「点了可能会等」，
+      // 否则用户点开看到一个 425 会以为坏了。
+      link.textContent = a.success === true ? '下载' : '生成完成后可下载';
       item.appendChild(link);
     }
     studioStatusEl.appendChild(item);
@@ -1502,7 +1516,12 @@ async function generateStudioArtifacts() {
   const focusText = document.getElementById('studio-focus-text').value;
   generateStudioBtn.disabled = true;
   generateStudioBtn.textContent = '生成中...';
-  setStudioStatusMessage('正在生成，请稍候...');
+  /*
+   * 真机实测（2026-11-26）：audio brief/short 从提交到完成约 2 分 35 秒，video 更长。
+   * 不把这件事说出来，用户会以为卡死；说「请稍候」而不给量级，等于让他自己猜。
+   * 生成期间**这个浮层不能关** —— 关掉后消息通道断开，本轮就看不到结果了。
+   */
+  setStudioStatusMessage('已提交到 NotebookLM Studio，正在生成…（音频约 2–4 分钟，期间请不要关闭此面板）');
 
   try {
     const response = await chrome.runtime.sendMessage({

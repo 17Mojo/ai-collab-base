@@ -743,3 +743,135 @@ style-editor 4 / 12 / 13 / 12                                     = 41
 一处**必须写下来的测量事实**：`#studio-notebook-hint` 在走查里不可见，因为 inventory 只枚举「能点/能输入」的元素。所以「这行字真的显示出来了」不是走查证明的，是 jsdom 的 `N205-B4` 与真机截图证明的。不要把「走查没报错」读成「这行字验过了」。
 
 **提交**：`ef22b86` `feat(studio): notebookId 改为从当前标签页 URL 解析 —— 只靠 activeTab，不扩权限（N205 续）`。HEAD 上复跑：`npm test` **1276/1276**，受跟踪 **110** / 运行 **110** / 未跟踪 **0** —— 结论是 commit 属性。
+
+## 18. 续：让「生成」真的在 NotebookLM Studio 里生成（N205 收口）
+
+用户这一轮的纠偏只有一句：**「生成 是在 NotebookLM Studio生成」**。上一轮我提的「本地用 say/PIL 合成真文件」因此作废 —— 那能产出文件，但不是 NotebookLM 的产物，等于换了标的物。
+
+### 18.1 推翻一个前提：不需要浏览器自动化
+
+`local-backend/app/api/notebooklm.py` 里 `generate_artifact` 的注释写着「真实生成需要 NotebookLM 浏览器自动化」。**这个前提没被验证过**。实际 `nlm` CLI 0.16.6 本来就有 Studio 能力，三步都通：
+
+```
+nlm audio create <nb> --confirm --json          → {"artifact_id": "...", "status": "queued"}
+nlm studio status <nb> --artifact-id <id> --json → [{"status": "completed"}]
+nlm download audio <nb> --id <id> -o <path>      → 真文件落盘
+```
+
+所以 MCP / 浏览器自动化 / headless 一律不需要。缺的只是**有人试一次**。
+
+### 18.2 但先得绕过一次「假故障」
+
+第一次跑 `nlm login --check` 报的是：
+
+```
+network_error: ProxyError: 502 Bad Gateway
+```
+
+读起来像 cookie 过期。但同一个代理裸打 curl 是通的（`curl -x 7890 https://notebooklm.google.com/` → **301**；`curl -p -x 7890` CONNECT 隧道也 **301**）。所以问题不在代理、也不在凭据，而在 **`nlm` 继承到的代理变量不完整**。把 `HTTP_PROXY`/`HTTPS_PROXY`/`http_proxy`/`https_proxy`/`NLM_PROXY` **大小写成对设上、并 unset `NO_PROXY`** 之后：
+
+```
+✓ Authentication valid!   Profile: default   Notebooks found: 23   Account: redacted@example.com
+```
+
+仓里的 `ai_collab/integrations/notebooklm_cli.py` 文件头「坑 1」早就写了这条。**这一轮多绕的那一圈，是没照着已有的教训做。** 也因此新代码没有自己拼 env，而是直接复用那个 `run_cli`。
+
+### 18.3 三步的真实耗时（决定了架构）
+
+| 步骤 | 实测耗时 | 结论 |
+|---|---|---|
+| `audio create --confirm --json` | ~5 秒 | 提交即可，拿到真 id |
+| queued → completed（brief/short） | **约 155 秒** | **不能**放在 `/generate` 请求里同步等 |
+| `download audio --id` | ~2 秒（736KB~18MB） | 按需拉，不必预下 |
+
+所以拆成三件事三个端点：`/generate` 只提交、`/status/{id}` 查、`/download/{id}` 按需拉。各自有各自的失败含义，混在一个请求里必然超时。
+
+### 18.4 各产物类型的 CLI 选项**并不一致**
+
+逐个 `--help` 核对出来的（这一点差点酿成 bug：统一模板拼命令会让三种类型直接 `No such option`）：
+
+| 类型 | create | download | `--language` | `--focus` |
+|---|---|---|---|---|
+| audio | `audio create` | `download audio` | 有 | 有 |
+| video | `video create` | `download video` | 有 | 有 |
+| slides | `slides create` | `download slide-deck` | 有 | 有 |
+| infographic | `infographic create` | `download infographic` | 有 | 有 |
+| mindmap | `mindmap create` | `download mind-map` | **无** | **无**（只有 `--title`） |
+| flashcards | `flashcards create` | `download flashcards` | **无** | 有 |
+| briefing | `report create` | `download report` | 有 | **无**（有 `--prompt`） |
+
+改成 `CONTENT_TYPE_SPECS` 数据驱动：不支持的 flag 不发，并记进 `ignored_options` 回给调用方。**静默丢掉**是最坏的选择 —— 用户填了焦点、界面没说，他会以为生效了。
+
+### 18.5 一个静默丢参的旧 bug，顺手修了
+
+`GenerateArtifactRequest` 里**没有** `focus` / `language` / `length` / `format` 四个字段，而 Pydantic v2 默认 `extra="ignore"`。也就是说桥接层每次都在发 `focus`、`language`（见 `_generateViaBackendAPI` 的 body），后端**连收都没收到**。不报错、不告警，只是「我填了没用」。现在四个字段显式声明。
+
+### 18.6 解析器有一个会让真人一用就坏的错
+
+上一轮我把笔记本 URL 的主机名钉成 `notebooklm.google.com`。这一轮实测：
+
+```
+curl -I https://notebooklm.google.com/notebook/<id>  →  301  →  https://notebook.google.com/notebook/<id>
+nlm notebook get <id> → "url": "https://notebook.google.com/notebook/<id>"
+```
+
+**规范域名已经变成 `notebook.google.com`**。用户地址栏里看到的正是新域名，于是解析器会对着一个完全正常的笔记本页说「当前标签页不是 NotebookLM 笔记本页」。现在两个主机名都认，仍然**精确匹配**（`notebook.google.com.evil.com` / `notebooks.google.com` 仍然拒）。
+
+这是「本地绿、真机坏」的又一例：13 条表驱动用例全绿，因为它们喂的都是我自己写进表里的旧域名。
+
+### 18.7 `success` 的语义再收紧一档：pending
+
+第一次真机跑时 audio 用了 2 分 35 秒。若桥接层把「等 240 秒还没好」报成失败：用户会重跑一次、多花一份配额，而 Google 那边其实正在好好生成 —— 那句「失败」是**假话**。
+
+所以多一档 `mode:'pending'`：`success:false`（没说成功），但**照给下载链接**（链接是真有效的，后端在点开时才去拉文件，那时通常已经好了）。UI 渲染成黄灯 `!` + 链接文案「生成完成后可下载」。
+
+把已经花掉的这次生成藏起来，是另一种不诚实。
+
+### 18.8 四档失败，四句不同的话
+
+| reason | 什么坏了 | 该做什么 |
+|---|---|---|
+| `no-cli` | 找不到 `nlm` | 装 CLI 或设 `NLM_CLI_PATH` |
+| `not-authenticated` | 登录态过期 | 跑一次 `nlm login` |
+| `network-error` | 到 Google 的出口不通 | 查 `NLM_PROXY` |
+| `backend-unreachable` | 本地后端没起 | 启后端 |
+
+改之前这四种会全部塌成同一句「演示模式：后端未实现真实生成」—— 那句话在今天已经是假的。HTTP 非 2xx 也单独一档（`backend-error`），不再和「连不上」共用一句：一句让人查进程，一句让人看请求体。
+
+### 18.9 真机证据
+
+| 项 | 结果 |
+|---|---|
+| `nlm login --check` | ✓ authenticated，23 个笔记本，账号 `redacted@example.com` |
+| `POST /api/notebooklm/generate` | `200` · `success:true` · `mode:"real"` · `artifact_id: e1ca33b2-5608-42ef-aeff-04cabab00e89` · 绝对 `download_url` |
+| 轮询 `/status/{id}` | `queued` × 12 → `completed`，约 **155 秒** |
+| `GET /download/{id}` | `200` · `audio/mp4` · `attachment; filename="e1ca33b2-….m4a"` · **643575 字节** |
+| `file` 判定 | `ISO Media, Apple iTunes ALAC/AAC-LC (.M4A) Audio` |
+| 另外两条 | 736KB 新生成、18MB 历史产物都能下 |
+| 该笔记本既有产物 | `studio status` 显示已有 completed 的 audio / slide_deck / video ⇒ Studio 侧本来就在用，缺的一直是扩展这一端 |
+
+结构化证据写在 `collaboration/results/real-machine-runs/evidence/notebooklm-cli/studio-e2e-2026-11-26.json`。
+
+### 18.10 验证
+
+| 项 | 结果 |
+|---|---|
+| `npm test` | **1282 / 1282**（受跟踪 110 / 运行 110 / 未跟踪 0） |
+| `npm run lint` | 干净 |
+| `studio-outcome-contract` | **16 / 16**（新增 A2b / A7 / A8 / A9 / B5） |
+| `studio-notebook-id` | **11 / 11**（新增 A1b：规范域名；A2 加形近域） |
+| `tests/integration/test_studio_integration.py` | **19 passed / 1 skipped**（原来是 9 passed / **6 skipped**：那 6 条「后端没跑就跳过」从来没验过任何东西，现在换成 TestClient + monkeypatch 的离线契约） |
+| `ruff check` | 干净 |
+
+**两处必须写下来的测量事实**：
+
+1. 集成测试在受限环境里会因为 tmpdir shim 报 `FileExistsError: pytest-of-unknown`，让**所有**用例 error —— 与具体测试无关，`test_api.py` 这种没动过的文件也一样。跑法：`--basetemp=/tmp/pt-xxx`。
+2. 真机门禁需要 Chromium 自己的沙箱权限（受限进程里报 `sandbox initialization failed: Operation not permitted`）；`browser-host.mjs serve` 是前台进程，必须后台启动（`install` 走 launchd 时 `bootstrap` 报 I/O error）。
+
+### 18.11 没有验证到的（台账 N206）
+
+**「在 Chrome 里点扩展图标 → activeTab 授权 → 读到真 URL」这一段没有真机证据。** `chrome.action.openPopup()` 在本机不抛错也不弹出（`context.pages()` 无新页），`osascript` 也认不到 Playwright 的 Chromium。只验证到「读不到地址」这一支。
+
+所以**「从 popup 点击到产物落盘」这条最完整的链路，没有一次跑通**。它是由三段各自验证拼起来的：nlm 层（本文件 18.9）、后端端点层（TestClient 打真 nlm）、桥接层（16 条契约测试）。这个差别写在 N206 里，否则下一个人会把「各段都绿」读成「端到端跑过」。
+
+N206 另外记了两条覆盖缺口：`/query` 仍会在失败时静默回落到 mock（与 N205 同类的病，换个端点）；走查里 `generate-studio-btn` 在基线态恒 disabled ⇒ 从未被真点，产物列表也不在任何走查状态里。

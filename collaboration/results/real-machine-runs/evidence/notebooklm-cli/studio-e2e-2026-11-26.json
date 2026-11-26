@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-26",
+  "purpose": "验证「生成在 NotebookLM Studio 生成」是否真的成立：nlm CLI 三步（create → status → download）逐段实测，再走一遍后端端点",
+  "environment": {
+    "nlm_version": "0.16.6",
+    "proxy": "http://127.0.0.1:7890（HTTP_PROXY / HTTPS_PROXY / http_proxy / https_proxy / NLM_PROXY 全部成对设置，并 unset NO_PROXY）",
+    "account": "redacted@example.com",
+    "plan": "NOTEBOOKLM_TIER_PRO_CONSUMER_USER",
+    "quota_at_run": {"rolling_window_remaining": "100.0%", "weekly_remaining": "98.4%"},
+    "notebook_id": "d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+    "notebook_title": "AI-Collab System",
+    "notebook_source_count": 21
+  },
+  "why_the_proxy_recipe_matters": {
+    "symptom_before": "nlm login --check → network_error: ProxyError: 502 Bad Gateway（读起来像 cookie 过期）",
+    "control_experiment": "curl -x http://127.0.0.1:7890 https://notebooklm.google.com/ → 301；curl -p -x 同样代理 → 301（CONNECT 隧道也通）",
+    "root_cause": "nlm 继承到的代理环境变量不完整；只设部分变量时 httpx 走了错的出口",
+    "after_fix": "✓ Authentication valid!  Profile: default  Notebooks found: 23  Account: redacted@example.com",
+    "lesson": "「凭据过期」与「出口不通」在 nlm 的输出里长得一模一样；判成前者会让人去做一次毫无意义的重新登录。仓里 ai_collab/integrations/notebooklm_cli.py 的文件头早就写了这条，本次是没照着做才多绕了一圈。"
+  },
+  "cli_steps": [
+    {
+      "step": "1. 提交生成",
+      "cmd": "nlm audio create <nb> --format brief --length short --language zh-CN --focus \"扩展程序与后端联调\" --confirm --json",
+      "stdout": {"artifact_type": "audio", "artifact_id": "64d088f5-6824-4fb5-bd1c-6828529a9a19", "status": "queued", "message": "Audio generation started."},
+      "elapsed_s": 5,
+      "note": "只提交，不等。真 id 是 Google 给的，不是一个时间戳。"
+    },
+    {
+      "step": "2. 轮询状态",
+      "cmd": "nlm studio status <nb> --artifact-id <id> --json",
+      "observed": {"queued_polls": 12, "then": "completed"},
+      "elapsed_s": 155,
+      "note": "brief/short 也要约 2 分 35 秒 ⇒ 不能放在 HTTP 请求里同步等"
+    },
+    {
+      "step": "3. 下载落盘",
+      "cmd": "nlm download audio <nb> --id <id> -o <path> --no-progress",
+      "stdout": "✓ Downloaded audio to: /tmp/nlm-probe-audio.m4a",
+      "result": {"bytes": 736000, "file_kind": "ISO Media, Apple iTunes ALAC/AAC-LC (.M4A)"}
+    }
+  ],
+  "backend_endpoint_run": {
+    "flow": "FastAPI TestClient → POST /api/notebooklm/generate → GET /api/notebooklm/status/{id} ×N → GET /api/notebooklm/download/{id}",
+    "generate_request": {"content_type": "audio", "notebook_id": "d2b04caa-257a-4aad-82b0-f58c28e0dad5", "focus": "扩展程序后端联调闭环", "language": "zh-CN", "format": "brief", "length": "short"},
+    "generate_response": {
+      "http_status": 200,
+      "success": true,
+      "artifact_id": "e1ca33b2-5608-42ef-aeff-04cabab00e89",
+      "content_type": "audio",
+      "mode": "real",
+      "message": "已提交到 NotebookLM Studio，正在生成",
+      "status": "queued",
+      "download_url": "http://127.0.0.1:8000/api/notebooklm/download/e1ca33b2-5608-42ef-aeff-04cabab00e89",
+      "ignored_options": []
+    },
+    "status_polls": {"queued": 12, "completed": 1, "elapsed_s": 155},
+    "download_response": {
+      "http_status": 200,
+      "content_type": "audio/mp4",
+      "content_disposition": "attachment; filename=\"e1ca33b2-5608-42ef-aeff-04cabab00e89.m4a\"",
+      "bytes": 643575,
+      "file_kind": "ISO Media, Apple iTunes ALAC/AAC-LC (.M4A) Audio"
+    }
+  },
+  "negative_paths_verified": {
+    "availability": "GET /availability → {ready: true, login_state: authenticated}",
+    "unknown_artifact_status": "GET /status/00000000-... → 200 {found: false, reason: not-found}（刻意不用 404，见 nlm_studio 与桥接层的注释）",
+    "unknown_artifact_download": "GET /download/00000000-... → 404 + 明确说「台账里没有它」",
+    "fake_notebook": "GET /notebook/no-such-notebook-xyz/status → {found: false, reason: cli-failed, error: 'API error (code 5): NOT_FOUND'}",
+    "invalid_content_type": "POST /generate {content_type: nope} → 400"
+  },
+  "real_artifacts_downloaded": {
+    "e1ca33b2-5608-42ef-aeff-04cabab00e89": {"type": "audio", "bytes": 643575, "note": "本次新生成（brief/short）"},
+    "64d088f5-6824-4fb5-bd1c-6828529a9a19": {"type": "audio", "bytes": 753682, "note": "本次新生成，经模块 ensure_download 拉到本地缓存"},
+    "f17fce57-ef1a-483c-becc-d1ba04d506fd": {"type": "audio", "bytes": 18000000, "note": "历史产物，18MB —— 证明大文件也能拉"}
+  },
+  "pre_existing_artifacts_on_notebook": "nlm studio status 显示该笔记本已有 completed 的 audio / slide_deck / video 多条 ⇒ Studio 侧本来就在用，缺的一直是扩展这一端",
+  "not_verified": [
+    "「在 Chrome 里点扩展图标 → activeTab 授权 → chrome.tabs.query 拿到真 URL」这一段无法程序化验证：chrome.action.openPopup() 在本机不抛错也不弹出（context.pages() 无新页），osascript 也认不到 Playwright 的 Chromium。只验证到「读不到地址」这一支。",
+    "「从 popup 按钮点击到产物落盘」这条最完整的链路没有一次跑通；它由三段各自验证拼成 —— nlm 层（本文件）、后端端点层（本文件 backend_endpoint_run）、桥接层（tests/studio-outcome-contract.test.mjs 16 条）。台账 N206 记了这个差别。"
+  ]
+}

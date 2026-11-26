@@ -18,18 +18,30 @@
  * 代价是：**拿不到时必须明说**，不能静默。所以本模块的返回值里带 `reason`，
  * 每一种「没有 id」都有一个可读的原因，而不是一个 null 了事。
  *
- * ## 只认 `notebooklm.google.com`
+ * ## 认两个主机名，都精确匹配
  *
  * 不做 `*.google.com` 通配，也不做「路径里有 notebook 就算」。理由：
  * 误判的代价是**把内容发到错的笔记本**，比「看不懂就说看不懂」贵得多。
- * 域名一改，用户会看到一句「当前标签页不是 NotebookLM 笔记本页」——
- * 那是可修的提示；静默解析出一个错 id 则是不可见的错。
+ *
+ * 为什么会是两个：2026-11-26 实测，`notebooklm.google.com/notebook/<id>` 现在
+ * **301 跳到 `notebook.google.com/notebook/<id>`**（`nlm notebook get` 报的
+ * `url` 字段也是新域名）。只认旧域名时，用户地址栏里已经是新域名，
+ * 解析器会一口咬定「不是 NotebookLM 页面」——上一版就是这个错。
+ * 两个都认，仍然精确匹配，不放通配。
  *
  * @file
  */
 
-/** NotebookLM 的固定主机名。不做子域通配：见文件头。 */
-const NOTEBOOKLM_HOST = 'notebooklm.google.com';
+/**
+ * NotebookLM 的固定主机名（精确匹配，只这两个）。
+ *
+ * - `notebooklm.google.com`：历史域名，仍会 301 到下面那个
+ * - `notebook.google.com`：当前规范域名
+ */
+const NOTEBOOKLM_HOSTS = ['notebooklm.google.com', 'notebook.google.com'];
+
+/** 提示文案里引用的主机名（取当前规范域名）。 */
+const NOTEBOOKLM_HOST = NOTEBOOKLM_HOSTS[1];
 
 /**
  * `/notebook/<id>` 里 id 的字符集。
@@ -86,7 +98,9 @@ function parseNotebookUrl(rawUrl) {
   // 只认 https。`http://notebooklm.google.com/...` 在真实世界不存在，
   // 而 `javascript:` / `data:` 这类伪协议的 `hostname` 是空串 —— 一并在这里挡掉。
   if (url.protocol !== 'https:') return miss('not-notebooklm');
-  if (url.hostname !== NOTEBOOKLM_HOST) return miss('not-notebooklm');
+  // 精确匹配，不用 endsWith：`notebooklm.google.com.evil.com` 的 endsWith 判定
+  // 若写反方向（`.endsWith('google.com')` 之类）会被骗过去。
+  if (!NOTEBOOKLM_HOSTS.includes(url.hostname)) return miss('not-notebooklm');
 
   // pathname 已由 URL 规范化（`..` 会被消解、query/hash 不在其中）。
   const segments = url.pathname.split('/').filter(Boolean);
@@ -130,6 +144,7 @@ function describeNotebookContext(verdict) {
 // 经典脚本：挂到 globalThis，popup.js 与测试都从 window 上取。
 globalThis.NotebookContext = {
   NOTEBOOKLM_HOST,
+  NOTEBOOKLM_HOSTS,
   REASONS,
   parseNotebookUrl,
   shortenNotebookId,
