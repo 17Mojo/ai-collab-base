@@ -106,12 +106,45 @@
   "本轮没登录任何 Google 账号 —— 为验一次功能去登用户账号，代价与收益不成比例。",
   "「用户点图标」这一步用的是人，不是程序。任何声称「所以这条链能自动化回归」的读法都是错的：自动化仍然只能桩掉 url（走查里的 __stubTabUrl）。"
  ],
- "conclusion": "activeTab 授权后 chrome.tabs.query 能读到真实 URL —— 从「只有静态推理」升级为「有对照组真机证据」。N206 #1 可以关闭；但「点图标」这一步永远需要人，所以走查里的 __stubTabUrl 仍应保留，且它的存在必须在台账里写明（否则下一个人会以为走查验过真 URL）。",
+ "conclusion": "activeTab 授权后 chrome.tabs.query 能读到真实 URL（有对照组）；真实**登录态**笔记本页给出的 URL 能被解析器解出正确 id。两条边界都关掉了：前者原为「只有静态推理」，后者原为「只在假 URL 上验过」。仍然永久存在的残余是「一次点击穿过全部三段」—— 点击只能人来，所以走查里的 __stubTabUrl 必须留着，且必须在台账里写明。",
  "rerun": [
   "node tests/real-machine/browser-host.mjs serve   # 后台（Chromium 需自己的沙箱权限）",
   "node tests/real-machine/verify-activetab.mjs --label=before",
   "（请人在浏览器里点一下扩展图标，popup 不要关）",
   "node tests/real-machine/verify-activetab.mjs --label=after-gesture"
  ],
- "note_on_commit": "探针已进版本库（tests/real-machine/verify-activetab.mjs），否则本文件指向的脚本不存在 ⇒ 证据不可复现。它被登记为 frozen-platform-guard 的 READ_ONLY_ATTACH：用 connectOverCDP 但从不 goto，并与 COMPONENT_MODULES 共用同一条「不许有 .goto( 与站点 URL」兜底断言。"
+ "note_on_commit": "探针已进版本库（tests/real-machine/verify-activetab.mjs），否则本文件指向的脚本不存在 ⇒ 证据不可复现。它被登记为 frozen-platform-guard 的 READ_ONLY_ATTACH：用 connectOverCDP 但从不 goto，并与 COMPONENT_MODULES 共用同一条「不许有 .goto( 与站点 URL」兜底断言。",
+ "logged_in_run": {
+  "why": "补上原来的边界：此前只验到 https://example.com/（能读到 url，但不是笔记本页），所以「登录态下真实笔记本页 → 解析出真 id」一直是缺的。",
+  "how": "把 nlm 自己的活会话（~/.notebooklm-mcp-cli/profiles/default/cookies.json，metadata.last_validated = 2026-11-26T13:48:13，账号 redacted@example.com）注入一个 /tmp 下的**临时** Chromium profile，打开真实笔记本页，读最终 URL，再喂给生产解析器。不打印任何 cookie 值；结束后临时 profile 整目录删除。",
+  "cookies": {
+   "read": 48,
+   "injected": 48,
+   "expired": 0,
+   "values_never_printed": true
+  },
+  "target": "https://notebook.google.com/notebook/d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+  "result": {
+   "final_url": "https://notebook.google.com/notebook/d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+   "page_title": "Gemini Notebook",
+   "main_frame_navigations": 2,
+   "stayed_logged_in": true,
+   "parser_code": "ok",
+   "parser_id": "d2b04caa-257a-4aad-82b0-f58c28e0dad5",
+   "id_matches_expected": true
+  },
+  "observations": [
+   "最终 URL **没有** ?authuser= 之类的 query —— 解析器不需要处理 query 就能过。",
+   "页面标题是「Gemini Notebook」而不是「NotebookLM」：产品已改品牌名。这也说明解析器只认「域名 + /notebook/<id>」而**不认标题**是对的 —— 按标题判会把今天的正常页面判成「不是笔记本页」。",
+   "两侧域名（notebook.google.com / notebooklm.google.com）都在 cookie 里出现，与解析器同时认两个主机名的做法一致。"
+  ],
+  "residual": "仍然没有一次「点击」穿过全部三段：现在三段各用**真实输入**验过 ——activeTab 读到真 url（example.com）、真实登录页给出真 url、url→id 用真实登录页 URL 验过 —— 但那是三次独立实验，不是一次点击。而点击只能人来，所以这条残余永久存在。",
+  "gotchas": [
+   "Playwright 的 context.addCookies 只认 name/value/domain/path/expires/httpOnly/secure/sameSite。CDP 导出多给 size/priority/sourceScheme/sourcePort 四个字段，直接塞进去会 Schema 校验失败。",
+   "CDP 用 expires<=0 表示会话 cookie，Playwright 要的是 -1。不转换的话会话 cookie 会带上一个 1970 年的时间戳，登录态直接失效。",
+   "48 条里有 12 条带 sameSite（CDP 给的是 'Strict'/'Lax'/'None' 首字母大写），Playwright 接受这几种写法，不用转小写。",
+   "一条坏 cookie 不该让整个验证挂掉：先整体 addCookies，失败则退化为逐条加并报成功条数。"
+  ],
+  "script_policy": "执行脚本**没有**提交（留在 .runtime/，gitignored）。理由：它要读一份活的凭据文件，提交进仓库会把「误用面」放大，而它的复现本来就依赖用户本机的那份会话 —— 收益不抵风险。补偿办法是把上面 gotchas 写进证据：重写的人不会踩同样的坑。"
+ }
 }

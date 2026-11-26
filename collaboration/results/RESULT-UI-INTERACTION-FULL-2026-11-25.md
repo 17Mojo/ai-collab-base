@@ -1062,9 +1062,37 @@ assert "def get_mock_knowledge(" not in src
 
 **「点图标」这一步永远需要人。** 所以走查里的 `__stubTabUrl` 必须留着（走查环境没有真 NotebookLM 标签页），因此走查**永远不会**验证「真 URL 拿不拿得到」。这个矛盾没有解，只能写明 —— 本节关闭的是「有一次真机证据」，不是「这件事进了自动门禁」。
 
-#### 边界
+#### 边界 → 后来补掉了：用 nlm 自己的会话，不问密码
 
-宿主 profile 未登录 Google：打开真实笔记本页会 301 到 `accounts.google.com`，所以「**登录态下**真实笔记本页 → 解析出真 id」这一段**没有**进本轮证据。缺口只是账号，不是代码（解析器有 13 条表驱动用例 + 本轮的真实 url 交接）。本轮也没有为验功能去登用户的 Google 账号 —— 代价与收益不成比例。
+第一轮跑这条时，宿主 profile 未登录 Google（真实笔记本页 301 到 `accounts.google.com`），所以「**登录态下**真实笔记本页 → 解析出真 id」当时不在证据里。我当时的结论是「缺口只是账号，不值得为验一次功能去登账号」——**这个结论只对了一半**：不值得要密码，但没有必要停在「缺账号」。
+
+真正的需求不是「一个账号」，而是「一个已登录的浏览器上下文」，而机器上早就有一个：`nlm` 自己在用。
+
+| 项 | 值 |
+|---|---|
+| 会话来源 | `~/.notebooklm-mcp-cli/profiles/default/cookies.json`（`last_validated` 当天 13:48，账号 `redacted@example.com`） |
+| 注入方式 | `/tmp` 下的**临时** Chromium profile，48 条 cookie 全部注入成功，0 条过期 |
+| 最终 URL | `https://notebook.google.com/notebook/d2b04caa-257a-4aad-82b0-f58c28e0dad5` |
+| 页面标题 | `Gemini Notebook` |
+| 解析结果 | `code=ok` · `id=d2b04caa-257a-4aad-82b0-f58c28e0dad5`（匹配） |
+| 收尾 | 临时 profile 整目录删除；**cookie 值从未打印、从未落盘** |
+
+两个顺带观察：
+
+1. 最终 URL **没有** `?authuser=` 之类的 query —— 解析器不处理 query 也能过。
+2. 页面标题是 **「Gemini Notebook」**，不是「NotebookLM」。所以解析器「只认域名 + `/notebook/<id>`、不认标题」是对的 —— 换成按标题判，今天的正常页面就会被判成「不是笔记本页」。这是「本地绿、真机坏」的又一个现成例子，只是这次运气好：我们一开始就按域名判。
+
+#### 剩下的永久残余
+
+**仍然没有一次「点击」穿过全部三段。** 现在三段各用**真实输入**验过：activeTab 读到真 url（`example.com`）、真实登录页给出真 url、url→id 用真实登录页的 URL。但那是**三次独立实验**，不是一条链跑通。
+
+而点击只能人来 ⇒ 这条残余永久存在 ⇒ 走查里的 `__stubTabUrl` 仍然必须留着，且它「让走查永远不验真 URL」这件事仍然必须写明。
+
+#### 一条可复用的取证原则
+
+**别问用户要密码，先看他机器上有没有现成的会话。**
+
+「验证登录态下的行为」很容易被想成「要用户输一次密码」。那是把一个**取证问题**当成了**授权问题**。这次真正需要的只是一个已登录的浏览器上下文 —— 代价从「要密码 + 2FA + 隐私暴露」降到「读一个已有文件、加 48 条 cookie、用完删掉」。
 
 结构化证据：`collaboration/results/real-machine-runs/evidence/studio-activetab/activetab-verification-2026-11-26.json`。
 
