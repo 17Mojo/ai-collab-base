@@ -291,6 +291,30 @@ test("leaveEditor('settings')：已有设置页 ⇒ 聚焦它并关掉编辑器�
   assert.deepEqual(plain(calls.remove), [42], "编辑器 tab 必须关掉，否则越点越多");
 });
 
+test("★ leaveEditor('settings')：登记表里的设置页已经关掉 ⇒ 原地导航，不许把自己关掉", async () => {
+  // 真机走查 E4b / Y9 抓到的就是这个（2026-11-27）：
+  // 用户在设置页点「打开编辑器」→ 编辑器在新标签打开 → 关掉设置页 →
+  // 回编辑器点「← 返回设置」。按钮写着「返回设置」，实际把自己关掉了，
+  // 屏幕上什么都没留下。根因：登记表里的 tab id 已经死了，`tabs.get` 抛错，
+  // 而这个 await 和外层 try 在同一个块里 ⇒ 直接跳 catch ⇒ `window.close()`，
+  // 把下面「原地导航」的兜底整个跳过（那句注释写着「tab 已关会抛错 → 走下面」，
+  // 但代码根本走不到下面）。
+  const { window, calls } = makeWindow({
+    current: { id: 42 },
+    registry: { "settings.html": 43, "pack-editor.html": 42 }, // 43 已经关了
+    liveTabs: { 42: { id: 42 } }, // 只剩编辑器自己
+  });
+  const action = await window.PageNav.leaveEditor("settings");
+
+  assert.equal(action, "settings-inplace", "来源页已死时必须原地导航，不能落到 window.close()");
+  assert.deepEqual(
+    plain(calls.update),
+    [{ id: 42, props: { url: "chrome-extension://abcid/settings.html" } }],
+    "应把当前 tab 导航到设置页",
+  );
+  assert.equal(calls.remove.length, 0, "点「返回设置」却把页面关掉 = 用户什么都没得到");
+});
+
 test("leaveEditor('settings')：没有设置页 ⇒ 当前 tab 原地导航过去", async () => {
   const { window, calls } = makeWindow({
     current: { id: 42 },

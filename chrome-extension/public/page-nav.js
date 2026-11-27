@@ -333,30 +333,52 @@
         settingsId !== current?.id &&
         typeof tabs.get === 'function'
       ) {
-        const targetTab = await tabs.get(settingsId); // tab 已关会抛错 → 走下面
-        await tabs.update(settingsId, { active: true });
-        const windowId = targetTab?.windowId;
-        if (windowId !== undefined && windowId !== null) {
-          try {
-            await global.chrome?.windows?.update?.(windowId, { focused: true });
-          } catch {
-            /* 聚焦失败不影响「已经回到设置页」这个事实 */
+        /**
+         * 登记表里记着一个**已经关掉**的设置页，是常态，不是错误。
+         *
+         * 用户完全可能：设置页点「打开编辑器」→ 编辑器在新标签打开 →
+         * 顺手关掉设置页 → 回来点「← 返回设置」。
+         *
+         * 这里必须单独 try：`tabs.get` 抛错如果冒到外层，会**跳过下面
+         * 「原地导航」的兜底**，直接落到 `window.close()` ——
+         * 用户点「返回设置」，页面消失，什么都没打开（走查 E4b / Y9）。
+         */
+        let targetTab = null;
+        try {
+          targetTab = await tabs.get(settingsId);
+        } catch {
+          targetTab = null;
+        }
+
+        // 只有**还活着**的设置页才走「聚焦 + 关掉编辑器」。
+        // 拿到 null 就什么都不做，让控制流自然落到下面的原地导航 ——
+        // 这里绝对不能用 throw 来跳：外层 catch 的兜底是 window.close()，
+        // 那正是本 bug 的形态。
+        if (targetTab) {
+          await tabs.update(settingsId, { active: true });
+          const windowId = targetTab?.windowId;
+          if (windowId !== undefined && windowId !== null) {
+            try {
+              await global.chrome?.windows?.update?.(windowId, { focused: true });
+            } catch {
+              /* 聚焦失败不影响「已经回到设置页」这个事实 */
+            }
           }
-        }
-        if (current?.id !== undefined && current?.id !== null) {
-          // 关掉编辑器 tab：用户点的是「返回」，不是「再开一个」。
-          // 关不掉（例如窗口里就这一个 tab）就留着，比把页面搞没更安全。
-          try {
-            await tabs.remove(current.id);
-          } catch {
-            /* 保留页面 */
+          if (current?.id !== undefined && current?.id !== null) {
+            // 关掉编辑器 tab：用户点的是「返回」，不是「再开一个」。
+            // 关不掉（例如窗口里就这一个 tab）就留着，比把页面搞没更安全。
+            try {
+              await tabs.remove(current.id);
+            } catch {
+              /* 保留页面 */
+            }
           }
+          if (selfPath) {
+            delete registry[selfPath];
+            await writeRegistry(registry);
+          }
+          return 'settings-focused';
         }
-        if (selfPath) {
-          delete registry[selfPath];
-          await writeRegistry(registry);
-        }
-        return 'settings-focused';
       }
 
       if (current?.id !== undefined && current?.id !== null) {
