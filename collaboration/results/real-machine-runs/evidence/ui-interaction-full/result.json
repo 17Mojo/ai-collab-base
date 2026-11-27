@@ -1,10 +1,10 @@
 {
- "at": "2026-11-27T15:08:19.729Z",
+ "at": "2026-11-27T16:35:51.146Z",
  "pageArg": null,
  "sourceDigest": {
   "digest": "b54ce8c61fcc51a9",
   "files": 54,
-  "at": "2026-11-27T15:08:19.746Z"
+  "at": "2026-11-27T16:35:51.163Z"
  },
  "totalElements": 388,
  "uniqueSelectors": 131,
@@ -12,776 +12,973 @@
   "ok": 378,
   "warn": 22
  },
- "consoleErrors": [
+ "consoleErrors": [],
+ "consoleErrorsExpected": [
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   },
   {
-   "url": "settings.html",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
   }
  ],
+ "mutChannel": {
+  "probeFailures": [],
+  "expectedConsoleFailuresDeclared": 1
+ },
  "outboundAttempts": [],
  "boundaries": [
   {
@@ -801,7 +998,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-27T10:27:15.540Z",
+  "baseline_at": "2026-11-27T16:19:55.346Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -824,424 +1021,10 @@
    "styleEditor/编辑自定义",
    "styleEditor/查看预设"
   ],
-  "added": [
-   {
-    "state": "popup/初始",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/已选Pack",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/多平台展开",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/多平台展开",
-    "el": "soulProfileSelect",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/Studio展开",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/Studio已勾选",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/Studio有产物",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/已选Pack+双面板",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/已选Pack+双面板",
-    "el": "soulProfileSelect",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/有产出",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/初始",
-    "el": "importPackBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/初始",
-    "el": "copyOrchCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/初始",
-    "el": "copyResearchCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/初始",
-    "el": "copyHooksCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/初始",
-    "el": "advRefreshBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/清空历史已武装",
-    "el": "importPackBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/清空历史已武装",
-    "el": "copyOrchCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/清空历史已武装",
-    "el": "copyResearchCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/清空历史已武装",
-    "el": "copyHooksCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/清空历史已武装",
-    "el": "advRefreshBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/去重已武装",
-    "el": "importPackBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/去重已武装",
-    "el": "copyOrchCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/去重已武装",
-    "el": "copyResearchCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/去重已武装",
-    "el": "copyHooksCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "settings/去重已武装",
-    "el": "advRefreshBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建表单",
-    "el": "compatTarget",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建表单",
-    "el": "copyCompatCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建表单",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建表单",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建表单",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "compatTarget",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "copyCompatCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "compatTarget",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "copyCompatCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "compatTarget",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "copyCompatCmdBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   }
-  ],
-  "gone": [
-   {
-    "state": "packEditor/新建表单",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建表单",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建表单",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/编辑已有",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+加步骤",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
-    "verdict": "ok"
-   },
-   {
-    "state": "packEditor/新建+JSON视图",
-    "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
-    "verdict": "ok"
-   }
-  ],
+  "added": [],
+  "gone": [],
   "worse": [],
-  "better": [
-   {
-    "state": "popup/Studio展开",
-    "el": "studio-briefing",
-    "verdict": "ok",
-    "was": "warn"
-   }
-  ],
+  "better": [],
   "added_not_ok": []
  },
  "results": [
@@ -2482,7 +2265,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261127-2258.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261128-0026.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2689,7 +2472,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261127-2259.json",
+   "action": "触发下载 pack-history-2runs-20261128-0026.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2745,7 +2528,7 @@
    "el": "advRefreshBtn",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 发出 7→9 个网络请求",
+   "actual": " · 发出 7→9 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
    "verdict": "ok"
   },
   {
@@ -2923,7 +2706,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261127-2300.json",
+   "action": "触发下载 pack-history-2runs-20261128-0027.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2988,7 +2771,7 @@
    "el": "advRefreshBtn",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 发出 7→9 个网络请求",
+   "actual": " · 发出 7→9 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
    "verdict": "ok"
   },
   {
@@ -3166,7 +2949,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261127-2301.json",
+   "action": "触发下载 pack-history-2runs-20261128-0028.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3240,7 +3023,7 @@
    "el": "advRefreshBtn",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 发出 7→9 个网络请求",
+   "actual": " · 发出 7→9 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
    "verdict": "ok"
   },
   {

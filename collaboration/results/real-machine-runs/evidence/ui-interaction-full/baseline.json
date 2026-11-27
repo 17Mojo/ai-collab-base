@@ -1,7 +1,12 @@
 {
- "at": "2026-11-27T10:27:15.540Z",
+ "at": "2026-11-27T16:19:55.346Z",
  "pageArg": null,
  "items": [
+  {
+   "state": "popup/初始",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
+  },
   {
    "state": "popup/初始",
    "el": "refreshBtn",
@@ -30,6 +35,11 @@
   {
    "state": "popup/初始",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "openSettingsBtn",
    "verdict": "ok"
   },
   {
@@ -86,6 +96,11 @@
    "state": "popup/已选Pack",
    "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
    "verdict": "warn"
+  },
+  {
+   "state": "popup/多平台展开",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
   },
   {
    "state": "popup/多平台展开",
@@ -149,6 +164,11 @@
   },
   {
    "state": "popup/多平台展开",
+   "el": "soulProfileSelect",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
    "el": "multi-platform-topic",
    "verdict": "ok"
   },
@@ -169,6 +189,11 @@
   },
   {
    "state": "popup/Studio展开",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
    "el": "refreshBtn",
    "verdict": "ok"
   },
@@ -225,7 +250,7 @@
   {
    "state": "popup/Studio展开",
    "el": "studio-briefing",
-   "verdict": "warn"
+   "verdict": "ok"
   },
   {
    "state": "popup/Studio展开",
@@ -240,6 +265,11 @@
   {
    "state": "popup/Studio展开",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "openSettingsBtn",
    "verdict": "ok"
   },
   {
@@ -315,6 +345,11 @@
   {
    "state": "popup/Studio已勾选",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio有产物",
+   "el": "openSettingsBtn",
    "verdict": "ok"
   },
   {
@@ -404,6 +439,11 @@
   },
   {
    "state": "popup/已选Pack+双面板",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
    "el": "refreshBtn",
    "verdict": "ok"
   },
@@ -489,6 +529,11 @@
   },
   {
    "state": "popup/已选Pack+双面板",
+   "el": "soulProfileSelect",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
    "el": "multi-platform-topic",
    "verdict": "ok"
   },
@@ -551,6 +596,11 @@
    "state": "popup/已选Pack+双面板",
    "el": "AI协作系统介绍文案生成器 · 已选 生成AI协作系统的介绍文案，支持多种风格和平台",
    "verdict": "warn"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
   },
   {
    "state": "popup/有产出",
@@ -734,6 +784,11 @@
   },
   {
    "state": "settings/初始",
+   "el": "importPackBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
    "el": "export-run",
    "verdict": "ok"
   },
@@ -745,6 +800,26 @@
   {
    "state": "settings/初始",
    "el": "clear-history-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "copyOrchCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "copyResearchCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "copyHooksCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/初始",
+   "el": "advRefreshBtn",
    "verdict": "ok"
   },
   {
@@ -825,6 +900,11 @@
   {
    "state": "settings/清空历史已武装",
    "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "importPackBtn",
    "verdict": "ok"
   },
   {
@@ -849,6 +929,26 @@
   },
   {
    "state": "settings/清空历史已武装",
+   "el": "copyOrchCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "copyResearchCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "copyHooksCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
+   "el": "advRefreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/清空历史已武装",
    "el": "save-btn",
    "verdict": "ok"
   },
@@ -925,6 +1025,11 @@
   {
    "state": "settings/去重已武装",
    "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "importPackBtn",
    "verdict": "ok"
   },
   {
@@ -950,6 +1055,26 @@
   {
    "state": "settings/去重已武装",
    "el": "cancel-cleanup-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "copyOrchCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "copyResearchCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "copyHooksCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "settings/去重已武装",
+   "el": "advRefreshBtn",
    "verdict": "ok"
   },
   {
@@ -1009,6 +1134,16 @@
   },
   {
    "state": "packEditor/新建表单",
+   "el": "compatTarget",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
+   "el": "copyCompatCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建表单",
    "el": "packId",
    "verdict": "ok"
   },
@@ -1034,12 +1169,12 @@
   },
   {
    "state": "packEditor/新建表单",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/新建表单",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1049,7 +1184,7 @@
   },
   {
    "state": "packEditor/新建表单",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1109,6 +1244,16 @@
   },
   {
    "state": "packEditor/编辑已有",
+   "el": "compatTarget",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
+   "el": "copyCompatCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/编辑已有",
    "el": "packId",
    "verdict": "warn"
   },
@@ -1134,12 +1279,12 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1149,7 +1294,7 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1174,12 +1319,12 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1189,7 +1334,7 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1214,12 +1359,12 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1229,7 +1374,7 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1254,12 +1399,12 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1269,7 +1414,7 @@
   },
   {
    "state": "packEditor/编辑已有",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1334,6 +1479,16 @@
   },
   {
    "state": "packEditor/新建+加步骤",
+   "el": "compatTarget",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
+   "el": "copyCompatCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+加步骤",
    "el": "packId",
    "verdict": "ok"
   },
@@ -1359,12 +1514,12 @@
   },
   {
    "state": "packEditor/新建+加步骤",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/新建+加步骤",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1374,7 +1529,7 @@
   },
   {
    "state": "packEditor/新建+加步骤",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1399,12 +1554,12 @@
   },
   {
    "state": "packEditor/新建+加步骤",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/新建+加步骤",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1414,7 +1569,7 @@
   },
   {
    "state": "packEditor/新建+加步骤",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1474,6 +1629,16 @@
   },
   {
    "state": "packEditor/新建+JSON视图",
+   "el": "compatTarget",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
+   "el": "copyCompatCmdBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "packEditor/新建+JSON视图",
    "el": "packId",
    "verdict": "ok"
   },
@@ -1499,12 +1664,12 @@
   },
   {
    "state": "packEditor/新建+JSON视图",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
    "verdict": "ok"
   },
   {
    "state": "packEditor/新建+JSON视图",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
    "verdict": "ok"
   },
   {
@@ -1514,7 +1679,7 @@
   },
   {
    "state": "packEditor/新建+JSON视图",
-   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+   "el": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
    "verdict": "ok"
   },
   {
@@ -1779,10 +1944,10 @@
   }
  ],
  "meta": {
-  "at": "2026-11-27T10:27:15.540Z",
-  "by": "Rasp",
-  "reason": "N212(6443004) 补全7种产物UI入口：Studio四态各新增4个类型勾选框(infographic/mindmap/flashcards/briefing)。本轮16条新增=15 ok + 1 warn（popup/Studio展开::studio-briefing「本轮状态未达成」，脚本 reseed 后异步未就绪跳过点击，见 walkthrough-interaction-full.mjs:1157，非元素缺陷；上轮同项 ok）。相对11-26基线4757f5c变差0/消失0，gate PASS。🔧 修正：首次收编理由误写「16条全ok」，与当轮 result.json 不符，按实况改正。",
-  "git_head": "630f231",
+  "at": "2026-11-27T16:19:55.346Z",
+  "by": "AI-Collab Auditor",
+  "reason": "popup/settings/packEditor 新增「兼容目标 + 复制命令」控件（compatTarget / copyCompatCmdBtn 等 57 项，全 ok），packEditor 的位序选择器整体右移（div:nth-child(5)→(7)），24 条旧选择器因此显示「消失」；已逐条核对结构尾部一致，非控件删除。变差 0、新增非 ok 0。",
+  "git_head": "612937e",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -1792,11 +1957,6 @@
    {
     "state": "popup/Studio展开",
     "el": "generate-studio-btn",
-    "verdict": "warn"
-   },
-   {
-    "state": "popup/Studio展开",
-    "el": "studio-briefing",
     "verdict": "warn"
    },
    {
@@ -1901,6 +2061,42 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-11-27T16:19:55.346Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "612937e",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/有产出",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "popup/settings/packEditor 新增「兼容目标 + 复制命令」控件（compatTarget / copyCompatCmdBtn 等 57 项，全 ok），packEditor 的位序选择器整体右移（div:nth-child(5)→(7)），24 条旧选择器因此显示「消失」；已逐条核对结构尾部一致，非控件删除。变差 0、新增非 ok 0。",
+    "diff": {
+     "added": 57,
+     "gone": 24,
+     "worse": 0,
+     "better": 1
+    },
+    "non_ok_total": 22
+   },
    {
     "at": "2026-11-27T10:27:15.540Z",
     "by": "Rasp",
