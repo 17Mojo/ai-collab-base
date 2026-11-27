@@ -482,3 +482,22 @@ N213 是台账最后一个 open 项。动手前先按磁盘真值修正了原条
 这不是「系统没有已知问题」——wontfix 的 4 条仍在，且本轮所有 closed 都是
 有证据链的收口；它只说明当前没有挂着未处置的 open 项。slides 第 7 种产物
 仍待 17:32 的配额窗口，属于外部限流，不占 open 台账。
+
+### 11.11 commit 级验收（17:17，HEAD faa0135）
+
+前面几节的测试数字大多是在改动过程中、工作区为 modified 状态时取的。
+这一节是**在提交后的 HEAD 上**重跑的结论——两者口径不同，不能混用。
+
+| 项 | HEAD 上结果 |
+|---|---|
+| HEAD | `faa01352f5a0cc61bf422f96009550095db2c176` |
+| 工作区 | 仅 `token-watch-offline.jsonl`（后台监视器无关改动），其余干净 |
+| governance preflight | ✅ PASS（6/6） |
+| governance check-writes | ✅ 受管账本写入路径 0 处绕过 |
+| concurrent guard | ✅ `allowed=True` / `foreign: 0` / baseline == HEAD / 0 watched path changed |
+| 全量 Python | ✅ **3487 passed / 2 skipped / 0 failed**（干净环境：去 shim + 去护栏计数） |
+| 全量 JS | ✅ **1325 pass / 0 fail / 1 skipped**，受跟踪 **116/116 / 未跟踪 0** |
+| `make check-gaps` | ✅ 11/11 |
+| 结果文件契约 | ✅ 通过 |
+
+JS 的「未跟踪 0」确认 N212/N213 新增的两个测试文件已入库，不是本地未提交状态在充数。
