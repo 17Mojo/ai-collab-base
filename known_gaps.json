@@ -4423,19 +4423,23 @@
     {
       "id": "N220",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-27",
       "title": "EX6-01b「复制兼容性命令」的回读断言在扩展上下文不可靠：剪贴板读需权限，容易写成断言绿而用户手里是空串",
       "reader": "照着 pack-editor 复制按钮点、粘到终端却是空串的人；以及把 EX6-01b 判过就认为范例六 UI 部分已收工的人。",
       "where": [
-        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:183 —— P1-2b 前置条件写「clipboard 权限或降级 toast」",
-        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:224 —— EX6-01b 判据「复制内容严格等于 pack check-compat --source X --target Y」，反例「复制空串」",
-        "chrome-extension/dist/manifest.json:6 —— permissions 无 clipboardRead / clipboardWrite"
+        "chrome-extension/public/pack-editor.js:183 —— copyCompatCommand：校验排在渲染之前，无效命令不上屏",
+        "chrome-extension/public/pack-editor.js:154 —— buildCompatCommand：命令的唯一来源（页面常显与 writeText 同源）",
+        "chrome-extension/tests/pack-compat-copy.test.mjs:78 —— 负向：空目标 ⇒ 0 次写入 + 无坏命令（阳性对照已跑，旧代码下本条与焦点条变红）",
+        "chrome-extension/tests/helpers/pack-editor-harness.mjs:114 —— clipboardWrites：测 writeText 入参，不测回读",
+        "chrome-extension/tests/real-machine/human-walkthrough.mjs:845 —— EX6-01b 负向真机用例（0 次写入 + 无坏命令）",
+        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:268 —— §5.1 EX6-01b 判据升级为四份证据"
       ],
       "impact": "① 扩展页是 secure context，`navigator.clipboard.writeText()` 在用户手势内可用，但**回读** `readText()` 需要 `clipboardRead` 权限，否则断言只能改成「没抛异常」——这正是空串也能通过的写法；② 若为跑通断言直接加 `clipboardRead`，是在为测试扩大生产权限，属于用改被测物来迁就断言；③ 断言绿而用户粘贴为空，会让「范例六 UI 部分已收尾」这句话变成假话。",
-      "detail": "MV3 扩展页调 `navigator.clipboard.writeText()` 只要满足 secure context + 用户手势即可，现有 permissions 无需变动；但断言要验证「复制内容正确」必须回读，而回读在 Chrome 扩展里要求 `clipboardRead` 权限。Playwright 的 `context.grantPermissions(['clipboard-read'])` 只对 http(s) origin 生效，对 `chrome-extension://` 页面的效果不保证，实测路径不稳定（headless 与非 headless 行为还不一致）。\n\n于是存在一个典型的「尺子不适配被测物」陷阱：断言最省事的写法是 `await btn.click(); assert(!error)`，它对空串、对复制到错误内容、对根本没写入剪贴板一律通过。",
+      "detail": "MV3 扩展页调 `navigator.clipboard.writeText()` 只要满足 secure context + 用户手势即可，现有 permissions 无需变动；但断言要验证「复制内容正确」必须回读，而回读在 Chrome 扩展里要求 `clipboardRead` 权限。Playwright 的 `context.grantPermissions(['clipboard-read'])` 只对 http(s) origin 生效，对 `chrome-extension://` 页面的效果不保证，实测路径不稳定（headless 与非 headless 行为还不一致）。\n\n于是存在一个典型的「尺子不适配被测物」陷阱：断言最省事的写法是 `await btn.click(); assert(!error)`，它对空串、对复制到错误内容、对根本没写入剪贴板一律通过。\n\n**关闭（2026-11-27）：** 四份证据互不替代，全部落地并真机 PASS（55/55 · 98 步）。\n\n1. **主证据（必做）**：页面常显命令 = toast 里带的完整命令串。两处由同一变量渲染，能排除「复制了别的东西」，不依赖任何权限。断言同时校验命令形状 `^python3 -m ai_collab\\.cli pack check-compat --source \\S+ --target \\S+$`（N220 verify_hint 原文给的正则）。\n2. **加强项 A（可选）**：`readText()` 读到才做严格相等；读不到记 `skip-with-reason` 独立记录，**不计入 PASS**。本轮真机居然读到了（Playwright 上下文），所以该项实际成立 —— 但这不能当成「用户环境也能读」：manifest 权限清单一个字没动，产品在普通用户机器上仍可能失败，主证据因此仍是第 1 条。\n3. **加强项 B（新增，比回读更强）**：在页面里包装 `navigator.clipboard.writeText` 记录**入参**，断言「入参 = 页面常显命令」。入参是代码真正传出去的东西，且完全不需要权限；与 STYLE-02 包装 `sendMessage` 同法，断言后立刻还原，不留在产品状态里。\n4. **负向（必做）**：清空目标版本再点复制 ⇒ `writeText` **0 次调用**、状态栏报「请先填写目标版本」、命令区收起、页面不存在 `--target ` 结尾的坏命令。\n\n**负向用例顺带揪出一个真 bug：** 旧顺序是「先渲染命令区 → 再校验目标版本」，于是空目标时页面上会留一条 `--target ` 结尾的坏命令，同时状态栏在报错 —— 两处互相打脸，用户手抄那行去粘得到的是 CLI 报错。改为校验在前：无有效命令就不显示命令区，并把焦点落到目标版本输入框。阳性对照已跑：把生产代码退回旧版，`pack-compat-copy.test.mjs` 的第 1、2 条立刻变红（其余 7 条仍绿，说明用例抓的是真差异而不是到处乱红）。\n\n**一条查过并排除的怀疑：** `metadata.version` 缺失时 UI 回落 `1.0.0`，一开始怀疑是「编造版本号」。查 `ai_collab/cli/pack_import.py:92` 发现导入端同样回落 `version or '1.0.0'` —— 这是系统级统一约定而不是某处编的数，故不改；真需要区分「未知版本」得先改 CLI 与数据契约，属另一件事。\n\n**未做的事（有意）：** 没有为断言往 manifest 加 `clipboardRead`，也没有用 `document.execCommand('paste')` 之类弃用路径伪造回读。",
       "fix": "采用不依赖回读的分层证据，且**不为断言扩权限**：\n\n1. **主证据（必做）**：点击后出现 toast 且文案含被复制的完整命令串 —— 命令串由代码从同一变量渲染，toast 与剪贴板同源，能排除「复制了别的东西」；\n2. **加强证据（可选）**：真机非 headless 上下文 try `navigator.clipboard.readText()`，成功则做字符串严格相等；失败（权限拒）记 `skip-with-reason`，**不得记为 PASS**；\n3. **负向用例（必做）**：把渲染命令的源数据置为空（如 version 缺失），断言按钮禁用或 toast 报错，而不是复制空串；\n4. **禁止**：为让 readText 成功而往 manifest 加 `clipboardRead`；也禁止用 `document.execCommand('paste')` 之类的弃用路径伪造回读。",
-      "verify_hint": "实现后跑真机：点复制 → toast 可见且内容匹配 `^pack check-compat --source \\S+ --target \\S+$`；再把 `metadata.version` 置空重跑，应看到按钮禁用或错误 toast，而非空串复制成功。"
+      "verify_hint": "实现后跑真机：点复制 → toast 可见且内容匹配 `^pack check-compat --source \\S+ --target \\S+$`；再把 `metadata.version` 置空重跑，应看到按钮禁用或错误 toast，而非空串复制成功。",
+      "closed_at": "2026-11-27"
     }
   ]
 }

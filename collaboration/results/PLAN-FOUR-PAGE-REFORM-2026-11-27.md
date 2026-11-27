@@ -104,7 +104,7 @@ popup ──[设置]──→ settings
 1. **入口落在设置页，不是 popup。** 原方案写「popup 的『导入 / 管理』支持直达导入」，但 P0-5 已经把 popup 里那对歧义文案收成一个「📦 管理 Pack」，320px 弹窗再塞一个「导入」就是**重新制造两个「导入」**。改为在设置页「Pack 管理」里放并排的「打开 / 导入」两个动作。实现时先发现只做了页面侧（`?action=import` 认，但没有任何按钮指向它），补了入口并加断言 PACK-02b。
 2. **复用 tab 时带意图参数必须真的导航。** `openOrFocus` 原本复用已有 tab 只 `tabs.update({active:true})`、不换 URL（这是为了保护未保存表单）。于是 `?action=import` 会被**静默吞掉**：用户点「导入」，看到上次停在的列表页，没报错。现在用 `hasIntent()` 区分「纯导航（只有 `from`）→ 只聚焦」与「带意图（如 `action`）→ 连 URL 一起换」。
 3. **P1-4 只有两类可断言。** 后台把「已存在」放进 `skipped`（正常结果），永远不进 `errors`，所以「重复」标签在前端走不到；断言只有 04a（非法 JSON）/ 04b（缺 `metadata.pack_id`）。`duplicate` 分支保留为防御，注释里写明走不到。
-4. **P1-2b 的剪贴板回读是加强项。** 按 §5.4 / N220，主证据是「按钮可点 + 命令常显原文 + toast 内容一致」，`navigator.clipboard.readText()` 读到就比对、读不到不算失败；**未给扩展加 `clipboardRead`**。
+4. **P1-2b 的剪贴板回读是加强项。** 按 §5.4 / N220，主证据是「按钮可点 + 命令常显原文 + toast 内容一致」，`navigator.clipboard.readText()` 读到就比对、读不到不算失败；**未给扩展加 `clipboardRead`**。N220 关闭时又补了一条更强的加强项：在页面里包装 `writeText` 记录**入参**（不需要任何权限，且比回读更接近真相），并补了「目标版本为空 ⇒ 0 次写入 + 不显示坏命令」的负向用例 —— 那一条同时揪出并修掉了一个真 bug（旧顺序先渲染后校验，空目标时页面上会留一条 `--target ` 结尾的坏命令）。
 5. **`downloadJSON` 是加固，不是修 bug。** 老写法（游离节点 + 立即 revoke）在 Chrome 147 本机实测**能**下载，A/B 对照见 `RESULT-P1-PACK-2026-11-27.md §5`。注释里不许写成“修了一个下载 bug”。
 
 **暂不做：** 在 pack-editor 里直接调用 CLI 做版本 bump/publish。浏览器不能跑 shell；先做只读 + 命令复制，避免造一个假按钮。
@@ -215,7 +215,7 @@ POST /api/hooks/status|install # 范例五
 | P0-5 | “导入/管理”文案拆义 | NAV-04 | dom + real | 是 | 无 |
 | P1-1 | `?action=import` 直达导入面板 | PACK-02 | real | 是 | 无 |
 | P1-2a | pack-editor 显示只读 version | EX6-01a | real | 是 | Pack 含 `metadata.version` |
-| P1-2b | 复制 `pack check-compat` 命令 | EX6-01b | real | 是 | clipboard 权限或降级 toast |
+| P1-2b | 复制 `pack check-compat` 命令 | EX6-01b | real | 是 | 无需 clipboard 权限（不依赖回读） |
 | P1-3 | 表单校验统一到状态栏 | PACK-03 | real | 是 | 无 |
 | P1-4 | 导入失败三类分类提示 | PACK-04 | real | 是 | 需 3 个畸形夹具 |
 | P1-5 | 导出勾选状态说明 | PACK-05 | real | 是 | 需 ≥2 个 Pack |
@@ -265,7 +265,7 @@ POST /api/hooks/status|install # 范例五
 | Pack | PACK-04 | 畸形夹具命中分类文案（实测为「文件畸形 / 缺字段」两类，见 §5.4） | 全部落到“导入失败” |
 | Pack | PACK-05 | 导出后保留勾选 + 显示导出条数 | 勾选被清空 |
 | 版本 | EX6-01a | 显示 `metadata.version` | 显示 `undefined` |
-| 版本 | EX6-01b | 复制内容严格等于 `pack check-compat --source X --target Y` | 复制空串 |
+| 版本 | EX6-01b | 四份证据：① 页面常显命令 = toast 里的完整命令串（同源）；② 回读严格相等（读到才成立）；③ `writeText` 入参 = 页面命令（不需权限）；④ 负向：目标版本为空 ⇒ 0 次写入 + 不显示 `--target ` 结尾的坏命令 | 复制空串 / 只验「点了没抛异常」/ 空目标仍把坏命令摊在页面上 |
 | 风格 | STYLE-01 | popup 下拉含三个内置风格 + 默认选中 dongyuhui（「含自定义」需 8000 可达，见 §5.4） | 只有硬编码 dongyuhui / 下拉为空 |
 | 风格 | STYLE-02 | 执行消息 `soulProfile` 等于所选值，且选择落 storage | 恒为 dongyuhui |
 | 风格 | STYLE-03 | 8000 不可达 → 空态 + 启动指引 | 裸 `Failed to fetch` |
@@ -319,7 +319,7 @@ python3 -m ai_collab.cli codex hooks --action status
 |---|---|---|---|
 | N218 | P2-5 / STYLE-05 | **已关闭（2026-11-27 21:00）**：起本机后端后三步真机 PASS | — |
 | N219 | Phase3-1/2/3 / STATUS-01~03 | **已关闭（2026-11-27）**：只读 status API + 研究卡路径 2 降级，STATUS-01/02/03 真机 PASS | — |
-| N220 | P1-2b / EX6-01b | P2 open，回读断言会写成假绿 | 采用 toast 主证据 + 可选回读，禁止为测试扩 `clipboardRead` |
+| N220 | P1-2b / EX6-01b | **已关闭（2026-11-27）**：toast/页面同源主证据 + `writeText` 入参加强项 + 空目标负向，未扩任何权限 | — |
 
 P1-4（导入错误分类）**不登记为 gap**：它没有环境阻断，只是需要先造 3 个畸形夹具，属于可立即完成的实现任务，不该进台账当挡箭牌。
 
