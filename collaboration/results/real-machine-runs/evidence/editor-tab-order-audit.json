@@ -1,6 +1,6 @@
 {
   "mode": "audit",
-  "ranAt": "2026-11-27T13:42:56.416Z",
+  "ranAt": "2026-11-27T14:05:23.790Z",
   "viewport": "460x940",
   "states": [
     {
@@ -637,15 +637,16 @@
     },
     {
       "page": "pack-editor",
-      "state": "(阳性对照)注入三条已知故障",
+      "state": "(阳性对照)注入四条已知故障",
       "selfTest": true,
       "expectedRules": [
         "positive-tabindex",
         "nameless",
-        "order-drift"
+        "order-drift",
+        "no-focus-indicator"
       ],
-      "stops": 9,
-      "expected": 9,
+      "stops": 10,
+      "expected": 10,
       "expectedKeys": [
         "button#backBtn.header-btn||← 返回设置",
         "button#refreshBtn.btn-secondary||🔄 刷新",
@@ -655,7 +656,8 @@
         "button.edit-btn||编辑",
         "button#exportAllBtn.io-btn||📤 导出全部",
         "button#exportSelectedBtn.io-btn||",
-        "button#importBtn.io-btn||📥 导入 Pack"
+        "button#importBtn.io-btn||📥 导入 Pack",
+        "button.selftest-nofocus||无焦点指示对照"
       ],
       "visitedKeys": [
         "button#exportAllBtn.io-btn||📤 导出全部",
@@ -666,7 +668,8 @@
         "button.delete-btn||删除",
         "button.edit-btn||编辑",
         "button#exportSelectedBtn.io-btn||",
-        "button#importBtn.io-btn||📥 导入 Pack"
+        "button#importBtn.io-btn||📥 导入 Pack",
+        "button.selftest-nofocus||无焦点指示对照"
       ],
       "closed": true,
       "sequence": [
@@ -678,7 +681,8 @@
         "button.delete-btn||删除「删除」",
         "button.edit-btn||编辑「编辑」",
         "button#exportSelectedBtn.io-btn||「」",
-        "button#importBtn.io-btn||📥 导入 Pack「📥 导入 Pack」"
+        "button#importBtn.io-btn||📥 导入 Pack「📥 导入 Pack」",
+        "button.selftest-nofocus||无焦点指示对照「无焦点指示对照」"
       ],
       "violations": [
         {
@@ -688,6 +692,10 @@
         {
           "rule": "nameless",
           "detail": "button#exportSelectedBtn.io-btn|| 拿不到任何可读名字（屏幕阅读器只会念标签名）"
+        },
+        {
+          "rule": "no-focus-indicator",
+          "detail": "button.selftest-nofocus||无焦点指示对照「无焦点指示对照」焦点落上去了，但自身/代理/父级三层的样式都没变（:focus-visible=true）—— 键盘用户看不到焦点在哪"
         },
         {
           "rule": "order-drift",
