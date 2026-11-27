@@ -309,6 +309,23 @@ async function preparePage(page) {
    */
   page.__fcCount = 0;
   page.__fcIds = [];
+  /**
+   * 网络请求计数 —— 第五条观察通道。
+   *
+   * 为什么需要它（2026-11-27 全量真机跑实测）：`#advRefreshBtn`
+   * （高级卡片「↻ 重新检测」）的唯一副作用是「让后端重算一遍」。
+   * 它先写「检测中…」、拿到结果再写回结论 —— 而目标地址不通时这两步在
+   * **5 毫秒内**完成（实测：`未知 → 检测中… → 未知`）。探针在点击后
+   * 150ms 才采样，看到的永远是「什么都没变」，于是被判成 `blind`
+   * （「无信号，判不了」）。可它明明发出了 2 个请求 ——
+   * 出站请求数就是最直接的「它确实做了一件事」的证据。
+   *
+   * 只记条数：够回答「有没有反应」，不把 URL 搬进证据。
+   */
+  page.__reqCount = 0;
+  page.on("request", () => {
+    page.__reqCount += 1;
+  });
   page.on("filechooser", async (fc) => {
     page.__fcCount += 1;
     try {
@@ -614,6 +631,17 @@ async function enumerate(page, stateName) {
 }
 
 /* ───────── 状态快照 ───────── */
+/**
+ * 快照 + Node 侧的请求计数。
+ *
+ * 页面里的 `evaluate` 看不到 Node 侧 `page.on("request")` 的累计值，
+ * 所以在外面拼一次。没接通道时给 -1（与 `__mut` 同一约定：-1 = 不可用，
+ * 别当成「没有变化」）。
+ */
+async function snap(page) {
+  return { ...(await snapshot(page)), req: page.__reqCount ?? -1 };
+}
+
 async function snapshot(page) {
   return page.evaluate(async () => {
     const count = (sel) => document.querySelectorAll(sel).length;
@@ -687,6 +715,7 @@ const SNAP_LABEL = {
   msgPatch: "消息钩子",
   mut: "DOM 变更",
   mutWhat: "变更目标",
+  req: "网络请求",
 };
 
 const shot = async (page, name) => {
@@ -1162,7 +1191,7 @@ async function runState(pageKey, state) {
     let alreadyActive = false;
     let tSnap = 0;
     try {
-      before = await snapshot(page);
+      before = await snap(page);
       // 点击前就已在目标态（已选中的 radio / 已勾上的 checkbox / 已选中的卡片）：
       // 这时候「点了没变化」是**设计如此**，不是缺陷。
       // 实测 2026-11-25：`popup/已选Pack` 里点那张已选中的卡片被判 gap，
@@ -1179,11 +1208,27 @@ async function runState(pageKey, state) {
       const fcBefore = page.__fcCount;
       const acted = await actOn(page, el);
       tAct = Date.now() - t0;
-      await page.waitForTimeout(150);
-      const after = await snapshot(page);
+      // 点击**成功**之后页面被关掉（`backBtn` 走 chrome.tabs.remove 自我关闭），
+      // 后面的等待/采样必然抛 Target closed。此前它落进 catch，
+      // 被记成「动作抛错：page.waitForTimeout …」（实测 7 条 backBtn 从 ok 掉成 warn）。
+      // 这是**观测**失败，不是动作失败 —— 两个 try 分开才对得上。
+      let after;
+      let pageClosedAfterClick = false;
+      try {
+        await page.waitForTimeout(150);
+        after = await snap(page);
+      } catch (e) {
+        if (!/Target page|has been closed|Target closed/i.test(String(e))) throw e;
+        pageClosedAfterClick = true;
+        after = before;
+      }
       tSnap = Date.now() - t0;
       const changed = diffSnap(before, after);
-      const dialogs = await page.evaluate(() => window.__dialogs || []);
+      // 页面已经关掉时，后面每一条 `page.evaluate` 都会再抛一次 —— 全部兜住。
+      // 用 `|| []` / 0 而不是跳过整段：摘要仍然要写出来，只是内容为空。
+      const dialogs = pageClosedAfterClick
+        ? []
+        : await page.evaluate(() => window.__dialogs || []).catch(() => []);
       const openedTabs = context.pages().length - pagesBefore;
       const openedChooser = page.__fcCount - fcBefore;
       // 元素自身的状态变化（勾选 / 输入）也算副作用，且比整页摘要更直接
@@ -1193,13 +1238,17 @@ async function runState(pageKey, state) {
       //  于是每条都白等 30s。实测 2026-11-25：4 个 `backBtn` 吃掉全量 11 分钟里的 2 分钟，
       //  分段计时显示 `收尾=30037ms`，一度以为是 `page.close()` 的锅（它其实只要 31ms）。
       //  改成 `page.evaluate` + `querySelector`：**查到就查，查不到立刻返回 gone**。
-      const selfNow = await page
-        .evaluate((sel) => {
-          const n = document.querySelector(sel);
-          if (!n) return "gone";
-          return n.type === "checkbox" || n.type === "radio" ? String(!!n.checked) : String(n.value ?? "");
-        }, el.sel)
-        .catch(() => "gone");
+      const selfNow = pageClosedAfterClick
+        ? "gone"
+        : await page
+            .evaluate((sel) => {
+              const n = document.querySelector(sel);
+              if (!n) return "gone";
+              return n.type === "checkbox" || n.type === "radio"
+                ? String(!!n.checked)
+                : String(n.value ?? "");
+            }, el.sel)
+            .catch(() => "gone");
       const selfPrev = el.checked !== null ? String(el.checked) : String(el.value ?? "");
       // 元素随导航消失不是「没变化」，是「页面整个换了」—— 也算有反应，别记成 gap
       const selfChanged = selfNow === "gone" ? false : selfNow !== selfPrev;
@@ -1207,17 +1256,25 @@ async function runState(pageKey, state) {
 
       // 「有意义的快照字段变了」——消息/URL/DOM 计数另有专门的表达方式，
       // 混进 `变化：` 里会把「只跳了个转」说成「页面变了」。
-      const meaningful = changed.filter((k) => !["msgSeq", "msgLast", "mut", "mutWhat", "url"].includes(k));
+      const meaningful = changed.filter(
+        (k) => !["msgSeq", "msgLast", "mut", "mutWhat", "url", "req"].includes(k),
+      );
       const mutDelta = (after.mut ?? 0) - (before.mut ?? 0);
       const hasSignal =
         meaningful.length > 0 ||
         changed.includes("msgSeq") ||
         selfChanged ||
         selfGone ||
+        changed.includes("req") ||
         openedTabs > 0 ||
         openedChooser > 0;
 
-      if (acted.skipped) {
+      if (pageClosedAfterClick) {
+        // 有明确副作用：关掉了自己所在的页面/标签。对 `backBtn` 这类
+        // 「返回」按钮，这正是它的正常行为 —— 记 ok，并写清「不再追」。
+        verdict = "ok";
+        actual = `${acted.note} · 点击后页面/标签被关闭（动作生效；本探针到此为止）`;
+      } else if (acted.skipped) {
         verdict = "warn";
         actual = acted.note;
       } else if (hasSignal) {
@@ -1230,6 +1287,11 @@ async function runState(pageKey, state) {
           const from = before.msgLast || "（无）";
           const to = after.msgLast || "（无）";
           parts.push(`发消息 ${before.msgSeq}→${after.msgSeq}${to !== from ? `（${to}）` : ""}`);
+        }
+        // 请求是「让后端重算一遍」这类幂等动作**唯一**能被观察到的副作用，
+        // 单独说清，别混进「页面文字变了」里。
+        if (changed.includes("req")) {
+          parts.push(`发出 ${before.req}→${after.req} 个网络请求`);
         }
         if (selfChanged) parts.push("自身状态已变");
         if (selfGone && changed.includes("url")) parts.push("原元素随跳转消失");
