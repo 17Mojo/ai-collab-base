@@ -134,7 +134,7 @@ CLI 跑不起来时脚本记 `skip`（原文「没有独立基线，不算 PASS�
 | `gate:pack-select` / `gate:pack-chain` / `gate:history` | PASS（pack-chain 14/14） |
 | `validate_collaboration_governance.py` | OK |
 | `test_declared_env_and_gaps.py` | 11 passed |
-| 真机 `human-walkthrough.mjs` | **52/52 PASS · 98 步 · 0 page error · 0 非预期请求失败** |
+| 真机 `human-walkthrough.mjs` | **52/52 PASS · 98 步 · 0 page error · 0 非预期请求失败**；`head_commit=1c8550b`、`worktree_dirty=false` |
 
 真机新增三条断言（全 PASS）：
 
@@ -145,6 +145,20 @@ STATUS-03 取数失败 ⇒ 三卡全 unknown、无一显示绿，且给出失败
 ```
 
 截图核对（人眼，不只看断言）：`15-advanced-cards-detected.png` / `14-advanced-cards-backend-down.png`。两张都确认了命令换行正常、按钮未压字、失败态列表已清空、无任何绿。
+
+### 6.1 证据必须钉到提交上（本轮补的字段）
+
+「52/52 PASS」若不知道对应哪一次提交，就只是一句没有主语的话。走查报告现在带两栏：
+
+| 字段 | 值 | 含义 |
+|---|---|---|
+| `head_commit` | `1c8550b` | 结论对这次提交成立 |
+| `worktree_dirty` | `false` | 被测代码处于提交状态，不是「工作区属性」 |
+
+两个坑在实现时就踩到了，记在这里：
+
+1. **`dirty` 一开始恒为 true。** 截图是走查过程中一张张写盘的，收尾算报告时证据目录必然脏。这个字段要回答的是「**被测代码**是否处于提交状态」，不是「我有没有刚覆盖自己的截图」，所以用 pathspec `:(exclude)` 把证据目录排掉。
+2. **`runs/` 归档让「上一轮的证据」本身变脏。** 第一次加归档后跑，上一轮的 `runs/*.json` 还是未跟踪状态 ⇒ 又恒为 true。收敛办法是把证据先提交、再跑一轮 —— 现在这一份就是这么产生的。
 
 ---
 
