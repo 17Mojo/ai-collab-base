@@ -244,6 +244,11 @@ briefing 这一轮的 `ignored_options` 是 `['format=Study Guide（被 focus �
 
 ### 11.3 slides 为什么没过
 
+> **17:32 补跑已排定**：一次性任务 `2b440c43-e894-4c48-8778-b811224bce2f`
+> 在滚动配额窗口重置后自动单跑 slides，成功则更新本文件并提交，失败则如实记录错误原文。
+> 16:55 查 `nlm usage` 仍是 84% used / 16% remaining / 17:30 CST 重置，所以没有提前硬跑。
+
+
 不是产品缺陷。CLI 原话：
 
 ```
