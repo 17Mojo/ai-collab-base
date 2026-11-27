@@ -4440,6 +4440,25 @@
       "fix": "采用不依赖回读的分层证据，且**不为断言扩权限**：\n\n1. **主证据（必做）**：点击后出现 toast 且文案含被复制的完整命令串 —— 命令串由代码从同一变量渲染，toast 与剪贴板同源，能排除「复制了别的东西」；\n2. **加强证据（可选）**：真机非 headless 上下文 try `navigator.clipboard.readText()`，成功则做字符串严格相等；失败（权限拒）记 `skip-with-reason`，**不得记为 PASS**；\n3. **负向用例（必做）**：把渲染命令的源数据置为空（如 version 缺失），断言按钮禁用或 toast 报错，而不是复制空串；\n4. **禁止**：为让 readText 成功而往 manifest 加 `clipboardRead`；也禁止用 `document.execCommand('paste')` 之类的弃用路径伪造回读。",
       "verify_hint": "实现后跑真机：点复制 → toast 可见且内容匹配 `^pack check-compat --source \\S+ --target \\S+$`；再把 `metadata.version` 置空重跑，应看到按钮禁用或错误 toast，而非空串复制成功。",
       "closed_at": "2026-11-27"
+    },
+    {
+      "id": "N221",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "tab-order 门禁只进两个编辑器页面：popup / settings 的键盘顺序从未被量过",
+      "reader": "相信「gate:tab-order 绿 = 四页键盘可达」的人；以及新增页面/控件后以为门禁会自动覆盖的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:92 —— STATES 现在覆盖 popup（默认/多平台展开/Studio 展开）、settings、pack-editor、style-editor",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:308 —— focusProxy：视觉隐藏但可用的控件按「有可见代理」放行",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:372 —— 枚举过滤里真正的那一行：0 尺寸且无代理才判死",
+        "chrome-extension/tests/tab-order-coverage.test.mjs:55 —— 四页覆盖清单（删掉某页的状态立刻红）"
+      ],
+      "impact": "门禁绿的含义会从「四页都没问题」悄悄退化成「我量过的那两页没问题」，而输出里不会写「本轮少测两页」。缺的两页恰好控件最多（settings 21 个停靠点、popup 展开态 21 个），正是 tabindex/顺序问题最容易藏的地方。",
+      "detail": "2026-11-27 补覆盖时确认：脚本标题写「两个编辑器」，STATES 里只有 pack-editor 与 style-editor 的 4 个状态。popup 与 settings 只能被 a11y（axe，静态属性）和 pack-select（只验 popup radio 组）间接碰到，整页 Tab 顺序无人验。\n\n补上后第一轮就报出 11 条违例 —— 但全部是**尺子的问题**：settings 的 11 个开关是标准视觉隐藏写法（input 自身 opacity:0 + 0 尺寸，焦点环画在兄弟 .slider 上），旧过滤条件「尺寸为 0 ⇒ 真人碰不到」把它们从「应当可达」里剔掉，而它们照样出现在真实 Tab 序列里，两边集合一错位就报 10 条假 unreachable + 1 条假 order-drift。诊断依据：`el.focus()` 能让它们成为 activeElement，且 Chrome 的真实 Tab 序列会停在它们上面。",
+      "fix": "已完成：① 枚举过滤改为「0 尺寸时看有没有可见代理（label / 包裹 label / 紧邻兄弟）」，有则放行并按代理量位置；② 单独排除 input[type=hidden]（tabIndex 也是 0 但永远拿不到焦点，且可能紧挨可见兄弟）；③ 补 popup 两个展开态（默认态只有 6 个停靠点，主内容都在折叠区）；④ 证据带 expectedKeys/visitedKeys，数字对不上时可复核；⑤ 新增 tests/tab-order-coverage.test.mjs 8 条，钉住四页覆盖、阳性对照、以及「不许退回 0 尺寸直接判死」。",
+      "verify_hint": "`npm run gate:tab-order` 应输出 10 个状态全绿（9 个真实 + 1 个阳性对照），违例合计 0，阳性对照三条全被抓到；把 STATES 里任意一页删掉，`node --test tests/tab-order-coverage.test.mjs` 必须红。"
     }
   ]
 }
