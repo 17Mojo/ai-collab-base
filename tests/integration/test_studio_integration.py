@@ -118,6 +118,10 @@ class TestStudioUI:
         assert 'id="studio-audio"' in content
         assert 'id="studio-video"' in content
         assert 'id="studio-slides"' in content
+        # N212：后端 7 种类型必须在 UI 全有入口。此前这里只断言 3 种，
+        # 于是「后端支持但 UI 不可达」的 4 种从没人发现。
+        for ctype in ("infographic", "mindmap", "flashcards", "briefing"):
+            assert f'id="studio-{ctype}"' in content, f"{ctype} 没有 UI 入口"
         assert 'id="generate-studio-btn"' in content
         assert 'id="studio-focus-text"' in content
         assert 'id="studio-status"' in content

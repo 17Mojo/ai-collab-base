@@ -1317,6 +1317,12 @@ exportOutputBtn?.addEventListener('click', exportOutputs);
 const studioAudioCb = document.getElementById('studio-audio');
 const studioVideoCb = document.getElementById('studio-video');
 const studioSlidesCb = document.getElementById('studio-slides');
+// N212：7 种类型全给入口。此前只声明 3 个，后端虽支持 7 种，
+// 另外 4 种从 UI 根本没有可达路径（getSelectedStudioTypes 读不到）。
+const studioInfographicCb = document.getElementById('studio-infographic');
+const studioMindmapCb = document.getElementById('studio-mindmap');
+const studioFlashcardsCb = document.getElementById('studio-flashcards');
+const studioBriefingCb = document.getElementById('studio-briefing');
 const generateStudioBtn = document.getElementById('generate-studio-btn');
 const studioStatusEl = document.getElementById('studio-status');
 
@@ -1384,6 +1390,11 @@ function getSelectedStudioTypes() {
   if (studioAudioCb.checked) types.push('audio');
   if (studioVideoCb.checked) types.push('video');
   if (studioSlidesCb.checked) types.push('slides');
+  // N212：这四种此前在 UI 上没有 checkbox，所以永远选不中。
+  if (studioInfographicCb.checked) types.push('infographic');
+  if (studioMindmapCb.checked) types.push('mindmap');
+  if (studioFlashcardsCb.checked) types.push('flashcards');
+  if (studioBriefingCb.checked) types.push('briefing');
   return types;
 }
 
@@ -1545,8 +1556,9 @@ async function generateStudioArtifacts() {
   }
 }
 
-// Studio checkbox 事件
-[studioAudioCb, studioVideoCb, studioSlidesCb].forEach(cb => {
+// Studio checkbox 事件（N212：7 个都要接，新增的漏接会导致「勾了按钮仍禁用」）
+[studioAudioCb, studioVideoCb, studioSlidesCb,
+ studioInfographicCb, studioMindmapCb, studioFlashcardsCb, studioBriefingCb].forEach(cb => {
   cb.addEventListener('change', updateGenerateBtnState);
 });
 

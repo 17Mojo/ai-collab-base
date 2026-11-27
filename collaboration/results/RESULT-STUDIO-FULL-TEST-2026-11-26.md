@@ -411,7 +411,41 @@ JS 单测：`npm test` 1322 pass / 0 fail / 1 skipped（受跟踪 115/115、未�
 UAT 场景 3 的前置条件同步改为真接口 + `nlm login --check`。
 `tests/unit/test_studio_legacy_routes_gone.py` 5 条回归全绿，变异（改回假成功）2 红 3 绿、还原后 5 绿。
 
-**仍然没有跑的**：从 UI 勾选 Studio 类型 → 点生成 → 在 popup 看到产物这一整段。
-UI 门禁证明控件/AX/几何/交互状态机是好的，不等于「UI 生成链路通」——
-N212（4 种类型无 UI 入口）也还没补，所以这条链路目前只有 3 种类型有入口。
-不把「gate 全绿」写成「UI 生成已验证」。
+### 11.9 续：N212 补全 7 种入口 + UI 生成链路真机（16:45–16:53）
+
+**N212 closed**。此前 popup 只有 3 个 checkbox，`getSelectedStudioTypes()` 只读这 3 个，
+后端支持的 infographic / mindmap / flashcards / briefing 全链路不可达。这次三处一起改：
+`popup.html` 补 4 个 checkbox、`popup.js` 读取并接 change 事件、
+`tests/integration/test_studio_integration.py` 把 3 种断言扩成 7 种。
+
+新增 `chrome-extension/tests/studio-types-coverage.test.mjs` 3 条：逐个勾选 7 种都发出
+正确 contentTypes、全勾时 7 种进同一条消息、新增类型漏接 change 会被抓到。
+变异（删掉 popup.js 里 briefing 的读取）⇒ 3 红；还原 ⇒ 3 绿。
+重建 dist 后 JS 1325 pass / 0 fail，7 条 `gate:*` 串行全 PASS——
+新增控件没破坏 AX / a11y / 几何 / tab order。
+
+**UI 生成链路终于真机跑通了**（此前只有 JS 单测与 gate，没有真提交）：
+popup 发的请求体格式经 TestClient 原样打到本地后端，类型为刚补的 `mindmap`：
+
+```
+POST /api/notebooklm/generate
+{"notebook_id":"d2b04caa-...","content_type":"mindmap","focus":"AI 协作治理","language":"zh-CN"}
+→ HTTP 200 success=true mode=real status=queued
+  artifact_id=15b35e0d-a161-4896-8a42-660b079270c7
+  ignored_options=["language=zh-CN"]
+→ GET /status/{id} → completed
+→ GET /download/{id} → 200 / 5990 B / application/json（name + children 层级）
+```
+
+两个值得记的点：
+
+1. `ignored_options=["language=zh-CN"]` 是**正确行为**：UI 给所有类型统一发 language，
+   而 mindmap 的 spec 声明 `language: False`。回执如实点名丢弃项，不是 bug。
+2. 中途 `Could not retrieve notebook sources` 是凭据过期（距上次刷新约 2 小时），
+   用 CDP 18800 重 extraction 38 cookies 后立刻成功。与 N216 同族——
+   **长链路先刷新登录态，再看产品结论**。
+
+边界：本次是从 popup 发出的**同一请求体**经进程内 TestClient 打到后端，
+不是浏览器点击到 popup 看到产物那一段的完整实录（沙箱内 uvicorn 的 localhost
+响应被 socket 层拦截，浏览器点不到）。所以措辞是「UI 生成链路的核心已真机验证」，
+不是「UI 全链路已验证」。浏览器点击那一段仍受环境限制，不冒充跑过。

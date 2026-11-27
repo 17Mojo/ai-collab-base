@@ -420,6 +420,12 @@
         <label><input type="checkbox" id="studio-audio" data-testid="studio-audio" /> Audio 播客</label>
         <label><input type="checkbox" id="studio-video" data-testid="studio-video" /> Video 视频</label>
         <label><input type="checkbox" id="studio-slides" data-testid="studio-slides" /> Slides 幻灯片</label>
+        <!-- N212：后端支持 7 种，此前 UI 只有 3 个 checkbox，另外 4 种全链路不可达。
+             与 local-backend/app/api/notebooklm.py 的 valid_types 保持一致。 -->
+        <label><input type="checkbox" id="studio-infographic" data-testid="studio-infographic" /> Infographic 信息图</label>
+        <label><input type="checkbox" id="studio-mindmap" data-testid="studio-mindmap" /> Mindmap 思维导图</label>
+        <label><input type="checkbox" id="studio-flashcards" data-testid="studio-flashcards" /> Flashcards 闪卡</label>
+        <label><input type="checkbox" id="studio-briefing" data-testid="studio-briefing" /> Briefing 简报</label>
       </div>
       <!-- N177：同理。Studio 也是往外发东西，也得先说清发到哪。 -->
       <p class="action-hint" id="studio-site-hint" data-testid="studio-site-hint">会把主题发到<b>当前标签页</b>的 AI 站点，请先在那个页面上打开。</p>

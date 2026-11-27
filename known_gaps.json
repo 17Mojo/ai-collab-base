@@ -4262,19 +4262,21 @@
     {
       "id": "N212",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-26",
       "title": "7 种产物类型里 4 种（infographic / mindmap / flashcards / briefing）在 UI 与全链路都没有入口",
       "reader": "想生成思维导图、闪卡、信息图或简报的用户 —— UI 上只有 Audio / Video / Slides 三个勾选框，这四种完全点不到；以及以为「后端支持 7 种就等于能用 7 种」的人。",
       "where": [
-        "chrome-extension/public/popup.html:420-422 只有 studio-audio / studio-video / studio-slides 三个 checkbox",
-        "chrome-extension/public/popup.js:1382-1388 getSelectedStudioTypes 只读这三个",
-        "chrome-extension/src/background/service-worker.js:429 generateArtifact 的唯一调用方，contentTypes 来自上面那个函数",
-        "local-backend/app/api/notebooklm.py:239 后端 valid_types 是 7 种"
+        "chrome-extension/public/popup.html:419-431 7 个 studio checkbox（原 3 个）",
+        "chrome-extension/public/popup.js:1317-1326 7 个常量；:1386-1395 getSelectedStudioTypes 读 7 种；:1553-1557 7 个 change 监听",
+        "tests/integration/test_studio_integration.py:118-128 UI 断言从 3 种扩到 7 种",
+        "chrome-extension/tests/studio-types-coverage.test.mjs:31-88 3 条入口回归（逐个/全勾/漏接监听反向对照）",
+        "collaboration/results/RESULT-STUDIO-FULL-TEST-2026-11-26.md:414-451 §11.9 UI 入口与真机生成链路"
       ],
       "impact": "后端能力有一半以上用户碰不到。而 live 测试此前也只覆盖 audio，所以「7 种都能用」从未被任何一层验证过。",
       "detail": "2026-11-26 核对：`generateArtifact` 的唯一调用方是 service-worker 对 `GENERATE_STUDIO_ARTIFACTS` 的处理，\n而该消息的 `contentTypes` 只可能来自 `getSelectedStudioTypes()`（三个 checkbox）。\n也就是说 Pack 与 UI 都没有第二条入口 ⇒ 这 4 种**全链路不可达**。\n\n配套缺口：`tests/integration/test_studio_integration.py` 的 live 用例此前硬编码 `content_type=\"audio\"`，\n本次已参数化为 7 种（默认仍只跑 audio，`STUDIO_TEST_TYPES=all` 全跑），至少让真机信号可以覆盖到。",
-      "fix": "按优先级补 UI 入口：mindmap / flashcards 产物轻、等待短，先上；infographic / briefing 各自有专属参数（orientation / format）需配控件。补之前先修 N209/N210 两个参数前置条件。"
+      "fix": "按优先级补 UI 入口：mindmap / flashcards 产物轻、等待短，先上；infographic / briefing 各自有专属参数（orientation / format）需配控件。补之前先修 N209/N210 两个参数前置条件。\n\n2026-11-27 已修：HTML 补 4 个 checkbox、popup.js 读全 7 种并接 change、集成断言扩到 7 种。新增 JS 3 条回归，变异 3 红 / 还原 3 绿；重建 dist 后 JS 1325 pass、7 条 gate:* 全 PASS。UI 生成链路核心真机验证：mindmap 从 popup 请求体 → 真提交 → completed → 下载 5990B JSON（id=15b35e0d…）。",
+      "closed_at": "2026-11-27"
     },
     {
       "id": "N213",
