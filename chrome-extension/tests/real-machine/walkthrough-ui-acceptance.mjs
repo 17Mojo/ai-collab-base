@@ -742,3 +742,19 @@ for (const f of findings) {
   console.log(`     实际：${typeof f.actual === "string" ? f.actual : JSON.stringify(f.actual)}`);
   if (f.note) console.log(`     备注：${f.note}`);
 }
+
+/**
+ * 退出码：有 gap 就必须非 0。
+ *
+ * 2026-11-27 全量真机跑发现：本脚本此前**没有任何 process.exitCode**，
+ * E4b / Y9 两条 gap 明明白白打在输出里，进程照样返回 0 ——
+ * 只看退出码的调用方（跑全量的脚本、CI）会把这一轮当成「验收通过」。
+ * 报告里有红、退出码是绿，是比不跑更坏的一种状态。
+ *
+ * 约定与其它门禁一致：0 = 全绿（warn 不拦，它是「值得看一眼」）；
+ * 1 = 有 gap；2 = 脚本自己崩了（由 unhandledRejection 自然带出）。
+ */
+if (summary.gap > 0) {
+  console.log(`\n[退出码] gap ${summary.gap} 条 ⇒ 1（有红不许报绿）`);
+  process.exitCode = 1;
+}
