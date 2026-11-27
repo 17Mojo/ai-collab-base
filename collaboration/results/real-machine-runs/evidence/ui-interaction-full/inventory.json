@@ -1,10 +1,30 @@
 {
- "at": "2026-11-27T10:27:15.542Z",
+ "at": "2026-11-27T15:08:19.726Z",
  "states": 20,
- "totalElements": 355,
- "uniqueSelectors": 122,
+ "totalElements": 388,
+ "uniqueSelectors": 131,
  "inventory": {
   "popup/初始": [
+   {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": 16,
+     "w": 71,
+     "h": 38
+    }
+   },
    {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
@@ -19,8 +39,8 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
-     "y": 75,
+     "x": 153,
+     "y": 87,
      "w": 55,
      "h": 28
     }
@@ -33,15 +53,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
-     "y": 75,
-     "w": 92,
+     "x": 216,
+     "y": 87,
+     "w": 88,
      "h": 28
     }
    },
@@ -60,7 +80,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": 112,
+     "y": 124,
      "w": 286,
      "h": 82
     }
@@ -80,7 +100,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 220,
+     "y": 232,
      "w": 262,
      "h": 28
     }
@@ -100,7 +120,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 294,
+     "y": 306,
      "w": 262,
      "h": 28
     }
@@ -120,13 +140,33 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": 111,
+     "y": 123,
      "w": 288,
      "h": 84
     }
    }
   ],
   "popup/已选Pack": [
+   {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": 16,
+     "w": 71,
+     "h": 38
+    }
+   },
    {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
@@ -141,8 +181,8 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
-     "y": 75,
+     "x": 153,
+     "y": 87,
      "w": 55,
      "h": 28
     }
@@ -155,15 +195,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
-     "y": 75,
-     "w": 92,
+     "x": 216,
+     "y": 87,
+     "w": 88,
      "h": 28
     }
    },
@@ -182,7 +222,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": 112,
+     "y": 124,
      "w": 286,
      "h": 82
     }
@@ -202,7 +242,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 277,
+     "y": 289,
      "w": 262,
      "h": 36
     }
@@ -222,7 +262,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 346,
+     "y": 358,
      "w": 262,
      "h": 36
     }
@@ -242,7 +282,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 416,
+     "y": 428,
      "w": 262,
      "h": 36
     }
@@ -262,7 +302,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 485,
+     "y": 497,
      "w": 262,
      "h": 36
     }
@@ -282,7 +322,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 591,
+     "y": 603,
      "w": 262,
      "h": 38
     }
@@ -302,7 +342,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 667,
+     "y": 679,
      "w": 262,
      "h": 28
     }
@@ -322,7 +362,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 741,
+     "y": 753,
      "w": 262,
      "h": 28
     }
@@ -342,13 +382,33 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": 111,
+     "y": 123,
      "w": 288,
      "h": 84
     }
    }
   ],
   "popup/多平台展开": [
+   {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": 16,
+     "w": 71,
+     "h": 38
+    }
+   },
    {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
@@ -363,8 +423,8 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
-     "y": 75,
+     "x": 153,
+     "y": 87,
      "w": 55,
      "h": 28
     }
@@ -377,15 +437,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
-     "y": 75,
-     "w": 92,
+     "x": 216,
+     "y": 87,
+     "w": 88,
      "h": 28
     }
    },
@@ -404,7 +464,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": 112,
+     "y": 124,
      "w": 286,
      "h": 82
     }
@@ -424,7 +484,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 220,
+     "y": 232,
      "w": 262,
      "h": 28
     }
@@ -444,7 +504,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 264,
+     "y": 276,
      "w": 13,
      "h": 13
     }
@@ -464,7 +524,7 @@
     "value": "",
     "rect": {
      "x": 241,
-     "y": 256,
+     "y": 268,
      "w": 50,
      "h": 28
     }
@@ -484,7 +544,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 300,
+     "y": 312,
      "w": 13,
      "h": 13
     }
@@ -504,7 +564,7 @@
     "value": "",
     "rect": {
      "x": 241,
-     "y": 292,
+     "y": 304,
      "w": 50,
      "h": 28
     }
@@ -524,7 +584,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 336,
+     "y": 348,
      "w": 13,
      "h": 13
     }
@@ -544,7 +604,7 @@
     "value": "",
     "rect": {
      "x": 241,
-     "y": 328,
+     "y": 340,
      "w": 50,
      "h": 28
     }
@@ -564,7 +624,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 372,
+     "y": 384,
      "w": 13,
      "h": 13
     }
@@ -584,9 +644,29 @@
     "value": "",
     "rect": {
      "x": 241,
-     "y": 364,
+     "y": 376,
      "w": 50,
      "h": 28
+    }
+   },
+   {
+    "sel": "#soulProfileSelect",
+    "inClosedDetails": false,
+    "clickSel": "#soulProfileSelect",
+    "tag": "select",
+    "type": "",
+    "id": "soulProfileSelect",
+    "testid": "soul-profile",
+    "label": "共创使用的风格",
+    "text": "董宇辉风格 罗永浩风格 刀姐风格 温和",
+    "disabled": false,
+    "checked": null,
+    "value": "dongyuhui",
+    "rect": {
+     "x": 29,
+     "y": 412,
+     "w": 90,
+     "h": 36
     }
    },
    {
@@ -603,9 +683,9 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 29,
-     "y": 400,
-     "w": 262,
+     "x": 127,
+     "y": 412,
+     "w": 164,
      "h": 36
     }
    },
@@ -624,7 +704,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 444,
+     "y": 456,
      "w": 262,
      "h": 38
     }
@@ -644,7 +724,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 598,
+     "y": 610,
      "w": 262,
      "h": 28
     }
@@ -664,13 +744,33 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": 111,
+     "y": 123,
      "w": 288,
      "h": 84
     }
    }
   ],
   "popup/Studio展开": [
+   {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": 16,
+     "w": 71,
+     "h": 38
+    }
+   },
    {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
@@ -685,8 +785,8 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
-     "y": 75,
+     "x": 153,
+     "y": 87,
      "w": 55,
      "h": 28
     }
@@ -699,15 +799,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
-     "y": 75,
-     "w": 92,
+     "x": 216,
+     "y": 87,
+     "w": 88,
      "h": 28
     }
    },
@@ -726,7 +826,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": 112,
+     "y": 124,
      "w": 286,
      "h": 82
     }
@@ -746,7 +846,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 220,
+     "y": 232,
      "w": 262,
      "h": 28
     }
@@ -766,7 +866,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 294,
+     "y": 306,
      "w": 262,
      "h": 28
     }
@@ -786,7 +886,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 332,
+     "y": 344,
      "w": 13,
      "h": 13
     }
@@ -806,7 +906,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 359,
+     "y": 371,
      "w": 13,
      "h": 13
     }
@@ -826,7 +926,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 387,
+     "y": 399,
      "w": 13,
      "h": 13
     }
@@ -846,7 +946,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 414,
+     "y": 426,
      "w": 13,
      "h": 13
     }
@@ -866,7 +966,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 442,
+     "y": 454,
      "w": 13,
      "h": 13
     }
@@ -886,7 +986,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 469,
+     "y": 481,
      "w": 13,
      "h": 13
     }
@@ -906,7 +1006,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 497,
+     "y": 509,
      "w": 13,
      "h": 13
     }
@@ -926,7 +1026,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 629,
+     "y": 641,
      "w": 262,
      "h": 36
     }
@@ -946,7 +1046,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 673,
+     "y": 685,
      "w": 262,
      "h": 38
     }
@@ -966,7 +1066,7 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": 111,
+     "y": 123,
      "w": 288,
      "h": 84
     }
@@ -974,6 +1074,26 @@
   ],
   "popup/Studio已勾选": [
    {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": 16,
+     "w": 71,
+     "h": 38
+    }
+   },
+   {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
     "clickSel": "#refreshBtn",
@@ -987,8 +1107,8 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
-     "y": 75,
+     "x": 153,
+     "y": 87,
      "w": 55,
      "h": 28
     }
@@ -1001,15 +1121,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
-     "y": 75,
-     "w": 92,
+     "x": 216,
+     "y": 87,
+     "w": 88,
      "h": 28
     }
    },
@@ -1028,7 +1148,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": 112,
+     "y": 124,
      "w": 286,
      "h": 82
     }
@@ -1048,7 +1168,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 220,
+     "y": 232,
      "w": 262,
      "h": 28
     }
@@ -1068,7 +1188,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 294,
+     "y": 306,
      "w": 262,
      "h": 28
     }
@@ -1088,7 +1208,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 332,
+     "y": 344,
      "w": 13,
      "h": 13
     }
@@ -1108,7 +1228,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 359,
+     "y": 371,
      "w": 13,
      "h": 13
     }
@@ -1128,7 +1248,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 387,
+     "y": 399,
      "w": 13,
      "h": 13
     }
@@ -1148,7 +1268,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 414,
+     "y": 426,
      "w": 13,
      "h": 13
     }
@@ -1168,7 +1288,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 442,
+     "y": 454,
      "w": 13,
      "h": 13
     }
@@ -1188,7 +1308,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 469,
+     "y": 481,
      "w": 13,
      "h": 13
     }
@@ -1208,7 +1328,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 497,
+     "y": 509,
      "w": 13,
      "h": 13
     }
@@ -1228,7 +1348,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 629,
+     "y": 641,
      "w": 262,
      "h": 36
     }
@@ -1248,7 +1368,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 673,
+     "y": 685,
      "w": 262,
      "h": 38
     }
@@ -1268,13 +1388,33 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": 111,
+     "y": 123,
      "w": 288,
      "h": 84
     }
    }
   ],
   "popup/Studio有产物": [
+   {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": 16,
+     "w": 71,
+     "h": 38
+    }
+   },
    {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
@@ -1289,8 +1429,8 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
-     "y": 75,
+     "x": 153,
+     "y": 87,
      "w": 55,
      "h": 28
     }
@@ -1303,15 +1443,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
-     "y": 75,
-     "w": 92,
+     "x": 216,
+     "y": 87,
+     "w": 88,
      "h": 28
     }
    },
@@ -1330,7 +1470,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": 112,
+     "y": 124,
      "w": 286,
      "h": 82
     }
@@ -1350,7 +1490,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 220,
+     "y": 232,
      "w": 262,
      "h": 28
     }
@@ -1370,7 +1510,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 294,
+     "y": 306,
      "w": 262,
      "h": 28
     }
@@ -1390,7 +1530,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 332,
+     "y": 344,
      "w": 13,
      "h": 13
     }
@@ -1410,7 +1550,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 359,
+     "y": 371,
      "w": 13,
      "h": 13
     }
@@ -1430,7 +1570,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 387,
+     "y": 399,
      "w": 13,
      "h": 13
     }
@@ -1450,7 +1590,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 414,
+     "y": 426,
      "w": 13,
      "h": 13
     }
@@ -1470,7 +1610,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 442,
+     "y": 454,
      "w": 13,
      "h": 13
     }
@@ -1490,7 +1630,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 469,
+     "y": 481,
      "w": 13,
      "h": 13
     }
@@ -1510,7 +1650,7 @@
     "value": "on",
     "rect": {
      "x": 29,
-     "y": 497,
+     "y": 509,
      "w": 13,
      "h": 13
     }
@@ -1530,7 +1670,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 611,
+     "y": 623,
      "w": 262,
      "h": 36
     }
@@ -1550,7 +1690,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 655,
+     "y": 667,
      "w": 262,
      "h": 38
     }
@@ -1570,7 +1710,7 @@
     "value": null,
     "rect": {
      "x": 111,
-     "y": 707,
+     "y": 719,
      "w": 24,
      "h": 14
     }
@@ -1590,7 +1730,7 @@
     "value": null,
     "rect": {
      "x": 129,
-     "y": 734,
+     "y": 746,
      "w": 96,
      "h": 14
     }
@@ -1610,13 +1750,33 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": 111,
+     "y": 123,
      "w": 288,
      "h": 84
     }
    }
   ],
   "popup/已选Pack+双面板": [
+   {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": -201,
+     "w": 71,
+     "h": 38
+    }
+   },
    {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
@@ -1631,7 +1791,7 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
+     "x": 153,
      "y": -130,
      "w": 55,
      "h": 28
@@ -1645,15 +1805,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
+     "x": 216,
      "y": -130,
-     "w": 92,
+     "w": 88,
      "h": 28
     }
    },
@@ -1958,6 +2118,26 @@
     }
    },
    {
+    "sel": "#soulProfileSelect",
+    "inClosedDetails": false,
+    "clickSel": "#soulProfileSelect",
+    "tag": "select",
+    "type": "",
+    "id": "soulProfileSelect",
+    "testid": "soul-profile",
+    "label": "共创使用的风格",
+    "text": "董宇辉风格 罗永浩风格 刀姐风格 温和",
+    "disabled": false,
+    "checked": null,
+    "value": "dongyuhui",
+    "rect": {
+     "x": 29,
+     "y": 642,
+     "w": 90,
+     "h": 36
+    }
+   },
+   {
     "sel": "#multi-platform-topic",
     "inClosedDetails": false,
     "clickSel": "#multi-platform-topic",
@@ -1971,9 +2151,9 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 29,
+     "x": 127,
      "y": 642,
-     "w": 262,
+     "w": 164,
      "h": 36
     }
    },
@@ -2220,6 +2400,26 @@
   ],
   "popup/有产出": [
    {
+    "sel": "#openSettingsBtn",
+    "inClosedDetails": false,
+    "clickSel": "#openSettingsBtn",
+    "tag": "button",
+    "type": "",
+    "id": "openSettingsBtn",
+    "testid": "open-settings",
+    "label": "",
+    "text": "⚙ 设置",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 233,
+     "y": -228,
+     "w": 71,
+     "h": 38
+    }
+   },
+   {
     "sel": "#refreshBtn",
     "inClosedDetails": false,
     "clickSel": "#refreshBtn",
@@ -2233,7 +2433,7 @@
     "checked": null,
     "value": "",
     "rect": {
-     "x": 149,
+     "x": 153,
      "y": -157,
      "w": 55,
      "h": 28
@@ -2247,15 +2447,15 @@
     "type": "",
     "id": "openPackEditorBtn",
     "testid": "open-pack-editor",
-    "label": "",
-    "text": "📥 导入 / 管理",
+    "label": "管理 Pack（导入 / 导出 / 编辑）",
+    "text": "📦 管理 Pack",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 212,
+     "x": 216,
      "y": -157,
-     "w": 92,
+     "w": 88,
      "h": 28
     }
    },
@@ -2935,6 +3135,26 @@
     "checked": null,
     "value": "",
     "rect": {
+     "x": 299,
+     "y": 1059,
+     "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#importPackBtn",
+    "inClosedDetails": false,
+    "clickSel": "#importPackBtn",
+    "tag": "button",
+    "type": "",
+    "id": "importPackBtn",
+    "testid": "import-pack",
+    "label": "",
+    "text": "导入",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
      "x": 367,
      "y": 1059,
      "w": 60,
@@ -3002,6 +3222,86 @@
     }
    },
    {
+    "sel": "#copyOrchCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyOrchCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyOrchCmdBtn",
+    "testid": "adv-copy-orch",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 1609,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyResearchCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyResearchCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyResearchCmdBtn",
+    "testid": "adv-copy-research",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 1783,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyHooksCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyHooksCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyHooksCmdBtn",
+    "testid": "adv-copy-hooks",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 1941,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#advRefreshBtn",
+    "inClosedDetails": false,
+    "clickSel": "#advRefreshBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "advRefreshBtn",
+    "testid": "adv-refresh",
+    "label": "",
+    "text": "↻ 重新检测",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 326,
+     "y": 2031,
+     "w": 100,
+     "h": 38
+    }
+   },
+   {
     "sel": "#save-btn",
     "inClosedDetails": false,
     "clickSel": "#save-btn",
@@ -3016,7 +3316,7 @@
     "value": "",
     "rect": {
      "x": 3,
-     "y": 1502,
+     "y": 2105,
      "w": 440,
      "h": 38
     }
@@ -3038,7 +3338,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -530,
+     "y": -785,
      "w": 60,
      "h": 21
     }
@@ -3058,7 +3358,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -484,
+     "y": -739,
      "w": 58,
      "h": 21
     }
@@ -3078,7 +3378,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -438,
+     "y": -693,
      "w": 45,
      "h": 21
     }
@@ -3098,7 +3398,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -392,
+     "y": -647,
      "w": 98,
      "h": 21
     }
@@ -3118,7 +3418,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -346,
+     "y": -601,
      "w": 84,
      "h": 21
     }
@@ -3138,7 +3438,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -300,
+     "y": -555,
      "w": 116,
      "h": 21
     }
@@ -3158,7 +3458,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -254,
+     "y": -509,
      "w": 71,
      "h": 21
     }
@@ -3178,7 +3478,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -208,
+     "y": -463,
      "w": 56,
      "h": 21
     }
@@ -3198,7 +3498,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -162,
+     "y": -417,
      "w": 56,
      "h": 21
     }
@@ -3218,7 +3518,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -116,
+     "y": -371,
      "w": 66,
      "h": 21
     }
@@ -3238,7 +3538,7 @@
     "value": "60",
     "rect": {
      "x": 351,
-     "y": 29,
+     "y": -226,
      "w": 76,
      "h": 36
     }
@@ -3258,7 +3558,7 @@
     "value": "3",
     "rect": {
      "x": 351,
-     "y": 90,
+     "y": -165,
      "w": 76,
      "h": 36
     }
@@ -3278,7 +3578,7 @@
     "value": "1000",
     "rect": {
      "x": 351,
-     "y": 151,
+     "y": -104,
      "w": 76,
      "h": 36
     }
@@ -3298,7 +3598,7 @@
     "value": "",
     "rect": {
      "x": 367,
-     "y": 265,
+     "y": 10,
      "w": 60,
      "h": 38
     }
@@ -3317,8 +3617,28 @@
     "checked": null,
     "value": "",
     "rect": {
+     "x": 299,
+     "y": 154,
+     "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#importPackBtn",
+    "inClosedDetails": false,
+    "clickSel": "#importPackBtn",
+    "tag": "button",
+    "type": "",
+    "id": "importPackBtn",
+    "testid": "import-pack",
+    "label": "",
+    "text": "导入",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
      "x": 367,
-     "y": 409,
+     "y": 154,
      "w": 60,
      "h": 38
     }
@@ -3338,7 +3658,7 @@
     "value": "",
     "rect": {
      "x": 354,
-     "y": 600,
+     "y": 345,
      "w": 60,
      "h": 38
     }
@@ -3358,7 +3678,7 @@
     "value": "",
     "rect": {
      "x": 19,
-     "y": 725,
+     "y": 470,
      "w": 86,
      "h": 38
     }
@@ -3378,7 +3698,7 @@
     "value": "",
     "rect": {
      "x": 113,
-     "y": 725,
+     "y": 470,
      "w": 114,
      "h": 38
     }
@@ -3398,8 +3718,88 @@
     "value": "",
     "rect": {
      "x": 234,
-     "y": 725,
+     "y": 470,
      "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyOrchCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyOrchCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyOrchCmdBtn",
+    "testid": "adv-copy-orch",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 723,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyResearchCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyResearchCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyResearchCmdBtn",
+    "testid": "adv-copy-research",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 898,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyHooksCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyHooksCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyHooksCmdBtn",
+    "testid": "adv-copy-hooks",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 1056,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#advRefreshBtn",
+    "inClosedDetails": false,
+    "clickSel": "#advRefreshBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "advRefreshBtn",
+    "testid": "adv-refresh",
+    "label": "",
+    "text": "↻ 重新检测",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 326,
+     "y": 1146,
+     "w": 100,
      "h": 38
     }
    },
@@ -3418,7 +3818,7 @@
     "value": "",
     "rect": {
      "x": 3,
-     "y": 871,
+     "y": 1220,
      "w": 440,
      "h": 38
     }
@@ -3440,7 +3840,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -599,
+     "y": -926,
      "w": 60,
      "h": 21
     }
@@ -3460,7 +3860,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -553,
+     "y": -880,
      "w": 58,
      "h": 21
     }
@@ -3480,7 +3880,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -507,
+     "y": -834,
      "w": 45,
      "h": 21
     }
@@ -3500,7 +3900,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -461,
+     "y": -788,
      "w": 98,
      "h": 21
     }
@@ -3520,7 +3920,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -415,
+     "y": -742,
      "w": 84,
      "h": 21
     }
@@ -3540,7 +3940,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -369,
+     "y": -696,
      "w": 116,
      "h": 21
     }
@@ -3560,7 +3960,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -323,
+     "y": -650,
      "w": 71,
      "h": 21
     }
@@ -3580,7 +3980,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -277,
+     "y": -604,
      "w": 56,
      "h": 21
     }
@@ -3600,7 +4000,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -231,
+     "y": -558,
      "w": 56,
      "h": 21
     }
@@ -3620,7 +4020,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": -185,
+     "y": -512,
      "w": 66,
      "h": 21
     }
@@ -3640,7 +4040,7 @@
     "value": "60",
     "rect": {
      "x": 351,
-     "y": -40,
+     "y": -367,
      "w": 76,
      "h": 36
     }
@@ -3660,7 +4060,7 @@
     "value": "3",
     "rect": {
      "x": 351,
-     "y": 21,
+     "y": -306,
      "w": 76,
      "h": 36
     }
@@ -3680,7 +4080,7 @@
     "value": "1000",
     "rect": {
      "x": 351,
-     "y": 82,
+     "y": -245,
      "w": 76,
      "h": 36
     }
@@ -3700,7 +4100,7 @@
     "value": "",
     "rect": {
      "x": 367,
-     "y": 196,
+     "y": -131,
      "w": 60,
      "h": 38
     }
@@ -3719,8 +4119,28 @@
     "checked": null,
     "value": "",
     "rect": {
+     "x": 299,
+     "y": 12,
+     "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#importPackBtn",
+    "inClosedDetails": false,
+    "clickSel": "#importPackBtn",
+    "tag": "button",
+    "type": "",
+    "id": "importPackBtn",
+    "testid": "import-pack",
+    "label": "",
+    "text": "导入",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
      "x": 367,
-     "y": 339,
+     "y": 12,
      "w": 60,
      "h": 38
     }
@@ -3740,7 +4160,7 @@
     "value": "",
     "rect": {
      "x": 354,
-     "y": 511,
+     "y": 184,
      "w": 60,
      "h": 38
     }
@@ -3760,7 +4180,7 @@
     "value": "",
     "rect": {
      "x": 19,
-     "y": 636,
+     "y": 309,
      "w": 86,
      "h": 38
     }
@@ -3780,7 +4200,7 @@
     "value": "",
     "rect": {
      "x": 113,
-     "y": 636,
+     "y": 309,
      "w": 112,
      "h": 38
     }
@@ -3800,7 +4220,7 @@
     "value": "",
     "rect": {
      "x": 19,
-     "y": 778,
+     "y": 451,
      "w": 112,
      "h": 38
     }
@@ -3820,8 +4240,88 @@
     "value": "",
     "rect": {
      "x": 139,
-     "y": 778,
+     "y": 451,
      "w": 60,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyOrchCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyOrchCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyOrchCmdBtn",
+    "testid": "adv-copy-orch",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 632,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyResearchCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyResearchCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyResearchCmdBtn",
+    "testid": "adv-copy-research",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 806,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#copyHooksCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyHooksCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyHooksCmdBtn",
+    "testid": "adv-copy-hooks",
+    "label": "",
+    "text": "📋 复制",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 337,
+     "y": 964,
+     "w": 77,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#advRefreshBtn",
+    "inClosedDetails": false,
+    "clickSel": "#advRefreshBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "advRefreshBtn",
+    "testid": "adv-refresh",
+    "label": "",
+    "text": "↻ 重新检测",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 326,
+     "y": 1054,
+     "w": 100,
      "h": 38
     }
    },
@@ -3840,7 +4340,7 @@
     "value": "",
     "rect": {
      "x": 3,
-     "y": 852,
+     "y": 1128,
      "w": 440,
      "h": 38
     }
@@ -3856,14 +4356,14 @@
     "id": "backBtn",
     "testid": "",
     "label": "",
-    "text": "← 返回",
+    "text": "← 返回设置",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 369,
+     "x": 343,
      "y": 16,
-     "w": 75,
+     "w": 101,
      "h": 38
     }
    },
@@ -4038,14 +4538,54 @@
     "id": "backBtn",
     "testid": "",
     "label": "",
-    "text": "← 返回",
+    "text": "← 返回设置",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 354,
+     "x": 328,
      "y": 16,
-     "w": 75,
+     "w": 101,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#compatTarget",
+    "inClosedDetails": false,
+    "clickSel": "#compatTarget",
+    "tag": "input",
+    "type": "text",
+    "id": "compatTarget",
+    "testid": "",
+    "label": "目标版本",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "2.0.0",
+    "rect": {
+     "x": 157,
+     "y": 129,
+     "w": 88,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#copyCompatCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyCompatCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyCompatCmdBtn",
+    "testid": "copy-compat-cmd",
+    "label": "",
+    "text": "📋 复制兼容性检查命令",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 173,
+     "w": 168,
      "h": 38
     }
    },
@@ -4064,7 +4604,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 142,
+     "y": 254,
      "w": 413,
      "h": 36
     }
@@ -4084,7 +4624,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 212,
+     "y": 324,
      "w": 413,
      "h": 36
     }
@@ -4104,7 +4644,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 282,
+     "y": 394,
      "w": 413,
      "h": 71
     }
@@ -4124,7 +4664,7 @@
     "value": "custom",
     "rect": {
      "x": 16,
-     "y": 391,
+     "y": 503,
      "w": 413,
      "h": 36
     }
@@ -4144,15 +4684,15 @@
     "value": "",
     "rect": {
      "x": 331,
-     "y": 461,
+     "y": 573,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4164,15 +4704,15 @@
     "value": "step1",
     "rect": {
      "x": 28,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4184,15 +4724,15 @@
     "value": "AI 查询",
     "rect": {
      "x": 227,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4204,15 +4744,15 @@
     "value": "analysis",
     "rect": {
      "x": 28,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4224,15 +4764,15 @@
     "value": "",
     "rect": {
      "x": 227,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -4244,15 +4784,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 652,
+     "y": 764,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4264,15 +4804,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4284,15 +4824,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -4304,7 +4844,7 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 726,
+     "y": 838,
      "w": 66,
      "h": 32
     }
@@ -4324,7 +4864,7 @@
     "value": "on",
     "rect": {
      "x": 16,
-     "y": 783,
+     "y": 895,
      "w": 13,
      "h": 13
     }
@@ -4344,7 +4884,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 838,
+     "y": 950,
      "w": 60,
      "h": 38
     }
@@ -4364,7 +4904,7 @@
     "value": "",
     "rect": {
      "x": 84,
-     "y": 838,
+     "y": 950,
      "w": 60,
      "h": 38
     }
@@ -4384,7 +4924,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 938,
+     "y": 1050,
      "w": 103,
      "h": 38
     }
@@ -4404,7 +4944,7 @@
     "value": "",
     "rect": {
      "x": 140,
-     "y": 938,
+     "y": 1050,
      "w": 103,
      "h": 38
     }
@@ -4424,7 +4964,7 @@
     "value": "",
     "rect": {
      "x": 250,
-     "y": 938,
+     "y": 1050,
      "w": 109,
      "h": 38
     }
@@ -4440,14 +4980,54 @@
     "id": "backBtn",
     "testid": "",
     "label": "",
-    "text": "← 返回",
+    "text": "← 返回设置",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 354,
+     "x": 328,
      "y": 16,
-     "w": 75,
+     "w": 101,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#compatTarget",
+    "inClosedDetails": false,
+    "clickSel": "#compatTarget",
+    "tag": "input",
+    "type": "text",
+    "id": "compatTarget",
+    "testid": "",
+    "label": "目标版本",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "2.0.0",
+    "rect": {
+     "x": 157,
+     "y": 129,
+     "w": 88,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#copyCompatCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyCompatCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyCompatCmdBtn",
+    "testid": "copy-compat-cmd",
+    "label": "",
+    "text": "📋 复制兼容性检查命令",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 173,
+     "w": 168,
      "h": 38
     }
    },
@@ -4466,7 +5046,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 16,
-     "y": 142,
+     "y": 254,
      "w": 413,
      "h": 36
     }
@@ -4486,7 +5066,7 @@
     "value": "AI协作系统介绍文案生成器",
     "rect": {
      "x": 16,
-     "y": 212,
+     "y": 324,
      "w": 413,
      "h": 36
     }
@@ -4506,7 +5086,7 @@
     "value": "生成AI协作系统的介绍文案，支持多种风格和平台",
     "rect": {
      "x": 16,
-     "y": 282,
+     "y": 394,
      "w": 413,
      "h": 71
     }
@@ -4526,7 +5106,7 @@
     "value": "creative",
     "rect": {
      "x": 16,
-     "y": 391,
+     "y": 503,
      "w": 413,
      "h": 36
     }
@@ -4546,15 +5126,15 @@
     "value": "",
     "rect": {
      "x": 331,
-     "y": 461,
+     "y": 573,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4566,15 +5146,15 @@
     "value": "step_1_collect",
     "rect": {
      "x": 28,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4586,15 +5166,15 @@
     "value": "收集用户输入",
     "rect": {
      "x": 227,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4606,15 +5186,15 @@
     "value": "local",
     "rect": {
      "x": 28,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4626,15 +5206,15 @@
     "value": "collected_inputs",
     "rect": {
      "x": 227,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -4646,15 +5226,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 652,
+     "y": 764,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4666,15 +5246,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4686,15 +5266,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -4706,15 +5286,15 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 726,
+     "y": 838,
      "w": 66,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4726,15 +5306,15 @@
     "value": "step_2_analyze",
     "rect": {
      "x": 28,
-     "y": 827,
+     "y": 939,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4746,15 +5326,15 @@
     "value": "分析内容特征",
     "rect": {
      "x": 227,
-     "y": 827,
+     "y": 939,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4766,15 +5346,15 @@
     "value": "analysis",
     "rect": {
      "x": 28,
-     "y": 867,
+     "y": 979,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4786,15 +5366,15 @@
     "value": "analysis_result",
     "rect": {
      "x": 227,
-     "y": 867,
+     "y": 979,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -4806,15 +5386,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 923,
+     "y": 1035,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4826,15 +5406,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 997,
+     "y": 1109,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4846,15 +5426,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 997,
+     "y": 1109,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -4866,15 +5446,15 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 997,
+     "y": 1109,
      "w": 66,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4886,15 +5466,15 @@
     "value": "step_3_generate",
     "rect": {
      "x": 28,
-     "y": 1098,
+     "y": 1210,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4906,15 +5486,15 @@
     "value": "生成介绍文案",
     "rect": {
      "x": 227,
-     "y": 1098,
+     "y": 1210,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4926,15 +5506,15 @@
     "value": "generation",
     "rect": {
      "x": 28,
-     "y": 1138,
+     "y": 1250,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -4946,15 +5526,15 @@
     "value": "intro_copy",
     "rect": {
      "x": 227,
-     "y": 1138,
+     "y": 1250,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -4966,15 +5546,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 1194,
+     "y": 1306,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -4986,15 +5566,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 1268,
+     "y": 1380,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5006,15 +5586,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 1268,
+     "y": 1380,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -5026,15 +5606,15 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 1268,
+     "y": 1380,
      "w": 66,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5046,15 +5626,15 @@
     "value": "step_4_validate",
     "rect": {
      "x": 28,
-     "y": 1369,
+     "y": 1481,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5066,15 +5646,15 @@
     "value": "验证文案质量",
     "rect": {
      "x": 227,
-     "y": 1369,
+     "y": 1481,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5086,15 +5666,15 @@
     "value": "validation",
     "rect": {
      "x": 28,
-     "y": 1409,
+     "y": 1521,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5106,15 +5686,15 @@
     "value": "validation_result",
     "rect": {
      "x": 227,
-     "y": 1409,
+     "y": 1521,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -5126,15 +5706,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 1465,
+     "y": 1577,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5146,15 +5726,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 1539,
+     "y": 1651,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5166,15 +5746,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 1539,
+     "y": 1651,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -5186,7 +5766,7 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 1539,
+     "y": 1651,
      "w": 66,
      "h": 32
     }
@@ -5206,7 +5786,7 @@
     "value": "on",
     "rect": {
      "x": 16,
-     "y": 1596,
+     "y": 1708,
      "w": 13,
      "h": 13
     }
@@ -5226,7 +5806,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 1651,
+     "y": 1763,
      "w": 60,
      "h": 38
     }
@@ -5246,7 +5826,7 @@
     "value": "",
     "rect": {
      "x": 84,
-     "y": 1651,
+     "y": 1763,
      "w": 60,
      "h": 38
     }
@@ -5266,7 +5846,7 @@
     "value": "",
     "rect": {
      "x": 152,
-     "y": 1651,
+     "y": 1763,
      "w": 60,
      "h": 38
     }
@@ -5286,7 +5866,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 1751,
+     "y": 1863,
      "w": 103,
      "h": 38
     }
@@ -5306,7 +5886,7 @@
     "value": "",
     "rect": {
      "x": 140,
-     "y": 1751,
+     "y": 1863,
      "w": 103,
      "h": 38
     }
@@ -5326,7 +5906,7 @@
     "value": "",
     "rect": {
      "x": 250,
-     "y": 1751,
+     "y": 1863,
      "w": 109,
      "h": 38
     }
@@ -5342,14 +5922,54 @@
     "id": "backBtn",
     "testid": "",
     "label": "",
-    "text": "← 返回",
+    "text": "← 返回设置",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 354,
+     "x": 328,
      "y": 16,
-     "w": 75,
+     "w": 101,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#compatTarget",
+    "inClosedDetails": false,
+    "clickSel": "#compatTarget",
+    "tag": "input",
+    "type": "text",
+    "id": "compatTarget",
+    "testid": "",
+    "label": "目标版本",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "2.0.0",
+    "rect": {
+     "x": 157,
+     "y": 129,
+     "w": 88,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#copyCompatCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyCompatCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyCompatCmdBtn",
+    "testid": "copy-compat-cmd",
+    "label": "",
+    "text": "📋 复制兼容性检查命令",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 173,
+     "w": 168,
      "h": 38
     }
    },
@@ -5368,7 +5988,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 142,
+     "y": 254,
      "w": 413,
      "h": 36
     }
@@ -5388,7 +6008,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 212,
+     "y": 324,
      "w": 413,
      "h": 36
     }
@@ -5408,7 +6028,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 282,
+     "y": 394,
      "w": 413,
      "h": 71
     }
@@ -5428,7 +6048,7 @@
     "value": "custom",
     "rect": {
      "x": 16,
-     "y": 391,
+     "y": 503,
      "w": 413,
      "h": 36
     }
@@ -5448,15 +6068,15 @@
     "value": "",
     "rect": {
      "x": 331,
-     "y": 461,
+     "y": 573,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5468,15 +6088,15 @@
     "value": "step1",
     "rect": {
      "x": 28,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5488,15 +6108,15 @@
     "value": "AI 查询",
     "rect": {
      "x": 227,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5508,15 +6128,15 @@
     "value": "analysis",
     "rect": {
      "x": 28,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5528,15 +6148,15 @@
     "value": "",
     "rect": {
      "x": 227,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -5548,15 +6168,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 652,
+     "y": 764,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5568,15 +6188,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5588,15 +6208,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -5608,15 +6228,15 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 726,
+     "y": 838,
      "w": 66,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5628,15 +6248,15 @@
     "value": "step_2",
     "rect": {
      "x": 28,
-     "y": 827,
+     "y": 939,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5648,15 +6268,15 @@
     "value": "步骤 2",
     "rect": {
      "x": 227,
-     "y": 827,
+     "y": 939,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5668,15 +6288,15 @@
     "value": "analysis",
     "rect": {
      "x": 28,
-     "y": 867,
+     "y": 979,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -5688,15 +6308,15 @@
     "value": "",
     "rect": {
      "x": 227,
-     "y": 867,
+     "y": 979,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -5708,15 +6328,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 923,
+     "y": 1035,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5728,15 +6348,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 997,
+     "y": 1109,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -5748,15 +6368,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 997,
+     "y": 1109,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -5768,7 +6388,7 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 997,
+     "y": 1109,
      "w": 66,
      "h": 32
     }
@@ -5788,7 +6408,7 @@
     "value": "on",
     "rect": {
      "x": 16,
-     "y": 1054,
+     "y": 1166,
      "w": 13,
      "h": 13
     }
@@ -5808,7 +6428,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 1109,
+     "y": 1221,
      "w": 60,
      "h": 38
     }
@@ -5828,7 +6448,7 @@
     "value": "",
     "rect": {
      "x": 84,
-     "y": 1109,
+     "y": 1221,
      "w": 60,
      "h": 38
     }
@@ -5848,7 +6468,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 1209,
+     "y": 1321,
      "w": 103,
      "h": 38
     }
@@ -5868,7 +6488,7 @@
     "value": "",
     "rect": {
      "x": 140,
-     "y": 1209,
+     "y": 1321,
      "w": 103,
      "h": 38
     }
@@ -5888,7 +6508,7 @@
     "value": "",
     "rect": {
      "x": 250,
-     "y": 1209,
+     "y": 1321,
      "w": 109,
      "h": 38
     }
@@ -5904,14 +6524,54 @@
     "id": "backBtn",
     "testid": "",
     "label": "",
-    "text": "← 返回",
+    "text": "← 返回设置",
     "disabled": false,
     "checked": null,
     "value": "",
     "rect": {
-     "x": 354,
+     "x": 328,
      "y": 16,
-     "w": 75,
+     "w": 101,
+     "h": 38
+    }
+   },
+   {
+    "sel": "#compatTarget",
+    "inClosedDetails": false,
+    "clickSel": "#compatTarget",
+    "tag": "input",
+    "type": "text",
+    "id": "compatTarget",
+    "testid": "",
+    "label": "目标版本",
+    "text": "",
+    "disabled": false,
+    "checked": null,
+    "value": "2.0.0",
+    "rect": {
+     "x": 157,
+     "y": 129,
+     "w": 88,
+     "h": 36
+    }
+   },
+   {
+    "sel": "#copyCompatCmdBtn",
+    "inClosedDetails": false,
+    "clickSel": "#copyCompatCmdBtn",
+    "tag": "button",
+    "type": "button",
+    "id": "copyCompatCmdBtn",
+    "testid": "copy-compat-cmd",
+    "label": "",
+    "text": "📋 复制兼容性检查命令",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 29,
+     "y": 173,
+     "w": 168,
      "h": 38
     }
    },
@@ -5930,7 +6590,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 142,
+     "y": 254,
      "w": 413,
      "h": 36
     }
@@ -5950,7 +6610,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 212,
+     "y": 324,
      "w": 413,
      "h": 36
     }
@@ -5970,7 +6630,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 282,
+     "y": 394,
      "w": 413,
      "h": 71
     }
@@ -5990,7 +6650,7 @@
     "value": "custom",
     "rect": {
      "x": 16,
-     "y": 391,
+     "y": 503,
      "w": 413,
      "h": 36
     }
@@ -6010,15 +6670,15 @@
     "value": "",
     "rect": {
      "x": 331,
-     "y": 461,
+     "y": 573,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -6030,15 +6690,15 @@
     "value": "step1",
     "rect": {
      "x": 28,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(2)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -6050,15 +6710,15 @@
     "value": "AI 查询",
     "rect": {
      "x": 227,
-     "y": 556,
+     "y": 668,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > select:nth-child(3)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -6070,15 +6730,15 @@
     "value": "analysis",
     "rect": {
      "x": 28,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > input:nth-child(4)",
     "tag": "input",
     "type": "text",
     "id": "",
@@ -6090,15 +6750,15 @@
     "value": "",
     "rect": {
      "x": 227,
-     "y": 596,
+     "y": 708,
      "w": 191,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > button:nth-child(2)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -6110,15 +6770,15 @@
     "value": "",
     "rect": {
      "x": 307,
-     "y": 652,
+     "y": 764,
      "w": 98,
      "h": 38
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(1)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -6130,15 +6790,15 @@
     "value": "",
     "rect": {
      "x": 28,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > select:nth-child(2)",
     "tag": "select",
     "type": "",
     "id": "",
@@ -6150,15 +6810,15 @@
     "value": "",
     "rect": {
      "x": 186,
-     "y": 726,
+     "y": 838,
      "w": 150,
      "h": 32
     }
    },
    {
-    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "sel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(5) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(2) > form:nth-child(2) > div:nth-child(7) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(3)",
     "tag": "button",
     "type": "",
     "id": "",
@@ -6170,7 +6830,7 @@
     "value": "",
     "rect": {
      "x": 344,
-     "y": 726,
+     "y": 838,
      "w": 66,
      "h": 32
     }
@@ -6190,7 +6850,7 @@
     "value": "on",
     "rect": {
      "x": 16,
-     "y": 783,
+     "y": 895,
      "w": 13,
      "h": 13
     }
@@ -6210,7 +6870,7 @@
     "value": "{\n  \"steps\": [\n    {\n      \"id\": \"step1\"",
     "rect": {
      "x": 16,
-     "y": 804,
+     "y": 916,
      "w": 413,
      "h": 158
     }
@@ -6230,7 +6890,7 @@
     "value": "",
     "rect": {
      "x": 16,
-     "y": 1000,
+     "y": 1112,
      "w": 60,
      "h": 38
     }
@@ -6250,7 +6910,7 @@
     "value": "",
     "rect": {
      "x": 84,
-     "y": 1000,
+     "y": 1112,
      "w": 60,
      "h": 38
     }
@@ -6270,7 +6930,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 1100,
+     "y": 1212,
      "w": 103,
      "h": 38
     }
@@ -6290,7 +6950,7 @@
     "value": "",
     "rect": {
      "x": 140,
-     "y": 1100,
+     "y": 1212,
      "w": 103,
      "h": 38
     }
@@ -6310,7 +6970,7 @@
     "value": "",
     "rect": {
      "x": 250,
-     "y": 1100,
+     "y": 1212,
      "w": 109,
      "h": 38
     }

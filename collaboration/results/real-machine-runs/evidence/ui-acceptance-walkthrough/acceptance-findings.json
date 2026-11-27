@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-25T04:52:05.168Z",
+  "generatedAt": "2026-11-27T14:52:31.564Z",
   "total": 31,
   "ok": 31,
   "warn": 0,
-  "gap": 0,
+  "gap": 1,
   "findings": [
     {
       "id": "P1",
@@ -55,7 +55,7 @@
       "page": "popup",
       "action": "点刷新",
       "expected": "有可见反馈且列表重载",
-      "actual": "状态栏：「状态: 已刷新，已选 ai-collab-intro，你填的内容已保留」· 列表先=3 后=3",
+      "actual": "状态栏：「状态: 已刷新，已选 ai-collab-intro，你填的内容已保留 · 22:52:08」· 列表先=3 后=3",
       "verdict": "ok",
       "note": ""
     },
@@ -100,7 +100,7 @@
       "page": "popup",
       "action": "Studio 产物：未选类型",
       "expected": "按钮禁用，且用户能知道差什么",
-      "actual": "可见=true · 已选 0/3 · 禁用=true · title=请先勾选至少一种产物类型",
+      "actual": "可见=true · 已选 0/7 · 禁用=true · title=请先勾选至少一种产物类型",
       "verdict": "ok",
       "note": ""
     },
@@ -181,7 +181,7 @@
       "page": "pack-editor",
       "action": "新建后不填任何字段直接保存",
       "expected": "应用自己的状态栏给出可读的缺项清单，并标红对应字段",
-      "actual": "novalidate=true · 状态栏「验证失败:\n• Pack ID 不能为空\n• Pack 名称不能为空」· 标红字段 2 个（id=true 名称=true）",
+      "actual": "novalidate=true · 状态栏「验证失败（共 2 处需要修改）：\n• Pack ID 不能为空\n• Pack 名称不能为空」· 标红字段 2 个（id=true 名称=true）",
       "verdict": "ok",
       "note": ""
     },
@@ -199,7 +199,7 @@
       "page": "pack-editor",
       "action": "确认离开",
       "expected": "按文案承诺回到设置页（settings.html），而不是关掉窗口",
-      "actual": "按钮文案「← 返回」· 确认后落在=settings.html",
+      "actual": "按钮文案「← 返回设置」· 确认后落在=settings.html",
       "verdict": "ok",
       "note": ""
     },
@@ -208,7 +208,7 @@
       "page": "style-editor",
       "action": "首屏",
       "expected": "风格列表出现，预设与自定义可区分",
-      "actual": "卡片 4 项（预设 3）",
+      "actual": "卡片 2 项（预设 1）",
       "verdict": "ok",
       "note": ""
     },
@@ -253,7 +253,7 @@
       "page": "style-editor",
       "action": "改名后点取消",
       "expected": "改动被丢弃、编辑器关闭、列表保持原值",
-      "actual": "编辑器仍开=false · 含脏名字=false · 列表=[\"简洁\",\"温和\",\"验收临时风格-17935-改\"]",
+      "actual": "编辑器仍开=false · 含脏名字=false · 列表=[\"简洁\",\"温和\",\"验收临时风格-44285-改\"]",
       "verdict": "ok",
       "note": ""
     },
@@ -262,7 +262,7 @@
       "page": "style-editor",
       "action": "点删除后取消确认",
       "expected": "二次确认点名是哪一条；取消后条目仍在",
-      "actual": "确认框「确定删除风格 \"验收临时风格-17935-改\"？」· 取消后仍在=true",
+      "actual": "确认框「确定删除风格 \"验收临时风格-44285-改\"？」· 取消后仍在=true",
       "verdict": "ok",
       "note": ""
     },
