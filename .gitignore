@@ -82,6 +82,11 @@ tests/playwright/test-results/
 # 常驻浏览器运行态（pid / 日志）：只描述本机当前这一刻，不入库
 chrome-extension/.runtime/
 
+# 真机脚本的持久 profile（Chromium 用户数据目录，约 10MB 起）：
+# 里面是 cookie / cache / Local Storage，只属于本机这一次，绝不能进仓库。
+# 2026-11-27 新建 human-walkthrough.mjs 时实测漏进了 git status。
+chrome-extension/tests/real-machine/.runtime/
+
 # 构建中间产物：build.js 先落这里再合并进 dist/，每次 build 内容都变（含 sourcemap）。
 # 不忽略的话 `git add -A` 会把 180KB 打包物连同 map 一起带进提交。
 chrome-extension/.vite-tmp/
