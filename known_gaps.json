@@ -4483,6 +4483,30 @@
       "detail": "2026-11-27 补第四条判据时踩到两个坑，都值得记下来：\n\n① 第一条版本判「三层样式指纹有没有任何一位变化」，实现完直接跑，四页 0 违例 —— 看起来是「页面焦点样式很好」，实际是判据永远绿。原因：theme.css 的 :focus-visible 规则写了 outline-offset: 2px，而指纹把 outline 的 style/width/color/offset 四项平铺进去；某处把 outline 设成 none 之后 offset 仍在变，一个像素都没画，指纹却「变了」。\n\n② 更要紧的是「0 违例」本身不可信：一个永远返回 [] 的判据和一份真的没问题的页面，输出一模一样。所以必须先注入一个「焦点前后完全一样」的控件，抓到它才算尺子有效。注入之后立刻抓到了 ①，说明 ① 不是理论风险，是当场发生的假绿。\n\n③ focusLayers 最初无条件把 focusProxy 拉进来当第二层，而 focusProxy 的兜底是 nextElementSibling / previousElementSibling —— 对正常有尺寸的控件，这层等于「隔壁任意邻居」。邻居随便换点样式就能把「没有焦点环」掩盖成「有变化」。改为只在自身没有可见尺寸时才取代理。",
       "fix": "已完成：① 新增 no-focus-indicator 判据（三层指纹任一变化即视为有指示，不绑死 outline）；② outline 指纹条件化（画不出来就整段折叠成 none），消掉 outline-offset 假绿；③ focusLayers 只在自身无可见尺寸时才取代理，避免把无关邻居算成一层；④ Tab 后等 80ms 让过渡落地；⑤ 基线在 blur() 之后采（否则 pack-editor 打开表单时 focus 过的 #packName 基线自带焦点样式，整条判据恒为假绿）；⑥ 阳性对照从三条扩到四条，注入一个把 outline/box-shadow/边框/背景/文字色/下划线全钉死的按钮；⑦ tests/tab-order-coverage.test.mjs 从 8 条扩到 13 条，其中 5 条钉判据本身，并对这 5 条逐条做过注入验证（破坏被测性质 ⇒ 只红对应那一条）。",
       "verify_hint": "`npm run gate:tab-order` 应输出 10 个状态全绿、违例 0、阳性对照 4 条全被抓到；把 theme.css 里 :focus-visible 的 outline 删掉再跑，必须报出 no-focus-indicator（这是验收这条判据唯一可信的阳性证据）。"
+    },
+    {
+      "id": "N223",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "「屏幕阅读器朗读顺序」从未被任何门禁验过：X6 只看可 Tab 元素，正文错位无人看得见",
+      "reader": "以为 gate:ax 绿就等于「屏幕阅读器体验验过」的人；以及用 flex order / 绝对定位调过版面顺序、却只用手点过一遍的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs:607 —— orderComparable：哪些条目参与「内容顺序」比较（控件与播报区排除，口径与计数同源）",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs:655 —— orderFindings：X11 判据本体（历史最大 top 当基线，报一条后降到落点）",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs:712 —— 覆盖率守卫：拿不到坐标 > 50% 直接抛错，拒绝出报告",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs:741 —— attachRects：用 backendNodeId 换 DOM.getBoxModel（AX 树本身不带几何）",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs:923 —— orderSelfTest：注入「DOM 靠前 / 视觉靠后」的段落，抓不到就 exit 2",
+        "chrome-extension/tests/real-machine/ax-tree-audit.mjs:1104 —— 退出码：对照失败 = 2（审计坏了 ≠ 页面通过）",
+        "chrome-extension/tests/real-machine/ax-tree-audit.test.mjs:391 —— 正例：内容往回跳必须报",
+        "chrome-extension/tests/real-machine/ax-tree-audit.test.mjs:420 —— 反例：卡片右上角的删除/编辑不报（第一版误报的真实形状）",
+        "chrome-extension/tests/real-machine/ax-tree-audit.test.mjs:472 —— orderComparable 口径护栏"
+      ],
+      "impact": "视觉读者从上往下看、听读用户按 AX 树线性序听，两者一旦分叉，用户听到的「下面这段」其实是视觉上的「上面那段」。axe 只管静态属性，X6 只覆盖可聚焦元素 —— 页面正文（标题、说明、结果输出）的顺序此前没有任何门禁在看，改版面顺序的人只会用手点一遍确认「看着对」。",
+      "detail": "2026-11-27 补 X11 时踩到三步，都是「尺子先错」：\n\n① 第一版把控件也算进顺序比较，四页立刻报 5 条 —— 全部是误报。实测 pack-editor 卡片结构是 [勾选][h2 标题 top150][p 描述 175][span 徽标 219][删除 177][编辑 177]：右侧操作按钮在视觉上贴卡片右上角，top 比它下面的徽标还小 40px。朗读「标题→描述→徽标→删除→编辑」是「内容先于操作」的常规读法，不是缺陷。控件顺序该由 X6 负责，已分工。\n\n② 播报区同理：style-editor 的 toast 固定定位在页首、DOM 序最后，被判成「往回跳」。live region 的念读时机取决于内容变化，不取决于文档顺序，两套机制不能混判。\n\n③ 阳性对照第一版注入的是页头按钮（#openSettingsBtn 绝对定位到 top=600）—— 控件被排除之后它测不到任何东西，报告写「注入的错位没被抓到」。改成注入一个段落才成立。这条差点被误判成「判据坏了」。\n\n另外发现一处静默空洞：X11 最初只在 auditPage 里接，popup 的「选中态」那一轮没接，报告里显示 `序查 0 / 跳 0` 却仍算 PASS。已抽成 orderCheck 并加护栏钉住「两处都必须调用」。\n\n基线语义也改过一次：按「历史最大 top」比，一处错位会把后面整段连坐（阳性对照一次报 18 条）；改成「报完一条就把基线降到落点」，一处错位一条报告（实测 1 条）。注释先写对了、代码没跟上，是单测把它顶回来的。",
+      "fix": "已完成：① 新增 X11 判据（内容条目的朗读顺序不得在视觉上往回跳）；② 排除控件与播报区，并把「计数口径」抽成 orderComparable 与判定同源；③ 覆盖率守卫（<50% 拿到坐标就抛错）；④ 阳性对照注入段落，抓不到 exit 2；⑤ 选中态补接；⑥ 单测 +14 条（正例/反例/排除项/容差/口径/源码护栏），其中 4 条源码护栏与 1 条运行时负控（抹掉坐标解析 ⇒ 0/27 ⇒ 硬失败）都做过注入验证。",
+      "verify_hint": "`npm run gate:ax` 应输出 5 个状态、X11「跳」全为 0、阳性对照 ✅ 抓到 1 条、结论 PASS。每次运行本身就在做阳性对照（注入一个绝对定位到 top=600 的段落）；把它换回注入按钮、或删掉选中态那一处调用，`node --test tests/real-machine/ax-tree-audit.test.mjs` 必须红。"
     }
   ]
 }
