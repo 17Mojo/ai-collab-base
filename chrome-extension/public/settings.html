@@ -45,6 +45,177 @@
       font-size: var(--pp-fs-base);
     }
 
+    /* P1-1：同一行放两个并排动作（打开 / 导入）。
+       间距走 4px 网格；`flex: 0 0 auto` 防止窄屏下按钮被压成长短不齐。 */
+    .btn-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-row .btn-inline {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    /* ── 高级能力卡片（Phase3） ──
+       状态徽标只有两种语义：detected（拿到了真值）/ unknown（没拿到）。
+       **unknown 不用绿色**：N219 的硬约束是「取数失败不得显示绿」，
+       绿色在这里会被读成「已就绪」，而它实际含义是「不知道」。
+       颜色全部走 token，间距在 4px 网格上。 */
+    .adv-card {
+      border: 1px solid var(--pp-line);
+      border-radius: var(--pp-radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .adv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .adv-title {
+      font-size: var(--pp-fs-base);
+      color: var(--pp-text);
+    }
+
+    .adv-state {
+      flex: 0 0 auto;
+      padding: var(--pp-badge-pad);
+      border: 1px solid var(--pp-line);
+      border-radius: var(--pp-radius-pill);
+      font-size: var(--pp-fs-xs);
+      color: var(--pp-text-dim);
+      white-space: nowrap;
+    }
+
+    .adv-state[data-state="detected"] {
+      color: var(--pp-accent-text);
+      border-color: var(--pp-accent-text);
+    }
+
+    .adv-state[data-state="unknown"],
+    .adv-state[data-state="loading"] {
+      color: var(--pp-warn-text);
+      border-color: var(--pp-warn-text);
+    }
+
+    .adv-fields {
+      margin: 0 0 8px;
+    }
+
+    .adv-row {
+      display: flex;
+      gap: 8px;
+      font-size: var(--pp-fs-sm);
+    }
+
+    .adv-row dt {
+      flex: 0 0 auto;
+      min-width: 72px;
+      color: var(--pp-text-dim);
+    }
+
+    .adv-row dd {
+      margin: 0;
+      color: var(--pp-text);
+    }
+
+    .adv-roles,
+    .adv-hooks {
+      list-style: none;
+      margin: 0 0 8px;
+      padding: 0;
+      font-size: var(--pp-fs-sm);
+    }
+
+    .adv-roles li,
+    .adv-hooks li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--pp-line);
+    }
+
+    .adv-role-name {
+      color: var(--pp-text);
+    }
+
+    .adv-role-meta {
+      color: var(--pp-text-dim);
+      font-size: var(--pp-fs-xs);
+    }
+
+    .adv-flag {
+      flex: 0 0 auto;
+      color: var(--pp-text-dim);
+      font-size: var(--pp-fs-xs);
+    }
+
+    /* 可用性标记：只有 connected/detected 才算正面。unavailable 也说清是
+       「探针不可用」，不等于通道故障（与 CLI 图例同一口径）。 */
+    .adv-flag[data-value="connected"],
+    .adv-flag[data-value="detected"] {
+      color: var(--pp-accent-text);
+    }
+
+    .adv-flag[data-value="unavailable"] {
+      color: var(--pp-warn-text);
+    }
+
+    .adv-note {
+      margin: 0 0 8px;
+      font-size: var(--pp-fs-xs);
+      color: var(--pp-text-dim);
+    }
+
+    .adv-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 命令必须**明文可见**，不能只在剪贴板里存在。
+       N219 路径 2 的要求是「给出命令」；只给一个复制按钮的话，用户既看不到
+       要粘贴什么，也没法在复制失败时手抄 —— 而这里恰恰是「复制失败也别编」
+       的最后一道人工兜底。命令串由 advanced-cards.js 从同一份常量渲染，
+       避免 HTML 与 JS 各写一份漂移。 */
+    .adv-cmd {
+      flex: 1 1 200px;
+      min-width: 0;
+      padding: 4px 8px;
+      border: 1px solid var(--pp-line);
+      border-radius: var(--pp-radius);
+      background: var(--pp-surface-2);
+      color: var(--pp-text);
+      font-family: var(--pp-font-mono);
+      font-size: var(--pp-fs-xs);
+      /* 长命令换行显示，不许出现横向滚动条把后半截藏起来 */
+      overflow-wrap: anywhere;
+    }
+
+    /* 失败原因用警告色：它出现在「未知」徽标旁边，只有同一语气才不会被忽略。 */
+    .adv-note[data-tone="warn"] {
+      color: var(--pp-warn-text);
+    }
+
+    .adv-refresh {
+      justify-content: flex-end;
+    }
+
+    .adv-source {
+      margin: 8px 0 0;
+      font-size: var(--pp-fs-xs);
+      color: var(--pp-text-dim);
+    }
+
     /* ── 开关 ── */
     .toggle {
       position: relative;
@@ -321,7 +492,11 @@
       <h2>Pack 管理</h2>
       <div class="setting-item">
         <label for="openPackEditorBtn">打开 Pack 编辑器</label>
-        <button id="openPackEditorBtn" class="btn-inline" data-testid="open-pack-editor">打开</button>
+        <span class="btn-row">
+          <button id="openPackEditorBtn" class="btn-inline" data-testid="open-pack-editor">打开</button>
+          <button id="importPackBtn" class="btn-inline" data-testid="import-pack"
+                  title="打开编辑器并直接展开导入区">导入</button>
+        </span>
       </div>
       <p class="hint">
         创建、编辑、导入导出 Pack
@@ -356,6 +531,75 @@
         <button id="cancel-cleanup-btn" class="btn-inline" data-testid="cancel-cleanup" hidden>取消</button>
       </div>
     </section>
+
+    <!-- 高级能力（Phase3）：三个范例的「入口层」。
+         设计约束来自台账 N219：
+           - 卡片只能显示**本机真值**，取不到就显示「未知」，绝不允许失败时显示绿；
+           - 每张卡必须标注数据来源（data-source），让人能自己复核；
+           - 只读。安装 Hook / 提交研究任务一律走「复制命令」，页面不执行 shell。
+
+         为什么研究卡是「未检测」而不是查出来的状态：`probe_login_state()`
+         本机实测 7.65s 且返回 network-error（依赖 nlm 子进程 + 代理），
+         而状态卡的超时上限是 3s —— 硬查只会永远转圈或永远「未知」，
+         不如老实说「这里不自动检测，命令给你，自己粘」。 -->
+    <section class="setting-group" data-testid="advanced-group">
+      <h2>高级能力</h2>
+      <p class="hint">
+        这三项主要靠命令行执行；这里只显示本机状态，不代替 CLI。
+      </p>
+
+      <div class="adv-card" data-card="orchestration" data-testid="adv-orchestration">
+        <div class="adv-head">
+          <span class="adv-title">协作状态</span>
+          <span class="adv-state" id="orchState" data-testid="adv-orch-state" data-state="loading">检测中…</span>
+        </div>
+        <dl class="adv-fields" id="orchFields" data-testid="adv-orch-fields" hidden>
+          <div class="adv-row"><dt>绑定状态</dt><dd id="orchBinding" data-testid="adv-orch-binding">—</dd></div>
+          <div class="adv-row"><dt>启动模式</dt><dd id="orchMode" data-testid="adv-orch-mode">—</dd></div>
+        </dl>
+        <ul class="adv-roles" id="orchRoles" data-testid="adv-orch-roles" hidden></ul>
+        <p class="adv-note" id="orchNote" data-testid="adv-orch-note" hidden></p>
+        <div class="adv-actions">
+          <code class="adv-cmd" id="orchCmd" data-testid="adv-orch-cmd"></code>
+          <button type="button" class="btn-inline" id="copyOrchCmdBtn" data-testid="adv-copy-orch">📋 复制</button>
+        </div>
+        <p class="adv-source" data-testid="adv-orch-source">来源：/api/orchestration/status</p>
+      </div>
+
+      <div class="adv-card" data-card="research" data-testid="adv-research">
+        <div class="adv-head">
+          <span class="adv-title">研究状态（NotebookLM）</span>
+          <span class="adv-state" id="researchState" data-testid="adv-research-state" data-state="unknown">未检测</span>
+        </div>
+        <p class="adv-note" id="researchNote" data-testid="adv-research-note">
+          这里不自动检测：登录态要靠本机 <code>nlm</code> 子进程 + 网络，实测单次探活 7s 以上，超过状态卡的 3s 上限。请在本机执行下面这条命令看结果。
+        </p>
+        <div class="adv-actions">
+          <code class="adv-cmd" id="researchCmd" data-testid="adv-research-cmd"></code>
+          <button type="button" class="btn-inline" id="copyResearchCmdBtn" data-testid="adv-copy-research">📋 复制</button>
+        </div>
+        <p class="adv-source" data-testid="adv-research-source">来源：不检测（明确降级，见台账 N219）</p>
+      </div>
+
+      <div class="adv-card" data-card="hooks" data-testid="adv-hooks">
+        <div class="adv-head">
+          <span class="adv-title">Hook 保护</span>
+          <span class="adv-state" id="hooksState" data-testid="adv-hooks-state" data-state="loading">检测中…</span>
+        </div>
+        <p class="adv-note" id="hooksPath" data-testid="adv-hooks-path" hidden></p>
+        <ul class="adv-hooks" id="hooksList" data-testid="adv-hooks-list" hidden></ul>
+        <p class="adv-note" id="hooksNote" data-testid="adv-hooks-note" hidden></p>
+        <div class="adv-actions">
+          <code class="adv-cmd" id="hooksCmd" data-testid="adv-hooks-cmd"></code>
+          <button type="button" class="btn-inline" id="copyHooksCmdBtn" data-testid="adv-copy-hooks">📋 复制</button>
+        </div>
+        <p class="adv-source" data-testid="adv-hooks-source">来源：/api/hooks/status</p>
+      </div>
+
+      <div class="adv-actions adv-refresh">
+        <button type="button" class="btn-inline" id="advRefreshBtn" data-testid="adv-refresh">↻ 重新检测</button>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -363,6 +607,10 @@
     <div class="status" id="status" data-testid="settings-status" role="status" aria-live="polite"></div>
   </footer>
 
+  <script src="page-nav.js"></script>
+  <!-- 高级能力卡片：独立经典脚本，不塞进 settings.js（那个文件已经 800+ 行）。
+       顺序在 settings.js 之前：它只碰自己的 DOM，不依赖 settings.js 的任何函数。 -->
+  <script src="advanced-cards.js"></script>
   <script type="module" src="settings.js"></script>
 </body>
 </html>

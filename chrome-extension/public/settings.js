@@ -717,24 +717,69 @@ function init() {
   refreshDuplicateState();
   initRunHistory();
 
+  // P0-2 / P0-3：两个编辑器入口统一走 PageNav。
+  //  - 带 `?from=settings`，编辑器才知道「返回」该回这里，而不是永远猜设置页；
+  //  - 走 openOrFocus：已有编辑器 tab 就聚焦，不再点一次多一个
+  //    （多出来的那份会和已有 tab 抢同一份表单状态）。
+  // page-nav.js 是经典脚本，在 settings.html 里排在 module 之前，此时已挂到 window。
   const packEditorBtn = document.getElementById('openPackEditorBtn');
   if (packEditorBtn) {
     packEditorBtn.addEventListener('click', () => {
-      chrome.tabs.create({ url: chrome.runtime.getURL('pack-editor.html') });
+      openEditor('pack-editor.html');
+    });
+  }
+
+  // P1-1：导入直达。`?action=import` 让编辑器一打开就把导入区展开、焦点落到
+  // 「导入 Pack」，用户不用先进列表页再找按钮。
+  //
+  // 为什么入口放在设置页而不是 popup 头部：320px 弹窗里已经有「⚙ 设置」和
+  // 「📦 管理 Pack」两个按钮，再加一个「导入」会和 P0-5 刚拆完的文案又一次撞名
+  // （用户看见两个「导入」仍然不知道该点哪个）。设置页有横向空间，放得下
+  // 「打开 / 导入」两个独立动作。
+  const importPackBtn = document.getElementById('importPackBtn');
+  if (importPackBtn) {
+    importPackBtn.addEventListener('click', () => {
+      openEditor('pack-editor.html?action=import');
     });
   }
 
   const styleEditorBtn = document.getElementById('openStyleEditorBtn');
   if (styleEditorBtn) {
     styleEditorBtn.addEventListener('click', () => {
-      chrome.tabs.create({ url: chrome.runtime.getURL('style-editor.html') });
+      openEditor('style-editor.html');
     });
+  }
+
+  /**
+   * 打开编辑器；PageNav 缺失时降级为直接新建（老内核 / 测试环境）。
+   *
+   * 路径上可能已经自带查询串（如 `pack-editor.html?action=import`），
+   * 所以拼接时按是否已有 `?` 选分隔符 —— 直接写 `?from=settings` 会拼成
+   * `...?action=import?from=settings`，`from` 就落进上一个参数的值里了。
+   *
+   * @param {string} path 编辑器页面文件名，可带查询串
+   */
+  function openEditor(path) {
+    const url = `${path}${path.includes('?') ? '&' : '?'}from=settings`;
+    const nav = globalThis.PageNav;
+    if (nav?.openOrFocus) {
+      nav.openOrFocus(url).catch((error) => {
+        console.error('打开编辑器失败:', error);
+      });
+      return;
+    }
+    chrome.tabs.create({ url: chrome.runtime.getURL(url) });
   }
 
   for (const id of Object.values(FIELD_IDS)) {
     const el = document.getElementById(id);
     if (el) el.addEventListener('blur', clampOnBlur);
   }
+
+  // P0-3：把自己所在的 tab 登记进 PageNav 的登记表。
+  // 设置页是 `openOptionsPage()` 打开的，调用方拿不到它的 tabId；
+  // 编辑器点「返回设置」时要能找回这一个，只能由设置页自己报。
+  globalThis.PageNav?.registerSelf?.();
 }
 
 // module 脚本是 deferred 的：此时 DOM 已解析完，但 DOMContentLoaded 可能还没派发

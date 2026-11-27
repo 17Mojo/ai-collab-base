@@ -287,6 +287,32 @@
       margin-top: 8px;
     }
 
+    /* P2-1：风格下拉 + 主题输入并排。
+       `select` 在 theme.css 里是 `width:100%`（独占一行用），并排时必须让出
+       宽度给输入框，所以这里显式 `width:auto` + `flex:0 0 auto`。
+       宽度 104px 够放「董宇辉风格」四个字 + 箭头，再宽就开始挤主题输入。 */
+    .studio-soul-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .studio-soul-row .soul-select {
+      flex: 0 0 auto;
+      width: auto;
+      max-width: 112px;
+      padding: 0 4px;
+      font-size: var(--pp-fs-sm);
+    }
+
+    /* 覆盖 `.studio-focus input` 的 8px 上边距：并排时由行容器统一给间距，
+       否则输入框比下拉低 8px，两个控件对不齐。 */
+    .studio-soul-row input {
+      flex: 1 1 auto;
+      margin-top: 0;
+    }
+
     /* 面板底部的动作按钮：占满一行 + 与上方内容留 8px。
        宽度走 .btn-block（主题里的工具类），主次仍由 btn-primary / btn-secondary 决定。 */
     .panel .btn-block {
@@ -347,6 +373,11 @@
 <body>
   <header class="page-header">
     <h1>🧩 Prompt Pack</h1>
+    <!-- P0-1：popup 此前**没有**任何通往设置页的入口。设置页只能靠
+         「管理 Pack → 编辑器 → ← 返回设置」绕两次才能到，而执行历史、
+         数据维护、编辑器入口全在设置页里 —— 等于半藏起来。
+         这里直接给标准入口（右键图标→「选项」是系统行为，用户不知道）。 -->
+    <button class="header-btn" id="openSettingsBtn" data-testid="open-settings">⚙ 设置</button>
   </header>
 
   <main class="page-body">
@@ -354,7 +385,14 @@
       <span class="list-title">Pack</span>
       <div class="list-tools">
         <button class="btn-ghost" id="refreshBtn" data-testid="refresh-btn">↻ 刷新</button>
-        <button class="btn-ghost" id="openPackEditorBtn" data-testid="open-pack-editor">📥 导入 / 管理</button>
+        <!-- P0-5：原文案是「📥 导入 / 管理」，头像只看得见「导入」二字，
+             以为点开是个选文件的对话框，于是没人知道 Pack 也能在这里改。
+             改成「管理 Pack」为主体，括号里的三个动作放 title/aria-label：
+             320px 宽的弹窗放不下「管理 Pack（导入 / 导出 / 编辑）」全串，
+             而 aria-label 包含可见文字，不违反「label in name」。 -->
+        <button class="btn-ghost" id="openPackEditorBtn" data-testid="open-pack-editor"
+                title="管理 Pack（导入 / 导出 / 编辑）"
+                aria-label="管理 Pack（导入 / 导出 / 编辑）">📦 管理 Pack</button>
       </div>
     </div>
 
@@ -394,7 +432,15 @@
       <div id="multi-platform-body" hidden>
       <div id="multi-platform-options" class="studio-options" data-testid="multi-platform-options"></div>
       <div class="studio-focus">
-        <input type="text" id="multi-platform-topic" data-testid="multi-platform-topic" placeholder="同一 prompt，并发注入所选平台" aria-label="多平台共创的主题（同一 prompt 并发注入所选平台）" />
+        <!-- P2-1：风格下拉与主题输入同一行。
+             为什么不另起一行：`select` 与 `input` 都走 `--pp-field-h` = 36px，
+             并排后这一行高度不变；另起一行会多出 44px，把下面的执行按钮
+             顶出 400×600 视野（N180 就是这么被切掉按钮下半截的）。 -->
+        <div class="studio-soul-row">
+          <select id="soulProfileSelect" class="soul-select" data-testid="soul-profile"
+                  aria-label="共创使用的风格"></select>
+          <input type="text" id="multi-platform-topic" data-testid="multi-platform-topic" placeholder="同一 prompt，并发注入所选平台" aria-label="多平台共创的主题（同一 prompt 并发注入所选平台）" />
+        </div>
       </div>
       <button id="execute-multi-platform-btn" class="btn-secondary btn-block" data-testid="execute-multi-platform-btn" disabled>并发注入并共创</button>
       <!-- N180：引导文案放在按钮**下方**。
@@ -449,6 +495,7 @@
   <!-- N96：字段显示名表必须先于 popup.js 加载（经典脚本，挂到 globalThis） -->
   <script src="notebook-context.js"></script>
   <script src="pack-field-labels.js"></script>
+  <script src="page-nav.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

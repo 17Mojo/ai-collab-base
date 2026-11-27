@@ -7,6 +7,7 @@ const packList = document.getElementById('packList');
 const refreshBtn = document.getElementById('refreshBtn');
 const statusEl = document.getElementById('status');
 const openEditorBtn = document.getElementById('openPackEditorBtn');
+const openSettingsBtn = document.getElementById('openSettingsBtn');
 
 // 2026-11-22 范例二接线：多平台勾选 UI。
 // 这里镜像生产白名单，tests/multiplatform-unwired.test.mjs 会把它与
@@ -17,8 +18,38 @@ const MULTI_PLATFORM_UI_TARGETS = Object.freeze([
   { id: 'yiyan', name: '文心一言' },
   { id: 'deepseek', name: 'DeepSeek' },
 ]);
+
+/**
+ * 内置风格（P2-1）。
+ *
+ * 镜像后端 `local-backend/app/db/style_db.py` 的 `PRESET_STYLES`。
+ * 为什么前端要写死一份、还要从 `/api/soul/styles` 拉一遍：
+ *
+ * - **内置的必须永远可选。** 后端没起时如果下拉是空的，用户会以为
+ *   「风格功能坏了」，而实际上 `dongyuhui` 这些内置项本来就不依赖用户数据；
+ * - **自定义的必须来自后端。** 那是用户自己建的数据，前端不可能猜到。
+ *
+ * 两份清单不许各自漂移：`tests/soul-profile-source.test.mjs` 会把这里的
+ * `id` 与 `style_db.py` 的 PRESET_STYLES keys 对账（与 MULTI_PLATFORM_UI_TARGETS
+ * 对账 platform-freeze 的做法一致）。
+ */
+const PRESET_SOUL_PROFILES = Object.freeze([
+  { id: 'dongyuhui', name: '董宇辉风格' },
+  { id: 'luoyonghao', name: '罗永浩风格' },
+  { id: 'daojie', name: '刀姐风格' },
+]);
+
+/** 没有选择时的默认风格。与 executor / service-worker 的兜底值保持一致。 */
+const DEFAULT_SOUL_PROFILE = 'dongyuhui';
+
+/** 上次选择的风格落在 storage，重开弹窗仍是同一项（P2-5 的前半截）。 */
+const SOUL_PROFILE_STORAGE_KEY = 'pp.soulProfile';
+
+const SOUL_API_BASE = 'http://127.0.0.1:8000';
+
 const multiPlatformOptions = document.getElementById('multi-platform-options');
 const multiPlatformTopic = document.getElementById('multi-platform-topic');
+const soulProfileSelect = document.getElementById('soulProfileSelect');
 const executeMultiPlatformBtn = document.getElementById('execute-multi-platform-btn');
 /** N120：按钮下方那句「差什么」。title 之外必须还有一份可见/可读的。 */
 const multiPlatformHint = document.getElementById('multi-platform-hint');
@@ -111,6 +142,113 @@ function renderMultiPlatformOptions() {
     row.append(label, badge, openBtn);
     multiPlatformOptions.appendChild(row);
   }
+}
+
+/**
+ * 渲染风格下拉（P2-1）。
+ *
+ * 两段式：**先内置，再自定义**。
+ *
+ * - 内置项立刻可渲染，不依赖后端 —— 后端没起时下拉不该是空的，
+ *   否则用户会以为「风格功能坏了」，而 `dongyuhui` 这类内置项本来就不依赖
+ *   任何用户数据；
+ * - 自定义项来自 `/api/soul/styles`，拉不到就追加一条 disabled 的说明项，
+ *   让用户知道「不是没有自定义风格，是读不到」。
+ *
+ * 不用 `innerHTML`：风格名来自后端，拼字符串就是 XSS 入口（同 style-editor 的 N122）。
+ *
+ * @param {Array<{name: string, display_name: string, is_preset?: boolean}>} custom 自定义风格
+ * @param {{reason?: string}} [meta] 拉取失败时的说明
+ */
+function renderSoulProfiles(custom = [], meta = {}) {
+  if (!soulProfileSelect) return;
+
+  const previous = soulProfileSelect.value;
+  soulProfileSelect.textContent = '';
+
+  for (const preset of PRESET_SOUL_PROFILES) {
+    const opt = document.createElement('option');
+    opt.value = preset.id;
+    opt.textContent = preset.name;
+    soulProfileSelect.appendChild(opt);
+  }
+
+  for (const style of custom) {
+    if (!style?.name) continue;
+    // 后端把内置项也放在同一个列表里；这里已经按 PRESET_SOUL_PROFILES 列过，
+    // 再列一遍会出现两个「董宇辉风格」，选中值还不同 —— 用户完全没法分辨。
+    if (style.is_preset) continue;
+    if (PRESET_SOUL_PROFILES.some((p) => p.id === style.name)) continue;
+    const opt = document.createElement('option');
+    opt.value = style.name;
+    opt.textContent = style.display_name || style.name;
+    soulProfileSelect.appendChild(opt);
+  }
+
+  if (meta.reason) {
+    // disabled 项不可选，只作为说明。前缀「—」把它与真选项区分开。
+    const note = document.createElement('option');
+    note.value = '';
+    note.disabled = true;
+    note.textContent = `— ${meta.reason} —`;
+    soulProfileSelect.appendChild(note);
+  }
+
+  // 保持用户上次的选择；没有就落回默认值。
+  const wanted = previous || soulProfileSelect.dataset.saved || DEFAULT_SOUL_PROFILE;
+  const exists = Array.from(soulProfileSelect.options).some((o) => o.value === wanted && !o.disabled);
+  soulProfileSelect.value = exists ? wanted : DEFAULT_SOUL_PROFILE;
+}
+
+/**
+ * 拉自定义风格并恢复上次选择（P2-1 / P2-5 前半截）。
+ *
+ * 失败**不弹 toast**：弹窗只有 400×600，一条红字会盖住下面的平台列表，
+ * 而这里缺的只是「自定义那几项」。降级方式是在下拉里放一条说明项 ——
+ * 信息就在用户正要操作的那个控件里，不打扰别处。
+ */
+async function loadSoulProfiles() {
+  if (!soulProfileSelect) return;
+
+  // 先恢复上次选择，再渲染：顺序反了会先用默认值覆盖掉存储值。
+  try {
+    const stored = await chrome.storage?.local?.get?.(SOUL_PROFILE_STORAGE_KEY);
+    const saved = stored?.[SOUL_PROFILE_STORAGE_KEY];
+    if (typeof saved === 'string' && saved) soulProfileSelect.dataset.saved = saved;
+  } catch {
+    /* 读不到就按默认走 */
+  }
+
+  renderSoulProfiles([]);
+
+  try {
+    const response = await fetch(`${SOUL_API_BASE}/api/soul/styles`);
+    if (!response.ok) throw new Error(`后端返回 ${response.status}`);
+    const data = await response.json();
+    const styles = Array.isArray(data?.styles) ? data.styles : [];
+    renderSoulProfiles(styles);
+  } catch (error) {
+    // 留痕但不打扰：控制台有记录，界面只降级。
+    console.warn('自定义风格读取失败，仅提供内置项:', error?.message || error);
+    renderSoulProfiles([], { reason: '自定义需启动本机后端' });
+  }
+}
+
+/** 记住选择（P2-5：下次打开弹窗还是这一项）。 */
+function persistSoulProfile() {
+  const value = soulProfileSelect?.value;
+  if (!value) return;
+  try {
+    chrome.storage?.local?.set?.({ [SOUL_PROFILE_STORAGE_KEY]: value });
+  } catch {
+    /* 存不下不影响本次执行 */
+  }
+}
+
+/** 当前选中的风格；控件缺失或值为空时落回默认（与 executor 兜底一致）。 */
+function currentSoulProfile() {
+  const value = soulProfileSelect?.value;
+  return value && value.trim() ? value.trim() : DEFAULT_SOUL_PROFILE;
 }
 
 /** 探测结果落地：更新徽标、动作按钮、以及**默认勾选**。 */
@@ -318,7 +456,10 @@ async function executeMultiPlatform() {
       type: "EXECUTE_MULTI_PLATFORM",
       platformIds,
       topic,
-      soulProfile: 'dongyuhui'
+      // P2-2：不再硬编码。选什么传什么；控件缺失才落回默认值，
+      // 而这个默认值与 executor / service-worker 的兜底值一致，
+      // 三个地方任意一处单独改都会让「界面显示 A、实际用 B」。
+      soulProfile: currentSoulProfile()
     });
     if (multiPlatformResultEl) {
       multiPlatformResultEl.textContent = JSON.stringify(response, null, 2);
@@ -1000,19 +1141,47 @@ async function selectPack(packId) {
 // 事件监听
 refreshBtn.addEventListener('click', loadPacks);
 
-// 打开 Pack 编辑器（导入 Pack 的入口）
+// 打开 Pack 编辑器（管理 / 导入 / 导出 的入口）
 //
 // 此前 popup 里**没有任何**导入入口：列表为空时只显示「请先导入 Pack」，
 // 但用户既没有输入框、也没有可点的按钮能去导入 ⇒ 卡在第一步。
 // 导入界面在 Pack 编辑器页里，产物是扁平布局，路径是 pack-editor.html
+//
+// P0-2：带 `?from=popup` 告诉编辑器「你是从弹窗来的」。弹窗点完就关了，
+// 没有可返回的页面，所以编辑器的按钮会显示「完成」并关闭标签页，
+// 而不是莫名其妙把用户送到设置页。
+// P0-3：走 openOrFocus —— 已有编辑器 tab 就聚焦，不再复制出第二个。
 openEditorBtn?.addEventListener('click', async () => {
+  const target = 'pack-editor.html?from=popup';
   try {
-    await chrome.tabs.create({
-      url: chrome.runtime.getURL('pack-editor.html')
-    });
+    if (globalThis.PageNav) {
+      await globalThis.PageNav.openOrFocus(target);
+      return;
+    }
+    await chrome.tabs.create({ url: chrome.runtime.getURL(target) });
   } catch (error) {
     updateStatus('打开编辑器失败');
     console.error('Open pack editor error:', error);
+  }
+});
+
+// P0-1：设置页入口。
+//
+// 用 `openOptionsPage()` 而不是手写 `tabs.create(getURL('settings.html'))`：
+// 前者是 manifest `options_ui.page` 的标准入口，浏览器自己知道该开在哪个
+// 窗口/该聚焦哪个已有标签；后者是绕过系统行为的硬编码（一旦改 options_ui
+// 的路径，这里就悄悄指向一个不存在的页面）。
+openSettingsBtn?.addEventListener('click', async () => {
+  try {
+    if (typeof chrome.runtime.openOptionsPage === 'function') {
+      await chrome.runtime.openOptionsPage();
+      return;
+    }
+    // 极老的内核没有这个 API，退回显式打开（路径仍从 manifest 语义出发）。
+    await globalThis.PageNav?.openOrFocus('settings.html');
+  } catch (error) {
+    updateStatus('打开设置失败');
+    console.error('Open options page error:', error);
   }
 });
 
@@ -1569,6 +1738,39 @@ updateGenerateBtnState(); // N118：同上，初始禁用时就要有 title
 // 失败原因会写进 #studio-notebook-hint（那条初始文案是「正在确认…」，
 // 不留一个可能说谎的默认值）。
 resolveNotebookContext();
+
+// P0-4：编辑 Pack 的那个标签页保存后，本弹窗的列表必须自己更新。
+//
+// 此前 popup 只在打开时读一次 storage，之后**永远不刷新**：用户在编辑器里
+// 保存/删除完，切回弹窗看到的还是旧列表 —— 删掉的 Pack 还在、新加的看不到，
+// 点「运行」跑的还是已经改过的旧输入。用户唯一的补救是点「↻ 刷新」，
+// 但界面没有任何提示告诉他数据变了。
+//
+// 监听 `chrome.storage.local` 的 `packs` 变更即可：后台 SW 的
+// CREATE/UPDATE/DELETE/IMPORT 全部落到同一个 key（service-worker.js 里
+// 五处 `storage.local.set({ packs })`），不需要额外广播通道，也就不会出现
+// 「广播发了但列表没动」这种两套信号不同步的问题。
+//
+// 去抖：一次导入会写好几次（去重、合并），120ms 内合并成一次重绘。
+let packsSyncTimer = null;
+chrome.storage?.onChanged?.addListener?.((changes, areaName) => {
+  if (areaName !== 'local' || !changes?.packs) return;
+  clearTimeout(packsSyncTimer);
+  packsSyncTimer = setTimeout(async () => {
+    await loadPacks();
+    // loadPacks 已经把「已刷新，已选 X」写进状态栏；这里补一句来源，
+    // 否则用户会以为自己刚才点过刷新。读 storage 失败时它会置 error，
+    // 那种情况**不要**覆盖 —— 把失败说成「已同步」是最坏的一种假绿。
+    if (!statusEl.classList.contains('error')) {
+      const at = refreshStamp();
+      updateStatus(`另一个窗口更新了 Pack，列表已同步${at ? ` · ${at}` : ''}`);
+    }
+  }, 120);
+});
+
+// P2-1 / P2-2：风格下拉在装载时填充并恢复上次选择；用户改了就记住。
+soulProfileSelect?.addEventListener('change', persistSoulProfile);
+loadSoulProfiles();
 
 // 初始化
 loadPacks();

@@ -162,6 +162,61 @@
     .status-bar {
       position: sticky;
       bottom: 0;
+      /* P1-3：校验失败时状态栏里是多行错误（`• xxx` 逐条），
+         此前没有 pre-wrap ⇒ 换行被折叠成一行，三条错误糊成一句话，
+         「字段错误可见」只做到了「有字」而不是「看得清」。 */
+      white-space: pre-wrap;
+    }
+
+    /* ── 版本 / 兼容性检查（P1-2） ── */
+    .version-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      /* 不铺 --pp-surface-2：那会让框内的输入框边界对比度掉到 2.60:1
+         （门禁要求 ≥3:1，实测 page 底色下是 3.55:1）。分组靠边框就够。 */
+      border: 1px solid var(--pp-line);
+      border-radius: var(--pp-radius);
+    }
+
+    .version-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .version-label {
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
+    }
+
+    .version-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: var(--pp-fs-sm);
+    }
+
+    .form-input.version-target {
+      width: 88px;
+      padding: 4px 8px;
+      font-size: var(--pp-fs-sm);
+    }
+
+    /* 命令常显：等宽、可选中，允许横向滚动而不撑破布局 */
+    .compat-cmd {
+      margin: 0 0 12px;
+      padding: 8px 12px;
+      background: var(--pp-surface-2);
+      border: 1px dashed var(--pp-line-strong);
+      border-radius: var(--pp-radius);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text);
+      white-space: pre-wrap;
+      word-break: break-all;
+      user-select: all;
     }
 
     /* ── 校验与正则测试 ── */
@@ -416,6 +471,29 @@
            所以直接交给它，提示统一写进状态栏并给字段标红。
            required/pattern 属性保留：读屏仍会念「必填」，只是不再由浏览器弹泡。 -->
       <form id="packForm" novalidate>
+        <!-- P1-2 / 范例六：版本与兼容性检查。
+             此前版本号在界面上**只读不到、也改不了** —— 它藏在
+             `metadata.version` 里，只有导出 JSON 才看得见；而
+             `pack check-compat` 这条 CLI 能力在 UI 里没有任何入口，
+             用户想确认「我这个包和目标 schema 兼不兼容」只能自己回忆命令。
+             这里把它做成两件事：只读展示 + 复制命令（浏览器跑不了 shell，
+             所以只复制，不做假执行 —— 见方案 §7 不做清单第 3 条）。 -->
+        <div class="version-bar" id="versionBar">
+          <span class="version-item">
+            <span class="version-label">版本</span>
+            <span class="version-value" id="packVersionView" data-testid="pack-version">—</span>
+          </span>
+          <label class="version-item">
+            <span class="version-label">目标版本</span>
+            <input type="text" class="form-input version-target" id="compatTarget"
+                   value="2.0.0" inputmode="numeric" aria-label="兼容性检查的目标版本">
+          </label>
+          <button type="button" class="io-btn" id="copyCompatCmdBtn" data-testid="copy-compat-cmd">📋 复制兼容性检查命令</button>
+        </div>
+        <!-- 命令原文常显：复制失败（无剪贴板权限）时用户仍能手动选中。
+             它同时是「复制内容是什么」的唯一可核对证据，不是调试输出。 -->
+        <p class="compat-cmd" id="compatCmdText" data-testid="compat-cmd" hidden></p>
+
         <div class="form-group">
           <label class="form-label">Pack ID *</label>
           <input type="text" class="form-input" id="packId" required pattern="[a-z0-9-]+" placeholder="例如: my-custom-pack">
@@ -510,6 +588,7 @@
 
   <footer class="status-bar" id="statusBar" role="status" aria-live="polite">就绪</footer>
 
+  <script src="page-nav.js"></script>
   <script src="pack-editor.js"></script>
 </body>
 </html>

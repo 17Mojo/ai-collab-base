@@ -37,6 +37,8 @@ const STATIC_FILES = [
   "popup.js",
   "notebook-context.js",
   "pack-field-labels.js",
+  "page-nav.js",
+  "advanced-cards.js",
   "theme.css",
   "settings.js",
   "settings-shared.js",

@@ -5,6 +5,92 @@
 
 const API_BASE = 'http://127.0.0.1:8000';
 
+/**
+ * 后端启动命令（P2-3）。
+ *
+ * 必须与仓库里**真实可用**的那条一致（见 RESULT-FIRST-USER-SESSION-2026-11-25
+ * 的执行命令段与 `local-backend/` 目录结构）。写一条跑不起来、或者只写
+ * 「请启动后端服务」而不给命令，等于把问题推回给用户 —— 而这页的用户
+ * 未必知道这个项目还有个 Python 后端。
+ */
+const BACKEND_START_CMD = 'cd local-backend && PYTHONPATH=.. uvicorn app.main:app --port 8000';
+
+/**
+ * 把一次 fetch 失败归类（P2-3 / P2-4 共用）。
+ *
+ * 分四类而不是一句「失败」，因为处置方式完全不同：
+ *
+ * | 类 | 现象 | 用户该做什么 |
+ * |---|---|---|
+ * | `unreachable` | `TypeError: Failed to fetch` / `net::ERR_CONNECTION_REFUSED` | 去启动后端 |
+ * | `timeout` | `AbortError` | 等一下再试 |
+ * | `validation` | 4xx + `detail` | 改表单内容 |
+ * | `server` | 5xx | 不是用户的问题，看后端日志 |
+ *
+ * **不许把 4xx 说成「未启动」**：那会让用户去重启一个本来就在跑的服务，
+ * 而真正的问题是他填的字段不合法。
+ *
+ * @param {unknown} error 抛出来的异常
+ * @param {number} [status] HTTP 状态码（有响应时才有）
+ * @returns {'unreachable'|'timeout'|'validation'|'server'|'unknown'}
+ */
+function classifyFailure(error, status) {
+  if (typeof status === 'number' && status > 0) {
+    return status >= 500 ? 'server' : 'validation';
+  }
+  const name = error?.name || '';
+  const text = String(error?.message || error || '');
+  if (name === 'AbortError' || /timeout|timed out/i.test(text)) return 'timeout';
+  // fetch 只在**网络层失败**时 reject，且按规范抛 `TypeError`。
+  // 所以「一个 TypeError 走到这里」基本等价于「连不上」—— 别指望各浏览器
+  // 的文案一致：Chrome 是 `Failed to fetch`、Safari 是 `Load failed`、
+  // jsdom / 老内核可能只给一句中文。按类型判比按文案判稳。
+  if (name === 'TypeError' || /Failed to fetch|NetworkError|ERR_CONNECTION|ERR_NETWORK|Load failed/i.test(text)) {
+    return 'unreachable';
+  }
+  return 'unknown';
+}
+
+/** 失败类 → 给人看的标签。写进 toast 的前缀，用户据此判断该干嘛。 */
+const FAILURE_LABELS = {
+  unreachable: '未启动',
+  timeout: '网络',
+  validation: '校验',
+  server: '服务端',
+  unknown: '其他',
+};
+
+/**
+ * 带分类的请求封装（P4-2）。
+ *
+ * 此前每个调用点自己 `fetch` + 自己判 `response.ok` + 自己 `throw new Error(detail)`，
+ * 于是到了 catch 里只剩一句文案，**分类信息已经丢了** —— 想让 toast 说清
+ * 「是没启动还是你填错了」，就必须在抛错的那一刻把类别带上。
+ *
+ * @param {string} url
+ * @param {RequestInit} [options]
+ * @returns {Promise<Response>} 只在 2xx 时 resolve
+ */
+async function requestStyle(url, options) {
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (error) {
+    throw Object.assign(new Error('连不上本机后端'), { kind: classifyFailure(error) });
+  }
+  if (!response.ok) {
+    let detail = `后端返回 ${response.status}`;
+    try {
+      const body = await response.json();
+      if (body?.detail) detail = String(body.detail);
+    } catch {
+      /* 不是 JSON 就用状态码那句话 */
+    }
+    throw Object.assign(new Error(detail), { kind: classifyFailure(null, response.status) });
+  }
+  return response;
+}
+
 // DOM 元素
 const stylesGrid = document.getElementById('stylesGrid');
 
@@ -57,16 +143,103 @@ let allStyles = [];
  */
 async function loadStyles() {
   try {
-    const response = await fetch(`${API_BASE}/api/soul/styles`);
+    const response = await requestStyle(`${API_BASE}/api/soul/styles`);
     const data = await response.json();
 
     allStyles = data.styles || [];
     renderStyleGrid(allStyles);
   } catch (error) {
     console.error('Failed to load styles:', error);
-    showToast('加载风格失败', true);
-    stylesGrid.innerHTML = '<div class="empty-state">无法连接后端服务</div>';
+    const kind = error?.kind || classifyFailure(error);
+    showToast(`加载风格失败（${FAILURE_LABELS[kind] || '其他'}）`, true);
+    renderBackendDown(kind, error?.message);
   }
+}
+
+/**
+ * 后端不可达 / 不可用时的空态（P2-3）。
+ *
+ * 为什么不是一句 `无法连接后端服务`：那句话说清了「连不上」，但没回答用户
+ * 接下来最想问的三件事 —— **这是什么**（本机服务，不是扩展坏了）、
+ * **怎么起**（命令）、**起了之后怎么办**（重试）。三个都缺，用户只能去猜，
+ * 或者干脆在这一页白填六个字段然后点保存失败。
+ *
+ * 用 DOM 拼而不是 `innerHTML`：里面有按钮，需要挂事件；拼字符串再
+ * `querySelector` 回捞既啰嗦，又容易被风格名之类的用户输入带进 XSS。
+ *
+ * @param {string} kind 分类结果，见 `classifyFailure`
+ * @param {string} [detail] 原始错误文案，附加在说明里
+ */
+function renderBackendDown(kind, detail) {
+  stylesGrid.innerHTML = '';
+
+  const box = document.createElement('div');
+  box.className = 'backend-down';
+  box.id = 'backendDown';
+  box.dataset.kind = kind;
+  box.setAttribute('role', 'note');
+
+  const title = document.createElement('h2');
+  title.className = 'backend-down-title';
+  title.id = 'backendDownTitle';
+  title.textContent = kind === 'unreachable' ? '后端没有启动' : '后端暂时不可用';
+  box.appendChild(title);
+
+  const text = document.createElement('p');
+  text.className = 'backend-down-text';
+  text.id = 'backendDownText';
+  text.textContent =
+    kind === 'unreachable'
+      ? '风格数据存在本机 127.0.0.1:8000，扩展里没有副本，所以这里一条风格都看不到。'
+        + '在项目根目录执行下面这条命令启动服务，然后点「↻ 重试」。'
+      : `请求没成功${detail ? `：${detail}` : ''}。服务可能正在重启，或这个接口返回了异常；`
+        + '先确认 http://127.0.0.1:8000/health 是不是 200，再点「↻ 重试」。';
+  box.appendChild(text);
+
+  // 只有「根本没起来」才需要给启动命令。4xx/5xx 时服务已经在跑，
+  // 再让用户去 `uvicorn` 一遍只会让他以为是自己没启动。
+  if (kind === 'unreachable') {
+    const cmd = document.createElement('code');
+    cmd.className = 'backend-cmd';
+    cmd.id = 'backendCmd';
+    cmd.textContent = BACKEND_START_CMD;
+    box.appendChild(cmd);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'backend-actions';
+
+  if (kind === 'unreachable') {
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn-inline';
+    copyBtn.id = 'copyBackendCmdBtn';
+    copyBtn.textContent = '📋 复制启动命令';
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(BACKEND_START_CMD);
+        showToast('启动命令已复制');
+      } catch {
+        // 复制失败不吞掉：命令本来就常显在框里，用户可以直接选中。
+        showToast('复制失败，可手动选中上方命令', true);
+      }
+    });
+    actions.appendChild(copyBtn);
+  }
+
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.className = 'btn-inline';
+  retryBtn.id = 'retryBackendBtn';
+  retryBtn.textContent = '↻ 重试';
+  retryBtn.addEventListener('click', () => {
+    showToast('正在重新连接…');
+    loadStyles();
+  });
+  actions.appendChild(retryBtn);
+
+  box.appendChild(actions);
+  stylesGrid.appendChild(box);
 }
 
 /**
@@ -332,35 +505,36 @@ async function saveStyle(e) {
   }
 
   try {
-    let response;
     if (currentEditingStyle && !currentEditingStyle.is_preset) {
       // 更新已有风格
-      response = await fetch(`${API_BASE}/api/soul/styles/${currentEditingStyle.name}`, {
+      await requestStyle(`${API_BASE}/api/soul/styles/${currentEditingStyle.name}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(styleData)
       });
     } else {
       // 创建新风格
-      response = await fetch(`${API_BASE}/api/soul/styles`, {
+      await requestStyle(`${API_BASE}/api/soul/styles`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(styleData)
       });
     }
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '保存失败');
-    }
-
     formDirty = false;
     showToast('风格已保存');
     closeEditor();
+    // 保存成功后如果后端挂了（极小概率），列表会转成空态 —— 这正是我们想要的：
+    // 用户至少看到「后端没有启动」，而不是一条刚保存成功、列表却空着的诡异画面。
     await loadStyles();
   } catch (error) {
     console.error('Save style error:', error);
-    showToast(error.message, true);
+    // P2-4：不再把 `Failed to fetch` 原样丢给用户。分类前缀决定他下一步做什么：
+    // 未启动 → 去起服务；网络 → 等一下重试；校验 → 改表单。
+    const kind = error?.kind || classifyFailure(error);
+    const label = FAILURE_LABELS[kind] || '其他';
+    const suffix = kind === 'unreachable' ? ' —— 列表区有启动命令' : '';
+    showToast(`保存失败（${label}）：${error.message}${suffix}`, true);
   }
 }
 
@@ -377,21 +551,18 @@ async function deleteStyle() {
   }
 
   try {
-    const response = await fetch(`${API_BASE}/api/soul/styles/${currentEditingStyle.name}`, {
+    await requestStyle(`${API_BASE}/api/soul/styles/${currentEditingStyle.name}`, {
       method: 'DELETE'
     });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '删除失败');
-    }
 
     showToast('风格已删除');
     closeEditor();
     await loadStyles();
   } catch (error) {
     console.error('Delete style error:', error);
-    showToast(error.message, true);
+    const kind = error?.kind || classifyFailure(error);
+    const label = FAILURE_LABELS[kind] || '其他';
+    showToast(`删除失败（${label}）：${error.message}`, true);
   }
 }
 
@@ -425,6 +596,13 @@ cancelBtn.addEventListener('click', closeEditor);
  */
 async function goBackToSettings() {
   try {
+    // P0-3：交给 PageNav 统一收口 —— 有设置页 tab 就聚焦并关掉本页，
+    // 没有就把本页导航过去。不自己 `tabs.update` 是因为那样会攒出
+    // 一排同内容的设置页（用户是从设置页点进来的）。
+    if (globalThis.PageNav?.leaveEditor) {
+      await globalThis.PageNav.leaveEditor('settings');
+      return;
+    }
     const tab = await chrome.tabs.getCurrent();
     if (tab?.id !== undefined && tab?.id !== null) {
       await chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('settings.html') });
@@ -464,4 +642,7 @@ for (const evt of ['input', 'change']) {
 /**
  * 初始化
  */
+// P0-3：登记自己的 tabId（同 pack-editor，供「返回设置」找回设置页）。
+globalThis.PageNav?.registerSelf?.();
+
 loadStyles();

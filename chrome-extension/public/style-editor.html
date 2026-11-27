@@ -244,6 +244,56 @@
       padding: 40px;
       color: var(--pp-text-dim);
     }
+
+    /* ── 后端不可达（P2-3） ──
+       风格数据存在本机 `127.0.0.1:8000`，扩展里没有副本。连不上时只写一句
+       「无法连接后端服务」等于什么都没说：用户既不知道这是个本机服务、
+       也不知道该怎么起、更不知道「我填的六个字段为什么一点用都没有」。
+
+       所以这里必须给三件事：**是什么、命令、怎么重试**。左边对齐（不是
+       居中的 .empty-state），因为这是一段要照着做的操作说明，不是装饰性文案。 */
+    .backend-down {
+      /* 横跨整个网格。`styles-grid` 是 `auto-fill minmax(200px, 1fr)`，
+         默认会把这个框塞进一格 —— 实测 230px 宽，命令被截成
+         `cd local-backend && PYTHON` 后面全看不见，「命令常显」就白做了。 */
+      grid-column: 1 / -1;
+      padding: 24px;
+      border: 1px solid var(--pp-line);
+      border-radius: var(--pp-radius);
+      background: var(--pp-surface);
+      text-align: left;
+    }
+
+    .backend-down-title {
+      margin: 0 0 8px;
+      font-size: var(--pp-fs-lg);
+      color: var(--pp-text);
+    }
+
+    .backend-down-text {
+      margin: 0 0 12px;
+      color: var(--pp-text-dim);
+      font-size: var(--pp-fs-sm);
+    }
+
+    .backend-cmd {
+      display: block;
+      margin: 0 0 16px;
+      padding: 12px;
+      border-radius: var(--pp-radius-sm);
+      background: var(--pp-bg);
+      color: var(--pp-text);
+      font-family: var(--pp-font-mono);
+      font-size: var(--pp-fs-sm);
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .backend-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -338,6 +388,7 @@
   <!-- Toast 提示 -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="page-nav.js"></script>
   <script src="style-editor.js"></script>
 </body>
 </html>
