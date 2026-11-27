@@ -4507,6 +4507,60 @@
       "detail": "2026-11-27 补 X11 时踩到三步，都是「尺子先错」：\n\n① 第一版把控件也算进顺序比较，四页立刻报 5 条 —— 全部是误报。实测 pack-editor 卡片结构是 [勾选][h2 标题 top150][p 描述 175][span 徽标 219][删除 177][编辑 177]：右侧操作按钮在视觉上贴卡片右上角，top 比它下面的徽标还小 40px。朗读「标题→描述→徽标→删除→编辑」是「内容先于操作」的常规读法，不是缺陷。控件顺序该由 X6 负责，已分工。\n\n② 播报区同理：style-editor 的 toast 固定定位在页首、DOM 序最后，被判成「往回跳」。live region 的念读时机取决于内容变化，不取决于文档顺序，两套机制不能混判。\n\n③ 阳性对照第一版注入的是页头按钮（#openSettingsBtn 绝对定位到 top=600）—— 控件被排除之后它测不到任何东西，报告写「注入的错位没被抓到」。改成注入一个段落才成立。这条差点被误判成「判据坏了」。\n\n另外发现一处静默空洞：X11 最初只在 auditPage 里接，popup 的「选中态」那一轮没接，报告里显示 `序查 0 / 跳 0` 却仍算 PASS。已抽成 orderCheck 并加护栏钉住「两处都必须调用」。\n\n基线语义也改过一次：按「历史最大 top」比，一处错位会把后面整段连坐（阳性对照一次报 18 条）；改成「报完一条就把基线降到落点」，一处错位一条报告（实测 1 条）。注释先写对了、代码没跟上，是单测把它顶回来的。",
       "fix": "已完成：① 新增 X11 判据（内容条目的朗读顺序不得在视觉上往回跳）；② 排除控件与播报区，并把「计数口径」抽成 orderComparable 与判定同源；③ 覆盖率守卫（<50% 拿到坐标就抛错）；④ 阳性对照注入段落，抓不到 exit 2；⑤ 选中态补接；⑥ 单测 +14 条（正例/反例/排除项/容差/口径/源码护栏），其中 4 条源码护栏与 1 条运行时负控（抹掉坐标解析 ⇒ 0/27 ⇒ 硬失败）都做过注入验证。",
       "verify_hint": "`npm run gate:ax` 应输出 5 个状态、X11「跳」全为 0、阳性对照 ✅ 抓到 1 条、结论 PASS。每次运行本身就在做阳性对照（注入一个绝对定位到 top=600 的段落）；把它换回注入按钮、或删掉选中态那一处调用，`node --test tests/real-machine/ax-tree-audit.test.mjs` 必须红。"
+    },
+    {
+      "id": "N224",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "「← 返回设置」在来源页已关闭时会把编辑器自己关掉，屏幕上什么都没打开",
+      "reader": "以为「按钮文案写着返回设置就会回设置页」的人；以及改 PageNav 兜底分支的人。",
+      "where": [
+        "chrome-extension/public/page-nav.js:348 —— tabs.get 单独 try：拿不到活的来源页只是「没有来源页」，不是错误",
+        "chrome-extension/public/page-nav.js:357 —— 聚焦+关编辑器只在 targetTab 存在时执行，否则自然落到下面的原地导航",
+        "chrome-extension/tests/page-nav.test.mjs:294 —— 新用例：登记表里的设置页已关 ⇒ 必须 settings-inplace"
+      ],
+      "impact": "用户从设置页打开编辑器、顺手关掉设置页标签、再回编辑器点「← 返回设置」——按钮承诺回设置页，实际把编辑器关掉，屏幕上什么都不剩。用户会认为「点了返回，东西全没了」。",
+      "detail": "2026-11-27 全量真机跑由两条验收断言同时抓出（E4b pack-editor / Y9 style-editor），回执都写着「落在=（标签页被关闭）」，而期望是回到 settings.html。\n\n根因：leaveEditor 先查 session 登记表里的设置页 tab id，再 `await tabs.get(settingsId)`。该 tab 已被关闭时 `tabs.get` 抛 `No tab with id`，而这个 await 与外层 try 在同一块里 ⇒ 直接跳 catch ⇒ `window.close()`，把下面「原地导航到 settings.html」的兜底整个跳过。代码里那句注释写着「tab 已关会抛错 → 走下面」，但控制流根本走不到下面——注释描述了意图，没有描述行为。\n\n修的时候第一版写成 `if (!targetTab) throw {...}` 想跳出分支，那是同一个错误：throw 依然落进外层 catch 的 window.close()。正确写法是「拿不到就什么都不做，让控制流自然往下」。",
+      "fix": "已完成：`tabs.get` 单独 try/catch，拿不到就 targetTab=null；把「聚焦设置页 + 关掉编辑器」整段收进 `if (targetTab)`；null 时自然落到「当前 tab 原地导航到 settings.html」。新增单测 1 条（红→绿验证过），变异检验：把 `if (targetTab)` 改成 `if (true)`，恰好这 1 条红、其余 18 条绿。",
+      "verify_hint": "`node --test tests/page-nav.test.mjs` 应 19/19；真机 `node tests/real-machine/walkthrough-ui-acceptance.mjs` 应 31/31 且 E4b / Y9 落在 settings.html。"
+    },
+    {
+      "id": "N225",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "验收走查有 gap 时仍返回退出码 0：报告里有红、退出码是绿",
+      "reader": "把「脚本 rc=0」当成「验收通过」的调用方（跑全量的脚本、CI、以及我自己）。",
+      "where": [
+        "chrome-extension/tests/real-machine/walkthrough-ui-acceptance.mjs:757 —— gap>0 ⇒ process.exitCode=1，并打印一行说明"
+      ],
+      "impact": "E4b / Y9 两条 gap 明明白白打在输出里，进程照样返回 0。任何只看退出码的地方都会把这一轮记成「验收通过」——比不跑更坏，因为它会替代一次真的检查。",
+      "detail": "2026-11-27 全量真机跑时发现：本脚本从头到尾没有任何 process.exitCode。我自己的全量 runner 按 rc 汇总，于是把它记成 rc=0，直到去读 acceptance-findings.json 才看见 2 条 gap。与 N222 的 outline-offset 是同一类：**报告说通过，实际有红**。\n\n顺带确认它不是门禁：`audit:ui-acceptance` 不在 test:all 里，所以这个洞此前没人踩到——一旦有人把它接进 CI 就会踩。",
+      "fix": "已完成：`if (summary.gap > 0) { 打印说明; process.exitCode = 1 }`。warn 不拦（它是「值得看一眼」，与 interaction 探针的约定一致）。变异验证：伪造 summary.gap+1 ⇒ 实际 rc=1 且打印「[退出码] gap 1 条 ⇒ 1」。",
+      "verify_hint": "把任意一条 rec 改成 gap 再跑，rc 必须是 1；全绿时 rc=0。"
+    },
+    {
+      "id": "N226",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "interaction 探针两条口径错：把「点击后页面被关」记成动作抛错、把「5 毫秒瞬态」记成无信号",
+      "reader": "看 interaction 报告里 warn / blind 条目并据此判断「哪个按钮坏了」的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:325 —— 第五条观察通道：网络请求计数",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:641 —— snap()：快照 + Node 侧请求数",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:1216 —— 点击后的观测单独 try：Target closed 只说明观测断了",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:1272 —— 点击后页面被关 ⇒ ok（有明确副作用）",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:1293 —— 请求数变化写进 actual"
+      ],
+      "impact": "两类误判都会把人送错方向：backBtn 被记成「动作抛错」→ 像是按钮坏了，其实它正常关闭了页面；advRefreshBtn 被判 blind「无信号」→ 像是按钮没接处理器，其实它发了 2 个请求。基线对比里表现为 7 条 ok→warn（假回归）。",
+      "detail": "2026-11-27 全量真机跑观察到两组异常，逐条实测后确认都是尺子问题：\n\n① backBtn（7 条，跨两个编辑器）：回执是 `动作抛错：page.waitForTimeout: Target page ... has been closed`。点击**成功**了，是后面的采样语句在已关闭的页面上抛错，被 catch 归成「动作抛错」。实测 `PageNav.leaveEditor` 对 popup 来源是 `chrome.tabs.remove` —— 页面被关是设计。\n\n② advRefreshBtn（3 条 blind）：它的实现是「先 setState('loading','检测中…') → fetch 两个 status → 回填结论」。目标地址不通时全程 **< 5ms**（实测轨迹 `未知 → 检测中… → 未知`，30 次 × 5ms 采样只看到两端），探针在点击后 150ms 才快照，永远只看得到两端相等。而它确实发出了 2 个请求（用 page.on('request') 数出来的）。\n\n③ 顺带发现 DOM 变更通道在这条路径上没留下痕迹（__mut 恒 0），所以不能指望它兜住瞬态。",
+      "fix": "已完成：① preparePage 增加 `page.on('request')` 计数，snap() 把它拼进快照，请求数变化单独描述（「发出 N→M 个网络请求」）并计入 hasSignal —— 通道从 4 条变 5 条；② 点击后的等待/采样独立 try，Target closed 不再算动作失败：点击成功且页面被关 ⇒ ok「动作生效，本探针到此为止」，点击过程中就被关 ⇒ warn 并写明无法判定；③ 页面关闭后所有 page.evaluate 全部兜住，摘要照写不抛错。",
+      "verify_hint": "`node tests/real-machine/walkthrough-interaction-full.mjs` 应看到 backBtn 全 ok（说明里带「点击后页面/标签被关闭」）、advRefreshBtn ok（说明里带「发出 N→M 个网络请求」），且 baselineDiff 的 worse 不再出现这两类。"
     }
   ]
 }
