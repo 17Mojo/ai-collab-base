@@ -215,6 +215,11 @@ async function openFromButton(label, page, selector, expectedFile, name) {
  * 只跑两次 `git`，失败一律返回 `(unknown)` —— 走查不该因为「这里不是 git 仓库」
  * 就整体失败，但也不能因此伪造一个 commit 号。
  *
+ * **dirty 判定要排除本脚本自己的证据目录。** 截图是在走查过程中一张张写盘的，
+ * 所以到收尾算报告时证据目录必然是脏的 —— 不排除的话 dirty 永远为 true，
+ * 这个字段就退化成噪声。它要回答的是「**被测代码**是否处于提交状态」，
+ * 不是「我有没有刚覆盖自己的截图」。
+ *
  * @returns {{commit: string, dirty: boolean|null}}
  */
 let gitCache = null;
@@ -228,7 +233,8 @@ function gitInfo() {
     }
   };
   const commit = run(["rev-parse", "--short", "HEAD"]) || "(unknown)";
-  const porcelain = run(["status", "--porcelain"]);
+  const evidenceRel = "collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27";
+  const porcelain = run(["status", "--porcelain", "--", ".", `:(exclude)${evidenceRel}`]);
   // 空串 = 干净；空串也可能是 git 挂了 ⇒ 用 commit 是否拿到过来区分
   gitCache = { commit, dirty: commit === "(unknown)" ? null : porcelain.length > 0 };
   return gitCache;
