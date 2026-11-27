@@ -1,8 +1,8 @@
 {
- "at": "2026-11-26T10:15:34.415Z",
+ "at": "2026-11-27T10:27:15.542Z",
  "states": 20,
- "totalElements": 339,
- "uniqueSelectors": 118,
+ "totalElements": 355,
+ "uniqueSelectors": 122,
  "inventory": {
   "popup/初始": [
    {
@@ -832,6 +832,86 @@
     }
    },
    {
+    "sel": "#studio-infographic",
+    "inClosedDetails": false,
+    "clickSel": "#studio-infographic",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-infographic",
+    "testid": "studio-infographic",
+    "label": "Infographic 信息图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 414,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-mindmap",
+    "inClosedDetails": false,
+    "clickSel": "#studio-mindmap",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-mindmap",
+    "testid": "studio-mindmap",
+    "label": "Mindmap 思维导图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 442,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-flashcards",
+    "inClosedDetails": false,
+    "clickSel": "#studio-flashcards",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-flashcards",
+    "testid": "studio-flashcards",
+    "label": "Flashcards 闪卡",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 469,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-briefing",
+    "inClosedDetails": false,
+    "clickSel": "#studio-briefing",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-briefing",
+    "testid": "studio-briefing",
+    "label": "Briefing 简报",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 497,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
     "sel": "#studio-focus-text",
     "inClosedDetails": false,
     "clickSel": "#studio-focus-text",
@@ -846,7 +926,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 519,
+     "y": 629,
      "w": 262,
      "h": 36
     }
@@ -866,7 +946,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 563,
+     "y": 673,
      "w": 262,
      "h": 38
     }
@@ -1054,6 +1134,86 @@
     }
    },
    {
+    "sel": "#studio-infographic",
+    "inClosedDetails": false,
+    "clickSel": "#studio-infographic",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-infographic",
+    "testid": "studio-infographic",
+    "label": "Infographic 信息图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 414,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-mindmap",
+    "inClosedDetails": false,
+    "clickSel": "#studio-mindmap",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-mindmap",
+    "testid": "studio-mindmap",
+    "label": "Mindmap 思维导图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 442,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-flashcards",
+    "inClosedDetails": false,
+    "clickSel": "#studio-flashcards",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-flashcards",
+    "testid": "studio-flashcards",
+    "label": "Flashcards 闪卡",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 469,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-briefing",
+    "inClosedDetails": false,
+    "clickSel": "#studio-briefing",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-briefing",
+    "testid": "studio-briefing",
+    "label": "Briefing 简报",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 497,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
     "sel": "#studio-focus-text",
     "inClosedDetails": false,
     "clickSel": "#studio-focus-text",
@@ -1068,7 +1228,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 519,
+     "y": 629,
      "w": 262,
      "h": 36
     }
@@ -1088,7 +1248,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 563,
+     "y": 673,
      "w": 262,
      "h": 38
     }
@@ -1276,6 +1436,86 @@
     }
    },
    {
+    "sel": "#studio-infographic",
+    "inClosedDetails": false,
+    "clickSel": "#studio-infographic",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-infographic",
+    "testid": "studio-infographic",
+    "label": "Infographic 信息图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 414,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-mindmap",
+    "inClosedDetails": false,
+    "clickSel": "#studio-mindmap",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-mindmap",
+    "testid": "studio-mindmap",
+    "label": "Mindmap 思维导图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 442,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-flashcards",
+    "inClosedDetails": false,
+    "clickSel": "#studio-flashcards",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-flashcards",
+    "testid": "studio-flashcards",
+    "label": "Flashcards 闪卡",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 469,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-briefing",
+    "inClosedDetails": false,
+    "clickSel": "#studio-briefing",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-briefing",
+    "testid": "studio-briefing",
+    "label": "Briefing 简报",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 497,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
     "sel": "#studio-focus-text",
     "inClosedDetails": false,
     "clickSel": "#studio-focus-text",
@@ -1290,7 +1530,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 501,
+     "y": 611,
      "w": 262,
      "h": 36
     }
@@ -1310,7 +1550,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 545,
+     "y": 655,
      "w": 262,
      "h": 38
     }
@@ -1330,7 +1570,7 @@
     "value": null,
     "rect": {
      "x": 111,
-     "y": 597,
+     "y": 707,
      "w": 24,
      "h": 14
     }
@@ -1350,7 +1590,7 @@
     "value": null,
     "rect": {
      "x": 129,
-     "y": 624,
+     "y": 734,
      "w": 96,
      "h": 14
     }
@@ -1838,6 +2078,86 @@
     }
    },
    {
+    "sel": "#studio-infographic",
+    "inClosedDetails": false,
+    "clickSel": "#studio-infographic",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-infographic",
+    "testid": "studio-infographic",
+    "label": "Infographic 信息图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 960,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-mindmap",
+    "inClosedDetails": false,
+    "clickSel": "#studio-mindmap",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-mindmap",
+    "testid": "studio-mindmap",
+    "label": "Mindmap 思维导图",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 988,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-flashcards",
+    "inClosedDetails": false,
+    "clickSel": "#studio-flashcards",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-flashcards",
+    "testid": "studio-flashcards",
+    "label": "Flashcards 闪卡",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 1015,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
+    "sel": "#studio-briefing",
+    "inClosedDetails": false,
+    "clickSel": "#studio-briefing",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "studio-briefing",
+    "testid": "studio-briefing",
+    "label": "Briefing 简报",
+    "text": "",
+    "disabled": false,
+    "checked": false,
+    "value": "on",
+    "rect": {
+     "x": 29,
+     "y": 1043,
+     "w": 13,
+     "h": 13
+    }
+   },
+   {
     "sel": "#studio-focus-text",
     "inClosedDetails": false,
     "clickSel": "#studio-focus-text",
@@ -1852,7 +2172,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 1065,
+     "y": 1175,
      "w": 262,
      "h": 36
     }
@@ -1872,7 +2192,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 1109,
+     "y": 1219,
      "w": 262,
      "h": 38
     }

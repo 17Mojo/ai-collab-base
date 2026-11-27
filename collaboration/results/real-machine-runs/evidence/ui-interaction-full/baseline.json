@@ -1,5 +1,5 @@
 {
- "at": "2026-11-26T07:05:50.042Z",
+ "at": "2026-11-27T10:27:15.540Z",
  "pageArg": null,
  "items": [
   {
@@ -209,6 +209,26 @@
   },
   {
    "state": "popup/Studio展开",
+   "el": "studio-infographic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-mindmap",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-flashcards",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
+   "el": "studio-briefing",
+   "verdict": "warn"
+  },
+  {
+   "state": "popup/Studio展开",
    "el": "studio-focus-text",
    "verdict": "ok"
   },
@@ -264,6 +284,26 @@
   },
   {
    "state": "popup/Studio已勾选",
+   "el": "studio-infographic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-mindmap",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-flashcards",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "studio-briefing",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
    "el": "studio-focus-text",
    "verdict": "ok"
   },
@@ -315,6 +355,26 @@
   {
    "state": "popup/Studio有产物",
    "el": "studio-slides",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio有产物",
+   "el": "studio-infographic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio有产物",
+   "el": "studio-mindmap",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio有产物",
+   "el": "studio-flashcards",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio有产物",
+   "el": "studio-briefing",
    "verdict": "ok"
   },
   {
@@ -455,6 +515,26 @@
   {
    "state": "popup/已选Pack+双面板",
    "el": "studio-slides",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-infographic",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-mindmap",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-flashcards",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-briefing",
    "verdict": "ok"
   },
   {
@@ -1699,10 +1779,10 @@
   }
  ],
  "meta": {
-  "at": "2026-11-26T07:05:50.042Z",
-  "by": "AI-Collab Auditor",
-  "reason": "新增状态 popup/Studio有产物（13 条全 ok）：把 #studio-status 的产物列表纳入真机走查（N206 #3）。它此前不在任何状态里，N205「绿勾但零产物」那个 bug 的现场从来没被渲染过。回执由 __stubStudio 短路、标签页 URL 由 __stubTabUrl 短路，displayStudioStatus 本身不短路。",
-  "git_head": "4757f5c",
+  "at": "2026-11-27T10:27:15.540Z",
+  "by": "Rasp",
+  "reason": "N212(6443004) 补全7种产物UI入口：Studio四态各新增4个类型勾选框(infographic/mindmap/flashcards/briefing)。本轮16条新增=15 ok + 1 warn（popup/Studio展开::studio-briefing「本轮状态未达成」，脚本 reseed 后异步未就绪跳过点击，见 walkthrough-interaction-full.mjs:1157，非元素缺陷；上轮同项 ok）。相对11-26基线4757f5c变差0/消失0，gate PASS。🔧 修正：首次收编理由误写「16条全ok」，与当轮 result.json 不符，按实况改正。",
+  "git_head": "630f231",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -1712,6 +1792,11 @@
    {
     "state": "popup/Studio展开",
     "el": "generate-studio-btn",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/Studio展开",
+    "el": "studio-briefing",
     "verdict": "warn"
    },
    {
@@ -1816,6 +1901,42 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-11-27T10:27:15.540Z",
+    "by": "Rasp",
+    "git_head": "630f231",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/有产出",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "N212(6443004) 补全7种产物UI入口：Studio四态各新增4个类型勾选框(infographic/mindmap/flashcards/briefing)。本轮16条新增=15 ok + 1 warn（popup/Studio展开::studio-briefing「本轮状态未达成」，脚本 reseed 后异步未就绪跳过点击，见 walkthrough-interaction-full.mjs:1157，非元素缺陷；上轮同项 ok）。相对11-26基线4757f5c变差0/消失0，gate PASS。🔧 修正：首次收编理由误写「16条全ok」，与当轮 result.json 不符，按实况改正。",
+    "diff": {
+     "added": 16,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 23
+   },
    {
     "at": "2026-11-26T07:05:50.042Z",
     "by": "AI-Collab Auditor",

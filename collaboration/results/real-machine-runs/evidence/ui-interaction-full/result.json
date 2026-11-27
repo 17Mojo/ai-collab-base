@@ -1,16 +1,16 @@
 {
- "at": "2026-11-26T10:15:34.417Z",
+ "at": "2026-11-27T10:27:15.543Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "39b2d1c358317e0b",
+  "digest": "531c4440fb63397d",
   "files": 52,
-  "at": "2026-11-26T10:15:34.431Z"
+  "at": "2026-11-27T10:27:15.553Z"
  },
- "totalElements": 339,
- "uniqueSelectors": 118,
+ "totalElements": 355,
+ "uniqueSelectors": 122,
  "byVerdict": {
-  "ok": 329,
-  "warn": 22
+  "ok": 344,
+  "warn": 23
  },
  "consoleErrors": [],
  "outboundAttempts": [],
@@ -55,11 +55,98 @@
    "styleEditor/编辑自定义",
    "styleEditor/查看预设"
   ],
-  "added": [],
+  "added": [
+   {
+    "state": "popup/Studio展开",
+    "el": "studio-infographic",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio展开",
+    "el": "studio-mindmap",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio展开",
+    "el": "studio-flashcards",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio展开",
+    "el": "studio-briefing",
+    "verdict": "warn"
+   },
+   {
+    "state": "popup/Studio已勾选",
+    "el": "studio-infographic",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio已勾选",
+    "el": "studio-mindmap",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio已勾选",
+    "el": "studio-flashcards",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio已勾选",
+    "el": "studio-briefing",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio有产物",
+    "el": "studio-infographic",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio有产物",
+    "el": "studio-mindmap",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio有产物",
+    "el": "studio-flashcards",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/Studio有产物",
+    "el": "studio-briefing",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "studio-infographic",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "studio-mindmap",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "studio-flashcards",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/已选Pack+双面板",
+    "el": "studio-briefing",
+    "verdict": "ok"
+   }
+  ],
   "gone": [],
   "worse": [],
   "better": [],
-  "added_not_ok": []
+  "added_not_ok": [
+   {
+    "state": "popup/Studio展开",
+    "el": "studio-briefing",
+    "verdict": "warn"
+   }
+  ]
  },
  "results": [
   {
@@ -434,6 +521,42 @@
   {
    "page": "popup",
    "state": "popup/Studio展开",
+   "el": "studio-infographic",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio展开",
+   "el": "studio-mindmap",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio展开",
+   "el": "studio-flashcards",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio展开",
+   "el": "studio-briefing",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "本轮状态未达成（#generate-studio-btn），未点击",
+   "verdict": "warn"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio展开",
    "el": "studio-focus-text",
    "action": "input[text]",
    "expected": "有可观察副作用",
@@ -533,6 +656,42 @@
   {
    "page": "popup",
    "state": "popup/Studio已勾选",
+   "el": "studio-infographic",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-mindmap",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-flashcards",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
+   "el": "studio-briefing",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio已勾选",
    "el": "studio-focus-text",
    "action": "input[text]",
    "expected": "有可观察副作用",
@@ -624,6 +783,42 @@
    "page": "popup",
    "state": "popup/Studio有产物",
    "el": "studio-slides",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio有产物",
+   "el": "studio-infographic",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio有产物",
+   "el": "studio-mindmap",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio有产物",
+   "el": "studio-flashcards",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/Studio有产物",
+   "el": "studio-briefing",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
    "actual": "点击后 checked=true · 变化：勾选数 + 自身状态已变",
@@ -884,6 +1079,42 @@
   {
    "page": "popup",
    "state": "popup/已选Pack+双面板",
+   "el": "studio-infographic",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-mindmap",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-flashcards",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/已选Pack+双面板",
+   "el": "studio-briefing",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/已选Pack+双面板",
    "el": "studio-focus-text",
    "action": "input[text]",
    "expected": "有可观察副作用",
@@ -1065,7 +1296,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261126-1806.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261127-1818.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1263,7 +1494,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1807.json",
+   "action": "触发下载 pack-history-2runs-20261127-1819.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1452,7 +1683,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1808.json",
+   "action": "触发下载 pack-history-2runs-20261127-1819.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1650,7 +1881,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261126-1809.json",
+   "action": "触发下载 pack-history-2runs-20261127-1820.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1758,7 +1989,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-26.json",
+   "action": "触发下载 prompt-packs-2026-11-27.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -1947,7 +2178,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-26.json",
+   "action": "触发下载 prompt-packs-2026-11-27.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2361,7 +2592,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-26.json",
+   "action": "触发下载 prompt-packs-2026-11-27.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2622,7 +2853,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-26.json",
+   "action": "触发下载 prompt-packs-2026-11-27.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2820,7 +3051,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-26.json",
+   "action": "触发下载 prompt-packs-2026-11-27.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
