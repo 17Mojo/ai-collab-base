@@ -19,9 +19,22 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { announce, audit, missingKeyboardPath, triState } from "./ax-tree-audit.mjs";
+import {
+  announce,
+  audit,
+  missingKeyboardPath,
+  orderComparable,
+  orderFindings,
+  triState,
+} from "./ax-tree-audit.mjs";
 
 const REPO = fileURLToPath(new URL("../../", import.meta.url));
+
+/** 本测试要钉的源码：有些护栏只能对着脚本本身断言（少一处调用、少一条守卫）。 */
+const SRC = readFileSync(
+  fileURLToPath(new URL("./ax-tree-audit.mjs", import.meta.url)),
+  "utf-8",
+);
 
 /** 造一棵最小 AX 树。节点用简写，省得每个用例都写一堆 {}。 */
 function tree(children) {
@@ -357,4 +370,139 @@ test("X9 反例：aria-hidden 的装饰层 ⇒ 不判", () => {
 test("X9 反例：html / body 是事件委托根，不判", () => {
   assert.equal(missingKeyboardPath(badFacts({ tag: "html" })), false);
   assert.equal(missingKeyboardPath(badFacts({ tag: "body" })), false);
+});
+
+/* ────────────────────────────────────────────────────────────────
+ * X11：朗读顺序 vs 视觉顺序（2026-11-27 补）
+ *
+ * 这条判据的第一版在真机上「0 违例」，看起来页面很干净 —— 实际是判据
+ * 把控件也算进去了，于是把「卡片右上角的删除/编辑」这类正常布局全判成错位。
+ * 下面既有正例，也把它误报过的**真实形状**钉成反例。
+ * ──────────────────────────────────────────────────────────────── */
+
+/** 造一条朗读条目：只有 role / name / top 是判据真正看的东西 */
+const item = (role, name, top, extra = {}) => ({
+  role,
+  name,
+  rect: top === null ? undefined : { top, left: 0, width: 100, height: 20 },
+  ...extra,
+});
+
+test("★ X11：内容条目在视觉上往回跳 ⇒ 拦截", () => {
+  const found = orderFindings([
+    item("heading", "账号设置", 40),
+    item("StaticText", "第一段说明", 100),
+    item("StaticText", "页脚版权", 20), // 视觉在页首，却读在最后
+  ]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].id, "X11-reading-order-jump");
+  assert.match(found[0].detail, /页脚版权/);
+  assert.match(found[0].detail, /第一段说明/);
+});
+
+test("X11 反例：一路向下的正常页面不报", () => {
+  const found = orderFindings([
+    item("heading", "标题", 40),
+    item("StaticText", "说明一", 100),
+    item("StaticText", "说明二", 160),
+    item("StaticText", "说明三", 240),
+  ]);
+  assert.equal(found.length, 0);
+});
+
+test("X11 反例：同一行并排（top 相同）不报", () => {
+  assert.equal(
+    orderFindings([item("StaticText", "左栏", 120), item("StaticText", "右栏", 120)]).length,
+    0,
+  );
+});
+
+test("★ X11 反例：卡片右上角的操作按钮不报（实测形状，第一版就误报在这里）", () => {
+  // pack-editor 的真实 DOM 序：勾选 → h2 标题 → p 描述 → span 徽标 → 删除 → 编辑；
+  // 视觉上「删除/编辑」贴卡片右侧，top 比徽标高 40px 左右。这是「内容先于操作」
+  // 的常规读法，不是缺陷 —— 控件顺序由 X6 负责。
+  const found = orderFindings([
+    item("heading", "AI协作系统介绍文案", 150),
+    item("StaticText", "生成AI协作系统的介绍文案", 175),
+    item("StaticText", "自定义", 219),
+    item("button", "删除", 177),
+    item("button", "编辑", 177),
+  ]);
+  assert.equal(found.length, 0);
+});
+
+test("X11 反例：播报区在页首、DOM 最后 不报（念的时机由变化决定，不由文档序）", () => {
+  const found = orderFindings([
+    item("StaticText", "很靠下的一句话", 1538),
+    item("status", "", 20, { live: "polite" }),
+  ]);
+  assert.equal(found.length, 0);
+});
+
+test("X11：容差内的小抖动不报，超过容差才报", () => {
+  assert.equal(
+    orderFindings([item("StaticText", "甲", 200), item("StaticText", "乙", 190)]).length,
+    0,
+  );
+  assert.equal(
+    orderFindings([item("StaticText", "甲", 200), item("StaticText", "乙", 150)]).length,
+    1,
+  );
+});
+
+test("X11：拿不到坐标的条目不参与，也不会崩", () => {
+  assert.equal(
+    orderFindings([item("StaticText", "甲", null), item("StaticText", "乙", 50)]).length,
+    0,
+  );
+});
+
+test("★ X11 用「历史最低点」当基线：一处错位只报一次，不连累后面每条", () => {
+  // 若按「上一条」比，乙(100) 之后的丙(120) 会因为 floor 降到 100 而不报；
+  // 若按「历史最大」比，丙(120) 不小于 200-24 所以不报 —— 两种写法这里都对。
+  // 关键是：错位那一条只产生 1 条报告，而不是把后面全标红。
+  const found = orderFindings([
+    item("StaticText", "甲", 400),
+    item("StaticText", "乙", 100),
+    item("StaticText", "丙", 120),
+  ]);
+  assert.equal(found.length, 1);
+});
+
+test("★ orderComparable：计数与判定必须同一口径", () => {
+  assert.equal(orderComparable(item("StaticText", "正文", 100)), true);
+  assert.equal(orderComparable(item("heading", "标题", 100)), true);
+  assert.equal(orderComparable(item("button", "按钮", 100)), false);
+  assert.equal(orderComparable(item("checkbox", "勾选", 100)), false);
+  assert.equal(orderComparable(item("status", "", 100, { live: "polite" })), false);
+  assert.equal(orderComparable(item("StaticText", "没坐标", null)), false);
+});
+
+test("★ 源码：X11 必须被「默认页」与「选中态」两处都调用（第一版漏了后者）", () => {
+  const calls = SRC.match(/await orderCheck\(/g) || [];
+  assert.ok(
+    calls.length >= 2,
+    `orderCheck 只被调用 ${calls.length} 次 —— popup 选中态那一轮会静默不跑 X11，报告里却仍算 PASS`,
+  );
+});
+
+test("★ 源码：X11 必须有覆盖率守卫（拿不到坐标就抛错，而不是 0 违例）", () => {
+  assert.match(SRC, /coverage < 0\.5/, "覆盖率守卫没了 —— X11 会在「一条坐标都没拿到」时假绿");
+});
+
+test("★ 源码：阳性对照注入的必须是内容，不是控件（控件已被判据排除）", () => {
+  const start = SRC.indexOf("async function orderSelfTest");
+  assert.notEqual(start, -1, "阳性对照函数没了 —— X11 的「0 违例」从此不可信");
+  const seg = SRC.slice(start, start + 2000);
+  assert.match(seg, /createElement\("p"\)/, "阳性对照没有注入段落内容");
+  assert.match(seg, /insertBefore/, "阳性对照没有真的插进页面");
+  assert.doesNotMatch(
+    seg,
+    /getElementById\("openSettingsBtn"\)/,
+    "阳性对照又改回注入按钮了 —— 按钮被判据排除，测不到任何东西",
+  );
+});
+
+test("★ 源码：阳性对照失败必须是退出码 2（审计坏了 ≠ 页面通过）", () => {
+  assert.match(SRC, /if \(!orderSelfTestPassed\) process\.exitCode = 2;/);
 });

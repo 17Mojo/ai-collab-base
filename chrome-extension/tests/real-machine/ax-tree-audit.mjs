@@ -13,6 +13,10 @@
  *    axe 对这类问题零告警（它只查 `aria-live` 值是否合法，不查「该有的地方有没有」）。
  * 2. **朗读稿的冗余与顺序**。「按钮 打开」连着念三遍、标题从 h2 直接跳到 h4、
  *    两个同名地标 —— 这些都是体验问题，不是规则违规。
+ * 3. **朗读顺序与视觉顺序分叉**（X11，2026-11-27 补）。视觉读者从上往下看，
+ *    听读的用户按 AX 树的线性序听。两者一旦不一致，「下面这段」在耳朵里会变成
+ *    「上面那段的附注」。axe 不管这件事，X6 只覆盖可聚焦元素 —— 整页正文的
+ *    错位没有任何一条既有门禁能看见。
  *
  * ## 它读的是什么
  *
@@ -399,6 +403,9 @@ export function announce(nodes) {
           expanded: prop(node, "expanded"),
           live,
           line,
+          // 屏幕坐标要另外问 CDP（AX 树本身不带几何信息）。
+          // 先把这个 id 带出来，auditPage 里再统一补 rect。
+          backendId: node.backendDOMNodeId,
         });
         depth += 1;
       }
@@ -589,6 +596,176 @@ export function audit(nodes, domFacts = {}) {
 }
 
 /**
+ * 哪些条目参与「内容顺序」的比较。
+ *
+ * 排除项的两条理由都来自实测，见 orderFindings 里的说明：
+ * 控件（位置由布局决定，按惯例读在内容之后）、播报区（念的时机由变化决定）。
+ *
+ * 单独抽出来是为了让**计数**和**判定**用同一个口径 —— 否则报告上写
+ * 「序查 27 条」，实际参与比较的是其中 20 条，数字与结论对不上。
+ */
+export function orderComparable(e) {
+  if (!e || !e.rect) return false;
+  if (ACTIONABLE.has(e.role) || CHECKABLE.has(e.role)) return false;
+  if (e.live && e.live !== "off") return false;
+  return true;
+}
+
+/**
+ * X11：朗读顺序与视觉顺序是否一致。
+ *
+ * ## 为什么这条必须单独存在（X6 兜不住）
+ *
+ * X6 比的是「**可 Tab 元素**的 DOM 顺序 vs top」。两个盲区：
+ *
+ * 1. 只覆盖可聚焦元素。页面上大量内容是不可聚焦的 —— 标题、说明文字、
+ *    字段旁边的提示、结果区的输出。屏幕阅读器**照样逐个念**，它们同样会
+ *    出现「视觉在上面、念在最后」的错位，X6 一条都看不见。
+ * 2. 基准是 DOM 顺序，不是朗读顺序。朗读顺序是 AX 树的深度优先序，
+ *    `aria-hidden` / `display:none` / 被折叠（`aria-owns`）都会改变它。
+ *    拿 DOM 顺序当基准，等于假设「AX 树就是 DOM 树」——这个假设在
+ *    有 ARIA 的页面上不成立。
+ *
+ * ## 判据
+ *
+ * 按朗读顺序逐条走，维护「已经念到过的最大 top」当基线（记作 floor）。
+ * 若某条目的 top 比 floor 小了超过 TOL，说明朗读在视觉上**往回跳**了：
+ * 用户眼睛看到的是往下走，耳朵听到的是又回到上面去念。
+ *
+ * 基线用「已念到过的最大 top」，而不是「上一条的 top」。差别在回跳之后：
+ * 按「上一条」比，跳回上面之后基线也降到了上面，往下的每一条都被当正常 ——
+ * 一处错位会让它后面那一整段内容全部失去比较基准；按「历史最大」比，
+ * 那一整段都会被标红（实测：阳性对照注入一处错位，报了 18 条）。
+ *
+ * 所以两种极端都不要：**报完一条就把基线降到落点**。一处错位一条报告，
+ * 之后的内容按新的落点继续往下比 —— 除非它又往上跳。
+ *
+ * ## 已知的、被容忍的形态（不报）
+ *
+ * - **同一行左右并排**：只比 top 不比 left，右栏元素 top 不小于左栏 ⇒ 不报。
+ *   单列 / 行式布局里这是对的。真正多列（两栏正文）的「先左列后右列」是
+ *   屏幕阅读器的常规读法，本判据不会把它判成缺陷 —— 因为右列 top 更大。
+ * - **固定/绝对定位的浮层**：只要它 DOM 顺序与视觉位置同向就不报。
+ *
+ * @param {{rect?: {top:number}, role: string, name: string, line: string}[]} entries
+ *   按朗读顺序排列的条目（来自 announce），rect 由 attachRects 补上
+ * @param {{tol?: number}} [opts]
+ * @returns {{id: string, detail: string}[]}
+ */
+export function orderFindings(entries, opts = {}) {
+  const TOL = opts.tol ?? 24;
+  const out = [];
+  let floor = Number.NEGATIVE_INFINITY;
+  let floorEntry = null;
+
+  for (const e of entries) {
+    if (!e.rect) continue; // 没有盒子的节点（纯结构容器）不参与
+    // 控件与播报区不参与「内容顺序」的比较 —— 这两个排除都是实测逼出来的：
+    //
+    // ① 控件：卡片布局是 [勾选][标题][描述][徽标][删除][编辑]（DOM 序），
+    //    而「删除/编辑」在视觉上贴卡片右侧、top 比下面的徽标高 40px 左右。
+    //    朗读「标题→描述→徽标→删除→编辑」是**内容先于操作**的常规读法，
+    //    屏幕上它却在上方 ⇒ 用 top 单调性判控件，必然误报。控件的顺序由
+    //    X6（Tab 顺序）负责，那是它该管的事。
+    // ② 播报区（role=status / aria-live）：内容什么时候被念取决于**变化时机**，
+    //    不取决于文档顺序。style-editor 的 toast 固定定位在页首、DOM 序最后，
+    //    判它「往回跳」是把两套机制混为一谈。
+    if (!orderComparable(e)) continue;
+    const top = e.rect.top;
+    if (top < floor - TOL) {
+      out.push({
+        id: "X11-reading-order-jump",
+        detail:
+          `朗读顺序在视觉上往回跳：读到这里是「${labelOf(e)}」(top=${Math.round(top)})，` +
+          `而前面已经念到过「${labelOf(floorEntry)}」(top=${Math.round(floor)}) —— ` +
+          `眼睛往下走、耳朵往回去，屏幕阅读器用户会把下面的内容当成上面的附加说明`,
+      });
+    }
+    if (top < floor - TOL) {
+      // 报过之后把基线降到落点：否则一处错位会把后面整段都连坐（见上方说明）
+      floor = top;
+      floorEntry = e;
+    } else if (top > floor) {
+      floor = top;
+      floorEntry = e;
+    }
+  }
+  return out;
+}
+
+/**
+ * 跑一次 X11：补坐标 → 核覆盖率 → 判序。
+ *
+ * 覆盖率守卫是这条判据的命门：`DOM.getBoxModel` 拿不到盒子时条目会被跳过，
+ * 若一条都没拿到，`orderFindings` 会「检查了 0 条 ⇒ 0 违例」，报告上写 PASS
+ * 而其实一条都没看。所以低于 50% 直接抛错 —— 拒绝出报告比出假报告强。
+ *
+ * （第一版只在 auditPage 里接了这条，popup 的「选中态」那一轮**没接**，
+ *   于是它的 `序查` 是 0、X11 静默不跑。同一个漏洞在报告里显形为
+ *   `序查 0 / 跳 0` 却仍算 PASS —— 所以抽成函数，两处都必须过它。）
+ */
+async function orderCheck(page, nodes, label) {
+  const { entries } = announce(nodes);
+  await attachRects(page, entries);
+  const withRect = entries.filter((e) => e.rect).length;
+  const coverage = entries.length === 0 ? 0 : withRect / entries.length;
+  if (coverage < 0.5) {
+    throw new Error(
+      `${label} 的朗读条目只有 ${withRect}/${entries.length} 拿到屏幕坐标（${(
+        coverage * 100
+      ).toFixed(0)}%）—— X11 会空转，拒绝出报告`,
+    );
+  }
+  return {
+    findings: orderFindings(entries),
+    withRect,
+    compared: entries.filter(orderComparable).length,
+    entries,
+  };
+}
+
+function labelOf(e) {
+  const name = (e.name || "").slice(0, 24) || "（无名）";
+  return `${ROLE_ZH[e.role] || e.role}「${name}」`;
+}
+
+/**
+ * 给条目补屏幕坐标。
+ *
+ * AX 树只描述结构与名字，**不带几何信息**；要判「念的顺序和看的顺序是否一致」
+ * 必须再问一次 DOM。`DOM.getBoxModel` 需要 `backendNodeId`（announce 已带出）。
+ *
+ * 拿不到盒子的节点（未渲染、纯结构容器、跨进程 iframe）会被跳过 —— 所以
+ * 调用方必须核对覆盖率，否则整条判据会因为「一条 rect 都没有」而恒绿。
+ */
+async function attachRects(page, entries) {
+  const client = await page.context().newCDPSession(page);
+  try {
+    await client.send("DOM.enable");
+    for (const e of entries) {
+      if (!e.backendId) continue;
+      try {
+        const { model } = await client.send("DOM.getBoxModel", { backendNodeId: e.backendId });
+        const q = model.border; // [x1,y1, x2,y2, x3,y3, x4,y4]
+        const xs = [q[0], q[2], q[4], q[6]];
+        const ys = [q[1], q[3], q[5], q[7]];
+        e.rect = {
+          top: Math.min(...ys),
+          left: Math.min(...xs),
+          width: Math.max(...xs) - Math.min(...xs),
+          height: Math.max(...ys) - Math.min(...ys),
+        };
+      } catch {
+        // 没有布局盒子：跳过，由调用方的覆盖率守卫兜底
+      }
+    }
+  } finally {
+    await client.detach().catch(() => {});
+  }
+  return entries;
+}
+
+/**
  * 页面侧事实：哪些「状态容器」不在 live region 里、可 Tab 元素的位置。
  *
  * 状态容器按**页面声明**取，而不是猜 class：这三个地方是页面自己写状态文字用的，
@@ -716,12 +893,50 @@ async function auditPage(page, url, spec) {
   res.blocking.push(...(await findClickableWithoutKeyboard(page)));
   const { lines } = announce(nodes);
 
+  // X11：朗读顺序 vs 视觉顺序。AX 树不带几何信息，得再问一次 DOM。
+  const order = await orderCheck(page, nodes, spec.name);
+  res.blocking.push(...order.findings);
+  res.stats.orderChecked = order.withRect;
+  res.stats.orderCompared = order.compared;
+  res.stats.orderJumps = order.findings.length;
+
   // 抓不到节点就是假绿：一张只有 RootWebArea 的树不算审计过
   if (res.stats.axNodes < 10) {
     throw new Error(`${spec.name} 只拿到 ${res.stats.axNodes} 个 AX 节点 —— 审计会变成空转`);
   }
 
   return { page: spec.name, ...res, script: lines };
+}
+
+/**
+ * X11 的阳性对照：注入一条「DOM 靠前、视觉靠后」的错位，看判据抓不抓得到。
+ *
+ * ## 为什么必须有这一步（与 tab-order 的 N222 同一个教训）
+ *
+ * 「朗读顺序 0 违例」在判据坏掉时同样成立。一个永远返回 `[]` 的判据和一份
+ * 真的没有问题的页面，输出一模一样。所以要**主动造一个必须被抓到的错位**：
+ * 把页头的「⚙ 设置」按钮绝对定位到 top=600 —— 它在 DOM/AX 序里仍是第一个，
+ * 朗读会先念它、再念 top≈40 的「↻ 刷新」，于是「600 → 40」是一次明显的往回跳。
+ *
+ * 抓不到 ⇒ 退出码 2（审计坏了），不是「页面通过」。
+ */
+async function orderSelfTest(page, url) {
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    // 注入的是**内容**（段落），不是控件：判据本身排除了控件（理由见
+    // orderFindings），拿按钮做阳性对照会测不到东西 —— 第一版就是这么写的，
+    // 结果「注入的错位没被抓到」，差点被我误判成判据坏了。
+    const p = document.createElement("p");
+    p.textContent = "（阳性对照）这段文字 DOM 在最前、视觉在最下";
+    p.style.cssText = "position:absolute;top:600px;left:10px;margin:0;";
+    document.body.insertBefore(p, document.body.firstChild);
+  });
+  await page.waitForTimeout(200);
+  const nodes = await axTree(page);
+  const { entries } = announce(nodes);
+  await attachRects(page, entries);
+  return orderFindings(entries);
 }
 
 async function main() {
@@ -783,11 +998,23 @@ async function main() {
     const domFacts = await collectDomFacts(page, PAGES[0].statusSelectors);
     const res = audit(nodes, domFacts);
     res.blocking.push(...(await findClickableWithoutKeyboard(page)));
+    const selectedOrder = await orderCheck(page, nodes, "popup.html（选中态）");
+    res.blocking.push(...selectedOrder.findings);
+    res.stats.orderChecked = selectedOrder.withRect;
+    res.stats.orderCompared = selectedOrder.compared;
+    res.stats.orderJumps = selectedOrder.findings.length;
     results.push({
       page: "popup.html（选中态）",
       ...res,
       script: announce(nodes).lines,
     });
+
+    // ── X11 阳性对照：证明「朗读顺序」这条判据有检测能力 ──
+    const controlFindings = await orderSelfTest(
+      page,
+      `chrome-extension://${extId}/popup.html`,
+    );
+    const orderSelfTestPassed = controlFindings.length > 0;
 
     const totalBlocking = results.reduce((s, r) => s + r.blocking.length, 0);
     const totalWarn = results.reduce((s, r) => s + r.warn.length, 0);
@@ -800,6 +1027,9 @@ async function main() {
           `朗读稿 ${String(r.stats.scriptLines).padStart(3)} 行 · ` +
           `可操作 ${r.stats.named}/${r.stats.actionable} 有名 · ` +
           `播报区 ${r.stats.liveRegions} · ` +
+          `序查 ${String(r.stats.orderCompared ?? 0).padStart(3)}/${String(
+            r.stats.orderChecked ?? 0,
+          ).padStart(3)} / 跳 ${r.stats.orderJumps ?? 0} · ` +
           `拦截 ${r.blocking.length} · 提示 ${r.warn.length}`,
       );
     }
@@ -846,6 +1076,11 @@ async function main() {
             "它不是扬声器输出 —— 语速、重音、停顿、转子交互都不在此覆盖范围。",
           totalBlocking,
           totalWarn,
+          orderSelfTest: {
+            passed: orderSelfTestPassed,
+            injected: "popup 注入一个绝对定位到 top=600 的段落（DOM/AX 序在最前、视觉在最下）",
+            findings: controlFindings.map((f) => f.detail),
+          },
           results,
         },
         null,
@@ -854,12 +1089,20 @@ async function main() {
     );
 
     console.log(
+      orderSelfTestPassed
+        ? `[阳性对照] ✅ 注入的「DOM 靠前 / 视觉靠后」错位被抓到 ${controlFindings.length} 条 —— X11 有检测能力`
+        : "[阳性对照] ❌ 注入的错位没被抓到 —— 这不是「页面没问题」，是**判据坏了**，0 违例不可信",
+    );
+    console.log("");
+    console.log(
       `结论：${totalBlocking === 0 ? "PASS" : "FAIL"}（拦截 ${totalBlocking} 条；另有提示 ${totalWarn} 条）`,
     );
     console.log("证据：", OUT);
     if (wantJson) console.log(JSON.stringify({ totalBlocking, totalWarn }, null, 2));
 
-    if (totalBlocking > 0) process.exitCode = 1;
+    // 2 = 审计本身坏了（与 tab-order 探针同一约定）；1 = 页面有拦截项
+    if (!orderSelfTestPassed) process.exitCode = 2;
+    else if (totalBlocking > 0) process.exitCode = 1;
   } finally {
     await context.close().catch(() => {});
   }
