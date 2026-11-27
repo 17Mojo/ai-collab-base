@@ -197,7 +197,7 @@ make check-gaps                                                        # 11 pass
 
 ---
 
-## 11. 续：真机补测（2026-11-27）—— 7 种里 6 种跑通
+## 11. 续：真机补测（2026-11-27）—— 7 种里 7 种跑通
 
 ### 11.1 凭据恢复
 
@@ -229,7 +229,7 @@ notebook：`d2b04caa-257a-4aad-82b0-f58c28e0dad5`（AI-Collab System，21 source
 |---|---|---|---|---|
 | audio | ✅ | `.m4a`（Apple iTunes ALAC/AAC-LC，72.2s） | 897,840 B | 182s |
 | video | ✅ | `.mp4`（ISO Media, MP4 v2） | 12,451,781 B | 498s |
-| slides | ❌ | **Google 限流**，未产出 | — | — |
+| slides | ✅ | `.pdf`（PDF 1.4 幻灯片） | 12,637,582 B | 421s |
 | infographic | ✅ | `.png`（2752×1536 RGBA） | 4,307,489 B | 105s |
 | mindmap | ✅ | `.json`（`name`/`children` 层级结构） | 7,377 B | 22s |
 | flashcards | ✅ | `.json`（`title`/`cards`，含 `flashcardContentBlock`） | 14,766 B | 49s |
@@ -293,6 +293,20 @@ STUDIO_TEST_NOTEBOOK_ID=d2b04caa-257a-4aad-82b0-f58c28e0dad5 \
 python3 scripts/studio_live_full.py --yes --cdp-url http://127.0.0.1:18800 --only slides
 ```
 
+**17:32 配额重置后补跑成功**。CDP 18800 可用、登录刷新 OK、`ready=True`；
+17:32:35 真提交拿到 `artifact_id=96693b95-46ad-4ca7-bd18-d74301914c92 status=queued`，
+code 8 未再出现。脚本最终退出码 1：提交后的首次轮询撞上凭据过期，原文是
+
+```
+{"status": "error", "error": "Could not retrieve studio status."}
+```
+
+从 CDP 重新提取 38 cookies 后，同一 id 可查（`queued`）。于是**不重新提交、不二次消耗配额**，
+接管这个 artifact 继续轮询：17:39:31 `completed`，下载得
+`96693b95-46ad-4ca7-bd18-d74301914c92.pdf`（PDF 1.4，12,637,582 B，端到端 421s）。
+registry 现 11 条，类型分布 `audio×4 / video / infographic / mindmap×2 / flashcards / briefing / slides`，
+第 7 种产物落地。脚本的 `ERROR` 属于轮询阶段的凭据问题，不是产物失败——两件事分开记。
+
 ### 11.4 pytest live 用例为什么在真机上全红
 
 这是**测试基础设施**问题，不是 Studio 的缺陷，前后踩了三层：
@@ -320,7 +334,8 @@ python3 scripts/studio_live_full.py --yes --cdp-url http://127.0.0.1:18800 --onl
 
 ### 11.6 修正 11-26 的两处说法
 
-1. 11-26 §0 写「7 种真机链路全部跑不了」——那是当时的实况，11-27 已补测到 6/7。
+1. 11-26 §0 写「7 种真机链路全部跑不了」——那是当时的实况，11-27 已补测到 7/7
+   （slides 于 17:32 配额重置后补齐，见 §11.3）。
 2. 11-26 §9 写「本次没有起后端、没有跑真机 UI 链路」——11-27 补的是后端 API + CLI 这一层；
    `gate:*` 浏览器门禁到 15:10 才跑（见 §11.8），但**「从 UI 点生成 → 拿到产物」那一段仍未跑**。
    边界从「完全没跑 UI」收紧为「跑了 UI 门禁，没跑 UI 生成链路」，不混为一谈。
