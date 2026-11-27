@@ -1308,10 +1308,14 @@ test("popup 必须有「导入 Pack」的入口（否则外部用户卡在第一
   await new Promise((r) => setTimeout(r, 0));
 
   assert.equal(opened.length, 1, "点一下必须只打开一个标签页");
+  // P0-2：入口要带 `?from=popup` —— 弹窗点完就关了，编辑器没有来源页可返回，
+  // 只能靠这个参数决定按钮写「完成」还是「返回设置」。
+  // 因此断言放宽到「pack-editor.html 可带查询串」，但同时钉住 from=popup，
+  // 否则「放宽」就变成了「随便什么 URL 都算过」。
   assert.match(
     opened[0] || "",
-    /pack-editor\.html$/,
-    `打开的应当是 Pack 编辑器，实际是 ${opened[0]}`,
+    /pack-editor\.html\?from=popup$/,
+    `打开的应当是带 from=popup 的 Pack 编辑器，实际是 ${opened[0]}`,
   );
 });
 

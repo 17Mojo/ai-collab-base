@@ -231,13 +231,78 @@ test("保存自定义 ⇒ PUT 的 body 是用户输入的值（读的是 DOM，�
   assert.deepEqual(put.body.keywords, ["共情", "建议"], "关键词要 trim 且丢掉空项");
 });
 
-test("后端连不上 ⇒ 明说「无法连接后端服务」，不静默留白", async () => {
+test("后端连不上 ⇒ 空态说清「没启动」并给出可复制的启动命令（P2-3）", async () => {
   const p = await loadStyleEditor({ fetchFails: true });
   const grid = p.document.getElementById("stylesGrid");
-  assert.match(grid.textContent, /无法连接后端服务/, `实际「${grid.textContent.trim()}」`);
-  // 失败也要留痕：只给用户一句「无法连接」而后台一行日志都没有，排障时无从下手
+
+  // 旧文案「无法连接后端服务」只说清了症状，没说清是什么、怎么办。
+  assert.match(grid.textContent, /后端没有启动/, `实际「${grid.textContent.trim()}」`);
+
+  const cmd = p.document.getElementById("backendCmd");
+  assert.ok(cmd, "没启动时必须把启动命令直接摆出来，而不是让用户去翻文档");
+  assert.match(cmd.textContent, /uvicorn app\.main:app --port 8000/, `实际「${cmd.textContent}」`);
+  assert.match(cmd.textContent, /local-backend/, "命令里要含 cd 到后端的路径，否则照抄跑不起来");
+
+  assert.ok(p.document.getElementById("copyBackendCmdBtn"), "要给复制按钮：命令有 70 多个字符，手抄必错");
+  assert.ok(p.document.getElementById("retryBackendBtn"), "要给重试：用户起完服务不该刷新整页");
+
+  // 失败也要留痕：只给用户一句「没启动」而后台一行日志都没有，排障时无从下手
   assert.ok(
     p.logs.some((l) => /Failed to load styles/.test(l.msg)),
     `应当有一条 console.error 记录，实际 ${JSON.stringify(p.logs)}`,
   );
+});
+
+test("★ P2-3：点「↻ 重试」过后端恢复 ⇒ 空态消失、卡片出现", async () => {
+  const p = await loadStyleEditor({ fetchFails: true });
+  assert.ok(p.document.getElementById("backendDown"), "前提：先处于失败态");
+
+  p.setOffline(false); // 用户去把后端起起来了
+  await p.click("#retryBackendBtn");
+
+  assert.equal(p.document.getElementById("backendDown"), null, "恢复后空态必须消失，否则用户会以为还挂着");
+  assert.equal(p.document.querySelectorAll(".style-card").length, 2, "应当渲染出 fixture 里那两张卡");
+});
+
+test("★ P2-4：保存失败按「未启动」分类，不把 Failed to fetch 原样丢给用户", async () => {
+  const p = await loadStyleEditor();
+  await p.click("#createBtn");
+  p.type("#styleName", "offline-style");
+
+  p.setOffline(true); // 保存那一刻后端挂了
+  const form = p.document.getElementById("styleForm");
+  form.dispatchEvent(new p.window.Event("submit", { bubbles: true, cancelable: true }));
+  await p.settle();
+
+  const text = p.toastText();
+  assert.match(text, /保存失败（未启动）/, `实际「${text}」`);
+  assert.doesNotMatch(text, /^Failed to fetch$/, "裸异常文案不是给用户看的东西");
+});
+
+test("★ P2-4：4xx 归「校验」，不许说成「未启动」（否则用户会去重启一个在跑的服务）", async () => {
+  const p = await loadStyleEditor();
+  await p.click(CUSTOM);
+  // 后端在跑，但拒绝了这次写入：422 + detail
+  p.window.fetch = async () => ({ ok: false, status: 422, json: async () => ({ detail: "name 已存在" }) });
+
+  const form = p.document.getElementById("styleForm");
+  form.dispatchEvent(new p.window.Event("submit", { bubbles: true, cancelable: true }));
+  await p.settle();
+
+  const text = p.toastText();
+  assert.match(text, /保存失败（校验）/, `实际「${text}」`);
+  assert.match(text, /name 已存在/, "后端的 detail 要透出来，否则用户不知道改哪里");
+  assert.doesNotMatch(text, /未启动/, "4xx 不是没启动");
+});
+
+test("★ P2-3：4xx/5xx 不给启动命令 —— 服务在跑，让用户再 uvicorn 一遍是误导", async () => {
+  const p = await loadStyleEditor({ fetchFails: true }); // 先进失败态拿到「重试」
+  p.window.fetch = async () => ({ ok: false, status: 500, json: async () => ({ detail: "boom" }) });
+  await p.click("#retryBackendBtn");
+
+  const title = p.document.getElementById("backendDownTitle");
+  assert.ok(title, "500 也要显示空态，不能静默留白");
+  assert.equal(title.textContent, "后端暂时不可用");
+  assert.equal(p.document.getElementById("backendCmd"), null, "500 时不该出现启动命令");
+  assert.ok(p.document.getElementById("retryBackendBtn"), "仍然要能重试");
 });

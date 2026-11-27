@@ -104,12 +104,20 @@ export async function loadStyleEditor({
    * 更接近真相（同 pack-editor 里 `sent` 的用法）。
    */
   let db = styles.map((s) => ({ ...s }));
+  /**
+   * 是否让 `fetch` 网络层失败。用可变开关而不是闭包参数，是为了测「点重试 →
+   * 后端起来了 → 列表出现」这条**跨两次请求**的路径（P2-3 的重试按钮）。
+   */
+  let offline = fetchFails;
   window.fetch = async (url, init = {}) => {
     const method = (init.method || "GET").toUpperCase();
     const body = init.body ? JSON.parse(init.body) : null;
     requests.push({ method, url: String(url), body });
 
-    if (fetchFails) throw new Error("连接被拒绝");
+    // 真机里 fetch 网络层失败抛的是 **TypeError**（Chrome 文案 `Failed to fetch`）。
+    // 这里必须照真机来：桩若抛一个自定义 Error，生产代码按 `name === 'TypeError'`
+    // 判「连不上」就判不出来 —— 测试会绿，上机却是另一套行为。
+    if (offline) throw new TypeError("Failed to fetch");
 
     const json = (data) => ({
       ok: true,
@@ -182,5 +190,13 @@ export async function loadStyleEditor({
     },
     fieldDisabled: (sel) => !!$(sel)?.disabled,
     fieldValue: (sel) => $(sel)?.value ?? null,
+    /** 切换「后端是否可达」；配合「点重试」可测从失败态回到正常态 */
+    setOffline: (next) => {
+      offline = !!next;
+    },
+    /** 重新等一轮，让异步渲染落地（重试 / 保存失败后断言用） */
+    settle: async (ms = 80) => {
+      await new Promise((r) => setTimeout(r, ms));
+    },
   };
 }

@@ -134,10 +134,12 @@ await editor.waitForTimeout(600);
 rec(
   "P1",
   "入口",
-  "popup 点「📥 导入 / 管理 Pack」",
+  "popup 点「📦 管理 Pack」",
   "按指南路径能打开 Pack 编辑器",
-  editor.url().endsWith("pack-editor.html") ? `已打开 ${editor.url().split("/").pop()}` : editor.url(),
-  editor.url().endsWith("pack-editor.html") ? "ok" : "gap",
+  // P0-2 之后入口 URL 带 `?from=popup`，用 endsWith 会判成没打开。
+  // 判据改成「打开的是编辑器页」，查询串不影响结论。
+  /pack-editor\.html/.test(editor.url()) ? `已打开 ${editor.url().split("/").pop()}` : editor.url(),
+  /pack-editor\.html/.test(editor.url()) ? "ok" : "gap",
 );
 
 // ─────────────────────────────────────────────────────────────
