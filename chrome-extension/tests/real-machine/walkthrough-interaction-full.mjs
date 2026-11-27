@@ -60,6 +60,7 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 import { stubStyleApiOn } from "./style-api-stub.mjs";
+import { EXPECTED_RESOURCE_FAILURES, expectedFailure } from "./expected-console-failures.mjs";
 import { describeBaselineMeta, diffBaseline, gateViolations, planBaselineUpdate } from "./interaction-baseline.mjs";
 import { computeSourceDigest } from "./interaction-stamp.mjs";
 import { execFileSync } from "node:child_process";
@@ -96,7 +97,25 @@ assertCandidatesAllowed([]);
 const results = [];
 const inventory = {};
 const consoleErrors = [];
+/**
+ * 「预期内的失败」——与 `consoleErrors` 分开存，但同样落进 result.json。
+ *
+ * 分栏的规矩照 N219 的 `intentional_request_failures`：**不隐瞒、也不算绿**，
+ * 只是别把「我们自己造的」混进「页面有病」里。混在一起时实测一轮攒出
+ * 178~192 条 `Failed to load resource: 404`，全是桩对未实现路径的故意 404，
+ * 条数随状态数放大 —— 它会把真报错埋掉（`pageerror` 其实是 0）。
+ */
+const expectedConsoleErrors = [];
+/** DOM 变更通道阳性对照失败的状态。非空 = 探针本身坏了，与页面结论无关。 */
+const mutChannelBroken = [];
 let shotSeq = 0;
+
+/**
+ * 「尺子坏了」的熔断计数。见 {@link rec} 里的说明。
+ */
+const ABORT_AFTER_REPEAT = 20;
+let repeatFingerprint = null;
+let repeatCount = 0;
 
 /**
  * @param {string} page 页面
@@ -107,8 +126,44 @@ let shotSeq = 0;
  * @param {string} actual 实际
  * @param {"ok"|"warn"|"blind"|"gap"} verdict
  */
-const rec = (page, state, el, action, expected, actual, verdict) =>
+const rec = (page, state, el, action, expected, actual, verdict) => {
   results.push({ page, state, el, action, expected, actual, verdict });
+
+  /*
+   * ───── 熔断：连续 20 条**完全相同**的 gap ⇒ 是探针自己抛错，不是 20 个按钮一起坏
+   *
+   * 实测 2026-11-27：往 rec 的调用路径上新加了一行 `OPAQUE_EFFECT_NOTE[label]`，
+   * 而 `label` 在那个位置还没初始化（TDZ）⇒ 每个元素都抛同一个
+   * `ReferenceError: Cannot access 'label' before initialization` ⇒
+   * 363 个元素全被记成 `gap`。整轮结论作废，而发现它的时机是**16 分钟后**看汇总。
+   *
+   * 更坏的是误读方向：363 条 gap 会被读成「产品大面积坏了」，而不是「探针有个笔误」。
+   * 所以宁可跑 3 分钟就停 —— 判据故意保守（连续 + 文本完全相同），
+   * 真有 20 个按钮以一字不差的方式同时坏，几乎不可能。
+   *
+   * 用 `process.exit(2)` 而不是设 exitCode：目的是**中断**这次长跑。
+   * 代价是跳过 context.close()，profile 锁可能留痕 —— 相比白跑 16 分钟更划算，
+   * 而且退出码 2 与 ax-tree-audit 的「探针坏了 ≠ 页面通过」是同一套约定。
+   */
+  if (verdict === "gap") {
+    if (actual === repeatFingerprint) {
+      repeatCount += 1;
+    } else {
+      repeatFingerprint = actual;
+      repeatCount = 1;
+    }
+    if (repeatCount >= ABORT_AFTER_REPEAT) {
+      console.log("\n[熔断] 连续 " + repeatCount + " 个元素得到一字不差的 gap 结论：");
+      console.log("  " + actual);
+      console.log("  这不是 " + repeatCount + " 个按钮一起坏 —— 是探针自身在抛同一个错。");
+      console.log("  先修探针，别拿这一轮的结论去改产品。");
+      process.exit(2);
+    }
+  } else {
+    repeatFingerprint = null;
+    repeatCount = 0;
+  }
+};
 
 const context = await launchGuardedContext(
   chromium,
@@ -186,6 +241,14 @@ const isBlockedUrl = (u) => {
   }
 };
 
+/**
+ * 「预期内的资源 404」——声明与判定都放在 `expected-console-failures.mjs` 里。
+ *
+ * 抽出去的唯一理由是**可测**：这段判定错一个字符，整套分栏就静默失效
+ * （白名单声明了却一条也没滤掉），而真机跑一轮 16 分钟才看得到。
+ * 放在模块里就能用单测把「URL 在 location() 而不在 text()」这个坑钉死。
+ */
+
 context.on("page", (p) => {
   p.on("pageerror", (e) => {
     if (isBlockedUrl(p.url())) return;
@@ -195,7 +258,36 @@ context.on("page", (p) => {
     if (m.type() !== "error") return;
     // 被拦站点的资源加载失败属预期，见 isBlockedUrl 的说明
     if (isBlockedUrl(p.url())) return;
-    consoleErrors.push({ url: p.url().split("/").pop() || p.url(), error: m.text().slice(0, 300) });
+    const text = m.text();
+    // ⚠️ 网络类报错的 URL 只在 location() 里，`m.text()` 只有
+    // 「the server responded with a status of 404」这句通用话术。
+    // 拿 text 去匹配路径是匹配不上的 —— 这个坑实测过 2026-11-27。
+    let locUrl = "";
+    try {
+      locUrl = m.location()?.url || "";
+    } catch {
+      locUrl = "";
+    }
+    const exp = expectedFailure(locUrl, text);
+    if (exp) {
+      expectedConsoleErrors.push({
+        url: locUrl.slice(0, 160) || (p.url().split("/").pop() || p.url()),
+        error: text.slice(0, 300),
+        why: exp.why,
+      });
+      return;
+    }
+    /*
+     * 没被声明命中的报错 —— **一定要把资源 URL 一起记下来**。
+     *
+     * 404/500 这类失败的 `text` 是一句通用话术，不含 URL；只记 text 的话，
+     * 「192 条 404 到底是哪个路径」永远说不清，只能靠猜（第一版就猜错了：
+     * 写成 /api/notebooklm/status，而页面其实打的是 /api/orchestration/status）。
+     * 带上 `resource` 之后，下一条没被声明的路径会直接现形。
+     */
+    const entry = { url: p.url().split("/").pop() || p.url(), error: text.slice(0, 300) };
+    if (locUrl) entry.resource = locUrl.slice(0, 160);
+    consoleErrors.push(entry);
   });
   p.on("download", async (d) => {
     results.push({
@@ -452,27 +544,89 @@ async function preparePage(page) {
      */
     window.__mut = 0;
     window.__mutWhat = [];
+    window.__mutErr = "";
     try {
+      /**
+       * ⚠️ 观察目标必须是 `document`，不能是 `document.documentElement`。
+       *
+       * 这条通道从诞生起就是死的（实测 2026-11-27）。原因：`addInitScript`
+       * 在「新文档刚创建、`readyState === 'loading'`」时执行，那一刻
+       * `document.documentElement` **还是 null**，而 `observe(null, …)` 抛
+       * `TypeError: Failed to execute 'observe' on 'MutationObserver':
+       *  parameter 1 is not of type 'Node'.` —— 落进下面的 catch，
+       * `__mut` 被写成 -1。
+       *
+       * 更坏的是它**看不出来**：差分拿 `-1` 和 `-1` 比 = 没变化，
+       * 与「0 次变更」完全不可区分 ⇒ 报告一路绿，而第五条通道一直空转。
+       * 这就是「判据永远绿」那一族毛病的又一例（N222 / N223 / N226 同型）。
+       *
+       * `document` 本身在任何时刻都是 Node，`subtree: true` 让
+       * documentElement 及其后代全部落在观察范围里 —— 与原来的覆盖等价。
+       * 另外把失败原因写进 `__mutErr`，并且**每个状态都做一次阳性对照**
+       * （见 `probeMutationChannel`）：光把 -1 和 0 分开还不够，
+       * 得证明「真动一下 DOM 时它真的会涨」。
+       */
       new MutationObserver((recs) => {
         window.__mut += recs.length;
         for (const r of recs) {
           if (window.__mutWhat.length >= 8) break;
           const t = r.target;
-          const desc =
-            r.type === "attributes"
-              ? `attr:${t.tagName?.toLowerCase()}#${t.id || ""}.${String(r.attributeName || "")}`
-              : `dom:${t.tagName?.toLowerCase()}#${t.id || ""}`;
+          // `t === document` 时没有 tagName —— 原来会写成 `dom:undefined#`，
+          // 一个看不出是什么的字符串出现在报告里。
+          const tag = t === document ? "#document" : `${t.tagName?.toLowerCase()}#${t.id || ""}`;
+          const desc = r.type === "attributes" ? `attr:${tag}.${String(r.attributeName || "")}` : `dom:${tag}`;
           if (!window.__mutWhat.includes(desc)) window.__mutWhat.push(desc);
         }
-      }).observe(document.documentElement, {
+      }).observe(document, {
         childList: true,
         subtree: true,
         attributes: true,
         characterData: true,
       });
-    } catch {
-      window.__mut = -1; // -1 = 这个通道不可用，别当成「没有变更」
+    } catch (e) {
+      // -1 = 这个通道不可用，别当成「没有变更」。原因一并留下，否则
+      // 下一个人只能看到「DOM 变更 = -1」而不知道是哪一步坏的。
+      window.__mut = -1;
+      window.__mutErr = String((e && e.message) || e).slice(0, 160);
     }
+  });
+}
+
+/**
+ * 阳性对照：DOM 变更通道**真的在记账**吗？
+ *
+ * ## 为什么非做不可
+ *
+ * 这条通道坏了整整一轮没人发现，原因是「坏了」和「没变化」长得一样。
+ * 修好之后仍然需要一条能**随时**证明它还活着的证据 —— 否则下次换个写法
+ * （比如有人又改回 `documentElement`）它照样静默失效，而报告依旧全绿。
+ *
+ * 手法：在 `<html>` 上加一个属性再立刻删掉。
+ * - 属性变更落进 `attributes: true` 的观察范围；
+ * - 不碰文字、不碰结构，`bodyLen` / 各计数一格都不动，不会污染快照；
+ * - 连加带删至少 2 条记录，`__mut` 必然 +2。
+ *
+ * ⚠️ 回调是**微任务**，evaluate 返回前必须等一拍再读，否则读到的是旧值
+ * —— 那会变成「测了但测的是还没涨的瞬间」，和没测一样。
+ *
+ * @param {import("playwright").Page} page
+ * @returns {Promise<{ok: boolean, delta: number, err: string}>}
+ */
+async function probeMutationChannel(page) {
+  return page.evaluate(async () => {
+    const before = window.__mut;
+    if (before < 0) return { ok: false, delta: 0, err: window.__mutErr || "未知原因" };
+    const root = document.documentElement;
+    if (!root) return { ok: false, delta: 0, err: "documentElement 还不存在（观测装早了吗）" };
+    root.setAttribute("data-mut-probe", "1");
+    root.removeAttribute("data-mut-probe");
+    await new Promise((r) => setTimeout(r, 0));
+    const after = window.__mut;
+    return {
+      ok: after >= before + 2,
+      delta: after - before,
+      err: after >= before + 2 ? "" : `注入 2 次变更后计数只涨了 ${after - before}`,
+    };
   });
 }
 
@@ -685,7 +839,23 @@ async function snapshot(page) {
       msgPatch: window.__msgPatch || "none",
       // DOM 变更计数：见 preparePage 里的 MutationObserver 说明
       mut: window.__mut ?? -1,
-      mutWhat: (window.__mutWhat || []).join(","),
+      /*
+       * `mutWhat` **读一次就清空**，是「上次读取以来」的窗口。
+       *
+       * 原来它只增不减、满 8 条就 break —— 通道活着的时候这个设计立刻露馅：
+       * 页面解析本身就产生 7~8 条变更，窗口在 `goto` 阶段就被占满，
+       * 之后无论点哪个按钮，报告里显示的永远是 `dom:#document` / `dom:html`
+       * 这些**解析期**的目标，看不出这个动作动了什么。
+       * 通道死着的时候没人发现，因为那个字段从来没被读到过（见文件头的说明）。
+       */
+      mutWhat: (() => {
+        const s = (window.__mutWhat || []).join(",");
+        window.__mutWhat = [];
+        return s;
+      })(),
+      // 通道不可用的**原因**。不带这个字段的话，报告里只有一句
+      // 「DOM 变更 = -1」，看的人不知道是装早了、被禁了，还是代码又被改回去了。
+      mutErr: window.__mutErr || "",
     };
   });
 }
@@ -715,7 +885,27 @@ const SNAP_LABEL = {
   msgPatch: "消息钩子",
   mut: "DOM 变更",
   mutWhat: "变更目标",
+  mutErr: "变更通道故障",
   req: "网络请求",
+};
+
+/**
+ * 「副作用天生难观察」的元素 —— 把**为什么只看到这一个信号**写进结论里。
+ *
+ * 不加这段说明的话，`actual` 只剩一句「发出 7→9 个网络请求」，读的人无从判断
+ * 这是「探针漏掉了界面反馈」还是「界面上本来就没什么可看」。两件事的处置完全
+ * 不同：前者该改探针，后者该改产品（给状态一个最短可见时长）。
+ *
+ * 键取自元素名的头一个来源（`id → data-testid → label → 文本 → 选择器`），
+ * 所以改 id 会让这条说明**静默失效** —— 但那时基线里会出现「消失 + 新增」，
+ * 有人会去看一眼，不算无声无息。
+ */
+const OPAQUE_EFFECT_NOTE = {
+  advRefreshBtn:
+    "注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；" +
+    "目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。" +
+    "所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；" +
+    "后者要给状态加最短可见时长（改产品），不是改探针。",
 };
 
 const shot = async (page, name) => {
@@ -1025,6 +1215,20 @@ async function openState(pageKey, state) {
   await page.waitForTimeout(700);
   await state.reach(page);
   await page.waitForTimeout(300);
+
+  /*
+   * 阳性对照放在**每个状态**里，不是只放一次。
+   *
+   * 这条通道是 per-document 的：`addInitScript` 每个新文档跑一遍，
+   * 所以「某个页面能记账」推不出「所有页面都能」。只在第一个状态验一次，
+   * 后面三个页面的通道坏了照样全绿 —— 那正是它坏了一整轮都没人发现的原因。
+   */
+  const mutProbe = await probeMutationChannel(page);
+  if (!mutProbe.ok) {
+    mutChannelBroken.push(`${pageKey}/${state.name}: ${mutProbe.err}`);
+    console.log(`[mut] ✗ ${pageKey}/${state.name} DOM 变更通道不可用：${mutProbe.err}`);
+  }
+
   const ready = state.expect ? (await page.locator(state.expect).count().catch(() => 0)) > 0 : true;
   return { page, ready };
 }
@@ -1257,7 +1461,7 @@ async function runState(pageKey, state) {
       // 「有意义的快照字段变了」——消息/URL/DOM 计数另有专门的表达方式，
       // 混进 `变化：` 里会把「只跳了个转」说成「页面变了」。
       const meaningful = changed.filter(
-        (k) => !["msgSeq", "msgLast", "mut", "mutWhat", "url", "req"].includes(k),
+        (k) => !["msgSeq", "msgLast", "mut", "mutWhat", "mutErr", "url", "req"].includes(k),
       );
       const mutDelta = (after.mut ?? 0) - (before.mut ?? 0);
       const hasSignal =
@@ -1298,6 +1502,16 @@ async function runState(pageKey, state) {
         if (openedTabs > 0) parts.push(`新开 ${openedTabs} 个标签页`);
         if (openedChooser > 0) parts.push("弹出文件选择器并选入文件");
         if (!parts.length && changed.includes("url")) parts.push("只发生跳转");
+        // 副作用天生难观察的元素：把「为什么只有这一个信号」说清楚，
+        // 别让读的人以为探针漏了界面反馈（见 OPAQUE_EFFECT_NOTE 的说明）。
+        //
+        // ⚠️ 这里**自己**拼元素名，不能复用下面的 `label`：那个 `const` 在这一段
+        // 之后才声明，提前访问是 TDZ ReferenceError。它被外侧 catch 接住后写成
+        // 「动作抛错：ReferenceError: Cannot access 'label' before initialization」，
+        // 把 363 个元素一次全判成 gap —— 实测 2026-11-27 就这么发生过，整轮作废。
+        // 宁可重复一行，也不跨作用域借变量。
+        const opaqueKey = el.id || el.testid || el.label || el.text || el.sel;
+        if (OPAQUE_EFFECT_NOTE[opaqueKey]) parts.push(OPAQUE_EFFECT_NOTE[opaqueKey]);
         actual = `${acted.note} · ${parts.join(" + ")}`;
         if (meaningful.length === 0 && changed.includes("url") && !selfChanged && !changed.includes("msgSeq")) {
           verdict = "warn";
@@ -1316,12 +1530,16 @@ async function runState(pageKey, state) {
         actual = `${acted.note} · 点击前就已是目标态，这一下是幂等的（没有可变化的东西）`;
       } else {
         // ⚠️ 这里**不能**叫 gap。
-        // 四条通道（DOM 变更 / 快照字段 / 后台消息 / 弹窗与标签页）全静默，
+        // 五条通道（DOM 变更 / 快照字段 / 后台消息 / 网络请求 / 弹窗与标签页）全静默，
         // 只说明**没有可观察信号**，既证明不了它在工作，也证明不了它坏了。
         // （典型：直接读 storage 再重绘的按钮，数据没变时重绘结果完全相同。）
         // 压成 gap 就是把「不知道」说成「坏了」，与「读不到 ≠ 盘上为空」是同一类错误。
+        //
+        // 前提是这五条**真的都在工作**：DOM 变更那条曾经一直是死的（观察目标在
+        // init script 里还是 null），于是「五条全静默」实际只有四条在测。
+        // 现在每个状态都跑一次阳性对照，通道坏了会在 openState 里当场记下来。
         verdict = "blind";
-        actual = `${acted.note} · DOM/快照/消息/弹窗/标签页全无变化 —— 无信号，判不了`;
+        actual = `${acted.note} · DOM/快照/消息/请求/弹窗/标签页全无变化 —— 无信号，判不了`;
       }
     } catch (err) {
       const msg = String(err).split("\n")[0].slice(0, 160);
@@ -1532,6 +1750,10 @@ if (!INVENTORY_ONLY) {
         uniqueSelectors: uniqSels.size,
         byVerdict,
         consoleErrors,
+        // 分栏存放，不合并：合并会让「预期 190 / 真 0」和「预期 0 / 真 190」
+        // 变成同一个数字，下一个读证据的人无从分辨。
+        consoleErrorsExpected: expectedConsoleErrors,
+        mutChannel: { probeFailures: mutChannelBroken, expectedConsoleFailuresDeclared: EXPECTED_RESOURCE_FAILURES.length },
         outboundAttempts,
         boundaries: BOUNDARIES,
         baselineDiff,
@@ -1549,7 +1771,33 @@ console.log(
 );
 if (consoleErrors.length) {
   console.log(`[summary] 页面 JS 报错 ${consoleErrors.length} 条`);
-  for (const e of consoleErrors.slice(0, 6)) console.log(`   · ${e.url}: ${e.error}`);
+  // 带上资源 URL：404/500 的 text 是通用话术，不带 URL 就分不清是哪条路径
+  for (const e of consoleErrors.slice(0, 6)) {
+    console.log(`   · ${e.url}: ${e.error}${e.resource ? ` ← ${e.resource}` : ""}`);
+  }
+}
+// 预期内的失败要**看得见但从计数里分开**：既不让它冒充页面缺陷，
+// 也不把「我们自己造了 190 条 404」这件事藏起来。
+if (expectedConsoleErrors.length) {
+  const byWhy = new Map();
+  for (const e of expectedConsoleErrors) byWhy.set(e.why, (byWhy.get(e.why) || 0) + 1);
+  console.log(`[summary] 预期内失败 ${expectedConsoleErrors.length} 条（不计入上面的报错）`);
+  for (const [why, n] of byWhy) console.log(`   · ${n} 条 ← ${why}`);
+}
+
+/*
+ * DOM 变更通道的阳性对照结果。
+ *
+ * 通道坏了 ≠ 页面有问题，但**两者都会让报告变成全绿**，所以必须硬失败：
+ * 一条空转的观察通道会把「五条通道全静默」悄悄降级成「四条」，而结论照旧写
+ * 「无信号，判不了」—— 没人会发现少测了一条。退出码 2 的约定与
+ * `ax-tree-audit.mjs` 的阳性对照一致：**探针坏了不算通过**。
+ */
+if (mutChannelBroken.length) {
+  console.log(`\n[mut] FAIL：${mutChannelBroken.length} 个状态的 DOM 变更通道没通过阳性对照`);
+  for (const line of mutChannelBroken.slice(0, 6)) console.log(`   · ${line}`);
+  console.log("[mut] 这不是页面结论 —— 是探针自己坏了，先修通道再看结果");
+  process.exitCode = 2;
 }
 console.log(`[out] ${OUT_DIR}inventory.json${INVENTORY_ONLY ? "（--inventory：未写 result.json）" : " / result.json"}`);
 
