@@ -167,8 +167,32 @@ function buildCompatCommand() {
  * 因此把命令渲染进 `#compatCmdText`（等宽、可选中、`user-select: all`）：
  * 复制失败时用户仍能手动选中；而断言也能拿**同一份文本**核对，
  * 不必依赖剪贴板读回。
+ *
+ * ## 校验必须排在渲染**之前**（N220 负向要求逼出来的修正）
+ *
+ * 旧顺序是「先渲染命令区 → 再校验目标版本」。于是目标版本为空时，页面上会留下
+ * 一条以 `--target ` 结尾的**坏命令**，同时状态栏在报错 —— 两处互相打脸，而
+ * 用户手抄那行去粘，得到的是一句 CLI 报错。N220 的负向不只是「不复制空串」，
+ * 还包括「别把无效命令摊在页面上让人抄」，所以顺序反过来：**没有有效命令，
+ * 就不显示命令区**。
+ *
+ * 状态文案里刻意带上「没有目标版本就没有可执行的命令」：只说「请先填写目标版本」
+ * 会让人以为是必填校验，而这里的事实是——目标版本是这条命令的**参数之一**，
+ * 缺了它整条命令不成立。
  */
 async function copyCompatCommand() {
+  const target = (compatTargetInput?.value || '').trim();
+
+  if (!target) {
+    if (compatCmdText) {
+      compatCmdText.hidden = true;
+      compatCmdText.textContent = '';
+    }
+    updateStatus('请先填写目标版本，再复制命令（没有目标版本就没有可执行的命令）', 'error');
+    compatTargetInput?.focus();
+    return;
+  }
+
   const cmd = buildCompatCommand();
 
   if (compatCmdText) {
@@ -176,15 +200,11 @@ async function copyCompatCommand() {
     compatCmdText.hidden = false;
   }
 
-  // 目标版本为空时命令是无效的（`--target ` 后面什么都没有）：
-  // 此时**不装作复制成功**，直接说清问题。
-  if (!(compatTargetInput?.value || '').trim()) {
-    updateStatus('请先填写目标版本，再复制命令', 'error');
-    return;
-  }
-
   try {
     await navigator.clipboard.writeText(cmd);
+    // 提示里带**完整命令串**：剪贴板内容读不回来（无 clipboardRead），
+    // 让 toast 与写入同源，才能用「页面 = toast = 剪贴板入参」三方比对来证明
+    // 复制的是这条命令，而不是「点了没抛异常」（N220 方法论）。
     updateStatus(`已复制兼容性检查命令：${cmd}`, 'success');
   } catch (error) {
     // 没有 clipboard 权限 / 非安全上下文：如实说，并把命令留在页面上。

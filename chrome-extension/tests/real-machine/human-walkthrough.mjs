@@ -739,22 +739,41 @@ async function main() {
     );
     await snap(editor, "07-pack-editor-filled");
 
-    // ── EX6-01b：复制兼容性检查命令（P1-2b） ──
+    // ── EX6-01b：复制兼容性检查命令（P1-2b / 台账 N220） ──
     //
-    // 台账 N220 说清了这条为什么不能靠剪贴板回读：扩展页没有 clipboardRead
-    // 权限，`readText()` 会抛；为了一条断言去加权限，属于"改被测物迁就尺子"。
-    // 所以主证据是**页面上常显的命令原文**（与复制源同一变量），
-    // 回读只作加强项，读不到就记 skip，不记 PASS。
+    // N220 的原话：扩展页没有 clipboardRead 权限，`readText()` 会抛；为了一条
+    // 断言去加权限属于「改被测物迁就尺子」。而最省事的替代写法
+    // `await btn.click(); assert(!error)` 对**空串**也通过 —— 断言绿、用户手里空。
+    //
+    // 所以这一条拆成四份互相独立的证据：
+    //   ① 主证据（必做）：真点一次 → 页面常显命令 + toast 里带**同一条**命令
+    //   ② 加强项 A（可选）：readText 回读，读到了才做严格相等；
+    //      读不到记 skip-with-reason，**不算 PASS**
+    //   ③ 加强项 B（本轮新增）：包装 `writeText` 记录**入参** —— 它比回读更接近
+    //      真相（入参是代码真正传出去的东西），且完全不需要权限
+    //   ④ 负向（必做）：清空目标版本 → 一次都不许写，也不许把 `--target ` 结尾的
+    //      坏命令摊在页面上让人手抄
     await editor.locator("#copyCompatCmdBtn").click();
     await editor.waitForTimeout(300);
     const cmdShown = ((await editor.locator("#compatCmdText").textContent()) || "").trim();
     const cmdStatus = ((await editor.locator("#statusBar").textContent()) || "").trim();
     const expectCmd = `python3 -m ai_collab.cli pack check-compat --source ${versionShown} --target ${targetShown.trim()}`;
+
+    // ② 回读：读得到就比对，读不到必须留下 skip 记录（而不是悄悄混过去）
     let clipboardText = null;
     try {
       clipboardText = await editor.evaluate(() => navigator.clipboard.readText());
     } catch {
       clipboardText = null;
+    }
+    if (clipboardText === null) {
+      record(
+        "pack-editor",
+        "skip",
+        "EX6-01b 加强项（剪贴板回读）",
+        "扩展页无 clipboardRead 权限，readText 抛错 ⇒ 本项 skip-with-reason，不计入 PASS（N220 fix 第 2 条）",
+        "warn",
+      );
     }
     record(
       "pack-editor",
@@ -764,10 +783,80 @@ async function main() {
     );
     check(
       "pack-editor",
-      "EX6-01b 复制的命令与页面常显原文一致（剪贴板回读为加强项，读不到不算失败）",
-      cmdShown === expectCmd && cmdStatus.includes(expectCmd),
+      "EX6-01b 页面常显命令 = toast 里的完整命令串（同源证据，不依赖回读）",
+      cmdShown === expectCmd && cmdStatus.includes(expectCmd) && /^python3 -m ai_collab\.cli pack check-compat --source \S+ --target \S+$/.test(cmdShown),
       `页面="${cmdShown}" 期望="${expectCmd}" 状态栏含命令=${cmdStatus.includes(expectCmd)} 回读=${clipboardText === null ? "skip" : clipboardText === expectCmd ? "一致" : "不一致"}`,
     );
+    // 加强项 A 只在真读到的时候才作为硬判据 —— 读不到时上面那条 skip 记录已经说明白了
+    if (clipboardText !== null) {
+      check(
+        "pack-editor",
+        "EX6-01b 加强项：剪贴板回读严格等于页面命令（有权限才成立）",
+        clipboardText === expectCmd,
+        `回读="${clipboardText}"`,
+      );
+    }
+
+    // ③ 包装 writeText 取入参。这不是 mock 生产代码，是在页面里替换宿主 API —— 
+    //    与 STYLE-02 包装 sendMessage 同法；断言后立刻还原，不留在产品状态里。
+    await editor.evaluate(() => {
+      const cb = navigator.clipboard;
+      window.__wtCalls = [];
+      window.__wtOrig = cb.writeText.bind(cb);
+      cb.writeText = async (text) => {
+        window.__wtCalls.push(String(text));
+      };
+    });
+    await editor.locator("#copyCompatCmdBtn").click();
+    await editor.waitForTimeout(250);
+    const wtCalls = await editor.evaluate(() => window.__wtCalls.slice());
+    const cmdShownAgain = ((await editor.locator("#compatCmdText").textContent()) || "").trim();
+    record("pack-editor", "observe", "navigator.clipboard.writeText 入参", `calls=${JSON.stringify(wtCalls)}`);
+    check(
+      "pack-editor",
+      "EX6-01b 加强项：writeText 的入参严格等于页面常显命令（比回读更接近真相，且不需权限）",
+      wtCalls.length === 1 && wtCalls[0] === cmdShownAgain && cmdShownAgain === expectCmd,
+      `calls=${wtCalls.length} 入参="${wtCalls[0] || ""}" 页面="${cmdShownAgain}"`,
+    );
+
+    // ④ 负向：清空目标版本，再点一次。判据三条：不写剪贴板、状态栏报错、页面上没有坏命令。
+    const targetBeforeNegative = await editor.locator("#compatTarget").inputValue();
+    await editor.evaluate(() => {
+      window.__wtCalls = [];
+    });
+    await editor.locator("#compatTarget").fill("");
+    await editor.locator("#copyCompatCmdBtn").click();
+    await editor.waitForTimeout(250);
+    const wtCallsAfterEmpty = await editor.evaluate(() => window.__wtCalls.slice());
+    const statusEmpty = ((await editor.locator("#statusBar").textContent()) || "").trim();
+    const cmdBoxEmpty = await editor.locator("#compatCmdText").evaluate((el) => ({
+      hidden: el.hidden,
+      text: (el.textContent || "").trim(),
+    }));
+    await snap(editor, "07b-compat-cmd-empty-target");
+    record(
+      "pack-editor",
+      "negative",
+      "#compatTarget 清空后点复制",
+      `writeText=${wtCallsAfterEmpty.length} 次 status="${statusEmpty.slice(0, 40)}" cmdHidden=${cmdBoxEmpty.hidden} cmd="${cmdBoxEmpty.text}"`,
+    );
+    check(
+      "pack-editor",
+      "EX6-01b 负向：目标版本为空 ⇒ 一次都不写剪贴板，且页面不显示 `--target ` 结尾的坏命令",
+      wtCallsAfterEmpty.length === 0
+        && /请先填写目标版本/.test(statusEmpty)
+        && cmdBoxEmpty.hidden === true
+        && !/--target\s*$/.test(cmdBoxEmpty.text),
+      `写入=${wtCallsAfterEmpty.length} 次 status="${statusEmpty.slice(0, 36)}" cmdHidden=${cmdBoxEmpty.hidden} cmd="${cmdBoxEmpty.text}"`,
+    );
+    // 还原：把目标版本填回去、把 writeText 换回真的（后续步骤不该看到探针状态）
+    await editor.locator("#compatTarget").fill(targetBeforeNegative);
+    await editor.evaluate(() => {
+      const cb = navigator.clipboard;
+      if (window.__wtOrig) cb.writeText = window.__wtOrig;
+      delete window.__wtCalls;
+      delete window.__wtOrig;
+    });
 
     await editor.locator("#saveBtn").click();
     await editor.waitForFunction(

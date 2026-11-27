@@ -36,13 +36,26 @@ const EXT_ROOT = resolve(HERE, "..", "..");
  * @param {boolean} [opts.confirmAnswer=true] `window.confirm` 返回什么。
  *   **必须可配**：`deletePack()` 的第一行就是 `if (!confirm(...)) return;`，
  *   写死 true 就只能测「确认后」那一半，取消分支（不许删）永远测不到。
+ * @param {"ok"|"fail"|"missing"} [opts.clipboard="ok"] 剪贴板行为。
+ *   `ok` = 正常写入；`fail` = 写入时抛错（权限被拒）；`missing` = 干脆没有
+ *   `navigator.clipboard`（旧版 / 非安全上下文）。
+ *   **为什么要做成开关**：N220 要求「复制成功」不能靠「点了没抛异常」证明，
+ *   那就必须能分别造出「成功」「被拒」「根本没有」三种环境；写死一种，
+ *   另外两条分支的文案就永远是猜的。
  * @returns {Promise<{
  *   window: any, document: any, sent: any[], logs: {kind: string, msg: string}[],
- *   confirmCalls: string[], statusText: () => string,
+ *   confirmCalls: string[], clipboardWrites: string[],
+ *   setClipboard: (mode: "ok"|"fail"|"missing") => void,
+ *   statusText: () => string,
  *   click: (id: string) => Promise<void>, clickSel: (sel: string, index?: number) => Promise<void>,
  * }>}
  */
-export async function loadPackEditor({ sendMessage, storage = {}, confirmAnswer = true } = {}) {
+export async function loadPackEditor({
+  sendMessage,
+  storage = {},
+  confirmAnswer = true,
+  clipboard = "ok",
+} = {}) {
   const html = readFileSync(join(EXT_ROOT, "public", "pack-editor.html"), "utf-8");
 
   // 页面里的 `console.error` 是**生产代码的正确行为**（失败要留痕），
@@ -87,6 +100,38 @@ export async function loadPackEditor({ sendMessage, storage = {}, confirmAnswer 
     return confirmAnswer;
   };
 
+  /**
+   * 剪贴板桩：记下真正被写入的字符串。
+   *
+   * jsdom 没有 `navigator.clipboard`，不桩的话页面走的是 catch 分支 —— 于是
+   * 「复制成功」那条路径在 jsdom 里**根本跑不到**，写出来的用例只证明
+   * 「点了一下不报错」。`clipboardWrites` 是比 toast 更接近真相的那一层：
+   * toast 由代码拼，写入的串是代码传出去的。
+   *
+   * 注意：**测的是 writeText 的入参，不是回读**。回读要 clipboardRead 权限，
+   * 那是 N220 明令禁止为断言扩的权限。
+   */
+  const clipboardWrites = [];
+  let clipboardMode = clipboard;
+  const defineClipboard = () => {
+    if (clipboardMode === "missing") {
+      // 删掉而不是设成 undefined：生产代码用 `navigator.clipboard.writeText`
+      // 直接取属性，`undefined.writeText` 抛 TypeError —— 与真机非安全上下文一致。
+      delete window.navigator.clipboard;
+      return;
+    }
+    Object.defineProperty(window.navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          if (clipboardMode === "fail") throw new Error("权限被拒（测试桩）");
+          clipboardWrites.push(String(text));
+        },
+      },
+    });
+  };
+  defineClipboard();
+
   const script = readFileSync(join(EXT_ROOT, "public", "pack-editor.js"), "utf-8");
   const scriptEl = window.document.createElement("script");
   scriptEl.textContent = script;
@@ -101,6 +146,12 @@ export async function loadPackEditor({ sendMessage, storage = {}, confirmAnswer 
     sent,
     logs,
     confirmCalls,
+    clipboardWrites,
+    /** 中途切换剪贴板环境，用来测「先失败后成功」这类跨两次点击的路径 */
+    setClipboard: (mode) => {
+      clipboardMode = mode;
+      defineClipboard();
+    },
     statusText: () => window.document.getElementById("statusBar").textContent.trim(),
     /**
      * 点一个**选择器**命中的元素（可指定第几个），并等一轮宏任务让 async handler 跑完。
