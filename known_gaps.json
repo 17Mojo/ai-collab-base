@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-11-27",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4371,6 +4371,71 @@
       "fix": "不是产品缺陷，不改测试阈值、不加 skip、不改门禁。根因是宿主沙箱 shim 的 turn 级删除计数，属于运行环境约束：\n\n1. 定位手法：`-x --tb=long` 取第一条 error 全文，不要只看 `tail` 的汇总列表；\n2. 规避：在同一轮会话里避免反复跑多轮全量 pytest；需要多轮验证时去掉护栏计数环境变量（`env -u CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR -u CODEBUDDY_TOOL_CALL_ID ...`）或另开一轮让计数重置；\n3. 另有同族干扰：保留 shim 时 `test_rollback_archive_apply` 会因 `rm returned EISDIR` 失败，去掉 shim（`PYTHONPATH=`）后单跑 1 passed —— 同属沙箱文件操作层，不是产品缺陷。\n\n**教训**：「无法复现」往往只是「尺子没对准」——本次是看错了证据层级（汇总 vs 首条 traceback）。",
       "verify_hint": "复跑命令：`python3 -m pytest tests -q -x`；若要指定 basetemp，确认同一目录没有另一个 pytest 进程在跑。",
       "closed_at": "2026-11-27"
+    },
+    {
+      "id": "N218",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "title": "P2-5 自定义风格回填 popup 无法验收：8000 后端不可达时扩展自身造不出风格数据，STYLE-05 没有被测对象（2026-11-27 已解锁并关闭）",
+      "reader": "接手 P2-1/P2-2 风格下拉的人，以及要给「风格链已闭环」签字的人 —— 当前没有任何一次真机证据证明自定义风格能被 popup 选中；看到绿灯就签字，签下的是后端可用性，不是 UI 链。",
+      "where": [
+        "chrome-extension/dist/style-editor.js:6 —— API_BASE 硬编码 http://127.0.0.1:8000，页面所有读写都直连本机后端",
+        "chrome-extension/dist/style-editor.js:173 —— renderBackendDown：后端不可达时只给空态与启动指引，不落任何本地缓存",
+        "chrome-extension/dist/popup.js:462 —— 执行消息已改为 soulProfile: currentSoulProfile()，不再是字面量（P2-2 已修）",
+        "chrome-extension/dist/popup.js:210 —— loadSoulProfiles：内置项本地镜像 + 自定义项从 /api/soul/styles 拉取",
+        "chrome-extension/tests/real-machine/human-walkthrough.mjs —— STYLE-05 断言（重开 popup → 下拉可见 → 消息携带该值）",
+        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:291 —— §5.4 替代证据：「真机前先跑后端 health，再跑 STYLE-05」"
+      ],
+      "impact": "① 「风格链打通」这句话在当前环境无法成立：popup 下拉与 style-editor 的 CRUD 之间一次真机证据都没有；② 若为凑绿把 STYLE-05 降级成「下拉里有 dongyuhui 即可」，就是 N161 那类假绿再犯一次；③ 风格数据只有后端一份，后端一停，整条 P2 支线连回归都跑不了。",
+      "detail": "2026-11-27 真人真机走查（`chrome-extension/tests/real-machine/human-walkthrough.mjs`，28/28 PASS）里，style-editor 的三类动作全部只拿到边界证据：预设卡片列表为空 → 「预设只读」检查 skip；提交保存 → toast 为 `Failed to fetch`；删除分支因无数据未进入。原因是 `127.0.0.1:8000` 拒绝连接（后端下线），而 style-editor 不经过 Service Worker、不落 `chrome.storage`，浏览器侧没有任何可自造数据的路径。\n\n由此产生验收空洞：STYLE-05 要断言「新建风格后重开 popup，下拉里出现该风格且可选中」，而新建动作本身依赖后端 `POST /api/soul/styles` 成功。后端不可达时这条断言既不能 PASS 也不能 FAIL，只能 skip —— 而 skip 长期存在就会被当成通过。\n\n**为什么不允许用内存 stub 顶上**：风格的真实价值在于「style-editor 存的东西 popup 与 `/api/soul/inject` 都认」（N85 曾因两边源分裂出过事）。用假数据回填验证的只是下拉渲染，不是数据链，反而会造出比 skip 更坏的假绿。\n\n---\n\n**2026-11-27 21:00 关闭。** 本机启动了后端（`cd local-backend && PYTHONPATH=.. python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000`），`/health` 自报 `{\"service\":\"prompt-pack-api\"}`（排除了 8000 被别的项目占用那类情况，见 N9），`GET /api/soul/styles` 返 200 且 `styles` 为数组（3 内置 + 1 自定义）。\n\n解锁条件满足后，按本条 fix 里写死的三步全部真机跑通（`walkthrough.json`：49/49 PASS · 90 步 · 0 page error · 0 request failure）：\n\n1. style-editor 新建唯一命名风格 `walkthrough-probe-style-171988` 并保存成功（toast「风格已保存」）；\n2. `popup.reload()` 重开弹窗，`loadSoulProfiles` 重新取数 —— 下拉 options 变为\n   `[\"dongyuhui\",\"luoyonghao\",\"daojie\",\"walkthrough-probe-style-171988\",\"test_style_bridge_20261122\"]`，默认值仍是 `dongyuhui`（顺带证明 STYLE-02 的选择持久化生效）；\n3. 选中该风格后点执行，拦截到的 `EXECUTE_MULTI_PLATFORM` 消息 `soulProfile === \"walkthrough-probe-style-171988\"`。\n\n同一次走查里，原先只有边界证据的三项也转成真机 PASS：预设只读（`saveBtn.disabled=true` + `presetNote.visible=true`）、保存、删除。STYLE-01 的「含自定义项」同样从 skip 转为与后端计数一致（`hasCustom=true` ↔ `backendCustom=1`）。\n\n**两点口径仍然成立，不许当成本条关闭的副作用**：① STYLE-03/04 是反向前置，本轮因后端可达而 skip，不是通过 —— 它们的证据在 2026-11-27 早些时候（后端不可达时）那次 47/47 走查里；② STYLE-05 验的是「存进去的能被重新读出来」，不是「风格注入质量」，`/api/soul/inject` 的实际效果仍未验（属另一条线）。\n",
+      "fix": "不修代码，锁定验收边界与解锁条件，按 PLAN §5.5 第 3 条登记：\n\n1. **解锁前置**：起本地后端并 `curl -sS http://127.0.0.1:8000/api/soul/styles` 返回 200 且为数组，才算具备跑 STYLE-05 的环境；README 里的后端启动方式需与本仓 host_permissions 一致；\n2. **解锁后必测三步**：① style-editor 新建一个唯一命名风格并保存成功；② 关闭并重开 popup；③ 下拉中出现该名称且选中后执行消息的 `soulProfile` 等于该名称（与 STYLE-02 合并断言）；\n3. **解锁前**：STYLE-05 状态固定为 `blocked`，不得标 skip-pass，也不得在结果文件里写「风格链已验证」；\n4. **反向约束**：若将来把风格改成本地存储（脱离后端），需先改 `chrome.storage` 数据模型并同步 `/api/soul/inject`，届时本条改为「已不适用」而非直接关闭。\n\n**执行结果（2026-11-27）**：第 1~3 步全部完成并真机 PASS；第 4 条反向约束未触发（风格仍以后端为唯一数据源，未改为本地存储）。关闭依据见上方 detail 的追记与 `walkthrough.json`。\n",
+      "verify_hint": "已验：`curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/soul/styles` = 200；`node tests/real-machine/human-walkthrough.mjs` 中 STYLE-05 为 PASS、无 skip。回归方式：再跑同一脚本，STYLE-05 应仍为 PASS；若后端未起，STYLE-05 会因下拉缺项而 FAIL（不是 skip）。",
+      "closed_at": "2026-11-27"
+    },
+    {
+      "id": "N219",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "title": "Phase3 三张状态卡（范例三/四/五）没有可执行的取数路径：浏览器跑不了 CLI，naive 实现必然伪造绿灯",
+      "reader": "在 settings 看到「Hook 已启用 / 协作已就绪 / 研究已登录」就敢交付的人 —— 绿灯若来自前端常量而不是本机真值，比没有卡片更坏：没有卡片你会去查，有绿灯你不会查。",
+      "where": [
+        "chrome-extension/public/advanced-cards.js:10 —— 三条硬约束（只读 / 不确定就说不知道 / 来源可见）写在文件头，不是只写在文档里",
+        "chrome-extension/public/advanced-cards.js:30 —— 三条命令的唯一来源 ADV_COMMANDS，页面明文与复制同源",
+        "chrome-extension/public/advanced-cards.js:242 —— 取数超时 3s，超时即 unknown",
+        "chrome-extension/public/advanced-cards.js:269 —— 研究卡固定「未检测」，任何流程都不许把它改绿（N219 路径 2）",
+        "local-backend/app/api/advanced.py:128 —— GET /api/orchestration/status（只读，state/unknown 语义）",
+        "local-backend/app/api/advanced.py:186 —— GET /api/hooks/status（只读，四项 ON/OFF + 设置文件路径）",
+        "local-backend/app/api/advanced.py:49 —— PROBE_TIMEOUT_SECONDS = 3.0，失败一律 state=unknown，不回默认值",
+        "chrome-extension/public/settings.html:545 —— 「高级能力」段三张卡 + 来源标注（不隐去取数路径）",
+        "chrome-extension/tests/advanced-cards.test.mjs:172 —— 负向用例：后端不可达 ⇒ 三卡全 unknown，无一显示绿",
+        "chrome-extension/tests/real-machine/human-walkthrough.mjs:1381 —— STATUS-01 卡片字段 = 本机 CLI 文本输出（另一条渲染路径）",
+        "chrome-extension/tests/real-machine/human-walkthrough.mjs:1312 —— STATUS-03 负向：真的打断请求，三卡全 unknown",
+        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:170 —— 三处与原方案不同（只做两个端点 / 命令明文 / 失败给原因）"
+      ],
+      "impact": "① 三张卡片的真值分别来自 `python3 -m ai_collab.cli orchestration status`、NotebookLM 登录态、`~/.claude/settings.json`，三者都在本机浏览器之外；MV3 无 shell 能力，前端拿不到就只能编；② 一旦编成常量或「请求失败也显示 ON」，用户会据此判断 Hook 已生效，实际未装 —— 属于产出静默错误；③ 若为规避而全部灰显，卡片就退化成装饰，不如不放。",
+      "detail": "现状核实：`chrome-extension/dist/manifest.json` 的 permissions 只有 `storage` / `activeTab` / `scripting`，没有任何本机进程能力；三条取数命令均为 CLI（`ai_collab.cli orchestration status`、`nlm`、读 `~/.claude/settings.json`），浏览器无法直接执行。项目里已有同族教训：N161 记录 style-editor 依赖外部后端时三个 UI 门禁全部失真、其中两个是假绿；N9 记录探活判据失效（8000 被别的项目占着也算后端可达）。\n\n因此 Phase3 若按「卡片直接显示状态」实现，等于在前端硬编码一份看起来合理的状态，正是本项目 §2 原则 6「不伪造成功」明确禁止的形态。当前 `PLAN-FOUR-PAGE-REFORM-2026-11-27.md` 已把形态收缩到「状态 + 命令复制」，但**没有解决状态真值从哪来**，这个缺口未被任何条目登记。\n\n**关闭（2026-11-27）：** 走路径 1 + 局部路径 2，三张卡全部落地并真机 PASS（STATUS-01/02/03）。\n\n1. **只做两个端点。** `GET /api/orchestration/status`、`GET /api/hooks/status` 落地，响应体带 `source` 字段（如 `ai_collab.orchestration.OrchestrationConfig#detect_providers`），前端把它显示在每张卡下方。`/api/notebooklm/status` **故意没做**：`probe_login_state()` 本机实测 **7.65s** 才返回 `network-error`/`logged_in: null`（要起 `nlm` 子进程 + 走网络），超过 3s 上限。硬做只会永远转圈，故研究卡按路径 2 明确降级为「未检测 + 明文命令 + 来源标注『不检测』」。实测已确认 `/api/notebooklm/status` 返回 404 —— **没有为了凑三张卡而造一个假端点**。\n2. **正向证据换了基线。** 原计划「卡片字段与 `cli orchestration status` 输出逐字段一致」。但如果拿后端同一份 JSON 当基线，比的只是自己的序列化。改成拿 CLI 的**人读文本**当基线（argparse → cmd_* → 表格），两条独立渲染路径对上才算数。实测：binding `active`、mode `multi_agent`、角色序列 `AGENT_EXEC/AGENT_ARCH/AGENT_TEST`、Hook 徽标 `已安装 · 4/4 开`、设置文件 `/Users/raymondna/.claude/settings.json` 全部一致。\n3. **负向证据是真的打断网络，不是页面内 mock。** 用 Playwright `route.abort()` 掐掉两个 status 端点（不停用户的后端，避免影响同轮其它断言），页面走生产代码的 catch 分支 ⇒ 三卡全 `unknown`、两张卡给出「取不到状态：后端不可达」、列表清空、无一处显示绿。这两条 `net::ERR_FAILED` 在证据 JSON 里被单独归入 `intentional_request_failures`，与真实故障区分（否则下一个人会去排查一个不存在的回归）。\n4. **命令必须明文可见。** N219 路径 2 的原话是「给出命令」，最初实现只有复制按钮 —— 用户看不到要粘什么，复制失败也没法手抄。现在三条命令以 `.adv-cmd` 明文显示，且只从一份常量渲染；另有跨文件对账单测锁住 `ai_collab/cli/_cli_main.py` 里的子命令与 `--action` 别名关系（该别名消失就会红，避免用户粘一条报 `unrecognized arguments` 的命令）。\n\n**两点口径保留：**\n- 「未知」用警告色而不是绿色，是刻意的不对称：绿色会被读成「已就绪」，而它的真实含义是「不知道」。\n- 研究卡的「未检测」是**长期状态**，不是待办。若将来 `probe_login_state()` 能在 1s 内返回，再按路径 1 升级；在能证明之前不加自动检测。",
+      "fix": "三条路径择一，且在卡片上加可见的数据来源标注（不许隐去）：\n\n1. **推荐：只读 status API**。新增仅监听 `127.0.0.1` 的 `GET /api/orchestration/status`、`GET /api/notebooklm/status`、`GET /api/hooks/status`，后端执行 CLI 并把结构化结果回吐；前端只读，不做任何 mutating 动作（安装 Hook / 提交任务一律走 `[复制命令]`）。必须带：超时（≤3s）、失败时返回 `unknown` 而非默认值、响应体含 `source` 字段说明数据来自哪条命令；\n2. **退化：卡片只显示「未检测」+ 复制命令**，检测结果由用户自己粘贴回来（不做自动解析）；\n3. **最差但可接受：不放卡片**，只在文档里给命令入口。\n\n**三条共同硬约束**：任何情况下卡片不得在取数失败时显示绿色/ON；失败态必须是「未知」并可点开看失败原因；`STATUS-01/02/03` 的断言必须包含一条「后端不可达 → 卡片显示未知，不得显示绿」的负向用例，与正向的字段比对成对存在。",
+      "verify_hint": "实现后自检：① 停掉后端，三张卡必须全部显示「未知」；② 起后端，卡片字段与手工执行 `python3 -m ai_collab.cli orchestration status` / `python3 -m ai_collab.cli codex hooks --action status` 的输出逐字段一致；③ 断网/超时场景下 3 秒内进未知态，不许无限转圈。",
+      "closed_at": "2026-11-27"
+    },
+    {
+      "id": "N220",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-27",
+      "title": "EX6-01b「复制兼容性命令」的回读断言在扩展上下文不可靠：剪贴板读需权限，容易写成断言绿而用户手里是空串",
+      "reader": "照着 pack-editor 复制按钮点、粘到终端却是空串的人；以及把 EX6-01b 判过就认为范例六 UI 部分已收工的人。",
+      "where": [
+        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:183 —— P1-2b 前置条件写「clipboard 权限或降级 toast」",
+        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:224 —— EX6-01b 判据「复制内容严格等于 pack check-compat --source X --target Y」，反例「复制空串」",
+        "chrome-extension/dist/manifest.json:6 —— permissions 无 clipboardRead / clipboardWrite"
+      ],
+      "impact": "① 扩展页是 secure context，`navigator.clipboard.writeText()` 在用户手势内可用，但**回读** `readText()` 需要 `clipboardRead` 权限，否则断言只能改成「没抛异常」——这正是空串也能通过的写法；② 若为跑通断言直接加 `clipboardRead`，是在为测试扩大生产权限，属于用改被测物来迁就断言；③ 断言绿而用户粘贴为空，会让「范例六 UI 部分已收尾」这句话变成假话。",
+      "detail": "MV3 扩展页调 `navigator.clipboard.writeText()` 只要满足 secure context + 用户手势即可，现有 permissions 无需变动；但断言要验证「复制内容正确」必须回读，而回读在 Chrome 扩展里要求 `clipboardRead` 权限。Playwright 的 `context.grantPermissions(['clipboard-read'])` 只对 http(s) origin 生效，对 `chrome-extension://` 页面的效果不保证，实测路径不稳定（headless 与非 headless 行为还不一致）。\n\n于是存在一个典型的「尺子不适配被测物」陷阱：断言最省事的写法是 `await btn.click(); assert(!error)`，它对空串、对复制到错误内容、对根本没写入剪贴板一律通过。",
+      "fix": "采用不依赖回读的分层证据，且**不为断言扩权限**：\n\n1. **主证据（必做）**：点击后出现 toast 且文案含被复制的完整命令串 —— 命令串由代码从同一变量渲染，toast 与剪贴板同源，能排除「复制了别的东西」；\n2. **加强证据（可选）**：真机非 headless 上下文 try `navigator.clipboard.readText()`，成功则做字符串严格相等；失败（权限拒）记 `skip-with-reason`，**不得记为 PASS**；\n3. **负向用例（必做）**：把渲染命令的源数据置为空（如 version 缺失），断言按钮禁用或 toast 报错，而不是复制空串；\n4. **禁止**：为让 readText 成功而往 manifest 加 `clipboardRead`；也禁止用 `document.execCommand('paste')` 之类的弃用路径伪造回读。",
+      "verify_hint": "实现后跑真机：点复制 → toast 可见且内容匹配 `^pack check-compat --source \\S+ --target \\S+$`；再把 `metadata.version` 置空重跑，应看到按钮禁用或错误 toast，而非空串复制成功。"
     }
   ]
 }

@@ -516,3 +516,19 @@ N213 是台账最后一个 open 项。动手前先按磁盘真值修正了原条
 | 结果文件契约 | ✅ 通过 |
 
 JS 的「未跟踪 0」确认 N212/N213 新增的两个测试文件已入库，不是本地未提交状态在充数。
+
+### 12. 真人真机点按输入走查（2026-11-27）
+
+`464b6f9` 的四页走查是**枚举式**证据：列出元素、看在不在、比基线。
+它不能回答「真人点下去到底有没有反应」。本节另列**操作式**证据，
+两者互不替代。
+
+- 脚本：`chrome-extension/tests/real-machine/human-walkthrough.mjs`
+- 回执：`RESULT-HUMAN-WALKTHROUGH-2026-11-27.md`
+- 证据：`collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/`
+- 结果：**PASS / 28 断言全绿 / 4 页均有真点真填 / 11 张截图 / 0 page error**
+- 边界：风格编辑器保存请求 `127.0.0.1:8000` 返回 `ERR_CONNECTION_REFUSED`，
+  保存与预设只读项按 `boundary`/`skip` 如实记录，未伪装成功；
+  Studio 生成本轮未提交，不消耗配额。
+
+完整操作矩阵、截图索引、失败尝试与修复记录见上述回执。
