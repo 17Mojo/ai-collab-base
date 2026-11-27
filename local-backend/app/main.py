@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from app.api import (
+    advanced,
     consensus,
     context,
     executor,
@@ -207,6 +208,8 @@ app.include_router(notebooklm.router, prefix="/api/notebooklm", tags=["NotebookL
 app.include_router(notebooklm_auth_monitor.router, prefix="/api/notebooklm/auth", tags=["NotebookLM Auth Monitor"])
 app.include_router(notebooklm_sync.router, prefix="/api/notebooklm/sync", tags=["NotebookLM Knowledge Sync"])
 app.include_router(context.router)
+# Phase3：只读状态端点（范例三 协作 / 范例五 Hook）。前端只读，不做 mutating 动作。
+app.include_router(advanced.router)
 
 
 @app.get("/")
