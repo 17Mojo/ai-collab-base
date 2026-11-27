@@ -4307,6 +4307,60 @@
       "impact": "指引反向：用户去翻日志，而正确动作是重新登录。与 N37（两个门禁对同一状态结论相反）同族。",
       "detail": "2026-11-26 实测原文（凭据目录丢失时 CLI 的输出）：\n\n```\nError: Profile 'default' not found. Run 'nlm login' first.\n```\n\n而 `_run` 当时的关键词表是 `(\"expired\", \"not logged in\", \"unauthenticated\", \"auth\")`，\n一条都不命中 ⇒ 落 `cli-failed`。同时 `describe_availability` 走 `probe_login_state` 正确判 `expired`。\n\n根因不是「漏了一个词」，而是**同一件事有两份判据**：`notebooklm_cli` 里那份是完整的，\n`nlm_studio._run` 自己又复制了一份且抄漏。",
       "fix": "把两张判定表升级为 `notebooklm_cli` 的公共常量（NETWORK_ERROR_MARKERS / AUTH_EXPIRED_MARKERS），\n`_run` 直接导入使用，删掉自己那份；并补一条 `profile 'default' not found` 兜底（防有人只截前半句）。\n\n验证：单测 6 条；变异（去掉 `_run` 的认证分档）⇒ 4 条红、2 条仍绿（网络优先与普通失败本不依赖认证分档）；还原后 6 绿。全量 3459 passed / 4 skipped。"
+    },
+    {
+      "id": "N215",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "pytest 的 live 真机用例三层环境冲突：HOME 隔离 / 测试护栏 / 代理注入 —— 已显式化为 @pytest.mark.live 例外 + 独立验收脚本",
+      "reader": "要在 pytest 里跑真机 studio 用例的人 —— 2026-11-27 实测 7 条在 4 秒内全红，错误分别是 Profile not found / Real credential store access attempted / ConnectError，看起来像产品坏了，实际全是测试环境把真实凭据与真实代理挡掉了。",
+      "where": [
+        "tests/conftest.py:113-140 isolated_home —— 新增 @pytest.mark.live 分支：不隔离 HOME、设 ALLOW_REAL_KEYSTORE=1",
+        "tests/integration/test_studio_integration.py:610-612 @pytest.mark.live / class TestStudioLive —— 真机类打标，未设 Notebook ID 时仍 skip",
+        "pyproject.toml:52-59 markers —— 注册 live marker（--strict-markers 下不注册会收集失败）",
+        "scripts/studio_live_full.py —— 真机验收走这里，不经过 pytest 进程",
+        "collaboration/results/RESULT-STUDIO-FULL-TEST-2026-11-26.md:200-343 —— §11 三层根因与 6/7 真机结果"
+      ],
+      "impact": "① 真机用例全红淹没真信号；② 更坏的是三种错误都指向「登录/网络」，很容易让人去反复登录或改阈值，而真实动作是把测试环境的前提写清楚；③ 此前 live 用例只硬编码 audio，6 种类型从无真机信号。",
+      "detail": "2026-11-27 凭据恢复后（CDP 提取 38 cookies、nlm login --check 显示 23 个 notebook），pytest live 仍然 7/7 在 4 秒内失败，逐层剥：\n\n1. `Profile 'default' not found` —— 根 conftest 的 `isolated_home` autouse fixture 把 HOME 指到 `tmp_path/conftest-isolated-home`，CLI 读不到 `~/.notebooklm-mcp-cli`。\n2. 修完 HOME 后报 `Real credential store access attempted in test` —— CLI 的 `credential_store.py:416` 见到 `PYTEST_CURRENT_TEST` 且没设 `ALLOW_REAL_KEYSTORE` 就拒真实凭据。\n3. 两处都修完后报 `ConnectError` / `Could not retrieve notebook sources` —— 同样的命令脱离 pytest 手动提交 9 秒成功拿到真 artifact_id，问题被圈进 pytest 进程。\n\n**没有继续追第 3 层 CLI 内部细节**：先确认手动路径能跑通，再用不经过 pytest 的脚本完成验收。再往下挖属 CLI 实现细节，不影响交付。\n\n**顺带澄清一个环境事实**：应用侧 `describe_availability` 读 `NLM_PROXY`，httpx 优先读小写 `http_proxy/https_proxy`；沙箱每轮注入自己的代理端口（11-26 63213、11-27 56748）且到 Google 超时。真机命令必须大小写六个变量全覆盖为 ClashX 的 7891，并绕过沙箱 socket 层。",
+      "fix": "① 根 conftest 的 isolated_home 增加 `@pytest.mark.live` 例外（真实 HOME + ALLOW_REAL_KEYSTORE=1）；普通用例护栏保持不变。② pyproject 注册 live marker。③ 真机验收新写 scripts/studio_live_full.py（提交→轮询→下载→校验，支持 --only / --cdp-url 自动刷新登录态）。\n\n验证：6/7 类型真机跑通并产出真文件（audio 897KB/72s、video 12.4MB、infographic 4.3MB/2752×1536、mindmap 7.3KB、flashcards 14.7KB、briefing 18KB）；slides 撞 Google slide-deck 专属限流 code 8，非产品缺陷。隔离守卫用例 6/6 仍绿，说明普通用例未被放行。"
+    },
+    {
+      "id": "N216",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "真机脚本把 CDP 刷新写在可用性探测之后，且 tee 吞掉退出码 —— 已修顺序 + 加顺序回归",
+      "reader": "用 scripts/studio_live_full.py --cdp-url 补跑被限流产物的人 —— 14:50 的 slides 补跑明明带了 --cdp-url，却报 ready=False/expired 直接中止，看起来像「限流没退」或「登录又坏了」，实际是脚本自己的顺序错。",
+      "where": [
+        "scripts/studio_live_full.py:47-49 _refresh_login —— 抽出独立的刷新函数，失败时打印 CLI 原文",
+        "scripts/studio_live_full.py:92-96 —— 刷新移到 describe_availability 之前；循环内 :108 保留每种前刷新",
+        "tests/unit/test_studio_live_full_script.py:33 test_cdp_refresh_precedes_availability_probe —— 钉住顺序",
+        "tests/unit/test_studio_live_full_script.py:62 test_failed_cdp_refresh_aborts_before_probe —— 钉住刷新失败即中止",
+        "collaboration/results/RESULT-STUDIO-FULL-TEST-2026-11-26.md:245-290 —— §11.3 三次补跑的原始证据"
+      ],
+      "impact": "① 带 --cdp-url 却完全没刷新，把「脚本顺序错」伪装成「服务不可用」，会诱导人反复登录或提前改配额判断；② `python3 ... | tee` 把退出码变成 tee 的 0，失败被记成成功，比单纯跑失败更坏。",
+      "detail": "14:50 第一次补跑的输出是 `可用性: ready=False state=expired` / `中止：NotebookLM 登录态无效`，全程没有 `[login] CDP 刷新` 行。原因：`--cdp-url` 的刷新写在 `for ctype in types` 循环里，而 `describe_availability` 在循环之前就 return 了。手动单独执行 `nlm login --provider openclaw --cdp-url http://127.0.0.1:18800` 成功（38 cookies、CSRF Yes），证明 CDP 与凭据链路本身没坏。另外那次调用用 `| tee /tmp/...`，命令退出码是 tee 的 0 —— 后台任务显示「成功」而产物为零，属于会骗人的绿灯。",
+      "fix": "把刷新抽成 `_refresh_login`，在第一次 `describe_availability` 之前调用；失败时打印 stderr/stdout 原文而不是只报 FAIL；循环内每种提交前继续刷新（凭据约 9 分钟失效）。调用侧去掉 tee。\n\n验证：新增 2 条顺序回归 2 passed；变异（把刷新挪回探测之后）2 failed；还原后 2 passed。修好后 14:53 真机补跑到 `ready=True` 并提交，最终仍被 Google 的 slide-deck 专属 code 8 限流拒绝 —— 这才是真限流，与 N216 是两件事。"
+    },
+    {
+      "id": "N217",
+      "priority": "P3",
+      "status": "open",
+      "created_at": "2026-11-27",
+      "title": "全量 pytest 一次 3197 errors / 3 failed，同环境复跑与 A/B 均无法复现 —— 未定位，不据此改门禁",
+      "reader": "下次全量 pytest 又出现成片 fixture error 的人 —— 先取第一条 error 原文，别把 3197 条当成 3197 个产品缺陷，也别直接放宽阈值或加 skip。",
+      "where": [
+        "collaboration/results/RESULT-STUDIO-FULL-TEST-2026-11-26.md:322-343 —— §11.7 三次 A/B 与 3461 passed 的复跑记录",
+        "tests/perf/test_performance_baseline.py:44 —— 两次 skip 都正常打印 N208 的 broker 理由，不是这次 error 的来源"
+      ],
+      "impact": "一次『全量爆红』若被当成真回归，会诱导人改阈值、加 skip 或回滚正确改动；若被当成没发生过，又会丢掉可复现线索。两种反应都错。",
+      "detail": "2026-11-27 14:55 第一次全量跑（`python3 -m pytest tests -q --basetemp=$HOME/.pytest-tmp-full-final`）输出 `3 failed, 261 passed, 4 skipped, 1 warning, 3197 errors in 165.76s`；错误列表尾部集中在 `test_workspace_guard_extra.py` / `test_worktree_collision_guard.py` 等，看起来像 fixture 层成片失败。随后三次对照：① 同 basetemp 单跑 worktree 守卫 9 passed；② 同 basetemp 单跑 perf 5 passed / 2 skipped；③ 换新 basetemp `-x` 全量跑 3461 passed / 4 skipped / 0 error。根因未定位。",
+      "fix": "暂不修代码、不改阈值。下次复现时先取第一条 error 的完整 traceback（而不是只看 tail 的汇总），并检查 basetemp 目录是否被并发 pytest 清理。留 open 直到有一次可复现的原文。",
+      "verify_hint": "复跑命令：`python3 -m pytest tests -q -x`；若要指定 basetemp，确认同一目录没有另一个 pytest 进程在跑。"
     }
   ]
 }

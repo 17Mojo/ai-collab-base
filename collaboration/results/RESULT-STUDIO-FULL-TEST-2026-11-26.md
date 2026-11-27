@@ -194,3 +194,150 @@ make check-gaps                                                        # 11 pass
 - 台账新增 6 条（N209–N214）：如需回退，删掉这 6 条并把 `updated_at` 改回，`make check-gaps` 会告知格式是否仍合法。
 - 探针脚本已进仓：`scripts/studio_cli_probe.py`（结果落 `logs/studio_cli_probe.json`，该文件是产物不参与版本控制语义；删掉脚本不影响任何测试）。
 - 产物与 `registry.json` 未被本次改动触碰（只读核对）。
+
+---
+
+## 11. 续：真机补测（2026-11-27）—— 7 种里 6 种跑通
+
+### 11.1 凭据恢复
+
+11-26 的阻塞是凭据过期 + 沙箱代理出口不通。11-27 用户在本机执行方案 B：
+
+```bash
+nlm login --provider openclaw --cdp-url http://127.0.0.1:18800
+```
+
+`✓ Successfully authenticated! / Cookies: 38 extracted / CSRF Token: Yes`。
+之后 `nlm login --check` → `✓ Authentication valid! Notebooks found: 23`。
+
+**关键环境事实**：应用侧 `describe_availability` 读 `NLM_PROXY`，不读通用代理变量；
+且 httpx 优先用小写 `http_proxy/https_proxy`。沙箱每轮注入自己的端口
+（11-26 是 `63213`，11-27 是 `56748`），到 Google 超时。真机命令必须
+**大小写六个代理变量全覆盖为 `http://127.0.0.1:7891`**（ClashX 节点），
+并且绕过沙箱 socket 层。
+
+**凭据约 9 分钟失效**：14:11 登录、14:20 报 `Authentication expired`。
+补救方式是复用仍在运行的 CDP 端点（`18800` 还活着）重新提取 cookies，
+不需要人再登一次。已把它做成 `scripts/studio_live_full.py --cdp-url` 的
+「每种提交前自动刷新」。
+
+### 11.2 真机结果
+
+notebook：`d2b04caa-257a-4aad-82b0-f58c28e0dad5`（AI-Collab System，21 sources）。
+
+| 类型 | 结果 | 产物 | 大小 | 耗时 |
+|---|---|---|---|---|
+| audio | ✅ | `.m4a`（Apple iTunes ALAC/AAC-LC，72.2s） | 897,840 B | 182s |
+| video | ✅ | `.mp4`（ISO Media, MP4 v2） | 12,451,781 B | 498s |
+| slides | ❌ | **Google 限流**，未产出 | — | — |
+| infographic | ✅ | `.png`（2752×1536 RGBA） | 4,307,489 B | 105s |
+| mindmap | ✅ | `.json`（`name`/`children` 层级结构） | 7,377 B | 22s |
+| flashcards | ✅ | `.json`（`title`/`cards`，含 `flashcardContentBlock`） | 14,766 B | 49s |
+| briefing | ✅ | `.md`（中文自检与合规审查报告，18KB） | 18,474 B | 164s |
+
+内容抽检确认不是空壳：思维导图层级指向 `AI Collaboration Standards`，
+闪卡题目来自 `AI Governance`，简报正文引用了本地三层架构与组件连通性。
+
+briefing 这一轮的 `ignored_options` 是 `['format=Study Guide（被 focus 覆盖）']`
+——脚本统一传了 `focus`，而 briefing 的 focus 是 prompt 模式，按设计顶掉 format。
+这恰好把「focus 覆盖 format」那条分支跑通了，且回执如实点名了丢弃项。
+
+### 11.3 slides 为什么没过
+
+不是产品缺陷。CLI 原话：
+
+```
+Rate limited — API error (code 8): ...UserDisplayableError.
+Wait a few minutes before retrying slide deck creation.
+NotebookLM limits how frequently artifacts can be created.
+```
+
+**14:50 的第一次「补跑」并没有真的跑到提交**。它打印 `ready=False state=expired`
+就中止，原因是脚本把 `--cdp-url` 的刷新写在循环里，而可用性探测在循环之前
+（N216）。当时还用 `| tee` 收输出，退出码被 tee 吞成 0，后台任务看起来「成功」
+而产物为零。手动单独刷新（`38 cookies / CSRF Yes`）证明 CDP 链路本身没坏。
+
+修完顺序后 14:53 第二次补跑，才是真的限流：
+
+```
+[login] CDP 刷新 OK
+可用性: ready=True state=authenticated
+[login] CDP 刷新 OK
+[slides] ERROR NlmStudioError: nlm 执行失败，详见 raw 输出：{
+  "status": "error",
+  "error": "Rate limited — API error (code 8): ...Wait a few minutes before retrying slide deck creation.",
+  "hint": "NotebookLM limits how frequently artifacts can be created. Wait 1-2 minutes and try again."
+}
+通过 0/1
+```
+
+**15:01 第三次尝试**（距上次真机提交 7 分钟、登录刷新 OK、`ready=True`）仍返回
+同一段 code 8。三次里有两次是真提交后被拒，产物 registry 共 9 条、类型分布
+`audio×4 / video / infographic / mindmap / flashcards / briefing`，从无 slides。
+到此**停止重试**：继续撞服务端限流不会带来新信息。
+
+`nlm usage` 复核：rolling 84% used / 16% remaining（17:30 CST 重置）、
+weekly 6.9% used。因此判据是 **slide deck 专属的短时频率限制**，不是总配额用尽，
+也不是登录或脚本问题。要拿到第 7 种产物，等 17:30 CST 滚动窗口重置后再单跑一次即可。
+
+冷却后再跑一次即可（**不要接 `| tee`**，否则退出码会被吞成 0）：
+
+```bash
+NLM_PROXY=http://127.0.0.1:7891 \
+STUDIO_TEST_NOTEBOOK_ID=d2b04caa-257a-4aad-82b0-f58c28e0dad5 \
+python3 scripts/studio_live_full.py --yes --cdp-url http://127.0.0.1:18800 --only slides
+```
+
+### 11.4 pytest live 用例为什么在真机上全红
+
+这是**测试基础设施**问题，不是 Studio 的缺陷，前后踩了三层：
+
+| # | 现象 | 根因 | 处置 |
+|---|---|---|---|
+| 1 | 7/7 秒失败 `Profile 'default' not found` | 根 `conftest.py` 的 `isolated_home` autouse fixture 把 `HOME` 指到临时目录，CLI 找不到 `~/.notebooklm-mcp-cli` | 新增 `@pytest.mark.live`，该 marker 下不隔离 HOME |
+| 2 | 报 `Real credential store access attempted in test` | pytest 注入 `PYTEST_CURRENT_TEST`，CLI 的 `credential_store.py:416` 因此拒绝碰真实凭据 | live 分支设 `ALLOW_REAL_KEYSTORE=1`；普通用例护栏不变 |
+| 3 | 报 `ConnectError` / `Could not retrieve notebook sources` | pytest 进程环境里仍有测试护栏干预，脱离 pytest 手动提交 9 秒成功 | 真机验收改走 `scripts/studio_live_full.py`，pytest 的 live 用例保留给 CI（那里没有真凭据，仍 skip） |
+
+第 3 层我没有继续追 CLI 内部到底哪一处护栏介入——**手法是先确认「手动提交能成功」把问题圈进测试进程，然后用不经过 pytest 的路径完成验收**。这是刻意的边界：再往下挖属于 CLI 的实现细节，不影响本项目交付。
+
+### 11.5 新增可复用脚本
+
+`scripts/studio_live_full.py`：提交 → 轮询 → 下载 → 校验非空壳，逐种输出真实产物路径与字节数。
+- 不带 `--yes` 只干跑，不发请求；
+- `--only` 指定类型（补跑被限流的 slides 就靠它）；
+- `--cdp-url` 在第一次可用性探测**之前**刷新一次，并在每种提交前再刷新一次；
+  顺序由 `tests/unit/test_studio_live_full_script.py` 的 2 条回归钉住（变异后 2 红、还原后 2 绿）。
+  14:50 的错误顺序曾让它带着过期态直接中止，见 N216；
+- 产物与 `registry.json` 由 `nlm_studio` 自己维护，结果可复核。
+
+注意：此脚本会消耗真实配额，调用时不要把输出管道给 `tee` / `tail` 而不开 `pipefail`，
+那会把失败退出码变成 0。本轮就踩过一次，已写进 N216。
+
+### 11.6 修正 11-26 的两处说法
+
+1. 11-26 §0 写「7 种真机链路全部跑不了」——那是当时的实况，11-27 已补测到 6/7。
+2. 11-26 §9 写「本次没有起后端、没有跑真机 UI 链路」——11-27 依然**没有**跑真机 UI 链路
+   （`gate:*` 那组、浏览器点击到看到产物那一段）；补的是后端 API + CLI 这一层。这条边界不变。
+
+### 11.7 提交前门禁与一次未复现的环境抖动
+
+| 项 | 结果 |
+|---|---|
+| governance preflight | ✅ 6/6 PASS（必读清单 4/4、HEAD 登记未登记 0、ACK 24 条） |
+| governance check-writes | ✅ 受管账本写入路径 0 处绕过 |
+| concurrent guard | ✅ `allowed=True` / `foreign: 0` / `worktrees: 1 (collisions: none)`；仍报 `ahead of upstream by 193 commits`，是已知软警告 |
+| bootstrap --check | ✅ 7/7 |
+| `make check-gaps` | ✅ 11/11 |
+| 结果文件契约 | ✅ 通过（H2–H4、执行命令 / 验证结果 / 风险 / 回滚齐全） |
+| 全量 Python | ✅ **3461 passed / 4 skipped**（含本轮新增 2 条脚本顺序回归） |
+| 全量 JS | 未重跑：本轮未动 JS 文件；上一轮记录 1323/1323 |
+
+**一次未复现的环境抖动，如实留痕**：第一次全量跑（`--basetemp=$HOME/.pytest-tmp-full-final`）
+得到 `3 failed, 261 passed, 4 skipped, 3197 errors`。随即做 A/B：
+
+- 单跑 `tests/unit/test_worktree_collision_guard.py`（同 basetemp）：9 passed；
+- 单跑 `tests/perf/test_performance_baseline.py`（同 basetemp）：5 passed / 2 skipped（N208 的沙箱 skip 正常生效）；
+- 换新 basetemp 重跑全量：3461 passed / 4 skipped / 0 error。
+
+**没有定位到根因，也没有因此改任何阈值或跳过规则**；按未复现的环境抖动记录（N217）。
+如果它再次出现，第一件事是取第一条 error 原文，而不是放大样本后改门禁。

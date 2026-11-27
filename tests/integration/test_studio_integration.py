@@ -607,6 +607,7 @@ def _live_selected_types() -> list[str]:
     return picked or ["audio"]
 
 
+@pytest.mark.live
 @pytest.mark.skipif(not LIVE_NOTEBOOK_ID, reason="未设 STUDIO_TEST_NOTEBOOK_ID（会消耗真实配额）")
 class TestStudioLive:
     """真机：提交 → 轮询 → 下载，全走 nlm CLI

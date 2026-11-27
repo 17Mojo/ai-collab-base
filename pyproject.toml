@@ -54,6 +54,9 @@ markers = [
     "asyncio: mark test as async",
     "slow: mark test as slow",
     "integration: mark test as integration",
+    # 真机用例：会消耗真实配额，且必须用真实 HOME（CLI 凭据在 ~/.notebooklm-mcp-cli）。
+    # 根 conftest 的 isolated_home 见到这个 marker 就不隔离 HOME。
+    "live: real external service call; consumes quota and uses the real HOME",
 ]
 filterwarnings = [
     "ignore::DeprecationWarning",

@@ -111,7 +111,9 @@ def tmp_path_is_system_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 
 @pytest.fixture(autouse=True)
-def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+def isolated_home(
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
     """把 HOME / USERPROFILE 指向临时目录，隔离全局状态文件。
 
     隔离的是**路径解析**，不是产品行为：产品照常往「全局文件」写，只是
@@ -123,6 +125,18 @@ def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     隔离环境（`fake-home` / `isolated-home` / `polluted-home`），重名会让
     它们 `mkdir` 时撞上「已存在」。
     """
+    # 真机用例（`@pytest.mark.live`）必须用真实 HOME：CLI 把凭据存在
+    # `~/.notebooklm-mcp-cli/profiles/default`，隔离后 `nlm` 看到的是空 HOME，
+    # 7 种类型会在提交阶段一起报 `Profile 'default' not found`（2026-11-27 实测）。
+    # 普通用例仍一律隔离 —— 这个例外只在显式标了 live 的用例上生效。
+    if request.node.get_closest_marker("live") is not None:
+        # nlm CLI 见到 PYTEST_CURRENT_TEST 会拒绝访问真实凭据存储
+        # （credential_store.py:416），除非显式开这个开关。pytest 会把该变量
+        # 传给子进程，所以这里必须主动放行；没有这行 live 用例会秒失败。
+        # 只在显式标了 live 的用例上开，普通用例的护栏不受影响。
+        monkeypatch.setenv("ALLOW_REAL_KEYSTORE", "1")
+        return Path(os.environ.get("HOME") or str(Path.home()))
+
     fake_home = tmp_path / "conftest-isolated-home"
     fake_home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HOME", str(fake_home))
