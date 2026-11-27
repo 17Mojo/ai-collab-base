@@ -4561,6 +4561,63 @@
       "detail": "2026-11-27 全量真机跑观察到两组异常，逐条实测后确认都是尺子问题：\n\n① backBtn（7 条，跨两个编辑器）：回执是 `动作抛错：page.waitForTimeout: Target page ... has been closed`。点击**成功**了，是后面的采样语句在已关闭的页面上抛错，被 catch 归成「动作抛错」。实测 `PageNav.leaveEditor` 对 popup 来源是 `chrome.tabs.remove` —— 页面被关是设计。\n\n② advRefreshBtn（3 条 blind）：它的实现是「先 setState('loading','检测中…') → fetch 两个 status → 回填结论」。目标地址不通时全程 **< 5ms**（实测轨迹 `未知 → 检测中… → 未知`，30 次 × 5ms 采样只看到两端），探针在点击后 150ms 才快照，永远只看得到两端相等。而它确实发出了 2 个请求（用 page.on('request') 数出来的）。\n\n③ 顺带发现 DOM 变更通道在这条路径上没留下痕迹（__mut 恒 0），所以不能指望它兜住瞬态。",
       "fix": "已完成：① preparePage 增加 `page.on('request')` 计数，snap() 把它拼进快照，请求数变化单独描述（「发出 N→M 个网络请求」）并计入 hasSignal —— 通道从 4 条变 5 条；② 点击后的等待/采样独立 try，Target closed 不再算动作失败：点击成功且页面被关 ⇒ ok「动作生效，本探针到此为止」，点击过程中就被关 ⇒ warn 并写明无法判定；③ 页面关闭后所有 page.evaluate 全部兜住，摘要照写不抛错。",
       "verify_hint": "`node tests/real-machine/walkthrough-interaction-full.mjs` 应看到 backBtn 全 ok（说明里带「点击后页面/标签被关闭」）、advRefreshBtn ok（说明里带「发出 N→M 个网络请求」），且 baselineDiff 的 worse 不再出现这两类。"
+    },
+    {
+      "id": "N227",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "interaction 探针的 DOM 变更通道从诞生起就是死的：observe(null) 抛异常被吞成 -1，而 -1 与 0 在差分里等价",
+      "reader": "看 interaction 报告里 blind / warn 条目、并据此判断「哪个按钮没接处理器」的人；以及相信「五条观察通道都在跑」这个说法的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:580 —— 观察目标改成 document（原来是 document.documentElement）",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:615 —— probeMutationChannel()：每状态一次的阳性对照",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:1226 —— openState 里调用阳性对照，失败进 mutChannelBroken ⇒ exit 2",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:851 —— mutWhat 改成「读一次就清空」的窗口",
+        "chrome-extension/tests/interaction-observation-channels.test.mjs —— 5 条源码护栏（observe 目标 / 原因字段 / 每状态对照 / 微任务等待 / exit 2）"
+      ],
+      "impact": "这条通道负责兜住「DOM 动了但快照没有任何字段变」的响应（加/去 CSS 类、改 aria）。它一直返回 -1，而差分拿 -1 与 -1 比 = 没变化 ⇒ 这类响应全被记成 blind「无信号，判不了」。报告一路绿，检查从未发生 —— 与 N222（outline-offset 假变化）、N223（控件误报）同型：**报告说通过，实际没在检查**。",
+      "detail": "2026-11-27 追查「为什么 advRefreshBtn 的判定从来没有 mut 通道的痕迹」时坐实。严格照 preparePage 的写法复现，实测回执：\n\n```json\n{\"init\":{\"hasDocEl\":false,\"ready\":\"loading\"},\"mut\":-1,\"err\":\"TypeError: Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.\"}\n```\n\n根因：`page.addInitScript` 在「新文档刚创建、readyState === 'loading'」时执行，那一刻 `document.documentElement` 还是 null，`observe(null, …)` 抛 TypeError，落进 catch 被写成 `__mut = -1`。\n\n更坏的是它的**不可区分性**：`-1` 和 `0` 在 `diffSnap` 里是同一个结果（没变化），所以「通道坏了」与「页面真的一次都没动」长得完全一样。这也是为什么它坏了整整一轮没人发现 —— 直到有人去查一条判定的证据链。\n\n附带发现第二个设计问题：`__mutWhat` 只增不减、满 8 条就 break。通道活着时这个设计立刻露馅 —— 页面解析本身就产生 7~8 条变更，窗口在 goto 阶段被占满，之后无论点哪个按钮，报告里显示的都是 `dom:#document` / `dom:html` 这类**解析期**目标。",
+      "fix": "已完成：① 观察目标改成 `document`（任何时刻都是 Node，`subtree: true` 让覆盖范围不变）；② 失败原因写进 `__mutErr` 并进快照，报告里不再只有一个光秃秃的 -1；③ 每个状态开页后跑 `probeMutationChannel`（在 `<html>` 上加一个属性再删掉，不碰文字与结构，`__mut` 必然 +2），失败记入 `mutChannelBroken` 并 **exit 2** —— 探针坏了不算通过，与 ax-tree-audit 的约定一致；④ `mutWhat` 改成读一次就清空的窗口。\n\n实测：单页 settings 冒烟与全量 run 的 `mutChannel.probeFailures` 均为 []（20/20 状态通过）；独立复现脚本显示装载即记 7 条、阳性对照正好 +2、真实动作 +2。\n\n⚠️ 诚实记录：本轮全量里**没有一条判定依赖 mut 通道**（`只有 DOM 结构变更` 计数 = 0），因为 blind 本来就是 0 —— 修这条的价值是「以后不会再静默失明」，不是「这轮数字变好」。",
+      "verify_hint": "`node tests/real-machine/walkthrough-interaction-full.mjs` 的 result.json 里 `mutChannel.probeFailures` 必须是 []；把 observe 改回 `document.documentElement` 后应看到 `[mut] FAIL` 且退出码 2。"
+    },
+    {
+      "id": "N228",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "探针自身抛错与产品缺陷不可区分：一行 TDZ 访问让 363 个元素全被判 gap，16 分钟后才在汇总里发现",
+      "reader": "看 interaction 报告的 gap 数字下产品结论的人（363 条 gap 会被读成「产品大面积损坏」，而不是「探针有个笔误」）。",
+      "where": [
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:116 —— ABORT_AFTER_REPEAT 熔断阈值",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:160 —— 连续 20 条一字不差的 gap ⇒ process.exit(2)",
+        "chrome-extension/tests/interaction-observation-channels.test.mjs —— 2 条护栏（阈值必须小到能救回时间、必须真的中断）"
+      ],
+      "impact": "一轮全量 16 分钟、20 状态 388 元素。探针自己出 bug 时，结论不是「探针坏了」而是「363 条 gap」—— 既浪费一整轮时间，又会把判断引向产品。这次是我自己在修 N226 时引入的，下次可能是任何人改任何一行。",
+      "detail": "2026-11-27 修 advRefreshBtn 的文案时，在 hasSignal 分支里加了 `OPAQUE_EFFECT_NOTE[label]`，而 `const label` 在同一函数的**后面**才声明 ⇒ TDZ `ReferenceError: Cannot access 'label' before initialization` ⇒ 被外层 catch 接住 ⇒ `actual = \"动作抛错：…\"`、`verdict = gap`。\n\n实测汇总：`ok=12 warn=25 blind=0 gap=363`。每一个 gap 的 `actual` 完全相同，一字不差 —— 这本身就是最强的信号：363 个不同控件不可能以同一种方式一起坏。\n\n当时发现它的时机是跑完 16 分钟看 tail 的那一刻。如果没有 `byVerdict` 的变化，很可能直接被当成「改坏了产品」。",
+      "fix": "已完成：① 修掉 TDZ（就地拼元素名，不跨作用域借变量，并在注释里写明原因）；② `rec()` 里加熔断：**连续** 20 条 gap 且 `actual` 完全相同 ⇒ 打印「这不是 20 个按钮一起坏，是探针自己在抛同一个错」+ `process.exit(2)`。阈值故意保守（连续 + 文本全等），真有 20 个控件以一字不差的方式同时坏几乎不可能；阈值本身也有护栏（≤50），防止有人把它调大到等于没有熔断。\n\n变异验证：阈值改 2000 ⇒ 1 红；把 exit(2) 换成 exitCode=2 ⇒ 1 红；复原全绿。",
+      "verify_hint": "把任意一处改成抛同一个异常（比如访问未声明的变量），跑 `--page=settings` 应在 20 条内熔断并返回 2，而不是跑完整轮再报 75 条 gap。"
+    },
+    {
+      "id": "N229",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "192 条「页面 JS 报错」全是桩的故意 404；且报错文本不含 URL，归因只能靠猜（第一版还猜错了）",
+      "reader": "看「页面 JS 报错 N 条」判断页面是否健康的人；以及维护 expected-console-failures.mjs 那张声明表的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/expected-console-failures.mjs —— 声明表 + expectedFailure() + auditDeclarations()",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:271 —— console 采集里分栏（命中进 expectedConsoleErrors）",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:289 —— 未命中的报错必须记下 resource URL",
+        "chrome-extension/tests/interaction-observation-channels.test.mjs —— 8 条护栏（含「用 text 当 URL 必须不命中」）"
+      ],
+      "impact": "一轮攒 178~192 条 `Failed to load resource: … 404`，全部来自 style-api-stub 对未实现路径的既定 404（那是防「请求打错地址变成看不见的绿」的策略，是对的）。它们既不证明页面有病也不证明健康，但会把真报错埋掉 —— 同一份证据里 `pageerror` 其实是 0。条数随状态数放大，人会学会「反正一堆红字，别看了」。",
+      "detail": "两件事：\n\n① **这些 404 是测试装置的回声**。`public/advanced-cards.js:259-260` 每次「↻ 重新检测」都会打 `/api/orchestration/status` 与 `/api/hooks/status`，而 `style-api-stub.mjs` 只实现 `/api/soul/styles`，其余路径按设计回 404。20 个状态累计 192 条。\n\n② **归因不能靠猜**。404 的 `m.text()` 是一句通用话术，**不含 URL**（URL 只在 `m.location().url`，实测确认）。第一版声明表把路径写成 `/api/notebooklm/status` —— 那是 `src/background/` 里桥接器用的地址，页面根本不请求它，于是「表里有一条、实际一条也没滤掉」，而且不报错。\n\n这条是 N226 遗留口径的最后一块。",
+      "fix": "已完成：① 声明与判定抽成 `expected-console-failures.mjs`（可单测），路径按磁盘核对写成 `/api/(orchestration|hooks)/status`，且**必须连状态码 404 一起钉**（同一地址变 500 要浮出来）；② 命中进 `expectedConsoleErrors`，独立计数、独立落进 result.json 的 `consoleErrorsExpected`，汇总里打印「预期内失败 N 条 ← 谁造成的」；③ **未命中的报错一律带上 `resource` URL** —— 下一次哪条路径没被声明，直接现形，不必再猜；④ 声明表自带体检：每条都必须写 ≥12 字的理由，写不出理由的就不是「预期」而是「已知缺陷」。\n\n实测：全量一轮 `consoleErrors=0`、`consoleErrorsExpected=192`。",
+      "verify_hint": "跑一轮全量，汇总里 `页面 JS 报错` 那行应消失，改为 `预期内失败 192 条 ← advanced-cards.js …`；往 `consoleErrors` 里塞一条真报错应立刻在 `[summary] 页面 JS 报错` 下出现。"
     }
   ]
 }
