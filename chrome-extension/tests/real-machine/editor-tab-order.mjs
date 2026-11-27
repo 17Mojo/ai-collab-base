@@ -1,13 +1,18 @@
 /**
- * 两个编辑器的**键盘 Tab 全序**真机探针
+ * 四页的**键盘 Tab 全序**真机探针
  *
  * ## 要回答的问题
  *
  * 「只拿键盘的人，能不能走到这个页面上的每一个控件？走的顺序和看到的顺序一致吗？」
  *
- * 这一条此前**完全没有覆盖**：
+ * 覆盖范围（2026-11-27 补齐）：popup（默认 / 多平台展开 / Studio 展开）、
+ * settings（默认）、pack-editor（列表 / 新建 / 编辑已有）、style-editor（列表 /
+ * 新建 / 编辑自定义）。此前只进两个**编辑器**，popup 与 settings 从来没被量过 ——
+ * 而它们恰恰是控件最多的两页。
+ *
+ * 这件事别的门禁兜不住：
  * - `gate:pack-select`（`popup-keyboard-probe.mjs`）只验 popup 里 radio 组「一组一个停靠点」，
- *   一个编辑器页面都没进；
+ *   不验整页顺序；
  * - `gate:a11y`（axe）扫的是**静态**可访问性属性，它不模拟按键 ——
  *   「控件被 `tabindex="-1"` 关掉了」「焦点掉进一个出不来的循环」「两个控件顺序反了」
  *   这三件事 axe 一件都报不出来；
@@ -85,6 +90,38 @@ const OUT = GATE_MODE
  * ——只测初始态等于测了个空页面。
  */
 const STATES = [
+  /*
+   * ── popup / settings：本轮补上的两个页面（2026-11-27） ─────────────
+   *
+   * 这个探针原本只进两个**编辑器**，于是四页里有两页从来没被键盘顺序量过 ——
+   * 而它们恰恰是控件最多的两页（settings 有保存栏 + Pack 管理 + 风格入口 +
+   * 高级能力三张卡；popup 有平台多选 + 产物多选 + 风格下拉 + 执行按钮）。
+   *
+   * 为什么这件事 axe 兜不住：axe 扫的是**静态属性**，它不模拟按键。
+   * 「控件被 tabindex=-1 关掉」「两个按钮顺序反了」这两类它都报不出来。
+   * 而 `gate:pack-select`（popup-keyboard-probe）只验 radio 组「一组一个停靠点」，
+   * 不验整页顺序 —— 覆盖面窄得多。
+   */
+  { page: "popup", name: "默认", reach: async () => {} },
+  {
+    // 展开态才是 popup 的主内容：默认态只有 6 个停靠点（3 个按钮 + 1 个 Pack 单选
+    // + 2 个折叠开关），平台多选与产物多选全在折叠区里。只测默认态等于测了个目录。
+    page: "popup",
+    name: "多平台展开",
+    reach: async (p) => {
+      await p.locator("#multi-platform-toggle").click();
+      await p.waitForTimeout(250);
+    },
+  },
+  {
+    page: "popup",
+    name: "Studio 展开",
+    reach: async (p) => {
+      await p.locator("#studio-toggle").click();
+      await p.waitForTimeout(250);
+    },
+  },
+  { page: "settings", name: "默认", reach: async () => {} },
   { page: "pack-editor", name: "列表", reach: async () => {} },
   {
     page: "pack-editor",
@@ -230,14 +267,63 @@ const PAGE_HELPERS = `
       || "";
     const tag = el.tagName.toLowerCase();
     const name = accessibleName(el);
-    const r = el.getBoundingClientRect();
+    // 位置量的是「用户看到的那个东西」的位置 —— 对视觉隐藏控件取它的代理元素
+    const box = measure(el);
     return {
       key: tag + idPart + (cls ? "." + cls : "") + "|" + disc + "|" + name.slice(0, 24),
       name,
       tag,
       // 位置量的是「视觉顺序」：判据 ④ 要用它，不能只跟 DOM 顺序比（那等于没比）
-      rect: { x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY) },
+      rect: { x: Math.round(box.left + window.scrollX), y: Math.round(box.top + window.scrollY) },
     };
+  }
+
+  /** 一个元素在屏幕上真的占地方、且不是靠 opacity 隐藏的 */
+  function visibleBox(node) {
+    if (!node || !node.getBoundingClientRect) return null;
+    const r = node.getBoundingClientRect();
+    const cs = getComputedStyle(node);
+    if (cs.display === "none" || cs.visibility === "hidden") return null;
+    if (Number(cs.opacity) === 0) return null;
+    if (r.width <= 0 || r.height <= 0) return null;
+    return r;
+  }
+
+  /**
+   * 「视觉隐藏但可用」的控件，返回承担可见外观的那个元素（找不到就 null）。
+   *
+   * ## 为什么必须有这一步（2026-11-27 扩到 settings 页时踩到）
+   *
+   * settings 的 11 个开关是标准写法：「input 自身 opacity:0 + width/height:0，
+   * input:focus-visible + .slider 画 outline」—— 原生控件被藏起来，可见外观
+   * 与焦点环都画在**兄弟节点** .slider 上。键盘用户按 Tab 能停在上面，焦点也看得见。
+   *
+   * 旧判据只有一句「尺寸为 0 ⇒ 真人点不到」，于是把这 10 个开关从「应当可达」
+   * 里剔掉；但它们照样出现在真实 Tab 序列里。两边集合一错位，就报出
+   * 10 条假的 unreachable + 1 条假的 order-drift。
+   *
+   * 判据改成：**尺寸为 0 时，看它有没有一个可见的代理**（label / 包裹 label /
+   * 紧邻兄弟）。有 ⇒ 它是可用的，位置按代理算；没有 ⇒ 才判「真人碰不到」。
+   */
+  function focusProxy(el) {
+    const cands = [];
+    if (el.labels) for (const l of el.labels) cands.push(l);
+    const wrap = el.closest && el.closest("label");
+    if (wrap) cands.push(wrap);
+    cands.push(el.nextElementSibling, el.previousElementSibling);
+    for (const node of cands) {
+      if (node && node !== el && visibleBox(node)) return node;
+    }
+    return null;
+  }
+
+  /** 量「用户看到的那个东西」：控件自己有尺寸就量自己，否则量代理 */
+  function measure(el) {
+    const own = visibleBox(el);
+    if (own) return own;
+    const proxy = focusProxy(el);
+    if (proxy) return proxy.getBoundingClientRect();
+    return el.getBoundingClientRect();
   }
 `;
 
@@ -247,7 +333,11 @@ const PAGE_HELPERS = `
  * 过滤理由：
  * - `disabled` 拿不到焦点；
  * - `tabindex="-1"` 是**故意**从 Tab 序列里摘出去的；
- * - 尺寸为 0 / `display:none` / `visibility:hidden` 的控件真人点不到；
+ * - `display:none` / `visibility:hidden` 的控件真人碰不到；
+ * - **尺寸为 0 时不能直接判死**：视觉隐藏的原生控件（`opacity:0` + 兄弟 `.slider`
+ *   承担外观与焦点环）是标准写法，键盘完全可用。这种要按「有可见代理」放行，
+ *   否则会把「应当可达」的集合算小，与真实 Tab 序列错位（2026-11-27 实测：
+ *   光这一条就造出 10 条假 unreachable + 1 条假 order-drift）；
  * - radio 组**只有一个**停靠点（N111 的契约），不这么算会把整组判成「不可达」。
  */
 const ENUMERATE_EXPR = `(() => {
@@ -276,7 +366,10 @@ const ENUMERATE_EXPR = `(() => {
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden") return false;
     const r = el.getBoundingClientRect();
-    if (r.width <= 0 && r.height <= 0) return false;
+    // type=hidden 的 tabIndex 也是 0，但永远拿不到焦点。它可能紧挨着一个可见的
+    // 兄弟节点（于是 focusProxy 会返回非空）——不单独排除就会造出假 unreachable。
+    if (el.tagName === "INPUT" && el.type === "hidden") return false;
+    if (r.width <= 0 && r.height <= 0 && !focusProxy(el)) return false;
     return true;
   });
 
@@ -557,6 +650,11 @@ async function main() {
         expectedRules: st.expectRules || null,
         stops: run.visited.length,
         expected: run.expected.length,
+        // 只留数量的话，「枚举 11 / 走到 11」这种数字对不上时没法复核：
+        // 到底枚举到了哪 11 个、走到的又是哪 11 个 —— 没有列表就只能靠猜。
+        // 2026-11-27 扩到 settings 页时正是靠它发现「枚举集合本身是错的」。
+        expectedKeys: run.expected.map((e) => e.key),
+        visitedKeys: [...new Set(run.visited.map((v) => v.key))],
         closed: run.closed,
         sequence: run.visited.map((v) => `${v.key}「${v.name}」`),
         violations,
