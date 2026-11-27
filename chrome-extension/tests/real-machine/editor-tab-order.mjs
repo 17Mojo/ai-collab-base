@@ -163,18 +163,21 @@ const STATES = [
    * 和一份真的没有问题的页面，输出一模一样。所以每轮都要**注入三条已知故障**，
    * 确认它们被抓到；抓不到就是探针坏了，退出码 2（探针故障），不是「页面通过」。
    *
-   * 三条分别打在三条不同判据上，因为它们各自依赖不同的机器：
-   *   ① `tabindex="3"`        → 正数 tabindex（依赖读属性）
+   * 四条分别打在四条不同判据上，因为它们各自依赖不同的机器：
+   *   ① tabindex="3"          → 正数 tabindex（依赖读属性）
    *   ② 清空文本 + 去掉 title → 无名控件（依赖自己算可读名字）
    *   ③ 绝对定位挪到页首     → 视觉顺序漂移（依赖读位置）
+   *   ④ 注入一个「聚焦前后一模一样」的按钮 → 焦点不可见（依赖比对样式指纹）
    *
    * 第 ③ 条尤其重要：它证明 `order-drift` 不是拿 DOM 顺序自证恒真。
+   * 第 ④ 条同理：三层指纹只要在某一层「总会变一点」，这条判据就永远是绿的，
+   * 看起来像「页面焦点样式很好」，实际是尺子坏了。所以必须有一个确实不变的样本。
    */
   {
     page: "pack-editor",
-    name: "(阳性对照)注入三条已知故障",
+    name: "(阳性对照)注入四条已知故障",
     selfTest: true,
-    expectRules: ["positive-tabindex", "nameless", "order-drift"],
+    expectRules: ["positive-tabindex", "nameless", "order-drift", "no-focus-indicator"],
     reach: async (p) => {
       await p.evaluate(() => {
         // ① 正数 tabindex：会盖掉整页 DOM 顺序
@@ -195,6 +198,33 @@ const STATES = [
           c.style.top = "0px";
           c.style.left = "0px";
         }
+
+        // ④ 焦点不可见：注入一个把「所有可能表示焦点的样式位」全钉死的按钮
+        //
+        // 钉死的六项正好覆盖 styleFingerprint 会看的那几类：outline / box-shadow /
+        // 边框色 / 背景色 / 文字色 / 下划线。父级是 body（不会 :focus-within 变色），
+        // 所以这三层在聚焦前后必须完全一致 —— 若判据有检测能力，它必须先抓到这里。
+        const st = document.createElement("style");
+        st.textContent = [
+          ".selftest-nofocus,",
+          ".selftest-nofocus:focus,",
+          ".selftest-nofocus:focus-visible {",
+          "  outline: none !important;",
+          "  box-shadow: none !important;",
+          "  border: 1px solid #999 !important;",
+          "  background: #eee !important;",
+          "  color: #333 !important;",
+          "  text-decoration: none !important;",
+          "  font: inherit !important;",
+          "  padding: 4px 8px !important;",
+          "  margin: 8px !important;",
+          "}",
+        ].join("\n");
+        document.head.appendChild(st);
+        const nf = document.createElement("button");
+        nf.className = "selftest-nofocus";
+        nf.textContent = "无焦点指示对照";
+        document.body.appendChild(nf);
       });
       await p.waitForTimeout(150);
     },
@@ -325,6 +355,73 @@ const PAGE_HELPERS = `
     if (proxy) return proxy.getBoundingClientRect();
     return el.getBoundingClientRect();
   }
+
+  /**
+   * outline 的指纹 —— 只在「真的画出来了」时才算一位。
+   *
+   * 为什么不能把 outline-style / width / color / offset 四项平铺进指纹（第一版就是）：
+   * 主题里写着 :focus-visible { outline: 2px solid; outline-offset: 2px }。
+   * 某处再把 outline 设成 none 之后，offset 依然是 2px —— 一个像素都没画，
+   * 指纹却「变了」。这种假变化会让「焦点不可见」这条判据永远抓不到东西，
+   * 表现就是：页面明明没有焦点环，报告却 0 违例。
+   * （阳性对照里注入的无焦点按钮第一时间就踩在这个坑上，所以才被发现。）
+   *
+   * 所以：画不出来的时候，整段 outline 一律折叠成字符串 none。
+   */
+  function outlinePrint(cs) {
+    const drawn = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+    if (!drawn) return "none";
+    return [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset].join("~");
+  }
+
+  /**
+   * 样式指纹：与「焦点可见」直接相关的那几项。
+   *
+   * 为什么不用“outlineWidth !== 0”这种单点判据：焦点指示可以来自 outline、
+   * box-shadow、边框变色、背景变色、下划线 —— 页面只要**换一种**显示，用户就看得见。
+   * 所以判的是「这一组值有没有变」，而不是「有没有 outline」。
+   *
+   * 为什么不用“el.matches(':focus-visible')”当唯一判据：那是浏览器的启发式
+   * （鼠标聚焦时常为 false），而它 false 的时候页面仍可能通过 :focus 样式
+   * 显示焦点 —— 判「有没有可见变化」比判「浏览器觉得该不该显示」更接近用户的事实。
+   * :focus-visible 仍然会采下来放进报告，用于解释「为什么没变化」。
+   */
+  function styleFingerprint(el) {
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    return [
+      outlinePrint(cs),
+      cs.boxShadow,
+      cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor,
+      cs.backgroundColor, cs.color, cs.textDecorationLine,
+    ].join("|");
+  }
+
+  /**
+   * 焦点指示可能出现在哪几层：自己、它的可见代理（视觉隐藏控件）、以及直接父级
+   * （:focus-within 高亮整行的写法）。
+   *
+   * 三层是取舍：再往外扩就得沿祖先链逐层比，误报与开销一起涨；而「焦点环画在
+   * 祖父节点上」在实际写法里几乎不存在。找不到变化时报告里会写明查过哪三层，
+   * 让人能判断是不是漏了。
+   */
+  function focusLayers(el) {
+    const layers = [el];
+    // 只有「自身没有可见外观」才把代理算进来。否则代理会退化成
+    // nextElementSibling / previousElementSibling —— 那是旁边**无关**的邻居，
+    // 它随便换点样式就会把「焦点没指示」掩盖成「有变化」，是静默假绿。
+    if (!visibleBox(el)) {
+      const proxy = focusProxy(el);
+      if (proxy) layers.push(proxy);
+    }
+    if (el.parentElement) layers.push(el.parentElement);
+    return layers;
+  }
+
+  /** 三层各自的样式指纹（顺序固定：self / proxy / parent） */
+  function layerPrints(el) {
+    return focusLayers(el).map((node) => styleFingerprint(node));
+  }
 `;
 
 /**
@@ -375,7 +472,20 @@ const ENUMERATE_EXPR = `(() => {
 
   // radio 那条是把元素挑出来，顺序得按 DOM 重排
   const all = [...document.querySelectorAll("*")].filter((el) => focusable.includes(el));
-  return all.map((el, i) => ({ ...describe(el), index: i }));
+
+  // 先把焦点交出去，再采基线。
+  //
+  // 不这么做的话，页面里那个「刚被 focus 过」的元素基线里已经带着焦点样式
+  // （pack-editor 打开表单会 focus #packName），后面的「样式有没有变化」就恒为
+  // 假 —— 全是假绿。
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+
+  return all.map((el, i) => ({
+    ...describe(el),
+    index: i,
+    // 未聚焦时的样式，走查时用来比「聚焦后到底变了什么」
+    baseline: layerPrints(el),
+  }));
 })()`;
 
 /**
@@ -388,7 +498,19 @@ const ACTIVE_EXPR = `(() => {
   if (!el || el === document.body || el === document.documentElement) return null;
   const d = describe(el);
   const ti = Number(el.getAttribute("tabindex") || 0);
-  return { ...d, positiveTabIndex: ti > 0 ? ti : null };
+  let focusVisible = null;
+  try {
+    focusVisible = el.matches(":focus-visible");
+  } catch {
+    focusVisible = null; // 老内核不支持该伪类时留空，不猜
+  }
+  return {
+    ...d,
+    positiveTabIndex: ti > 0 ? ti : null,
+    focusVisible,
+    // 聚焦态的三层指纹，与 enumerate 时的 baseline 逐位比
+    focused: layerPrints(el),
+  };
 })()`;
 
 
@@ -429,6 +551,10 @@ async function walkTabOrder(page) {
 
   for (let i = 0; i < maxPresses; i += 1) {
     await page.keyboard.press("Tab");
+    // 焦点样式可能带 transition（settings 的 .toggle 是 `transition: 0.3s`），
+    // 按完立刻读会读到过渡起点，等于永远「没变化」。80ms 足够让任何
+    // 离散变化（outline-style / box-shadow 出现）落地，又不会把走查拖到几十秒。
+    await page.waitForTimeout(80);
     const cur = await page.evaluate(ACTIVE_EXPR);
 
     if (!cur) {
@@ -496,6 +622,35 @@ function judge(run) {
     if (!v.name) {
       out.push({ rule: "nameless", detail: `${v.key} 拿不到任何可读名字（屏幕阅读器只会念标签名）` });
     }
+  }
+
+  // ③b 焦点不可见：焦点停上去了，但样式一点没变
+  //
+  // 这一条与「nameless」是两件事：nameless 是屏幕阅读器不知道该念什么，
+  // 这条是**眼睛**不知道焦点在哪 —— 全键盘用户的另一半命脉。
+  //
+  // 判据是「三层样式指纹有没有任何一位变化」，不是「有没有 outline」：
+  // 页面可以用 box-shadow / 边框变色 / 背景变色 / 下划线来表示焦点，都算数。
+  // 三层 = 自己 / 可见代理（视觉隐藏控件的 .slider 那种）/ 直接父级（:focus-within）。
+  //
+  // 为什么以「变化」而不是「:focus-visible」为准：后者是浏览器的启发式，
+  // 它 false 的时候页面仍可能用 `:focus` 样式给出可见提示；反之它 true 也不保证
+  // 页面真的画了什么（outline:none 会把它抹掉）。用户能看到的只有「变没变」。
+  const baselineByKey = new Map(expected.map((e) => [e.key, e.baseline]));
+  const reportedInvisible = new Set();
+  for (const v of visited) {
+    if (!Array.isArray(v.focused)) continue;
+    const base = baselineByKey.get(v.key);
+    if (!Array.isArray(base)) continue;
+    const changed = v.focused.some((fp, i) => fp !== base[i]);
+    if (changed || reportedInvisible.has(v.key)) continue;
+    reportedInvisible.add(v.key);
+    out.push({
+      rule: "no-focus-indicator",
+      detail:
+        `${v.key}「${v.name || "无"}」焦点落上去了，但自身/代理/父级三层的样式都没变` +
+        `（:focus-visible=${v.focusVisible}）—— 键盘用户看不到焦点在哪`,
+    });
   }
 
   // ④ 顺序漂移：实际序列应当是**视觉**顺序的某个旋转
@@ -689,9 +844,10 @@ async function main() {
       if (r.sequence.length) console.log(`     ${r.sequence.join(" → ")}`);
       for (const v of r.violations) console.log(`     ✗ [${v.rule}] ${v.detail}`);
     }
+    const expectedRuleCount = control?.expectedRules?.length ?? 0;
     console.log(
       selfTestPassed
-        ? "\n[阳性对照] ✅ 注入的三条故障都被抓到 —— 探针有检测能力"
+        ? `\n[阳性对照] ✅ 注入的 ${expectedRuleCount} 条故障都被抓到 —— 探针有检测能力`
         : `\n[阳性对照] ❌ 注入的故障没被抓到：${missedRules.join(", ")}` +
           "\n  ⇒ 这不是「页面没问题」，是**探针坏了**。0 违例不可信。",
     );
