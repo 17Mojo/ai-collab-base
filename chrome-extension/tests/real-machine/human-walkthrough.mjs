@@ -209,10 +209,40 @@ async function openFromButton(label, page, selector, expectedFile, name) {
   return newPage;
 }
 
+/**
+ * 当前 HEAD 与工作区是否干净。
+ *
+ * 只跑两次 `git`，失败一律返回 `(unknown)` —— 走查不该因为「这里不是 git 仓库」
+ * 就整体失败，但也不能因此伪造一个 commit 号。
+ *
+ * @returns {{commit: string, dirty: boolean|null}}
+ */
+let gitCache = null;
+function gitInfo() {
+  if (gitCache) return gitCache;
+  const run = (args) => {
+    try {
+      return execFileSync("git", args, { cwd: REPO, encoding: "utf-8", timeout: 10000 }).trim();
+    } catch {
+      return "";
+    }
+  };
+  const commit = run(["rev-parse", "--short", "HEAD"]) || "(unknown)";
+  const porcelain = run(["status", "--porcelain"]);
+  // 空串 = 干净；空串也可能是 git 挂了 ⇒ 用 commit 是否拿到过来区分
+  gitCache = { commit, dirty: commit === "(unknown)" ? null : porcelain.length > 0 };
+  return gitCache;
+}
+
 function buildReport() {
   const summary = {
     at: new Date().toISOString(),
     run_id: RUN_ID,
+    // 证据要能钉到某一次提交上，否则「52/52 PASS」只是一句没有主语的话
+    // （G1 tag/HEAD、G10 worktree-vs-commit 要的就是这两个字段）。
+    // dirty=true 时这条结论只代表工作区，不代表 HEAD —— 不许当 commit 级结论引用。
+    head_commit: gitInfo().commit,
+    worktree_dirty: gitInfo().dirty,
     status,
     failure,
     ext_id: extId,
