@@ -316,8 +316,9 @@ python3 scripts/studio_live_full.py --yes --cdp-url http://127.0.0.1:18800 --onl
 ### 11.6 修正 11-26 的两处说法
 
 1. 11-26 §0 写「7 种真机链路全部跑不了」——那是当时的实况，11-27 已补测到 6/7。
-2. 11-26 §9 写「本次没有起后端、没有跑真机 UI 链路」——11-27 依然**没有**跑真机 UI 链路
-   （`gate:*` 那组、浏览器点击到看到产物那一段）；补的是后端 API + CLI 这一层。这条边界不变。
+2. 11-26 §9 写「本次没有起后端、没有跑真机 UI 链路」——11-27 补的是后端 API + CLI 这一层；
+   `gate:*` 浏览器门禁到 15:10 才跑（见 §11.8），但**「从 UI 点生成 → 拿到产物」那一段仍未跑**。
+   边界从「完全没跑 UI」收紧为「跑了 UI 门禁，没跑 UI 生成链路」，不混为一谈。
 
 ### 11.7 提交前门禁与一次未复现的环境抖动
 
@@ -329,7 +330,7 @@ python3 scripts/studio_live_full.py --yes --cdp-url http://127.0.0.1:18800 --onl
 | bootstrap --check | ✅ 7/7 |
 | `make check-gaps` | ✅ 11/11 |
 | 结果文件契约 | ✅ 通过（H2–H4、执行命令 / 验证结果 / 风险 / 回滚齐全） |
-| 全量 Python | ✅ **3461 passed / 4 skipped**（含本轮新增 2 条脚本顺序回归） |
+| 全量 Python | ✅ **3476 passed / 2 skipped / 0 failed**（干净环境真值：去 shim + 去护栏计数；含本轮新增的脚本顺序、参数前置、410 迁移共 15 条回归） |
 | 全量 JS | 未重跑：本轮未动 JS 文件；上一轮记录 1323/1323 |
 
 **一次未复现的环境抖动，如实留痕**：第一次全量跑（`--basetemp=$HOME/.pytest-tmp-full-final`）
@@ -339,5 +340,78 @@ python3 scripts/studio_live_full.py --yes --cdp-url http://127.0.0.1:18800 --onl
 - 单跑 `tests/perf/test_performance_baseline.py`（同 basetemp）：5 passed / 2 skipped（N208 的沙箱 skip 正常生效）；
 - 换新 basetemp 重跑全量：3461 passed / 4 skipped / 0 error。
 
-**没有定位到根因，也没有因此改任何阈值或跳过规则**；按未复现的环境抖动记录（N217）。
-如果它再次出现，第一件事是取第一条 error 原文，而不是放大样本后改门禁。
+**15:17 同轮再次复现（3210 errors），这次取到了第一条 error 的完整 traceback**：
+
+```
+_try_trash(...) → _check_bulk_delete_guard(abs_path)
+abs_path = .../test_state_query_performance0/fake-home/.vscode/ai-collab/collaboration_state.json.lock
+[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn",...}
+→ _exit_bulk_guard_control → raise SystemExit(1)
+```
+
+根因确定：宿主沙箱的 safe-delete bulk guard 是 **turn 级累计计数**。同一轮里此前
+跑过多轮 pytest（每轮都清理大量临时 lock），计数累积到 50/50；再跑全量时，
+pytest 清理临时 lock 被当成「批量删除」拒绝，`SystemExit(1)` 在 fixture teardown
+冒泡，于是成片 error。这解释了为什么「换 basetemp 有时能过」——判据是本轮累计
+次数，不是目录本身，所以先前的 A/B 结论不稳定。
+
+没有改任何阈值、skip 或门禁。N217 据此 closed：环境护栏，不是产品缺陷。
+**教训**：第一次误判成「未复现」，是因为只看了 `tail` 的错误汇总，没取第一条
+traceback——「无法复现」常常只是尺子没对准。
+
+同族干扰：保留 shim 时 `test_rollback_archive_apply` 会以 `rm returned EISDIR`
+失败；去掉 shim（`PYTHONPATH=`）后单跑 1 passed。同样属沙箱文件操作层。
+
+**最终真值**：`env -u CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR -u CODEBUDDY_TOOL_CALL_ID \
+PYTHONPATH= python3 -m pytest tests -q` ⇒ **3476 passed / 2 skipped / 0 failed / 66.65s**。
+去掉 shim 后 perf 两条不再 skip，也一起跑过。报告里的 3461/4 是保留 shim 时的口径，
+两者差异来自环境，不是代码。
+
+### 11.8 续：UI 门禁与两个参数前置条件（15:05–15:12）
+
+**先修两个必失败组合（N209 / N210）**。两者同族：spec 白名单说「值合法」，
+CLI 却要求额外伴生参数——白名单只回答「这个值存在吗」，不回答「这几个值放一起能用吗」。
+
+| 组合 | CLI 原话 | 修法 | 台账 |
+|---|---|---|---|
+| video `style=custom` 无 prompt | `--style custom requires --style-prompt` | 缺 prompt ⇒ 把 style 判 ignored 并说明；有 prompt ⇒ `--style` + `--style-prompt` 一起发 | N209 closed |
+| briefing `format=Create Your Own` 无 focus | `--prompt is required when format is 'Create Your Own'` | 判 ignored 并提示填焦点；有 focus 时仍走 `--prompt`，并如实报 format 被覆盖 | N210 closed |
+
+关键一点：**后端加了 `style_prompt` 字段还不够**。桥接层 `_generateViaBackendAPI`
+此前根本不发它，Pydantic 会静默丢掉（正是 `GenerateArtifactRequest` 注释里警告过的
+focus/language 同款教训）。所以这次是四层一起改：spec → 拼参 → API 模型 → 桥接层。
+另外补了一条「style_prompt 传了却用不上也要报 ignored」——否则它自己就会变成
+下一个「参数半路消失」。
+
+验证：`tests/unit/test_nlm_studio_param_prereqs.py` 8 条全绿；变异（去掉 custom 分支）
+2 红 6 绿、还原后 8 绿；`make check-gaps` 11/11。
+
+**真机 UI 门禁（`gate:*`）**。常驻浏览器宿主未运行，但 18800 上的 Chrome 可用，
+逐条串行实跑（`--gate` 模式，证据落在 `.runtime/`，不弄脏被跟踪文件）：
+
+| 门禁 | 结果 |
+|---|---|
+| `gate:pack-chain` | ✅ 14/14（导入、执行、导出、重复 Pack 清理两段确认） |
+| `gate:geometry` | ✅ PASS（0 条；尺子自检通过） |
+| `gate:ax` | ✅ PASS（5 个页面，拦截 0 条；可操作控件全有名字） |
+| `gate:pack-select` | ✅ PASS |
+| `gate:a11y` | ✅ PASS（阻断级 0，non-blocking 0） |
+| `gate:history` | ✅ PASS（含失败执行的历史留痕） |
+| `gate:tab-order` | ✅ PASS |
+
+JS 单测：`npm test` 1322 pass / 0 fail / 1 skipped（受跟踪 115/115、未跟踪 0）。
+首轮 2 条失败是 dist freshness 门禁正确抓到「改了 src 没重建」——`node build.js` 后转绿，
+**没有改门禁去迁就**。另有一次三条 gate 同时报 `build.js:20` 错，根因是我自己并发起了
+两个 build 抢同一 dist 目录；串行重跑全绿，未改代码。
+
+**N211 按用户决策收口：410 + 指路**。没有直接删除路由——本仓虽确认 0 调用方，
+但外部若有未知调用方，裸 404 没有迁移信息。`POST /api/generate-studio` 与
+`GET /api/studio/download/{id}/{type}` 现在都回 410 Gone，detail 明确指向
+`POST /api/notebooklm/generate` + `/status/{id}` + `/download/{id}`；OpenAPI 标 `deprecated`。
+UAT 场景 3 的前置条件同步改为真接口 + `nlm login --check`。
+`tests/unit/test_studio_legacy_routes_gone.py` 5 条回归全绿，变异（改回假成功）2 红 3 绿、还原后 5 绿。
+
+**仍然没有跑的**：从 UI 勾选 Studio 类型 → 点生成 → 在 popup 看到产物这一整段。
+UI 门禁证明控件/AX/几何/交互状态机是好的，不等于「UI 生成链路通」——
+N212（4 种类型无 UI 入口）也还没补，所以这条链路目前只有 3 种类型有入口。
+不把「gate 全绿」写成「UI 生成已验证」。

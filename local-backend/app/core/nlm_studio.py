@@ -93,6 +93,9 @@ CONTENT_TYPE_SPECS: dict[str, dict[str, Any]] = {
             "auto_select", "custom", "classic", "whiteboard", "kawaii",
             "anime", "watercolor", "retro_print", "heritage", "paper_craft",
         },
+        # N209：--style custom 必须配 --style-prompt，CLI 缺它会直接拒。
+        # 声明这个位，让拼参函数知道该类型能收自定义提示词。
+        "style_prompt": True,
         "focus": "flag",
         "language": True,
         "progress_flag": True,
@@ -397,6 +400,7 @@ def _build_create_args(
     focus: str = "",
     language: str = "",
     style: str = "",
+    style_prompt: str = "",
     orientation: str = "",
     length: str = "",
     fmt: str = "",
@@ -440,10 +444,21 @@ def _build_create_args(
     if fmt_value and fmt_value not in _NEUTRAL_VALUES:
         allowed = spec.get("formats")
         if allowed and (fmt_value in allowed or fmt_value.lower() in allowed):
+            # N210：report create 的 'Create Your Own' 必须配 --prompt。
+            # focus 走 prompt 模式时，非空的 focus 会落到 --prompt（见上文），
+            # 此时 --format 已经有了；但若 focus 为空，只发 --format 会被 CLI 拒。
+            # 宁可如实判 ignored，也不拼一条注定失败的命令。
+            needs_prompt = (
+                fmt_value == "Create Your Own"
+                and focus_mode == "prompt"
+                and not focus_value
+            )
             # focus 走 prompt 模式时已经写过 --format，别写第二次；
             # 但要说清「你给的 format 被 focus 顶掉了」，否则用户以为两个都生效。
             if focus_mode == "prompt" and focus_value:
                 ignored.append(f"format={fmt_value}（被 focus 覆盖）")
+            elif needs_prompt:
+                ignored.append("format=Create Your Own（该格式要一句自定义指令，请填焦点/focus）")
             else:
                 args += ["--format", fmt_value]
         else:
@@ -466,9 +481,26 @@ def _build_create_args(
     elif style_value and style_value not in _NEUTRAL_VALUES:
         allowed_style = spec.get("styles")
         if allowed_style and style_value in allowed_style:
-            args += ["--style", style_value]
+            # N209：custom 没有 --style-prompt 会被 CLI 以
+            # `--style custom requires --style-prompt` 拒绝，而生成侧 ignored
+            # 为空 —— 用户完全看不出为什么失败。两种情况下都不发这条必败命令：
+            # 有 prompt 就一起发；没有就把 style 判 ignored 并说清前置条件。
+            if style_value == "custom":
+                prompt_value = style_prompt.strip()
+                if spec.get("style_prompt") and prompt_value:
+                    args += ["--style", style_value, "--style-prompt", prompt_value]
+                else:
+                    ignored.append("style=custom（需要自定义提示词 style_prompt，本次未指定）")
+            else:
+                args += ["--style", style_value]
         else:
             ignored.append(f"style={style}")
+
+    # style_prompt 只有 video 的 custom 用得上。传了却没落到命令上必须报出来：
+    # 静默丢参数正是这个模块开头警告过的家族（focus/language 曾因此失效）。
+    # 不回显原文，避免把用户写的自定义指令带进回执/日志。
+    if style_prompt.strip() and "--style-prompt" not in args:
+        ignored.append("style_prompt=（只有 video 的 custom 风格用得上）")
 
     orientation_value = orientation.strip()
     if orientation_value and orientation_value.lower() not in _NEUTRAL_VALUES:
@@ -490,6 +522,7 @@ def create_artifact(
     focus: str = "",
     language: str = "",
     style: str = "",
+    style_prompt: str = "",
     orientation: str = "",
     length: str = "",
     fmt: str = "",
@@ -513,6 +546,7 @@ def create_artifact(
         focus=focus,
         language=language,
         style=style,
+        style_prompt=style_prompt,
         orientation=orientation,
         length=length,
         fmt=fmt,

@@ -76,6 +76,9 @@ class GenerateArtifactRequest(BaseModel):
     notebook_id: str = NOTEBOOK_ID
     content_type: str  # audio, video, slides, infographic, mindmap, flashcards, briefing
     style: str = "default"
+    # N209：video 的 --style custom 必须配 --style-prompt。此前模型没这一项，
+    # Pydantic 会静默丢掉它（见上面 focus/language 的同款教训），custom 必失败。
+    style_prompt: str = ""
     orientation: str = "vertical"
     focus: str = ""
     language: str = "zh-CN"
@@ -247,6 +250,7 @@ async def generate_artifact(request: GenerateArtifactRequest):
             focus=request.focus,
             language=request.language,
             style=request.style,
+            style_prompt=request.style_prompt,
             orientation=request.orientation,
             length=request.length,
             fmt=request.format,

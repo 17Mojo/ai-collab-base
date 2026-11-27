@@ -80,7 +80,8 @@
 **用户故事**: 用户选择产物类型，输入主题，生成产物并下载。
 
 **前置条件**:
-- 后端 API `/api/generate-studio` 可用
+- 后端真接口 `POST /api/notebooklm/generate` 可用，且 `nlm login --check` 通过
+  （旧的 `/api/generate-studio` 是假实现，2026-11-27 起返回 410，不得再作为前置条件；见 N211）
 - Extension 已连接后端
 
 **测试步骤**:

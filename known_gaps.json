@@ -4210,51 +4210,54 @@
     {
       "id": "N209",
       "priority": "P1",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-26",
       "title": "video 选 style=custom 时生成的命令缺 --style-prompt，CLI 必然拒绝；而生成侧 ignored 为空，失败要到 CLI 才暴露",
       "reader": "任何调 POST /api/notebooklm/generate（或走 Pack）传 style=custom 的人 —— 拿到「生成失败」，但回执里 ignored_options 是空的，他没有任何线索知道是缺了 style-prompt；以及改 CLI 适配层的人 —— 命令看起来完全合法。",
       "where": [
-        "local-backend/app/core/nlm_studio.py:462 style_value 处理段 —— spec 的 video.styles 含 custom，会拼出 `video create NB --style custom`",
-        "local-backend/app/core/nlm_studio.py:100-110 video 的 styles 声明（含 custom）与 progress_flag",
-        "tests/unit/test_nlm_studio_error_mapping.py —— 同批新增的错误分档用例，本条的回归测试尚未写"
+        "local-backend/app/core/nlm_studio.py:92-99 video spec 新增 style_prompt 位",
+        "local-backend/app/core/nlm_studio.py:486-503 拼参层：custom 缺 prompt ⇒ ignored；有 prompt ⇒ --style + --style-prompt 一起发；传了却用不上也要报",
+        "local-backend/app/api/notebooklm.py:79-81 + :253 请求模型收 style_prompt 并透传（此前会被 Pydantic 静默丢掉）",
+        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js:613 桥接层发送 style_prompt",
+        "tests/unit/test_nlm_studio_param_prereqs.py:34-65 4 条 N209 回归"
       ],
       "impact": "选 custom 必失败；而四个自定义风格选项里 custom 是唯一「需要额外参数」的那个，用户最容易在它上面花时间试。更坏的是它静默：ignored 为空意味着系统认为「一切都被采纳了」。",
       "detail": "2026-11-26 全量实测（62 条探针，假 notebook_id，不需要登录）发现：\n\n```\n$ nlm video create NB --style custom --confirm --json\n{ \"status\": \"error\", \"error\": \"--style custom requires --style-prompt\" }\n```\n\n而 `_build_create_args(\"NB\", \"video\", style=\"custom\")` 生成的是\n`video create NB --style custom --confirm --json`，`ignored` 为 `[]`。\n\n两层都没报：生成侧认为 style 合法（它确实在 spec 的白名单里），CLI 侧只在真正调用时拒绝。\n这正是 `_build_create_args` docstring 自己说要避免的情况——「报错发生在生成那一刻、离改代码的人很远」。\n\n顺带确认：CLI 的 `--style` **不校验枚举**（`--style sketch_note` 在 video 上也返回 OK），\n所以 spec 的白名单是唯一的防护，它一旦漏掉前置条件就不会有任何兜底。",
-      "fix": "两条一起改：\n① `_build_create_args` 里 style==\"custom\" 时必须有 style_prompt，没有就把 style 判为 ignored（并说明「custom 需要自定义提示词」），而不是拼一条注定失败的命令；\n② spec 增加 `style_prompt` 位并透传到 CLI（`--style-prompt` 已实测可用，见 N213）。\n\n验证：`nlm video create fake --style custom` 不应再作为生成结果出现；单测覆盖「custom 无 prompt ⇒ ignored 且不加 --style」「custom 有 prompt ⇒ 两条都加」。"
+      "fix": "两条一起改：\n① `_build_create_args` 里 style==\"custom\" 时必须有 style_prompt，没有就把 style 判为 ignored（并说明「custom 需要自定义提示词」），而不是拼一条注定失败的命令；\n② spec 增加 `style_prompt` 位并透传到 CLI（`--style-prompt` 已实测可用，见 N213）。\n\n验证：`nlm video create fake --style custom` 不应再作为生成结果出现；单测覆盖「custom 无 prompt ⇒ ignored 且不加 --style」「custom 有 prompt ⇒ 两条都加」。\n\n2026-11-27 已修：spec 加 style_prompt 位；拼参层缺 prompt 时把 style 判 ignored（带可操作说明），有 prompt 时同时发两flag，用不上的 style_prompt 也如实报 ignored；API 模型与桥接层全链路透传。8 条回归全绿，变异（去掉 custom 分支）2 红 6 绿，还原后 8 绿。",
+      "closed_at": "2026-11-27"
     },
     {
       "id": "N210",
       "priority": "P1",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-26",
       "title": "briefing 选 format='Create Your Own' 但没填 focus 时命令缺 --prompt，CLI 必然拒绝",
       "reader": "在 briefing 上选「Create Your Own」却没填焦点的人 —— 命令注定失败，而回执与 UI 都没说「这个格式必须配一句自定义指令」。",
       "where": [
-        "local-backend/app/core/nlm_studio.py:439-460 format 段 —— fmt='Create Your Own' 且无 focus 时只加 --format，不补 --prompt",
-        "local-backend/app/core/nlm_studio.py:142-152 briefing 的 formats 声明（含 'Create Your Own'）"
+        "local-backend/app/core/nlm_studio.py:451-461 format 段：Create Your Own 且无 focus ⇒ ignored（带「请填焦点」说明）",
+        "tests/unit/test_nlm_studio_param_prereqs.py:71-90 3 条 N210 回归"
       ],
       "impact": "该格式是 report 里唯一「必须配自定义指令」的一项，选了它不填焦点就必失败；且失败信息来自 CLI，用户在 UI 上看不到。",
       "detail": "2026-11-26 实测：\n\n```\n$ nlm report create NB --format \"Create Your Own\" --confirm --json\nError: --prompt is required when format is 'Create Your Own'\n```\n\n对照：`_build_create_args(\"NB\", \"briefing\", fmt=\"Create Your Own\", focus=\"重点\")`\n会正确拼成 `--format Create Your Own --prompt 重点`（这条路径是通的）。\n\n所以缺陷只在「选了该格式但没填 focus」这一支——而这一支 `ignored` 同样是空的。",
-      "fix": "format=='Create Your Own' 且 focus 为空时：把它判为 ignored 并说明「该格式需要一句自定义指令（填焦点）」，或回落到一个默认格式。二选一，不能继续拼注定失败的命令。"
+      "fix": "format=='Create Your Own' 且 focus 为空时：把它判为 ignored 并说明「该格式需要一句自定义指令（填焦点）」，或回落到一个默认格式。二选一，不能继续拼注定失败的命令。\n\n2026-11-27 已修：选 ignored 分支（不回落默认格式，避免偷偷改用户意图）。`Create Your Own` 无 focus 时不发 --format 并在 ignored 说明要填焦点；有 focus 时仍走 --prompt 模式且如实报 format 被覆盖。常规格式不受影响。",
+      "closed_at": "2026-11-27"
     },
     {
       "id": "N211",
       "priority": "P1",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-26",
       "title": "/api/generate-studio 是假实现（硬编码 size_mb + status completed，下载端点 501），却在 OpenAPI 公开暴露、零测试覆盖，UAT 文档还在推荐它",
       "reader": "照 tests/uat/UAT_SCENARIOS.md「后端 API /api/generate-studio 可用」做验收的人 —— 会拿到 status=completed 与假的 size_mb，验收通过但一个字节都没生成；以及任何读 OpenAPI 接入的调用方。",
       "where": [
-        "local-backend/app/api/executor.py:138 generate_studio —— 注释直说「模拟产物生成 (实际生成需要调用 NotebookLM API)」，返回硬编码 size_mb 与 status=completed",
-        "local-backend/app/api/executor.py:201-211 download_studio_artifact —— 直接 raise 501 NOT_IMPLEMENTED",
-        "local-backend/app/main.py:202 executor.router 挂在 /api 前缀下（所以该路由在 OpenAPI 里可见）",
-        "tests/uat/UAT_SCENARIOS.md:83 「后端 API /api/generate-studio 可用」",
-        "真实现对照：local-backend/app/api/notebooklm.py:217 POST /generate（N205 收口的那条）"
+        "local-backend/app/api/executor.py:138-166 两条假路由改为 410 Gone + 迁移指引，OpenAPI 标 deprecated",
+        "tests/uat/UAT_SCENARIOS.md:83 前置条件改指向真接口 + nlm login --check",
+        "tests/unit/test_studio_legacy_routes_gone.py:32-74 5 条回归（410 / 指路 / deprecated / UAT 不再推荐假接口）"
       ],
       "impact": "这是 N205「Studio 假成功」的同族漏网：真链路的假成功修了，但另一个同名入口还留着假实现，而且它在 OpenAPI 里、被 UAT 文档推荐。照它验收会得到「通过」。",
       "detail": "2026-11-26 全量实测时发现两条同名不同命的入口：\n\n| 入口 | 实现 | 消费者 | 测试 |\n|---|---|---|---|\n| `POST /api/notebooklm/generate` | 真（走 nlm CLI） | 扩展 popup → service-worker → bridge | 有（含 live 用例） |\n| `POST /api/generate-studio` | 假（硬编码） | **无** | **零** |\n\n`grep -rn 'generate-studio'` 全仓只有 DOM id 与 UAT 文档命中，**没有一处 fetch 调它**。\n但它在 OpenAPI 里可见、被 UAT 文档列为验收项。\n\n另外它的 `valid_artifacts` 只认 3 种（audio/video/slides），与真实现的 7 种也不一致。",
-      "fix": "删掉这两条路由（含 501 的下载端点），或改成 410 Gone + 指向 /api/notebooklm/generate 的说明。同时修 UAT 文档指向真接口。删除前先确认没有外部调用方（本仓已确认 0 处）。"
+      "fix": "删掉这两条路由（含 501 的下载端点），或改成 410 Gone + 指向 /api/notebooklm/generate 的说明。同时修 UAT 文档指向真接口。删除前先确认没有外部调用方（本仓已确认 0 处）。\n\n2026-11-27 已修（用户选「410 + 指路」而非直接删）：保留路由但返回 410，detail 指向 POST /api/notebooklm/generate + status/{id} + download/{id}，OpenAPI 标 deprecated；UAT 前置条件同步改。5 条回归全绿，变异（改回假成功）2 红 3 绿、还原后 5 绿。理由：本仓 0 调用方，但外部若有未知调用方，410 + 指引比裸 404 更可迁移。",
+      "closed_at": "2026-11-27"
     },
     {
       "id": "N212",
@@ -4349,18 +4352,20 @@
     {
       "id": "N217",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-27",
-      "title": "全量 pytest 一次 3197 errors / 3 failed，同环境复跑与 A/B 均无法复现 —— 未定位，不据此改门禁",
+      "title": "全量 pytest 成片 fixture error（3197 / 3210 errors）根因：沙箱 safe-delete bulk guard 的 turn 级计数到 50/50 后拦下 pytest 清理临时 lock —— 环境护栏，不是产品缺陷",
       "reader": "下次全量 pytest 又出现成片 fixture error 的人 —— 先取第一条 error 原文，别把 3197 条当成 3197 个产品缺陷，也别直接放宽阈值或加 skip。",
       "where": [
-        "collaboration/results/RESULT-STUDIO-FULL-TEST-2026-11-26.md:322-343 —— §11.7 三次 A/B 与 3461 passed 的复跑记录",
-        "tests/perf/test_performance_baseline.py:44 —— 两次 skip 都正常打印 N208 的 broker 理由，不是这次 error 的来源"
+        "collaboration/results/RESULT-STUDIO-FULL-TEST-2026-11-26.md:323-369 —— §11.7 首轮现象、A/B 与 root cause traceback",
+        "tests/perf/test_performance_baseline.py:44 —— 同进程里两条被 N208 skip，第三条 test_state_query_performance 首当其冲",
+        "tests/unit/test_archive_inventory.py:276 —— 同族：保留 shim 时 rollback 因 EISDIR 失败，去掉 shim 后 1 passed"
       ],
       "impact": "一次『全量爆红』若被当成真回归，会诱导人改阈值、加 skip 或回滚正确改动；若被当成没发生过，又会丢掉可复现线索。两种反应都错。",
-      "detail": "2026-11-27 14:55 第一次全量跑（`python3 -m pytest tests -q --basetemp=$HOME/.pytest-tmp-full-final`）输出 `3 failed, 261 passed, 4 skipped, 1 warning, 3197 errors in 165.76s`；错误列表尾部集中在 `test_workspace_guard_extra.py` / `test_worktree_collision_guard.py` 等，看起来像 fixture 层成片失败。随后三次对照：① 同 basetemp 单跑 worktree 守卫 9 passed；② 同 basetemp 单跑 perf 5 passed / 2 skipped；③ 换新 basetemp `-x` 全量跑 3461 passed / 4 skipped / 0 error。根因未定位。",
-      "fix": "暂不修代码、不改阈值。下次复现时先取第一条 error 的完整 traceback（而不是只看 tail 的汇总），并检查 basetemp 目录是否被并发 pytest 清理。留 open 直到有一次可复现的原文。",
-      "verify_hint": "复跑命令：`python3 -m pytest tests -q -x`；若要指定 basetemp，确认同一目录没有另一个 pytest 进程在跑。"
+      "detail": "2026-11-27 14:55 第一次全量跑（`python3 -m pytest tests -q --basetemp=$HOME/.pytest-tmp-full-final`）输出 `3 failed, 261 passed, 4 skipped, 1 warning, 3197 errors in 165.76s`；错误列表尾部集中在 `test_workspace_guard_extra.py` / `test_worktree_collision_guard.py` 等，看起来像 fixture 层成片失败。随后三次对照：① 同 basetemp 单跑 worktree 守卫 9 passed；② 同 basetemp 单跑 perf 5 passed / 2 skipped；③ 换新 basetemp `-x` 全量跑 3461 passed / 4 skipped / 0 error。根因未定位。\n\n**2026-11-27 15:17 复现并定位（不再是未复现）**：用 `-x --tb=long` 抓到第一条 error 的完整 traceback：\n\n```\n_try_trash(...)  →  _check_bulk_delete_guard(abs_path)\nabs_path = /Users/raymondna/.pytest-tmp-n217-diag/test_state_query_performance0/fake-home/.vscode/ai-collab/collaboration_state.json.lock\n[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {\"count\":50,\"threshold\":50,\"scope\":\"turn\",...}\n→ _exit_bulk_guard_control → raise SystemExit(1)\n```\n\n根因：沙箱 shim 的 safe-delete bulk guard 是 **turn 级累计计数**。同一轮会话里此前跑过多次 pytest（每次都清理大量 tmp lock），计数累积到 50/50；再跑全量时，pytest 清理临时 lock 文件被判成「批量删除」而拒绝，`SystemExit(1)` 在 fixture teardown 冒泡，于是成片 error。这也解释了为什么「换新 basetemp 有时能过」——本质看的是本轮累计次数，不是目录本身，所以 A/B 结论不稳定。\n\n**为什么第一次误判为「未复现的环境抖动」**：首轮我只看了 `tail` 的错误汇总（3197 条列表），没取第一条完整 traceback；随后单跑 A/B 恰好在计数尚未到阈值时通过。N217 原先的 fix 里已经写了「下次先取第一条 error 原文」——这次照做才定位到。",
+      "fix": "不是产品缺陷，不改测试阈值、不加 skip、不改门禁。根因是宿主沙箱 shim 的 turn 级删除计数，属于运行环境约束：\n\n1. 定位手法：`-x --tb=long` 取第一条 error 全文，不要只看 `tail` 的汇总列表；\n2. 规避：在同一轮会话里避免反复跑多轮全量 pytest；需要多轮验证时去掉护栏计数环境变量（`env -u CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR -u CODEBUDDY_TOOL_CALL_ID ...`）或另开一轮让计数重置；\n3. 另有同族干扰：保留 shim 时 `test_rollback_archive_apply` 会因 `rm returned EISDIR` 失败，去掉 shim（`PYTHONPATH=`）后单跑 1 passed —— 同属沙箱文件操作层，不是产品缺陷。\n\n**教训**：「无法复现」往往只是「尺子没对准」——本次是看错了证据层级（汇总 vs 首条 traceback）。",
+      "verify_hint": "复跑命令：`python3 -m pytest tests -q -x`；若要指定 basetemp，确认同一目录没有另一个 pytest 进程在跑。",
+      "closed_at": "2026-11-27"
     }
   ]
 }

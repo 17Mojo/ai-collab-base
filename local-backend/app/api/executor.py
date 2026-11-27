@@ -135,82 +135,35 @@ class GenerateStudioResponse:
     download_urls: dict[str, str]
 
 
-@router.post("/generate-studio")
+_STUDIO_MIGRATION = (
+    "本接口已废弃：此前返回硬编码 size_mb 与 status=completed，产物并不存在。"
+    "请改用 POST /api/notebooklm/generate（body: notebook_id + content_type 等），"
+    "再用 GET /api/notebooklm/status/{artifact_id} 查状态、"
+    "GET /api/notebooklm/download/{artifact_id} 取文件。"
+)
+
+
+@router.post("/generate-studio", deprecated=True)
 async def generate_studio(request: dict[str, Any], db: Session = Depends(get_db)):
+    """已废弃的假实现：保留路由只为给老调用方一条清晰的迁移指引（N211）。
+
+    2026-11-26 实测：这条路由把 size_mb 写死、直接回 status=completed，
+    下载端点则永远 501。它从未产出过任何文件，却被 OpenAPI 公开暴露、
+    UAT 文档推荐。删除会让未知的外部调用方拿到无解释的 404，
+    所以先返回 410 Gone + Migration 指引。
     """
-    生成 Studio 产物 (Audio, Video, Slides)
-
-    Args:
-        content: 生成内容
-        artifacts: 产物类型列表 ['audio', 'video', 'slides']
-        focus: 主题焦点
-        notebook_id: NotebookLM notebook ID (可选)
-
-    Returns:
-        artifact_id: 产物 ID
-        status: 生成状态
-        download_urls: 各产物下载链接
-    """
-    content = request.get("content", "")
-    artifacts = request.get("artifacts", [])
-    focus = request.get("focus", "")
-    notebook_id = request.get("notebook_id")
-
-    if not artifacts:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="artifacts list is required (audio, video, slides)",
-        )
-
-    artifact_id = f"studio-{int(time.time() * 1000)}"
-    valid_artifacts = ["audio", "video", "slides"]
-
-    # 验证产物类型
-    invalid = [a for a in artifacts if a not in valid_artifacts]
-    if invalid:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid artifact types: {invalid}",
-        )
-
-    # 模拟产物生成 (实际生成需要调用 NotebookLM API)
-    generated_artifacts: list[dict[str, Any]] = []
-    download_urls: dict[str, str] = {}
-
-    for artifact_type in artifacts:
-        generated_artifacts.append(
-            {
-                "type": artifact_type,
-                "status": "generated",
-                "size_mb": 10 if artifact_type == "audio" else (25 if artifact_type == "video" else 5),
-            }
-        )
-        download_urls[artifact_type] = f"/api/studio/download/{artifact_id}/{artifact_type}"
-
-    return {
-        "artifact_id": artifact_id,
-        "status": "completed",
-        "artifacts": generated_artifacts,
-        "download_urls": download_urls,
-        "focus": focus,
-        "content_length": len(content),
-        "notebook_id": notebook_id,
-    }
-
-
-@router.get("/studio/download/{artifact_id}/{artifact_type}")
-async def download_studio_artifact(artifact_id: str, artifact_type: str):
-    """
-    下载 Studio 产物
-
-    Args:
-        artifact_id: 产物 ID
-        artifact_type: 产物类型 (audio, video, slides)
-    """
-    # 实际实现需要连接文件存储
     raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Download endpoint not implemented - requires file storage integration",
+        status_code=status.HTTP_410_GONE,
+        detail=_STUDIO_MIGRATION,
+    )
+
+
+@router.get("/studio/download/{artifact_id}/{artifact_type}", deprecated=True)
+async def download_studio_artifact(artifact_id: str, artifact_type: str):
+    """已废弃的假下载端点：同上，明确指路而不是假装「未实现」。"""
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail=_STUDIO_MIGRATION,
     )
 
 

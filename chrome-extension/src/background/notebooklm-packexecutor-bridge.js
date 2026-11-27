@@ -608,6 +608,9 @@ ${knowledgeContext}
           notebook_id: notebookId,
           content_type: contentType,
           style: options.style || 'default',
+          // N209：video 的 style=custom 必须带 --style-prompt。此前桥接层不传，
+          // 后端模型也没有这个字段，Pydantic 静默丢掉 ⇒ CLI 必拒且回执看不出原因。
+          style_prompt: options.style_prompt || '',
           orientation: options.orientation || 'vertical',
           focus: options.focus || '',
           language: options.language || 'zh-CN',
