@@ -4459,6 +4459,30 @@
       "detail": "2026-11-27 补覆盖时确认：脚本标题写「两个编辑器」，STATES 里只有 pack-editor 与 style-editor 的 4 个状态。popup 与 settings 只能被 a11y（axe，静态属性）和 pack-select（只验 popup radio 组）间接碰到，整页 Tab 顺序无人验。\n\n补上后第一轮就报出 11 条违例 —— 但全部是**尺子的问题**：settings 的 11 个开关是标准视觉隐藏写法（input 自身 opacity:0 + 0 尺寸，焦点环画在兄弟 .slider 上），旧过滤条件「尺寸为 0 ⇒ 真人碰不到」把它们从「应当可达」里剔掉，而它们照样出现在真实 Tab 序列里，两边集合一错位就报 10 条假 unreachable + 1 条假 order-drift。诊断依据：`el.focus()` 能让它们成为 activeElement，且 Chrome 的真实 Tab 序列会停在它们上面。",
       "fix": "已完成：① 枚举过滤改为「0 尺寸时看有没有可见代理（label / 包裹 label / 紧邻兄弟）」，有则放行并按代理量位置；② 单独排除 input[type=hidden]（tabIndex 也是 0 但永远拿不到焦点，且可能紧挨可见兄弟）；③ 补 popup 两个展开态（默认态只有 6 个停靠点，主内容都在折叠区）；④ 证据带 expectedKeys/visitedKeys，数字对不上时可复核；⑤ 新增 tests/tab-order-coverage.test.mjs 8 条，钉住四页覆盖、阳性对照、以及「不许退回 0 尺寸直接判死」。",
       "verify_hint": "`npm run gate:tab-order` 应输出 10 个状态全绿（9 个真实 + 1 个阳性对照），违例合计 0，阳性对照三条全被抓到；把 STATES 里任意一页删掉，`node --test tests/tab-order-coverage.test.mjs` 必须红。"
+    },
+    {
+      "id": "N222",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-27",
+      "closed_at": "2026-11-27",
+      "title": "tab-order 门禁只判「走得到、顺序对、有名字」，从不判「焦点看不看得见」",
+      "reader": "以为 gate:tab-order 绿就等于键盘体验合格的人；以及给控件写 outline:none 美化却忘了留替代焦点样式的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:371 —— outlinePrint：outline 只在真的画出来时才算一位（原理见 detail 第 2 条）",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:389 —— styleFingerprint：12 项样式指纹",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:408 —— focusLayers：自己 / 可见代理 / 直接父级三层",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:487 —— 基线在 blur() 之后采",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:557 —— Tab 之后等 80ms（:focus-visible 过渡）",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:649 —— no-focus-indicator 判据的产出点",
+        "chrome-extension/tests/real-machine/editor-tab-order.mjs:225 —— 阳性对照注入的无焦点样本元素",
+        "chrome-extension/tests/tab-order-coverage.test.mjs:116 —— 钉住「必须真的注入无焦点样本」",
+        "chrome-extension/public/theme.css:212 —— 四页共同的 :focus-visible 规则（当前焦点环的来源）"
+      ],
+      "impact": "页面把 :focus-visible 的 outline 去掉、或换成一个看不见的实现（outline:none + 无替代），门禁全绿而键盘用户完全不知道焦点在哪。与 N221 的 nameless 是同一件事的两半：一个说屏幕阅读器不知道该念什么，一个说眼睛不知道看哪。",
+      "detail": "2026-11-27 补第四条判据时踩到两个坑，都值得记下来：\n\n① 第一条版本判「三层样式指纹有没有任何一位变化」，实现完直接跑，四页 0 违例 —— 看起来是「页面焦点样式很好」，实际是判据永远绿。原因：theme.css 的 :focus-visible 规则写了 outline-offset: 2px，而指纹把 outline 的 style/width/color/offset 四项平铺进去；某处把 outline 设成 none 之后 offset 仍在变，一个像素都没画，指纹却「变了」。\n\n② 更要紧的是「0 违例」本身不可信：一个永远返回 [] 的判据和一份真的没问题的页面，输出一模一样。所以必须先注入一个「焦点前后完全一样」的控件，抓到它才算尺子有效。注入之后立刻抓到了 ①，说明 ① 不是理论风险，是当场发生的假绿。\n\n③ focusLayers 最初无条件把 focusProxy 拉进来当第二层，而 focusProxy 的兜底是 nextElementSibling / previousElementSibling —— 对正常有尺寸的控件，这层等于「隔壁任意邻居」。邻居随便换点样式就能把「没有焦点环」掩盖成「有变化」。改为只在自身没有可见尺寸时才取代理。",
+      "fix": "已完成：① 新增 no-focus-indicator 判据（三层指纹任一变化即视为有指示，不绑死 outline）；② outline 指纹条件化（画不出来就整段折叠成 none），消掉 outline-offset 假绿；③ focusLayers 只在自身无可见尺寸时才取代理，避免把无关邻居算成一层；④ Tab 后等 80ms 让过渡落地；⑤ 基线在 blur() 之后采（否则 pack-editor 打开表单时 focus 过的 #packName 基线自带焦点样式，整条判据恒为假绿）；⑥ 阳性对照从三条扩到四条，注入一个把 outline/box-shadow/边框/背景/文字色/下划线全钉死的按钮；⑦ tests/tab-order-coverage.test.mjs 从 8 条扩到 13 条，其中 5 条钉判据本身，并对这 5 条逐条做过注入验证（破坏被测性质 ⇒ 只红对应那一条）。",
+      "verify_hint": "`npm run gate:tab-order` 应输出 10 个状态全绿、违例 0、阳性对照 4 条全被抓到；把 theme.css 里 :focus-visible 的 outline 删掉再跑，必须报出 no-focus-indicator（这是验收这条判据唯一可信的阳性证据）。"
     }
   ]
 }
