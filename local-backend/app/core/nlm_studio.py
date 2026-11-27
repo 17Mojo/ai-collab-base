@@ -117,6 +117,14 @@ CONTENT_TYPE_SPECS: dict[str, dict[str, Any]] = {
         "ext": ".png",
         "mime": "image/png",
         "orientations": {"landscape", "portrait", "square"},
+        # N213：`nlm infographic create --help` 的完整取值（2026-11-27 实测）。
+        # 此前未声明 ⇒ UI/API 只能拿到 CLI 默认 auto_select。
+        "styles": {
+            "auto_select", "sketch_note", "professional", "bento_grid",
+            "editorial", "instructional", "bricks", "clay", "anime",
+            "kawaii", "scientific",
+        },
+        "details": {"concise", "standard", "detailed"},
         "focus": "flag",
         "language": True,
         "progress_flag": True,
@@ -150,6 +158,9 @@ CONTENT_TYPE_SPECS: dict[str, dict[str, Any]] = {
         "ext": ".md",
         "mime": "text/markdown",
         "formats": {"Briefing Doc", "Study Guide", "Blog Post", "Create Your Own", "Interactive"},
+        # N213：`--template` 在 CLI 里只对 `--format Interactive` 生效（help 原文）。
+        # 其他格式下传了会被静默忽略 —— 所以拼参层要判 ignored 并说清。
+        "template_only_for": "Interactive",
         # report create 没有 --focus，但有 --prompt（配合 format='Create Your Own'）。
         # 把焦点写进 --prompt，用户填的那句话才真的起作用。
         "focus": "prompt",
@@ -404,6 +415,8 @@ def _build_create_args(
     orientation: str = "",
     length: str = "",
     fmt: str = "",
+    detail: str = "",
+    template: str = "",
 ) -> tuple[list[str], list[str]]:
     """拼 create 命令。返回 (args, ignored) —— ignored 是「给了但这次用不上」的项。
 
@@ -511,6 +524,34 @@ def _build_create_args(
         elif orientation_value.lower() not in _QUIET_VALUES:
             ignored.append(f"orientation={orientation_value}")
 
+    # N213：infographic 的 --detail（concise/standard/detailed）。
+    # 只在该类型声明了 details 时发，其他类型传了如实报 ignored。
+    detail_value = detail.strip().lower()
+    if detail_value and detail_value not in _NEUTRAL_VALUES:
+        allowed_detail = spec.get("details")
+        if allowed_detail and detail_value in allowed_detail:
+            args += ["--detail", detail_value]
+        else:
+            ignored.append(f"detail={detail}")
+
+    # N213：report 的 --template 只对 `--format Interactive` 生效（CLI help 原文）。
+    # 无条件透传会变成「spec 看似合法、CLI 静默忽略」——与 N209/N210 同族，
+    # 所以非 Interactive 时明确判 ignored 并说清前置条件。
+    template_value = template.strip()
+    if template_value and template_value not in _NEUTRAL_VALUES:
+        need_fmt = spec.get("template_only_for")
+        effective_fmt = fmt_value if (fmt_value and fmt_value not in _NEUTRAL_VALUES) else ""
+        # focus 走 prompt 模式时会强制写 `--format Create Your Own`，此时
+        # 用户给的 Interactive format 已被覆盖，template 同样落不了地。
+        if focus_mode == "prompt" and focus_value:
+            effective_fmt = "Create Your Own"
+        if need_fmt and effective_fmt == need_fmt:
+            args += ["--template", template_value]
+        else:
+            ignored.append(
+                f"template={template_value}（只有 format={need_fmt or 'Interactive'} 时用得上）"
+            )
+
     args += ["--confirm", "--json"]
     return args, ignored
 
@@ -526,6 +567,8 @@ def create_artifact(
     orientation: str = "",
     length: str = "",
     fmt: str = "",
+    detail: str = "",
+    template: str = "",
 ) -> ArtifactRecord:
     """提交一次 Studio 生成，返回台账记录（status 通常是 queued）。
 
@@ -550,6 +593,8 @@ def create_artifact(
         orientation=orientation,
         length=length,
         fmt=fmt,
+        detail=detail,
+        template=template,
     )
 
     logger.info("nlm studio create: %s", " ".join(args))

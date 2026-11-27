@@ -4281,19 +4281,22 @@
     {
       "id": "N213",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-26",
-      "title": "CLI 支持但 CONTENT_TYPE_SPECS 未声明的 4 个选项：--style-prompt（video）、--template（report）、infographic 的 --style 与 --detail",
+      "title": "CLI 支持但 CONTENT_TYPE_SPECS 未声明的选项：--style-prompt（已随 N209 修）、--template（report）、infographic 的 --style 与 --detail —— 后三项已补齐",
       "reader": "想给 video 指定自定义画风、给 report 套模板、给信息图选视觉风格或细节层级的人 —— 这些能力在 CLI 上存在且可用，但 spec 没声明，所以 API 与 UI 都传不过去。",
       "where": [
-        "local-backend/app/core/nlm_studio.py:71-152 CONTENT_TYPE_SPECS —— 四个选项均未声明",
-        "video: --style-prompt（explainer/brief 隐含 --style custom；cinematic/short 会映射到 --focus）",
-        "briefing/report: --template",
-        "infographic: --style（auto_select/sketch_note/professional/bento_grid/editorial/instructional/bricks/clay/anime/kawaii…）、--detail（concise/standard/detailed）"
+        "local-backend/app/core/nlm_studio.py:92-98 video 的 style_prompt 声明（N209 已修）",
+        "local-backend/app/core/nlm_studio.py:122-127 infographic 的 styles（11 个 CLI 真实取值）与 details",
+        "local-backend/app/core/nlm_studio.py:163 briefing 的 template_only_for=Interactive",
+        "local-backend/app/core/nlm_studio.py:418-419 + :528-549 拼参函数的 detail/template 处理与前置条件",
+        "local-backend/app/api/notebooklm.py:89-90 请求模型收 detail/template（此前会被 Pydantic 静默丢掉）",
+        "tests/unit/test_nlm_studio_n213_options.py:35-113 11 条回归"
       ],
       "impact": "能力缺口感：不是错误，但「CLI 有、我们用不到」。其中 --style-prompt 直接关系到 N209 的修法。",
-      "detail": "2026-11-26 用假 notebook_id 逐个探测（判定信号见 N209 的 detail）：\n\n| 类型 | 选项 | 结果 |\n|---|---|---|\n| video | `--style-prompt \"probe prompt\"` | OK（被 CLI 接受） |\n| briefing | `--template \"probe template\"` | OK |\n| infographic | `--style sketch_note` | OK |\n| infographic | `--detail detailed` | OK |\n\n同时确认 download 子命令的 7 个名字全部正确（`slide-deck` / `mind-map` / `report` 三个特殊名都对）。",
-      "fix": "按需逐个加进 spec（连同 UI 控件）。加 --style-prompt 时一并修 N209。"
+      "detail": "2026-11-26 用假 notebook_id 逐个探测（判定信号见 N209 的 detail）：\n\n| 类型 | 选项 | 结果 |\n|---|---|---|\n| video | `--style-prompt \"probe prompt\"` | OK（被 CLI 接受） |\n| briefing | `--template \"probe template\"` | OK |\n| infographic | `--style sketch_note` | OK |\n| infographic | `--detail detailed` | OK |\n\n同时确认 download 子命令的 7 个名字全部正确（`slide-deck` / `mind-map` / `report` 三个特殊名都对）。\n\n**2026-11-27 修正两处台账误差**：① `--style-prompt` 已随 N209 在 spec 声明，不属于「仍未声明」；② infographic `--style` 的真实取值是 **11 个**，本条原来写的「…」漏了 `scientific`（`nlm infographic create --help` 实证）。\n\n**template 的关键约束**：CLI help 明写 `--template` 只在 `--format Interactive` 下生效。无条件透传会造出「spec 看似合法、CLI 静默忽略」的新静默失败，与 N209/N210 同族，所以拼参层在非 Interactive（包括 focus 把 format 覆盖成 Create Your Own）时判 ignored 并说清。",
+      "fix": "全部补齐并收口（2026-11-27）：\n1. `--style-prompt` 随 N209 已修，不重复做；\n2. infographic `styles` 按 CLI help 的 11 个真实取值声明，复用现有 style 位；`details` 按 concise/standard/detailed 声明并拼 `--detail`；\n3. report `template_only_for=\"Interactive\"`，只有 format 真是 Interactive 时才发 `--template`，否则判 ignored；\n4. API 请求模型补 detail/template 字段，避免 Pydantic 静默丢。\n\n验证：`tests/unit/test_nlm_studio_n213_options.py` 11 条全绿；变异（template 无条件透传）3 红 8 绿，还原后 25 passed（含 N209/N210/错误分档同组）。",
+      "closed_at": "2026-11-27"
     },
     {
       "id": "N214",

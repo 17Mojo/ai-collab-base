@@ -84,6 +84,10 @@ class GenerateArtifactRequest(BaseModel):
     language: str = "zh-CN"
     length: str = "default"
     format: str = ""
+    # N213：infographic 的视觉风格/细节层级与 report 的 Interactive 模板。
+    # 此前 Pydantic 会静默丢掉这些字段（同 style_prompt 的教训）。
+    detail: str = ""
+    template: str = ""
 
 
 class GenerateArtifactResponse(BaseModel):
@@ -254,6 +258,8 @@ async def generate_artifact(request: GenerateArtifactRequest):
             orientation=request.orientation,
             length=request.length,
             fmt=request.format,
+            detail=request.detail,
+            template=request.template,
         )
     except nlm_studio.NlmStudioError as exc:
         # 不造 id、不假装成功。reason 让调用方能给出下一步。

@@ -454,3 +454,31 @@ POST /api/notebooklm/generate
 不是浏览器点击到 popup 看到产物那一段的完整实录（沙箱内 uvicorn 的 localhost
 响应被 socket 层拦截，浏览器点不到）。所以措辞是「UI 生成链路的核心已真机验证」，
 不是「UI 全链路已验证」。浏览器点击那一段仍受环境限制，不冒充跑过。
+
+### 11.10 续：N213 补齐最后 3 个 CLI 选项；台账 0 open（17:06–17:08）
+
+N213 是台账最后一个 open 项。动手前先按磁盘真值修正了原条目两处误差：
+
+- `--style-prompt` 已随 N209 声明，不属于「仍未声明」；
+- infographic `--style` 的真实取值是 **11 个**，原条目的「…」漏了 `scientific`
+  （`nlm infographic create --help` 实证）。
+
+剩余三项的处置：
+
+| 选项 | CLI 约束 | 处置 |
+|---|---|---|
+| infographic `--style` | 11 个固定取值 | spec 按 help 声明，复用现有 style 位 |
+| infographic `--detail` | concise / standard / detailed | spec 加 `details`，拼 `--detail` |
+| report `--template` | **只对 `--format Interactive` 生效**（help 原文） | 非 Interactive 判 ignored 并说清；不无条件透传 |
+
+`--template` 是这里的重点：无条件透传会造出「spec 看似合法、CLI 静默忽略」的
+新静默失败，与 N209/N210 同族。focus 非空时会把 format 覆盖成 `Create Your Own`，
+此时 template 也落不了地，同样判 ignored。
+
+新增 `tests/unit/test_nlm_studio_n213_options.py` 11 条全绿；
+变异（把 template 前置条件改成无条件透传）3 红 8 绿，还原后相关 25 passed。
+
+**台账现状：0 open**（217 条：213 closed / 4 wontfix）。
+这不是「系统没有已知问题」——wontfix 的 4 条仍在，且本轮所有 closed 都是
+有证据链的收口；它只说明当前没有挂着未处置的 open 项。slides 第 7 种产物
+仍待 17:32 的配额窗口，属于外部限流，不占 open 台账。
