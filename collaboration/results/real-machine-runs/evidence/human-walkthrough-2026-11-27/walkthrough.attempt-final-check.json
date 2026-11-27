@@ -1,0 +1,559 @@
+{
+  "summary": {
+    "at": "2026-11-27T10:34:34.854Z",
+    "run_id": "2026-11-27T10-34-31-209Z",
+    "status": "FAIL",
+    "failure": "Error: all / 四页均有真实点击/输入记录: popup/settings/pack-editor/style-editor",
+    "ext_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+    "files": {
+      "popup": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/popup.html",
+      "settings": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/settings.html",
+      "pack-editor": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html",
+      "style-editor": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/style-editor.html"
+    },
+    "steps": 41,
+    "checks": {
+      "total": 28,
+      "passed": 27,
+      "failed": 1
+    },
+    "page_errors": [],
+    "request_failures": [
+      {
+        "page": "style-editor",
+        "url": "http://127.0.0.1:8000/api/soul/styles",
+        "failure": "net::ERR_CONNECTION_REFUSED"
+      },
+      {
+        "page": "style-editor",
+        "url": "http://127.0.0.1:8000/api/soul/styles",
+        "failure": "net::ERR_CONNECTION_REFUSED"
+      }
+    ],
+    "dialogs": [
+      {
+        "page": "pack-editor",
+        "type": "confirm",
+        "message": "确定要删除 Pack \"walkthrough-probe-673964\" 吗？"
+      }
+    ],
+    "shots": [
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/01-popup-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/02-popup-multi-platform.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/03-popup-all-checked.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/04-settings-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/05-settings-after-save.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/06-pack-editor-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/07-pack-editor-filled.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/08-pack-editor-after-delete.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/09-style-editor-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/11-style-editor-filled.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/12-style-editor-after.png"
+    ],
+    "boundaries": [
+      "未提交 Studio 生成请求，未消耗生成配额。",
+      "Style 保存会请求 http://127.0.0.1:8000；若该后端不可达，记录真实失败回执，不伪装成功。",
+      "使用独立持久 profile，不触碰 18800 上的用户日常浏览器登录态。"
+    ]
+  },
+  "checks": [
+    {
+      "step": "setup",
+      "name": "扩展 ID 可解析",
+      "status": "PASS",
+      "detail": "npganfoebdcmdjkagnignnkcncaepjfc"
+    },
+    {
+      "step": "popup",
+      "name": "点击 Pack 卡后单选生效",
+      "status": "PASS",
+      "detail": "checked=true"
+    },
+    {
+      "step": "popup",
+      "name": "点击 Pack 后输入面板出现",
+      "status": "PASS",
+      "detail": "hidden=null"
+    },
+    {
+      "step": "popup",
+      "name": "多平台面板可展开",
+      "status": "PASS",
+      "detail": "hidden=null"
+    },
+    {
+      "step": "popup",
+      "name": "勾选平台并填主题后按钮可用",
+      "status": "PASS",
+      "detail": "checked=true topic=全量走查：同一主题 disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 面板可展开",
+      "status": "PASS",
+      "detail": "hidden=null"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 audio",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 video",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 slides",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 infographic",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 mindmap",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 flashcards",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 briefing",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 焦点可填写",
+      "status": "PASS",
+      "detail": "value=全量走查：测试焦点输入"
+    },
+    {
+      "step": "popup",
+      "name": "取消全选后按钮禁用且给出原因",
+      "status": "PASS",
+      "detail": "disabled=true hint=\"请先勾选至少一种产物类型\""
+    },
+    {
+      "step": "settings",
+      "name": "平台开关可点击切换",
+      "status": "PASS",
+      "detail": "#platform-deepseek true -> false"
+    },
+    {
+      "step": "settings",
+      "name": "设置保存有可见回执",
+      "status": "PASS",
+      "detail": "status=\"✅ 设置已保存\" timeout=90"
+    },
+    {
+      "step": "pack-editor",
+      "name": "编辑表单初始隐藏",
+      "status": "PASS",
+      "detail": "editorSection.visible=false"
+    },
+    {
+      "step": "pack-editor",
+      "name": "点击新建后表单展开",
+      "status": "PASS",
+      "detail": "editorSection.visible=true"
+    },
+    {
+      "step": "pack-editor",
+      "name": "Pack 三个字段可填写",
+      "status": "PASS",
+      "detail": "packId=walkthrough-probe-673964 name=真人走查 Pack"
+    },
+    {
+      "step": "pack-editor",
+      "name": "添加步骤生效",
+      "status": "PASS",
+      "detail": "1 -> 2"
+    },
+    {
+      "step": "pack-editor",
+      "name": "步骤名称可填写",
+      "status": "PASS",
+      "detail": "value=真人走查步骤"
+    },
+    {
+      "step": "pack-editor",
+      "name": "原始 JSON 可展开且同步步骤",
+      "status": "PASS",
+      "detail": "visible=true hasStep=true"
+    },
+    {
+      "step": "pack-editor",
+      "name": "保存 Pack 有可见回执",
+      "status": "PASS",
+      "detail": "status=\"保存成功!，已加载 3 个 Pack\""
+    },
+    {
+      "step": "pack-editor",
+      "name": "确认删除后 Pack 从列表消失",
+      "status": "PASS",
+      "detail": "status=\"删除成功!，已加载 2 个 Pack\""
+    },
+    {
+      "step": "style-editor",
+      "name": "点击创建新风格后表单展开",
+      "status": "PASS",
+      "detail": "editorPanel.visible=true"
+    },
+    {
+      "step": "style-editor",
+      "name": "六个风格字段可填写且前后缀实时预览",
+      "status": "PASS",
+      "detail": "styleName=walkthrough-probe-style-674722 preview=\"走查前缀：什么是AI发展趋势。走查后缀\""
+    },
+    {
+      "step": "all",
+      "name": "四页均有真实点击/输入记录",
+      "status": "FAIL",
+      "detail": "popup/settings/pack-editor/style-editor"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-11-27T10:34:31.770Z",
+      "step": "setup",
+      "action": "resolve-extension-id",
+      "target": "serviceWorker/CDP",
+      "observed": "npganfoebdcmdjkagnignnkcncaepjfc",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:31.770Z",
+      "step": "setup",
+      "action": "assert",
+      "target": "扩展 ID 可解析",
+      "observed": "PASS npganfoebdcmdjkagnignnkcncaepjfc",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.328Z",
+      "step": "popup",
+      "action": "open",
+      "target": "popup.html",
+      "observed": "title=Prompt Pack url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/popup.html",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.403Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "点击 Pack 卡后单选生效",
+      "observed": "PASS checked=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.404Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "点击 Pack 后输入面板出现",
+      "observed": "PASS hidden=null",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.428Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "多平台面板可展开",
+      "observed": "PASS hidden=null",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.447Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "勾选平台并填主题后按钮可用",
+      "observed": "PASS checked=true topic=全量走查：同一主题 disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.526Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 面板可展开",
+      "observed": "PASS hidden=null",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.543Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 audio",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.559Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 video",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.576Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 slides",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.594Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 infographic",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.608Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 mindmap",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.626Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 flashcards",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.642Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 briefing",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.645Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 焦点可填写",
+      "observed": "PASS value=全量走查：测试焦点输入",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:32.808Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "取消全选后按钮禁用且给出原因",
+      "observed": "PASS disabled=true hint=\"请先勾选至少一种产物类型\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:33.300Z",
+      "step": "settings",
+      "action": "open",
+      "target": "settings.html",
+      "observed": "title=Prompt Pack - 设置 url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/settings.html",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:33.366Z",
+      "step": "settings",
+      "action": "assert",
+      "target": "平台开关可点击切换",
+      "observed": "PASS #platform-deepseek true -> false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:33.407Z",
+      "step": "settings",
+      "action": "assert",
+      "target": "设置保存有可见回执",
+      "observed": "PASS status=\"✅ 设置已保存\" timeout=90",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:33.910Z",
+      "step": "settings",
+      "action": "click-navigate",
+      "target": "#openPackEditorBtn",
+      "observed": "pack-editor => chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:33.945Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "编辑表单初始隐藏",
+      "observed": "PASS editorSection.visible=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:33.963Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "点击新建后表单展开",
+      "observed": "PASS editorSection.visible=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:33.994Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "Pack 三个字段可填写",
+      "observed": "PASS packId=walkthrough-probe-673964 name=真人走查 Pack",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.009Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "添加步骤生效",
+      "observed": "PASS 1 -> 2",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.013Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "步骤名称可填写",
+      "observed": "PASS value=真人走查步骤",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.026Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "原始 JSON 可展开且同步步骤",
+      "observed": "PASS visible=true hasStep=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.099Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "保存 Pack 有可见回执",
+      "observed": "PASS status=\"保存成功!，已加载 3 个 Pack\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.100Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": ".pack-card[data-pack-id=walkthrough-probe-673964]",
+      "observed": "saved card visible",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.116Z",
+      "step": "pack-editor",
+      "action": "dialog",
+      "target": "confirm",
+      "observed": "确定要删除 Pack \"walkthrough-probe-673964\" 吗？",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.149Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "确认删除后 Pack 从列表消失",
+      "observed": "PASS status=\"删除成功!，已加载 2 个 Pack\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.242Z",
+      "step": "style-editor",
+      "action": "requestfailed",
+      "target": "http://127.0.0.1:8000/api/soul/styles",
+      "observed": "net::ERR_CONNECTION_REFUSED",
+      "status": "warn"
+    },
+    {
+      "at": "2026-11-27T10:34:34.640Z",
+      "step": "settings",
+      "action": "click-navigate",
+      "target": "#openStyleEditorBtn",
+      "observed": "style-editor => chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/style-editor.html",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.685Z",
+      "step": "style-editor",
+      "action": "skip",
+      "target": ".style-card-open",
+      "observed": "后端风格列表为空，跳过预设只读检查",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.722Z",
+      "step": "style-editor",
+      "action": "assert",
+      "target": "点击创建新风格后表单展开",
+      "observed": "PASS editorPanel.visible=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.738Z",
+      "step": "style-editor",
+      "action": "assert",
+      "target": "六个风格字段可填写且前后缀实时预览",
+      "observed": "PASS styleName=walkthrough-probe-style-674722 preview=\"走查前缀：什么是AI发展趋势。走查后缀\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.797Z",
+      "step": "style-editor",
+      "action": "observe",
+      "target": "#toast after save",
+      "observed": "text=\"加载风格失败\" isError=true",
+      "status": "warn"
+    },
+    {
+      "at": "2026-11-27T10:34:34.797Z",
+      "step": "style-editor",
+      "action": "boundary",
+      "target": "本地后端 127.0.0.1:8000",
+      "observed": "保存未成功；按真实回执记录，不伪装成功，无残留风格需要清理",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:34.798Z",
+      "step": "style-editor",
+      "action": "requestfailed",
+      "target": "http://127.0.0.1:8000/api/soul/styles",
+      "observed": "net::ERR_CONNECTION_REFUSED",
+      "status": "warn"
+    },
+    {
+      "at": "2026-11-27T10:34:34.854Z",
+      "step": "all",
+      "action": "assert",
+      "target": "四页均有真实点击/输入记录",
+      "observed": "FAIL popup/settings/pack-editor/style-editor",
+      "status": "fail"
+    },
+    {
+      "at": "2026-11-27T10:34:34.854Z",
+      "step": "run",
+      "action": "fail",
+      "target": "human-walkthrough",
+      "observed": "Error: all / 四页均有真实点击/输入记录: popup/settings/pack-editor/style-editor",
+      "status": "error"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "summary": {
+    "at": "2026-11-27T10:34:21.030Z",
+    "run_id": "2026-11-27T10-33-49-867Z",
+    "status": "FAIL",
+    "failure": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.pack-radio').first()\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"radio\" name=\"pp-pack\" class=\"pack-radio\" value=\"knowledge-query\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <span class=\"pack-name\">…</span> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <span class=\"pack-name\">…</span> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <span class=\"pack-name\">…</span> intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+    "ext_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+    "files": {
+      "popup": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/popup.html"
+    },
+    "steps": 4,
+    "checks": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "page_errors": [],
+    "request_failures": [],
+    "dialogs": [],
+    "shots": [
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/01-popup-initial.png"
+    ],
+    "boundaries": [
+      "未提交 Studio 生成请求，未消耗生成配额。",
+      "Style 保存会请求 http://127.0.0.1:8000；若该后端不可达，记录真实失败回执，不伪装成功。",
+      "使用独立持久 profile，不触碰 18800 上的用户日常浏览器登录态。"
+    ]
+  },
+  "checks": [
+    {
+      "step": "setup",
+      "name": "扩展 ID 可解析",
+      "status": "PASS",
+      "detail": "npganfoebdcmdjkagnignnkcncaepjfc"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-11-27T10:33:50.446Z",
+      "step": "setup",
+      "action": "resolve-extension-id",
+      "target": "serviceWorker/CDP",
+      "observed": "npganfoebdcmdjkagnignnkcncaepjfc",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:33:50.446Z",
+      "step": "setup",
+      "action": "assert",
+      "target": "扩展 ID 可解析",
+      "observed": "PASS npganfoebdcmdjkagnignnkcncaepjfc",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:33:50.961Z",
+      "step": "popup",
+      "action": "open",
+      "target": "popup.html",
+      "observed": "title=Prompt Pack url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/popup.html",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T10:34:21.029Z",
+      "step": "run",
+      "action": "fail",
+      "target": "human-walkthrough",
+      "observed": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.pack-radio').first()\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"radio\" name=\"pp-pack\" class=\"pack-radio\" value=\"knowledge-query\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <span class=\"pack-name\">…</span> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <span class=\"pack-name\">…</span> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <span class=\"pack-name\">…</span> intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "status": "error"
+    }
+  ]
+}

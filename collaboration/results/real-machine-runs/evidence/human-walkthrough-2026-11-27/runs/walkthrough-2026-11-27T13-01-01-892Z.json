@@ -1,0 +1,1172 @@
+{
+  "summary": {
+    "at": "2026-11-27T13:01:18.777Z",
+    "run_id": "2026-11-27T13-01-01-892Z",
+    "status": "PASS",
+    "failure": null,
+    "ext_id": "npganfoebdcmdjkagnignnkcncaepjfc",
+    "files": {
+      "popup": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/popup.html",
+      "settings": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/settings.html",
+      "pack-editor": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html?action=import&from=settings",
+      "style-editor": "chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/style-editor.html?from=settings"
+    },
+    "steps": 98,
+    "checks": {
+      "total": 52,
+      "passed": 52,
+      "failed": 0
+    },
+    "page_errors": [],
+    "request_failures": [],
+    "intentional_request_failures": [
+      {
+        "page": "settings",
+        "url": "http://127.0.0.1:8000/api/orchestration/status",
+        "failure": "net::ERR_FAILED"
+      },
+      {
+        "page": "settings",
+        "url": "http://127.0.0.1:8000/api/hooks/status",
+        "failure": "net::ERR_FAILED"
+      }
+    ],
+    "dialogs": [
+      {
+        "page": "pack-editor",
+        "type": "confirm",
+        "message": "确定要删除 Pack \"walkthrough-probe-466597\" 吗？"
+      },
+      {
+        "page": "style-editor",
+        "type": "confirm",
+        "message": "确定删除风格 \"真人走查风格\"？"
+      }
+    ],
+    "shots": [
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/01-popup-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/02-popup-multi-platform.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/03-popup-all-checked.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/04-settings-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/05-settings-after-save.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/06-pack-editor-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/07-pack-editor-filled.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/08c-pack-editor-import-direct.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/08-pack-editor-after-delete.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/08d-settings-import-entry.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/08b-pack-editor-from-popup.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/09-style-editor-initial.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/10-style-editor-preset.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/11-style-editor-filled.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/13-popup-soul-backfilled.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/12-style-editor-after.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/14-advanced-cards-backend-down.png",
+      "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/15-advanced-cards-detected.png"
+    ],
+    "boundaries": [
+      "未提交 Studio 生成请求，未消耗生成配额。",
+      "Style 保存会请求 http://127.0.0.1:8000；若该后端不可达，记录真实失败回执，不伪装成功。",
+      "使用独立持久 profile，不触碰 18800 上的用户日常浏览器登录态。"
+    ]
+  },
+  "checks": [
+    {
+      "step": "setup",
+      "name": "扩展 ID 可解析",
+      "status": "PASS",
+      "detail": "npganfoebdcmdjkagnignnkcncaepjfc"
+    },
+    {
+      "step": "popup",
+      "name": "点击 Pack 卡后单选生效",
+      "status": "PASS",
+      "detail": "checked=true"
+    },
+    {
+      "step": "popup",
+      "name": "点击 Pack 后输入面板出现",
+      "status": "PASS",
+      "detail": "hidden=null"
+    },
+    {
+      "step": "popup",
+      "name": "多平台面板可展开",
+      "status": "PASS",
+      "detail": "hidden=null"
+    },
+    {
+      "step": "popup",
+      "name": "勾选平台并填主题后按钮可用",
+      "status": "PASS",
+      "detail": "checked=true topic=全量走查：同一主题 disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "STYLE-01 风格下拉：内置三项齐 + 默认 dongyuhui + 自定义项与后端一致",
+      "status": "PASS",
+      "detail": "options=[\"dongyuhui\",\"luoyonghao\",\"daojie\",\"test_style_bridge_20261122\"] value=dongyuhui hasCustom=true backendCustom=1 sideOk=true"
+    },
+    {
+      "step": "popup",
+      "name": "STYLE-02 执行消息 soulProfile = 所选值（选中即传，且落 storage）",
+      "status": "PASS",
+      "detail": "sent=true soulProfile=daojie select=daojie stored=daojie"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 面板可展开",
+      "status": "PASS",
+      "detail": "hidden=null"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 audio",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 video",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 slides",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 infographic",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 mindmap",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 flashcards",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 勾选 briefing",
+      "status": "PASS",
+      "detail": "checked=true generateBtn.disabled=false"
+    },
+    {
+      "step": "popup",
+      "name": "Studio 焦点可填写",
+      "status": "PASS",
+      "detail": "value=全量走查：测试焦点输入"
+    },
+    {
+      "step": "popup",
+      "name": "取消全选后按钮禁用且给出原因",
+      "status": "PASS",
+      "detail": "disabled=true hint=\"请先勾选至少一种产物类型\""
+    },
+    {
+      "step": "nav",
+      "name": "NAV-04 「导入 / 管理」已拆义：可见文字说「管理」，完整动作在名字里",
+      "status": "PASS",
+      "detail": "text=\"📦 管理 Pack\" aria-label=\"管理 Pack（导入 / 导出 / 编辑）\""
+    },
+    {
+      "step": "nav",
+      "name": "NAV-01 popup 点「⚙ 设置」→ 设置页打开",
+      "status": "PASS",
+      "detail": "url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/settings.html"
+    },
+    {
+      "step": "settings",
+      "name": "平台开关可点击切换",
+      "status": "PASS",
+      "detail": "#platform-deepseek false -> true"
+    },
+    {
+      "step": "settings",
+      "name": "设置保存有可见回执",
+      "status": "PASS",
+      "detail": "status=\"✅ 设置已保存\" timeout=90"
+    },
+    {
+      "step": "nav",
+      "name": "NAV-03 重复点「打开 Pack 编辑器」只保留 1 个 tab",
+      "status": "PASS",
+      "detail": "pack-editor tabs=1（cncaepjfc/pack-editor.html?from=settings）"
+    },
+    {
+      "step": "nav",
+      "name": "NAV-02a 从设置页进入：URL 带 from=settings 且按钮写「返回设置」",
+      "status": "PASS",
+      "detail": "url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html?from=settings back=\"← 返回设置\""
+    },
+    {
+      "step": "pack-editor",
+      "name": "编辑表单初始隐藏",
+      "status": "PASS",
+      "detail": "editorSection.visible=false"
+    },
+    {
+      "step": "pack-editor",
+      "name": "点击新建后表单展开",
+      "status": "PASS",
+      "detail": "editorSection.visible=true"
+    },
+    {
+      "step": "pack-editor",
+      "name": "PACK-03 空表单校验：状态栏分行列出、字段标 aria-invalid、焦点落到第一个错处",
+      "status": "PASS",
+      "detail": "bullet 行数=2 whiteSpace=pre-wrap aria-invalid=true/true focus=packId"
+    },
+    {
+      "step": "pack-editor",
+      "name": "EX6-01a 版本只读展示（不是输入框，不能就地改）+ 目标版本可填",
+      "status": "PASS",
+      "detail": "version=\"1.0.0\" tag=SPAN target=\"2.0.0\""
+    },
+    {
+      "step": "pack-editor",
+      "name": "Pack 三个字段可填写",
+      "status": "PASS",
+      "detail": "packId=walkthrough-probe-466597 name=真人走查 Pack"
+    },
+    {
+      "step": "pack-editor",
+      "name": "添加步骤生效",
+      "status": "PASS",
+      "detail": "1 -> 2"
+    },
+    {
+      "step": "pack-editor",
+      "name": "步骤名称可填写",
+      "status": "PASS",
+      "detail": "value=真人走查步骤"
+    },
+    {
+      "step": "pack-editor",
+      "name": "原始 JSON 可展开且同步步骤",
+      "status": "PASS",
+      "detail": "visible=true hasStep=true"
+    },
+    {
+      "step": "pack-editor",
+      "name": "EX6-01b 复制的命令与页面常显原文一致（剪贴板回读为加强项，读不到不算失败）",
+      "status": "PASS",
+      "detail": "页面=\"python3 -m ai_collab.cli pack check-compat --source 1.0.0 --target 2.0.0\" 期望=\"python3 -m ai_collab.cli pack check-compat --source 1.0.0 --target 2.0.0\" 状态栏含命令=true 回读=一致"
+    },
+    {
+      "step": "pack-editor",
+      "name": "保存 Pack 有可见回执",
+      "status": "PASS",
+      "detail": "status=\"保存成功!，已加载 3 个 Pack\""
+    },
+    {
+      "step": "popup",
+      "name": "PACK-01 pack-editor 保存后 popup 列表自动出现新 Pack",
+      "status": "PASS",
+      "detail": "packId=walkthrough-probe-466597（未点过「↻ 刷新」）"
+    },
+    {
+      "step": "pack-editor",
+      "name": "EX6-01a 打开已有 Pack 时版本取自 metadata.version",
+      "status": "PASS",
+      "detail": "页面=\"1.0.0\" storage=\"1.0.0\""
+    },
+    {
+      "step": "pack-editor",
+      "name": "PACK-05 导出选中：状态栏点名导出了哪几个、勾选不被清空、真的产出了文件",
+      "status": "PASS",
+      "detail": "勾选 1 个=[\"walkthrough-probe-466597\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-466597）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-27.json"
+    },
+    {
+      "step": "pack-editor",
+      "name": "PACK-04a 非法 JSON ⇒ 报「文件畸形」，且不放出合并选项、确认按钮不可点",
+      "status": "PASS",
+      "detail": "status=\"导入失败（文件畸形）：文件格式错误 —— broken.json 不是合法的 JSON（Unexpected token '这', \"这不是 JSON\" is not valid JSON）\" panel=false confirmDisabled=true"
+    },
+    {
+      "step": "pack-editor",
+      "name": "PACK-04b 合法 JSON 但缺 metadata.pack_id ⇒ 报「缺字段」（不是笼统一句导入失败）",
+      "status": "PASS",
+      "detail": "status=\"导入失败：缺字段（缺少 metadata.pack_id）\""
+    },
+    {
+      "step": "pack-editor",
+      "name": "PACK-02 ?action=import 直达：导入区已展开、确认按钮待文件、焦点落在「导入 Pack」",
+      "status": "PASS",
+      "detail": "visible=true confirmDisabled=true focus=importBtn status=\"请选择要导入的 JSON 文件（支持单个 Pack 或 { packs: [...] } 批量文件）\""
+    },
+    {
+      "step": "pack-editor",
+      "name": "确认删除后 Pack 从列表消失",
+      "status": "PASS",
+      "detail": "status=\"删除成功!，已加载 2 个 Pack\""
+    },
+    {
+      "step": "popup",
+      "name": "PACK-01b pack-editor 删除后 popup 列表同步移除",
+      "status": "PASS",
+      "detail": "packId=walkthrough-probe-466597"
+    },
+    {
+      "step": "pack-editor",
+      "name": "PACK-02b 设置页点「导入」：复用同一个编辑器 tab 并导航到 action=import，导入区已展开",
+      "status": "PASS",
+      "detail": "newPage=false url=c/pack-editor.html?action=import&from=settings visible=true focus=importBtn"
+    },
+    {
+      "step": "nav",
+      "name": "NAV-02b 从弹窗进入：URL 带 from=popup 且按钮写「完成」",
+      "status": "PASS",
+      "detail": "url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html?from=popup back=\"完成\""
+    },
+    {
+      "step": "nav",
+      "name": "NAV-02b2 「完成」关掉标签页（弹窗来源没有可返回的页面）",
+      "status": "PASS",
+      "detail": "closed=true"
+    },
+    {
+      "step": "style-editor",
+      "name": "点预设风格进入只读态并给出解释",
+      "status": "PASS",
+      "detail": "saveBtn.disabled=true presetNote.visible=true"
+    },
+    {
+      "step": "style-editor",
+      "name": "点击创建新风格后表单展开",
+      "status": "PASS",
+      "detail": "editorPanel.visible=true"
+    },
+    {
+      "step": "style-editor",
+      "name": "六个风格字段可填写且前后缀实时预览",
+      "status": "PASS",
+      "detail": "styleName=walkthrough-probe-style-477966 preview=\"走查前缀：什么是AI发展趋势。走查后缀\""
+    },
+    {
+      "step": "popup",
+      "name": "STYLE-05 自定义风格保存后重开 popup：下拉可见、可选中、执行消息 soulProfile = 该风格",
+      "status": "PASS",
+      "detail": "backfilled=true sent=true soulProfile=walkthrough-probe-style-477966 expect=walkthrough-probe-style-477966"
+    },
+    {
+      "step": "settings",
+      "name": "STATUS-02 研究卡明确降级：徽标「未检测」+ 命令明文可见 + 标注「不检测」的来源",
+      "status": "PASS",
+      "detail": "state=unknown text=\"未检测\" cmd=\"nlm login --check\" source=\"来源：不检测（明确降级，见台账 N219）\""
+    },
+    {
+      "step": "settings",
+      "name": "STATUS-03 取数失败 ⇒ 三卡全 unknown、无一显示绿，且给出失败原因（N219 硬约束）",
+      "status": "PASS",
+      "detail": "orch=unknown/未知 hooks=unknown/未知 research=unknown notes=\"取不到状态：后端不可达\" / \"取不到状态：后端不可达\""
+    },
+    {
+      "step": "settings",
+      "name": "STATUS-01 卡片字段 = 本机 CLI 文本输出（绑定/模式/角色/各 Hook 开关/设置文件）",
+      "status": "PASS",
+      "detail": "binding=\"active\"(cli \"active\") mode=\"multi_agent\"(cli \"multi_agent\") roles=AGENT_EXEC/AGENT_ARCH/AGENT_TEST(cli AGENT_EXEC/AGENT_ARCH/AGENT_TEST) badge=\"已安装 · 4/4 开\"(cli \"已安装 · 4/4 开\") path=\"设置文件：/Users/raymondna/.claude/settings.json\"(cli \"/Users/raymondna/.claude/settings.json\")"
+    },
+    {
+      "step": "all",
+      "name": "四页均有真实点击/输入记录",
+      "status": "PASS",
+      "detail": "popup/settings/pack-editor/style-editor"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-11-27T13:01:02.499Z",
+      "step": "setup",
+      "action": "resolve-extension-id",
+      "target": "serviceWorker/CDP",
+      "observed": "npganfoebdcmdjkagnignnkcncaepjfc",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:02.499Z",
+      "step": "setup",
+      "action": "assert",
+      "target": "扩展 ID 可解析",
+      "observed": "PASS npganfoebdcmdjkagnignnkcncaepjfc",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:02.515Z",
+      "step": "setup",
+      "action": "probe",
+      "target": "127.0.0.1:8000",
+      "observed": "up service=prompt-pack-api customStyles=1",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.071Z",
+      "step": "popup",
+      "action": "open",
+      "target": "popup.html",
+      "observed": "title=Prompt Pack url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/popup.html",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.154Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "点击 Pack 卡后单选生效",
+      "observed": "PASS checked=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.157Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "点击 Pack 后输入面板出现",
+      "observed": "PASS hidden=null",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.175Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "多平台面板可展开",
+      "observed": "PASS hidden=null",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.196Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "勾选平台并填主题后按钮可用",
+      "observed": "PASS checked=true topic=全量走查：同一主题 disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.198Z",
+      "step": "popup",
+      "action": "observe",
+      "target": "#soulProfileSelect",
+      "observed": "value=dongyuhui options=[\"dongyuhui\",\"luoyonghao\",\"daojie\",\"test_style_bridge_20261122\"] note=\"\" hasCustom=true backend=up(service=prompt-pack-api, custom=1)",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.198Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "STYLE-01 风格下拉：内置三项齐 + 默认 dongyuhui + 自定义项与后端一致",
+      "observed": "PASS options=[\"dongyuhui\",\"luoyonghao\",\"daojie\",\"test_style_bridge_20261122\"] value=dongyuhui hasCustom=true backendCustom=1 sideOk=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.495Z",
+      "step": "popup",
+      "action": "observe",
+      "target": "EXECUTE_MULTI_PLATFORM 消息",
+      "observed": "sent=true soulProfile=daojie select=daojie stored=daojie topic=走查：风格传参",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.495Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "STYLE-02 执行消息 soulProfile = 所选值（选中即传，且落 storage）",
+      "observed": "PASS sent=true soulProfile=daojie select=daojie stored=daojie",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.691Z",
+      "step": "popup",
+      "action": "click",
+      "target": "#studio-toggle",
+      "observed": "展开 Studio 面板",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.692Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 面板可展开",
+      "observed": "PASS hidden=null",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.707Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 audio",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.724Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 video",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.741Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 slides",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.757Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 infographic",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.773Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 mindmap",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.790Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 flashcards",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.807Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 勾选 briefing",
+      "observed": "PASS checked=true generateBtn.disabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.809Z",
+      "step": "popup",
+      "action": "fill",
+      "target": "#studio-focus-text",
+      "observed": "value=全量走查：测试焦点输入",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.810Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "Studio 焦点可填写",
+      "observed": "PASS value=全量走查：测试焦点输入",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.973Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "取消全选后按钮禁用且给出原因",
+      "observed": "PASS disabled=true hint=\"请先勾选至少一种产物类型\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.974Z",
+      "step": "nav",
+      "action": "observe",
+      "target": "#openPackEditorBtn",
+      "observed": "text=\"📦 管理 Pack\" aria-label=\"管理 Pack（导入 / 导出 / 编辑）\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.974Z",
+      "step": "nav",
+      "action": "assert",
+      "target": "NAV-04 「导入 / 管理」已拆义：可见文字说「管理」，完整动作在名字里",
+      "observed": "PASS text=\"📦 管理 Pack\" aria-label=\"管理 Pack（导入 / 导出 / 编辑）\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:03.974Z",
+      "step": "nav",
+      "action": "click",
+      "target": "#openSettingsBtn",
+      "observed": "popup 头部设置按钮",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:04.542Z",
+      "step": "nav",
+      "action": "assert",
+      "target": "NAV-01 popup 点「⚙ 设置」→ 设置页打开",
+      "observed": "PASS url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/settings.html",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:04.624Z",
+      "step": "settings",
+      "action": "click",
+      "target": "#platform-deepseek + .slider",
+      "observed": "可见滑块被真点",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:04.625Z",
+      "step": "settings",
+      "action": "assert",
+      "target": "平台开关可点击切换",
+      "observed": "PASS #platform-deepseek false -> true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:04.665Z",
+      "step": "settings",
+      "action": "assert",
+      "target": "设置保存有可见回执",
+      "observed": "PASS status=\"✅ 设置已保存\" timeout=90",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:05.285Z",
+      "step": "settings",
+      "action": "click",
+      "target": "#openPackEditorBtn",
+      "observed": "设置页第一次点「打开 Pack 编辑器」",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.201Z",
+      "step": "settings",
+      "action": "click",
+      "target": "#openPackEditorBtn",
+      "observed": "设置页第二次点「打开 Pack 编辑器」→ 编辑器 tab 数=1",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.201Z",
+      "step": "nav",
+      "action": "assert",
+      "target": "NAV-03 重复点「打开 Pack 编辑器」只保留 1 个 tab",
+      "observed": "PASS pack-editor tabs=1（cncaepjfc/pack-editor.html?from=settings）",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.207Z",
+      "step": "nav",
+      "action": "observe",
+      "target": "#backBtn",
+      "observed": "text=\"← 返回设置\" url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html?from=settings",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.207Z",
+      "step": "nav",
+      "action": "assert",
+      "target": "NAV-02a 从设置页进入：URL 带 from=settings 且按钮写「返回设置」",
+      "observed": "PASS url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html?from=settings back=\"← 返回设置\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.238Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "编辑表单初始隐藏",
+      "observed": "PASS editorSection.visible=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.262Z",
+      "step": "pack-editor",
+      "action": "click",
+      "target": "#newPackBtn",
+      "observed": "展开新建表单",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.263Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "点击新建后表单展开",
+      "observed": "PASS editorSection.visible=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.263Z",
+      "step": "pack-editor",
+      "action": "click",
+      "target": "#saveBtn",
+      "observed": "空表单点保存（PACK-03）",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.589Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": "#statusBar",
+      "observed": "text=\"验证失败（共 2 处需要修改）： / • Pack ID 不能为空 / • Pack 名称不能为空\" aria-invalid: packId=true packName=true focus=packId whiteSpace=pre-wrap",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.589Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "PACK-03 空表单校验：状态栏分行列出、字段标 aria-invalid、焦点落到第一个错处",
+      "observed": "PASS bullet 行数=2 whiteSpace=pre-wrap aria-invalid=true/true focus=packId",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.597Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": "#packVersionView",
+      "observed": "version=1.0.0 tag=SPAN target=2.0.0",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.597Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "EX6-01a 版本只读展示（不是输入框，不能就地改）+ 目标版本可填",
+      "observed": "PASS version=\"1.0.0\" tag=SPAN target=\"2.0.0\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.604Z",
+      "step": "pack-editor",
+      "action": "fill",
+      "target": "#packId/#packName/#packDescription",
+      "observed": "packId=walkthrough-probe-466597 name=真人走查 Pack",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.607Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "Pack 三个字段可填写",
+      "observed": "PASS packId=walkthrough-probe-466597 name=真人走查 Pack",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.629Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "添加步骤生效",
+      "observed": "PASS 1 -> 2",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.634Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "步骤名称可填写",
+      "observed": "PASS value=真人走查步骤",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:06.649Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "原始 JSON 可展开且同步步骤",
+      "observed": "PASS visible=true hasStep=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.022Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": "#compatCmdText",
+      "observed": "cmd=\"python3 -m ai_collab.cli pack check-compat --source 1.0.0 --target 2.0.0\" clipboard=\"python3 -m ai_collab.cli pack check-compat --source 1.0.0 --target 2.0.0\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.022Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "EX6-01b 复制的命令与页面常显原文一致（剪贴板回读为加强项，读不到不算失败）",
+      "observed": "PASS 页面=\"python3 -m ai_collab.cli pack check-compat --source 1.0.0 --target 2.0.0\" 期望=\"python3 -m ai_collab.cli pack check-compat --source 1.0.0 --target 2.0.0\" 状态栏含命令=true 回读=一致",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.039Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "保存 Pack 有可见回执",
+      "observed": "PASS status=\"保存成功!，已加载 3 个 Pack\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.045Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": ".pack-card[data-pack-id=walkthrough-probe-466597]",
+      "observed": "saved card visible",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.156Z",
+      "step": "popup",
+      "action": "observe",
+      "target": "input[name=pp-pack][value=walkthrough-probe-466597]",
+      "observed": "auto-refreshed=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.156Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "PACK-01 pack-editor 保存后 popup 列表自动出现新 Pack",
+      "observed": "PASS packId=walkthrough-probe-466597（未点过「↻ 刷新」）",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.568Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": "#packVersionView",
+      "observed": "reopened=1.0.0 storage=1.0.0",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.568Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "EX6-01a 打开已有 Pack 时版本取自 metadata.version",
+      "observed": "PASS 页面=\"1.0.0\" storage=\"1.0.0\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:07.897Z",
+      "step": "pack-editor",
+      "action": "click",
+      "target": ".pack-select:not([disabled]) ×1",
+      "observed": "勾选可导出的 Pack",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:08.418Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": "#statusBar",
+      "observed": "勾选 1 个=[\"walkthrough-probe-466597\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-466597）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-27.json",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:08.419Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "PACK-05 导出选中：状态栏点名导出了哪几个、勾选不被清空、真的产出了文件",
+      "observed": "PASS 勾选 1 个=[\"walkthrough-probe-466597\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-466597）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-27.json",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:08.932Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": "导入夹具 broken.json",
+      "observed": "status=\"导入失败（文件畸形）：文件格式错误 —— broken.json 不是合法的 JSON（Unexpected token '这', \"这不是 JSON\" is not valid JSON）\" panel=false confirmDisabled=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:08.933Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "PACK-04a 非法 JSON ⇒ 报「文件畸形」，且不放出合并选项、确认按钮不可点",
+      "observed": "PASS status=\"导入失败（文件畸形）：文件格式错误 —— broken.json 不是合法的 JSON（Unexpected token '这', \"这不是 JSON\" is not valid JSON）\" panel=false confirmDisabled=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:10.164Z",
+      "step": "pack-editor",
+      "action": "observe",
+      "target": "导入夹具 missing-id.json",
+      "observed": "status=\"导入失败：缺字段（缺少 metadata.pack_id）\" panel=true confirmDisabled=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:10.164Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "PACK-04b 合法 JSON 但缺 metadata.pack_id ⇒ 报「缺字段」（不是笼统一句导入失败）",
+      "observed": "PASS status=\"导入失败：缺字段（缺少 metadata.pack_id）\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:11.202Z",
+      "step": "pack-editor-import",
+      "action": "observe",
+      "target": "#importOptions",
+      "observed": "visible=true confirmDisabled=true focus=importBtn status=\"请选择要导入的 JSON 文件（支持单个 Pack 或 { packs: [...] } 批量文件）\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:11.203Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "PACK-02 ?action=import 直达：导入区已展开、确认按钮待文件、焦点落在「导入 Pack」",
+      "observed": "PASS visible=true confirmDisabled=true focus=importBtn status=\"请选择要导入的 JSON 文件（支持单个 Pack 或 { packs: [...] } 批量文件）\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:11.498Z",
+      "step": "pack-editor",
+      "action": "dialog",
+      "target": "confirm",
+      "observed": "确定要删除 Pack \"walkthrough-probe-466597\" 吗？",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:11.537Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "确认删除后 Pack 从列表消失",
+      "observed": "PASS status=\"删除成功!，已加载 2 个 Pack\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:11.662Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "PACK-01b pack-editor 删除后 popup 列表同步移除",
+      "observed": "PASS packId=walkthrough-probe-466597",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:15.377Z",
+      "step": "settings",
+      "action": "click",
+      "target": "#importPackBtn",
+      "observed": "newPage=false url=c/pack-editor.html?action=import&from=settings visible=true focus=importBtn",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:15.377Z",
+      "step": "pack-editor",
+      "action": "assert",
+      "target": "PACK-02b 设置页点「导入」：复用同一个编辑器 tab 并导航到 action=import，导入区已展开",
+      "observed": "PASS newPage=false url=c/pack-editor.html?action=import&from=settings visible=true focus=importBtn",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:16.377Z",
+      "step": "popup",
+      "action": "click",
+      "target": "#openPackEditorBtn",
+      "observed": "弹窗点「管理 Pack」进编辑器",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:16.383Z",
+      "step": "nav",
+      "action": "observe",
+      "target": "#backBtn",
+      "observed": "text=\"完成\" url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html?from=popup",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:16.383Z",
+      "step": "nav",
+      "action": "assert",
+      "target": "NAV-02b 从弹窗进入：URL 带 from=popup 且按钮写「完成」",
+      "observed": "PASS url=chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/pack-editor.html?from=popup back=\"完成\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:17.355Z",
+      "step": "nav",
+      "action": "assert",
+      "target": "NAV-02b2 「完成」关掉标签页（弹窗来源没有可返回的页面）",
+      "observed": "PASS closed=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:17.816Z",
+      "step": "settings",
+      "action": "click-navigate",
+      "target": "#openStyleEditorBtn",
+      "observed": "style-editor => chrome-extension://npganfoebdcmdjkagnignnkcncaepjfc/style-editor.html?from=settings",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:17.865Z",
+      "step": "style-editor",
+      "action": "skip",
+      "target": "STYLE-03",
+      "observed": "后端 8000 可达（service=prompt-pack-api）⇒ 反向前置不满足，本轮未测（不是 PASS）",
+      "status": "warn"
+    },
+    {
+      "at": "2026-11-27T13:01:17.890Z",
+      "step": "style-editor",
+      "action": "assert",
+      "target": "点预设风格进入只读态并给出解释",
+      "observed": "PASS saveBtn.disabled=true presetNote.visible=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:17.965Z",
+      "step": "style-editor",
+      "action": "click",
+      "target": "#createBtn",
+      "observed": "展开新建风格表单",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:17.966Z",
+      "step": "style-editor",
+      "action": "assert",
+      "target": "点击创建新风格后表单展开",
+      "observed": "PASS editorPanel.visible=true",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:17.998Z",
+      "step": "style-editor",
+      "action": "fill",
+      "target": "六个风格字段",
+      "observed": "styleName=walkthrough-probe-style-477966",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.002Z",
+      "step": "style-editor",
+      "action": "assert",
+      "target": "六个风格字段可填写且前后缀实时预览",
+      "observed": "PASS styleName=walkthrough-probe-style-477966 preview=\"走查前缀：什么是AI发展趋势。走查后缀\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.055Z",
+      "step": "style-editor",
+      "action": "click",
+      "target": "#saveBtn",
+      "observed": "提交风格保存",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.090Z",
+      "step": "style-editor",
+      "action": "observe",
+      "target": "#toast after save",
+      "observed": "text=\"风格已保存\" isError=false",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.131Z",
+      "step": "popup",
+      "action": "reload",
+      "target": "popup.html",
+      "observed": "backfilled=true default=\"dongyuhui\" options=[\"dongyuhui\",\"luoyonghao\",\"daojie\",\"walkthrough-probe-style-477966\",\"test_style_bridge_20261122\"]",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.191Z",
+      "step": "popup",
+      "action": "assert",
+      "target": "STYLE-05 自定义风格保存后重开 popup：下拉可见、可选中、执行消息 soulProfile = 该风格",
+      "observed": "PASS backfilled=true sent=true soulProfile=walkthrough-probe-style-477966 expect=walkthrough-probe-style-477966",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.255Z",
+      "step": "style-editor",
+      "action": "dialog",
+      "target": "confirm",
+      "observed": "确定删除风格 \"真人走查风格\"？",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.285Z",
+      "step": "style-editor",
+      "action": "cleanup",
+      "target": "自定义风格",
+      "observed": "保存成功并回填验证通过，已通过 UI 删除测试风格 walkthrough-probe-style-477966",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.285Z",
+      "step": "style-editor",
+      "action": "skip",
+      "target": "STYLE-04",
+      "observed": "后端可达且保存成功 ⇒ 没有失败可分类，本轮未测（不是 PASS）",
+      "status": "warn"
+    },
+    {
+      "at": "2026-11-27T13:01:18.333Z",
+      "step": "settings",
+      "action": "observe",
+      "target": "高级能力三卡",
+      "observed": "orch=detected/已检测 hooks=detected/已安装 · 4/4 开 research=unknown/未检测",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.334Z",
+      "step": "settings",
+      "action": "assert",
+      "target": "STATUS-02 研究卡明确降级：徽标「未检测」+ 命令明文可见 + 标注「不检测」的来源",
+      "observed": "PASS state=unknown text=\"未检测\" cmd=\"nlm login --check\" source=\"来源：不检测（明确降级，见台账 N219）\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.354Z",
+      "step": "settings",
+      "action": "requestfailed",
+      "target": "http://127.0.0.1:8000/api/orchestration/status",
+      "observed": "net::ERR_FAILED",
+      "status": "warn"
+    },
+    {
+      "at": "2026-11-27T13:01:18.355Z",
+      "step": "settings",
+      "action": "requestfailed",
+      "target": "http://127.0.0.1:8000/api/hooks/status",
+      "observed": "net::ERR_FAILED",
+      "status": "warn"
+    },
+    {
+      "at": "2026-11-27T13:01:18.416Z",
+      "step": "settings",
+      "action": "negative",
+      "target": "高级能力三卡（请求被真的打断）",
+      "observed": "orch=unknown hooks=unknown research=unknown note=\"取不到状态：后端不可达\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.416Z",
+      "step": "settings",
+      "action": "assert",
+      "target": "STATUS-03 取数失败 ⇒ 三卡全 unknown、无一显示绿，且给出失败原因（N219 硬约束）",
+      "observed": "PASS orch=unknown/未知 hooks=unknown/未知 research=unknown notes=\"取不到状态：后端不可达\" / \"取不到状态：后端不可达\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.717Z",
+      "step": "settings",
+      "action": "compare",
+      "target": "卡片 vs CLI",
+      "observed": "binding active/active mode multi_agent/multi_agent roles 3/3 hooks 4/4 badge \"已安装 · 4/4 开\"/\"已安装 · 4/4 开\"",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.717Z",
+      "step": "settings",
+      "action": "assert",
+      "target": "STATUS-01 卡片字段 = 本机 CLI 文本输出（绑定/模式/角色/各 Hook 开关/设置文件）",
+      "observed": "PASS binding=\"active\"(cli \"active\") mode=\"multi_agent\"(cli \"multi_agent\") roles=AGENT_EXEC/AGENT_ARCH/AGENT_TEST(cli AGENT_EXEC/AGENT_ARCH/AGENT_TEST) badge=\"已安装 · 4/4 开\"(cli \"已安装 · 4/4 开\") path=\"设置文件：/Users/raymondna/.claude/settings.json\"(cli \"/Users/raymondna/.claude/settings.json\")",
+      "status": "ok"
+    },
+    {
+      "at": "2026-11-27T13:01:18.777Z",
+      "step": "all",
+      "action": "assert",
+      "target": "四页均有真实点击/输入记录",
+      "observed": "PASS popup/settings/pack-editor/style-editor",
+      "status": "ok"
+    }
+  ]
+}
