@@ -1,8 +1,8 @@
 {
   "summary": {
-    "at": "2026-11-28T11:39:47.160Z",
-    "run_id": "2026-11-28T11-39-28-709Z",
-    "head_commit": "df0723d",
+    "at": "2026-11-28T12:05:29.710Z",
+    "run_id": "2026-11-28T12-05-11-332Z",
+    "head_commit": "7a635ca",
     "worktree_dirty": true,
     "status": "PASS",
     "failure": null,
@@ -51,7 +51,7 @@
       {
         "page": "pack-editor",
         "type": "confirm",
-        "message": "确定要删除 Pack \"walkthrough-probe-973387\" 吗？"
+        "message": "确定要删除 Pack \"walkthrough-probe-515909\" 吗？"
       },
       {
         "page": "style-editor",
@@ -207,7 +207,7 @@
       "step": "settings",
       "name": "平台开关可点击切换",
       "status": "PASS",
-      "detail": "#platform-deepseek false -> true"
+      "detail": "#platform-deepseek true -> false"
     },
     {
       "step": "settings",
@@ -255,7 +255,7 @@
       "step": "pack-editor",
       "name": "Pack 三个字段可填写",
       "status": "PASS",
-      "detail": "packId=walkthrough-probe-973387 name=真人走查 Pack"
+      "detail": "packId=walkthrough-probe-515909 name=真人走查 Pack"
     },
     {
       "step": "pack-editor",
@@ -309,7 +309,7 @@
       "step": "popup",
       "name": "PACK-01 pack-editor 保存后 popup 列表自动出现新 Pack",
       "status": "PASS",
-      "detail": "packId=walkthrough-probe-973387（未点过「↻ 刷新」）"
+      "detail": "packId=walkthrough-probe-515909（未点过「↻ 刷新」）"
     },
     {
       "step": "pack-editor",
@@ -321,7 +321,7 @@
       "step": "pack-editor",
       "name": "PACK-05 导出选中：状态栏点名导出了哪几个、勾选不被清空、真的产出了文件",
       "status": "PASS",
-      "detail": "勾选 1 个=[\"walkthrough-probe-973387\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-973387）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-28.json"
+      "detail": "勾选 1 个=[\"walkthrough-probe-515909\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-515909）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-28.json"
     },
     {
       "step": "pack-editor",
@@ -351,7 +351,7 @@
       "step": "popup",
       "name": "PACK-01b pack-editor 删除后 popup 列表同步移除",
       "status": "PASS",
-      "detail": "packId=walkthrough-probe-973387"
+      "detail": "packId=walkthrough-probe-515909"
     },
     {
       "step": "pack-editor",
@@ -381,7 +381,7 @@
       "step": "style-editor",
       "name": "STYLE-04 保存失败带分类前缀（未启动/网络/校验），不再是裸 Failed to fetch",
       "status": "PASS",
-      "detail": "toast=\"保存失败（未启动）：连不上本机后端 —— 列表区有启动命令\" classified=true naked=false name=walkthrough-fail-986163"
+      "detail": "toast=\"保存失败（未启动）：连不上本机后端 —— 列表区有启动命令\" classified=true naked=false name=walkthrough-fail-528687"
     },
     {
       "step": "style-editor",
@@ -399,13 +399,13 @@
       "step": "style-editor",
       "name": "六个风格字段可填写且前后缀实时预览",
       "status": "PASS",
-      "detail": "styleName=walkthrough-probe-style-986391 preview=\"走查前缀：什么是AI发展趋势。走查后缀\""
+      "detail": "styleName=walkthrough-probe-style-528916 preview=\"走查前缀：什么是AI发展趋势。走查后缀\""
     },
     {
       "step": "popup",
       "name": "STYLE-05 自定义风格保存后重开 popup：下拉可见、可选中、执行消息 soulProfile = 该风格",
       "status": "PASS",
-      "detail": "backfilled=true sent=true soulProfile=walkthrough-probe-style-986391 expect=walkthrough-probe-style-986391"
+      "detail": "backfilled=true sent=true soulProfile=walkthrough-probe-style-528916 expect=walkthrough-probe-style-528916"
     },
     {
       "step": "settings",
@@ -434,7 +434,7 @@
   ],
   "log": [
     {
-      "at": "2026-11-28T11:39:29.297Z",
+      "at": "2026-11-28T12:05:11.832Z",
       "step": "setup",
       "action": "resolve-extension-id",
       "target": "serviceWorker/CDP",
@@ -442,7 +442,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.298Z",
+      "at": "2026-11-28T12:05:11.832Z",
       "step": "setup",
       "action": "assert",
       "target": "扩展 ID 可解析",
@@ -450,7 +450,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.315Z",
+      "at": "2026-11-28T12:05:11.849Z",
       "step": "setup",
       "action": "probe",
       "target": "127.0.0.1:8000",
@@ -458,7 +458,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.874Z",
+      "at": "2026-11-28T12:05:12.406Z",
       "step": "popup",
       "action": "open",
       "target": "popup.html",
@@ -466,7 +466,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.945Z",
+      "at": "2026-11-28T12:05:12.480Z",
       "step": "popup",
       "action": "assert",
       "target": "点击 Pack 卡后单选生效",
@@ -474,7 +474,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.947Z",
+      "at": "2026-11-28T12:05:12.481Z",
       "step": "popup",
       "action": "assert",
       "target": "点击 Pack 后输入面板出现",
@@ -482,7 +482,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.961Z",
+      "at": "2026-11-28T12:05:12.496Z",
       "step": "popup",
       "action": "assert",
       "target": "多平台面板可展开",
@@ -490,7 +490,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.982Z",
+      "at": "2026-11-28T12:05:12.519Z",
       "step": "popup",
       "action": "assert",
       "target": "勾选平台并填主题后按钮可用",
@@ -498,7 +498,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.983Z",
+      "at": "2026-11-28T12:05:12.520Z",
       "step": "popup",
       "action": "observe",
       "target": "#soulProfileSelect",
@@ -506,7 +506,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:29.984Z",
+      "at": "2026-11-28T12:05:12.520Z",
       "step": "popup",
       "action": "assert",
       "target": "STYLE-01 风格下拉：内置三项齐 + 默认 dongyuhui + 自定义项与后端一致",
@@ -514,7 +514,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.283Z",
+      "at": "2026-11-28T12:05:12.798Z",
       "step": "popup",
       "action": "observe",
       "target": "EXECUTE_MULTI_PLATFORM 消息",
@@ -522,7 +522,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.283Z",
+      "at": "2026-11-28T12:05:12.798Z",
       "step": "popup",
       "action": "assert",
       "target": "STYLE-02 执行消息 soulProfile = 所选值（选中即传，且落 storage）",
@@ -530,7 +530,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.468Z",
+      "at": "2026-11-28T12:05:12.994Z",
       "step": "popup",
       "action": "click",
       "target": "#studio-toggle",
@@ -538,7 +538,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.468Z",
+      "at": "2026-11-28T12:05:12.998Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 面板可展开",
@@ -546,7 +546,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.486Z",
+      "at": "2026-11-28T12:05:13.019Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 勾选 audio",
@@ -554,7 +554,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.501Z",
+      "at": "2026-11-28T12:05:13.036Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 勾选 video",
@@ -562,7 +562,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.518Z",
+      "at": "2026-11-28T12:05:13.052Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 勾选 slides",
@@ -570,7 +570,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.535Z",
+      "at": "2026-11-28T12:05:13.070Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 勾选 infographic",
@@ -578,7 +578,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.551Z",
+      "at": "2026-11-28T12:05:13.086Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 勾选 mindmap",
@@ -586,7 +586,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.567Z",
+      "at": "2026-11-28T12:05:13.102Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 勾选 flashcards",
@@ -594,7 +594,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.584Z",
+      "at": "2026-11-28T12:05:13.119Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 勾选 briefing",
@@ -602,7 +602,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.587Z",
+      "at": "2026-11-28T12:05:13.121Z",
       "step": "popup",
       "action": "fill",
       "target": "#studio-focus-text",
@@ -610,7 +610,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.588Z",
+      "at": "2026-11-28T12:05:13.122Z",
       "step": "popup",
       "action": "assert",
       "target": "Studio 焦点可填写",
@@ -618,7 +618,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.759Z",
+      "at": "2026-11-28T12:05:13.286Z",
       "step": "popup",
       "action": "assert",
       "target": "取消全选后按钮禁用且给出原因",
@@ -626,7 +626,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.759Z",
+      "at": "2026-11-28T12:05:13.287Z",
       "step": "nav",
       "action": "observe",
       "target": "#openPackEditorBtn",
@@ -634,7 +634,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.760Z",
+      "at": "2026-11-28T12:05:13.287Z",
       "step": "nav",
       "action": "assert",
       "target": "NAV-04 「导入 / 管理」已拆义：可见文字说「管理」，完整动作在名字里",
@@ -642,7 +642,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:30.760Z",
+      "at": "2026-11-28T12:05:13.287Z",
       "step": "nav",
       "action": "click",
       "target": "#openSettingsBtn",
@@ -650,7 +650,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:31.326Z",
+      "at": "2026-11-28T12:05:13.852Z",
       "step": "nav",
       "action": "assert",
       "target": "NAV-01 popup 点「⚙ 设置」→ 设置页打开",
@@ -658,7 +658,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:31.409Z",
+      "at": "2026-11-28T12:05:13.935Z",
       "step": "settings",
       "action": "click",
       "target": "#platform-deepseek + .slider",
@@ -666,15 +666,15 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:31.410Z",
+      "at": "2026-11-28T12:05:13.935Z",
       "step": "settings",
       "action": "assert",
       "target": "平台开关可点击切换",
-      "observed": "PASS #platform-deepseek false -> true",
+      "observed": "PASS #platform-deepseek true -> false",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:31.450Z",
+      "at": "2026-11-28T12:05:13.972Z",
       "step": "settings",
       "action": "assert",
       "target": "设置保存有可见回执",
@@ -682,7 +682,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:32.078Z",
+      "at": "2026-11-28T12:05:14.595Z",
       "step": "settings",
       "action": "click",
       "target": "#openPackEditorBtn",
@@ -690,7 +690,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:32.994Z",
+      "at": "2026-11-28T12:05:15.512Z",
       "step": "settings",
       "action": "click",
       "target": "#openPackEditorBtn",
@@ -698,7 +698,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:32.994Z",
+      "at": "2026-11-28T12:05:15.512Z",
       "step": "nav",
       "action": "assert",
       "target": "NAV-03 重复点「打开 Pack 编辑器」只保留 1 个 tab",
@@ -706,7 +706,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.000Z",
+      "at": "2026-11-28T12:05:15.517Z",
       "step": "nav",
       "action": "observe",
       "target": "#backBtn",
@@ -714,7 +714,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.000Z",
+      "at": "2026-11-28T12:05:15.518Z",
       "step": "nav",
       "action": "assert",
       "target": "NAV-02a 从设置页进入：URL 带 from=settings 且按钮写「返回设置」",
@@ -722,7 +722,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.031Z",
+      "at": "2026-11-28T12:05:15.549Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "编辑表单初始隐藏",
@@ -730,7 +730,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.058Z",
+      "at": "2026-11-28T12:05:15.573Z",
       "step": "pack-editor",
       "action": "click",
       "target": "#newPackBtn",
@@ -738,7 +738,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.058Z",
+      "at": "2026-11-28T12:05:15.573Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "点击新建后表单展开",
@@ -746,7 +746,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.059Z",
+      "at": "2026-11-28T12:05:15.573Z",
       "step": "pack-editor",
       "action": "click",
       "target": "#saveBtn",
@@ -754,7 +754,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.379Z",
+      "at": "2026-11-28T12:05:15.901Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "#statusBar",
@@ -762,7 +762,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.379Z",
+      "at": "2026-11-28T12:05:15.901Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "PACK-03 空表单校验：状态栏分行列出、字段标 aria-invalid、焦点落到第一个错处",
@@ -770,7 +770,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.386Z",
+      "at": "2026-11-28T12:05:15.909Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "#packVersionView",
@@ -778,7 +778,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.387Z",
+      "at": "2026-11-28T12:05:15.909Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "EX6-01a 版本只读展示（不是输入框，不能就地改）+ 目标版本可填",
@@ -786,23 +786,23 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.393Z",
+      "at": "2026-11-28T12:05:15.917Z",
       "step": "pack-editor",
       "action": "fill",
       "target": "#packId/#packName/#packDescription",
-      "observed": "packId=walkthrough-probe-973387 name=真人走查 Pack",
+      "observed": "packId=walkthrough-probe-515909 name=真人走查 Pack",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.395Z",
+      "at": "2026-11-28T12:05:15.920Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "Pack 三个字段可填写",
-      "observed": "PASS packId=walkthrough-probe-973387 name=真人走查 Pack",
+      "observed": "PASS packId=walkthrough-probe-515909 name=真人走查 Pack",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.431Z",
+      "at": "2026-11-28T12:05:15.937Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "添加步骤生效",
@@ -810,7 +810,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.435Z",
+      "at": "2026-11-28T12:05:15.941Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "步骤名称可填写",
@@ -818,7 +818,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.452Z",
+      "at": "2026-11-28T12:05:15.965Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "原始 JSON 可展开且同步步骤",
@@ -826,7 +826,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.822Z",
+      "at": "2026-11-28T12:05:16.340Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "#compatCmdText",
@@ -834,7 +834,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.822Z",
+      "at": "2026-11-28T12:05:16.340Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "EX6-01b 页面常显命令 = toast 里的完整命令串（同源证据，不依赖回读）",
@@ -842,7 +842,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:33.822Z",
+      "at": "2026-11-28T12:05:16.340Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "EX6-01b 加强项：剪贴板回读严格等于页面命令（有权限才成立）",
@@ -850,7 +850,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.086Z",
+      "at": "2026-11-28T12:05:16.607Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "navigator.clipboard.writeText 入参",
@@ -858,7 +858,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.086Z",
+      "at": "2026-11-28T12:05:16.607Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "EX6-01b 加强项：writeText 的入参严格等于页面常显命令（比回读更接近真相，且不需权限）",
@@ -866,7 +866,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.408Z",
+      "at": "2026-11-28T12:05:16.925Z",
       "step": "pack-editor",
       "action": "negative",
       "target": "#compatTarget 清空后点复制",
@@ -874,7 +874,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.408Z",
+      "at": "2026-11-28T12:05:16.926Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "EX6-01b 负向：目标版本为空 ⇒ 一次都不写剪贴板，且页面不显示 `--target ` 结尾的坏命令",
@@ -882,7 +882,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.434Z",
+      "at": "2026-11-28T12:05:16.951Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "保存 Pack 有可见回执",
@@ -890,31 +890,31 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.435Z",
+      "at": "2026-11-28T12:05:16.952Z",
       "step": "pack-editor",
       "action": "observe",
-      "target": ".pack-card[data-pack-id=walkthrough-probe-973387]",
+      "target": ".pack-card[data-pack-id=walkthrough-probe-515909]",
       "observed": "saved card visible",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.558Z",
+      "at": "2026-11-28T12:05:17.067Z",
       "step": "popup",
       "action": "observe",
-      "target": "input[name=pp-pack][value=walkthrough-probe-973387]",
+      "target": "input[name=pp-pack][value=walkthrough-probe-515909]",
       "observed": "auto-refreshed=true",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.558Z",
+      "at": "2026-11-28T12:05:17.067Z",
       "step": "popup",
       "action": "assert",
       "target": "PACK-01 pack-editor 保存后 popup 列表自动出现新 Pack",
-      "observed": "PASS packId=walkthrough-probe-973387（未点过「↻ 刷新」）",
+      "observed": "PASS packId=walkthrough-probe-515909（未点过「↻ 刷新」）",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.971Z",
+      "at": "2026-11-28T12:05:17.484Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "#packVersionView",
@@ -922,7 +922,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:34.971Z",
+      "at": "2026-11-28T12:05:17.484Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "EX6-01a 打开已有 Pack 时版本取自 metadata.version",
@@ -930,7 +930,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:35.300Z",
+      "at": "2026-11-28T12:05:17.818Z",
       "step": "pack-editor",
       "action": "click",
       "target": ".pack-select:not([disabled]) ×1",
@@ -938,23 +938,23 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:35.821Z",
+      "at": "2026-11-28T12:05:18.339Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "#statusBar",
-      "observed": "勾选 1 个=[\"walkthrough-probe-973387\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-973387）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-28.json",
+      "observed": "勾选 1 个=[\"walkthrough-probe-515909\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-515909）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-28.json",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:35.821Z",
+      "at": "2026-11-28T12:05:18.340Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "PACK-05 导出选中：状态栏点名导出了哪几个、勾选不被清空、真的产出了文件",
-      "observed": "PASS 勾选 1 个=[\"walkthrough-probe-973387\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-973387）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-28.json",
+      "observed": "PASS 勾选 1 个=[\"walkthrough-probe-515909\"] 状态=\"导出成功：已导出 1 个（walkthrough-probe-515909）\" 导出后仍勾选=1 下载文件=selected-packs-2026-11-28.json",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:36.329Z",
+      "at": "2026-11-28T12:05:18.848Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "导入夹具 broken.json",
@@ -962,7 +962,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:36.329Z",
+      "at": "2026-11-28T12:05:18.848Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "PACK-04a 非法 JSON ⇒ 报「文件畸形」，且不放出合并选项、确认按钮不可点",
@@ -970,7 +970,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:37.565Z",
+      "at": "2026-11-28T12:05:20.073Z",
       "step": "pack-editor",
       "action": "observe",
       "target": "导入夹具 missing-id.json",
@@ -978,7 +978,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:37.566Z",
+      "at": "2026-11-28T12:05:20.073Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "PACK-04b 合法 JSON 但缺 metadata.pack_id ⇒ 报「缺字段」（不是笼统一句导入失败）",
@@ -986,7 +986,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:38.601Z",
+      "at": "2026-11-28T12:05:21.113Z",
       "step": "pack-editor-import",
       "action": "observe",
       "target": "#importOptions",
@@ -994,7 +994,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:38.601Z",
+      "at": "2026-11-28T12:05:21.113Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "PACK-02 ?action=import 直达：导入区已展开、确认按钮待文件、焦点落在「导入 Pack」",
@@ -1002,15 +1002,15 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:38.884Z",
+      "at": "2026-11-28T12:05:21.402Z",
       "step": "pack-editor",
       "action": "dialog",
       "target": "confirm",
-      "observed": "确定要删除 Pack \"walkthrough-probe-973387\" 吗？",
+      "observed": "确定要删除 Pack \"walkthrough-probe-515909\" 吗？",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:38.925Z",
+      "at": "2026-11-28T12:05:21.442Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "确认删除后 Pack 从列表消失",
@@ -1018,15 +1018,15 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:39.041Z",
+      "at": "2026-11-28T12:05:21.558Z",
       "step": "popup",
       "action": "assert",
       "target": "PACK-01b pack-editor 删除后 popup 列表同步移除",
-      "observed": "PASS packId=walkthrough-probe-973387",
+      "observed": "PASS packId=walkthrough-probe-515909",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:42.764Z",
+      "at": "2026-11-28T12:05:25.284Z",
       "step": "settings",
       "action": "click",
       "target": "#importPackBtn",
@@ -1034,7 +1034,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:42.764Z",
+      "at": "2026-11-28T12:05:25.284Z",
       "step": "pack-editor",
       "action": "assert",
       "target": "PACK-02b 设置页点「导入」：复用同一个编辑器 tab 并导航到 action=import，导入区已展开",
@@ -1042,7 +1042,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:43.775Z",
+      "at": "2026-11-28T12:05:26.301Z",
       "step": "popup",
       "action": "click",
       "target": "#openPackEditorBtn",
@@ -1050,7 +1050,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:43.780Z",
+      "at": "2026-11-28T12:05:26.306Z",
       "step": "nav",
       "action": "observe",
       "target": "#backBtn",
@@ -1058,7 +1058,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:43.781Z",
+      "at": "2026-11-28T12:05:26.306Z",
       "step": "nav",
       "action": "assert",
       "target": "NAV-02b 从弹窗进入：URL 带 from=popup 且按钮写「完成」",
@@ -1066,7 +1066,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:44.745Z",
+      "at": "2026-11-28T12:05:27.285Z",
       "step": "nav",
       "action": "assert",
       "target": "NAV-02b2 「完成」关掉标签页（弹窗来源没有可返回的页面）",
@@ -1074,7 +1074,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:45.209Z",
+      "at": "2026-11-28T12:05:27.739Z",
       "step": "settings",
       "action": "click-navigate",
       "target": "#openStyleEditorBtn",
@@ -1082,7 +1082,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:45.359Z",
+      "at": "2026-11-28T12:05:27.893Z",
       "step": "style-editor-negative",
       "action": "requestfailed",
       "target": "http://127.0.0.1:8000/api/soul/styles",
@@ -1090,7 +1090,7 @@
       "status": "warn"
     },
     {
-      "at": "2026-11-28T11:39:45.372Z",
+      "at": "2026-11-28T12:05:27.901Z",
       "step": "style-editor",
       "action": "observe",
       "target": "#backendDown (负向)",
@@ -1098,7 +1098,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:45.372Z",
+      "at": "2026-11-28T12:05:27.902Z",
       "step": "style-editor",
       "action": "assert",
       "target": "STYLE-03 后端不可达 ⇒ 空态说清「没有启动」+ 给出可复制的启动命令 + 可重试",
@@ -1106,7 +1106,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.195Z",
+      "at": "2026-11-28T12:05:28.740Z",
       "step": "style-editor-save-fail",
       "action": "requestfailed",
       "target": "http://127.0.0.1:8000/api/soul/styles",
@@ -1114,15 +1114,15 @@
       "status": "warn"
     },
     {
-      "at": "2026-11-28T11:39:46.204Z",
+      "at": "2026-11-28T12:05:28.742Z",
       "step": "style-editor",
       "action": "assert",
       "target": "STYLE-04 保存失败带分类前缀（未启动/网络/校验），不再是裸 Failed to fetch",
-      "observed": "PASS toast=\"保存失败（未启动）：连不上本机后端 —— 列表区有启动命令\" classified=true naked=false name=walkthrough-fail-986163",
+      "observed": "PASS toast=\"保存失败（未启动）：连不上本机后端 —— 列表区有启动命令\" classified=true naked=false name=walkthrough-fail-528687",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.292Z",
+      "at": "2026-11-28T12:05:28.833Z",
       "step": "style-editor",
       "action": "assert",
       "target": "点预设风格进入只读态并给出解释",
@@ -1130,7 +1130,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.388Z",
+      "at": "2026-11-28T12:05:28.915Z",
       "step": "style-editor",
       "action": "click",
       "target": "#createBtn",
@@ -1138,7 +1138,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.391Z",
+      "at": "2026-11-28T12:05:28.916Z",
       "step": "style-editor",
       "action": "assert",
       "target": "点击创建新风格后表单展开",
@@ -1146,23 +1146,23 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.406Z",
+      "at": "2026-11-28T12:05:28.948Z",
       "step": "style-editor",
       "action": "fill",
       "target": "六个风格字段",
-      "observed": "styleName=walkthrough-probe-style-986391",
+      "observed": "styleName=walkthrough-probe-style-528916",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.407Z",
+      "at": "2026-11-28T12:05:28.951Z",
       "step": "style-editor",
       "action": "assert",
       "target": "六个风格字段可填写且前后缀实时预览",
-      "observed": "PASS styleName=walkthrough-probe-style-986391 preview=\"走查前缀：什么是AI发展趋势。走查后缀\"",
+      "observed": "PASS styleName=walkthrough-probe-style-528916 preview=\"走查前缀：什么是AI发展趋势。走查后缀\"",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.460Z",
+      "at": "2026-11-28T12:05:28.998Z",
       "step": "style-editor",
       "action": "click",
       "target": "#saveBtn",
@@ -1170,7 +1170,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.488Z",
+      "at": "2026-11-28T12:05:29.035Z",
       "step": "style-editor",
       "action": "observe",
       "target": "#toast after save",
@@ -1178,23 +1178,23 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.528Z",
+      "at": "2026-11-28T12:05:29.076Z",
       "step": "popup",
       "action": "reload",
       "target": "popup.html",
-      "observed": "backfilled=true default=\"dongyuhui\" options=[\"dongyuhui\",\"luoyonghao\",\"daojie\",\"walkthrough-probe-style-986391\",\"test_style_bridge_20261122\"]",
+      "observed": "backfilled=true default=\"dongyuhui\" options=[\"dongyuhui\",\"luoyonghao\",\"daojie\",\"walkthrough-probe-style-528916\",\"test_style_bridge_20261122\"]",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.581Z",
+      "at": "2026-11-28T12:05:29.128Z",
       "step": "popup",
       "action": "assert",
       "target": "STYLE-05 自定义风格保存后重开 popup：下拉可见、可选中、执行消息 soulProfile = 该风格",
-      "observed": "PASS backfilled=true sent=true soulProfile=walkthrough-probe-style-986391 expect=walkthrough-probe-style-986391",
+      "observed": "PASS backfilled=true sent=true soulProfile=walkthrough-probe-style-528916 expect=walkthrough-probe-style-528916",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.647Z",
+      "at": "2026-11-28T12:05:29.193Z",
       "step": "style-editor",
       "action": "dialog",
       "target": "confirm",
@@ -1202,15 +1202,15 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.675Z",
+      "at": "2026-11-28T12:05:29.220Z",
       "step": "style-editor",
       "action": "cleanup",
       "target": "自定义风格",
-      "observed": "保存成功并回填验证通过，已通过 UI 删除测试风格 walkthrough-probe-style-986391",
+      "observed": "保存成功并回填验证通过，已通过 UI 删除测试风格 walkthrough-probe-style-528916",
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.716Z",
+      "at": "2026-11-28T12:05:29.255Z",
       "step": "settings",
       "action": "observe",
       "target": "高级能力三卡",
@@ -1218,7 +1218,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.717Z",
+      "at": "2026-11-28T12:05:29.256Z",
       "step": "settings",
       "action": "assert",
       "target": "STATUS-02 研究卡明确降级：徽标「未检测」+ 命令明文可见 + 标注「不检测」的来源",
@@ -1226,7 +1226,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.737Z",
+      "at": "2026-11-28T12:05:29.275Z",
       "step": "settings",
       "action": "requestfailed",
       "target": "http://127.0.0.1:8000/api/orchestration/status",
@@ -1234,7 +1234,7 @@
       "status": "warn"
     },
     {
-      "at": "2026-11-28T11:39:46.737Z",
+      "at": "2026-11-28T12:05:29.275Z",
       "step": "settings",
       "action": "requestfailed",
       "target": "http://127.0.0.1:8000/api/hooks/status",
@@ -1242,7 +1242,7 @@
       "status": "warn"
     },
     {
-      "at": "2026-11-28T11:39:46.807Z",
+      "at": "2026-11-28T12:05:29.344Z",
       "step": "settings",
       "action": "negative",
       "target": "高级能力三卡（请求被真的打断）",
@@ -1250,7 +1250,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:46.807Z",
+      "at": "2026-11-28T12:05:29.344Z",
       "step": "settings",
       "action": "assert",
       "target": "STATUS-03 取数失败 ⇒ 三卡全 unknown、无一显示绿，且给出失败原因（N219 硬约束）",
@@ -1258,7 +1258,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:47.104Z",
+      "at": "2026-11-28T12:05:29.649Z",
       "step": "settings",
       "action": "compare",
       "target": "卡片 vs CLI",
@@ -1266,7 +1266,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:47.105Z",
+      "at": "2026-11-28T12:05:29.649Z",
       "step": "settings",
       "action": "assert",
       "target": "STATUS-01 卡片字段 = 本机 CLI 文本输出（绑定/模式/角色/各 Hook 开关/设置文件）",
@@ -1274,7 +1274,7 @@
       "status": "ok"
     },
     {
-      "at": "2026-11-28T11:39:47.160Z",
+      "at": "2026-11-28T12:05:29.710Z",
       "step": "all",
       "action": "assert",
       "target": "四页均有真实点击/输入记录",

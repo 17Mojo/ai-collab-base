@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-28T12:04:57.110Z",
+  "head": "see git rev-parse HEAD",
+  "probeStates": [
+    {
+      "platformId": "yuanbao",
+      "opened": true,
+      "loggedIn": true,
+      "signal": "dom-match"
+    },
+    {
+      "platformId": "chatglm",
+      "opened": true,
+      "loggedIn": false,
+      "signal": "dom-match"
+    },
+    {
+      "platformId": "yiyan",
+      "opened": false,
+      "loggedIn": null,
+      "signal": "no-tab"
+    },
+    {
+      "platformId": "deepseek",
+      "opened": true,
+      "loggedIn": null,
+      "signal": "probe-failed"
+    }
+  ],
+  "steps": [
+    {
+      "id": "①",
+      "step": "__ppState 是真 Chrome 里可调用的函数",
+      "ok": true,
+      "detail": "typeof window.__ppState === function"
+    },
+    {
+      "id": "②",
+      "step": "快照字段稳定（五字段齐全）",
+      "ok": true,
+      "detail": "平台数 4，字段 [\"platformId\",\"state\",\"reason\",\"signal\",\"selected\"]"
+    },
+    {
+      "id": "③",
+      "step": "快照与 DOM 逐平台一致（DOM 是投影，不是另一套真相源）",
+      "ok": true,
+      "detail": "yuanbao:logged-in/true chatglm:login-needed/false yiyan:closed/false deepseek:unknown/false"
+    },
+    {
+      "id": "★",
+      "step": "阳性对照：注入的四种回执真的走到了页面（不是全停在 detecting）",
+      "ok": true,
+      "detail": "实际状态集合 [\"logged-in\",\"login-needed\",\"closed\",\"unknown\"]"
+    },
+    {
+      "id": "④",
+      "step": "只读：无 setter，覆盖不会改坏快照",
+      "ok": true,
+      "detail": "hasSetter=false overwriteFailed=true"
+    }
+  ],
+  "ok": true
+}
