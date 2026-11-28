@@ -266,6 +266,26 @@
       color: var(--pp-warn-text);
     }
 
+    /*
+     * 状态可见性（UX）：以前只有 logged-in / login-needed 上色，
+     * closed / unknown / detecting 三个语义完全不同的状态长得一模一样。
+     * 这里只改颜色与透明度，**不动尺寸/间距** —— 几何门禁钉死按钮 28/32/38，
+     * 布局一动就会红，而这次的目标是不弄坏任何东西。
+     */
+    .platform-badge[data-state="detecting"] {
+      color: var(--pp-text-dim);
+      opacity: 0.75;
+    }
+
+    .platform-badge[data-state="closed"] {
+      color: var(--pp-text-dim);
+    }
+
+    .platform-badge[data-state="unknown"] {
+      color: var(--pp-warn-text);
+      opacity: 0.8;
+    }
+
     .platform-open {
       flex: 0 0 auto;
       /* 几何门禁只认 28/32/38 三档按钮高度 */
@@ -496,6 +516,7 @@
   <script src="notebook-context.js"></script>
   <script src="pack-field-labels.js"></script>
   <script src="page-nav.js"></script>
+  <script src="ui-state.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

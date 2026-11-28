@@ -65,22 +65,18 @@ const multiPlatformResultEl = document.getElementById('multi-platform-result');
  */
 const platformStates = new Map();
 
-const PLATFORM_STATE_TEXT = {
-  'logged-in': '已登录',
-  'login-needed': '未登录',
-  closed: '未打开',
-  // 探测过了但判断不出来（页面还在加载 / 不是聊天页）。
-  // 注意与「还没探测」区分：渲染时那一格是「检测中…」，不查这张表。
-  unknown: '状态未知',
-};
-
-/** 把探测结果归成 4 种界面状态之一。 */
-function platformStateKeyOf(st) {
-  if (!st || !st.opened) return 'closed';
-  if (st.loggedIn === true) return 'logged-in';
-  if (st.loggedIn === false) return 'login-needed';
-  return 'unknown';
-}
+/*
+ * 平台就绪态的枚举与文案已提到 `ui-state.js`（首个状态契约样板）。
+ *
+ * 原here有四态 + 一个「只活在文案里」的第五态：初始渲染写
+ * `dataset.state='unknown'` + `textContent='检测中…'`，于是智能体读 dataset
+ * 得到「未知」、读文案得到「检测中」，两个真相；用户也看不出正在探测。
+ * 现在 `detecting` 是真枚举，dataset / 文案 / title 由同一函数一次投影。
+ *
+ * 判定规则逐字未改（除了空回执从 closed 改成 detecting），按钮门控与
+ * 默认勾选规则也一点没动 —— 这是「加一层可观察性」，不是重写状态机。
+ */
+const PlatformState = UIState.PlatformState;
 
 /**
  * 渲染活跃站勾选行（N180 改造）。
@@ -127,8 +123,9 @@ function renderMultiPlatformOptions() {
 
     const badge = document.createElement('span');
     badge.className = 'platform-badge';
-    badge.dataset.state = 'unknown';
-    badge.textContent = '检测中…';
+    // 初始态由契约一次投影（state + 文案 + title 同源），不再手写
+    // `dataset.state='unknown'` 配 `textContent='检测中…'` 那种自我矛盾。
+    UIState.renderPlatformBadge(badge, null);
 
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
@@ -261,29 +258,44 @@ function applyPlatformStates(states) {
   for (const row of multiPlatformOptions?.querySelectorAll('.platform-row') || []) {
     const id = row.dataset.platform;
     const st = platformStates.get(id);
-    const key = platformStateKeyOf(st);
     const badge = row.querySelector('.platform-badge');
     const btn = row.querySelector('.platform-open');
     const cb = row.querySelector('input[data-platform]');
 
-    badge.dataset.state = key;
-    badge.textContent = PLATFORM_STATE_TEXT[key];
-    // 判据细节放进 title：想深究的人有得看，不想看的人不用看
-    if (st?.evidence) badge.title = st.evidence;
-    else badge.removeAttribute('title');
+    // 走到这里说明**探测回执已经收到**了。契约里的 null/undefined 只表示
+    // 「还没探测」（初始渲染那一次）；Map 里没有记录 = 后端报上来的平台里
+    // 没有它 = 未打开。不能把 undefined 原样交给投影 —— 那会让徽标永远停在
+    // 「检测中…」，探测结束也转不回来（N180 的回归测试钉的就是这条）。
+    const probeSt = st === undefined ? { platformId: id, opened: false, loggedIn: null } : st;
 
+    // DOM 只是投影：state / 文案 / title 一次写完，不再三处手工同步。
+    const key = UIState.renderPlatformBadge(badge, probeSt);
+
+    // 以下门控规则**逐字未改** —— 这次只动状态的表达方式，不动决策逻辑。
     // 已登录不需要动作；其余状态都给一个明确出口
-    btn.hidden = key === 'logged-in';
-    btn.textContent = key === 'closed' ? '打开' : '去登录';
+    btn.hidden = key === PlatformState.LOGGED_IN;
+    btn.textContent = key === PlatformState.CLOSED ? '打开' : '去登录';
 
     // 默认勾选 = 只勾「已登录」。探测失败（unknown）不勾 ——
     // 不知道能不能用的时候，先别让它参与发送。
-    cb.checked = key === 'logged-in';
+    cb.checked = key === PlatformState.LOGGED_IN;
   }
 
   updateMultiPlatformButtonState();
   updateMultiPlatformGuidance();
 }
+
+/**
+ * AX（智能体体验）：平台就绪态的**只读**结构化快照。
+ *
+ * 智能体过去只能读 `badge.textContent`（中文文案）再反推状态 —— 文案一改，
+ * 判断就失效，而且「检测中」在 dataset 里是「未知」，两个答案互相打架。
+ * 现在直接给真相源（Map）的投影：`state` / `reason` / `signal` 是稳定字段，
+ * `selected` 单独表示用户勾选（不是系统判定）。
+ *
+ * 这是**只读**的：没有 setter，智能体不能通过它改状态。
+ */
+window.__ppState = () => UIState.snapshot(platformStates, document);
 
 /**
  * 首屏引导：没有可用平台时，把「你该干什么」写在面板里。
