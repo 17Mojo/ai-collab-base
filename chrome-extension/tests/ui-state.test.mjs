@@ -206,3 +206,24 @@ test("UX：五态都有 CSS，不再有「语义不同却长得一样」", () =>
     assert.match(HTML, new RegExp(`\\[data-state="${s}"\\]`), `缺 ${s} 的视觉规则`);
   }
 });
+
+/* ───────── AX 契约的门禁入口：只读承诺必须可重复验证 ───────── */
+
+test("★ 只读契约有可重复入口（不能靠人记得手动跑探针）", () => {
+  const pkg = JSON.parse(readFileSync(`${ROOT}package.json`, "utf8"));
+  // 叫 audit:* 而不是 gate:*：gate:* 按 gate-chain.test.mjs 的硬契约必须进 test:all，
+  // 而这个探针要起真浏览器、职责与 interaction 门禁重叠，不该拖慢每次本地快链。
+  // 名字要能说明它跑不跑（N121 的教训）。
+  const entry = pkg.scripts?.["audit:ui-state"];
+  assert.ok(entry, "缺 audit:ui-state —— __ppState 只读契约会退化成一次性取证");
+  assert.match(entry, /ui-state-snapshot-probe\.mjs/);
+  assert.match(entry, /--gate/, "必须走 --gate，否则每次跑都弄脏 evidence/ 取证文件");
+  assert.ok(!pkg.scripts?.["gate:ui-state"], "不许叫 gate:* —— 那必须进 test:all");
+});
+
+test("探针真有 --gate 分流（防止入口写了 flag、脚本却不认）", () => {
+  const probe = readFileSync(`${ROOT}tests/real-machine/ui-state-snapshot-probe.mjs`, "utf8");
+  assert.match(probe, /GATE_MODE\s*=\s*process\.argv\.includes\(['"]--gate['"]\)/);
+  assert.match(probe, /GATE_MODE\s*\?/, "取证路径与门禁路径必须分流");
+  assert.match(probe, /\.runtime\/ui-state-snapshot-gate-/, "门禁证据必须落 gitignored 的 .runtime/");
+});

@@ -42,11 +42,20 @@ import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const EXT_DIR = resolve(REPO_ROOT, "chrome-extension/dist");
+
+/**
+ * 门禁模式（`--gate`）把证据落 `.runtime/`（gitignored），不弄脏版本库里的取证文件；
+ * 取证模式才写 `evidence/`。与 popup-keyboard-probe.mjs / ax-tree-audit.mjs 同构。
+ */
+const GATE_MODE = process.argv.includes("--gate");
+const TODAY = new Date().toISOString().slice(0, 10);
 const PROFILE = "/tmp/ai-collab-uistate-snapshot-profile";
-const OUT = resolve(
-  REPO_ROOT,
-  "collaboration/results/real-machine-runs/evidence/UI-STATE-SNAPSHOT.json",
-);
+const OUT = GATE_MODE
+  ? resolve(REPO_ROOT, `chrome-extension/.runtime/ui-state-snapshot-gate-${TODAY}.json`)
+  : resolve(
+      REPO_ROOT,
+      "collaboration/results/real-machine-runs/evidence/UI-STATE-SNAPSHOT.json",
+    );
 
 /** 四个平台各有不同状态，才能一次覆盖多种投影。 */
 const PROBE_STATES = [

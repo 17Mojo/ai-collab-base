@@ -24,6 +24,7 @@
     "gate:pack-chain": "node build.js && node tests/real-machine/walkthrough-pack-chain.mjs --gate",
     "gate:tab-order": "node build.js && node tests/real-machine/editor-tab-order.mjs --gate",
     "audit:tab-order": "node build.js && node tests/real-machine/editor-tab-order.mjs",
+    "audit:ui-state": "node build.js && node tests/real-machine/ui-state-snapshot-probe.mjs --gate",
     "audit:ui-acceptance": "node build.js && node tests/real-machine/walkthrough-ui-acceptance.mjs",
     "audit:interaction:status": "node tests/real-machine/interaction-stamp.mjs",
     "audit:interaction": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs",
