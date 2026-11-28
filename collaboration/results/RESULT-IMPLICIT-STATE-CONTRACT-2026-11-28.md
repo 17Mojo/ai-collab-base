@@ -126,7 +126,7 @@
 | 真人走查 `human-walkthrough.mjs` | **57/57**，skip 0，request_failures 0 |
 | interaction gate `audit:interaction:gate` | **PASS**，新增 0 / 消失 0 / 变差 0 / 变好 0 |
 
-> 口径提醒：本轮结论是**工作树级**——`ui-state.js` 与 `ui-state.test.mjs` 尚未提交，测试库存清单也提示「结论含未提交用例，不可作为 commit 级结论引用」。待提交后需在 HEAD 上重跑才算 commit 级证据。
+> 口径：本表最初取自**工作树**，当时测试库存清单提示「结论含未提交用例，不可作为 commit 级结论引用」。代码已在 `df0723d` 提交，并在该 HEAD 上重跑全套取得 commit 级结论：**1443/1443、skip 0、未跟踪 0**，走查 57/57，interaction PASS 且基线零差异。详见 `RESULT-COMMIT-LEVEL-STATE-CONTRACT-df0723d-2026-11-28.md`。
 
 ---
 

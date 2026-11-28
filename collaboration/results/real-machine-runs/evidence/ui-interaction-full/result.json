@@ -1,10 +1,10 @@
 {
- "at": "2026-11-27T16:35:51.146Z",
+ "at": "2026-11-28T11:55:33.449Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "b54ce8c61fcc51a9",
-  "files": 54,
-  "at": "2026-11-27T16:35:51.163Z"
+  "digest": "9346a039697340cb",
+  "files": 55,
+  "at": "2026-11-28T11:55:33.468Z"
  },
  "totalElements": 388,
  "uniqueSelectors": 131,
@@ -2265,7 +2265,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261128-0026.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261128-1945.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2472,7 +2472,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-0026.json",
+   "action": "触发下载 pack-history-2runs-20261128-1946.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2706,7 +2706,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-0027.json",
+   "action": "触发下载 pack-history-2runs-20261128-1947.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2949,7 +2949,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-0028.json",
+   "action": "触发下载 pack-history-2runs-20261128-1948.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3093,7 +3093,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-27.json",
+   "action": "触发下载 prompt-packs-2026-11-28.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3300,7 +3300,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-27.json",
+   "action": "触发下载 prompt-packs-2026-11-28.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3732,7 +3732,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-27.json",
+   "action": "触发下载 prompt-packs-2026-11-28.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4011,7 +4011,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-27.json",
+   "action": "触发下载 prompt-packs-2026-11-28.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4227,7 +4227,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-27.json",
+   "action": "触发下载 prompt-packs-2026-11-28.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
