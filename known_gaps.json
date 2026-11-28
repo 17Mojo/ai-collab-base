@@ -1627,13 +1627,13 @@
       "status": "wontfix",
       "priority": "P1",
       "category": "选择器",
-      "reader": "任何看到「消息数停在 0」就断定「消息没发出去」的人 —— **这个判据在 stepfun 上是坏的**，别据此下结论；以及任何要改 stepfun adapter 的人 —— 改之前先看这条：**消息容器到底是哪个还没查出来**。",
+      "reader": "任何看到「消息数停在 0」就断定「消息没发出去」的人 —— 这个判据在 stepfun 上是坏的；以及任何要改 stepfun adapter 的人 —— 先看这里：选择器没问题，真因是采样时机太早 + 登录态过期，**别按旧待办去改 adapter**。",
       "detail": "## 2026-11-21 · 查 stepfun 的 404 时发现\n\n### 现象\nstepfun 连续 6 轮失败，每轮都报「消息数停在 0 且输入框里仍留着原文 —— 没有发出去」。\n\n### ★ 但 DOM 采样显示：消息计数选择器**全都数不到**\n`PROBE_DURING=1` 跑批落盘的 DOM 采样（`L2-stepfun-auto-2026-11-21.probe.dom-samples.json`）：\n```\ncounts: [data-conv-speaker]:0  .hyc-content-md-done:0  .answer-content-wrap:0\n        .conversation-item:0  .conversation:0  .chat-message:0\n        [class*=\"message\"]:0  [class*=\"answer\"]:0        ← 全 0\n```\n⇒ 当前用的 `messageList` 选择器\n`[data-split-pane=\"chat\"] div[class=\"flex flex-col gap-6\"] > div`\n**匹配不到任何东西**。\n\n⇒ ⇒ **「消息数停在 0」这个判据在 stepfun 上是坏的**\n⇒ ⇒ 即使消息**真的发出去了**，我们也算不到消息数 ⇒ **会误报「没发出去」**。\n\n### ★ 同期查明的其它事实（都有真机证据）\n```\n发送接口: POST /api/step.openapi.devcenter.AIStudio/StartStudioWorkspaceRun  200 ✔\n流式:     GET  /api/stdhttp/v1/studio/workspaces/.../messages/.../events   200 ✔（SSE）\n发送按钮: button[aria-label=\"发送\"]（空态 disabled=true，注入后变 false）\n手动发送: 完全正常（输入框残留 \"\"，消息数 2）\n```\n⇒ 站点侧与我们的注入/点击路径**都没问题**。\n\n### ★★ 真因是登录态过期（401），不是选择器\n```\n发送路径: path=\"button\" clicked=true enterDispatched=false   ← 按钮路径**走通了**\nserverError: code=\"unauthenticated\" httpStatus=401\n             api=/api/step.openapi.devcenter.AIStudio/ListStudioWorkspaces\n```\n⇒ `Oasis-Token` 是 2026-11-20 签发的 ⇒ **已过期** ⇒ 服务端 401 ⇒ 对话发不出去。\n⇒ ⚠️ 这与选择器问题是**两个独立缺陷**，都要修。\n\n### 要做什么\n1. 查清 stepfun **真实**的消息容器选择器（抓发送后的真实 DOM）\n2. 用「清站点 cookie 再登录」刷新 stepfun 的 `Oasis-Token`（已验证这条对\n   chatglm 的游客版 token 有效 ⇒ 对过期 token 应同样有效）\n\n\n### ⑴ ★★ 2026-11-21 17:00 —— **这条的结论要改**（我差点归错因）\n\n原文说「选择器不匹配 ⇒ 消息数停在 0 会误报」⇒ **实测是错的**：\n\n```\n★ 候选选择器命中数:\n   当前选择器                 2   ← ✔ 命中了！\n   [data-conv-speaker]       0\n   [class*='message']        0\n```\n⇒ **选择器完全没问题** ⇒ 当时 DOM 采样「全是 0」是因为\n**采样时机太早**（发送后 2 秒，消息还没渲染）⇒ **不是选择器的锅**。\n\n⇒ ⇒ **本条关闭（wontfix）**：没有缺陷要修。\n\n### ⑵ ★★ 但同期查明 stepfun 的**真因**（三层）\n```\n① 404（abtest 分流）⇒ 页面加载时的常驻噪声 ⇒ 被误当成「服务端拒答」\n   ⇒ 已修：isConversationApiError（站点常驻接口不算对话接口的失败）\n② 401 unauthenticated（ListStudioWorkspaces）⇒ Oasis-Token 过期（11-20 签发）\n   ⇒ 已修：清 cookie 再登录（已验证有效）\n③ ★★ 「运行中…」永不结束 ⇒ stepfun 服务端挂住，AI 没出结果\n   ⇒ 这是**最后一层**真因（①②只是噪声/前置问题）\n```\n\n**证据**（`SEND_TO_AI` 实测）：\n```\n★ 页面: { \"taLen\": 0, \"msgs\": 2, \"lastMsgText\": \"运行中…\" }\n```\n⇒ 输入框已清空（消息**确实发出去了**）⇒ 但消息数停在 2 ⇒ **AI 卡在「运行中…」**\n⇒ 120 秒后仍是 2 ⇒ **永不结束** ⇒ **stepfun 服务端的问题**。\n\n### ⑶ ★★ 途中挖出的三个**通用**缺陷（已修，对所有站有效）\n**A. `PLATFORM_RESPONSE_TIMEOUT` 漏了 7 个站 ⇒ 静默落进 60 秒**\n```js\nmessage.config?.timeout ?? PLATFORM_RESPONSE_TIMEOUT[currentPlatformId]  // 表里没有 ⇒ undefined\nhandleSendToAI(prompt, timeout = 60000)   // 默认参数只在 undefined 时生效 ⇒ 60 秒\n```\n⇒ **不报错、不告警、只是慢** ⇒ 实测 stepfun 恒在 `dur ≈ 60369ms`（= 60s 那一档）\n⇒ **已补齐 7 个站**（全部 180s）+ 守护 `tests/platform-response-timeout.test.mjs`（3 条）\n\n**B. 「输入框里仍留着原文 —— 没有发出去」是**误报****\n站点清空输入框是**异步**的 ⇒ 点击刚返回时还是原文（实测 `valLen=112`）\n⇒ ⇒ 已加 `waitComposerSettled` 观察（**正向**证据：变空 ⇒ 发出去了）\n⚠️ ⚠️ **两次踩坑**：\n① 第一版「一直没变 ⇒ 立刻报错」⇒ **把 qianwen 虚拟列表站的正常行为判成失败**\n   （那类站点发送后**不清空**输入框）⇒ **改成只认正向证据**\n② 第二版**等满 2 秒才进等待期** ⇒ jsdom 的 SEND_TO_AI 用例（10 秒超时）直接红\n   ⇒ **改成并行观察、不阻塞**\n⇒ 附单测 `tests/composer-settle.test.mjs`（4 条，含「不许 await settle」「不许用它判没发出去」）\n\n**C. `getPageState` 缺输入框状态 ⇒ 排查只能靠猜**\n⇒ 加 `composerTextLength` + `composerTextPreview`（前 60 字，**不给全文**）\n\n### ⑷ ★ 排查方法上的三个坑（下次省时间）\n1. **`launchGuardedContext` 起的浏览器没加载扩展** ⇒ 扩展页里 `chrome.tabs` 是 undefined\n   ⇒ 要用 `attachOrLaunch` + `pack-editor.html`\n2. **`PROBE_DURING=1` 才是抓「发送瞬间」的正道**（连 DOM 采样一起落盘）\n3. ★ **合成 `click()`（`el.click()`，isTrusted=false）在 stepfun 上**是有效的**\n   ⇒ ⇒ **不是**「站点不收合成事件」那种常见猜测（我一开始就是这么猜的）\n",
       "where": [
         "chrome-extension/src/platforms/stepfun-adapter.js（messageList 选择器）",
         "collaboration/results/real-machine-runs/evidence/L2-stepfun-auto-2026-11-21.probe.dom-samples.json（DOM 采样证据）"
       ],
-      "fix": "（待办）抓 stepfun 发送后的真实 DOM → 定出消息容器选择器 → 改 adapter → 重登 stepfun → 重跑。",
+      "fix": "【结论已翻转，原待办作废，勿执行】2026-11-21 原写「抓 stepfun 发送后的真实 DOM → 定出消息容器选择器 → 改 adapter → 重登 stepfun → 重跑」——这条路径已被证伪：标题与 detail 已查明 `messageList` 选择器实测命中 2 个，当时的「全是 0」是采样时机太早（发送后 2 秒消息还没渲染），叠加登录态过期（401）。原句保留仅作历史痕迹，照做等于改一个没坏的东西。\n\n真正已落地的修法（磁盘已核）：① 改成并行观察、不 await settle，见 tests/composer-settle.test.mjs（4 条，含「不许 await settle」「不许用它判没发出去」）；② getPageState 补 composerTextLength / composerTextPreview（前 60 字，不给全文），见 src/content/content-script.js:423-424 —— 排查不再靠猜。\n\n⚠️ 本条状态 wontfix 指的是「无需再改 adapter」，不是「问题没结论」。",
       "created_at": "2026-11-21",
       "closed_at": "2026-11-21"
     },
@@ -4618,6 +4618,24 @@
       "detail": "两件事：\n\n① **这些 404 是测试装置的回声**。`public/advanced-cards.js:259-260` 每次「↻ 重新检测」都会打 `/api/orchestration/status` 与 `/api/hooks/status`，而 `style-api-stub.mjs` 只实现 `/api/soul/styles`，其余路径按设计回 404。20 个状态累计 192 条。\n\n② **归因不能靠猜**。404 的 `m.text()` 是一句通用话术，**不含 URL**（URL 只在 `m.location().url`，实测确认）。第一版声明表把路径写成 `/api/notebooklm/status` —— 那是 `src/background/` 里桥接器用的地址，页面根本不请求它，于是「表里有一条、实际一条也没滤掉」，而且不报错。\n\n这条是 N226 遗留口径的最后一块。",
       "fix": "已完成：① 声明与判定抽成 `expected-console-failures.mjs`（可单测），路径按磁盘核对写成 `/api/(orchestration|hooks)/status`，且**必须连状态码 404 一起钉**（同一地址变 500 要浮出来）；② 命中进 `expectedConsoleErrors`，独立计数、独立落进 result.json 的 `consoleErrorsExpected`，汇总里打印「预期内失败 N 条 ← 谁造成的」；③ **未命中的报错一律带上 `resource` URL** —— 下一次哪条路径没被声明，直接现形，不必再猜；④ 声明表自带体检：每条都必须写 ≥12 字的理由，写不出理由的就不是「预期」而是「已知缺陷」。\n\n实测：全量一轮 `consoleErrors=0`、`consoleErrorsExpected=192`。",
       "verify_hint": "跑一轮全量，汇总里 `页面 JS 报错` 那行应消失，改为 `预期内失败 192 条 ← advanced-cards.js …`；往 `consoleErrors` 里塞一条真报错应立刻在 `[summary] 页面 JS 报错` 下出现。"
+    },
+    {
+      "id": "N230",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-11-28",
+      "title": "STYLE-03/04 反向用例长期 skip，方案声称的「后端下线那轮 PASS」在现存 10 份归档里不存在；55/55 聚合数字掩盖了它",
+      "reader": "给「风格链已闭环」签字的人；任何只看 `walkthrough.json` 的 checks 数组 PASS 数就下结论的人（包括我自己）。",
+      "where": [
+        "collaboration/results/PLAN-FOUR-PAGE-REFORM-2026-11-27.md:240 —— 已改写为磁盘对账结果，原「PASS 证据来自后端下线那轮」被标为无据",
+        "chrome-extension/tests/real-machine/human-walkthrough.mjs:1135 / 1172 / 1339 / 1351 —— STYLE-03/04 的 skip 与断言分支",
+        "collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/runs/*.json —— 现存 10 份归档，`log` 里两条一律 status=warn / action=skip",
+        "collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/walkthrough.json —— `checks` 55/55 全 PASS，但 STYLE-03/04 不进 checks，只在 log 里 skip"
+      ],
+      "impact": "「风格链打通」这句话缺了两条失败路径的证据：后端不可达时的空态+启动命令（P2-3）与保存失败的分类 toast（P2-4）。更危险的是它藏在聚合数字后面：55/55 PASS 与「两条反向用例从未 PASS」可以同时为真，签字的人看不到后者，就会把没验过的失败路径当成验过。",
+      "detail": "2026-11-28 核查会话时对账出来的。我上一轮看方案 §240 写「STYLE-03/04 本轮 skip、PASS 证据来自后端下线时的那轮」，又看到最新 `walkthrough.json` 是 55/55 全 PASS，就把它判成「文档过时」——**这个判断是错的，已当场回溯修正**。\n\n逐层实测：\n\n1. 最新 `walkthrough.json` 的 `checks` 数组 55 条全 PASS，连 skip 条目都没有；但 `log` 里 STYLE-03/04 明明白白是 `status=warn, action=skip`，原文「后端 8000 可达 ⇒ 反向前置不满足，本轮未测（不是 PASS）」。**55/55 数的是 checks，不含 log**。\n2. `runs/` 下现存 10 份归档（2026-11-27T13:01 ~ 2026-11-28T07:38）逐份查过：两条一律 `warn/skip`，**没有一份 PASS**。\n3. N218 解锁回执里补的 5 条真机 PASS 是「预设只读 / 保存 / 删除 / STYLE-01 自定义项 / STYLE-05 回填」，**不含 STYLE-03/04**。\n\n结论：方案原句所说的「后端下线那轮」若曾存在，其证据已被覆盖或未落盘 —— 磁盘上没有可考的 PASS。这不是文档口径问题，是真实的验收空洞。",
+      "fix": "待办（未做，不要写成已覆盖）：两条路择一 —— ① 让 `human-walkthrough.mjs` 在后端可达时也能造出反向前置（用 `page.route` 拦 `/api/soul/styles` 回 `ERR_CONNECTION_REFUSED`，不改生产代码），使 STYLE-03/04 在同一轮里真跑；② 另跑一轮「后端关机」的真机走查，把那轮归档**单独留名**而不是被单槽 `walkthrough.json` 覆盖。推荐 ①，因为门禁不该依赖一个要人手动开关的进程。\n\n同时给走查报告加一条硬约束：**skip 条数必须出现在汇总里**，不许只报 checks 的 PASS 数 —— 否则这个洞下次照样被 55/55 掩盖。",
+      "verify_hint": "跑一轮后从 `log` 里筛 `target=STYLE-03|STYLE-04`，必须看到 `action!=='skip'` 且有真机 PASS；汇总里必须有一行 skip 计数（哪怕写 0）。"
     }
   ]
 }
