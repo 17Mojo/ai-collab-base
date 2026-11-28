@@ -49,7 +49,8 @@
 
 ## 4. 证据处置
 
-- 走查与 interaction 产生的 PNG 共 34 张全部还原：尺寸相同、字节差数十到数百字节，属渲染噪声，不是交付物。
+- 走查与 interaction 产生的 **30 张 tracked PNG 全部还原**。逐张比对：26 张字节差 ≤ 2KB；另 4 张差 2–25KB，抽看确认是滚动位置与视口宽度不同（425px vs 457px），UI 内容一致，仍是渲染噪声，不是交付物。
+- N230 新增的 1 张 untracked 负向截图 `11b-style-editor-save-fail.png` 按既有纪律未提交，也未还原。
 - `walkthrough.json` 更新到 `df0723d` 的结论，提交。
 - `runs/` 下的历史轮次归档留未跟踪（与既有口径一致：只提交结论 JSON，不提交每轮快照）。
 - `token-watch-offline.jsonl` 由后台持续写入，不是本轮产物，不提交。
