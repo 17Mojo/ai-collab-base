@@ -173,14 +173,13 @@ test("平台 id 与 hostname 都不得重复", () => {
 });
 
 test("getPlatform() 能按 id 查到平台，查不到返回 undefined", () => {
-  assert.equal(getPlatform("gemini")?.id, "gemini");
+  assert.equal(getPlatform("duck")?.id, "duck");
   assert.equal(getPlatform("no-such-platform"), undefined);
 });
 
-test("登记表覆盖 11 个平台（2026-11-18 起新增 stepfun）", () => {
+test("登记表覆盖 11 个平台（2026-11-28 起 duck.ai 替换 Gemini）", () => {
   // 平台数量变化时这条会提醒同步文档与矩阵基线，而不是静默漂移。
-  // 2026-11-18：用户裁定千问有反自动化机制，活跃真机白名单改用 stepfun；
-  // 千问 adapter 仍留在生产层，注册表因此从 10 → 11。
+  // 2026-11-28：用户要求新增 duck.ai 源、删除 Gemini 源；删一加一，注册表仍 11。
   assert.equal(PLATFORMS.length, 11);
 });
 

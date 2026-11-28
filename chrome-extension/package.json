@@ -30,7 +30,8 @@
     "audit:interaction": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs",
     "audit:interaction:inventory": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs --inventory",
     "audit:interaction:gate": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs --gate",
-    "audit:interaction:baseline": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs --update-baseline"
+    "audit:interaction:baseline": "node build.js && node tests/real-machine/walkthrough-interaction-full.mjs --update-baseline",
+    "audit:platform-source-swap": "node build.js && node tests/real-machine/platform-source-swap-probe.mjs"
   },
   "devDependencies": {
     "@playwright/cli": "^0.1.8",

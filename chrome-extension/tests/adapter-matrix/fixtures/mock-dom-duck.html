@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Duck.ai</title>
+</head>
+<!--
+  本 fixture 按 2026-11-28 duck.ai 真机只读 DOM 探测结果手写，
+  与生产 adapter 的已取证选择器一一对应：
+    1. textarea[name="user-prompt"][data-testid="duckai-chat-input"] 输入框
+    2. button[type="submit"][aria-label="Ask"] 发送按钮（空输入 disabled）
+    3. [data-testid="user-message"] 用户消息容器
+  ⚠️ AI 回复容器未取证：真机两次提交都返回站点 84f2 unavailable，
+  没有真实回复落地。因此本 fixture 不放「已命中的回复消息」，
+  也不声明 data-expect-send-button 之外的东西（发送按钮是已取证的）。
+  站点恢复后需补真机 HTML 快照再扩这份 fixture。
+-->
+<body>
+  <main data-testid="duckai-main">
+    <section data-testid="ChatsList">
+      <div data-testid="user-message" data-role="message"><p>hello</p></div>
+      <!-- 回复消息刻意缺席且不加 data-role：84f2 期间无法取证。
+           矩阵只验证已取证的用户消息这一条，不假装存在回复消息。 -->
+    </section>
+    <form>
+      <textarea
+        name="user-prompt"
+        placeholder="Ask anything privately"
+        aria-label="Ask anything privately"
+        data-testid="duckai-chat-input"
+        data-role="chat-input"
+      ></textarea>
+      <button
+        type="submit"
+        aria-label="Ask"
+        disabled
+        data-role="send-button"
+      >Ask</button>
+      <button type="button" aria-label="Stop generating" hidden></button>
+    </form>
+  </main>
+</body>
+</html>

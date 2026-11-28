@@ -1,0 +1,29 @@
+{
+  "capturedAt": "2026-11-28T13:30:00.000Z",
+  "platform": "duck",
+  "name": "Duck.ai",
+  "url": "https://duck.ai/",
+  "locale": "en-US",
+  "httpStatus": 200,
+  "sanitized": true,
+  "composerAppeared": true,
+  "outcome": "capture_failed",
+  "reason": "站点两次真实提交均返回 Duck.ai is temporarily unavailable（匿名码 84f2），AI 回复未落地：输入框/发送/停止/用户消息已只读取证，但回复容器无法取证。不提供 HTML 快照，不声称回复路径可用；待站点恢复补采。",
+  "composerFound": true,
+  "sendButtonFound": true,
+  "messageCount": 1,
+  "messageListSelectors": [
+    {
+      "selector": "[data-testid=\"user-message\"]",
+      "matched": true,
+      "count": 1,
+      "samples": ["user-prompt submitted"]
+    },
+    {
+      "selector": "[data-testid*=\"assistant-message\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    }
+  ]
+}

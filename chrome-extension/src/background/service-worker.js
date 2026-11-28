@@ -12,7 +12,7 @@
 import PlatformAdapter from "../platforms/adapter.js";
 import ClaudeAdapter from "../platforms/claude-adapter.js";
 import ChatGPTAdapter from "../platforms/chatgpt-adapter.js";
-import GeminiAdapter from "../platforms/gemini-adapter.js";
+import DuckAdapter from "../platforms/duck-adapter.js";
 import QianwenAdapter from "../platforms/qianwen-adapter.js";
 import ChatGLMAdapter from "../platforms/chatglm-adapter.js";
 import KimiAdapter from "../platforms/kimi-adapter.js";
@@ -50,7 +50,7 @@ const adapters = {
   "claude.ai": new ClaudeAdapter(),
   "chat.openai.com": new ChatGPTAdapter(),
   "chatgpt.com": new ChatGPTAdapter(),
-  "gemini.google.com": new GeminiAdapter(),
+  "duck.ai": new DuckAdapter(),
   "qianwen.aliyun.com": new QianwenAdapter(),
   "tongyi.aliyun.com": new QianwenAdapter(),
   "qianwen.com": new QianwenAdapter(),

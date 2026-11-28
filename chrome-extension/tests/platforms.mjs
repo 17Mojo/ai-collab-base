@@ -50,12 +50,14 @@ export const PLATFORMS = [
     fixture: "claude",
   },
   {
-    id: "gemini",
-    name: "Gemini",
-    hostnames: ["gemini.google.com"],
-    url: "https://gemini.google.com/",
-    module: "gemini-adapter.js",
-    fixture: "gemini",
+    // 2026-11-28：按用户要求以 duck.ai 替换 Gemini（删一加一，总数仍 11）。
+    // 回复容器未真机取证（站点返回 84f2 unavailable），见 duck-adapter.js 文件头。
+    id: "duck",
+    name: "Duck.ai",
+    hostnames: ["duck.ai"],
+    url: "https://duck.ai/",
+    module: "duck-adapter.js",
+    fixture: "duck",
   },
   {
     id: "deepseek",

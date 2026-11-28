@@ -1,5 +1,5 @@
 {
- "at": "2026-11-28T12:21:27.845Z",
+ "at": "2026-11-28T14:57:24.756Z",
  "states": 20,
  "totalElements": 388,
  "uniqueSelectors": 131,
@@ -2882,14 +2882,14 @@
     }
    },
    {
-    "sel": "#platform-gemini",
+    "sel": "#platform-duck",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
-    "id": "platform-gemini",
-    "testid": "platform-gemini",
-    "label": "Gemini",
+    "id": "platform-duck",
+    "testid": "platform-duck",
+    "label": "Duck.ai",
     "text": "",
     "disabled": false,
     "checked": true,
@@ -2897,7 +2897,7 @@
     "rect": {
      "x": 19,
      "y": 212,
-     "w": 45,
+     "w": 48,
      "h": 21
     }
    },
@@ -3364,14 +3364,14 @@
     }
    },
    {
-    "sel": "#platform-gemini",
+    "sel": "#platform-duck",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
-    "id": "platform-gemini",
-    "testid": "platform-gemini",
-    "label": "Gemini",
+    "id": "platform-duck",
+    "testid": "platform-duck",
+    "label": "Duck.ai",
     "text": "",
     "disabled": false,
     "checked": true,
@@ -3379,7 +3379,7 @@
     "rect": {
      "x": 19,
      "y": -693,
-     "w": 45,
+     "w": 48,
      "h": 21
     }
    },
@@ -3866,14 +3866,14 @@
     }
    },
    {
-    "sel": "#platform-gemini",
+    "sel": "#platform-duck",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
-    "id": "platform-gemini",
-    "testid": "platform-gemini",
-    "label": "Gemini",
+    "id": "platform-duck",
+    "testid": "platform-duck",
+    "label": "Duck.ai",
     "text": "",
     "disabled": false,
     "checked": true,
@@ -3881,7 +3881,7 @@
     "rect": {
      "x": 19,
      "y": -834,
-     "w": 45,
+     "w": 48,
      "h": 21
     }
    },

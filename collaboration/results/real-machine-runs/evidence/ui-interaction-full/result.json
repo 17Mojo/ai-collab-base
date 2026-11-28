@@ -1,10 +1,10 @@
 {
- "at": "2026-11-28T12:21:27.848Z",
+ "at": "2026-11-28T14:57:24.758Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "dc7d98ffe58b3665",
+  "digest": "7185b297f5863954",
   "files": 55,
-  "at": "2026-11-28T12:21:27.866Z"
+  "at": "2026-11-28T14:57:24.773Z"
  },
  "totalElements": 388,
  "uniqueSelectors": 131,
@@ -998,7 +998,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-27T16:19:55.346Z",
+  "baseline_at": "2026-11-28T14:41:35.439Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -2265,7 +2265,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261128-2011.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261128-2247.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2327,7 +2327,7 @@
   {
    "page": "settings",
    "state": "settings/初始",
-   "el": "platform-gemini",
+   "el": "platform-duck",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
    "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
@@ -2472,7 +2472,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-2012.json",
+   "action": "触发下载 pack-history-2runs-20261128-2248.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2561,7 +2561,7 @@
   {
    "page": "settings",
    "state": "settings/清空历史已武装",
-   "el": "platform-gemini",
+   "el": "platform-duck",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
    "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
@@ -2706,7 +2706,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-2013.json",
+   "action": "触发下载 pack-history-2runs-20261128-2249.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2804,7 +2804,7 @@
   {
    "page": "settings",
    "state": "settings/去重已武装",
-   "el": "platform-gemini",
+   "el": "platform-duck",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
    "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
@@ -2949,7 +2949,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-2014.json",
+   "action": "触发下载 pack-history-2runs-20261128-2250.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

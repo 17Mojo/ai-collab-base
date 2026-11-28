@@ -65,16 +65,16 @@ test("当前冻结平台默认被硬闸门拒绝（stepfun / kimi / longcat 暂�
   //   实测（副本上只改 3 个常量）：`变异存活 1 条——守护有洞`，
   //   存活的那条正是「冻结平台不再被硬闸门拒绝（默认放行）」。
   //
-  // ⇒ 补一条**不依赖名单**的断言：点名一个**永远冻结**的站（gemini 不是活跃站）。
+  // ⇒ 补一条**不依赖名单**的断言：点名一个**永远冻结**的站（stepfun 不是活跃站；2026-11-28 原样例 gemini 已下线）。
   assert.throws(
-    () => assertPlatformAllowed("gemini"),
+    () => assertPlatformAllowed("stepfun"),
     /已冻结/,
-    "gemini 不在活跃名单里 ⇒ 硬闸门必须拒它（这条不依赖冻结名单，名单空了也照样守）",
+    "stepfun 不在活跃名单里 ⇒ 硬闸门必须拒它（这条不依赖冻结名单，名单空了也照样守）",
   );
 });
 
 test("不认识的平台 id 也一律视为冻结，不搞默认放行", () => {
-  assert.throws(() => assertPlatformAllowed("gemini"), /已冻结/);
+  assert.throws(() => assertPlatformAllowed("stepfun"), /已冻结/);
   assert.throws(() => assertPlatformAllowed("some-new-site"), /已冻结/);
 });
 

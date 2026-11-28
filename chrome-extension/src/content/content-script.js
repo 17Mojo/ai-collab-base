@@ -32,7 +32,7 @@ import {
 
 import { SELECTORS as CLAUDE_SELECTORS } from "../platforms/claude-adapter.js";
 import { SELECTORS as CHATGPT_SELECTORS } from "../platforms/chatgpt-adapter.js";
-import { SELECTORS as GEMINI_SELECTORS } from "../platforms/gemini-adapter.js";
+import { SELECTORS as DUCK_SELECTORS } from "../platforms/duck-adapter.js";
 import { SELECTORS as QIANWEN_SELECTORS } from "../platforms/qianwen-adapter.js";
 import { SELECTORS as CHATGLM_SELECTORS } from "../platforms/chatglm-adapter.js";
 import { SELECTORS as KIMI_SELECTORS } from "../platforms/kimi-adapter.js";
@@ -93,7 +93,7 @@ const PLATFORM_CONFIGS = {
   "claude.ai": CLAUDE_SELECTORS,
   "chat.openai.com": CHATGPT_SELECTORS,
   "chatgpt.com": CHATGPT_SELECTORS,
-  "gemini.google.com": GEMINI_SELECTORS,
+  "duck.ai": DUCK_SELECTORS,
   "qianwen.com": QIANWEN_SELECTORS,
   "qianwen.aliyun.com": QIANWEN_SELECTORS,
   "tongyi.aliyun.com": QIANWEN_SELECTORS,
@@ -179,7 +179,7 @@ const PLATFORM_RESPONSE_TIMEOUT = {
   "chat.openai.com": 180000,
   "chatgpt.com": 180000,
   "claude.ai": 180000,
-  "gemini.google.com": 180000,
+  "duck.ai": 180000,
   "kimi.com": 180000,
   "kimi.moonshot.cn": 180000,
   "qianwen.com": 180000,

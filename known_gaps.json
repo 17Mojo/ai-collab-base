@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-11-28T21:55:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4637,6 +4637,23 @@
       "fix": "【已完成 2026-11-28】走 N230 推荐路径 ①：**不再拿 `backend.reachable` 门控**，改用 `page.route` 在**独立页面**造真反向前置（与 STATUS-03 同源手法），不停用户的后端、不往页面里塞 mock：\n\n① STYLE-03：独立页拦 GET `/api/soul/styles` ⇒ abort ⇒ 生产代码 `renderBackendDown('unreachable')` ⇒ 断言空态标题 + `uvicorn` 启动命令 + 复制/重试按钮；\n② STYLE-04：另一个独立页只拦 POST ⇒ 保存失败 ⇒ 断言 toast 带 `保存失败（未启动）` 分类前缀、非裸 `Failed to fetch`；\n③ 用独立页面是为了不污染主 `style` 页（后面还要保存 + STYLE-05 回填）；\n④ `summary` 新增 `skips.total` / `skips.targets`，并在 SUMMARY 后单独打印一行 `[skip] N 条` —— 哪怕是 0 也写出来，不许再被 checks 的 PASS 数掩盖。\n\n实测：走查 **57/57 PASS**（原 55，+2 正是这两条）、106 步、`skips.total=0`、`request_failures=0`、4 条故意失败已归入 `intentional_request_failures`。变异验证：把 STYLE-03 的 `route.abort()` 换成 `route.continue()` ⇒ rc=1 且该条当场 FAIL（count=0 kind=null），证明判据真的在测、不是把 skip 改个名字。",
       "verify_hint": "跑 `node tests/real-machine/human-walkthrough.mjs`：SUMMARY 必须出现 `[skip] 0 条`，checks 从 55 变 57，且从 `log` 筛 `target=STYLE-03|STYLE-04` 应看到 assert 记录、不再有 skip。",
       "closed_at": "2026-11-28"
+    },
+    {
+      "id": "N231",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-28",
+      "title": "duck.ai 回复容器未真机取证（站点返回 84f2 unavailable），新增源的「取回回复」能力待验",
+      "reader": "给「duck.ai 源已可用」签字的人；把保守选择器当成真机事实的人（包括我自己）。",
+      "where": [
+        "chrome-extension/src/platforms/duck-adapter.js —— SELECTORS.messageList/messageContent 的回复侧是保守候选，非真机取证",
+        "chrome-extension/tests/real-machine/fixtures/real/duck.json —— outcome=capture_failed，reason 写明 84f2",
+        "collaboration/results/PLAN-DUCK-AI-ADD-GEMINI-REMOVE-2026-11-28.md —— 真机取证事实表与未取证项"
+      ],
+      "detail": "2026-11-28 真机只读取证拿到 duck.ai 的输入框/发送/停止/用户消息选择器；两次真实提交均返回站点错误 Duck.ai is temporarily unavailable（匿名码 84f2），AI 回复未落地，因此 replyPathVerified=false。输入框/发送按钮是已取证的真选择器，但 messageList/messageContent 里的回复侧（assistant-message / ai-message）是保守猜测，站点恢复后必须补一次真机回复取证再收紧，不得把猜测升级成「已验证」。",
+      "fix": "站点恢复可用后：真机发一条短消息，抓回复容器的稳定选择器（优先 data-testid/语义标签，不用构建哈希 class），更新 duck-adapter.js 的 SELECTORS、mock-dom-duck.html、fixtures/real/duck.json（改 captured + 补 HTML 快照），把 replyPathVerified 置 true，并跑平台对账 + 真人 UI 验收。",
+      "verification": "真机回复取证 + 修改后的 platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人走查确认回复能取回。",
+      "note": "用户 2026-11-28 裁定「先接入骨架、回复容器标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。"
     }
   ]
 }

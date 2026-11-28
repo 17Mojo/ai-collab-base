@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>adapter-utils 工具守护 fixture</title>
+</head>
+<!--
+  这个文件只服务 adapter-test-runner.testUtilGuards() 的三条工具层守护，
+  不是任何平台的站点 fixture（不对应 PLATFORMS 里的任何一项）。
+
+  唯一的用途：body 上常驻 enable-lm-loading-animation class —— 复现
+  「宽松的 [class*="loading"] 会命中 <body> 根节点」这条历史缺陷。
+  原先复用 Gemini 的真机快照来提供这个 class；2026-11-28 Gemini 源被删除，
+  改为这份专门的内联形状，守护语义不变。
+
+  不要给它加 data-role 标记，也不要让 PLATFORMS 引用它。
+-->
+<body class="enable-lm-loading-animation">
+  <main>
+    <div class="loading-content-spinner-container" style="display:none"></div>
+    <textarea data-role="chat-input"></textarea>
+  </main>
+</body>
+</html>

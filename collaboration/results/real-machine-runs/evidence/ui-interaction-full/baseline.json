@@ -1,5 +1,5 @@
 {
- "at": "2026-11-27T16:19:55.346Z",
+ "at": "2026-11-28T14:41:35.439Z",
  "pageArg": null,
  "items": [
   {
@@ -719,7 +719,7 @@
   },
   {
    "state": "settings/初始",
-   "el": "platform-gemini",
+   "el": "platform-duck",
    "verdict": "ok"
   },
   {
@@ -839,7 +839,7 @@
   },
   {
    "state": "settings/清空历史已武装",
-   "el": "platform-gemini",
+   "el": "platform-duck",
    "verdict": "ok"
   },
   {
@@ -964,7 +964,7 @@
   },
   {
    "state": "settings/去重已武装",
-   "el": "platform-gemini",
+   "el": "platform-duck",
    "verdict": "ok"
   },
   {
@@ -1944,10 +1944,10 @@
   }
  ],
  "meta": {
-  "at": "2026-11-27T16:19:55.346Z",
+  "at": "2026-11-28T14:41:35.439Z",
   "by": "AI-Collab Auditor",
-  "reason": "popup/settings/packEditor 新增「兼容目标 + 复制命令」控件（compatTarget / copyCompatCmdBtn 等 57 项，全 ok），packEditor 的位序选择器整体右移（div:nth-child(5)→(7)），24 条旧选择器因此显示「消失」；已逐条核对结构尾部一致，非控件删除。变差 0、新增非 ok 0。",
-  "git_head": "612937e",
+  "reason": "用户要求新增 Duck.ai 源并删除 Gemini 源：settings 三态各消失 1 条 platform-gemini、新增 1 条 platform-duck（均 ok）。逐条判读确认是平台开关替换，非控件丢失或漏渲染；变差 0、变好 0、新增非 ok 0。本次收编只同步该预期结构变化。",
+  "git_head": "e0f9b0b",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -2061,6 +2061,42 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-11-28T14:41:35.439Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "e0f9b0b",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/有产出",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "用户要求新增 Duck.ai 源并删除 Gemini 源：settings 三态各消失 1 条 platform-gemini、新增 1 条 platform-duck（均 ok）。逐条判读确认是平台开关替换，非控件丢失或漏渲染；变差 0、变好 0、新增非 ok 0。本次收编只同步该预期结构变化。",
+    "diff": {
+     "added": 3,
+     "gone": 3,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 22
+   },
    {
     "at": "2026-11-27T16:19:55.346Z",
     "by": "AI-Collab Auditor",

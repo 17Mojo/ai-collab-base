@@ -5,8 +5,9 @@
  *
  * 历史版本在 runner 里手抄了一份 SELECTORS 表、并自实现了一套查找逻辑，
  * 那份副本与生产代码没有任何联动——生产选择器漂移了矩阵照样全绿。
- * 真机实测已经证明过这一点：Gemini 的发送按钮选择器在真实站点
- * （zh-CN / en-US 两种语言）一个都命中不了，而矩阵长期 120/120 全绿。
+ * 真机实测已经证明过这一点：历史上 Gemini 的发送按钮选择器在真实站点
+ * （zh-CN / en-US 两种语言）一个都命中不了，而矩阵长期 120/120 全绿
+ * （该站 2026-11-28 已按用户要求下线，此处保留历史归因）。
  *
  * 现在矩阵只做三件事：
  *   1. 把 fixture 装进 jsdom 并接好全局；
@@ -18,7 +19,7 @@
  *
  * 用法：
  *   node tests/adapter-matrix/adapter-test-runner.js
- *   node tests/adapter-matrix/adapter-test-runner.js --platform=gemini
+ *   node tests/adapter-matrix/adapter-test-runner.js --platform=duck
  *   node tests/adapter-matrix/adapter-test-runner.js --list
  */
 
@@ -380,9 +381,10 @@ function buildCases(spec, mod) {
  * 平台级用例只经由 adapter 的公开方法间接触发这两条规则，**覆盖不到**
  * 「查找不到时的回退行为」这类分支——而那正是历史缺陷所在：
  *   - findElements 全不匹配时回退到「页面全部 div」（注释却写着 empty NodeList）；
- *   - findElement 会把 <body> 当作合法命中（Gemini 的 body class 常驻
+ *   - findElement 会把 <body> 当作合法命中（body class 常驻
  *     enable-lm-loading-animation，宽松的 [class*="loading"] 必然命中它）。
- * 用例用 Gemini 真实快照（body class 与真机一致）来复现这两条路径。
+ * 用例用专门的 mock-dom-util-guard.html 复现这两条路径（2026-11-28：
+ * 原先复用 Gemini 真机快照，Gemini 源删除后改为专用 fixture，守护语义不变）。
  *
  * @returns {Promise<Array>} 用例结果
  */
@@ -394,7 +396,7 @@ async function testUtilGuards() {
 
   cases.push(
     runTest("findElement() 不会把 <body> 当作匹配结果", () => {
-      loadFixture("gemini", "gemini.google.com");
+      loadFixture("util-guard", "example.com");
       const el = utils.findElement(['[class*="loading"]']);
       if (!el) return true;
       if (el.tagName === "BODY" || el.tagName === "HTML") {
@@ -405,7 +407,7 @@ async function testUtilGuards() {
 
   cases.push(
     runTest("findElements() 不会把 <body> 计入结果", () => {
-      loadFixture("gemini", "gemini.google.com");
+      loadFixture("util-guard", "example.com");
       for (const el of Array.from(utils.findElements(['[class*="loading"]']))) {
         if (el.tagName === "BODY" || el.tagName === "HTML") {
           throw new Error(`findElements() 把页面根节点 <${el.tagName.toLowerCase()}> 计入了结果`);
@@ -416,7 +418,7 @@ async function testUtilGuards() {
 
   cases.push(
     runTest("findElements() 全不匹配时返回空集合（不回退到页面全部 div）", () => {
-      loadFixture("gemini", "gemini.google.com");
+      loadFixture("util-guard", "example.com");
       const els = Array.from(utils.findElements(['[data-role="no-such-element-here"]']));
       if (els.length !== 0) {
         throw new Error(`期望空集合，实际返回 ${els.length} 个元素（历史缺陷：回退到全部 div）`);

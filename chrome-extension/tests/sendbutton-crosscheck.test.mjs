@@ -19,7 +19,7 @@
  *   3. 事实地图：当前 11 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「已显式声明」——
  *      这条一变就必须有人来解释；
  *   4. 接线：runner 真的调了两个判据、真读了真机快照、真有 STRICT 开关、声明真从 body 读；
- *   5. 行为：仍有假 button 的站（gemini）默认 SKIP / 严格 FAIL；
+ *   5. 行为：仍有假 button 的站（chatglm；原为 gemini，2026-11-28 该源下线）默认 SKIP / 严格 FAIL；
  *      声明站（deepseek）两种模式都 PASS。
  *
  * 变异锚共 6 条，见 tests/real-machine/mutation-check.mjs 的「send-button 对账…」与「声明判据…」两组。
@@ -225,17 +225,17 @@ test("当前 11 站的事实地图：deepseek 显式声明、yuanbao 已对账�
   );
   assert.deepEqual(
     byStatus("unusable"),
-    ["chatgpt", "claude"],
-    "这两家快照是登录墙，sendButtonFound=false 不能当证据",
+    ["chatgpt", "claude", "duck"],
+    "chatgpt/claude 是登录墙；duck 是站点 84f2 不可用（回复容器未取证）——两者的 false 都不能当「没有发送按钮」的证据",
   );
   assert.deepEqual(
     byStatus("contradiction"),
-    ["chatglm", "gemini", "kimi", "longcat", "yiyan"],
-    "这 5 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
+    ["chatglm", "kimi", "longcat", "yiyan"],
+    "这 4 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
       "如果这里变了：要么真机补采了快照、要么 fixture 被按真机重写了——" +
       "两种情况都要同步更新本断言并在台账里写清依据，别直接删。" +
       "（yuanbao 已于 2026-11-19 走完这条路，见 N68；剩下 4 个活跃站里" +
-      "chatglm/kimi/yiyan 有同样的病，gemini/longcat 不在这轮范围内。）",
+      "chatglm/kimi/yiyan/longcat 有同样的病。）",
   );
   assert.deepEqual(byStatus("fail"), [], "不该有「真机有、mock 没有」的站");
 
@@ -332,10 +332,10 @@ const runMatrix = (platform, env = {}) => {
   return { exitCode, out };
 };
 
-test("默认模式：仍有假 button 的站（gemini）判 SKIP 且带原因，退出码 0", () => {
-  // 换成 gemini 而不是 deepseek：A2 之后 deepseek 已经没有假 button 了，
+test("默认模式：仍有假 button 的站（chatglm）判 SKIP 且带原因，退出码 0", () => {
+  // 换成 chatglm 而不是 deepseek：A2 之后 deepseek 已经没有假 button 了，
   // 它不再是这条行为的载体——拿它当载体等于测了个空。
-  const { exitCode, out } = runMatrix("gemini");
+  const { exitCode, out } = runMatrix("chatglm");
   assert.equal(exitCode, 0, "默认模式不该把「未验证」判成「坏了」");
   assert.match(out, /N59/, "SKIP 原因里要指回台账编号");
   assert.match(out, /\[SKIP\] getSendButton\(\)/, "这条应当降级为 SKIP 而不是继续 PASS");
@@ -343,7 +343,7 @@ test("默认模式：仍有假 button 的站（gemini）判 SKIP 且带原因，
 });
 
 test("STRICT_SENDBUTTON=1：同一个站判 FAIL，退出码 1（解冻验收必须用它）", () => {
-  const { exitCode, out } = runMatrix("gemini", { STRICT_SENDBUTTON: "1" });
+  const { exitCode, out } = runMatrix("chatglm", { STRICT_SENDBUTTON: "1" });
   assert.equal(exitCode, 1, "严格模式必须让门禁变红，否则解冻验收拦不住");
   assert.match(out, /STRICT_SENDBUTTON=1/, "失败信息要说明是严格模式触发的");
 });
