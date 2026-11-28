@@ -293,9 +293,18 @@ function applyPlatformStates(states) {
  * 现在直接给真相源（Map）的投影：`state` / `reason` / `signal` 是稳定字段，
  * `selected` 单独表示用户勾选（不是系统判定）。
  *
- * 这是**只读**的：没有 setter，智能体不能通过它改状态。
+ * 这是**真只读**的：`Object.defineProperty` 把入口本身钉成
+ * `writable:false / configurable:false`。此前用普通赋值（`window.__ppState = ...`）
+ * 看着像只读 —— 没有 setter —— 但真 Chrome 里任何脚本一句赋值就能把它换掉，
+ * 智能体随后读到的就是假快照（2026-11-28 真机探针抓到）。
+ * 快照对象本身也是投影：改它不会写回 Map 真相源。
  */
-window.__ppState = () => UIState.snapshot(platformStates, document);
+Object.defineProperty(window, '__ppState', {
+  value: () => UIState.snapshot(platformStates, document),
+  enumerable: true,
+  writable: false,
+  configurable: false,
+});
 
 /**
  * 首屏引导：没有可用平台时，把「你该干什么」写在面板里。

@@ -153,18 +153,26 @@ test("快照是只读投影：改它不会改回真相源", () => {
   assert.equal(b.platforms[0].selected, null, "没有 root 时 selected 必须是 null，不是猜 true");
 });
 
-test("★ popup 暴露 __ppState 且没有 setter（智能体只读）", () => {
-  assert.match(POPUP, /window\.__ppState\s*=\s*\(\)\s*=>\s*UIState\.snapshot\(platformStates, document\)/);
-  // 赋值只能有一处：两处就意味着有两个「契约」，智能体不知道读哪个。
+test("★ popup 暴露 __ppState 且入口真只读（不是没 setter 就算只读）", () => {
+  // 2026-11-28 真机探针抓到的缺口：普通赋值没有 setter，但真 Chrome 里
+  // `window.__ppState = ...` 一句就能覆盖，智能体随后读到假快照。
+  // 所以必须用 defineProperty 把入口本身钉死，不能只靠「没 setter」。
+  assert.match(POPUP, /Object\.defineProperty\(\s*window\s*,\s*['"]__ppState['"]/);
+  assert.match(POPUP, /value:\s*\(\)\s*=>\s*UIState\.snapshot\(platformStates, document\)/);
+  assert.match(POPUP, /writable:\s*false/);
+  assert.match(POPUP, /configurable:\s*false/);
+  // 定义只能有一处：两处就意味着有两个「契约」，智能体不知道读哪个。
   assert.equal(
-    (POPUP.match(/window\.__ppState\s*=/g) || []).length,
+    (POPUP.match(/Object\.defineProperty\(\s*window\s*,\s*['"]__ppState['"]/g) || []).length,
     1,
-    "只应有一个赋值；两处会变成两个真相源",
+    "只应有一个定义入口；两处会变成两个真相源",
   );
+  // 只匹配行首的赋值语句：注释里也会引用旧写法 `window.__ppState = ...`，
+  // 直接全文搜会自匹配（与之前模板字符串里反引号那次同型）。
   assert.doesNotMatch(
     POPUP,
-    /Object\.defineProperty\(\s*window\s*,\s*['"]__ppState['"]/,
-    "不许给智能体留写入口 —— 快照是只读投影",
+    /^\s*window\.__ppState\s*=/m,
+    "不许退回普通赋值 —— 那在真浏览器里可覆盖，不是只读",
   );
 });
 

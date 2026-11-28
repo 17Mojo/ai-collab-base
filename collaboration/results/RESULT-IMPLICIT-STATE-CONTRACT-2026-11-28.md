@@ -96,7 +96,8 @@
 
 - **UX**：`detecting` 成为真枚举并有独立 CSS；`closed` 与 `unknown` 不再长得一样；探测结束能回到确定态。
 - **DX**：枚举、文案、投影规则集中到一个可单测模块；源码护栏钉住接线方式，旧逻辑写不回去。
-- **AX**：`window.__ppState()` 提供 `{platformId, state, reason, signal, selected}` 稳定字段；只读、无 setter；`selected` 单列，不把「用户勾选」和「系统判定」混成一个字段。
+- **AX**：`window.__ppState()` 提供 `{platformId, state, reason, signal, selected}` 稳定字段；`selected` 单列，不把「用户勾选」和「系统判定」混成一个字段。
+  - ⚠️ **2026-11-28 回溯修正**：初版只写「只读、无 setter」，真机探针证伪了它——普通赋值就能覆盖入口。已改用 `Object.defineProperty(writable:false, configurable:false)` 钉死，护栏同步翻转。详见 `RESULT-UI-STATE-READONLY-PROBE-2026-11-28.md`。
 
 ---
 
