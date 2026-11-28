@@ -67,6 +67,94 @@ function check(step, name, ok, detail = "") {
   if (!ok) throw new Error(`${step} / ${name}: ${detail}`);
 }
 
+/**
+ * STYLE-03 / STYLE-04 的负向用例 —— **不靠环境，自己造反向前置**（N230）。
+ *
+ * ## 为什么不能再用 `backend.reachable` 门控
+ *
+ * 旧写法是「后端不可达才测，否则 skip」。8000 从 2026-11-27 21:00 起一直
+ * 活着（N218 解锁），于是这两条连续 10 轮 `status=warn, action=skip`。
+ * 而 `checks` 的 55/55 全 PASS **根本不含它们** —— skip 只记在 `log` 里。
+ * 聚合数字全绿与失败路径从未被验，可以同时为真。
+ *
+ * ## 手法（与 STATUS-03 同源）
+ *
+ * 用 `page.route` 在**独立页面**上真的打断请求，让页面走生产代码的 catch
+ * 分支；不停用户的后端、不往页面里塞 mock。用独立页面是因为主 `style`
+ * 页后面还要保存 + 回填 STYLE-05，不能让负向的失败态污染它。
+ *
+ * - STYLE-03：拦 GET `/api/soul/styles` ⇒ `renderBackendDown('unreachable')`
+ * - STYLE-04：只拦 POST ⇒ 保存失败 ⇒ toast 必须带分类前缀
+ */
+async function runStyleNegativeChecks() {
+  intentionalFailures.push("/api/soul/styles");
+
+  // ── STYLE-03：后端不可达 ⇒ 空态 + 启动命令 + 复制 + 重试 ──
+  const down = await context.newPage();
+  attachPage(down, "style-editor-negative");
+  await down.route("**/api/soul/styles", (route) => route.abort());
+  await down.goto(`chrome-extension://${extId}/style-editor.html`, { waitUntil: "domcontentloaded" });
+  await down.locator("#backendDown").waitFor({ timeout: 8000 }).catch(() => null);
+  const downCount = await down.locator("#backendDown").count();
+  const downKind = downCount > 0 ? await down.locator("#backendDown").getAttribute("data-kind") : null;
+  const downTitle = downCount > 0 ? ((await down.locator("#backendDownTitle").textContent()) || "").trim() : "";
+  const downCmd = downCount > 0 ? ((await down.locator("#backendCmd").textContent()) || "").trim() : "";
+  const hasCopy = (await down.locator("#copyBackendCmdBtn").count()) > 0;
+  const hasRetry = (await down.locator("#retryBackendBtn").count()) > 0;
+  const downDetail = `count=${downCount} kind=${downKind} title="${downTitle}" cmd="${downCmd}" copy=${hasCopy} retry=${hasRetry}`;
+  record("style-editor", "observe", "#backendDown (负向)", downDetail);
+  check(
+    "style-editor",
+    "STYLE-03 后端不可达 ⇒ 空态说清「没有启动」+ 给出可复制的启动命令 + 可重试",
+    downKind === "unreachable" &&
+      downTitle.includes("后端没有启动") &&
+      /uvicorn app\.main:app --port 8000/.test(downCmd) &&
+      hasCopy &&
+      hasRetry,
+    downDetail,
+  );
+  await snap(down, "09b-style-editor-backend-down");
+  await down.close();
+
+  // ── STYLE-04：保存失败必须带分类前缀，不再是裸 Failed to fetch ──
+  const fail = await context.newPage();
+  attachPage(fail, "style-editor-save-fail");
+  await fail.route("**/api/soul/styles", (route) => {
+    if (route.request().method() === "POST") return route.abort();
+    return route.continue();
+  });
+  await fail.goto(`chrome-extension://${extId}/style-editor.html`, { waitUntil: "domcontentloaded" });
+  await fail.waitForTimeout(600);
+  await fail.locator("#createBtn").click();
+  const failName = `walkthrough-fail-${Date.now().toString().slice(-6)}`;
+  await fail.locator("#styleName").fill(failName);
+  await fail.locator("#displayName").fill("负向保存失败");
+  await fail.locator("#stylePrefix").fill("前缀：");
+  await fail.locator("#styleSuffix").fill("。后缀");
+  await fail.locator("#styleTone").fill("简洁");
+  await fail.locator("#styleKeywords").fill("负向,证据");
+  await fail.locator("#saveBtn").click();
+  await fail.waitForFunction(
+    () => {
+      const t = document.getElementById("toast");
+      return !!t && t.classList.contains("show") && (t.textContent || "").length > 0;
+    },
+    null,
+    { timeout: 8000 },
+  ).catch(() => null);
+  const failToast = ((await fail.locator("#toast").textContent()) || "").trim();
+  const classified = /保存失败（未启动|网络|校验|服务端|其他）/.test(failToast);
+  const naked = /^Failed to fetch$|^连不上本机后端$|^Error:/.test(failToast);
+  check(
+    "style-editor",
+    "STYLE-04 保存失败带分类前缀（未启动/网络/校验），不再是裸 Failed to fetch",
+    classified && !naked,
+    `toast="${failToast}" classified=${classified} naked=${naked} name=${failName}`,
+  );
+  await snap(fail, "11b-style-editor-save-fail");
+  await fail.close();
+}
+
 async function snap(page, name) {
   const path = join(OUT_DIR, `${name}.png`);
   await page.screenshot({ path, fullPage: true });
@@ -258,6 +346,13 @@ function buildReport() {
       total: checks.length,
       passed: checks.filter((c) => c.status === "PASS").length,
       failed: checks.filter((c) => c.status === "FAIL").length,
+    },
+    // N230：skip 只记在 `log`、不进 `checks`。过去只看 checks 的 PASS 数，
+    // 于是「55/55 全绿」与「两条反向用例连着 10 轮 skip」可以同时为真。
+    // 这里强制把 skip 显式计数 —— 哪怕是 0 也要写出来，免得下次又看不见。
+    skips: {
+      total: log.filter((e) => e.action === "skip").length,
+      targets: [...new Set(log.filter((e) => e.action === "skip").map((e) => e.target))],
     },
     page_errors: pageErrors,
     request_failures: requestFailures.filter((f) => !intentionalFailures.some((u) => f.url.includes(u))),
@@ -1132,48 +1227,13 @@ async function main() {
     const style = await openFromButton("settings", settings, "#openStyleEditorBtn", "style-editor.html", "style-editor");
     await snap(style, "09-style-editor-initial");
 
-    // ── STYLE-03：后端不可达 ⇒ 空态 + 启动指引（P2-3） ──
+    // ── STYLE-03 / STYLE-04：负向用例（N230） ──
     //
-    // 这条的前置是**反的**：必须 8000 不可达才能验。后端在跑时它不是「过」，
-    // 而是「没测到」—— 所以走 skip 分支并留下原因，不许当成 PASS 记账。
-    //
-    // 门控用 `backend.reachable`（环境事实），**不是**「页面上有没有 #backendDown」。
-    // 后者会把「后端挂了但页面没显示空态」这个真 bug 判成「本轮没测到」——
-    // 用被测物的表现来决定要不要测被测物，是循环论证。
-    if (!backend.reachable) {
-      await style.locator("#backendDown").waitFor({ timeout: 8000 }).catch(() => null);
-      const downCount = await style.locator("#backendDown").count();
-      const downKind = downCount > 0 ? await style.locator("#backendDown").getAttribute("data-kind") : null;
-      const downTitle = downCount > 0 ? ((await style.locator("#backendDownTitle").textContent()) || "").trim() : "";
-      const downCmd = downCount > 0 ? ((await style.locator("#backendCmd").textContent()) || "").trim() : "";
-      const hasCopy = (await style.locator("#copyBackendCmdBtn").count()) > 0;
-      const hasRetry = (await style.locator("#retryBackendBtn").count()) > 0;
-      record(
-        "style-editor",
-        "observe",
-        "#backendDown",
-        `count=${downCount} kind=${downKind} title="${downTitle}" cmd="${downCmd}" copy=${hasCopy} retry=${hasRetry}`,
-      );
-      check(
-        "style-editor",
-        "STYLE-03 后端不可达 ⇒ 空态说清「没有启动」+ 给出可复制的启动命令 + 可重试",
-        downKind === "unreachable" &&
-          downTitle.includes("后端没有启动") &&
-          /uvicorn app\.main:app --port 8000/.test(downCmd) &&
-          hasCopy &&
-          hasRetry,
-        `count=${downCount} kind=${downKind} title="${downTitle}" cmd="${downCmd}" copy=${hasCopy} retry=${hasRetry}`,
-      );
-      await snap(style, "09b-style-editor-backend-down");
-    } else {
-      record(
-        "style-editor",
-        "skip",
-        "STYLE-03",
-        `后端 8000 可达（service=${backend.service}）⇒ 反向前置不满足，本轮未测（不是 PASS）`,
-        "warn",
-      );
-    }
+    // 不再拿 `backend.reachable` 门控 —— 那会让后端常开时两条连续 skip，
+    // 而 `checks` 的 55/55 根本不含它们（skip 只记在 log）。改成用
+    // page.route 在**独立页面**造真失败，两条都在同一轮真跑。
+    // 见 runStyleNegativeChecks 的说明：不停用户的后端、不塞 mock。
+    await runStyleNegativeChecks();
 
     const styleCards = style.locator(".style-card-open");
     const nStyleCards = await styleCards.count();
@@ -1336,7 +1396,8 @@ async function main() {
         { timeout: 8000 },
       );
       record("style-editor", "cleanup", "自定义风格", `保存成功并回填验证通过，已通过 UI 删除测试风格 ${styleName}`);
-      record("style-editor", "skip", "STYLE-04", "后端可达且保存成功 ⇒ 没有失败可分类，本轮未测（不是 PASS）", "warn");
+      // STYLE-04 不再在这里 skip：失败路径已由 runStyleNegativeChecks 在独立页面
+      // 用 page.route 拦 POST 真跑过，不依赖「这一轮恰好保存失败」（N230）。
     } else {
       record("style-editor", "boundary", "本地后端 127.0.0.1:8000", "保存未成功；按真实回执记录，不伪装成功，无残留风格需要清理");
       // ── STYLE-04：保存失败必须带分类前缀（P2-4） ──
@@ -1544,6 +1605,11 @@ async function main() {
   const report = buildReport();
   console.log("\n=== SUMMARY ===");
   console.log(JSON.stringify(report.summary, null, 2));
+  // 单独打一行，别只埋在 JSON 里：看报告的人得先看到「有没有东西没测」。
+  console.log(
+    `[skip] ${report.summary.skips.total} 条${report.summary.skips.total ? `（${report.summary.skips.targets.join(" / ")}）` : ""}` +
+      " —— checks 的 PASS 数不含 skip，两者必须分开看。",
+  );
   if (status !== "PASS") process.exitCode = 1;
 }
 

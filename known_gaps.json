@@ -4622,7 +4622,7 @@
     {
       "id": "N230",
       "priority": "P1",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-28",
       "title": "STYLE-03/04 反向用例长期 skip，方案声称的「后端下线那轮 PASS」在现存 10 份归档里不存在；55/55 聚合数字掩盖了它",
       "reader": "给「风格链已闭环」签字的人；任何只看 `walkthrough.json` 的 checks 数组 PASS 数就下结论的人（包括我自己）。",
@@ -4634,8 +4634,9 @@
       ],
       "impact": "「风格链打通」这句话缺了两条失败路径的证据：后端不可达时的空态+启动命令（P2-3）与保存失败的分类 toast（P2-4）。更危险的是它藏在聚合数字后面：55/55 PASS 与「两条反向用例从未 PASS」可以同时为真，签字的人看不到后者，就会把没验过的失败路径当成验过。",
       "detail": "2026-11-28 核查会话时对账出来的。我上一轮看方案 §240 写「STYLE-03/04 本轮 skip、PASS 证据来自后端下线时的那轮」，又看到最新 `walkthrough.json` 是 55/55 全 PASS，就把它判成「文档过时」——**这个判断是错的，已当场回溯修正**。\n\n逐层实测：\n\n1. 最新 `walkthrough.json` 的 `checks` 数组 55 条全 PASS，连 skip 条目都没有；但 `log` 里 STYLE-03/04 明明白白是 `status=warn, action=skip`，原文「后端 8000 可达 ⇒ 反向前置不满足，本轮未测（不是 PASS）」。**55/55 数的是 checks，不含 log**。\n2. `runs/` 下现存 10 份归档（2026-11-27T13:01 ~ 2026-11-28T07:38）逐份查过：两条一律 `warn/skip`，**没有一份 PASS**。\n3. N218 解锁回执里补的 5 条真机 PASS 是「预设只读 / 保存 / 删除 / STYLE-01 自定义项 / STYLE-05 回填」，**不含 STYLE-03/04**。\n\n结论：方案原句所说的「后端下线那轮」若曾存在，其证据已被覆盖或未落盘 —— 磁盘上没有可考的 PASS。这不是文档口径问题，是真实的验收空洞。",
-      "fix": "待办（未做，不要写成已覆盖）：两条路择一 —— ① 让 `human-walkthrough.mjs` 在后端可达时也能造出反向前置（用 `page.route` 拦 `/api/soul/styles` 回 `ERR_CONNECTION_REFUSED`，不改生产代码），使 STYLE-03/04 在同一轮里真跑；② 另跑一轮「后端关机」的真机走查，把那轮归档**单独留名**而不是被单槽 `walkthrough.json` 覆盖。推荐 ①，因为门禁不该依赖一个要人手动开关的进程。\n\n同时给走查报告加一条硬约束：**skip 条数必须出现在汇总里**，不许只报 checks 的 PASS 数 —— 否则这个洞下次照样被 55/55 掩盖。",
-      "verify_hint": "跑一轮后从 `log` 里筛 `target=STYLE-03|STYLE-04`，必须看到 `action!=='skip'` 且有真机 PASS；汇总里必须有一行 skip 计数（哪怕写 0）。"
+      "fix": "【已完成 2026-11-28】走 N230 推荐路径 ①：**不再拿 `backend.reachable` 门控**，改用 `page.route` 在**独立页面**造真反向前置（与 STATUS-03 同源手法），不停用户的后端、不往页面里塞 mock：\n\n① STYLE-03：独立页拦 GET `/api/soul/styles` ⇒ abort ⇒ 生产代码 `renderBackendDown('unreachable')` ⇒ 断言空态标题 + `uvicorn` 启动命令 + 复制/重试按钮；\n② STYLE-04：另一个独立页只拦 POST ⇒ 保存失败 ⇒ 断言 toast 带 `保存失败（未启动）` 分类前缀、非裸 `Failed to fetch`；\n③ 用独立页面是为了不污染主 `style` 页（后面还要保存 + STYLE-05 回填）；\n④ `summary` 新增 `skips.total` / `skips.targets`，并在 SUMMARY 后单独打印一行 `[skip] N 条` —— 哪怕是 0 也写出来，不许再被 checks 的 PASS 数掩盖。\n\n实测：走查 **57/57 PASS**（原 55，+2 正是这两条）、106 步、`skips.total=0`、`request_failures=0`、4 条故意失败已归入 `intentional_request_failures`。变异验证：把 STYLE-03 的 `route.abort()` 换成 `route.continue()` ⇒ rc=1 且该条当场 FAIL（count=0 kind=null），证明判据真的在测、不是把 skip 改个名字。",
+      "verify_hint": "跑 `node tests/real-machine/human-walkthrough.mjs`：SUMMARY 必须出现 `[skip] 0 条`，checks 从 55 变 57，且从 `log` 筛 `target=STYLE-03|STYLE-04` 应看到 assert 记录、不再有 skip。",
+      "closed_at": "2026-11-28"
     }
   ]
 }
