@@ -36,19 +36,26 @@ import { SELECTORS as YIYAN_SELECTORS } from "../src/platforms/yiyan-adapter.js"
 import { SELECTORS as LONGCAT_SELECTORS } from "../src/platforms/longcat-adapter.js";
 
 const MESSAGE_LIST = [".msg"];
+/** 输入框选择器：真实站点页面**总是**有 composer，夹具也照真实形状摆（H-11）。 */
+const CHAT_INPUT = ["textarea.composer"];
 
 /**
  * 摆一个站点。返回的 `wireReset` 把「点入口」接到「清消息」上——
  * 模拟站点自己的 click 处理器；不接就等于「点了没生效」。
  *
+ * 2026-11-29（H-11）：默认带一个可见输入框。`handleNewSession` 现在要求
+ * 「消息数为 0 时页面必须就绪（能定位到输入框）」才敢判 already-empty，
+ * 否则会把「选择器 0 命中」误当成「空会话」。夹具没有输入框就不符真实形状。
+ *
  * @param {string} bodyHtml
  * @param {object} config
- * @param {{messages?: number, attrs?: string}} [opts]
+ * @param {{messages?: number, attrs?: string, composer?: boolean}} [opts]
  */
-function makeSite(bodyHtml, config, { messages = 12, attrs = "" } = {}) {
+function makeSite(bodyHtml, config, { messages = 12, attrs = "", composer = true } = {}) {
   const bubbles = Array.from({ length: messages }, (_, i) => `<div class="msg" id="m${i}">消息 ${i}</div>`).join("");
+  const composerHtml = composer ? '<textarea class="composer"></textarea>' : "";
   const dom = new JSDOM(
-    `<!doctype html><html><body ${attrs}>${bodyHtml}<div id="thread">${bubbles}</div></body></html>`,
+    `<!doctype html><html><body ${attrs}>${bodyHtml}${composerHtml}<div id="thread">${bubbles}</div></body></html>`,
     { pretendToBeVisual: true },
   );
   global.window = dom.window;
@@ -57,7 +64,7 @@ function makeSite(bodyHtml, config, { messages = 12, attrs = "" } = {}) {
   // 导航拦截是否生效改由 event.defaultPrevented 断言。
   const deps = {
     document: dom.window.document,
-    config: { messageList: MESSAGE_LIST, ...config },
+    config: { messageList: MESSAGE_LIST, chatInput: CHAT_INPUT, ...config },
     findVisibleElement,
     isElementRendered,
     findElements,

@@ -214,6 +214,15 @@ function assertAIStepSucceeded(response, targetTabId) {
   // （N21）：超时若被当成「可重试」，重试就会把同一句话再发一遍。
   if (response.code) error.code = response.code;
   if (response.sendOutcome) error.sendOutcome = response.sendOutcome;
+  // ★ 「输入框确实被站点清空了」这条正向证据（H-12，2026-11-29）。
+  //
+  //   它比 `sendOutcome` 的瞬时快照可靠：content-script 在超时后还会继续观察
+  //   2 秒输入框有没有变空（站点清空是异步的，超时那一刻读到的是过期值）。
+  //   ⇒ 这条为 true 时，「消息确实发出去了」是页面自证的事实，不是猜测。
+  //
+  //   只挂到 error 上随失败一起传播，**不改分流**：超时仍走 RESUME_WAIT
+  //   （retry-policy 的老路径兜底已经接住），重发会污染会话（N21）。
+  if (response.inputCleared === true) error.inputCleared = true;
   // ★ 服务端错误码（N72 ①）：这是「站点拒答」与「我们没发出去」的唯一分界。
   //
   // 2026-11-20：kimi 服务端返回 `resource_exhausted`（HTTP 200 + 业务错误码，

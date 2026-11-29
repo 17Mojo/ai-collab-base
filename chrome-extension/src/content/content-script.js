@@ -282,6 +282,18 @@ function failureEnvelope(error) {
     // 遮挡浮层（N73）：与 serverError 正交 —— 一个是"对方怎么说"，
     // 一个是"我们这边被什么挡住了"。
     overlay: error?.overlay ?? lastOverlay ?? null,
+    // ★ 「输入框确实被站点清空了」这条**正向证据**（H-12，2026-11-29）。
+    //
+    //   doSend 在超时后会等 settle 观察（COMPOSER_SETTLE_MS 内输入框有没有变空），
+    //   变空就设 `error.inputCleared = true`。这条证据比 `classifySendOutcome`
+    //   用的瞬时快照可靠得多——后者读的是超时那一刻的值，站点延迟清空时读到的是
+    //   **过期值**（stepfun 真机踩过：本该判"发出了只是慢"，却写成"仍留着原文"）。
+    //
+    //   此前它只存在于内存里的 error 对象上，failureEnvelope 没搬 ⇒ 后台永远
+    //   看不到 ⇒ 排查时无法区分「确实发出去了」和「选择器看不见」。
+    //   这里只补**证据**，不改分流行为（超时仍走 RESUME_WAIT，见 retry-policy
+    //   的老路径兜底）。
+    inputCleared: error?.inputCleared === true ? true : null,
   };
 }
 
@@ -510,6 +522,11 @@ async function handleNewSession(strict = false) {
     findVisibleElement,
     isElementRendered,
     findElements,
+    // H-25（2026-11-29）：给「条数没降但会话换了」的内容通道提供基准与读数。
+    // 只用 config.messageContent 抽，不另立一套取法——基准与采样必须是
+    // 同一把尺子（否则内容通道会静默失效，同 latestContentOf 的注释）。
+    readLatestContent: () =>
+      currentConfig ? latestContentOf(findElements(currentConfig.messageList)) : null,
   });
 }
 

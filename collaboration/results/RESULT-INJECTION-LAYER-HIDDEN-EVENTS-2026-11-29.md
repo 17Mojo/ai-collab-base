@@ -168,10 +168,10 @@ N231 已改判为 **P1**，并拆开：
 
 | 编号 | 现象 | 出处 | 级别 | 真机依赖 | 核验状态 |
 |---|---|---|---|---|---|
-| H-11 | `NEW_SESSION` 在空会话上返回 `available:true / strategy:"already-empty"`，回执里 `messageCountBefore=messageCountAfter=before`，但 `before===0` 这个分支根本没重置任何东西 —— 上层会把它当成「已重置」 | `new-session-control.js:316-324` | P1 | 否 | **已核验**（读过代码） |
-| H-12 | `error.inputCleared` 在 `doSend()` 后赋值，却在同一帧的失败构造之后 —— 重发型失败拿不到它，`failureEnvelope` 没带这个字段 | `content-script.js` send 段 | P2 | 否 | 待核验 |
+| ~~H-11~~ ✅已修 | `before===0` 无条件回 `already-empty`，但「0 条」可能是选择器 0 命中（改版/未登录/未加载完/回复容器未取证）⇒ fresh_session 被静默跳过、提示词发进长会话 | `new-session-control.js` before===0 分支 | **P2**（原标 P1，核验后降级：后续等待也会 0 命中→超时，不会假交付产物） | 否 | **已修 → N242** |
+| ~~H-12~~ ✅已修 | `error.inputCleared`（「输入框确实被清空」的正向证据）只设不搬，`failureEnvelope` 不带它 ⇒ 后台看不到 | `content-script.js` doSend / failureEnvelope | **P3**（原标 P2，核验后降级：`LEGACY_TIMEOUT_RE` 兜底已接住，不会重发；真实价值是回执证据） | 否 | **已修 → N244** |
 | H-13 | 站点显示「正在准备资源」时无差别空等到超时，既不判失败也不重试 | `content-script.js:844-870` | P2 | 部分 | 待核验 |
-| H-14 | 「生成卡住」检测器没有 `stop()`/abort，等待结束后仍在跑 | `generation-stuck-detector.js:112-171` | P2 | 否 | 待核验 |
+| ~~H-14~~ ❌不成立 | 「生成卡住」检测器没有 `stop()` | `generation-stuck-detector.js:109` | — | 否 | **勘察误判**：`findGenerationStuckSignal(doc)` 是纯同步检测函数，不跑 timer/observer，「无 stop()」不是缺陷 |
 | H-15 | 多标签页同站竞争：无跨标签仲裁，同一 Pack 在多个 tab 上会各发一遍 | content-script 全模块 | P2 | 是 | 待核验 |
 | H-16 | 发送后不校验回执：`clicked:true` 就算发出去了？ | `content-script.js:577-578` | P2 | 是 | 待核验 |
 | H-17 | overlay 处理的后台 RPC 失败被降级成「没有 overlay」 | `overlay-watch.js:198,516` | P2 | 否 | 待核验 |
@@ -180,9 +180,9 @@ N231 已改判为 **P1**，并拆开：
 | H-20 | 失败分类把「未知」统一归 RETRY ⇒ 可重发型失败会重复提问 | `retry-policy.js:22-56` | P1 | 否 | 待核验 |
 | H-21 | 会话失效被归成「补发」而不是「重建会话」 | `retry-policy.js:46` | P2 | 部分 | 待核验 |
 | H-22 | 虚拟列表双通道只白名单 3 个域名，其它平台有同型风险但无实测证据 | `wait-policy.js:105-108` | P3 | 是 | 待核验 |
-| H-23 | `injectTextSmart` 在异步重建输入框时不等待，可能注入到已脱离的节点 | `adapter-utils.js:269-311` | P2 | 部分 | 待核验 |
+| ~~H-23~~ ❌不成立 | `injectTextSmart` 异步重建输入框不等待 | `adapter-utils.js:496-519` | — | 否 | **勘察误判**：`injectTextSmart` 就是同步分派（textarea/input/slate/textbox/contenteditable），没有异步重建逻辑；勘察引的 269-311 是 Lexical 注入段 |
 | H-24 | stepfun 用子串匹配的 `div[class="flex flex-col gap-6"] > div`，无回退链 | `stepfun-adapter.js:33` | P3 | 是 | 待核验 |
-| H-25 | 置空会话「无标记」时把 0 条当空会话（与 H-11 同源） | `new-session-control.js:224-230` | P2 | 否 | 待核验 |
+| ~~H-25~~ ✅已修 | 会话重置判据只认「条数下降」⇒ `beforeCount=1` 时新会话也是 1 条，被判「点了没生效」，strict 模式整步报废（**与 H-11 对称的假失败**） | `new-session-control.js` waitForSessionReset | P2 | 否 | **已修 → N243** |
 | H-26 | 设置页 `PLATFORM_TOGGLES` 只有 9 项，**没有 stepfun**；因 `isPlatformEnabled` fail-open，它被静默放行且用户无法关闭 | `settings-shared.js:37-47` + `:109-116` | P3 | 否 | **已核验** |
 
 > 说明：`findElements` 的短路语义 + 矩阵对「第 3 个及以后的选择器」的 SKIP，两者叠加会让「主选择器命中到**错误**元素」这一整类故障既无运行时护栏也无测试覆盖（duck 就是这个洞里的实例）。这条已通过 §4.2 的契约用例部分补上，但「主选择器命中**部分**元素」仍无覆盖——留待下一轮。
@@ -201,3 +201,57 @@ N231 已改判为 **P1**，并拆开：
 1. **「待验」和「有缺陷」是两种不同的状态，不能混着记**。N231 挂了两周的「待验」看起来诚实，实际让一个 P1 结构缺陷免于被修——因为「等真机」听起来像在等外部条件，而真相是「读一遍代码就能定论」。
 2. **一个没人读的风险标记等于没有标记**。`replyPathVerified = false` 写在那里，让代码看起来是谨慎的；但只要没有消费者，它对行为零影响。以后凡是加「标注/标记」，必须同时加消费者。
 3. **契约写在注释里，等于没有契约**。deepseek fixture 那句「永远不该被计入」写得非常清楚，但没有用例执行它，所以 duck 违反它两年都没人知道。本轮把它变成了一条会红的用例。
+
+## 9. 第二轮修复：会话边界的「单一信号」病（H-11 / H-25 / H-12）
+
+用户选定「H-11 + H-25 + 连带 H-12」后完成。这三条的病根相同：**用一个不可靠的单一信号下确定结论**。
+
+### 9.1 H-11（N242，P2）：0 条消息被无条件当成「空会话」
+
+`handleNewSession` 的 `before` 只是 `findElements(config.messageList).length`。`before === 0` 时直接回 `available:true / already-empty`，但「0 条」有两个来源：
+
+| 来源 | 会话真实状态 | 旧行为 |
+|---|---|---|
+| 真的是空会话（刚开的标签页） | 干净 | 报「已空」✅ 正确 |
+| **选择器 0 命中**（改版 / 未登录 / 没加载完 / 回复容器未取证） | **可能有整段历史** | 报「已空」❌ 假成功 |
+
+后果：fresh_session 被静默跳过 ⇒ 提示词发进长会话 ⇒ 上下文污染。而 `pack-executor` 只在 `!available` 时 warn，所以假成功**连日志都不留**。
+
+修法：`before===0` 时至少要求一条**页面就绪证据**——能定位到 `config.chatInput` 才算「推定空会话」，否则 refuse（strict 抛 `NEW_SESSION_EMPTY_UNVERIFIED` / 非 strict 回 `available:false` + 原因）。回执加 `verified:false`，明确这是**推定**而非确认。
+
+> 诚实边界：这一步只能挡住「页面没就绪」，挡不住「页面正常但选择器失效」——后者仍会被推定成空会话。之所以不硬造一个更复杂的判据，是因为**没有便宜的可靠信号**能区分二者（URL 格式各站不同、页面文本量太粗）。与其加一个看起来聪明其实会误判的判据，不如把「推定」这个性质写进回执，让上层自己决定要不要信。
+
+### 9.2 H-25（N243，P2）：`beforeCount=1` 时的假失败
+
+`waitForSessionReset` 的唯一判据是 `last < beforeCount`，注释写「新会话要么 0 条，要么只剩一条欢迎语，都严格小于重置前」。但「重置前」本身就可能是 1 条 ⇒ 新会话仍是 1 条 ⇒ `1 < 1` 不成立 ⇒ 抛 `NEW_SESSION_NOT_CONFIRMED` ⇒ strict 模式整步报废。**而这一步其实成功了。**
+
+修法：补第二条通道——**正文变了也算重置成功**。点击前用 `readLatestContent` 记一次基准，每轮比对。严格护栏：只在拿得到**非空基准**时才启用内容通道（与 `wait-policy.contentGrew` 同款），没有基准就退回纯计数，绝不就地快照。
+
+这条护栏是被变异验证逼出来的：第一版用例只覆盖了「没有读数函数」，去掉「必须有基准」护栏后 **10 条全绿**——变异存活。补了「有读数但拿不到基准」的用例后才抓住。**变异的用处就在这里：它证明的不是测试通过，而是测试有牙齿。**
+
+### 9.3 H-12（N244，P3）：证据只设不搬
+
+`doSend` 超时后继续观察 2 秒输入框有没有变空，变空就设 `error.inputCleared = true`。这条证据比 `classifySendOutcome` 的瞬时快照可靠（后者读超时那一刻的值，站点延迟清空时读到过期值——stepfun 真机踩过）。但 `failureEnvelope` 不搬它 ⇒ 后台永远看不到。
+
+修法：信封加 `inputCleared`，`pack-executor` 挂到 error 上传播。**不改分流**。
+
+> 核验时把级别从勘察侧的 P2 降到 P3：原判断「会导致重发」**不成立**——`UNKNOWN` 的 `code` 是 null，但 `failureStrategy` 有 `LEGACY_TIMEOUT_RE` 兜底（`retry-policy.js:109`），含 "Response timeout" 的文案走 `RESUME_WAIT` 而不是 `RETRY`。所以它的真实价值只是回执证据/排查方向。
+
+### 9.4 验证
+
+| 项 | 结果 |
+|---|---|
+| 新增测试 | `tests/session-boundary-evidence.test.mjs` **10 条** |
+| 变异验证 | 5 个变异：就绪校验失效 ⇒ 2 红；内容通道失效 ⇒ 1 红；去掉「必须有基准」护栏 ⇒ 1 红；信封不搬 ⇒ 1 红；后台不消费 ⇒ 1 红 |
+| 既有夹具 | `makeSite` 补真实形状的输入框（真实站点总有 composer），13 条既有会话测试全绿 |
+| 全量 | `npm test` **1488 pass / 0 fail** |
+| 门禁 | 7 段 gate 全 PASS；interaction gate 见下 |
+
+### 9.5 同时改准的勘察误判
+
+核验把两条候选判为**不成立**，已从候选表划掉（不是修掉，是本来就不存在）：
+
+- **H-14**：「生成卡住检测器没有 stop()」——`findGenerationStuckSignal(doc)` 是纯同步函数，不跑 timer，无 stop 可言。
+- **H-23**：「injectTextSmart 异步重建输入框不等待」——它就是同步分派，没有异步重建逻辑。
+
+这两条提醒一件事：**勘察报告的行号引用必须回读原文再采信**。两路勘察都是只读的、都给了行号，但行号落在哪段代码上，只有回读能确认。

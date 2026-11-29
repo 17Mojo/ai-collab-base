@@ -218,14 +218,18 @@ export function clickNewSessionControl(document, el) {
  * 等会话真的被清空。
  *
  * **点到了 ≠ 重置了**：按钮可能禁用、可能被遮挡、可能只滚回顶部。
- * 判据用「消息数下降」——新会话要么 0 条，要么只有一条欢迎语，
- * 两种情况都严格小于「重置前」的条数。
+ *
+ * 判据有两条通道（2026-11-29 起）：
+ *   ① **条数下降**——新会话要么 0 条，要么只剩欢迎语，都严格小于「重置前」。
+ *   ② **内容变了**——见下方 H-25 的说明。
  *
  * @param {object} deps
  * @param {Document} deps.document
  * @param {(selectors: string[]) => Element[]} deps.findElements
  * @param {string[]} deps.messageList
  * @param {number} deps.beforeCount
+ * @param {string|null} [deps.beforeContent] 重置前最新一条的正文（内容通道的基准）
+ * @param {(() => string|null)|null} [deps.readLatestContent] 读当前最新正文
  * @param {number} [deps.timeout=8000]
  * @returns {Promise<number>} 重置后的消息数
  */
@@ -234,6 +238,8 @@ export async function waitForSessionReset({
   findElements,
   messageList,
   beforeCount,
+  beforeContent = null,
+  readLatestContent = null,
   timeout = 8000,
 }) {
   const deadline = Date.now() + timeout;
@@ -242,6 +248,29 @@ export async function waitForSessionReset({
     await new Promise((resolve) => setTimeout(resolve, 300));
     last = findElements(messageList).length;
     if (last < beforeCount) return last;
+
+    // 🔧 2026-11-29（H-25）：**条数没降，但会话可能真的换了**。
+    //
+    // 判据只看 `last < beforeCount` 时，`beforeCount === 1` 的场景永远失败：
+    // 会话里只剩一条欢迎语（或一条历史）⇒ 点「新对话」⇒ 新会话仍然是
+    // 1 条 ⇒ `1 < 1` 不成立 ⇒ 抛 NEW_SESSION_NOT_CONFIRMED ⇒
+    // strict 模式整步报废。而这一步其实**成功了**。
+    //
+    // 这正是本文件顶部「两档语义」最怕的那种假失败：用户什么也没做错。
+    //
+    // ⇒ 补一条内容通道：正文变了 ⇒ 已经不是之前那个会话。
+    //   只在**有基准**时才启用（与 wait-policy 的 contentGrew 同一护栏：
+    //   没有基准就地快照会把"旧会话"当成"新会话"，宁可少救不可放宽）。
+    if (beforeContent !== null && typeof readLatestContent === "function") {
+      const now = readLatestContent();
+      if (
+        typeof now === "string" &&
+        now.trim() !== "" &&
+        now.trim() !== String(beforeContent).trim()
+      ) {
+        return last;
+      }
+    }
   }
   const error = new Error(
     `点了「新对话」但消息数没有下降（${beforeCount} → ${last}），` +
@@ -276,6 +305,8 @@ export async function waitForSessionReset({
  * @param {(selectors: string[]) => Element|null} deps.findVisibleElement
  * @param {(el: Element) => boolean} deps.isElementRendered
  * @param {(selectors: string[]) => Element[]} deps.findElements
+ * @param {(() => string|null)|null} [deps.readLatestContent] 读当前最新一条正文
+ *   （用于「条数没降但会话换了」的内容通道，H-25）；不给则关闭该通道
  * @param {number} [deps.resetTimeout=8000] 等消息数下降的上限；单测里可调短
  * @returns {Promise<{available: boolean, strategy: string, messageCountBefore: number,
  *   messageCountAfter: number, durationMs: number, reason?: string}>}
@@ -288,6 +319,7 @@ export async function handleNewSession({
   findVisibleElement,
   isElementRendered,
   findElements,
+  readLatestContent = null,
   resetTimeout = 8000,
 }) {
   if (!config) throw new Error("No adapter available");
@@ -296,6 +328,19 @@ export async function handleNewSession({
   /** 每条返回路径都带上耗时，包括降级——降级也要能看出它花了多久才放弃 */
   const finish = (result) => ({ ...result, durationMs: Date.now() - startedAt });
   const before = findElements(config.messageList).length;
+
+  /**
+   * 重置前最新一条的正文（H-25 内容通道的基准）。
+   *
+   * 只在**能读到非空文本**时才作为基准；读不到就留 null ⇒ 内容通道关闭，
+   * 退回纯计数判据。绝不就地快照一个空串当基准——那会让「一直空着」
+   * 被当成「已经变了」。
+   */
+  const beforeContent = (() => {
+    if (before === 0 || typeof readLatestContent !== "function") return null;
+    const text = readLatestContent();
+    return typeof text === "string" && text.trim() !== "" ? text : null;
+  })();
 
   /** strict 就抛，不 strict 就如实回报「没办成」 */
   const refuse = (reason, strategy, code) => {
@@ -314,12 +359,40 @@ export async function handleNewSession({
   };
 
   if (before === 0) {
-    // 本来就是空会话，没什么可重置的——这一步不该判失败
+    // 🔧 2026-11-29（H-11）：0 条有两个来源，此前被当成一个。
+    //
+    //   ① **真的是空会话**（刚打开的标签页）—— 没什么可重置的，返回成功正确。
+    //   ② **选择器 0 命中**——站点改版 / 未登录 / 页面没加载完 / 回复容器尚未
+    //      取证（duck.ai 就是这种）。此时会话里可能有一大段历史，而
+    //      `findElements(messageList).length` 同样给出 0。
+    //
+    //   旧行为对两者一律回 `available:true / strategy:"already-empty"` ⇒
+    //   fresh_session 被**静默跳过** ⇒ 提示词发进长会话 ⇒ 上下文污染，
+    //   而这一步要防的正是这件事（strict 的「宁可不发」被绕过且无记录）。
+    //
+    //   二者在纯计数口径下**不可分辨**，所以这里至少要求一条**页面就绪证据**：
+    //   能定位到输入框。连输入框都找不到，就不是"空会话"，是"页面没准备好"
+    //   ⇒ 如实 refuse（strict 抛错 / 非 strict 回 available:false + 原因）。
+    //
+    //   ⚠️ 这一步只能挡住「页面没就绪」，挡不住「页面正常但选择器失效」——
+    //   后者仍会被推定成空会话。所以回执里带 `verified:false`，明确写清这是
+    //   **推定**而非确认，别让上层把它当成"已确认会话干净"。
+    const composer = findVisibleElement?.(config.chatInput || []);
+    if (!composer) {
+      return refuse(
+        "消息数为 0，但页面上定位不到输入框 —— 无法区分「真的是空会话」与" +
+          "「页面没就绪 / 选择器失效」，不敢当成已重置。",
+        "unverified-empty",
+        "NEW_SESSION_EMPTY_UNVERIFIED",
+      );
+    }
     return finish({
       available: true,
       strategy: "already-empty",
       messageCountBefore: 0,
       messageCountAfter: 0,
+      // 推定而非确认：0 条在「选择器失效」时同样成立（见上）。
+      verified: false,
     });
   }
 
@@ -345,6 +418,10 @@ export async function handleNewSession({
       findElements,
       messageList: config.messageList,
       beforeCount: before,
+      // 内容通道的基准：点之前**记一次**最新正文（H-25）。
+      // 没给 readLatestContent 时这条通道自动关掉，退回原来的纯计数判据。
+      beforeContent,
+      readLatestContent,
       timeout: resetTimeout,
     });
     return finish({

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T22:40:00",
+  "updated_at": "2026-11-29T22:58:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4831,6 +4831,58 @@
       "fix": "去掉通用 'p'，改为 ['[class*=\"markdown\"]', '[data-testid*=\"assistant-message\"]']：优先干净的 markdown 容器，未取证时退整卡作保守兜底（注释标明整卡可能带按钮文字，取证后应收紧）。宁可返回空串让等待继续（adapter-utils.js:655-660 的契约），也不返回一个看起来完整、实际被腰斩的答案。",
       "verification": "tests/duck-reply-not-selfecho.test.mjs 中 H-10 两条：多段回复三段都要取到；静态守卫断言 messageContent 不含通用 'p'。变异验证：把 'p' 加回去 ⇒ 两条同时红；恢复后绿。",
       "note": "与 N240 同源同轮发现。属于「产物残缺但界面报成功」类，严重度低于 N240（不会取错对象，只是取不全）。"
+    },
+    {
+      "id": "N242",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "NEW_SESSION 把「消息数 0」无条件当成空会话 ⇒ fresh_session 可被静默跳过（选择器 0 命中时）",
+      "reader": "任何依赖 fresh_session 保证上下文干净的人；任何看到 available:true 就以为会话已确认干净的人。",
+      "where": [
+        "chrome-extension/src/content/new-session-control.js —— handleNewSession 的 before===0 分支",
+        "chrome-extension/src/platforms/adapter-utils.js:228-237 —— findElements 选择器全不命中时同样返回 []",
+        "chrome-extension/tests/session-boundary-evidence.test.mjs —— H-11 三条守护"
+      ],
+      "detail": "handleNewSession 的 `before` 只是 findElements(config.messageList).length。before===0 时它直接回 available:true / strategy:'already-empty'，但「0 条」有两个来源：① 真的是空会话（刚打开的标签页）② 选择器 0 命中（站点改版 / 未登录 / 页面没加载完 / 回复容器尚未取证——duck.ai 就是最后这种）。二者在纯计数口径下不可分辨 ⇒ fresh_session 被静默跳过 ⇒ 提示词发进长会话 ⇒ 上下文污染，而这一步要防的正是这件事（strict 的「宁可不发」被绕过且无记录）。pack-executor 只在 !available 时 warn，所以假成功连日志都不留。",
+      "fix": "before===0 时至少要求一条**页面就绪证据**：能定位到 config.chatInput 才算「推定空会话」，否则 refuse（strict 抛 NEW_SESSION_EMPTY_UNVERIFIED / 非 strict 回 available:false + 原因）。同时回执加 verified:false，明确这是推定而非确认——因为这一步只能挡住「页面没就绪」，挡不住「页面正常但选择器失效」，后者仍会被推定成空会话，不许让上层把它当成已确认。",
+      "verification": "tests/session-boundary-evidence.test.mjs 三条：无输入框 ⇒ 不判成功且原因里点明不可分辨；strict 下抛 NEW_SESSION_EMPTY_UNVERIFIED；有输入框 ⇒ already-empty 且 verified===false。变异验证：把就绪校验改成 if(false) ⇒ 前两条红。另把既有夹具 makeSite 补上真实形状的输入框（真实站点页面总有 composer），既有 13 条会话测试全绿未受影响。",
+      "note": "与 N243 是同一判据的两端：一个假成功（0 条）、一个假失败（1 条）。同一轮发现、同一轮修。"
+    },
+    {
+      "id": "N243",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "会话重置判据只认「条数下降」⇒ beforeCount=1 时新会话也是 1 条，被判「点了没生效」",
+      "reader": "任何在只剩一条欢迎语的会话里跑 fresh_session 的人；strict Pack 的用户会直接看到这一步失败。",
+      "where": [
+        "chrome-extension/src/content/new-session-control.js —— waitForSessionReset 的 last < beforeCount 判据",
+        "chrome-extension/src/content/content-script.js —— handleNewSession 注入 readLatestContent"
+      ],
+      "detail": "waitForSessionReset 的唯一判据是 `last < beforeCount`，注释写「新会话要么 0 条，要么只有一条欢迎语，两种情况都严格小于重置前」。但「重置前」本身就可能是 1 条（会话里只剩一条欢迎语/一条历史）⇒ 新会话仍然是 1 条 ⇒ `1 < 1` 不成立 ⇒ 抛 NEW_SESSION_NOT_CONFIRMED ⇒ strict 模式整步报废。而这一步其实成功了——用户什么也没做错。这是与 N242 对称的假失败。",
+      "fix": "补第二条通道：正文变了也算重置成功。handleNewSession 在点击前用 readLatestContent 记一次最新正文作为基准，waitForSessionReset 每轮比对；条数没降但正文变了 ⇒ 返回成功。严格护栏：只在**拿得到非空基准**时才启用内容通道（与 wait-policy 的 contentGrew 同款）——没有基准就退回纯计数，绝不就地快照，否则「抽取时灵时不灵」会被读成「会话换了」。",
+      "verification": "tests/session-boundary-evidence.test.mjs 四条：beforeCount=1 且正文变了 ⇒ 成功；条数与正文都没变 ⇒ 仍抛 NEW_SESSION_NOT_CONFIRMED（不放宽）；无 readLatestContent ⇒ 通道关闭仍失败；有读数但拿不到基准 ⇒ 通道关闭仍失败；多轮会话照旧走条数通道。变异验证：通道改成 if(false) ⇒ 第 1 条红；去掉「必须有基准」护栏 ⇒ 「拿不到基准」那条红（这条用例是变异 3 存活后补的）。",
+      "note": "与 N242 同一根因（单一计数信号）的两端。勘察侧给的编号是 D16/H-25，已按发现顺序统一为 N243。"
+    },
+    {
+      "id": "N244",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "error.inputCleared（「输入框确实被清空」的正向证据）只设不搬，后台永远看不到",
+      "reader": "任何拿到「Response timeout」回执后试图判断「到底发出去没有」的人——包括未来的自己。",
+      "where": [
+        "chrome-extension/src/content/content-script.js —— doSend 的 catch（设置点）与 failureEnvelope（搬运点）",
+        "chrome-extension/src/background/pack-executor.js —— 后台消费点"
+      ],
+      "detail": "doSend 超时后会继续等 settle 观察（COMPOSER_SETTLE_MS 内输入框有没有变空），变空就设 error.inputCleared = true。这条证据比 classifySendOutcome 用的瞬时快照可靠——后者读的是超时那一刻的值，站点延迟清空时读到的是过期值（stepfun 真机踩过：本该判「发出了只是慢」，却写成「仍留着原文」）。但 failureEnvelope 的返回对象里没有这个键 ⇒ 证据只活在内存的 error 上 ⇒ 后台拿不到。",
+      "fix": "failureEnvelope 增加 inputCleared 字段（true 或 null）；pack-executor 把 response.inputCleared 挂到 error 上随失败传播。**不改分流**：超时仍走 RESUME_WAIT（retry-policy 的 LEGACY_TIMEOUT_RE 老路径兜底已接住），重发会污染会话（N21）。",
+      "verification": "tests/session-boundary-evidence.test.mjs 两条静态守卫：failureEnvelope 必须带 inputCleared 键；pack-executor 必须 `response.inputCleared === true` 时挂到 error 上。变异验证：分别删掉搬运点与消费点 ⇒ 各红一条。",
+      "note": "核验时把级别从勘察侧的 P2 降到 P3：原判断「会导致重发」不成立——UNKNOWN 的 code 是 null，但 failureStrategy 有 LEGACY_TIMEOUT_RE 兜底（retry-policy.js:109），含 Response timeout 的文案会走 RESUME_WAIT 而不是 RETRY。所以这条的真实价值是**回执证据/排查方向**，不是行为纠偏。"
     }
   ]
 }
