@@ -28,7 +28,6 @@ import {
   findVisibleElement,
   injectTextSmart,
   delay,
-  isDisabled,
 } from "./adapter-utils.js";
 
 const SELECTORS = {
@@ -139,15 +138,12 @@ class DuckAdapter extends PlatformAdapter {
     await delay(100);
   }
 
-  async clickSend() {
-    const button = this.getSendButton();
-    if (button && !isDisabled(button)) {
-      button.click();
-      await delay(100);
-      return;
-    }
-    throw new Error("Duck.ai: Send button not available");
-  }
+  // clickSend 不再覆写：继承基类（委托 clickSendCore，与生产同一份实现）。
+  //
+  // 🔧 2026-11-30（H-19）：此前这里是「按钮可用就点、否则 throw」——
+  // 与生产不一致：生产的 clickSendCore 在按钮禁用/不存在时**回退派发 Enter**，
+  // 而不是抛错。抛错会把「按钮暂时禁用」变成「直接失败」，而那其实还能发出去。
+  // 实测（duck fixture，按钮带 disabled）：影子 throw，生产 enter/button-disabled。
 
   getConfig() {
     return {

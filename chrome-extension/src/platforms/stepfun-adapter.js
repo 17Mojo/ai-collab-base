@@ -23,7 +23,6 @@ import {
   findVisibleElement,
   injectTextSmart,
   delay,
-  isDisabled,
 } from "./adapter-utils.js";
 
 const SELECTORS = {
@@ -78,15 +77,13 @@ class StepFunAdapter extends PlatformAdapter {
     await delay(100);
   }
 
-  async clickSend() {
-    const button = this.getSendButton();
-    if (button && !isDisabled(button)) {
-      button.click();
-      await delay(100);
-      return;
-    }
-    throw new Error("StepFun: Send button not available");
-  }
+  // clickSend 不再覆写：继承基类（委托 clickSendCore，与生产同一份实现）。
+  //
+  // 🔧 2026-11-30（H-19）：此前这里是「按钮可用就点、否则 throw」——
+  // 与生产有两处不一致：
+  //   ① 空输入框时**照点**（生产有 composer-empty 守卫、不动作）——
+  //      点是点了，但那是假动作，回执还会记成 button-clicked；
+  //   ② 按钮禁用/不存在时 **throw**（生产回退派发 Enter）。
 
   getConfig() {
     return {

@@ -2,8 +2,11 @@
  * Platform Adapter Interface
  * 所有平台适配器必须实现此接口
  */
-import { extractMessageContent, waitForResponseGeneric } from './adapter-utils.js';
+import { extractMessageContent, waitForResponseGeneric, findElement, isDisabled } from './adapter-utils.js';
 import { STABLE_MS_DEFAULT } from '../utils/wait-policy.js';
+// 发送动作的**生产实现**（N65 起，content-script 唯一使用的那一份）。
+// adapter 的 clickSend 委托它，而不是各写一份——见 clickSend 的注释。
+import { clickSendCore } from '../content/send-control.js';
 
 class PlatformAdapter {
   /**
@@ -64,11 +67,40 @@ class PlatformAdapter {
   }
 
   /**
-   * 点击发送按钮
-   * @returns {Promise<void>}
+   * 点击发送按钮（**委托生产实现**，2026-11-30 / H-19）。
+   *
+   * ## 为什么是委托，不是各写一份
+   *
+   * 生产链（content-script）从来**不调用** adapter 的 clickSend，它自己调
+   * `send-control.js` 的 `clickSendCore`（N65 起，那是唯一在跑的发送实现）。
+   * 于是这里此前是 10 个平台各写一份的「影子实现」——而影子会漂：
+   *
+   * 2026-11-30 实测（同 fixture × 空/有内容 两场景，比对真实 DOM 行为）：
+   * 20 个场景里 17 个影子与生产一致，但有 2 个平台 3 个场景**不一致**：
+   *   - duck.ai：按钮禁用时影子**直接抛错**，而生产回退派发 Enter；
+   *   - stepfun：空输入框时影子**照点**（点了也是假动作，回执还会记成
+   *     button-clicked），生产有 composer-empty 守卫、不动作。
+   *
+   * 这两处都不影响生产（生产不调它们），但它们让「适配器测试全绿」这句话
+   * 变得不可信——测试绿的是影子，不是用户实际跑的那条路。
+   *
+   * ⇒ 基类改为直接委托 `clickSendCore`：**一份实现，永不漂移**。
+   *   新平台不需要再覆写 clickSend，默认就与生产一致。
+   *   已有覆写中与生产一致的（deepseek 等 8 个）暂留，由
+   *   `tests/adapter-click-send-parity.test.mjs` 这条棘轮测试逐个钉住；
+   *   一旦哪个覆写漂了，那条测试立刻红。
+   *
+   * @returns {Promise<{path: 'button'|'enter', reason: string, clicked: boolean, enterDispatched: boolean}>}
    */
   async clickSend() {
-    throw new Error('clickSend() must be implemented');
+    return clickSendCore({
+      // jsdom / 后台上下文里 document 可能不在全局，按需取。
+      document: typeof document !== 'undefined' ? document : globalThis.document,
+      config: this.selectors || {},
+      findElement,
+      isDisabled,
+      delay: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    });
   }
 
   /**

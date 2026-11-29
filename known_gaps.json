@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T22:58:00",
+  "updated_at": "2026-11-30T02:50:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4883,6 +4883,25 @@
       "fix": "failureEnvelope 增加 inputCleared 字段（true 或 null）；pack-executor 把 response.inputCleared 挂到 error 上随失败传播。**不改分流**：超时仍走 RESUME_WAIT（retry-policy 的 LEGACY_TIMEOUT_RE 老路径兜底已接住），重发会污染会话（N21）。",
       "verification": "tests/session-boundary-evidence.test.mjs 两条静态守卫：failureEnvelope 必须带 inputCleared 键；pack-executor 必须 `response.inputCleared === true` 时挂到 error 上。变异验证：分别删掉搬运点与消费点 ⇒ 各红一条。",
       "note": "核验时把级别从勘察侧的 P2 降到 P3：原判断「会导致重发」不成立——UNKNOWN 的 code 是 null，但 failureStrategy 有 LEGACY_TIMEOUT_RE 兜底（retry-policy.js:109），含 Response timeout 的文案会走 RESUME_WAIT 而不是 RETRY。所以这条的真实价值是**回执证据/排查方向**，不是行为纠偏。"
+    },
+    {
+      "id": "N245",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "adapter 的 clickSend 是「影子实现」：与生产 clickSendCore 有 2 处行为漂移，让「适配器测试全绿」失真",
+      "reader": "任何用「11 站适配器单测全绿」当作「发送链路没问题」证据的人；以及未来给新平台写 adapter 的人。",
+      "where": [
+        "chrome-extension/src/platforms/adapter.js —— 基类 clickSend（已改为委托 clickSendCore）",
+        "chrome-extension/src/platforms/duck-adapter.js / stepfun-adapter.js —— 两处已删的错误覆写",
+        "chrome-extension/src/content/send-control.js —— clickSendCore，生产唯一在跑的发送实现（N65）",
+        "chrome-extension/tests/adapter-click-send-parity.test.mjs —— 22 条棘轮测试"
+      ],
+      "detail": "生产链（content-script）从不调用 adapter 的 clickSend，它调 send-control.js 的 clickSendCore。于是 10 个平台的 clickSend 覆写全是「影子」：测试跑它、生产不跑它。2026-11-30 首次量化（10 平台 × 空/有内容 两场景，比对**真实 DOM 行为**而不是返回类型）：20 个场景里 17 个影子与生产一致，3 个不一致——① duck.ai（空/有内容两个场景）：按钮禁用时影子**直接抛错**，生产回退派发 Enter；② stepfun（空输入）：影子**照点**（点了也是假动作，回执还会记成 button-clicked），生产有 composer-empty 守卫、不动作。这两处都不影响生产（生产不调它们），危害在于让「适配器测试全绿」失真：绿的是影子，不是用户实际跑的那条路。",
+      "fix": "基类 clickSend 改为委托 clickSendCore（一份实现、永不漂移，新平台不必再覆写）；duck / stepfun 删掉各自的覆写、改为继承基类。其余 8 个平台的覆写当前与生产一致，不为「架构统一」去动正在工作的文件，改由棘轮测试逐个钉住。",
+      "verification": "tests/adapter-click-send-parity.test.mjs 22 条：10 平台 × 2 场景逐条比对真实 DOM 行为（click 事件是否派发、Enter 是否派发、是否抛错），判据不看返回类型（影子返回 void、生产返回 {path,reason} 是设计差异）；另加两条结构断言「基类必须真委托」「duck/stepfun 不得再有自有 clickSend」。变异验证：duck 长回旧的 throw 覆写 ⇒ 3 条红；基类退回 must be implemented ⇒ 5 条红；恢复后 22/22 绿。既有 deepseek-clicksend / *-sendbutton 等专项测试全绿，未被基类改动破坏。",
+      "note": "定性修正：上一份报告把 H-19 写成「系统性的影子实现 ⇒ 测试全绿证明不了生产绿」，实测后范围收窄——大部分影子其实与生产一致，真该修的是那 2 处加一条棘轮。记这条也是提醒：**「有双份实现」不等于「双份已经漂了」**，先用行为比对量出差异再决定改动规模。"
     }
   ]
 }
