@@ -272,3 +272,41 @@ export function classifySendOutcome({ initialCount, currentCount, composerText, 
     why: `消息数停在 ${initialCount}，输入框已清空 —— 可能已发出只是慢，也可能选择器看不见，不猜`,
   };
 }
+
+/**
+ * 由 {@link classifySendOutcome} 的结论造一个「超时错误」信封。
+ *
+ * ## 为什么这个构造函数必须生产与测试共用一份（台账 N247）
+ *
+ * 这段里有一行**安全关键的兜底**：
+ *
+ *     error.code = verdict.code || RESPONSE_TIMEOUT_CODE;
+ *
+ * `unknown` 的 code 本来是 `null`，靠这一行才落到 `RESPONSE_TIMEOUT` ⇒ `RESUME_WAIT`。
+ * 漏掉它，`unknown` 会走 `RETRY` ⇒ 把同一句提示词**再发一次** ⇒ 会话里留重复提问、
+ * 烧双倍额度，而用户看到的只是「答案好像出现了两次」，联想不到是我们重发了。
+ *
+ * 而 `LEGACY_TIMEOUT_RE` 那条文案兜底救不了场：它是**锚尾**正则，新路径的消息
+ * 一律长成 `Response timeout（…）`（还可能拼平台限定语），永远不命中。
+ * ⇒ 看起来两道防线，其实只有这一行。
+ *
+ * 它原本写在 `content-script.js` 里，测试只能**复刻**一遍去验证 —— 而复刻的测试
+ * 验证的是复刻品，不是生产（这与 N245/H-19 的「影子实现」是同一种病）。
+ * ⇒ 把构造收进这里：生产调它、测试调它，同一份代码，永不漂移。
+ *
+ * @param {{code: string|null, outcome: string, why: string}} verdict
+ * @param {string} [hint] 平台限定语（如「回复侧容器尚未真机取证」）
+ * @returns {Error & {code: string, sendOutcome: string}}
+ */
+export function buildTimeoutError(verdict, hint = "") {
+  // 有专属码时文案就是 why 本身（它已经在说「没发出去」「站点卡住」）；
+  // 只有「说不清」的那种才需要 Response timeout 前缀，让排查知道这是超时分支。
+  const message =
+    (verdict.code ? verdict.why : `Response timeout（${verdict.why}）`) + (hint || "");
+  const error = new Error(message);
+  // ★ 这一行是「未知结果不许重发」的唯一防线，别删。删之前先给 unknown 一个
+  //   明确的非 null 错误码，并同步改 `tests/timeout-strategy-contract.test.mjs`。
+  error.code = verdict.code || RESPONSE_TIMEOUT_CODE;
+  error.sendOutcome = verdict.outcome;
+  return error;
+}

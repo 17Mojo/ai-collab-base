@@ -387,7 +387,15 @@ test("N70 接线：超时分支真的走三分类，并把结果带出回执", (
     "utf-8",
   );
   assert.match(src, /classifySendOutcome\(\{/, "超时分支必须调用三分类");
-  assert.match(src, /error\.sendOutcome = verdict\.outcome/, "判定结果要挂到错误上");
+  // N247：错误构造收进 retry-policy.buildTimeoutError（生产与测试共用一份），
+  // 所以 sendOutcome 的赋值落点也搬到了那里。这里两头都钉：
+  // content-script 必须用共享构造，共享构造必须把判定结果挂到错误上。
+  assert.match(src, /buildTimeoutError\(verdict,/, "超时分支必须用共享构造");
+  const policy = readFileSync(
+    new URL("../src/utils/retry-policy.js", import.meta.url),
+    "utf-8",
+  );
+  assert.match(policy, /error\.sendOutcome = verdict\.outcome/, "判定结果要挂到错误上");
   assert.match(src, /sendOutcome: error\?\.sendOutcome \|\| null/, "失败信封要把它转出去");
 
   const exec = readFileSync(

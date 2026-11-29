@@ -177,13 +177,13 @@ N231 已改判为 **P1**，并拆开：
 | H-17 | overlay 处理的后台 RPC 失败被降级成「没有 overlay」 | `overlay-watch.js:198,516` | P2 | 否 | 待核验 |
 | H-18 | 等待期既不比对「我发的条数」也不比对「回的条数」，多设备同步会串 | `content-script.js:843` | P2 | 是 | 待核验 |
 | ~~H-19~~ ✅已修 | 影子路径：`adapter.clickSend` 与生产 `clickSendCore` 双份实现。**实测后范围收窄**：20 个场景（10 平台 × 空/有内容）中 17 个行为一致，只有 2 处漂移（duck 按钮禁用时 throw 而非回退 Enter；stepfun 空输入照点） | `adapter.js` 基类 + duck/stepfun 覆写 | P2 | 否 | **已修 → N245** |
-| H-20 | 失败分类把「未知」统一归 RETRY ⇒ 可重发型失败会重复提问 | `retry-policy.js:22-56` | P1 | 否 | 待核验 |
-| H-21 | 会话失效被归成「补发」而不是「重建会话」 | `retry-policy.js:46` | P2 | 部分 | 待核验 |
+| ~~H-20~~ ❌不成立 | 「未知统一归 RETRY」——实测 unknown 被 content-script 的 `error.code = verdict.code \|\| RESPONSE_TIMEOUT_CODE` 兜成 RESPONSE_TIMEOUT ⇒ `resume-wait`，不会重发。但这条安全语义**只靠那一个 `\|\|`**，且文案兜底是锚尾正则、对新格式永不命中 ⇒ 转成 N247 | `content-script.js:826` + `retry-policy.js:110` | P1→P2 | 否 | **已核验 → N247** |
+| ~~H-21~~ ❌不成立 | 广播投递下 fresh_session 是 **refuse**（`FRESH_SESSION_UNSUPPORTED` ⇒ FAIL），不是补发；服务端 `unauthenticated` 判可重试的语义是「服务端拒了 ⇒ 没送达 ⇒ 重发安全」，方向对。剩余只有「重试间隔 1s、用户来不及登录」的 UX 存疑，无真机证据 | `pack-executor.js:1181-1190` + `:161` | P2 | 部分 | **已核验：不立条目** |
 | H-22 | 虚拟列表双通道只白名单 3 个域名，其它平台有同型风险但无实测证据 | `wait-policy.js:105-108` | P3 | 是 | 待核验 |
 | ~~H-23~~ ❌不成立 | `injectTextSmart` 异步重建输入框不等待 | `adapter-utils.js:496-519` | — | 否 | **勘察误判**：`injectTextSmart` 就是同步分派（textarea/input/slate/textbox/contenteditable），没有异步重建逻辑；勘察引的 269-311 是 Lexical 注入段 |
 | H-24 | stepfun 用子串匹配的 `div[class="flex flex-col gap-6"] > div`，无回退链 | `stepfun-adapter.js:33` | P3 | 是 | 待核验 |
 | ~~H-25~~ ✅已修 | 会话重置判据只认「条数下降」⇒ `beforeCount=1` 时新会话也是 1 条，被判「点了没生效」，strict 模式整步报废（**与 H-11 对称的假失败**） | `new-session-control.js` waitForSessionReset | P2 | 否 | **已修 → N243** |
-| H-26 | 设置页 `PLATFORM_TOGGLES` 只有 9 项，**没有 stepfun**；因 `isPlatformEnabled` fail-open，它被静默放行且用户无法关闭 | `settings-shared.js:37-47` + `:109-116` | P3 | 否 | **已核验** |
+| ~~H-26~~ ⚠️改判 | 原命题「缺 stepfun 开关却被 fail-open 放行」**不成立**：stepfun 不在 `MULTI_PLATFORM_TARGETS` 里，永远进不了 `partitionByEnabled` 的输入。真缺口是 **9 个开关对 4 个目标、且「目标 ⊆ 开关」无人守** ⇒ N246 | `settings-shared.js:37-47` + `multi-platform-targets.js:15-46` | P3→P2 | 否 | **已核验 → N246** |
 
 > 说明：`findElements` 的短路语义 + 矩阵对「第 3 个及以后的选择器」的 SKIP，两者叠加会让「主选择器命中到**错误**元素」这一整类故障既无运行时护栏也无测试覆盖（duck 就是这个洞里的实例）。这条已通过 §4.2 的契约用例部分补上，但「主选择器命中**部分**元素」仍无覆盖——留待下一轮。
 
@@ -307,3 +307,72 @@ N231 已改判为 **P1**，并拆开：
 
 1. **「有双份实现」不等于「双份已经漂了」。** 先用行为比对量出差异，再决定改动规模——如果按「系统性」的印象去重写 10 个文件，其中 8 个是白改，还平白引入回归风险。
 2. **判据要选「用户能感知的那一层」。** 这个比对如果比返回值，会得出「20/20 全不一致」的假结论（影子返回 void、生产返回对象）；改比「页面上真的发生了什么」，结论立刻收敛到 3 条真差异。选错判据层，工作量可能差一个数量级。
+
+## 11. 第四轮：三条候选全部不成立，但核验路上挖出两条真护栏缺口（H-20/H-21/H-26 → N246/N247）
+
+### 11.1 先给结论
+
+| 候选 | 判定 | 依据 |
+|---|---|---|
+| H-20 未知统一归 RETRY ⇒ 重复提问 | ❌ **不成立** | `error.code = verdict.code \|\| RESPONSE_TIMEOUT_CODE` 把 unknown 兜成 RESPONSE_TIMEOUT ⇒ `resume-wait` |
+| H-21 会话失效被归成「补发」 | ❌ **不成立** | 广播下 `FRESH_SESSION_UNSUPPORTED` 是 refuse（FAIL）；`unauthenticated` 判可重试的语义是「服务端拒了 ⇒ 没送达 ⇒ 重发安全」 |
+| H-26 缺 stepfun 开关被 fail-open 放行 | ❌ **不成立** | stepfun 不在 `MULTI_PLATFORM_TARGETS` 里，永远进不了 `partitionByEnabled` 的输入；fail-open 分支对它从未被求值 |
+
+三条都写进了上一轮的候选表，其中 H-20 还标着 P1。它们的共同点是：**在源码里都能找到一段「看起来就是这么干的」代码**，但那段代码不是生产实际走的那一条。
+
+### 11.2 H-20 的核验过程：我自己的探针先给出了假结论
+
+第一次探针按「读码印象」复刻了错误构造，得出 `unknown → retry`——看起来 H-20 成立、P1 实锤。回头读 `content-script.js` 才发现漏了一行：
+
+```js
+const error = new Error((verdict.code ? verdict.why : `Response timeout（${verdict.why}）`) + unverifiedHint);
+error.code = verdict.code || RESPONSE_TIMEOUT_CODE;   // ← 复刻时漏掉的那一行
+error.sendOutcome = verdict.outcome;
+```
+
+补上之后结论翻转：unknown → RESPONSE_TIMEOUT → `resume-wait`，不会重发。
+
+**同一个坑这一轮踩了两次**（第一次是 H-19 比返回值得出 20/20 全不一致）。两次都是「用一段自己写的近似物代替生产」。这不是粗心，是方法问题：**只要测试或探针里出现「复刻生产」的代码，结论就只能达到「复刻品如何」，达不到「生产如何」。**
+
+### 11.3 但那个 `||` 确实值得单独记一条（N247）
+
+真正的问题不是「未知归 RETRY」，而是：
+
+- unknown 不重发的**全部保障**押在那一行 `||` 上；
+- 看起来的第二道防线 `LEGACY_TIMEOUT_RE` 是**锚尾**正则 `/(?:^|: )Response timeout$/`，而新路径的消息一律长成 `Response timeout（…）`（duck 之后还要再拼平台限定语）⇒ **三种形状实测全部不命中**；
+- 也就是说这道「兜底」只覆盖了已经废弃的老路径。
+
+修法不是去放宽那个正则（那会推翻当年收窄成锚尾的理由——避免一句「Response timeout 后我改了选择器」被误判成超时），而是**承认只有一道防线并把它钉住**：
+
+1. 把错误构造从 content-script 抽成 `retry-policy.buildTimeoutError(verdict, hint)`，生产与测试**调同一份**（这一步顺便消灭了「测试复刻生产」的病根）；
+2. `tests/timeout-strategy-contract.test.mjs` 6 条：静态断言禁止 content-script 再自己赋 `error.code`，行为断言四种发送结论的分流，外加一条**反面样本**（漏码的 unknown 会变 RETRY，说明那个 `||` 不可省）。
+
+**变异验证这次真的有牙齿了**：抽函数之前，删掉 `||` ⇒ 复刻版测试 **0 条红**（变异存活）；抽函数之后，删掉 `||` ⇒ **3 条红**。同一份被测逻辑，红/绿之差全在「测试调的是不是生产」。
+
+### 11.4 H-26 的改判：命题错了，缺口是真的
+
+原命题盯着「缺 stepfun 开关」。核验发现 stepfun 根本不是自动目标，补上这个开关也是**一个不会影响任何行为的开关**。而 `settings-shared.test.mjs:100` 早就写着「设置页清单本就比 `tests/platforms.mjs` 少 stepfun，不冲突」——它是记录在案的有意为之。
+
+真正没人守的是这条不变量：
+
+> **每个多平台自动目标都必须有设置开关。**
+
+今天它成立纯属巧合：4 个目标恰好都有开关。而白名单受真机活跃站约束，会扩。stepfun 在 `src/platforms/` 有 adapter、在 service-worker 注册，是最现成的下一个扩编对象——一旦扩进去而忘了加开关，`isPlatformEnabled` 的 fail-open 会**静默放行**，用户关不掉，**全仓没有任何测试会红**。
+
+这与 N92 的老病根一模一样，只是换了个方向：N92 是「开关写进 storage，没有任何消费方」，这次是「目标进了白名单，没有任何开关」。
+
+另外顺带量清了「开关对谁有影响」：
+
+| 集合 | 数量 | 成员 |
+|---|---|---|
+| 设置页开关 | 9 | gemini / duck / kimi / qianwen / chatglm / longcat / yuanbao / yiyan / deepseek |
+| 自动目标 | 4 | yuanbao / chatglm / yiyan / deepseek |
+| **有开关但无作用** | **5** | duck / gemini / kimi / longcat / qianwen |
+
+那 5 个不是「无用」，是「还没轮到」（白名单受真机活跃站约束，冻结站不进执行器）。所以修法不是删开关，而是**把差集显式登记**：`TOGGLES_WITHOUT_AUTO_TARGET` 常量 + 一条「差集必须与之逐项相等」的测试。改这个名单就等于宣称「下面这些站现在/不再参与自动目标」，作者必须停下来想一次。
+
+### 11.5 方法论上的三条
+
+1. **候选条目的措辞会决定修复方向。** 「缺一个开关」指向「补上那个开关」——补了也没用，因为它不是自动目标；「这条覆盖关系没人守」才指向护栏。核验候选时，先把命题改写成「**哪条不变量没人守**」，比逐字实现命题更接近真实缺陷。三条候选全部不成立，但有两条改写成不变量之后立刻变成了真缺口。
+2. **复刻生产逻辑的测试，验的永远是复刻品。** 这一轮 H-19（比返回值）与 H-20（复刻构造）都栽在这里。判据：如果测试文件里出现一段「与生产同形的」代码，那段代码就是下一个漂移点。要么调生产函数，要么别声称覆盖了生产。
+3. **「看起来有两道防线」本身要验。** 锚尾正则对带括号后缀的消息永不命中，这种事读代码时几乎看不出来（正则语法正确、注释还写着「留一条收窄的兜底」），只有拿三种真实形状去喂才现形。

@@ -28,6 +28,7 @@ import { probeLoginState } from "./login-probe.js";
 // 失败语义：超时必须「续等」而不是重发（台账 N21）
 import {
   RESPONSE_TIMEOUT_CODE,
+  buildTimeoutError,
   classifySendOutcome,
   resolveBaselineContent,
   resolveInitialCount,
@@ -820,11 +821,11 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         //   一模一样。这里把限定语拼进文案，让原因一眼可见。
         //   未取证平台之外 hint 为空串 ⇒ 原有文案一个字节都不变。
         const unverifiedHint = replyPathUnverifiedHint(currentPlatformId);
-        const error = new Error(
-          (verdict.code ? verdict.why : `Response timeout（${verdict.why}）`) + unverifiedHint,
-        );
-        error.code = verdict.code || RESPONSE_TIMEOUT_CODE;
-        error.sendOutcome = verdict.outcome;
+        // N247：构造收进 retry-policy.buildTimeoutError，生产与测试共用一份。
+        // 那里有一行 `code = verdict.code || RESPONSE_TIMEOUT_CODE` 是
+        // 「unknown 不许重发」的唯一防线 —— 以前写在这里，测试只能复刻，
+        // 而复刻的测试验证的不是生产。
+        const error = buildTimeoutError(verdict, unverifiedHint);
         // ★ 服务端错误码（N72 ①）：这是「站点拒答」与「我们没发出去」的唯一分界。
         // 之前两者在回执里长得一模一样（都叫 Response timeout），
         // 于是配额/过载/会话失效这类**服务端原因**看起来像链路坏了。
