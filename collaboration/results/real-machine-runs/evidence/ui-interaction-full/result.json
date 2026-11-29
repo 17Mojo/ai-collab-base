@@ -1,10 +1,10 @@
 {
- "at": "2026-11-29T09:07:08.469Z",
+ "at": "2026-11-29T10:24:34.240Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "aeddc30db036ee28",
+  "digest": "a142959e82eef365",
   "files": 54,
-  "at": "2026-11-29T09:07:08.486Z"
+  "at": "2026-11-29T10:24:34.256Z"
  },
  "totalElements": 385,
  "uniqueSelectors": 130,
@@ -2235,7 +2235,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261129-1657.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261129-1815.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2282,7 +2282,7 @@
    "el": "platform-gemini",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2291,7 +2291,7 @@
    "el": "platform-duck",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2300,7 +2300,7 @@
    "el": "platform-kimi",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2309,7 +2309,7 @@
    "el": "platform-qianwen",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2318,7 +2318,7 @@
    "el": "platform-chatglm",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2327,7 +2327,7 @@
    "el": "platform-longcat",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2336,7 +2336,7 @@
    "el": "platform-yuanbao",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2345,7 +2345,7 @@
    "el": "platform-yiyan",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2354,7 +2354,7 @@
    "el": "platform-deepseek",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2363,7 +2363,7 @@
    "el": "timeout",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2372,7 +2372,7 @@
    "el": "retries",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2381,7 +2381,7 @@
    "el": "retry-delay",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2433,7 +2433,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261129-1658.json",
+   "action": "触发下载 pack-history-2runs-20261129-1815.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2507,7 +2507,7 @@
    "el": "platform-gemini",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2516,7 +2516,7 @@
    "el": "platform-duck",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2525,7 +2525,7 @@
    "el": "platform-kimi",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2534,7 +2534,7 @@
    "el": "platform-qianwen",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2543,7 +2543,7 @@
    "el": "platform-chatglm",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2552,7 +2552,7 @@
    "el": "platform-longcat",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2561,7 +2561,7 @@
    "el": "platform-yuanbao",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2570,7 +2570,7 @@
    "el": "platform-yiyan",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2579,7 +2579,7 @@
    "el": "platform-deepseek",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2588,7 +2588,7 @@
    "el": "timeout",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2597,7 +2597,7 @@
    "el": "retries",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2606,7 +2606,7 @@
    "el": "retry-delay",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2658,7 +2658,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261129-1659.json",
+   "action": "触发下载 pack-history-2runs-20261129-1816.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2741,7 +2741,7 @@
    "el": "platform-gemini",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2750,7 +2750,7 @@
    "el": "platform-duck",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2759,7 +2759,7 @@
    "el": "platform-kimi",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2768,7 +2768,7 @@
    "el": "platform-qianwen",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2777,7 +2777,7 @@
    "el": "platform-chatglm",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2786,7 +2786,7 @@
    "el": "platform-longcat",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2795,7 +2795,7 @@
    "el": "platform-yuanbao",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2804,7 +2804,7 @@
    "el": "platform-yiyan",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2813,7 +2813,7 @@
    "el": "platform-deepseek",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
+   "actual": "点击后 checked=false · 变化：页面文本长度/隐藏面板数/勾选数 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2822,7 +2822,7 @@
    "el": "timeout",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2831,7 +2831,7 @@
    "el": "retries",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2840,7 +2840,7 @@
    "el": "retry-delay",
    "action": "input[number]",
    "expected": "有可观察副作用",
-   "actual": "填入「45」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「45」 · 变化：页面文本长度/隐藏面板数/表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2892,7 +2892,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261129-1700.json",
+   "action": "触发下载 pack-history-2runs-20261129-1817.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

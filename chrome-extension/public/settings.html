@@ -293,6 +293,17 @@
       border-top: none;
     }
 
+    /* I-04：未保存改动提示。改动后显示、加载与保存成功后隐藏。
+       用警告色（与数值纠偏同一语气），但不用 error —— 它不是故障，只是提醒
+       「你改了东西但还没落盘」。默认 hidden，theme.css 的 [hidden] 兜底生效。 */
+    .dirty-hint {
+      color: var(--pp-warn-text);
+      font-size: var(--pp-fs-sm);
+      text-align: center;
+      margin: 8px 0 0;
+      line-height: 1.6;
+    }
+
     .hint {
       font-size: var(--pp-fs-sm);
       color: var(--pp-text-dim);
@@ -597,6 +608,9 @@
 
   <footer>
     <button class="save-btn" id="save-btn" data-testid="save-btn">保存设置</button>
+    <!-- I-04：切换开关/改参数后提示尚未保存。默认隐藏，由 settings.js 的
+         setSettingsDirty() 控制；role=status 让读屏软件在它出现时念出来。 -->
+    <p class="dirty-hint" id="dirty-hint" data-testid="settings-dirty-hint" role="status" aria-live="polite" hidden>有未保存改动，点「保存设置」后生效</p>
     <div class="status" id="status" data-testid="settings-status" role="status" aria-live="polite"></div>
   </footer>
 

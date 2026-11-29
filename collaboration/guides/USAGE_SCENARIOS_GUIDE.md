@@ -14,8 +14,8 @@
 
 | 功能 | 描述 | 适用场景 |
 |------|------|---------|
-| 多平台支持 | Gemini、Duck.ai、DeepSeek、Kimi、通义千问等 10 个平台（清单见 `chrome-extension/tests/platforms.mjs`） | 跨平台内容批量生成 |
-| Pack 工作流 | 6 种步骤类型 + 分支逻辑 + 正则匹配 | 复杂对话流程自动化 |
+| 多平台支持 | adapter/测试清单 10 个平台（见 `chrome-extension/tests/platforms.mjs`）；设置页 9 个开关（`stepfun` 不列出）；popup 共创 4 个目标 | 跨平台内容批量生成 |
+| Pack 工作流 | 扩展 UI 当前 5 种步骤类型：本地处理 / AI 分析 / AI 生成 / 交叉验证 / 智能融合；另有分支 + 正则。历史 Python schema 的第 6 种 `tracking` 未在 UI 开放 | 复杂对话流程自动化 |
 | 知识增强 | NotebookLM 集成，21+ 知识源 | 知识密集型任务 |
 
 ### 1.2 动态角色编排 - Agent 协作管理

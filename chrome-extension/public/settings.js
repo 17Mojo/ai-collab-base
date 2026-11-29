@@ -30,6 +30,25 @@ const FIELD_IDS = { timeout: 'timeout', retries: 'retries', retryDelay: 'retry-d
 /** 平台 checkbox 的 DOM 元素（id 约定：`platform-<platformId>`）。 */
 const platformInput = (id) => document.getElementById(`platform-${id}`);
 
+// ─────────────────────────────────────────────────────────────────────
+// I-04：未保存改动提示
+//
+// 这一页真正落盘只发生在 `#save-btn` → saveSettings()。此前切换开关后直接
+// 关页的人会以为已经生效 —— 不是数据丢失（底部有「保存设置」按钮），而是
+// 状态不可见。这里给一个轻量提示：任何会影响保存结果的操作都标脏，直到
+// 「保存成功」或「重新加载」才清除。校验失败 / 保存失败时保持脏 —— 改动
+// 还在表单里，提示不能消失，否则等于告诉用户「没事了」。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 当前是否有未保存改动（供测试与后续 beforeunload 之类的钩子读）。 */
+let settingsDirty = false;
+
+function setSettingsDirty(dirty) {
+  settingsDirty = dirty;
+  const hint = document.getElementById('dirty-hint');
+  if (hint) hint.hidden = !dirty;
+}
+
 /**
  * 加载设置
  */
@@ -70,9 +89,13 @@ async function loadSettings() {
       notes.length ? `设置已加载（${notes.join('；')}）` : '设置已加载',
       notes.length ? 'error' : 'info',
     );
+    // 刚从 storage 读回来，界面与磁盘一致——这是干净态
+    setSettingsDirty(false);
   } catch (error) {
     console.error('加载设置失败:', error);
     updateStatus('加载失败，使用默认设置', 'error');
+    // 加载失败用的是默认值，用户还没动过，同样是干净态
+    setSettingsDirty(false);
   }
 }
 
@@ -94,6 +117,8 @@ async function saveSettings() {
       `未保存：${check.errors.map((e) => e.message).join('；')}${describeAdjustments(takeAdjustments())}`,
       'error',
     );
+    // 没存成：表单里的改动还在，脏提示必须保留（否则用户以为已落盘）
+    setSettingsDirty(true);
     const el = document.getElementById(FIELD_IDS[check.errors[0].field]);
     if (el) el.focus();
     return;
@@ -108,12 +133,16 @@ async function saveSettings() {
   try {
     await chrome.storage.sync.set({ promptPackSettings: settings });
     updateStatus(`✅ 设置已保存${describeAdjustments(takeAdjustments())}`, 'info');
+    // 真正落盘了，界面与磁盘重新一致
+    setSettingsDirty(false);
 
     // 通知 Service Worker 立即生效（否则要等下一次 SW 唤醒才读到新值）
     chrome.runtime.sendMessage({ type: 'SETTINGS_UPDATED', settings }).catch(() => {});
   } catch (error) {
     console.error('保存设置失败:', error);
     updateStatus('❌ 保存失败：' + error.message, 'error');
+    // 写入失败：改动还在表单里，不能假装已经保存
+    setSettingsDirty(true);
   }
 }
 
@@ -178,6 +207,8 @@ function clampOnBlur(event) {
       `${limit.label}已调整为 ${after} ${limit.unit}（允许 ${limit.min}–${limit.max}）`,
     );
     updateStatus(`${limit.label}已调整为 ${after} ${limit.unit}（允许 ${limit.min}–${limit.max}）`, 'error');
+    // 值被改过（哪怕是我们夹的），未保存这件事就要让用户看见
+    setSettingsDirty(true);
   }
 }
 
@@ -771,9 +802,19 @@ function init() {
     chrome.tabs.create({ url: chrome.runtime.getURL(url) });
   }
 
+  // I-04：平台开关 / 执行参数一旦被真人改动就标脏，直到保存成功。
+  // 用 change（不是 click）——键盘空格切换 checkbox 也会触发；参数用 input，
+  // 边打字边提示，不等 blur。
+  for (const { id } of PLATFORM_TOGGLES) {
+    const el = platformInput(id);
+    if (el) el.addEventListener('change', () => setSettingsDirty(true));
+  }
   for (const id of Object.values(FIELD_IDS)) {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('blur', clampOnBlur);
+    if (el) {
+      el.addEventListener('input', () => setSettingsDirty(true));
+      el.addEventListener('blur', clampOnBlur);
+    }
   }
 
   // P0-3：把自己所在的 tab 登记进 PageNav 的登记表。

@@ -69,7 +69,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working in this
 - `collaboration/guides/USAGE_SCENARIOS_GUIDE.md`（多平台支持行）
 - `docs/EXTERNAL_USER_ONBOARDING.md`（「扩展里适配的网站」域名清单 + 验证状态叙述）
 
-数量口径以 `tests/platforms.mjs` 为准（adapter 层），设置页开关数可少一个（stepfun 是 adapter 层目标、不在设置页）。历史叙述/已知限制段只在「清单删除导致自相矛盾」时加时间锚说明，不重写历史事实。改动后须在回执里列出这 3 份文档的同步状态。
+数量口径分三层、不可混用：`tests/platforms.mjs` 是 adapter/测试层清单，设置页开关数可少一个（`stepfun` 是 adapter 层目标、不在设置页），popup「多平台共创」只有 4 个固定目标（元宝 / 智谱清言 / 文心一言 / DeepSeek）。对外文档必须说清哪套口径，不能只写一个数字。历史叙述/已知限制段只在「清单删除导致自相矛盾」时加时间锚说明，不重写历史事实。改动后须在回执里列出这 3 份文档的同步状态。
+
+步骤类型口径同理：扩展 UI 当前只有 5 种（`local` / `analysis` / `generation` / `validation` / `fusion`）；历史 Python schema 的 `tracking` 是第 6 种，但 UI 不开放。对外文档不得写成「UI 支持 6 种」。
 
 ### 资源调用强制要求
 

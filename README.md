@@ -34,8 +34,8 @@
 
 | 特性 | 描述 |
 |------|------|
-| **多平台支持** | Gemini、Duck.ai、DeepSeek、Kimi、通义千问、智谱清言等 **10 个平台**（清单见 `chrome-extension/tests/platforms.mjs`） |
-| **Pack 工作流** | 支持 **6 种步骤类型** + 分支逻辑 + 正则表达式匹配 |
+| **多平台支持** | Gemini、Duck.ai、DeepSeek、Kimi、通义千问、智谱清言等 **10 个平台**（adapter/测试清单见 `chrome-extension/tests/platforms.mjs`）；设置页只暴露其中 **9 个开关**（`stepfun` 不在设置页），popup「多平台共创」另有 **4 个目标**（元宝 / 智谱清言 / 文心一言 / DeepSeek）。三套口径各有用途，不是同一份清单 |
+| **Pack 工作流** | 扩展 UI 当前支持 **5 种步骤类型**：本地处理 / AI 分析 / AI 生成 / 交叉验证 / 智能融合；另有分支逻辑 + 正则表达式匹配。历史 Python schema 含 `tracking` 共 6 种，但当前 UI 不开放第 6 种 |
 | **知识增强** | NotebookLM 集成，**21+ 知识源**注入 |
 
 #### 🤝 动态角色编排架构
@@ -304,8 +304,8 @@ graph LR
 
 ### ✨ Key Features
 
-- **Multi-platform Support**: Gemini, Duck.ai, DeepSeek, Kimi, Qwen, Zhipu, and **10 platforms** (see `chrome-extension/tests/platforms.mjs`)
-- **Pack Workflow**: **6 step types** + branching logic + regex matching
+- **Multi-platform Support**: Gemini, Duck.ai, DeepSeek, Kimi, Qwen, Zhipu, and **10 platforms** in the adapter/test registry (`chrome-extension/tests/platforms.mjs`); the settings page exposes **9 toggles** (`stepfun` is not listed there), while popup co-creation has **4 fixed targets**. These are three deliberate scopes, not one list
+- **Pack Workflow**: **5 step types** in the current extension UI (local / analysis / generation / validation / fusion) + branching logic + regex matching. The historical Python schema has a 6th type (`tracking`), but the UI does not expose it
 - **Knowledge Enhancement**: NotebookLM integration, **21+ knowledge sources**
 - **Dynamic Role Orchestration**: Agent providers bound dynamically through configuration
 
