@@ -710,6 +710,14 @@ class PackExecutor {
         }
       }
 
+      // H-02（2026-11-29）：走到这里说明这步失败了、且没有 on_error 分支接管
+      // （有接管的在上面已 continue）。此前这里不抛，会静默推进并最终落
+      // COMPLETED —— 失败的 Pack 被回成「成功」。对齐顺序路径（:638-640）
+      // 的语义：失败必须上抛，由 execute() 的外层 catch 落 FAILED 并留档。
+      if (!stepResult.success) {
+        throw new Error(`Step ${step.id} failed: ${stepResult.error}`);
+      }
+
       // 确定下一步
       const nextStepId = this._determineNextStep(step, execution);
 

@@ -41,6 +41,11 @@ import {
 import MultiPlatformExecutor from "./multi-platform-executor.js";
 import MultiPlatformBackendClient from "./multi-platform-backend-client.js";
 import { resolvePlatformAdapters } from "./multi-platform-targets.js";
+// H-01（2026-11-29）：settings-handler 此前只在自己文件末尾挂 globalThis，
+// 全仓无人 import ⇒ 设置页保存的平台开关/执行参数从未进运行时。
+// side-effect import 让它在 SW 启动时挂载 globalThis.settingsHandler，
+// 下面的 initialize() 与 SETTINGS_UPDATED 才有东西可调用。
+import "./settings-handler.js";
 
 // 平台适配器注册表 — 10 个平台全部注册
 // key: URL 中匹配的域名片段（用于 getAdapter() 的 url.includes(platform) 匹配）
@@ -76,10 +81,22 @@ function initialize() {
     `[Prompt Pack] Service Worker initialized — ${Object.keys(adapters).length} platform adapters registered`,
   );
   packExecutor = new PackExecutor();
+  // H-01：settings-handler 的 applyExecutionSettings() 读写的是
+  // globalThis.packExecutor，而不是本模块的局部 packExecutor。此前从未挂载，
+  // 所以「设置里改超时/重试」写进去就被 `if (!globalThis.packExecutor) return`
+  // 静默丢弃。这里把同一个实例挂上去，两根线才接得上。
+  globalThis.packExecutor = packExecutor;
   multiPlatformExecutor = new MultiPlatformExecutor(
     resolvePlatformAdapters(adapters),
     new MultiPlatformBackendClient(),
   );
+  // H-01：从 storage.sync 读回用户保存的设置并应用到执行器。
+  // fire-and-forget + catch：storage 读失败不该拖垮整个后台初始化。
+  globalThis.settingsHandler
+    ?.initialize?.()
+    .catch((error) =>
+      console.warn("[Prompt Pack] 加载已保存设置失败：", error.message),
+    );
   // Pack 的事实源是 storage，执行器得自己同步过去。
   // 失败不致命：storage 读不到时执行器就是空的，报 "Pack not found"，
   // 比静默用一个错的 Pack 强。
@@ -703,10 +720,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       })();
       return true;
 
+    // H-01：此前只 console.log 就回「成功」，但运行时的平台开关/执行参数
+    // 从未更新——典型的「界面全绿、背后没生效」。现在转给 settings-handler
+    // 真正归一化并应用到执行器，失败如实回 success:false。
     case "SETTINGS_UPDATED":
-      console.log("[Prompt Pack] Settings updated:", Object.keys(message.settings || {}));
-      sendResponse({ success: true });
-      break;
+      (async () => {
+        try {
+          await globalThis.settingsHandler?.update?.(message.settings);
+          sendResponse({ success: true });
+        } catch (error) {
+          sendResponse({ success: false, error: error.message });
+        }
+      })();
+      return true;
 
     // 范例二阶段 1 + 2 + 3 的生产入口（2026-11-22 接线）。
     // 回执里的 platformExecution 带每站真实回复，consensus 的 mode 必须是 real_chrome；

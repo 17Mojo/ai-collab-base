@@ -46,7 +46,13 @@ export const ECHO_CONTENT =
   "回声：这是一段足够长的模拟回复正文，用来通过 AI 回复可用性阈值校验，长度必须超过五十字符的默认下限才能不被碎片闸门误杀。";
 
 export async function loadServiceWorker(packs, options = {}) {
-  const store = { packs };
+  // H-01：settings-handler.initialize() 从 storage.sync 读 promptPackSettings。
+  // 测试台补一份最小 sync mock，默认空设置；options.settings 可注入初始设置
+  // （验证「保存过的平台开关在 SW 启动时被读回并应用」）。
+  const store = {
+    packs,
+    promptPackSettings: options.settings ?? null,
+  };
   const listeners = [];
   const installedListeners = [];
   const tabMessages = [];
@@ -69,6 +75,15 @@ export async function loadServiceWorker(packs, options = {}) {
     storage: {
       local: {
         get: async (key) => (key === "packs" ? { packs: store.packs } : {}),
+        set: async (obj) => {
+          Object.assign(store, obj);
+        },
+      },
+      sync: {
+        get: async (key) =>
+          key === "promptPackSettings"
+            ? { promptPackSettings: store.promptPackSettings }
+            : {},
         set: async (obj) => {
           Object.assign(store, obj);
         },
@@ -169,5 +184,9 @@ export async function loadServiceWorker(packs, options = {}) {
     tabMessages,
     runtimeMessages,
     fireInstalled,
+    // H-01：只读访问器，验证设置是否真进到运行时（平台开关 + 执行参数）。
+    // 走 globalThis 而非模块内部，正是生产 SW 读的同一条路径。
+    getSettings: () => globalThis.settingsHandler?.get?.(),
+    getExecutorOptions: () => globalThis.packExecutor?.options ?? null,
   };
 }

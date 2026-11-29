@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-28T21:55:00",
+  "updated_at": "2026-11-29T12:00:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4671,6 +4671,41 @@
       "fix": "真机访问 gemini.google.com：登录态下取证输入框/发送按钮/回复容器稳定选择器，发一条短消息确认回复能取回；据实更新 gemini-adapter.js、mock-dom-gemini.html、fixtures/real/gemini.json（重采），修掉 sendbutton contradiction，并跑平台对账 + 真人走查。若站点仍不可用，回执如实标注并考虑再次下线。",
       "verification": "真机登录态取证 + 发送/回复闭环成功 + sendbutton 对账 gemini 从 contradiction 移出 + platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人 UI 验收通过。",
       "note": "用户 2026-11-29 裁定「先接骨架并标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。"
+    },
+    {
+      "id": "N233",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "设置页平台开关/执行参数保存是假生效（界面全绿、运行时没动）",
+      "reader": "在设置页关掉某平台、改了超时/重试，以为「✅ 已保存」就生效的用户；以及据此以为「关掉的平台不会再被注入」而签字的人。",
+      "where": [
+        "chrome-extension/src/background/service-worker.js —— SETTINGS_UPDATED 分支（原 :706-709 只 console.log）+ initialize()（原 :74-89）+ EXECUTE_MULTI_PLATFORM 的 platforms 读取（原 :729）",
+        "chrome-extension/src/background/settings-handler.js —— 文件末尾挂 globalThis.settingsHandler（:124），但修复前全仓无 import；applyExecutionSettings 读写 globalThis.packExecutor（:58-61）",
+        "collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md —— H-01"
+      ],
+      "detail": "真人 UI 交互链增补版下钻发现的两根断链：① service-worker 从未 import settings-handler.js ⇒ globalThis.settingsHandler 恒 undefined ⇒ EXECUTE_MULTI_PLATFORM 传给 partitionByEnabled 的 platforms 是空表 ⇒ isPlatformEnabled 对空表 fail-open 全部放行，用户关掉的平台照样被注入；② 即使调用 handler，其 applyExecutionSettings 写的是 globalThis.packExecutor.options，而 SW 里只有一个模块局部 packExecutor，从未挂到 globalThis ⇒ `if (!globalThis.packExecutor) return` 静默丢弃，超时/重试参数从未生效。而 SETTINGS_UPDATED 消息只 console.log 就回 success:true，界面显示「已保存」。这是「界面全绿、背后没生效」的典型假成功。",
+      "fix": "service-worker.js：side-effect import settings-handler.js 让它在启动时挂载；initialize() 里把 packExecutor 挂到 globalThis 并调用 settingsHandler.initialize() 从 storage.sync 读回已保存设置；SETTINGS_UPDATED 分支转给 settingsHandler.update() 真正归一化并应用，失败如实回 success:false。测试台 service-worker-harness.mjs 补 chrome.storage.sync mock 与只读访问器。",
+      "verification": "新增 tests/settings-effective.test.mjs 4 条（启动读回/SETTINGS_UPDATED 真更新且 fail-open 语义不变/执行参数落 packExecutor.options/启动参数应用）；变异验证：移除 globalThis.packExecutor 挂载恰好让执行参数 2 条变红、平台开关 2 条仍绿，证明两根断链独立且测试都抓得住。lint 0、npm test 1458/1458、test:all rc=0。",
+      "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-01+H-02」，本条已当日修复关闭。"
+    },
+    {
+      "id": "N234",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "Pack 分支路径步骤失败被回成「成功」（顺序路径正常、分支路径漏抛）",
+      "reader": "跑带 branches 的多步 Pack、看到状态栏「成功」就以为每步都成了的用户；以及拿这个回执判断 Pack 可靠性的开发者。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js —— 顺序路径失败 throw（:638-640）；分支路径 _executeWorkflowWithBranching 的 on_error 处理（原 :705-711）与最终落 COMPLETED（:645）",
+        "collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md —— H-02"
+      ],
+      "detail": "pack-executor 的顺序路径对 !stepResult.success 直接 throw（正确落 FAILED），但只要 workflow 里任一 step 带 branches 非空就改走 _executeWorkflowWithBranching：那里失败时只在有 on_error 时跳转，没有 on_error 接管时就静默推进，最终 execute() 落 COMPLETED。于是一个步骤明确失败的 Pack 被回成「成功」，界面绿灯、错误只在 steps[].success=false 里，不点开看不到。",
+      "fix": "_executeWorkflowWithBranching 在 on_error 处理之后加 !stepResult.success 即 throw，对齐顺序路径语义；有 on_error 接管的分支走 continue，不受影响。throw 冒泡到 execute() 外层 catch，正确落 FAILED + 记 error + 照常留档已执行的 steps（不破坏 N55 的部分产出留档）。",
+      "verification": "新增 tests/pack-executor-branch-failure.test.mjs 2 条：H-02-a 用「必填字段缺失」制造确定性失败（不碰 chrome），断言带分支 workflow 落 FAILED 且失败后不执行后续步骤；H-02-b 断言有 on_error 接管时仍走恢复步骤（不被误伤）。变异验证：移除 throw 恰好让 H-02-a 变红、H-02-b 仍绿。npm test 1458/1458、test:all rc=0。",
+      "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-01+H-02」，本条已当日修复关闭。"
     }
   ]
 }
