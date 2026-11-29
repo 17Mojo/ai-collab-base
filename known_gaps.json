@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T07:05:00",
+  "updated_at": "2026-11-30T07:40:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5051,6 +5051,45 @@
       "impact": "产物被替换成别的回答，且回执 success=true —— 静默错误，比失败更贵。",
       "fix": "未实施。要区分「我的那条」只能靠站点侧的结构线索（自己的消息气泡 role、消息 id、时间戳），而这些**各站不同且多数站点没有稳定 id**；在 content-script 里做等于给 10 个平台各写一套启发式，误判方向还是「把真回复判成不是我的」（假失败）或反之。没有真机证据前，不做这种双向都会错的推断。",
       "note": "注意它和 N242/N243 的分别：那两条是「单一信号在边界两端都错」，这条是「信号本身分不出归属」。前者能靠加护栏解决，后者需要站点提供可信标识——目前没有。"
+    },
+    {
+      "id": "N254",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "设置页的「执行超时」是个死控件：applyExecutionSettings 写进 options.timeout 后没有任何人读",
+      "reader": "任何调过设置页「执行超时」并以为它生效的人；以及任何改超时链路（content-script 的 SEND_TO_AI / WAIT_FOR_RESPONSE / 续等）的人。",
+      "where": [
+        "chrome-extension/src/background/settings-handler.js:61 —— 唯一的写入点",
+        "chrome-extension/src/utils/response-budget.js —— 新增：纯函数 resolveResponseBudget + DEFAULT_RESPONSE_TIMEOUT_MS",
+        "chrome-extension/src/content/content-script.js —— resolveResponseTimeout 薄封装，三处入口共用",
+        "chrome-extension/src/background/pack-executor.js —— SEND_TO_AI（精确/广播）与 WAIT_FOR_RESPONSE 三处带 settingsTimeout",
+        "chrome-extension/tests/execution-params-wiring.test.mjs —— 前 7 条"
+      ],
+      "detail": "`applyExecutionSettings()` 把设置写进 `globalThis.packExecutor.options.timeout`，而全仓 grep `options.timeout` 只有这一处**赋值**，没有任何读取点。于是设置页的超时旋钮调大调小都不影响行为——用户会据此以为「我已经把超时调长了」，实际仍在用站点例外表的值。\n\n这与 H-01/N92 是同一个病：**设置存下来了，没有消费方**。区别是 H-01 修的是「设置没进运行时」，这一条修的是「进了运行时但没人看」。\n\n接线时踩到一个顺序问题：不能简单地「设置值优先」。站点例外表里的 180s 是真机证据换来的（chatglm 单步 170.7s、stepfun 恒在 60.369s 挂掉），而设置页默认值是 60s。若让 60s 直接覆盖，当年那批「等不够」的故障会原样回来。",
+      "impact": "设置页有一个不生效的控件（用户以为调了）。更糟的是「调大」这个唯一有意义的用法也不生效——慢站想多留时间做不到。",
+      "fix": "新增 `utils/response-budget.js` 的纯函数 `resolveResponseBudget({perStep, settings, siteFloor, fallback})`，规则三条：① 步骤级 `config.timeout` 直接采用（作者显式声明，不被底线压）；② 设置页值取 `max(它, 站点底线)`——调大立即生效，调小被挡住但回报 `clampedFrom`；③ 都没给 ⇒ 站点底线 → 60s。content-script 的 `resolveResponseTimeout` 只负责喂本站底线，SEND_TO_AI / WAIT_FOR_RESPONSE 两处共用；回执带 `timeoutMs` 与 `timeoutClampedFrom`，首次夹值 console.warn 一次。pack-executor 三处消息体加 `settingsTimeout`。",
+      "verification": "tests/execution-params-wiring.test.mjs 前 7 条：步骤级优先（不被抬高/不被压低）、设置调大生效、设置调小被挡且回报、兜底链、非法值一律当没给、接线断言（两处入口 + 三处传参 + 回执字段）。变异：删掉三处 `settingsTimeout` ⇒ 接线断言红。另有既有用例 adapter-wait（WAIT_FOR_RESPONSE 短超时）与 extension-wiring（上限来自例外表）随重构更新判据，语义未放宽。",
+      "note": "第一版把「站点底线」写成对**所有来源**取 max，结果把步骤级显式声明的 120ms 也抬到 180s，既有用例直接挂——那暴露的是规则错了，不是用例过时。显式声明与全局粗调必须区别对待：前者是作者的选择，后者是用户的期望，底线的职责只是挡住「没人指定时静默落到 60s」那条历史坑。"
+    },
+    {
+      "id": "N255",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "重试循环两处判据：`retries: 0` 被 || 吞成全局默认；重试途中语义变坏仍继续重发",
+      "reader": "任何写 Pack（尤其想用 retries:0 / retry:false 关掉重试）的人；以及任何改 _executeStep 重试循环的人。",
+      "where": [
+        "chrome-extension/src/background/pack-executor.js —— _executeStep 的 attemptCap 与 catch 分支",
+        "chrome-extension/tests/execution-params-wiring.test.mjs —— 后 5 条"
+      ],
+      "detail": "① `const attemptCap = step.retries || this.options.maxRetries;` —— `retries: 0` 是 falsy，会被替换成全局默认（默认 3）。Pack 作者写 `retries: 0` 的意思是「这一步别重试」，实际拿到 3 次 ⇒ 会话里 3 条重复提问。而「重复提问」正是这个项目最贵的错误（N21/N70 的全部修复都在防它）。\n\n② 重试循环只在**进入前**用 `failureStrategy(error)` 分流一次，循环内 catch 只记 `retryError.message`，不再看新错误的语义。于是：第 1 次「输入框找不到」（可重发）→ 第 2 次「发送没有任何效果 / 页面明确拒答」（重发无效）→ 仍然继续重试到上限 ⇒ 再发 2 次无效请求。",
+      "impact": "两者都直接放大「重复提问 + 烧额度」。①是作者意图被静默改写；②是循环对语义变化失去感知。",
+      "fix": "① 改为 `Number.isInteger(step.retries) ? step.retries : this.options.maxRetries`（只有「没写」才回落）；② catch 里补一次 `failureStrategy(retryError) === FAIL` 判定 ⇒ 立刻 break，并在错误文案里写明「第 N 次尝试后停止：这一类失败重发无效」，同时 `stepResult.retryAttempts` 记录尝试次数（成功路径也记）。",
+      "verification": "tests/execution-params-wiring.test.mjs 第 8~12 条：retries:0 ⇒ 恰好 1 次；未写 ⇒ 1+maxRetries；retry:false ⇒ 1 次；途中变不可重试 ⇒ 停在第 2 次且 error 说明原因、retryAttempts=1；重试成功 ⇒ error 清空且 retryAttempts 有值。变异：attemptCap 退回 `||` ⇒ 1 红；删掉循环内重新分流 ⇒ 1 红。",
+      "note": "写夹具时踩了一次：用 `PAGE_REJECTED` 造「不可重试」失败，结果它靠的是 `assertAIStepSucceeded` 依据 serverError 挂 `notRetryable`，单构造 code 达不到效果 ⇒ 用例误报「代码没生效」。换用生产里真会出现的 `SEND_NOT_SUBMITTED` 才对。夹具必须用生产真实的失败形状，否则测的是夹具自己的语义。"
     }
   ]
 }

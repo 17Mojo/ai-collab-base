@@ -27,6 +27,10 @@ import { findGenerationStuckSignal } from "./generation-stuck-detector.js";
 import { probeLoginState } from "./login-probe.js";
 // 失败语义：超时必须「续等」而不是重发（台账 N21）
 import {
+  DEFAULT_RESPONSE_TIMEOUT_MS,
+  resolveResponseBudget,
+} from "../utils/response-budget.js";
+import {
   RESPONSE_TIMEOUT_CODE,
   buildTimeoutError,
   classifySendOutcome,
@@ -190,12 +194,34 @@ const PLATFORM_RESPONSE_TIMEOUT = {
   "yuanbao.tencent.com": 180000,
 };
 
+/**
+ * 本次「等回复」的上限（毫秒）。
+ *
+ * 规则本身在 `utils/response-budget.js`（纯函数、可单测）；这里只负责把
+ * **本站的底线**喂进去：站点例外表 → 兜底。三处入口（SEND_TO_AI、
+ * WAIT_FOR_RESPONSE、续等再超时）都必须走这里，否则会出现
+ * 「首次等 180s、续等只等 60s」。
+ *
+ * @param {{config?: {timeout?: *}, settingsTimeout?: *, timeout?: *}} [message]
+ * @returns {{ms: number, clampedFrom: number|null, source: 'step'|'settings'|'platform'}}
+ */
+function resolveResponseTimeout(message) {
+  return resolveResponseBudget({
+    // 续等消息里字段名是 timeout（老形状），也认作步骤级显式值。
+    perStep: message?.config?.timeout ?? message?.timeout,
+    settings: message?.settingsTimeout,
+    siteFloor: PLATFORM_RESPONSE_TIMEOUT[currentPlatformId],
+    fallback: DEFAULT_RESPONSE_TIMEOUT_MS,
+  });
+}
+
 // ============================================================================
 // Content Script 主逻辑
 // ============================================================================
-
 // 当前平台配置
 let currentConfig = null;
+// N254：设置值低于站点底线时只告警一次（每 500ms 轮询都打会刷屏）。
+let timeoutClampWarned = false;
 let currentPlatformId = null;
 
 /**
@@ -376,12 +402,20 @@ function setupEventListeners() {
         // （见 retry-policy.resolveInitialCount 的注释）。
         // 🔧 2026-11-12：内容基准同理，但更严格——没有就回 null 关掉内容通道，
         // 绝不就地快照（那会把已落地的新回答当成基准）。
+        // N254：续等与首次等必须用**同一个**上限（同一份解析），否则会出现
+        // 「第一次等 180s、续等只等 60s」——续等还没等到就被判超时，白等一轮。
+        const resumeBudget = resolveResponseTimeout(message);
         handleWaitForResponse(
-          message.timeout ?? PLATFORM_RESPONSE_TIMEOUT[currentPlatformId],
+          resumeBudget.ms,
           message.baselineCount,
           message.baselineContent,
         )
-          .then((result) => sendResponse({ success: true, result }))
+          .then((result) =>
+            sendResponse({
+              success: true,
+              result: { ...result, timeoutMs: resumeBudget.ms },
+            }),
+          )
           .catch((error) => sendResponse(failureEnvelope(error)));
         return true;
 
@@ -399,12 +433,24 @@ function setupEventListeners() {
         //   2. `message.config?.timeouts?.response` —— 同样落空；
         //   3. `currentConfig?.timeouts?.response` —— currentConfig 是
         //      PLATFORM_CONFIGS[hostname] = adapter 的 **SELECTORS**，也不含 timeouts。
-        // 优先级：Pack 步骤级显式覆盖（config.timeout）> 站点例外表 > 60s 默认。
-        handleSendToAI(
-          message.prompt,
-          message.config?.timeout ?? PLATFORM_RESPONSE_TIMEOUT[currentPlatformId],
-        )
-          .then((result) => sendResponse({ success: true, result }))
+        // 优先级：Pack 步骤级显式覆盖（config.timeout）≥ 设置页执行超时 ≥ 站点例外表 ≥ 60s。
+        // N254：解析收进 resolveResponseTimeout，三处（SEND / WAIT / 续等）共用一份。
+        const budget = resolveResponseTimeout(message);
+        if (budget.clampedFrom !== null && !timeoutClampWarned) {
+          timeoutClampWarned = true;
+          console.warn(
+            `[prompt-pack] 设置里的执行超时 ${Math.round(budget.clampedFrom / 1000)}s 低于本站底线 ` +
+              `${Math.round(budget.ms / 1000)}s，按底线执行（调小不会让慢站提前放弃）。`,
+          );
+        }
+        handleSendToAI(message.prompt, budget.ms)
+          .then((result) =>
+            sendResponse({
+              success: true,
+              // 把这次实际用的上限带回去：设置页改了有没有生效，能从这里查。
+              result: { ...result, timeoutMs: budget.ms, timeoutClampedFrom: budget.clampedFrom },
+            }),
+          )
           .catch((error) => sendResponse(failureEnvelope(error)));
         return true;
     }

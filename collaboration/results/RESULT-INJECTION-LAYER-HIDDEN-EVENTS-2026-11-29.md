@@ -453,3 +453,85 @@ error.sendOutcome = verdict.outcome;
 1. **候选条目的「落点」比「结论」更容易错。** 七条里有三条（H-13/H-16/H-17）方向对但落点偏：H-16 说「clicked 就信」其实是「回执被丢掉」；H-17 说「RPC」其实没有 RPC；H-13 说「既不判失败」其实是「判得对但判得晚」。落点一偏，修出来的东西就不对症。
 2. **判据要落在「被改的那一条」上。** N250 第一版测整体命中数，回退链一垫就全绿。凡是「有回退链的判断」，都必须单独盯首选项。
 3. **fail-closed 的判据，先证伪「不知道」。** N248 第一版把 `{}` 判成「没发出去」。任何「不是 true 就当 false」的写法，都要先问一句：字段缺失时我在说什么？
+
+## 13. 第六轮：从消息路由下钻到执行参数（N254/N255）
+
+候选表清空之后，这一轮换了一层：**service-worker 的消息路由**，以及顺着路由看到的**执行参数消费链**。
+
+### 13.1 先做了一次阴性探测（结论也要记）
+
+路由层的经典病是「请求发出去、没人应答」——异步分支漏 `return true`，消息端口提前关闭，调用方拿到 `undefined` 外加一句含糊的 "message port closed"。
+
+写了探针，把 service-worker 里全部 18 个 `case` 逐个发一遍（最小负载 + 300ms 判定窗口）：
+
+```
+GET_ADAPTER                ok   （同步应答，ret=undefined 属正常）
+EXECUTE_PACK               ok   ret=true
+GENERATE_STUDIO_ARTIFACTS  ok   ret=true
+...（15 条全 ok）
+CLEANUP_DUPLICATE_PACKS    ok   ret=true
+```
+
+**18/18 都有应答，没有漏 `return true` 的分支。** 阴性结果也值得记一次：它说明这一层的守卫是完整的，下一轮不必再从这里开始。
+
+### 13.2 N254：设置页的「执行超时」是个死控件
+
+顺着路由看 `EXECUTE_PACK` 的参数来源，发现：
+
+```js
+// settings-handler.js:61  —— 全仓唯一的写入点
+globalThis.packExecutor.options.timeout = settings.execution.timeout * 1000;
+```
+
+而 `grep -rn "options.timeout"` 的结果里，**没有任何读取点**。也就是说设置页那个「执行超时」旋钮调大调小都不影响行为——用户会据此以为「我已经把超时调长了」。
+
+这与 H-01/N92 是同一个病，只是深了一层：H-01 修的是「设置没进运行时」，这一条是「进了运行时，没人看」。
+
+**接线时的陷阱**：不能简单地「设置值优先」。站点例外表里的 180s 是真机证据换来的（chatglm 单步 170.7s、stepfun 恒在 60.369s 挂掉），而设置页默认值是 **60s**。若让 60s 直接覆盖，当年那批「等不够」的故障会原样回来。
+
+所以规则按**来源**分层：
+
+| 来源 | 谁写的 | 规则 |
+|---|---|---|
+| `config.timeout` | Pack 步骤级显式声明 | **直接采用**，不被站点底线压 |
+| `settingsTimeout` | 设置页全局旋钮 | `max(它, 站点底线)` |
+| 都没有 | —— | 站点底线 → 60s |
+
+调大立刻生效（这才是那个控件的用途：给慢站多留时间）；调小被底线挡住，但**不静默**——回执带 `timeoutClampedFrom`，首次发生 `console.warn` 一次。
+
+规则抽成纯函数 `utils/response-budget.js`，content-script 的 `resolveResponseTimeout` 只负责喂「本站底线」。这样三处入口（SEND_TO_AI / WAIT_FOR_RESPONSE / 续等再超时）共用一份，不会出现「首次等 180s、续等只等 60s」。
+
+**第一版规则写错了，被既有用例当场打回。** 最初把所有来源一律 `max(站点底线)`，于是 Pack 作者显式写的 120ms 被抬成 180s，`adapter-wait` 的用例直接挂。那暴露的是**规则错了**，不是用例过时：显式声明是作者的选择，全局旋钮是用户的期望，底线的职责只是挡住「没人指定时静默落到 60s」那条历史坑。
+
+### 13.3 N255：重试循环的两处判据
+
+```js
+const attemptCap = step.retries || this.options.maxRetries;   // ①
+```
+
+`retries: 0` 是 falsy。Pack 作者写 `retries: 0` 的意思是「这一步别重试」，实际拿到全局默认的 3 次 ⇒ 会话里 **3 条重复提问**。而重复提问正是这个项目最贵的错误（N21/N70 的全部修复都在防它）。改为 `Number.isInteger(step.retries) ? step.retries : this.options.maxRetries`——只有「没写」才回落。
+
+```js
+} catch (retryError) {
+  stepResult.error = retryError.message;   // ② 只看文案，不看语义
+}
+```
+
+循环只在**进入前**分流一次。于是：第 1 次「输入框找不到」（可重发）→ 第 2 次「发送没有任何效果 / 页面明确拒答」（重发无效）→ **仍然继续重试到上限**，再发 2 次无效请求。补上一次 `failureStrategy(retryError) === FAIL` 判定即停，并在文案里写明「第 N 次尝试后停止：这一类失败重发无效」。
+
+**夹具也踩了一次**：用 `PAGE_REJECTED` 造「不可重试」失败，结果它的不可重试不是靠 code 判的，而是 `assertAIStepSucceeded` 依据 serverError 挂 `notRetryable`。单构造一个 code 达不到效果，用例于是误报「代码没生效」。换用生产里真会出现的 `SEND_NOT_SUBMITTED` 才对。**夹具必须用生产真实的失败形状，否则测的是夹具自己的语义。**
+
+### 13.4 验证
+
+| 项 | 结果 |
+|---|---|
+| 新增测试 | `tests/execution-params-wiring.test.mjs` 12 条 |
+| 变异 | attemptCap 退回 `\|\|` ⇒ 1 红；删掉循环内重新分流 ⇒ 1 红；删掉三处 `settingsTimeout` ⇒ 1 红 |
+| 全量 | `npm test` **1547 pass / 0 fail** |
+| 门禁 | 7 段 gate 全 PASS；interaction gate 见提交信息 |
+
+### 13.5 方法论
+
+1. **阴性结果要写下来。** 路由层探针 18/18 全有应答，这条信息省掉了下一轮从这里重新开始的机会成本。
+2. **接一个「已有旋钮」之前，先问它的默认值会不会把别人的证据覆盖掉。** 设置页 60s 覆盖站点 180s 就是这一类；分层（显式 > 粗调 > 底线）比「谁优先」更接近真实语义。
+3. **夹具用生产形状。** 这条已经第二次咬人了（上一次是 H-20 的探针复刻漏了一行）。

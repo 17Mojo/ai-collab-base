@@ -1597,10 +1597,21 @@ test("SEND_TO_AI 的等待上限走过例外表，且表键必须真实存在（
     join(HERE, "../src/content/content-script.js"),
     "utf8",
   );
+  // N254：解析收进 resolveResponseTimeout（三处入口共用一份）。判据随之落在
+  // 「SEND_TO_AI 用的是解析器」+「解析器真的读例外表」两段上，语义与旧断言一致。
   assert.match(
     contentScript,
-    /message\.config\?\.timeout\s*\?\?\s*PLATFORM_RESPONSE_TIMEOUT\[currentPlatformId\]/,
-    "SEND_TO_AI 必须从 PLATFORM_RESPONSE_TIMEOUT 取站点上限",
+    /const budget = resolveResponseTimeout\(message\);/,
+    "SEND_TO_AI 必须走统一的解析器取上限（别再各自 ?? 一遍）",
+  );
+  const resolverBlock = contentScript.match(
+    /function resolveResponseTimeout\(message\) \{([\s\S]*?)\n\}/,
+  );
+  assert.ok(resolverBlock, "找不到 resolveResponseTimeout 定义");
+  assert.match(
+    resolverBlock[1],
+    /PLATFORM_RESPONSE_TIMEOUT\[currentPlatformId\]/,
+    "解析器必须从 PLATFORM_RESPONSE_TIMEOUT 取站点上限",
   );
 
   // 表键写错 = 静默失效（一个字符之差就退回 60s，而且没有任何报错）。

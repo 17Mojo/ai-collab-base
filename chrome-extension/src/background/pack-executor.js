@@ -949,7 +949,11 @@ class PackExecutor {
         // 每次都在会话里多一条提问；续等只是「接着等同一个回复」，
         // 次数多了纯白等。所以允许错误自己收紧上限（`maxResumeAttempts`）。
         // 目前只有「正文太短」用它——一次足够分辨「是碎片」还是「站点就这么短」。
-        const attemptCap = step.retries || this.options.maxRetries;
+        // N255：`step.retries || maxRetries` 会把**显式 0** 吞掉 ——
+        // Pack 作者写 retries:0 表示「这一步别重试」，却会拿到全局默认的 3 次
+        // ⇒ 重发 3 次 = 会话里 3 条重复提问（这个项目最贵的错误）。
+        // 只有「没写」才回落到全局值；写 0 就是 0。
+        const attemptCap = Number.isInteger(step.retries) ? step.retries : this.options.maxRetries;
         const retries =
           resumeOnly && Number.isInteger(error.maxResumeAttempts)
             ? Math.max(1, Math.min(attemptCap, error.maxResumeAttempts))
@@ -967,9 +971,24 @@ class PackExecutor {
               : await this._executeStepByType(step, execution);
             stepResult.success = true;
             stepResult.error = null;
+            stepResult.retryAttempts = i + 1;
             break;
           } catch (retryError) {
             stepResult.error = retryError.message;
+            stepResult.retryAttempts = i + 1;
+            // ★ N255：重试途中失败的**语义可能已经变了**。
+            //
+            //   第 1 次是「输入框找不到」（可重发）；第 2 次可能已经是
+            //   「页面明确拒答」/「站点生成卡住」/「没发出去」——这几类**重发无效**，
+            //   继续循环就是把同一句提示词再发一遍（会话里留重复提问 + 烧额度）。
+            //
+            //   旧代码只在**进入循环前**分流一次，之后不再看新错误的语义
+            //   ⇒ 一轮最多能重发 3 次无效请求。这里补上「边重试边重新分流」。
+            if (failureStrategy(retryError) === FAILURE_STRATEGY.FAIL) {
+              stepResult.error =
+                `${retryError.message}（第 ${i + 1} 次尝试后停止：这一类失败重发无效）`;
+              break;
+            }
           }
         }
       }
@@ -1097,6 +1116,10 @@ class PackExecutor {
           type: "SEND_TO_AI",
           prompt,
           config,
+          // N254：设置页的「执行超时」此前写进 this.options.timeout 后**没人读**，
+          // 那个控件是死的。这里显式传下去；内容脚本按 max(用户值, 站点底线) 解析，
+          // 调大立刻生效，调小被站点底线挡住但会在回执里带 timeoutClampedFrom。
+          settingsTimeout: this.options.timeout,
         });
       } catch (error) {
         // 最常见的原因：那个标签页不是受支持的 AI 站点，
@@ -1150,6 +1173,7 @@ class PackExecutor {
       type: "SEND_TO_AI",
       prompt,
       config,
+      settingsTimeout: this.options.timeout,
     });
     assertAIStepSucceeded(response, null);
     const content = response?.result?.content ?? "";
@@ -1305,6 +1329,8 @@ class PackExecutor {
       // 不传 timeout 时内容脚本按 PLATFORM_RESPONSE_TIMEOUT 回落，
       // 与第一次发送用的是同一个上限——不用在这里复制一份站点表。
       timeout: step?.config?.timeout,
+      // N254：续等也要带上设置页的上限，否则「首次等 180s、续等只等 60s」。
+      settingsTimeout: this.options.timeout,
       baselineCount,
       // 内容基准必须跟着续等一路走：丢了就等于把内容通道关掉，
       // 虚拟列表站点第二次续等又会退化成「计数不涨 ⇒ 假超时」。
