@@ -532,7 +532,7 @@ export function createOverlayGuard({
   onDismiss = null,
   onBlocked = null,
 } = {}) {
-  const state = { checks: 0, dismissed: [], timer: null, stopped: false };
+  const state = { checks: 0, dismissed: [], timer: null, stopped: false, errors: 0, lastError: null };
 
   const tick = async () => {
     if (state.stopped) return;
@@ -547,8 +547,21 @@ export function createOverlayGuard({
       } else {
         onBlocked?.({ overlay, reason: res.reason });
       }
-    } catch {
+    } catch (error) {
       // 守卫**绝不能**把等待流程弄崩 —— 抛错就吞掉，继续等。
+      //
+      // 但「吞掉」要留下**计数**（N249）：这个 catch 吃掉的是
+      // findBlockingOverlay / dismissKnownOverlay 的异常。如果它每次都抛，
+      // 守卫就是全程瞎子：等待期有浮层也不会被关、被挡住也记不下来。
+      // 而回执里此前一个字都没有 ⇒ 用户只看到 Response timeout ⇒ 排查
+      // 会跑去调超时、改选择器，方向全错。
+      // ⇒ 计数由回调 / `errors` 暴露出去，随失败信封进回执。
+      state.errors += 1;
+      state.lastError = error && error.message ? String(error.message) : String(error);
+      // 只在第一次和控制台可见，避免 2 秒一次刷屏
+      if (state.errors === 1) {
+        console.debug(`[prompt-pack] 等待期遮挡守卫异常（后续同类只计数）：${state.lastError}`);
+      }
     }
   };
 
@@ -566,6 +579,14 @@ export function createOverlayGuard({
     },
     get dismissed() {
       return [...state.dismissed];
+    },
+    /** 检测/关闭过程中的异常次数（N249）。>0 说明这次的浮层判断**不可信**。 */
+    get errors() {
+      return state.errors;
+    },
+    /** 第一条异常的信息（只留第一条，避免把长栈塞进回执）。 */
+    get lastError() {
+      return state.lastError;
     },
   };
 }

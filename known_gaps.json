@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T03:40:00",
+  "updated_at": "2026-11-30T07:05:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4943,6 +4943,114 @@
       "fix": "把错误构造从 content-script 抽成 retry-policy.js 的 buildTimeoutError(verdict, hint)，生产与测试调同一份（消除复刻）。content-script 改为一行调用；retry-semantics.test.mjs 的 sendOutcome 断言落点同步前移到共享构造函数，意图不变。",
       "verification": "tests/timeout-strategy-contract.test.mjs 6 条：① content-script 必须调共享构造、且不得再自己赋 error.code；② unknown 必须被兜成 RESPONSE_TIMEOUT；③ 四种发送结论的分流表；④ unknown 绝不允许 RETRY（两种 composerText）；⑤ 反面样本：漏码的 unknown 会变 RETRY（说明那个 || 不可省）；⑥ 文案兜底只覆盖老路径、新格式一律不命中。变异验证：删掉 buildTimeoutError 里的 `|| RESPONSE_TIMEOUT_CODE` ⇒ 3 条红（改前复刻版是 0 条红，即变异存活）；把构造抄回 content-script ⇒ 第 1 条红；恢复后 6/6 绿。",
       "note": "第一版测试的失败方式值得记：它**全绿**，但把生产改坏之后依然**全绿**。变异验证的价值就在这里——它不是证明测试通过，是证明测试有牙齿。复刻生产逻辑的测试，验的永远是复刻品。"
+    },
+    {
+      "id": "N248",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "clickSendCore 的「什么都没发生」回执被丢掉：当场能定的事，要白等 180 秒超时再推成 unknown",
+      "reader": "任何改发送链路（handleSendToAI / clickSendCore / 失败分流）的人；以及任何看到「Response timeout」就去调超时参数的人。",
+      "where": [
+        "chrome-extension/src/content/content-script.js —— handleSendToAI：`const sendResult = await handleClickSend()` 之后立刻判",
+        "chrome-extension/src/utils/retry-policy.js —— sendReceiptError（纯函数，生产与测试共用）",
+        "chrome-extension/src/background/pack-executor.js —— 搬 sendReason 进 error",
+        "chrome-extension/tests/send-receipt-fastfail.test.mjs —— 6 条"
+      ],
+      "detail": "`clickSendCore` 的返回值 `{path, reason, clicked, enterDispatched}` 里带着一条**当场就确定**的事实：`composer-empty`（输入框里没有我们的文字）意味着什么都没点。但生产链 `await handleClickSend();` 把返回值丢了，只留一句 console.debug。\n\n后果是一条链：白等满一个超时窗口（默认 180s）⇒ 超时那一刻靠「输入框空 + 条数没涨」推成 `unknown` ⇒ 归 RESPONSE_TIMEOUT ⇒ **续等** ⇒ 再等一轮 180s ⇒ 才失败。也就是说，一条已经在手上的确定事实，被换成了约 6 分钟空等 + 一个含糊结论，而文案里的「Response timeout」还会把排查引向「站点慢」。\n\n原候选 H-16 的说法是「发送后不校验回执：clicked:true 就算发出去了？」，方向对但**落点不准**：真正的问题不是「clicked 就信」，而是**回执被整个忽略**。",
+      "impact": "注入失败（文字没进输入框 / 输入框被重建清掉）时，每轮浪费一个超时窗口并续等一轮，共约 6 分钟；失败文案指向「站点慢」，与真因（我们没发出去）相反。",
+      "fix": "retry-policy 新增纯函数 `sendReceiptError(result)`：只有 `clicked === false && enterDispatched === false` **且两个字段都确实是布尔**时才返回错误（复用 SEND_NOT_SUBMITTED 码与 NOT_SUBMITTED 结论 ⇒ 走 FAIL 不重试）。content-script 在 `handleClickSend()` 之后、进入 handleWaitForResponse **之前**判一次并抛。",
+      "verification": "tests/send-receipt-fastfail.test.mjs：纯函数五种输入（composer-empty / no-button / 派发过 / 空回执 / 半截回执）、策略断言（FAIL 不重试）、接线顺序断言（必须在点击之后、等待之前）。变异验证：① 去掉「两个字段都必须是布尔」的完整性护栏 ⇒ 1 红（这条是被自己的用例抓住的——第一版判据把 `{}` 判成了「没发出去」，等于给老调用方加假失败）；② 删掉 content-script 里的判定 ⇒ 接线断言 1 红。",
+      "note": "判据故意收得极窄。派发过任何动作（含 button-disabled 回退的 Enter）一律不判，因为那一下可能真的发出去了；这与 composer-settle 那条「不许拿输入框没变当没发出去的证据」不冲突——那条说的是**不可分辨**，这条说的是**连一个事件都没派发过**。"
+    },
+    {
+      "id": "N249",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "等待期遮挡守卫的 catch{} 吞掉异常且不留痕：守卫全程瞎时，回执与「站点没浮层」完全同形",
+      "reader": "任何靠回执判断「有没有浮层挡住」的人；以及任何想给 createOverlayGuard 加检测逻辑的人。",
+      "where": [
+        "chrome-extension/src/content/overlay-watch.js —— createOverlayGuard 的 tick：errors / lastError",
+        "chrome-extension/src/content/content-script.js —— 超时时挂 overlayGuardErrors + failureEnvelope 转出",
+        "chrome-extension/src/background/pack-executor.js —— 搬进 error",
+        "chrome-extension/tests/send-receipt-fastfail.test.mjs —— 2 条（异常计数 / 健康页为 0）"
+      ],
+      "detail": "`createOverlayGuard` 的 tick 用 `catch {}` 吞掉 findBlockingOverlay / dismissKnownOverlay 的所有异常——**这是对的**，守卫绝不能把等待流程弄崩。但「吞掉」不等于「没发生」：如果检测每次都抛，守卫就是全程瞎子——等待期有浮层不会被关、被挡住也记不下来——而回执里一个字都没有。用户看到的是 Response timeout，排查会去调超时、改选择器，方向全错。\n\n原候选 H-17 说的是「overlay 处理的后台 RPC 失败被降级成没有 overlay」。核验后**RPC 这部分不成立**：overlay-watch.js 里没有任何 chrome.runtime 调用，两处 catch 吃的是 DOM 检测异常。但「吞掉后不留痕」这个观察是对的，只是落点从 RPC 换成了 DOM 检测。",
+      "impact": "守卫失效不可观测。一次真机失败里，无法回答「这次的浮层判断到底跑没跑通」。",
+      "fix": "guard 增加 `errors` 计数与 `lastError`（只留第一条，第一次异常打一条 debug，后续只计数不刷屏）；content-script 在超时分支把 `overlayGuardErrors` 挂到 error 上（0 次不挂，保持老回执形状不变）；failureEnvelope 转出、pack-executor 搬进 error。**不改分流**。",
+      "verification": "两条用例：一查就抛的 document ⇒ guard.errors > 0 且 checks > 0（吞掉异常 ≠ 停摆）且 lastError 带原文；健康 jsdom 页面 ⇒ checks > 0 且 errors === 0（不污染回执）。",
+      "note": "与 N244（inputCleared 只设不搬）同型：事实在手上，回执里没有。这类问题不产生错误行为，只产生**无法排查**——所以优先级是 P3，但修它几乎零风险。"
+    },
+    {
+      "id": "N250",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "stepfun 的 messageList 用 class 整串精确匹配：真站多挂一个类就 0 命中，整条等待链归零而回执只写 Response timeout",
+      "reader": "任何改 stepfun 选择器或在 studio.stepfun.com 手动跑 Pack 的人；以及任何写 `[class=\"...\"]` 这种选择器的人。",
+      "where": [
+        "chrome-extension/src/platforms/stepfun-adapter.js —— messageList 首项改为 [class~=] + data-role 兜底",
+        "chrome-extension/tests/real-machine/site-generation-probe.mjs —— 真机探针同步同一份口径",
+        "chrome-extension/tests/stepfun-messagelist-tolerance.test.mjs —— 5 条",
+        "chrome-extension/tests/real-machine/site-generation-probe.test.mjs —— firstSelectorOf 先剥注释"
+      ],
+      "detail": "原选择器 `'[data-split-pane=\"chat\"] div[class=\"flex flex-col gap-6\"] > div'` 里 `[class=\"...\"]` 是**属性整串相等**。真站只要给容器多挂一个类（`dark:` 变体、`is-ios`、A/B 分组、状态类），整条选择器 0 命中 ⇒ messageList 为空 ⇒ 条数永远不涨 ⇒ countGrew 恒 false ⇒ 每轮等到超时。而 stepfun 是**手动单站**平台（不在多平台目标白名单），断掉只有真的在那个站跑一次才知道。",
+      "impact": "站点一次前端改版即可让该站所有 Pack 静默变成「Response timeout」，且失败文案把排查引向超时参数与输入框选择器。",
+      "fix": "改为 `div[class~=\"flex-col\"][class~=\"gap-6\"]`：词级匹配，多挂类不影响，又不会像 `*=\"gap-6\"` 那样把 `gap-60` 算进来；再加 `[data-role=\"message\"]` 兜底，防容器类被整体换掉。真机探针同步。",
+      "verification": "tests/stepfun-messagelist-tolerance.test.mjs 5 条：原样 fixture 命中 2；**首选项自身**在容器多挂两个类后仍命中 2；首选项不得退回整串匹配（结构断言）；容器类被整个删掉时 data-role 兜底命中 2；反证——旧写法在同一 DOM 上命中 0。变异：把首选项退回 `class=\"...\"` ⇒ 2 红。",
+      "note": "第一版测试只断言 `findElements(...).length === 2`，结果把首选项退回旧写法也全绿——回退链把它救了回来，把「首选项已经脆了」遮住了。判据必须落在**被改的那一条**上。另外这次改了 adapter 首选项，真机探针一致性测试立刻红（设计如此）；顺手修了它的一个假红来源：`firstSelectorOf` 之前不剥注释，adapter 在数组里引一段旧选择器就会被当成「第一个选择器」报出来。"
+    },
+    {
+      "id": "N251",
+      "priority": "P3",
+      "status": "wontfix",
+      "created_at": "2026-11-30",
+      "title": "站点显示「正在准备资源」时要等满整个超时窗口才判 SITE_GENERATION_STUCK —— 已知会浪费时间，但不早退",
+      "reader": "任何看到 stepfun/长任务站「等满 180 秒才报卡住」想加早退的人。",
+      "where": [
+        "chrome-extension/src/content/content-script.js —— 超时分支才调 findGenerationStuckSignal",
+        "chrome-extension/src/content/generation-stuck-detector.js"
+      ],
+      "detail": "候选 H-13 的原话是「站点显示正在准备资源时无差别空等到超时，既不判失败也不重试」。核验后**后半句不成立**：超时那一刻确实会判 SITE_GENERATION_STUCK（专属码 ⇒ FAIL，不重试），并非「既不断失败也不重试」。前半句成立：判据只在超时分支求值，所以页面在第 10 秒就写着「正在准备资源」时，仍要等满窗口。",
+      "impact": "每次站点卡住要等满一个超时窗口（默认 180s）才得到结论。",
+      "fix": "未实施。早退需要一个我们目前没有的量：各站「正在准备资源」的**正常耗时分布**。拿不到分布就早退，等于把「慢站点」判成「卡住」，那是比多等两分钟严重得多的错误（缓存了 2026-11-21 之前的同类教训：判据不清楚时宁可不下结论）。",
+      "note": "等满是保守选择，不是遗漏。要改先补真机分布证据。"
+    },
+    {
+      "id": "N252",
+      "priority": "P3",
+      "status": "wontfix",
+      "created_at": "2026-11-30",
+      "title": "同站多标签页没有跨标签仲裁：两个标签同时跑同一个 Pack，会各发一遍",
+      "reader": "任何要在内容脚本里加「并发保护」的人；以及任何一次排查两条一模一样的提问却找不到原因的人。",
+      "where": [
+        "chrome-extension/src/content/content-script.js —— 全模块无锁",
+        "chrome-extension/src/background/pack-executor.js —— 按 targetTabId 单播，不做跨标签互斥"
+      ],
+      "detail": "候选 H-15。核验确认：content-script 与 pack-executor 都没有锁/租约（grep lock|mutex|inFlight 无命中）。单站 Pack 按 targetTabId 精确投递，所以正常路径不会重复；但两个标签页各自被投递、或用户在两个窗口里同时点执行时，两边会各自注入并发送同一句提示词。",
+      "impact": "理论上是重复提问 + 双倍额度。实际发生条件需要用户并发操作同一站，**没有任何真机证据**。",
+      "fix": "未实施。可行方案只有 chrome.storage 里的租约（写入 ownerTabId + 过期时间），而租约本身会引入新故障：标签崩溃/关闭后租约不释放 ⇒ 后续 Pack 被自己的锁挡住，且这种「什么都没发生」比重复发送更难排查。在没有证据的情况下引入一个有泄漏风险的锁，是把确定性换成了不确定性。",
+      "note": "要动先拿到真机证据（同站两标签并发执行的日志/回执），再决定是租约还是改成「一个站只允许一个活跃执行」。"
+    },
+    {
+      "id": "N253",
+      "priority": "P3",
+      "status": "wontfix",
+      "created_at": "2026-11-30",
+      "title": "等待期只认「条数/正文变化」，不认「是不是我的那条」：同会话多设备同步时可能把别人的消息当回复",
+      "reader": "任何改等待判据（sampleWaitState / hasNewReply）的人；以及任何在手机与电脑上同时开着同一个会话的人。",
+      "where": [
+        "chrome-extension/src/content/content-script.js —— 等待循环用 countGrew / content 变化",
+        "chrome-extension/src/utils/wait-policy.js —— sampleWaitState"
+      ],
+      "detail": "候选 H-18。核验确认判据确实只看「与发送前基准相比有没有涨/变」，不看「这条是不是我这次问出来的」。若同一会话在另一台设备上也有消息落地，条数与正文都会变 ⇒ 会被当成「我的回复到了」⇒ 取回别人的回答。",
+      "impact": "产物被替换成别的回答，且回执 success=true —— 静默错误，比失败更贵。",
+      "fix": "未实施。要区分「我的那条」只能靠站点侧的结构线索（自己的消息气泡 role、消息 id、时间戳），而这些**各站不同且多数站点没有稳定 id**；在 content-script 里做等于给 10 个平台各写一套启发式，误判方向还是「把真回复判成不是我的」（假失败）或反之。没有真机证据前，不做这种双向都会错的推断。",
+      "note": "注意它和 N242/N243 的分别：那两条是「单一信号在边界两端都错」，这条是「信号本身分不出归属」。前者能靠加护栏解决，后者需要站点提供可信标识——目前没有。"
     }
   ]
 }

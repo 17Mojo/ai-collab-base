@@ -310,3 +310,73 @@ export function buildTimeoutError(verdict, hint = "") {
   error.sendOutcome = verdict.outcome;
   return error;
 }
+
+/**
+ * 发送动作**刚结束**那一刻的回执判定：这一下到底动没动（台账 N248）。
+ *
+ * ## 为什么要单独判一次
+ *
+ * `clickSendCore` 已经把「有没有真的动作」如实返回了
+ * （`{path, reason, clicked, enterDispatched}`），但生产链拿到之后**只看日志**：
+ *
+ *     await handleInjectText(prompt);
+ *     await handleClickSend();      // ← 返回值被丢掉
+ *
+ * 于是 `reason: "composer-empty"`（输入框里没有我们的文字 ⇒ 什么都没点）这种
+ * **当场就确定没发出去**的情况，要继续等满一整个超时窗口（默认 180s），
+ * 然后在超时那一刻靠「输入框空 + 条数没涨」推成 `unknown`
+ * ⇒ 归 `RESPONSE_TIMEOUT` ⇒ **续等** ⇒ 再等一轮 180s ⇒ 才失败。
+ *
+ * 也就是说：一条**已经写在手里的确定事实**，被换成了 6 分钟的空等和一个
+ * 含糊结论。这与 N244（`inputCleared` 只设不搬）是同一种浪费。
+ *
+ * ## 判据为什么收这么窄
+ *
+ * 只有 `clicked === false && enterDispatched === false` —— 字面意义上的
+ * 「既没点按钮、也没派发 Enter」。**不做任何推断**：
+ *   - `button-disabled` 会派发 Enter（`enterDispatched: true`）⇒ 不判失败，
+ *     因为那一下可能真的发出去了；
+ *   - 「输入框发送后一直非空」（qianwen 虚拟列表站正常行为）⇒ 与此无关，
+ *     这里看的是**发送前**输入框有没有我们的文字，不是发送后清没清空。
+ *
+ * ⚠️ 这与「用输入框没变来证明没发出去」**不是同一件事**（后者早被
+ * `composer-settle.test.mjs` 拦掉，因为不可分辨）。这里是**动作层面**的事实：
+ * 连一个事件都没派发过，就不存在「站点收到但界面没更新」的可能。
+ *
+ * ## 为什么复用 SEND_NOT_SUBMITTED 而不是新造一个码
+ *
+ * 语义完全相同（消息没发出去），分流也应该相同（不重试：重跑一次还是同样的
+ * 注入结果）。新造码只会让 `failureStrategy` 多一个没有独立行为的分支。
+ *
+ * @param {{clicked?: boolean, enterDispatched?: boolean, reason?: string}|null|undefined} result
+ *   `clickSendCore` 的返回值
+ * @returns {(Error & {code: string, sendOutcome: string, sendReason: string})|null}
+ *   `null` = 至少派发了一个动作，交给后续等待/超时判据；非 null = 什么都没发生
+ */
+export function sendReceiptError(result) {
+  if (!result || typeof result !== "object") return null;
+
+  // ★ 回执**完整**才敢判（2026-11-30，被自己的用例抓住）：
+  //   第一版只写 `clicked === true || enterDispatched === true` 就放行，
+  //   于是 `{}` 这种半个回执会被判成「什么都没发生」⇒ 给老调用方加了一个
+  //   假失败。判据必须要求两个字段**都是布尔**：缺字段 = 不知道，不知道就不判。
+  if (typeof result.clicked !== "boolean" || typeof result.enterDispatched !== "boolean") {
+    return null;
+  }
+
+  if (result.clicked === true || result.enterDispatched === true) return null;
+
+  const reason = typeof result.reason === "string" && result.reason ? result.reason : "unknown";
+  const detail =
+    reason === "composer-empty"
+      ? "输入框里没有我们的文字（注入进去的文字不在了）"
+      : reason === "no-button"
+        ? "既找不到发送按钮，Enter 也没能派发出去"
+        : `发送动作没有生效（${reason}）`;
+
+  const error = new Error(`发送没有任何效果：${detail} —— 消息没有发出去。`);
+  error.code = SEND_NOT_SUBMITTED_CODE;
+  error.sendOutcome = SEND_OUTCOME.NOT_SUBMITTED;
+  error.sendReason = reason;
+  return error;
+}

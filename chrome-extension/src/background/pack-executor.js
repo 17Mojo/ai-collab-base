@@ -223,6 +223,16 @@ function assertAIStepSucceeded(response, targetTabId) {
   //   只挂到 error 上随失败一起传播，**不改分流**：超时仍走 RESUME_WAIT
   //   （retry-policy 的老路径兜底已经接住），重发会污染会话（N21）。
   if (response.inputCleared === true) error.inputCleared = true;
+  // N249：等待期遮挡守卫自己抛了几次 —— 只搬证据，不改分流。
+  // 「守卫全程瞎」与「站点真的没浮层」在超时回执里长得一模一样，这条把两者分开。
+  if (Number.isInteger(response.overlayGuardErrors) && response.overlayGuardErrors > 0) {
+    error.overlayGuardErrors = response.overlayGuardErrors;
+  }
+  // N248：发送动作没有任何效果（clicked/enter 都没发生）。这个错误码已经是
+  // SEND_NOT_SUBMITTED ⇒ 走 FAIL，不重试；这里只把「为什么」带下去。
+  if (typeof response.sendReason === "string" && response.sendReason) {
+    error.sendReason = response.sendReason;
+  }
   // ★ 服务端错误码（N72 ①）：这是「站点拒答」与「我们没发出去」的唯一分界。
   //
   // 2026-11-20：kimi 服务端返回 `resource_exhausted`（HTTP 200 + 业务错误码，

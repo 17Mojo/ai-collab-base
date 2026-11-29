@@ -30,7 +30,17 @@ const SELECTORS = {
   chatInput: ['textarea[data-slot="textarea"]', "textarea", '[role="textbox"]'],
   sendButton: ['button[aria-label="发送"]', 'button[aria-label*="发送"]', 'button[type="submit"]'],
   messageList: [
-    '[data-split-pane="chat"] div[class="flex flex-col gap-6"] > div',
+    // 🎯 N250（2026-11-30）：`class="flex flex-col gap-6"` 是**整串精确匹配** ——
+    //    站点只要多挂一个类（`dark:` 变体、`is-ios`、A/B 分组……），这一整条
+    //    选择器就 0 命中 ⇒ messageList 为空 ⇒ 条数永远不涨 ⇒ 每轮都等到超时，
+    //    而超时文案写的是「站点慢」。改版时没人会想到是这里。
+    //
+    //    换成 `[class~="…"]`：按**空白分隔的完整类名**匹配，多挂类不影响，
+    //    但仍是词级精确（不会像 `*="gap-6"` 那样把 `gap-60` 也算进来）。
+    '[data-split-pane="chat"] div[class~="flex-col"][class~="gap-6"] > div',
+    // 回退：真站若把容器类整个换掉，只认消息自身的角色标记。
+    // 放最后 —— 它比上一条宽，能命中就别让它先说话。
+    '[data-split-pane="chat"] [data-role="message"]',
   ],
   messageContent: [
     'div[class*="leading-relaxed"]',

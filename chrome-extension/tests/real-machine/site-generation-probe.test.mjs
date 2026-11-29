@@ -66,7 +66,15 @@ function arrayLiteralAfter(src, key) {
 function firstSelectorOf(src, key) {
   const literal = arrayLiteralAfter(src, key);
   if (literal === null) return null;
-  const first = literal.match(/(["'`])((?:(?!\1).)+)\1/);
+  // ★ 先剥注释（N250）。adapter 会在数组里写注释说明**为什么**换掉某个选择器，
+  //   注释里引一段旧选择器是很自然的写法 —— 不剥的话，那段引号会被当成
+  //   「第一个选择器」，报出一条指向不存在问题的假红（假红比不测更糟：
+  //   它会让人去改根本没坏的代码）。
+  //   只剥行首的 `//`（`^\s*//`），避免误伤选择器里的 `https://` 这种内容。
+  const code = literal
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|\n)[ \t]*\/\/[^\n]*/g, "$1");
+  const first = code.match(/(["'`])((?:(?!\1).)+)\1/);
   return first ? first[2] : null;
 }
 

@@ -81,7 +81,12 @@ export const PROBE_SELECTORS = Object.freeze({
     url: "https://studio.stepfun.com/",
     chatInput: ['textarea[data-slot="textarea"]', "textarea", '[role="textbox"]'],
     sendButton: ['button[aria-label="发送"]', 'button[aria-label*="发送"]', 'button[type="submit"]'],
-    messageList: ['[data-split-pane="chat"] div[class="flex flex-col gap-6"] > div'],
+    // N250：与 adapter 同一份口径 —— 用 `[class~=]` 词级匹配，
+    // 站点多挂一个类不会让整条选择器 0 命中（否则探针也会跟着误报「站点改版」）。
+    messageList: [
+      '[data-split-pane="chat"] div[class~="flex-col"][class~="gap-6"] > div',
+      '[data-split-pane="chat"] [data-role="message"]',
+    ],
   },
 });
 

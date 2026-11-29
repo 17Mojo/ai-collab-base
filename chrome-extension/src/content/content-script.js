@@ -32,6 +32,7 @@ import {
   classifySendOutcome,
   resolveBaselineContent,
   resolveInitialCount,
+  sendReceiptError,
 } from "../utils/retry-policy.js";
 
 import { SELECTORS as GEMINI_SELECTORS } from "../platforms/gemini-adapter.js";
@@ -295,6 +296,22 @@ function failureEnvelope(error) {
     //   这里只补**证据**，不改分流行为（超时仍走 RESUME_WAIT，见 retry-policy
     //   的老路径兜底）。
     inputCleared: error?.inputCleared === true ? true : null,
+    // ★ 「等待期遮挡守卫自己瞎了几次」（N249，2026-11-30）。
+    //
+    //   createOverlayGuard 的 tick 用 `catch {}` 吞掉所有异常 —— 那是**对的**
+    //   （守卫绝不能把等待流程弄崩）。但「吞掉」不等于「没发生」：如果
+    //   findBlockingOverlay 每次都抛，守卫就是全程瞎子，而回执里一个字都没有，
+    //   排查的人只会看到 Response timeout，然后去调超时、改选择器。
+    //
+    //   这里把次数搬出来（0 次不带，保持老回执形状不变）。它不改分流，
+    //   只回答一个此前无法回答的问题：**这次的浮层判断可不可信**。
+    overlayGuardErrors: Number.isInteger(error?.overlayGuardErrors)
+      ? error.overlayGuardErrors
+      : null,
+    // N248：发送回执里那条「为什么没动」的原因（composer-empty / no-button）。
+    // 文案里也写了，但文案给不了聚合统计 —— 这条能回答「到底是哪些站、
+    // 以哪种方式发不出去」。
+    sendReason: typeof error?.sendReason === "string" ? error.sendReason : null,
   };
 }
 
@@ -596,7 +613,19 @@ async function handleSendToAI(prompt, timeout = 60000) {
   lastOverlay = overlay.remaining || findBlockingOverlay(composerEl);
 
   await handleInjectText(prompt);
-  await handleClickSend();
+  const sendResult = await handleClickSend();
+
+  // ★ N248：发送刚结束就能确定的「什么都没发生」，不要用 180 秒超时去发现它。
+  //
+  //   `clickSendCore` 已经如实返回了有没有真的动作；此前这个返回值只进了
+  //   console.debug，于是 `reason: "composer-empty"`（输入框里没有我们的文字）
+  //   这种**当场就确定没发出去**的情况，要白等一整轮超时、再靠「输入框空 +
+  //   条数没涨」推成 `unknown` ⇒ 归 RESPONSE_TIMEOUT ⇒ 续等 ⇒ 再等一轮。
+  //
+  //   判据收得极窄：只有「既没点按钮、也没派发 Enter」。派发过的（button-disabled
+  //   会派发 Enter）一律不判，因为那一下可能真的发出去了。
+  const receiptError = sendReceiptError(sendResult);
+  if (receiptError) throw receiptError;
 
   // ★★ 记下**点击后**输入框的状态（2026-11-21 实测，stepfun）：
   //
@@ -898,6 +927,8 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         // 明明还能等却不许等了。内容基准同理。
         error.baselineCount = initialCount;
         error.baselineContent = initialContent;
+        // N249：守卫自己出了几次异常 —— 0 次不带（老回执形状不变）。
+        if (overlayGuard.errors > 0) error.overlayGuardErrors = overlayGuard.errors;
         reject(error);
         return;
       }
