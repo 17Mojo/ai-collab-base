@@ -112,7 +112,7 @@
 |---|---|---|---|---|
 | ~~H-01~~ ✅已修 | 平台开关/执行参数保存是假生效 | 「✅ 设置已保存」 | `SETTINGS_UPDATED` SW 只 log（:706-709）；`settings-handler.js` 无引用 ⇒ 执行器拿空表 fail-open | 关掉的平台仍被注入；改的超时/重试从未应用 |
 | ~~H-02~~ ✅已修 | Pack 分支路径失败可能回成成功 | 状态栏「成功」 | pack-executor.js:695-735 只记 `stepResult.success=false` 不抛，对比顺序路径 :638-640 有 throw | 失败的 Pack 被当成完成 |
-| H-03 | JSON 顶层字段静默丢失 | 无提示 | parseStepsFromJson→renderSteps→syncStepsToJson 回写环（:1035/:1240-1243） | 用户写的 version/meta 消失 |
+| ~~H-03~~ ✅已修 | JSON 顶层字段静默丢失 | 无提示 | parseStepsFromJson→renderSteps→syncStepsToJson 回写环（:1035/:1240-1243） | 用户写的 version/meta 消失（已修：syncStepsToJson 以现有 JSON 为基底只更新 steps） |
 | ~~H-04~~ ✅已修 | 保存可写入跑不起来的 Pack | 「保存成功」 | CREATE/UPDATE 后台不校验（`packRunnabilityError` 只用于 IMPORT）；validatePack 不查 type | 运行时才炸 |
 | ~~H-05~~ ⚠️口径校准 | 「取消/关页丢脏表单」——**取消部分不成立** | 无提示 | **校准（2026-11-29）**：`backBtn` 返回已有确认（pack-editor.js:953 / style-editor.js:629-633）；`cancelBtn` 不确认是**有意设计**（style-editor.js:618-622 明文「取消=显式放弃，不该再问」），非缺陷。唯一残留是**关标签页无 `beforeunload`**，本轮按用户裁定不引入（原生弹窗会在正常保存后误弹，代价大于收益） | 返回已覆盖；关标签页仍是无保护边界（已知、非本轮范围） |
 | ~~H-06~~ ✅已修 | 编辑器忽略重复/旧格式标记 | 卡片正常显示 | loadPacks 忽略 `duplicates`/`unrecognized`（:279-298） | 后台折叠毫无感知 |
@@ -136,7 +136,6 @@
 - ✅ **H-07（2026-11-29 已修，N237）**：soul.py 的 create_custom_style 增加 `sqlite3.IntegrityError` catch → 409 + 「名称已存在」。测试 `tests/unit/test_soul_style_duplicate_name.py` 3 条 + 变异验证（移除 catch 后 IntegrityError 真实冒泡）。
 - ✅ **H-06（2026-11-29 已修，N238）**：pack-editor 的 loadPacks 接住回执 `duplicates` 并写进状态栏；createPackCard 给缺 `metadata.pack_id` 的旧格式残留加 `pack-unrecognized` 类 + `.pack-warn` 警告行（标题兜底「旧格式 Pack（…）」）。测试 `tests/pack-editor-dedup-unrecognized.test.mjs` 4 条 + 变异验证。
 - ✅ **H-08（2026-11-29 已清，N239）**：downloadArtifact 失败不再回 `success:true/mode:'mock'` + 假 `/tmp` 路径，改如实 `success:false/mode:'unavailable'/error`。死方法（全仓无调用点），测试 `tests/bridge-download-no-fake-success.test.mjs` 2 条（行为 + 静态守卫，含「剥注释再扫」的防误判）+ 变异验证。
-- **H-06/H-08**：低优先，仍 open（H-06 感知缺失；H-08 是 `downloadArtifact` 死代码，全仓无调用点）。
 - N231/N232 的站点取证仍需要用户浏览器登录态 + 可用网络出口（见前文），不在本增补版的执行范围。
 
 ## 6. 交付定位
