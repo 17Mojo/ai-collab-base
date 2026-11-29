@@ -1238,7 +1238,21 @@ function updateBranchRegex(stepIndex, branchIndex, field, value) {
  * 同步步骤数据到 JSON textarea
  */
 function syncStepsToJson() {
-  const workflow = { steps: currentSteps };
+  // H-03（2026-11-29）：此前无条件写成 `{steps}`，把用户在 JSON 里写的
+  // version/meta 等**顶层扩展字段静默抹掉**——展开 JSON、改任一卡片后回写、
+  // 解析后回写三条路径都会触发，且没有任何提示（见 parseStepsFromJson →
+  // renderSteps → syncStepsToJson 的回写环）。现在以 textarea 里已有的对象
+  // 为基底，只更新 steps；空/非法 JSON 时没有顶层字段可保留，回退最小结构。
+  let workflow = { steps: currentSteps };
+  try {
+    const existing = JSON.parse(workflowJsonInput.value);
+    if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+      workflow = { ...existing, steps: currentSteps };
+    }
+  } catch {
+    // textarea 为空或格式错误：保留默认的最小结构，不吞掉用户正在输入的内容
+    // （真正提交时 savePack 自己会再校验格式，这里只负责不崩）。
+  }
   workflowJsonInput.value = JSON.stringify(workflow, null, 2);
 }
 

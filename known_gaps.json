@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T12:00:00",
+  "updated_at": "2026-11-29T20:30:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4706,6 +4706,23 @@
       "fix": "_executeWorkflowWithBranching 在 on_error 处理之后加 !stepResult.success 即 throw，对齐顺序路径语义；有 on_error 接管的分支走 continue，不受影响。throw 冒泡到 execute() 外层 catch，正确落 FAILED + 记 error + 照常留档已执行的 steps（不破坏 N55 的部分产出留档）。",
       "verification": "新增 tests/pack-executor-branch-failure.test.mjs 2 条：H-02-a 用「必填字段缺失」制造确定性失败（不碰 chrome），断言带分支 workflow 落 FAILED 且失败后不执行后续步骤；H-02-b 断言有 on_error 接管时仍走恢复步骤（不被误伤）。变异验证：移除 throw 恰好让 H-02-a 变红、H-02-b 仍绿。npm test 1458/1458、test:all rc=0。",
       "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-01+H-02」，本条已当日修复关闭。"
+    },
+    {
+      "id": "N235",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "Pack 编辑器 JSON 回写静默抹掉 workflow 顶层扩展字段",
+      "reader": "在 Pack 编辑器的「显示原始 JSON」里写了 version/meta 等顶层字段、再改任一按钮步骤的用户；以为保存后这些字段还在、实际已经没了的人。",
+      "where": [
+        "chrome-extension/public/pack-editor.js —— syncStepsToJson()（原 :1240-1243，无条件写 `{steps}`）；parseStepsFromJson()→renderSteps()→syncStepsToJson() 回写环（:1035/:1248-1255）",
+        "collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md —— H-03"
+      ],
+      "detail": "手工编辑 JSON textarea 写入顶层字段（version/meta/任意扩展字段）后，任何触发 syncStepsToJson() 的动作（展开 JSON、点「+ 添加步骤」等卡片编辑、parseStepsFromJson 解析回写）都会把 textarea 无条件覆盖成 `{steps: currentSteps}`，丢掉所有顶层字段，且无任何提示。savePack() 在勾选 JSON 时直接读 textarea（:513），所以这些字段就真的不会被保存——用户数据静默丢失。",
+      "fix": "syncStepsToJson() 改为先尝试解析 textarea 现有 JSON，若为非数组对象则以其为基底展开、只覆盖 steps；textarea 为空或非法 JSON 时回退到最小结构 `{steps}`（savePack 提交时自己会再校验格式，这里只负责不崩、不抹掉用户正在输入的内容）。",
+      "verification": "新增 tests/pack-editor-json-topfields.test.mjs 3 条（走生产 pack-editor.js 的真实 DOM 事件）：手写顶层字段经回写环保留 / 卡片编辑触发的回写也保留 / 空 textarea 首次展开回退 {steps}。变异验证：恢复旧的无条件覆盖后恰好顶层字段 2 条变红、边界 1 条仍绿，证明测试抓的是真缺陷。",
+      "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-03 + 校准 H-05 口径」，本条已当日修复关闭。H-05「取消不确认=缺陷」经源码核实不成立（取消=显式放弃是有意设计、返回键已有确认），作为口径校准写入报告，不单列台账条目。"
     }
   ]
 }

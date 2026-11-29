@@ -7,7 +7,7 @@
 - 本增补版打开黑盒：对每条链补出**触发了哪些后台 handler、哪些隐藏状态机/判据、哪些异步等待与重试、哪些跨会话持久化、哪些失败被吞或假成功**。
 - 用户 2026-11-29 的登录盘问是这次下钻的样板：登录事件表面是「点一下、看到已登录」，背后是探测→四级判据→时间线因果→持久化四层（见 §2 P12/P13）。
 - 证据：全部来自当前工作树源码，带 `文件:行号`。
-- **2026-11-29 收口**：H-01/H-02 经用户裁定「修 H-01+H-02」后已修复并验证（见 §3 表格状态列、§5、§6）；H-03~H-08 仍为 open，按台账流程推进。
+- **2026-11-29 收口**：H-01/H-02（用户裁定「修 H-01+H-02」）与 H-03（用户裁定「修 H-03 + 校准 H-05 口径」）已修复并验证；H-05 为口径校准（取消不确认=有意设计，非缺陷）；H-04/H-06/H-07/H-08 仍 open，按台账流程推进。
 
 ## 1. 分层模型：交互的冰山
 
@@ -74,7 +74,7 @@
 | 链 | 背后事件 | 隐藏语义 | 持久化 | 失败语义 | 级别 |
 |---|---|---|---|---|---|
 | K01 打开 | `GET_ALL_PACKS`→render | 🔴 忽略回执里的 `duplicates`/`unrecognized`，后台折叠对编辑器用户零感知 | 读 `packs` | — | 🔴 |
-| K02 返回 | 脏确认→`PageNav.leaveEditor` | 🔴 仅 backBtn 确认；cancelBtn 与直接关标签页无 `beforeunload` ⇒ 脏改动静默丢失 | — | — | 🔴 |
+| K02 返回 | 脏确认→`PageNav.leaveEditor` | backBtn 已有 `confirmLeaveIfDirty()`（:953），返回丢改动会问——这条已覆盖；唯一残留是**直接关标签页无 `beforeunload`**（见 H-05 校准） | — | — | ⚪（返回已覆盖）|
 | K03 刷新 | `REFRESH_PACKS`→loadPacks | — | 读 `packs` | 失败停在「刷新失败」不假成功 | ⪝ |
 | K04-K08 新建/编辑/删/勾选 | CREATE/UPDATE/DELETE_PACK | 删除按 id 连历史重复一起删；默认 Pack 勾选禁用 | `packs` | — | ⪝ |
 | K09 元数据 | input/change→markDirty | — | — | — | ⪝ |
@@ -85,7 +85,7 @@
 | **K24 手工编辑 JSON** | change→`parseStepsFromJson`→renderSteps→**又 syncStepsToJson 回写** | 🔴 回写环抹掉用户写进 workflow 的**任何顶层扩展字段**（version/meta），无提示；`workflow.steps` 非数组会抛；解析失败只 console.error | — | 🔴 静默数据丢失 | 🔴 |
 | **K25 保存 Pack** | `validatePack`→CREATE/UPDATE_PACK | 🔴 CREATE/UPDATE 后台**无任何 schema 校验**（`packRunnabilityError` 只用于 IMPORT），validatePack 又只查 id 不查 type ⇒ 可存下跑不起来的 Pack | `packs` | 🔴 粘贴后立刻点保存的竞态：校验旧 steps 却提交未经校验的 textarea | 🔴 |
 | K26 校验反馈 | markFieldError+聚焦 | — | — | — | ⪝ |
-| K27 取消 | closeEditor 无条件清表单 | 🔴 同 K02，不确认 | — | 静默丢失 | 🔴 |
+| K27 取消 | closeEditor 无条件清表单 | **有意设计非缺陷**：取消=显式放弃，不该再问（同 style-editor.js:618-622 注释口径）。用户主动点「取消」就是要丢弃 | — | 符合预期 | ⚪ |
 | K28-K29 导出 | EXPORT_PACKS→download | — | — | — | ⪝ |
 | K30 选导入文件 | FileReader→JSON.parse 只查语法 | 「什么算 Pack」判定权交后台 | — | 畸形归类 | ⪝ |
 | K31-K32 确认导入 | IMPORT_PACKS | merge/缺省=保留现有；overwrite 才替换；`foldedDuplicates` 回报；`packRunnabilityError` 校验 steps[].id/type；`classifyImportError` 的 duplicate 分支按当前后台走不到（诚实注释） | `packs` | 幂等，跳过有说明 | ⪝ |
@@ -101,7 +101,7 @@
 | T09 实时预览 | 纯前端 `prefix+original+suffix` | 🔴 不是后端引擎结果；`/api/soul/style_prompt` 存在但本页不用；tone/keywords 改动不刷新预览 | 无 | — | 🟡（预览与真实注入可能不一致） |
 | **T10 保存风格** | POST/PUT `/api/soul/styles` | 🔴 后端重名只撞 PRIMARY KEY→500，前端归「服务端」误导；PUT 可选字段 None 语义会写坏数据（本页发全字段故不触发） | SQLite | 五类分类：unreachable/timeout/validation/server/unknown；本页无 AbortController，timeout 类实际不产生 | 🟡 |
 | T11 删除风格 | DELETE | 预设静默 return | SQLite | — | ⪝ |
-| T12 取消 | closeEditor 无条件清 | 🔴 同 pack-editor，不确认，无 beforeunload | — | 静默丢失 | 🔴 |
+| T12 取消 | closeEditor 无条件清 | **有意设计非缺陷**：取消=显式放弃（:618-622 注释明确），不确认是对的。T13「返回设置」已有确认 | — | 符合预期 | ⚪ |
 | T13 返回设置 | 脏确认→PageNav.leaveEditor | 三级降级 | — | 确认后才丢 | ⪝ |
 
 ## 3. 界面层看不到的真缺陷（本次下钻新发现）
@@ -114,7 +114,7 @@
 | ~~H-02~~ ✅已修 | Pack 分支路径失败可能回成成功 | 状态栏「成功」 | pack-executor.js:695-735 只记 `stepResult.success=false` 不抛，对比顺序路径 :638-640 有 throw | 失败的 Pack 被当成完成 |
 | H-03 | JSON 顶层字段静默丢失 | 无提示 | parseStepsFromJson→renderSteps→syncStepsToJson 回写环（:1035/:1240-1243） | 用户写的 version/meta 消失 |
 | H-04 | 保存可写入跑不起来的 Pack | 「保存成功」 | CREATE/UPDATE 后台不校验（`packRunnabilityError` 只用于 IMPORT）；validatePack 不查 type | 运行时才炸 |
-| H-05 | 取消/关页静默丢脏表单 | 无提示 | pack-editor.js:984、style-editor.js:591 不确认；无 beforeunload | 未保存编辑消失 |
+| ~~H-05~~ ⚠️口径校准 | 「取消/关页丢脏表单」——**取消部分不成立** | 无提示 | **校准（2026-11-29）**：`backBtn` 返回已有确认（pack-editor.js:953 / style-editor.js:629-633）；`cancelBtn` 不确认是**有意设计**（style-editor.js:618-622 明文「取消=显式放弃，不该再问」），非缺陷。唯一残留是**关标签页无 `beforeunload`**，本轮按用户裁定不引入（原生弹窗会在正常保存后误弹，代价大于收益） | 返回已覆盖；关标签页仍是无保护边界（已知、非本轮范围） |
 | H-06 | 编辑器忽略重复/旧格式标记 | 卡片正常显示 | loadPacks 忽略 `duplicates`/`unrecognized`（:279-298） | 后台折叠毫无感知 |
 | H-07 | 风格重名报「服务端错误」 | Toast「服务端」 | soul.py:168-169 只 catch ValueError，重名撞 IntegrityError→500 | 用户被误导去看后端日志 |
 | H-08 | Studio 下载残留 mock 回落 | 潜在绿勾假产物 | bridge downloadArtifact:840-847（P22 不调用但路径仍在） | 未来接线时可能复活假成功 |
@@ -130,7 +130,9 @@
 
 - ✅ **H-01（2026-11-29 已修，N233）**：`SETTINGS_UPDATED` 转给 `settingsHandler.update()`；SW side-effect import `settings-handler.js` 并挂载 `globalThis.packExecutor`；`initialize()` 从 storage.sync 读回。修复时发现报告原述「SW import+调用 handler」只够修平台开关那半，执行参数那半还需挂载 executor——两根断链都接上了。测试 `tests/settings-effective.test.mjs` 4 条 + 变异验证。
 - ✅ **H-02（2026-11-29 已修，N234）**：分支路径失败且无 `on_error` 接管即 throw，对齐顺序路径。测试 `tests/pack-executor-branch-failure.test.mjs` 2 条 + 变异验证（合法错误分支未被误伤）。
-- **H-05/H-03**：取消/关页脏表单确认 + JSON 回写环保顶层字段——数据丢失类，仍 open。
+- ✅ **H-03（2026-11-29 已修）**：`syncStepsToJson()` 以 textarea 现有 JSON 为基底只更新 steps，不再抹掉 version/meta 顶层字段。测试 `tests/pack-editor-json-topfields.test.mjs` 3 条 + 变异验证（恢复旧覆盖后恰好顶层字段 2 条红、边界 1 条绿）。
+- ⚠️ **H-05（2026-11-29 口径校准，非修复）**：原描述「取消不确认=缺陷」**不成立**——取消=显式放弃是有意设计，返回键已有确认；真缺口只剩关标签页无 `beforeunload`，本轮按裁定不引入（避免正常保存后误弹）。K27/T12/H-05 表格已按源码事实改准。
+- **H-04/H-06/H-07/H-08**：仍 open，按台账流程后续推进。
 - **H-04**：CREATE/UPDATE 复用 runnability 校验——把「假成功」挡在写入前，仍 open。
 - **H-06/H-07/H-08**：低优先，仍 open。
 - N231/N232 的站点取证仍需要用户浏览器登录态 + 可用网络出口（见前文），不在本增补版的执行范围。
@@ -140,6 +142,6 @@
 - 本报告：`collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md`
 - 基表：`RESULT-UI-HUMAN-INTERACTION-CHAINS-2026-11-29.md`（91 条）
 - 界面层清单：`RESULT-UI-INTERACTION-ISSUES-2026-11-29.md`
-- 台账：`known_gaps.json` N233（H-01）/ N234（H-02），均 closed + 证据。
-- H-01/H-02 修复验证：lint 0、npm test 1458/1458、test:all rc=0；变异验证两根断链/两种失败分别被抓住。
-- 状态：H-01/H-02 已修并验证；H-03~H-08 仍 open；N231/N232 维持待验（外部取证阻塞）。
+- 台账：`known_gaps.json` N233（H-01）/ N234（H-02）/ N235（H-03），均 closed + 证据。
+- H-01/H-02/H-03 修复验证：lint 0、npm test、test:all rc=0；变异验证两根断链/两种失败/顶层字段保留分别被抓住。
+- 状态：H-01/H-02/H-03 已修并验证；H-05 口径校准（非缺陷）；H-04/H-06/H-07/H-08 仍 open；N231/N232 维持待验（外部取证阻塞）。
