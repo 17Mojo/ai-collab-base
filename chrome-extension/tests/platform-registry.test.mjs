@@ -173,14 +173,14 @@ test("平台 id 与 hostname 都不得重复", () => {
 });
 
 test("getPlatform() 能按 id 查到平台，查不到返回 undefined", () => {
-  assert.equal(getPlatform("duck")?.id, "duck");
+  assert.equal(getPlatform("gemini")?.id, "gemini");
   assert.equal(getPlatform("no-such-platform"), undefined);
 });
 
-test("登记表覆盖 11 个平台（2026-11-28 起 duck.ai 替换 Gemini）", () => {
+test("登记表覆盖 10 个平台（2026-11-29 起 Gemini 替换 ChatGPT、删 Claude.ai）", () => {
   // 平台数量变化时这条会提醒同步文档与矩阵基线，而不是静默漂移。
-  // 2026-11-28：用户要求新增 duck.ai 源、删除 Gemini 源；删一加一，注册表仍 11。
-  assert.equal(PLATFORMS.length, 11);
+  // 2026-11-29：用户要求删除 Claude.ai、以 Gemini 替换 ChatGPT；11 - 2 + 1 = 10。
+  assert.equal(PLATFORMS.length, 10);
 });
 
 // ---------------------------------------------------------------------------
@@ -204,7 +204,7 @@ test("模拟层与真机层都从唯一事实源导入平台清单（不再手�
 });
 
 test("模拟层与真机层里不出现手写的平台条目", () => {
-  // 命中形如 `id: "chatgpt"` 的字面量 = 又抄了一份清单。
+  // 命中形如 `id: "gemini"` 的字面量 = 又抄了一份清单。
   for (const { file, label } of NO_HARDCODED_LIST) {
     const source = readFileSync(join(HERE, file), "utf-8");
     for (const p of PLATFORMS) {

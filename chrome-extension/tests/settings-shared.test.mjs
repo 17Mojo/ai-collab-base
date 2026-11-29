@@ -96,7 +96,9 @@ test("平台清单包含 deepseek，且 id 不重复", () => {
   const ids = PLATFORM_TOGGLES.map((p) => p.id);
   assert.ok(ids.includes("deepseek"), "设置页必须有 DeepSeek 开关（N92 的直接原因）");
   assert.equal(new Set(ids).size, ids.length, "平台 id 不能重复");
-  assert.equal(ids.length, 10);
+  // 2026-11-29：删 Claude.ai、以 Gemini 替换 ChatGPT，10 - 2 + 1 = 9。
+  // 设置页清单本就比 tests/platforms.mjs 少 stepfun（后者多一个真机目标），不冲突。
+  assert.equal(ids.length, 9);
 });
 
 test("默认值覆盖清单里的每一个平台且全为 true", () => {

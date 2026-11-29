@@ -20,9 +20,7 @@
     "  host_permissions 与 content_scripts.matches 必须保持一致（同一份清单，不许各写一份）。"
   ],
   "host_permissions": [
-    "https://claude.ai/*",
-    "https://chat.openai.com/*",
-    "https://chatgpt.com/*",
+    "https://gemini.google.com/*",
     "https://duck.ai/*",
     "https://kimi.moonshot.cn/*",
     "https://kimi.com/*",
@@ -48,9 +46,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://claude.ai/*",
-        "https://chat.openai.com/*",
-        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
         "https://duck.ai/*",
         "https://kimi.moonshot.cn/*",
         "https://kimi.com/*",
@@ -75,9 +71,7 @@
     },
     {
       "matches": [
-        "https://claude.ai/*",
-        "https://chat.openai.com/*",
-        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
         "https://duck.ai/*",
         "https://kimi.moonshot.cn/*",
         "https://kimi.com/*",

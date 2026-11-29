@@ -112,13 +112,13 @@ test("结果区说明「已按设置跳过：xxx」，并给出恢复办法", as
     success: true,
     result: {
       realResponseCount: 3,
-      platformExecution: { skippedDisabledPlatforms: ["yuanbao", "chatgpt"] },
+      platformExecution: { skippedDisabledPlatforms: ["yuanbao", "stepfun"] },
     },
   });
 
   assert.match(text, /共创成功/, "成功那行必须还在（不能被跳过提示覆盖）");
   assert.match(text, /已按设置跳过：腾讯元宝/, "被跳过的平台要用中文名说清楚");
-  assert.match(text, /chatgpt/, "未登记显示名的平台至少要把 id 露出来，不能吞掉");
+  assert.match(text, /stepfun/, "未登记显示名的平台至少要把 id 露出来，不能吞掉");
   assert.match(text, /设置页重新启用/, "只说跳过了不够，得告诉用户怎么改回来");
 });
 

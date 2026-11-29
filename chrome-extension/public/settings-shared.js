@@ -8,8 +8,9 @@
  * 而此前是各写一份：
  *
  *   - `public/settings.js` 里 9 个平台（没有 deepseek）
- *   - `src/background/settings-handler.js` 里 3 个平台（当时是 claude/chatgpt/gemini；
- *     这是 2026-11 的历史事故叙述，Gemini 源已于 2026-11-28 按用户要求下线）
+ *   - `src/background/settings-handler.js` 里 3 个平台（claude/chatgpt/gemini；
+ *     这是 2026-11 的历史事故叙述。claude 已于 2026-11-29 删除、chatgpt 已被
+ *     Gemini 替换，但这段说的是当年事故现场，原文保留）
  *
  * 两份清单对不上，于是「设置里根本没有 deepseek 这个开关」——用户想关也关不掉。
  * 放在 `public/` 的理由：页面需要它作为**运行时文件**存在（构建时按 STATIC_FILES
@@ -34,8 +35,7 @@ export const EXECUTION_LIMITS = Object.freeze({
  * 冻结由 `platform-freeze.mjs` 在真机侧守，不在设置层假装不存在。
  */
 export const PLATFORM_TOGGLES = Object.freeze([
-  Object.freeze({ id: "claude", label: "Claude.ai" }),
-  Object.freeze({ id: "chatgpt", label: "ChatGPT" }),
+  Object.freeze({ id: "gemini", label: "Gemini" }),
   Object.freeze({ id: "duck", label: "Duck.ai" }),
   Object.freeze({ id: "kimi", label: "Kimi (月之暗面)" }),
   Object.freeze({ id: "qianwen", label: "千问 (阿里云)" }),
@@ -53,9 +53,7 @@ export const DEFAULT_PLATFORM_FLAGS = Object.freeze(
 
 /** 常见域名 → 平台 id。用于把 hostname 归一到设置键。 */
 const HOSTNAME_ALIASES = Object.freeze({
-  "claude.ai": "claude",
-  "chatgpt.com": "chatgpt",
-  "chat.openai.com": "chatgpt",
+  "gemini.google.com": "gemini",
   "duck.ai": "duck",
   "kimi.moonshot.cn": "kimi",
   "kimi.com": "kimi",

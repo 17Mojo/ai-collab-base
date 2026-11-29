@@ -4654,6 +4654,23 @@
       "fix": "站点恢复可用后：真机发一条短消息，抓回复容器的稳定选择器（优先 data-testid/语义标签，不用构建哈希 class），更新 duck-adapter.js 的 SELECTORS、mock-dom-duck.html、fixtures/real/duck.json（改 captured + 补 HTML 快照），把 replyPathVerified 置 true，并跑平台对账 + 真人 UI 验收。",
       "verification": "真机回复取证 + 修改后的 platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人走查确认回复能取回。",
       "note": "用户 2026-11-28 裁定「先接入骨架、回复容器标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。"
+    },
+    {
+      "id": "N232",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-11-29",
+      "title": "Gemini 源恢复后的站点可用性未重新实测（上一轮以「不能用」删除），发送/回复闭环待验",
+      "reader": "给「Gemini 源已可用」签字的人；把 2026-10-25 的历史选择器快照当成今天站点事实的人（包括我自己）。",
+      "where": [
+        "chrome-extension/src/platforms/gemini-adapter.js —— 2026-11-29 恢复，文件头标注可用性待验",
+        "chrome-extension/tests/real-machine/fixtures/real/gemini.json —— 未登录落地页，sendButtonFound=false、messageCount=0",
+        "collaboration/results/PLAN-GEMINI-REPLACE-CHATGPT-REMOVE-CLAUDE-2026-11-29.md —— 取证事实与未取证项"
+      ],
+      "detail": "2026-11-29 按用户要求以 Gemini 替换 ChatGPT（并删除 Claude.ai）。Gemini 的选择器有 2026-10-25 真机取证依据（zh-CN/en-US），adapter/fixture 从 git e0f9b0b 恢复；但站点可用性未重新实测，且该源上一轮正是以「不能用」为由删除。恢复时 fixture 是未登录落地页（outcome=captured 但 sendButtonFound=false、messageCount=0），sendbutton 对账把 gemini 归入 contradiction（假绿）。真人 UI 验收只证明设置开关增删正确，不证明站点能发能收。",
+      "fix": "真机访问 gemini.google.com：登录态下取证输入框/发送按钮/回复容器稳定选择器，发一条短消息确认回复能取回；据实更新 gemini-adapter.js、mock-dom-gemini.html、fixtures/real/gemini.json（重采），修掉 sendbutton contradiction，并跑平台对账 + 真人走查。若站点仍不可用，回执如实标注并考虑再次下线。",
+      "verification": "真机登录态取证 + 发送/回复闭环成功 + sendbutton 对账 gemini 从 contradiction 移出 + platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人 UI 验收通过。",
+      "note": "用户 2026-11-29 裁定「先接骨架并标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。"
     }
   ]
 }

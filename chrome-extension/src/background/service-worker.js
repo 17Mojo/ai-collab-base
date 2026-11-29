@@ -10,8 +10,7 @@
 //   ⇒ 显式豁免，并写清原因。
 // eslint-disable-next-line no-unused-vars
 import PlatformAdapter from "../platforms/adapter.js";
-import ClaudeAdapter from "../platforms/claude-adapter.js";
-import ChatGPTAdapter from "../platforms/chatgpt-adapter.js";
+import GeminiAdapter from "../platforms/gemini-adapter.js";
 import DuckAdapter from "../platforms/duck-adapter.js";
 import QianwenAdapter from "../platforms/qianwen-adapter.js";
 import ChatGLMAdapter from "../platforms/chatglm-adapter.js";
@@ -43,13 +42,11 @@ import MultiPlatformExecutor from "./multi-platform-executor.js";
 import MultiPlatformBackendClient from "./multi-platform-backend-client.js";
 import { resolvePlatformAdapters } from "./multi-platform-targets.js";
 
-// 平台适配器注册表 — 11 个平台全部注册
+// 平台适配器注册表 — 10 个平台全部注册
 // key: URL 中匹配的域名片段（用于 getAdapter() 的 url.includes(platform) 匹配）
 // value: 对应的适配器实例
 const adapters = {
-  "claude.ai": new ClaudeAdapter(),
-  "chat.openai.com": new ChatGPTAdapter(),
-  "chatgpt.com": new ChatGPTAdapter(),
+  "gemini.google.com": new GeminiAdapter(),
   "duck.ai": new DuckAdapter(),
   "qianwen.aliyun.com": new QianwenAdapter(),
   "tongyi.aliyun.com": new QianwenAdapter(),

@@ -1,49 +1,19 @@
 {
- "at": "2026-11-28T14:57:24.758Z",
+ "at": "2026-11-29T09:07:08.469Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "7185b297f5863954",
-  "files": 55,
-  "at": "2026-11-28T14:57:24.773Z"
+  "digest": "aeddc30db036ee28",
+  "files": 54,
+  "at": "2026-11-29T09:07:08.486Z"
  },
- "totalElements": 388,
- "uniqueSelectors": 131,
+ "totalElements": 385,
+ "uniqueSelectors": 130,
  "byVerdict": {
-  "ok": 378,
+  "ok": 375,
   "warn": 22
  },
  "consoleErrors": [],
  "consoleErrorsExpected": [
-  {
-   "url": "http://127.0.0.1:8000/api/orchestration/status",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
-  },
-  {
-   "url": "http://127.0.0.1:8000/api/hooks/status",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
-  },
-  {
-   "url": "http://127.0.0.1:8000/api/orchestration/status",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
-  },
-  {
-   "url": "http://127.0.0.1:8000/api/hooks/status",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
-  },
-  {
-   "url": "http://127.0.0.1:8000/api/orchestration/status",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
-  },
-  {
-   "url": "http://127.0.0.1:8000/api/hooks/status",
-   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
-  },
   {
    "url": "http://127.0.0.1:8000/api/orchestration/status",
    "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -998,7 +968,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-28T14:41:35.439Z",
+  "baseline_at": "2026-11-29T08:51:27.636Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -2265,7 +2235,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261128-2247.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261129-1657.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2309,16 +2279,7 @@
   {
    "page": "settings",
    "state": "settings/初始",
-   "el": "platform-claude",
-   "action": "input[checkbox]",
-   "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
-   "verdict": "ok"
-  },
-  {
-   "page": "settings",
-   "state": "settings/初始",
-   "el": "platform-chatgpt",
+   "el": "platform-gemini",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
    "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
@@ -2472,7 +2433,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-2248.json",
+   "action": "触发下载 pack-history-2runs-20261129-1658.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2543,16 +2504,7 @@
   {
    "page": "settings",
    "state": "settings/清空历史已武装",
-   "el": "platform-claude",
-   "action": "input[checkbox]",
-   "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
-   "verdict": "ok"
-  },
-  {
-   "page": "settings",
-   "state": "settings/清空历史已武装",
-   "el": "platform-chatgpt",
+   "el": "platform-gemini",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
    "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
@@ -2706,7 +2658,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-2249.json",
+   "action": "触发下载 pack-history-2runs-20261129-1659.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2786,16 +2738,7 @@
   {
    "page": "settings",
    "state": "settings/去重已武装",
-   "el": "platform-claude",
-   "action": "input[checkbox]",
-   "expected": "有可观察副作用",
-   "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
-   "verdict": "ok"
-  },
-  {
-   "page": "settings",
-   "state": "settings/去重已武装",
-   "el": "platform-chatgpt",
+   "el": "platform-gemini",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
    "actual": "点击后 checked=false · 变化：勾选数 + 自身状态已变",
@@ -2949,7 +2892,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261128-2250.json",
+   "action": "触发下载 pack-history-2runs-20261129-1700.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3093,7 +3036,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-28.json",
+   "action": "触发下载 prompt-packs-2026-11-29.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3300,7 +3243,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-28.json",
+   "action": "触发下载 prompt-packs-2026-11-29.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3732,7 +3675,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-28.json",
+   "action": "触发下载 prompt-packs-2026-11-29.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4011,7 +3954,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-28.json",
+   "action": "触发下载 prompt-packs-2026-11-29.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4227,7 +4170,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-28.json",
+   "action": "触发下载 prompt-packs-2026-11-29.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

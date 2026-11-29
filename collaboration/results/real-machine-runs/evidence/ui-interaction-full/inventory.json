@@ -1,8 +1,8 @@
 {
- "at": "2026-11-28T14:57:24.756Z",
+ "at": "2026-11-29T09:07:08.467Z",
  "states": 20,
- "totalElements": 388,
- "uniqueSelectors": 131,
+ "totalElements": 385,
+ "uniqueSelectors": 130,
  "inventory": {
   "popup/初始": [
    {
@@ -2842,14 +2842,14 @@
   ],
   "settings/初始": [
    {
-    "sel": "#platform-claude",
+    "sel": "#platform-gemini",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
-    "id": "platform-claude",
-    "testid": "platform-claude",
-    "label": "Claude.ai",
+    "id": "platform-gemini",
+    "testid": "platform-gemini",
+    "label": "Gemini",
     "text": "",
     "disabled": false,
     "checked": true,
@@ -2857,34 +2857,14 @@
     "rect": {
      "x": 19,
      "y": 120,
-     "w": 60,
-     "h": 21
-    }
-   },
-   {
-    "sel": "#platform-chatgpt",
-    "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
-    "tag": "input",
-    "type": "checkbox",
-    "id": "platform-chatgpt",
-    "testid": "platform-chatgpt",
-    "label": "ChatGPT",
-    "text": "",
-    "disabled": false,
-    "checked": true,
-    "value": "on",
-    "rect": {
-     "x": 19,
-     "y": 166,
-     "w": 58,
+     "w": 45,
      "h": 21
     }
    },
    {
     "sel": "#platform-duck",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-duck",
@@ -2896,7 +2876,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": 212,
+     "y": 166,
      "w": 48,
      "h": 21
     }
@@ -2904,7 +2884,7 @@
    {
     "sel": "#platform-kimi",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-kimi",
@@ -2916,7 +2896,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": 258,
+     "y": 212,
      "w": 98,
      "h": 21
     }
@@ -2924,7 +2904,7 @@
    {
     "sel": "#platform-qianwen",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-qianwen",
@@ -2936,7 +2916,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": 304,
+     "y": 258,
      "w": 84,
      "h": 21
     }
@@ -2944,7 +2924,7 @@
    {
     "sel": "#platform-chatglm",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-chatglm",
@@ -2956,7 +2936,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": 350,
+     "y": 304,
      "w": 116,
      "h": 21
     }
@@ -2964,7 +2944,7 @@
    {
     "sel": "#platform-longcat",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-longcat",
@@ -2976,7 +2956,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": 396,
+     "y": 350,
      "w": 71,
      "h": 21
     }
@@ -2984,12 +2964,32 @@
    {
     "sel": "#platform-yuanbao",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-yuanbao",
     "testid": "platform-yuanbao",
     "label": "腾讯元宝",
+    "text": "",
+    "disabled": false,
+    "checked": true,
+    "value": "on",
+    "rect": {
+     "x": 19,
+     "y": 396,
+     "w": 56,
+     "h": 21
+    }
+   },
+   {
+    "sel": "#platform-yiyan",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
+    "tag": "input",
+    "type": "checkbox",
+    "id": "platform-yiyan",
+    "testid": "platform-yiyan",
+    "label": "文心一言",
     "text": "",
     "disabled": false,
     "checked": true,
@@ -3002,29 +3002,9 @@
     }
    },
    {
-    "sel": "#platform-yiyan",
-    "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
-    "tag": "input",
-    "type": "checkbox",
-    "id": "platform-yiyan",
-    "testid": "platform-yiyan",
-    "label": "文心一言",
-    "text": "",
-    "disabled": false,
-    "checked": true,
-    "value": "on",
-    "rect": {
-     "x": 19,
-     "y": 488,
-     "w": 56,
-     "h": 21
-    }
-   },
-   {
     "sel": "#platform-deepseek",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(11) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-deepseek",
@@ -3036,7 +3016,7 @@
     "value": "on",
     "rect": {
      "x": 19,
-     "y": 534,
+     "y": 488,
      "w": 66,
      "h": 21
     }
@@ -3056,7 +3036,7 @@
     "value": "60",
     "rect": {
      "x": 351,
-     "y": 679,
+     "y": 633,
      "w": 76,
      "h": 36
     }
@@ -3076,7 +3056,7 @@
     "value": "3",
     "rect": {
      "x": 351,
-     "y": 740,
+     "y": 694,
      "w": 76,
      "h": 36
     }
@@ -3096,7 +3076,7 @@
     "value": "1000",
     "rect": {
      "x": 351,
-     "y": 801,
+     "y": 755,
      "w": 76,
      "h": 36
     }
@@ -3116,7 +3096,7 @@
     "value": "",
     "rect": {
      "x": 367,
-     "y": 915,
+     "y": 869,
      "w": 60,
      "h": 38
     }
@@ -3136,7 +3116,7 @@
     "value": "",
     "rect": {
      "x": 299,
-     "y": 1059,
+     "y": 1013,
      "w": 60,
      "h": 38
     }
@@ -3156,7 +3136,7 @@
     "value": "",
     "rect": {
      "x": 367,
-     "y": 1059,
+     "y": 1013,
      "w": 60,
      "h": 38
     }
@@ -3176,7 +3156,7 @@
     "value": "",
     "rect": {
      "x": 354,
-     "y": 1231,
+     "y": 1185,
      "w": 60,
      "h": 38
     }
@@ -3196,7 +3176,7 @@
     "value": "",
     "rect": {
      "x": 19,
-     "y": 1356,
+     "y": 1310,
      "w": 86,
      "h": 38
     }
@@ -3216,7 +3196,7 @@
     "value": "",
     "rect": {
      "x": 113,
-     "y": 1356,
+     "y": 1310,
      "w": 112,
      "h": 38
     }
@@ -3236,7 +3216,7 @@
     "value": "",
     "rect": {
      "x": 337,
-     "y": 1609,
+     "y": 1563,
      "w": 77,
      "h": 38
     }
@@ -3256,7 +3236,7 @@
     "value": "",
     "rect": {
      "x": 337,
-     "y": 1783,
+     "y": 1737,
      "w": 77,
      "h": 38
     }
@@ -3276,7 +3256,7 @@
     "value": "",
     "rect": {
      "x": 337,
-     "y": 1941,
+     "y": 1895,
      "w": 77,
      "h": 38
     }
@@ -3296,7 +3276,7 @@
     "value": "",
     "rect": {
      "x": 326,
-     "y": 2031,
+     "y": 1985,
      "w": 100,
      "h": 38
     }
@@ -3316,7 +3296,7 @@
     "value": "",
     "rect": {
      "x": 3,
-     "y": 2105,
+     "y": 2059,
      "w": 440,
      "h": 38
     }
@@ -3324,34 +3304,14 @@
   ],
   "settings/清空历史已武装": [
    {
-    "sel": "#platform-claude",
+    "sel": "#platform-gemini",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
-    "id": "platform-claude",
-    "testid": "platform-claude",
-    "label": "Claude.ai",
-    "text": "",
-    "disabled": false,
-    "checked": true,
-    "value": "on",
-    "rect": {
-     "x": 19,
-     "y": -785,
-     "w": 60,
-     "h": 21
-    }
-   },
-   {
-    "sel": "#platform-chatgpt",
-    "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
-    "tag": "input",
-    "type": "checkbox",
-    "id": "platform-chatgpt",
-    "testid": "platform-chatgpt",
-    "label": "ChatGPT",
+    "id": "platform-gemini",
+    "testid": "platform-gemini",
+    "label": "Gemini",
     "text": "",
     "disabled": false,
     "checked": true,
@@ -3359,14 +3319,14 @@
     "rect": {
      "x": 19,
      "y": -739,
-     "w": 58,
+     "w": 45,
      "h": 21
     }
    },
    {
     "sel": "#platform-duck",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-duck",
@@ -3386,7 +3346,7 @@
    {
     "sel": "#platform-kimi",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-kimi",
@@ -3406,7 +3366,7 @@
    {
     "sel": "#platform-qianwen",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-qianwen",
@@ -3426,7 +3386,7 @@
    {
     "sel": "#platform-chatglm",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-chatglm",
@@ -3446,7 +3406,7 @@
    {
     "sel": "#platform-longcat",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-longcat",
@@ -3466,7 +3426,7 @@
    {
     "sel": "#platform-yuanbao",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-yuanbao",
@@ -3486,7 +3446,7 @@
    {
     "sel": "#platform-yiyan",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-yiyan",
@@ -3506,7 +3466,7 @@
    {
     "sel": "#platform-deepseek",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(11) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-deepseek",
@@ -3826,34 +3786,14 @@
   ],
   "settings/去重已武装": [
    {
-    "sel": "#platform-claude",
+    "sel": "#platform-gemini",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(2) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
-    "id": "platform-claude",
-    "testid": "platform-claude",
-    "label": "Claude.ai",
-    "text": "",
-    "disabled": false,
-    "checked": true,
-    "value": "on",
-    "rect": {
-     "x": 19,
-     "y": -926,
-     "w": 60,
-     "h": 21
-    }
-   },
-   {
-    "sel": "#platform-chatgpt",
-    "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
-    "tag": "input",
-    "type": "checkbox",
-    "id": "platform-chatgpt",
-    "testid": "platform-chatgpt",
-    "label": "ChatGPT",
+    "id": "platform-gemini",
+    "testid": "platform-gemini",
+    "label": "Gemini",
     "text": "",
     "disabled": false,
     "checked": true,
@@ -3861,14 +3801,14 @@
     "rect": {
      "x": 19,
      "y": -880,
-     "w": 58,
+     "w": 45,
      "h": 21
     }
    },
    {
     "sel": "#platform-duck",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(3) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-duck",
@@ -3888,7 +3828,7 @@
    {
     "sel": "#platform-kimi",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(4) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-kimi",
@@ -3908,7 +3848,7 @@
    {
     "sel": "#platform-qianwen",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(5) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-qianwen",
@@ -3928,7 +3868,7 @@
    {
     "sel": "#platform-chatglm",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(6) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-chatglm",
@@ -3948,7 +3888,7 @@
    {
     "sel": "#platform-longcat",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(7) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-longcat",
@@ -3968,7 +3908,7 @@
    {
     "sel": "#platform-yuanbao",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(8) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-yuanbao",
@@ -3988,7 +3928,7 @@
    {
     "sel": "#platform-yiyan",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(9) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-yiyan",
@@ -4008,7 +3948,7 @@
    {
     "sel": "#platform-deepseek",
     "inClosedDetails": false,
-    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(11) > label:nth-child(1)",
+    "clickSel": "body > main:nth-child(2) > section:nth-child(1) > div:nth-child(10) > label:nth-child(1)",
     "tag": "input",
     "type": "checkbox",
     "id": "platform-deepseek",

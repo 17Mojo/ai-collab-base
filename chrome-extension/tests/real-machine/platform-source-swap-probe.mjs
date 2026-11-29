@@ -1,11 +1,15 @@
 /**
- * 真人 UI 验收：设置页「新增 Duck.ai 源 / 删除 Gemini 源」。
+ * 真人 UI 验收：设置页「删除 Claude.ai / 以 Gemini 替换 ChatGPT」。
  *
  * 模拟人在 UI 上做的事：
  *   ① 打开设置页，滚动到平台区；
- *   ② 读一遍所有平台开关，断言 Duck.ai 在、Gemini 不在（这是本次变更的核心）；
- *   ③ 真点 Duck.ai 开关（取消勾选 → 保存 → 重开 → 再勾回 → 保存），验证持久化；
+ *   ② 读一遍所有平台开关，断言 Gemini 在、Claude.ai 与 ChatGPT 都不在（本次变更核心）；
+ *   ③ 真点 Gemini 开关（取消勾选 → 保存 → 重开 → 再勾回 → 保存），验证持久化；
  *   ④ 截图留证。
+ *
+ * 2026-11-28 首版验的是「加 Duck.ai / 删 Gemini」；2026-11-29 按用户新需求改成
+ * 「删 Claude.ai / ChatGPT→Gemini」，截图另存 17-settings-gemini-replace-chatgpt.png，
+ * 不覆盖上一轮证据。
  *
  * 不碰任何外部站点，不发送任何提示词。只操作扩展自己的设置页。
  *
@@ -69,7 +73,7 @@ async function main() {
     const extId = new URL(sw.url()).host;
     const page = await context.newPage();
     await page.goto(`chrome-extension://${extId}/settings.html`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#platform-duck", { state: "attached", timeout: 5000 });
+    await page.waitForSelector("#platform-gemini", { state: "attached", timeout: 5000 });
 
     // ① 读一遍平台开关
     const toggles = await page.evaluate(() =>
@@ -80,40 +84,42 @@ async function main() {
       })),
     );
     const ids = toggles.map((t) => t.id);
-    ok("①", "设置页有 Duck.ai 开关", ids.includes("platform-duck"), `实际 ${ids.join(", ")}`);
-    ok("②", "设置页已无 Gemini 开关", !ids.includes("platform-gemini"), `实际 ${ids.join(", ")}`);
-    ok("③", "Duck.ai 开关有 data-testid（真人走查可定位）",
-      toggles.find((t) => t.id === "platform-duck")?.testid === "platform-duck",
-      JSON.stringify(toggles.find((t) => t.id === "platform-duck")));
+    ok("①", "设置页有 Gemini 开关", ids.includes("platform-gemini"), `实际 ${ids.join(", ")}`);
+    ok("②", "设置页已无 Claude.ai 开关", !ids.includes("platform-claude"), `实际 ${ids.join(", ")}`);
+    ok("③", "设置页已无 ChatGPT 开关", !ids.includes("platform-chatgpt"), `实际 ${ids.join(", ")}`);
+    ok("④", "Gemini 开关有 data-testid（真人走查可定位）",
+      toggles.find((t) => t.id === "platform-gemini")?.testid === "platform-gemini",
+      JSON.stringify(toggles.find((t) => t.id === "platform-gemini")));
 
-    await page.screenshot({ path: resolve(SHOTS, "16-settings-platform-source-swap.png"), fullPage: true });
+    const SHOT = resolve(SHOTS, "17-settings-gemini-replace-chatgpt.png");
+    await page.screenshot({ path: SHOT, fullPage: true });
 
-    // ④ 真人操作：取消勾选 Duck.ai → 保存 → 重开验证
-    // input 是隐藏的（自定义 slider 样式），真人点的是 label[for=platform-duck]。
-    const duck = page.locator("#platform-duck");
-    const duckLabel = page.locator('label[for="platform-duck"]');
-    const before = await duck.isChecked();
-    await duckLabel.click();
+    // ⑤ 真人操作：取消勾选 Gemini → 保存 → 重开验证
+    // input 是隐藏的（自定义 slider 样式），真人点的是 label[for=platform-gemini]。
+    const gemini = page.locator("#platform-gemini");
+    const geminiLabel = page.locator('label[for="platform-gemini"]');
+    const before = await gemini.isChecked();
+    await geminiLabel.click();
     await page.locator("#save-btn").click();
     await page.waitForTimeout(400);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#platform-duck", { state: "attached", timeout: 5000 });
-    const after = await duck.isChecked();
-    ok("④", "取消勾选 Duck.ai → 保存 → 重开后保持未勾选",
+    await page.waitForSelector("#platform-gemini", { state: "attached", timeout: 5000 });
+    const after = await gemini.isChecked();
+    ok("⑤", "取消勾选 Gemini → 保存 → 重开后保持未勾选",
       before === true && after === false, `before=${before} after=${after}`);
 
-    // ⑤ 再勾回来，恢复默认可用态，保存
-    await duckLabel.click();
+    // ⑥ 再勾回来，恢复默认可用态，保存
+    await geminiLabel.click();
     await page.locator("#save-btn").click();
     await page.waitForTimeout(400);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#platform-duck", { state: "attached", timeout: 5000 });
-    const restored = await duck.isChecked();
-    ok("⑤", "重新勾选 Duck.ai → 保存 → 重开后恢复勾选", restored === true, `restored=${restored}`);
+    await page.waitForSelector("#platform-gemini", { state: "attached", timeout: 5000 });
+    const restored = await gemini.isChecked();
+    ok("⑥", "重新勾选 Gemini → 保存 → 重开后恢复勾选", restored === true, `restored=${restored}`);
 
     const pass = steps.every((s) => s.pass);
     console.log(`\n[结果] ${pass ? "PASS" : "FAIL"} · ${steps.filter((s) => s.pass).length}/${steps.length}`);
-    console.log(`[截图] ${resolve(SHOTS, "16-settings-platform-source-swap.png")}`);
+    console.log(`[截图] ${SHOT}`);
     process.exitCode = pass ? 0 : 1;
   } finally {
     await context.close();

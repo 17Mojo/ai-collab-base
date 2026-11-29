@@ -34,20 +34,15 @@
 /** @type {PlatformSpec[]} */
 export const PLATFORMS = [
   {
-    id: "chatgpt",
-    name: "ChatGPT",
-    hostnames: ["chat.openai.com", "chatgpt.com"],
-    url: "https://chatgpt.com/",
-    module: "chatgpt-adapter.js",
-    fixture: "chatgpt",
-  },
-  {
-    id: "claude",
-    name: "Claude.ai",
-    hostnames: ["claude.ai"],
-    url: "https://claude.ai/",
-    module: "claude-adapter.js",
-    fixture: "claude",
+    // 2026-11-29：按用户要求以 Gemini 替换 ChatGPT（删一加一），并删除 Claude.ai。
+    // Gemini 选择器是 2026-10-25 真机取证（zh-CN/en-US），但站点可用性未重新实测；
+    // 按用户裁定「先接骨架、标注待验」，见 N232 与 gemini-adapter.js 文件头。
+    id: "gemini",
+    name: "Gemini",
+    hostnames: ["gemini.google.com"],
+    url: "https://gemini.google.com/",
+    module: "gemini-adapter.js",
+    fixture: "gemini",
   },
   {
     // 2026-11-28：按用户要求以 duck.ai 替换 Gemini（删一加一，总数仍 11）。

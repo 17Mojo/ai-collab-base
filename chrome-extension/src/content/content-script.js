@@ -30,8 +30,7 @@ import {
   resolveInitialCount,
 } from "../utils/retry-policy.js";
 
-import { SELECTORS as CLAUDE_SELECTORS } from "../platforms/claude-adapter.js";
-import { SELECTORS as CHATGPT_SELECTORS } from "../platforms/chatgpt-adapter.js";
+import { SELECTORS as GEMINI_SELECTORS } from "../platforms/gemini-adapter.js";
 import { SELECTORS as DUCK_SELECTORS } from "../platforms/duck-adapter.js";
 import { SELECTORS as QIANWEN_SELECTORS } from "../platforms/qianwen-adapter.js";
 import { SELECTORS as CHATGLM_SELECTORS } from "../platforms/chatglm-adapter.js";
@@ -90,9 +89,7 @@ import {
  * 但选择器本身不需要重复维护。
  */
 const PLATFORM_CONFIGS = {
-  "claude.ai": CLAUDE_SELECTORS,
-  "chat.openai.com": CHATGPT_SELECTORS,
-  "chatgpt.com": CHATGPT_SELECTORS,
+  "gemini.google.com": GEMINI_SELECTORS,
   "duck.ai": DUCK_SELECTORS,
   "qianwen.com": QIANWEN_SELECTORS,
   "qianwen.aliyun.com": QIANWEN_SELECTORS,
@@ -176,9 +173,7 @@ const PLATFORM_RESPONSE_TIMEOUT = {
   //   ② `handleSendToAI(prompt, timeout = 60000)`
   //      —— **默认参数只在 undefined 时生效** ⇒ 正好接住 ⇒ 变成 60 秒
   //   ⇒ **不报错、不告警、只是慢** ⇒ 能藏很久。
-  "chat.openai.com": 180000,
-  "chatgpt.com": 180000,
-  "claude.ai": 180000,
+  "gemini.google.com": 180000,
   "duck.ai": 180000,
   "kimi.com": 180000,
   "kimi.moonshot.cn": 180000,

@@ -16,10 +16,10 @@
  *
  *   1. 对账判据：5 种状态（no-snapshot / unusable / contradiction / pass / fail）各自返回什么（纯函数，不碰 DOM）；
  *   2. 声明判据：`data-expect-send-button="none"` 的 7 种结局（A2 新增）；
- *   3. 事实地图：当前 11 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「已显式声明」——
+ *   3. 事实地图：当前 10 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「已显式声明」——
  *      这条一变就必须有人来解释；
  *   4. 接线：runner 真的调了两个判据、真读了真机快照、真有 STRICT 开关、声明真从 body 读；
- *   5. 行为：仍有假 button 的站（chatglm；原为 gemini，2026-11-28 该源下线）默认 SKIP / 严格 FAIL；
+ *   5. 行为：仍有假 button 的站（chatglm；gemini 2026-11-29 恢复后同样假绿，见 N232）默认 SKIP / 严格 FAIL；
  *      声明站（deepseek）两种模式都 PASS。
  *
  * 变异锚共 6 条，见 tests/real-machine/mutation-check.mjs 的「send-button 对账…」与「声明判据…」两组。
@@ -59,7 +59,7 @@ test("对账判据：快照不可用（登录墙）⇒ unusable，不说「没�
   const v = judgeSendButtonCrossCheck({
     realMeta: { outcome: "unverified", composerFound: false, sendButtonFound: false },
     mockHit: true,
-    id: "chatgpt",
+    id: "login-wall-sample",
   });
   assert.equal(v.status, "unusable");
   assert.match(v.reason, /不能作为「没有发送按钮」的证据/);
@@ -144,7 +144,7 @@ test("声明判据：真机快照不可用（登录墙）⇒ 也算 no-witness",
     annotated: 0,
     hit: false,
     realMeta: witness({ outcome: "unverified", composerFound: false }),
-    id: "chatgpt",
+    id: "login-wall-sample",
   });
   assert.equal(v.status, "no-witness");
 });
@@ -184,7 +184,7 @@ test("声明判据：三方一致 ⇒ pass", () => {
 const mockDocument = (id) =>
   new JSDOM(readFileSync(`${MOCK_DIR}/mock-dom-${id}.html`, "utf-8")).window.document;
 
-test("当前 11 站的事实地图：deepseek 显式声明、yuanbao 已对账通过，只剩 5 站仍是假绿", () => {
+test("当前 10 站的事实地图：deepseek 显式声明、yuanbao 已对账通过，仍有 5 站是假绿", () => {
   const judged = {};
   const declared = {};
   for (const p of PLATFORMS) {
@@ -225,17 +225,18 @@ test("当前 11 站的事实地图：deepseek 显式声明、yuanbao 已对账�
   );
   assert.deepEqual(
     byStatus("unusable"),
-    ["chatgpt", "claude", "duck"],
-    "chatgpt/claude 是登录墙；duck 是站点 84f2 不可用（回复容器未取证）——两者的 false 都不能当「没有发送按钮」的证据",
+    ["duck"],
+    "duck 是站点 84f2 不可用（回复容器未取证），它的 false 不能当「没有发送按钮」的证据。" +
+      "（chatgpt/claude 原也是登录墙，2026-11-29 按用户要求删除/替换，已不在清单里。）",
   );
   assert.deepEqual(
     byStatus("contradiction"),
-    ["chatglm", "kimi", "longcat", "yiyan"],
-    "这 4 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
+    ["chatglm", "gemini", "kimi", "longcat", "yiyan"],
+    "这 5 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
       "如果这里变了：要么真机补采了快照、要么 fixture 被按真机重写了——" +
       "两种情况都要同步更新本断言并在台账里写清依据，别直接删。" +
-      "（yuanbao 已于 2026-11-19 走完这条路，见 N68；剩下 4 个活跃站里" +
-      "chatglm/kimi/yiyan/longcat 有同样的病。）",
+      "（yuanbao 已于 2026-11-19 走完这条路，见 N68。gemini 于 2026-11-29 恢复，其快照是" +
+      "未登录落地页 sendButtonFound=false，与 mock 命中矛盾，同属假绿；见 N232。）",
   );
   assert.deepEqual(byStatus("fail"), [], "不该有「真机有、mock 没有」的站");
 
