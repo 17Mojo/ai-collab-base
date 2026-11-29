@@ -837,13 +837,16 @@ ${knowledgeContext}
       this._logger.warn('[Bridge] Backend API download failed:', apiError);
     }
 
-    // Mock 模式
+    // H-08（2026-11-29）：此前这里无条件 `success: true + mode: 'mock'` 并
+    // 编一个 `/tmp/<id>.mp3` 的假路径——下载失败也报成功，是「绿勾零产物」
+    // 的假成功模板。本方法当前全仓无调用点（死方法），但这段回落一旦被未来
+    // 接线复用就会复活假成功。改为如实返回失败，与同文件其他方法的失败契约
+    // 一致（success:false + mode + error）。
     return {
-      success: true,
+      success: false,
       artifact_id: artifactId,
-      file_path: savePath || `/tmp/${artifactId}.mp3`,
-      mode: 'mock',
-      message: 'Artifact download in mock mode'
+      mode: 'unavailable',
+      error: `产物下载失败：后端未返回可下载内容（artifact=${artifactId}）`,
     };
   }
 

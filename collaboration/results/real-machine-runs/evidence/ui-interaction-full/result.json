@@ -1,10 +1,10 @@
 {
- "at": "2026-11-29T13:24:18.133Z",
+ "at": "2026-11-29T13:56:17.221Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "7b00eb4e1079a023",
+  "digest": "9b0fa6ce857bad8f",
   "files": 54,
-  "at": "2026-11-29T13:24:18.146Z"
+  "at": "2026-11-29T13:56:17.237Z"
  },
  "totalElements": 385,
  "uniqueSelectors": 130,
@@ -2235,7 +2235,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261129-2114.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261129-2146.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2433,7 +2433,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261129-2115.json",
+   "action": "触发下载 pack-history-2runs-20261129-2147.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2658,7 +2658,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261129-2116.json",
+   "action": "触发下载 pack-history-2runs-20261129-2148.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2892,7 +2892,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261129-2117.json",
+   "action": "触发下载 pack-history-2runs-20261129-2149.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

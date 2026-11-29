@@ -285,7 +285,15 @@ async function loadPacks({ prefix = '' } = {}) {
     if (response && response.packs) {
       cachedPacks = response.packs;
       renderPackList(cachedPacks);
-      updateStatus(`${prefix}已加载 ${cachedPacks.length} 个 Pack`, 'success');
+      // H-06（2026-11-29）：GET_ALL_PACKS 回执带 duplicates（storage 里曾有几条
+      // 同 id 被折叠）。此前 loadPacks 只取 packs，把这条信号整个丢掉——用户以为
+      // 一直只有一份，而 storage 里其实躺着重复条目（popup 早就在讲这件事，
+      // editor 漏了）。这里补一句，与 popup 的口径对齐。
+      const dups = Array.isArray(response.duplicates) ? response.duplicates : [];
+      const dedupNote = dups.length
+        ? `（${dups.length} 条同 id 重复已折叠：${[...new Set(dups)].join('、')}）`
+        : '';
+      updateStatus(`${prefix}已加载 ${cachedPacks.length} 个 Pack${dedupNote}`, 'success');
     } else {
       renderEmptyState();
       updateStatus('暂无 Pack', 'error');
@@ -336,9 +344,16 @@ function createPackCard(pack) {
   const packId = meta.pack_id;
   const isDefault = pack.isDefault;
 
+  // H-06（2026-11-29）：缺 metadata.pack_id 的是旧版 IMPORT 的顶层 pack_id 残留
+  // （不可执行、DELETE_PACK 也匹配不到的僵尸数据）。后台已给它打了
+  // unrecognized:true，此前编辑器照样把它渲染成普通可编辑卡片——用户点进去
+  // 编辑/删除都匹配不到，困惑却无从得知原因。popup 早已标注，editor 对齐。
+  const unrecognized = !packId;
+
   const card = document.createElement('div');
-  card.className = 'pack-card';
+  card.className = unrecognized ? 'pack-card pack-unrecognized' : 'pack-card';
   card.dataset.packId = packId;
+  if (unrecognized) card.dataset.unrecognized = 'true';
 
   // N93：自定义 Pack 带勾选框，「导出选中」才有真实的选中集合。
   // 默认 Pack 不允许导出（与既有 getSelectedPackIds 的口径一致），勾选框置灰说明原因。
@@ -357,13 +372,22 @@ function createPackCard(pack) {
   info.className = 'pack-info';
 
   const title = document.createElement('h2');
-  title.textContent = meta.pack_name || meta.name || packId;
+  title.textContent =
+    meta.pack_name || meta.name || packId ||
+    `旧格式 Pack（${pack.pack_id || '无 id'}）`;
   const desc = document.createElement('p');
   desc.textContent = meta.description || '无描述';
   const badge = document.createElement('span');
   badge.className = `pack-badge ${isDefault ? 'default' : 'user'}`;
   badge.textContent = isDefault ? '默认' : '自定义';
   info.append(title, desc, badge);
+  if (unrecognized) {
+    const warnEl = document.createElement('p');
+    warnEl.className = 'pack-warn';
+    warnEl.textContent =
+      '⚠️ 无法识别（旧格式残留，缺 metadata.pack_id）：不可执行、不可删除，数据已保留';
+    info.append(warnEl);
+  }
 
   const actions = document.createElement('div');
   actions.className = 'pack-actions';

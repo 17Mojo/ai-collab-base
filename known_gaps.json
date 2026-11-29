@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T21:00:00",
+  "updated_at": "2026-11-29T21:35:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4758,6 +4758,42 @@
       "fix": "soul.py 加 `import sqlite3`，create_custom_style 增加 `except sqlite3.IntegrityError` → HTTPException(status_code=409, detail=`风格名称已存在：<name>，请换一个名称`)。update_custom_style 不改 name，不会触发此路径，其 ValueError catch 保留（预设风格保护语义不变）。",
       "verification": "新增 tests/unit/test_soul_style_duplicate_name.py 3 条（monkeypatch get_style_db 注入会抛 IntegrityError 的假 db）：重名回 409 且 detail 含「已存在」+ 名称 / ValueError 仍 400（预设保护不被误伤）/ 正常创建仍成功。变异验证：移除 IntegrityError catch 后恰好 409 用例红（IntegrityError 真实冒泡，复现 500 根因）。",
       "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-04+H-07」，本条已当日修复关闭。H-08（downloadArtifact mock 回落）经核实全仓无调用点、是死代码，未纳入本轮。"
+    },
+    {
+      "id": "N238",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "Pack 编辑器忽略 GET_ALL_PACKS 回执的 duplicates/unrecognized（静默折叠无感知）",
+      "reader": "打开 Pack 编辑器看到列表却不知道 storage 里躺着重复条目、也不知道某张卡是缺 metadata.pack_id 的旧格式残留（点编辑/删除都匹配不到）的用户。",
+      "where": [
+        "chrome-extension/public/pack-editor.js —— loadPacks（:279-298，只取 response.packs）；createPackCard（:332 起，未标 unrecognized）",
+        "chrome-extension/src/background/service-worker.js —— GET_ALL_PACKS（:458-473，明确回 duplicates 并给旧格式打 unrecognized:true，注释写明「调用方应当把它说出来」）",
+        "chrome-extension/public/popup.js:753-807 —— 已经完整消费这两条信号的正确样板",
+        "collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md —— H-06"
+      ],
+      "detail": "后台 GET_ALL_PACKS 已把「storage 里被折叠的同 id 重复」放进 duplicates 回执，并给缺 metadata.pack_id 的旧版残留打 unrecognized:true（popup 据此渲染去重折叠提示 + 旧格式警告行）。但 pack-editor 的 loadPacks 只取 response.packs，把两条信号全部丢弃：用户看到的列表与干净数据无从区分；旧格式残留被当成普通可编辑卡片，点编辑/删除都匹配不到却不说明原因。",
+      "fix": "loadPacks 接住 response.duplicates，把「N 条同 id 重复已折叠：<id>」拼进状态栏文案（与 popup 同口径）；createPackCard 检测 !metadata.pack_id 时给卡片加 pack-unrecognized 类 + data-unrecognized、标题兜底成「旧格式 Pack（<顶层 pack_id>）」、并追加 .pack-warn 警告行（pack-editor.html 补同款内联样式，复用 --pp-danger-text）。不改编辑/删除按钮行为，避免引入新交互变化。",
+      "verification": "新增 tests/pack-editor-dedup-unrecognized.test.mjs 4 条（走生产 pack-editor.js 真实 DOM 事件）：duplicates 折叠数量写进状态栏 / 旧格式卡片带 pack-unrecognized 类 + 可见警告 + 标题兜底 / 正常 Pack 不被误标 / 无 duplicates 时不出现折叠提示。变异验证：移除 duplicates 提示 + 把 unrecognized 判定恒 false 后，恰好 a/b/c 三条变红、d（无重复边界）仍绿。",
+      "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-06+清 H-08」，本条已当日修复关闭。"
+    },
+    {
+      "id": "N239",
+      "priority": "P3",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "downloadArtifact 死方法残留 mock 假成功回落（success:true + 假 /tmp 路径）",
+      "reader": "未来任何把这个方法接线到 UI 的人——一旦复用，下载失败也会显示绿勾并给出一个编造的 /tmp/<id>.mp3 路径。",
+      "where": [
+        "chrome-extension/src/background/notebooklm-packexecutor-bridge.js —— downloadArtifact（:827 起，原 mock 回落 :840-847）",
+        "collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md —— H-08"
+      ],
+      "detail": "downloadArtifact 在 backend API 下载失败后仍无条件返回 {success:true, mode:'mock', file_path:'/tmp/<id>.mp3', message:'Artifact download in mock mode'}——下载没成功却报绿勾，还编一个假文件路径。经核实该方法是死代码（全仓 src/ 与 public/ 无任何调用点，P22 下载产物走的是另一条「只给 http(s) 链接」的路径），当前不产生用户可见影响；但它是一颗埋着的假成功模板，一旦未来接线复用就立刻复活「绿勾零产物」。",
+      "fix": "把 mock 回落改为如实失败：success:false + mode:'unavailable' + 可读 error，与同文件其他方法的失败契约一致；不再编造 file_path。",
+      "verification": "新增 tests/bridge-download-no-fake-success.test.mjs 2 条：H-08-a 让后端 fetch 抛错，断言 downloadArtifact 回 success:false/mode:unavailable/带原因/无 file_path；H-08-b 静态守卫扫方法体（先剥注释，避免把「此前是 mode:'mock'」的历史注释误判成代码）确认无 mode:'mock'、无 /tmp 假路径、有 success:false。变异验证：恢复假成功回落 ⇒ 两条同时变红。",
+      "note": "用户 2026-11-29 下钻后明确选择「修 H-06+清 H-08」。本条为死代码清理（P3），价值在防止未来接线复活假成功，不影响当前用户链路。"
     }
   ]
 }
