@@ -14,9 +14,12 @@
 // ============================================================================
 
 // 等待策略：内容稳定性判据（防「太早成功」）+ 虚拟列表站点白名单
+// + 「回复路径未取证」白名单（H-09：让 replyPathVerified 真正影响回执，
+//   而不是躺在 adapter 字段里没人读）
 import {
   sampleWaitState,
   shouldTrackBaselineContent,
+  replyPathUnverifiedHint,
 } from "../utils/wait-policy.js";
 // ★「站点生成卡住」检测（2026-11-21 stepfun 真机实证）
 import { findGenerationStuckSignal } from "./generation-stuck-detector.js";
@@ -793,8 +796,15 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         //   此前一律叫「Response timeout」，而 `verdict.why` 里其实已经区分了
         //   「没发出去」「读不到输入框」「可能已发出只是慢」三种。
         //   ⇒ 把 why 一起放进 error.message，别让排查只能靠猜。
+        //
+        // 🔧 2026-11-29（H-09）：再补一种——「回复侧容器还没真机取证」。
+        //   duck.ai 的回复容器在站点 84f2 期间拿不到，adapter 里写着
+        //   replyPathVerified=false 却没人读 ⇒ 它的超时看起来和「站点慢」
+        //   一模一样。这里把限定语拼进文案，让原因一眼可见。
+        //   未取证平台之外 hint 为空串 ⇒ 原有文案一个字节都不变。
+        const unverifiedHint = replyPathUnverifiedHint(currentPlatformId);
         const error = new Error(
-          verdict.code ? verdict.why : `Response timeout（${verdict.why}）`,
+          (verdict.code ? verdict.why : `Response timeout（${verdict.why}）`) + unverifiedHint,
         );
         error.code = verdict.code || RESPONSE_TIMEOUT_CODE;
         error.sendOutcome = verdict.outcome;

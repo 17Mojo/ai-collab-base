@@ -38,15 +38,46 @@ const SELECTORS = {
     'textarea[aria-label="Ask anything privately"]',
   ],
   sendButton: ['button[type="submit"][aria-label="Ask"]', 'button[aria-label="Ask"]'],
-  // 用户消息是已取证的稳定 testid；回复侧是保守候选（见文件头 ⚠️）。
-  // findElements 按优先级取第一个有命中的选择器整组——先用已取证的用户消息，
-  // 至少保证「发出去的那条」能被看到；回复容器待真机确认后再补到最前。
+  // 消息列表 = **只装 AI 回复**。
+  //
+  // 🔧 2026-11-29（H-09）：此前这里的第一项是 `[data-testid="user-message"]`
+  // （用户自己发的那条），注释理由是「至少保证发出去的那条能被看到」。那个
+  // 取舍的代价是致命的：`findElements` 的语义是**按优先级取第一个有命中的
+  // 选择器整组返回**（adapter-utils.js:228-237）⇒ 只要页面上有用户消息，
+  // 这一个选择器就命中 ⇒ 后面两个回复侧候选**永远不被查询** ⇒
+  // `getLatestMessage()` 恒等于用户自己那条 ⇒ `extractMessage()` 把
+  // **用户的提示词**当成 AI 回复返回。
+  //
+  // 实测（jsdom 探针，同页放 user-message + assistant-message）：
+  //   getMessageList() 返回 1 条（只有 user-message）、AI 回复未进入列表、
+  //   extractMessage() 返回「我的第一条提问…」。把 assistant 候选取到最前
+  //   之后同一条探针立刻取回「这是 AI 的回复正文」⇒ 根因就是顺序。
+  //
+  // 契约依据：deepseek fixture 里早已写明 `data-role="user-message"`
+  // **永远不该被 getMessageList() 计入**；本条此前违反了这条契约。
+  //
+  // 移除后若无 assistant 容器命中 ⇒ 列表为空 ⇒ `countGrew` 恒 false ⇒
+  // 如实等到超时（文案见 waitLabel）。**诚实失败优于静默取错**：取回用户
+  // 自己的提问会让产物被污染、界面却报成功，那比明确报错坏得多。
   messageList: [
-    '[data-testid="user-message"]',
     '[data-testid*="assistant-message"]',
     '[data-testid*="ai-message"]',
   ],
-  messageContent: ['[data-testid="user-message"]', "p", '[class*="markdown"]'],
+  // 正文：优先 markdown 容器（干净）。
+  //
+  // 🔧 2026-11-29（H-10）：此前第二项是通用 `p`，而 `extractMessageContent`
+  // 用 `querySelector`（只取第一个匹配）⇒ 多段回复被**截断成第一段**。
+  // 实测：三段回复只取回「第一段：这是 AI 回复的开头。」，第二、三段丢失。
+  // 删掉 `p`：宁可返回空串让等待继续（adapter-utils.js:655-660 的契约），
+  // 也不返回一个「看起来完整、实际被腰斩」的答案。
+  //
+  // 末项 assistant 整卡是**未取证状态下的保守兜底**：有内容总比超时好，
+  // 但整卡 textContent 可能带复制/赞踩等按钮文字（N14 抽取污染的同型风险）。
+  // 真机取证到回复侧容器后，应把这一项收紧或删掉。
+  messageContent: [
+    '[class*="markdown"]',
+    '[data-testid*="assistant-message"]',
+  ],
   stopButton: ['button[aria-label="Stop generating"]'],
   typingIndicator: ['button[aria-label="Stop generating"]'],
 };
@@ -57,8 +88,27 @@ class DuckAdapter extends PlatformAdapter {
     this.platformName = "Duck.ai";
     this.company = "DuckDuckGo";
     this.selectors = SELECTORS;
-    /** 回复容器未真机取证（站点 84f2），供测试/回执读取，不参与判定。 */
+    /**
+     * 回复路径是否经过真机取证。
+     *
+     * 🔧 2026-11-29（H-09）：这个标记此前是**装饰性的**——注释写着「供测试/
+     * 回执读取」，但全仓没有任何代码读它（grep 只命中赋值处）。一个不产生
+     * 任何行为的「风险标注」等于没有护栏。现在它由 `waitLabel` 消费：
+     * 未取证时超时文案会写明「回复路径未验证」，用户不会再把原因误读成
+     * 「站点慢」。
+     */
     this.replyPathVerified = false;
+  }
+
+  /**
+   * 等待失败的文案前缀（覆写基类）。
+   *
+   * 让 `replyPathVerified` 真正影响用户可见的输出，而不是只躺在字段里。
+   */
+  get waitLabel() {
+    return this.replyPathVerified
+      ? this.platformId
+      : `${this.platformId}（回复路径未验证）`;
   }
 
   detect() {

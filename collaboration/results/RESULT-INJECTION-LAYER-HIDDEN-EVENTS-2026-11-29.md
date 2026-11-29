@@ -1,0 +1,203 @@
+# 注入层与适配器层的「背后事件」（2026-11-29 续）
+
+## 0. 这一轮补的是什么
+
+上一份报告（`RESULT-UI-HIDDEN-EVENTS-2026-11-29.md`）把扩展**自己拥有的 4 个页面**（popup / settings / pack-editor / style-editor）背后的消息、状态机、持久化、失败语义拆开了。但那份映射在 `EXECUTE_PACK` / `SEND_TO_AI` 处**停笔**——而这两个消息恰好是「跨出扩展边界、进入第三方站点干活」的起点。
+
+**盲区的量化证据**（不是感觉，是 grep 数出来的）：91 条交互链的报告里，`content-script` 只出现 **2 次**、`adapter` 只出现 **2 次**。也就是说，真人点一下「运行 Pack」，背后真正在 deepseek / 元宝 / duck 页面上注入文字、点发送、等生成、取回文本的那 3500 行代码，**从来没被映射过**。
+
+本轮用两路只读勘察（注入层 9 个模块 ~3500 行 + 适配器层 12 个模块 ~2600 行）加实测探针补齐这一段，并按用户裁定先修其中已用实测锁死根因的部分。
+
+## 1. 两个必须先纠正的前提
+
+在报缺陷之前，有两个认知前提错了会让整个判断走偏。先摆正。
+
+### 1.1 生产链**不用** adapter 的方法，只用它的 `SELECTORS` 常量
+
+`service-worker.js:47-65` 注册了 15 条 adapter 实例，但**在生产运行时链路上没有任何调用点**。content-script 拿到的是：
+
+```js
+// content-script.js:91+
+const PLATFORM_CONFIGS = {
+  "gemini.google.com": GEMINI_SELECTORS,   // ← 注意：是 SELECTORS 常量，不是 adapter 实例
+  "duck.ai": DUCK_SELECTORS,
+  ...
+};
+const currentConfig = PLATFORM_CONFIGS[hostname];
+```
+
+注入、发送、等待、抽取这四件事，content-script 用的是**自己的一份实现**（`handleInjectText` / `handleClickSend` / `handleWaitForResponse` / `extractMessageContent`），不是 adapter 的方法。
+
+**这条前提决定了修 bug 要修在哪里**：改 `duck-adapter.js` 的 `SELECTORS.messageList` 会**立刻影响生产**；而改它的 `getMessageList()` 方法只影响测试和矩阵，**生产一个字节都不变**。
+
+本轮我最初把「回复路径未验证」的护栏加在 `adapter.js` 的 `waitForResponse` 里——那是影子路径。发现后改成纯函数白名单 `replyPathUnverifiedHint()` 并接到 `content-script.js` 的超时文案上，才算真接上生产。这条弯路本身就是本轮最值得记的教训之一。
+
+### 1.2 「完成判据」不是盲区——它已经过三轮真机加固
+
+容易顺手报「用固定 sleep 当完成判据」这类问题，但这个仓在这一点上相当扎实，不该重复报：
+
+| 加固 | 位置 | 内容 |
+|---|---|---|
+| 判据从「不在打字」换成「内容自己稳住」 | `wait-policy.js:38` `STABLE_MS_DEFAULT = 8000` | 4s → 8s，因为千问「努力工作中」的思考停顿会把 4s 窗口骗过去 |
+| 碎片不许冒充回复 | `wait-policy.js:47` `MIN_AI_CONTENT_LENGTH_DEFAULT = 50` | 20 字分不开 ack 句与正文（实测 ack 带主题词有 20–26 字） |
+| 虚拟列表「答完了但条数不涨」 | `wait-policy.js:96` `contentGrew` + `CONTENT_GROWTH_PLATFORM_IDS` | deepseek / longcat 走内容通道，其余沿用计数（白名单按实测证据开，非默认行为） |
+| 短内容不许重发 | `wait-policy.js:60` `AI_CONTENT_TOO_SHORT_CODE` | 元宝真机实证：裸 Error 会被判成 RETRY ⇒ 同一句提问发 4 次 |
+
+所以本轮把火力集中在**没被这样打磨过的地方**：两个新恢复的源（duck / gemini），以及「选择器顺序 + 短路语义」这个组合陷阱。
+
+## 2. 已修 H-09：duck.ai 取回的「AI 回复」其实是用户自己的提问
+
+### 2.1 缺陷
+
+`duck-adapter.js` 的 `SELECTORS.messageList` 首项是 `[data-testid="user-message"]`（用户自己发出去的那条），注释理由：「先用已取证的用户消息，至少保证发出去的那条能被看到」。
+
+但 `findElements` 的语义是**按优先级取第一个有命中的选择器整组返回**（`adapter-utils.js:228-237`，不是合并）：
+
+```js
+for (const selector of selectors) {
+  const els = [...document.querySelectorAll(selector)];
+  if (els.length > 0) return els;     // ← 第一个命中就短路返回
+}
+```
+
+两者一叠加：只要页面上有用户消息，后面两个回复侧候选**永远不被查询**。
+
+### 2.2 实测（不是推理）
+
+jsdom 探针，同页同时放 `user-message` 与 `assistant-message`：
+
+| 观测项 | 修复前 | 修复后 |
+|---|---|---|
+| `getMessageList()` 条数 | **1** | 1 |
+| 列表里装的是谁 | `user-message` ❌ | `assistant-message` ✅ |
+| `getLatestMessage()` 的 testid | `user-message` | `assistant-message` |
+| `extractMessage()` 取回的正文 | 「我的第一条提问，长度足够超过五十个字符…」❌ | 「这是 AI 的回复正文，应该被取回来。」✅ |
+| 反证：把 assistant 候选取到最前 | 立刻取回真回复 | — |
+
+反证这一步是关键：它排除「fixture 写错」「抽取逻辑坏了」等其它解释，把根因锁死在**选择器顺序**上。
+
+### 2.3 后果是双分支的，两条都坏
+
+- **prompt ≥ 50 字**：`MIN_AI_CONTENT_LENGTH` 闸门拦不住 ⇒ 用户自己的提问被当成 AI 回复回填进产物 ⇒ **界面报成功、产物被污染**。
+- **prompt < 50 字**：抛 `AI_CONTENT_TOO_SHORT` ⇒ 按 N21 的设计走「续等」而不是重发 ⇒ 但判据盯的是**永不变化的用户消息** ⇒ 必然拖到超时。
+
+### 2.4 为什么护栏没拦住
+
+`duck-adapter.js:61` 有 `this.replyPathVerified = false`，注释写着「供测试/回执读取」。实测 `grep -rn replyPathVerified` 只命中**赋值处**，没有任何代码读它。一个不产生任何行为的「风险标注」等于没有护栏。
+
+同样，deepseek fixture 头部早写着契约：
+
+> `data-role="user-message"` human 气泡（可多个）—— **永远不该被 getMessageList() 计入**
+
+而**全仓没有任何用例消费这个角色标注**（`grep user-message tests/adapter-matrix/*.js` 零命中）。契约写在注释里，缺陷就能一路绿灯。
+
+### 2.5 修法
+
+1. `messageList` 移除 `user-message`，回复侧候选（`assistant-message` / `ai-message`）前置。
+2. 移除后若无回复容器命中 ⇒ 列表为空 ⇒ 如实等到超时。**诚实失败优于静默取错**：取回用户自己的提问会让产物污染而界面报成功，那比明确报错坏得多。
+3. 让 `replyPathVerified` 真正被消费（见 §3）。
+
+## 3. 已修 H-10：多段回复被截断成第一段
+
+`messageContent` 曾是 `['[data-testid="user-message"]', "p", '[class*="markdown"]']`。`extractMessageContent` 对每个选择器用 `querySelector`（**只取第一个匹配**），所以一旦命中通用 `p`，就只返回第一个段落。
+
+实测：三段回复只取回「第一段：这是 AI 回复的开头。」，第二、三段（含真正的结论）丢失。
+
+这比超时更坏——它看起来是个完整的答案，长度也常常顶过 50 字闸门。
+
+修法：去掉通用 `p`，改为 `['[class*="markdown"]', '[data-testid*="assistant-message"]']`。优先干净的 markdown 容器，未取证时退整卡作保守兜底（注释标明整卡可能带按钮文字，取证后应收紧）。宁可返回空串让等待继续（`adapter-utils.js:655-660` 的契约），也不返回一个看起来完整、实际被腰斩的答案。
+
+## 4. 把契约从「注释里」变成「被测试执行」
+
+修 duck 只是止血。真正的正向收益是让**同一类错误不再能藏住**。
+
+### 4.1 `replyPathVerified` 现在有真实消费者
+
+生产链拿不到 adapter 实例，所以用纯函数白名单（与 `CONTENT_GROWTH_PLATFORM_IDS` 同款模式）：
+
+```js
+// wait-policy.js
+export const REPLY_PATH_UNVERIFIED_PLATFORM_IDS = Object.freeze(["duck.ai"]);
+export function replyPathUnverifiedHint(platformId) { ... }
+```
+
+接到 `content-script.js` 的超时文案上：未取证平台的错误变成「Response timeout（…）；该平台回复侧容器尚未真机取证，取回内容可能不完整」；**未在表内的平台 hint 为空串，文案一个字节都不变**。
+
+配套一致性测试：白名单条目与 adapter 的 `replyPathVerified` 必须对得上，只改一边就红。站点恢复取证时，必须同时「从白名单删掉」+「标记置 true」。
+
+### 4.2 新增通用契约用例
+
+`adapter-matrix` 加了一条：**`getMessageList()` 不计入 `data-role="user-message"` 的 human 气泡**。
+
+判据只认「返回的元素是气泡本身或其后代」，**不**判「返回的元素包含气泡」——后者会误伤「整轮容器」语义（gemini 的 `.chat-turn`、元宝的会话行都可以合法地包住气泡）。
+
+同时把 duck fixture 的标注从 `data-role="message"` 改准为 `data-role="user-message"`（按 deepseek fixture 的角色体系），让它自动触发这条用例。
+
+效果（全矩阵 10 平台）：
+
+| 结果 | 说明 |
+|---|---|
+| DeepSeek / Duck.ai | **PASS**（这两家 fixture 有 human 气泡标注，用例真的跑了） |
+| 其余 7 平台 | 如实 SKIP（fixture 未按角色区分 human 气泡，补标注后自动生效） |
+| 总计 | 100/124 passed, **0 failed**, 24 skipped |
+
+SKIP 增加不是掩盖：每条都带明确理由，且指出「补标注后自动生效」的改进路径。这和仓里既有的「跳过是如实记账，而不是掩盖缺陷」口径一致。
+
+### 4.3 顺带修的两处「因口径变化而变红」
+
+- `getMessageList() 覆盖 fixture 标注的全部消息`：duck fixture 现在只标 human 气泡、没有回复侧标注（这正是 84f2 期间取证受阻的诚实状态）⇒ 如实 SKIP，**而不是逼 fixture 编造一条回复**。但「什么都没标」的 fixture 仍然报错。
+- `getLatestMessage() 返回最后一条标注消息`：同理 SKIP。
+
+## 5. N231 改判：从「待验」到「代码层已可定论」
+
+台账 N231 原文：「duck.ai 回复容器未真机取证（站点返回 84f2 unavailable），新增源的『取回回复』能力待验」。
+
+本轮结论：**这个定性低估了问题**。它不是「验证不足」，而是「结构上必然取错」——而这一点**不需要真机登录态就能定论**。之前以为必须等你开调试端口 9222 才能判，是判断失误。
+
+N231 已改判为 **P1**，并拆开：
+
+| 部分 | 状态 |
+|---|---|
+| 「取回回复」的结构缺陷 | **已修**（N240 / H-09） |
+| 正文多段截断 | **已修**（N241 / H-10） |
+| 真机回复容器取证 | **仍 open**（站点 84f2，需真机） |
+
+## 6. 下一轮候选（源自两路勘察，多数尚未逐条核验）
+
+这一轮只修了已用实测锁死根因的两条。勘察另外交了十几条候选，按仓库纪律**不批量改**——每条都要先核验再动手。以下为清单，编号接 H-11：
+
+| 编号 | 现象 | 出处 | 级别 | 真机依赖 | 核验状态 |
+|---|---|---|---|---|---|
+| H-11 | `NEW_SESSION` 在空会话上返回 `available:true / strategy:"already-empty"`，回执里 `messageCountBefore=messageCountAfter=before`，但 `before===0` 这个分支根本没重置任何东西 —— 上层会把它当成「已重置」 | `new-session-control.js:316-324` | P1 | 否 | **已核验**（读过代码） |
+| H-12 | `error.inputCleared` 在 `doSend()` 后赋值，却在同一帧的失败构造之后 —— 重发型失败拿不到它，`failureEnvelope` 没带这个字段 | `content-script.js` send 段 | P2 | 否 | 待核验 |
+| H-13 | 站点显示「正在准备资源」时无差别空等到超时，既不判失败也不重试 | `content-script.js:844-870` | P2 | 部分 | 待核验 |
+| H-14 | 「生成卡住」检测器没有 `stop()`/abort，等待结束后仍在跑 | `generation-stuck-detector.js:112-171` | P2 | 否 | 待核验 |
+| H-15 | 多标签页同站竞争：无跨标签仲裁，同一 Pack 在多个 tab 上会各发一遍 | content-script 全模块 | P2 | 是 | 待核验 |
+| H-16 | 发送后不校验回执：`clicked:true` 就算发出去了？ | `content-script.js:577-578` | P2 | 是 | 待核验 |
+| H-17 | overlay 处理的后台 RPC 失败被降级成「没有 overlay」 | `overlay-watch.js:198,516` | P2 | 否 | 待核验 |
+| H-18 | 等待期既不比对「我发的条数」也不比对「回的条数」，多设备同步会串 | `content-script.js:843` | P2 | 是 | 待核验 |
+| H-19 | 影子路径与生产双份实现：`adapter.js` 的 `injectText` / `clickSend` / `waitForResponse` 生产不用，只测试用 ⇒ 测试绿证明不了生产绿 | `adapter.js:110-121` | P2 | 否 | **已核验**（本轮踩到） |
+| H-20 | 失败分类把「未知」统一归 RETRY ⇒ 可重发型失败会重复提问 | `retry-policy.js:22-56` | P1 | 否 | 待核验 |
+| H-21 | 会话失效被归成「补发」而不是「重建会话」 | `retry-policy.js:46` | P2 | 部分 | 待核验 |
+| H-22 | 虚拟列表双通道只白名单 3 个域名，其它平台有同型风险但无实测证据 | `wait-policy.js:105-108` | P3 | 是 | 待核验 |
+| H-23 | `injectTextSmart` 在异步重建输入框时不等待，可能注入到已脱离的节点 | `adapter-utils.js:269-311` | P2 | 部分 | 待核验 |
+| H-24 | stepfun 用子串匹配的 `div[class="flex flex-col gap-6"] > div`，无回退链 | `stepfun-adapter.js:33` | P3 | 是 | 待核验 |
+| H-25 | 置空会话「无标记」时把 0 条当空会话（与 H-11 同源） | `new-session-control.js:224-230` | P2 | 否 | 待核验 |
+| H-26 | 设置页 `PLATFORM_TOGGLES` 只有 9 项，**没有 stepfun**；因 `isPlatformEnabled` fail-open，它被静默放行且用户无法关闭 | `settings-shared.js:37-47` + `:109-116` | P3 | 否 | **已核验** |
+
+> 说明：`findElements` 的短路语义 + 矩阵对「第 3 个及以后的选择器」的 SKIP，两者叠加会让「主选择器命中到**错误**元素」这一整类故障既无运行时护栏也无测试覆盖（duck 就是这个洞里的实例）。这条已通过 §4.2 的契约用例部分补上，但「主选择器命中**部分**元素」仍无覆盖——留待下一轮。
+
+## 7. 交付定位与台账
+
+- 本轮修复：N240（H-09，P1，closed）、N241（H-10，P2，closed）
+- 改判：N231（P2 open → **P1 open**，结构缺陷已修、真机取证仍待）
+- 相关但未动：N232（gemini 站点可用性未复测）——gemini 的选择器有 2026-10-25 真机依据、`messageList` 首项是 `model-response`（AI 专用），**没有** duck 那种「把用户消息当消息列表」的结构缺陷；它的问题是纯「闭环未实测」，`gemini-adapter.js:8-12` 已诚实标注。维持待验。
+- 测试：`tests/duck-reply-not-selfecho.test.mjs` 7 条（三次变异分别 3红/2红/1红）+ `adapter-matrix` 新增契约用例
+- 台账一致性：`tests/unit/test_governance_gaps.py` + `test_declared_env_and_gaps.py`
+- 上一份报告：`RESULT-UI-HIDDEN-EVENTS-2026-11-29.md`（4 页背后事件，H-01~H-08 已全部处置）
+
+## 8. 本轮方法上的三条教训
+
+1. **「待验」和「有缺陷」是两种不同的状态，不能混着记**。N231 挂了两周的「待验」看起来诚实，实际让一个 P1 结构缺陷免于被修——因为「等真机」听起来像在等外部条件，而真相是「读一遍代码就能定论」。
+2. **一个没人读的风险标记等于没有标记**。`replyPathVerified = false` 写在那里，让代码看起来是谨慎的；但只要没有消费者，它对行为零影响。以后凡是加「标注/标记」，必须同时加消费者。
+3. **契约写在注释里，等于没有契约**。deepseek fixture 那句「永远不该被计入」写得非常清楚，但没有用例执行它，所以 duck 违反它两年都没人知道。本轮把它变成了一条会红的用例。

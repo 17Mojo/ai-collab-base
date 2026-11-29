@@ -257,11 +257,62 @@ function buildCases(spec, mod) {
         // 那属于选择器偏松、留待真机复核，不属于「矩阵与快照对不上」。
         const { doc, adapter } = setup();
         const annotated = getRoleElements(doc, "message");
-        if (annotated.length === 0) throw new Error("fixture 没有标注任何 message");
+        if (annotated.length === 0) {
+          // 🔧 2026-11-29：允许「fixture 只按角色标注了 human 气泡、没有任何
+          // 回复侧标注」的诚实状态——这正是 duck.ai 取证受阻（站点 84f2）
+          // 时的真实处境：回复容器拿不到，就不许在 fixture 里编造一个。
+          //
+          // 这种情况如实跳过，而不是逼 fixture 造假。但必须**至少标了
+          // 一种角色**：什么都没标的 fixture 仍然报错（那才是「没想过」）。
+          const humans = getRoleElements(doc, "user-message");
+          if (humans.length > 0) {
+            return {
+              skip:
+                `fixture 只标注了 ${humans.length} 个 human 气泡、没有回复侧标注` +
+                "（站点取证受阻时的诚实状态）——覆盖性无从验证",
+            };
+          }
+          throw new Error("fixture 没有标注任何 message");
+        }
         const returned = Array.from(adapter.getMessageList() || []);
         for (const m of annotated) {
           if (!returned.some((el) => m === el || m.contains(el))) {
             throw new Error(`标注的消息 ${describe(m)} 没有被 getMessageList() 覆盖`);
+          }
+        }
+      },
+    },
+    {
+      name: "getMessageList() 不计入 data-role=user-message 的 human 气泡",
+      fn: () => {
+        // 🔧 2026-11-29（H-09）：这条契约写在 deepseek fixture 的头部注释里
+        // ——「data-role="user-message"  human 气泡 —— **永远不该被
+        // getMessageList() 计入**」——但**全仓没有任何用例消费它**。
+        // 于是 duck.ai 的 messageList 把 `[data-testid="user-message"]` 排在
+        // 首位，直接违反契约却一路绿灯：`findElements` 是「第一个有命中的
+        // 选择器整组返回」，只要页面上有用户消息，回复侧候选就永远不被查询，
+        // `extractMessage()` 于是把**用户的提示词**当成 AI 回复交出去。
+        //
+        // 判据只认「返回的元素是 human 气泡本身或其后代」，**不**判
+        // 「返回的元素包含 human 气泡」——后者会误伤「整轮容器」语义
+        // （gemini 的 .chat-turn、元宝的会话行都可以合法地包住气泡）。
+        const { doc, adapter } = setup();
+        const humans = getRoleElements(doc, "user-message");
+        if (humans.length === 0) {
+          return {
+            skip:
+              "fixture 未按角色标注 human 气泡（data-role=user-message），本条无法验证" +
+              "——补标注后自动生效",
+          };
+        }
+        const returned = Array.from(adapter.getMessageList() || []);
+        for (const bubble of humans) {
+          const hit = returned.find((el) => el === bubble || bubble.contains(el));
+          if (hit) {
+            throw new Error(
+              `getMessageList() 计入了 human 气泡 ${describe(bubble)}（返回 ${describe(hit)}）` +
+                "——用户自己发的消息会被当成 AI 回复取走",
+            );
           }
         }
       },
@@ -329,6 +380,18 @@ function buildCases(spec, mod) {
       fn: () => {
         const { doc, adapter } = setup();
         const annotated = getRoleElements(doc, "message");
+        if (annotated.length === 0) {
+          // 与「覆盖标注消息」同理：只标了 human 气泡的诚实 fixture（duck）
+          // 没有「标注的消息」可比，如实跳过而不是逼它编造一条回复。
+          const humans = getRoleElements(doc, "user-message");
+          if (humans.length > 0) {
+            return {
+              skip:
+                `fixture 只标注了 ${humans.length} 个 human 气泡、没有标注回复侧消息` +
+                "——「最后一条标注消息」无从比较",
+            };
+          }
+        }
         const latest = adapter.getLatestMessage();
         if (!latest) throw new Error("getLatestMessage() 返回 null");
         if (!isWithin(latest, [annotated[annotated.length - 1]])) {

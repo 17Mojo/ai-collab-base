@@ -87,6 +87,22 @@ class PlatformAdapter {
   }
 
   /**
+   * 等待失败的文案前缀。
+   *
+   * 默认就是 platformId。子类**只在需要限定语时**才覆写（例：duck.ai 的
+   * 回复路径未真机取证，超时文案要写明这一点，避免用户把「路径不通」误读
+   * 成「站点慢」——见 duck-adapter.js 的 waitLabel）。
+   *
+   * 做成 getter 而不是让子类覆写 waitForResponse：后者会让「全平台统一
+   * 判据」这个 2026-11-04 的收口成果重新裂成多份副本（N14 的教训）。
+   *
+   * @returns {string}
+   */
+  get waitLabel() {
+    return this.platformId;
+  }
+
+  /**
    * 等待 AI 响应完成（全平台统一实现，2026-11-04 收口）。
    *
    * 判定口径 = wait-policy.sampleWaitState（内容稳定才算完成），
@@ -105,7 +121,7 @@ class PlatformAdapter {
       isTyping: () => this.isTyping(),
       timeout,
       stableMs,
-      label: this.platformId,
+      label: this.waitLabel,
     });
   }
 

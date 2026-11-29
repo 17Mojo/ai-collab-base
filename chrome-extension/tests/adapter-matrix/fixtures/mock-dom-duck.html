@@ -18,7 +18,12 @@
 <body>
   <main data-testid="duckai-main">
     <section data-testid="ChatsList">
-      <div data-testid="user-message" data-role="message"><p>hello</p></div>
+      <!-- 🔧 2026-11-29：此前这里标的是 data-role="message"，等于把 human 气泡
+           当成「消息列表的判定对象」。deepseek fixture 的契约写得很清楚：
+           data-role="message" 是 AI 回答卡、data-role="user-message" 是 human 气泡
+           且**永远不该被 getMessageList() 计入**。这里按真实语义改准，
+           让「不计入 human 气泡」这条契约用例自动对 duck 生效。 -->
+      <div data-testid="user-message" data-role="user-message"><p>hello</p></div>
       <!-- 回复消息刻意缺席且不加 data-role：84f2 期间无法取证。
            矩阵只验证已取证的用户消息这一条，不假装存在回复消息。 -->
     </section>

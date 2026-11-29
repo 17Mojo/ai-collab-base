@@ -103,6 +103,57 @@ export const CONTENT_GROWTH_PLATFORM_IDS = Object.freeze([
 ]);
 
 /**
+ * 「取回回复的路径尚未真机取证」的平台白名单。
+ *
+ * ## 为什么需要（2026-11-29 H-09）
+ *
+ * duck.ai 的回复侧容器在两次真实提交里都没能取证（站点返回 84f2
+ * "temporarily unavailable"），所以 adapter 里写着 `replyPathVerified = false`。
+ * 但那个标记此前**没有任何代码读它**（全仓 grep 只命中赋值处）——一个不产生
+ * 任何行为的「风险标注」等于没有护栏。
+ *
+ * 后果不是「验证不足」，而是「结构上取错」：duck 的 messageList 首项曾是
+ * `[data-testid="user-message"]`（用户自己发的），而 `findElements` 是
+ * 「第一个有命中的选择器整组返回」⇒ 回复侧候选永远不被查询 ⇒ 取回的
+ * 「AI 回复」其实是用户的提问。顺序修好之后，未取证这件事仍然必须**让用户
+ * 看见**：否则同一个平台下次再出错，回执里还是那句含糊的 Response timeout，
+ * 排查会重新绕回「站点慢」的错误方向。
+ *
+ * ## 为什么是白名单而不是读 adapter 实例
+ *
+ * content-script 的生产链**不持有 adapter 实例**（它只用各 adapter 导出的
+ * `SELECTORS` 常量，见 PLATFORM_CONFIGS），所以拿不到 `replyPathVerified`。
+ * 这里用「hostname 白名单」+ 一致性测试（adapter 的标记与表内条目必须对得上）
+ * 来守住两边不漂移——与 `MULTI_PLATFORM_TARGETS` 镜像 `ACTIVE_PLATFORM_IDS`
+ * 是同一套做法。
+ *
+ * 站点恢复后补了真机回复取证，就把 id 从这里删掉、同时把 adapter 的
+ * `replyPathVerified` 置 true；一致性测试会挡住只改一边的情况。
+ */
+export const REPLY_PATH_UNVERIFIED_PLATFORM_IDS = Object.freeze(["duck.ai"]);
+
+/**
+ * @param {string} platformId - content-script 的 currentPlatformId（hostname）
+ * @returns {boolean}
+ */
+export function isReplyPathUnverified(platformId) {
+  return REPLY_PATH_UNVERIFIED_PLATFORM_IDS.includes(platformId);
+}
+
+/**
+ * 未取证平台在超时文案上的限定语。
+ *
+ * 空串表示不需要加——调用方据此保持原有文案**一个字节都不变**。
+ *
+ * @param {string} platformId
+ * @returns {string}
+ */
+export function replyPathUnverifiedHint(platformId) {
+  if (!isReplyPathUnverified(platformId)) return "";
+  return "；该平台回复侧容器尚未真机取证，取回内容可能不完整";
+}
+
+/**
  * @param {string} platformId - content-script 的 currentPlatformId（hostname）
  * @returns {boolean} 是否记录「发送前最新正文」并启用内容型增长信号
  */

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T21:35:00",
+  "updated_at": "2026-11-29T22:40:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4640,20 +4640,21 @@
     },
     {
       "id": "N231",
-      "priority": "P2",
+      "priority": "P1",
       "status": "open",
       "created_at": "2026-11-28",
-      "title": "duck.ai 回复容器未真机取证（站点返回 84f2 unavailable），新增源的「取回回复」能力待验",
+      "title": "duck.ai 回复容器未真机取证；其「取回回复」的结构缺陷已修（H-09），真机取证仍待",
       "reader": "给「duck.ai 源已可用」签字的人；把保守选择器当成真机事实的人（包括我自己）。",
       "where": [
         "chrome-extension/src/platforms/duck-adapter.js —— SELECTORS.messageList/messageContent 的回复侧是保守候选，非真机取证",
         "chrome-extension/tests/real-machine/fixtures/real/duck.json —— outcome=capture_failed，reason 写明 84f2",
         "collaboration/results/PLAN-DUCK-AI-ADD-GEMINI-REMOVE-2026-11-28.md —— 真机取证事实表与未取证项"
       ],
-      "detail": "2026-11-28 真机只读取证拿到 duck.ai 的输入框/发送/停止/用户消息选择器；两次真实提交均返回站点错误 Duck.ai is temporarily unavailable（匿名码 84f2），AI 回复未落地，因此 replyPathVerified=false。输入框/发送按钮是已取证的真选择器，但 messageList/messageContent 里的回复侧（assistant-message / ai-message）是保守猜测，站点恢复后必须补一次真机回复取证再收紧，不得把猜测升级成「已验证」。",
-      "fix": "站点恢复可用后：真机发一条短消息，抓回复容器的稳定选择器（优先 data-testid/语义标签，不用构建哈希 class），更新 duck-adapter.js 的 SELECTORS、mock-dom-duck.html、fixtures/real/duck.json（改 captured + 补 HTML 快照），把 replyPathVerified 置 true，并跑平台对账 + 真人 UI 验收。",
-      "verification": "真机回复取证 + 修改后的 platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人走查确认回复能取回。",
-      "note": "用户 2026-11-28 裁定「先接入骨架、回复容器标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。"
+      "detail": "2026-11-28 真机只读取证拿到 duck.ai 的输入框/发送/停止/用户消息选择器；两次真实提交均返回站点错误 Duck.ai is temporarily unavailable（匿名码 84f2），AI 回复未落地，因此 replyPathVerified=false。输入框/发送按钮是已取证的真选择器，但 messageList/messageContent 里的回复侧（assistant-message / ai-message）是保守猜测，站点恢复后必须补一次真机回复取证再收紧，不得把猜测升级成「已验证」。 【2026-11-29 改判（H-09）】此前把本条记为「待验」，实际下钻后发现它不只是「验证不足」，而是**代码层结构上必然取错**：messageList 的首项是 [data-testid=\"user-message\"]（用户自己发的），而 findElements 的语义是「按优先级取第一个有命中的选择器整组返回」⇒ 只要有用户消息，两个回复侧候选就永远不被查询 ⇒ getLatestMessage() 恒为用户消息 ⇒ extractMessage() 把用户的提示词当成 AI 回复交出去。jsdom 实测确认；把 assistant 候选取到最前之后同一探针立刻取回真回复（反证根因=顺序）。这条不需要真机登录态就能定论——原来以为要等调试端口，是判断失误。结构缺陷已在 H-09 修掉；本条剩余的 open 部分只剩「真机回复容器取证」。",
+      "fix": "结构部分已修（见 N240/H-09、N241/H-10）。剩余：站点恢复可用后真机发一条短消息，抓回复容器的稳定选择器（优先 data-testid/语义标签，不用构建哈希 class），更新 duck-adapter.js 的 SELECTORS、mock-dom-duck.html、fixtures/real/duck.json（改 captured + 补 HTML 快照），把 replyPathVerified 置 true、同时把 duck.ai 从 wait-policy 的 REPLY_PATH_UNVERIFIED_PLATFORM_IDS 删掉（一致性测试会挡住只改一边）。",
+      "verification": "结构部分已验证：tests/duck-reply-not-selfecho.test.mjs 7 条 + adapter-matrix 的「不计入 human 气泡」契约用例，三次变异（选择器顺序回退/加回通用 p/hint 恒空）分别 3红、2红、1红。剩余真机部分：真机回复取证 + platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人走查确认回复能取回。",
+      "note": "用户 2026-11-28 裁定「先接入骨架、回复容器标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。 2026-11-29 二次裁定：「先接入骨架、标注待验」这个标注本身是诚实的，但它没能阻止一个结构性缺陷上线——因为 replyPathVerified 这个标记全仓无人读取，等于没有护栏。现已让它在生产超时文案里生效。",
+      "updated_at": "2026-11-29"
     },
     {
       "id": "N232",
@@ -4794,6 +4795,42 @@
       "fix": "把 mock 回落改为如实失败：success:false + mode:'unavailable' + 可读 error，与同文件其他方法的失败契约一致；不再编造 file_path。",
       "verification": "新增 tests/bridge-download-no-fake-success.test.mjs 2 条：H-08-a 让后端 fetch 抛错，断言 downloadArtifact 回 success:false/mode:unavailable/带原因/无 file_path；H-08-b 静态守卫扫方法体（先剥注释，避免把「此前是 mode:'mock'」的历史注释误判成代码）确认无 mode:'mock'、无 /tmp 假路径、有 success:false。变异验证：恢复假成功回落 ⇒ 两条同时变红。",
       "note": "用户 2026-11-29 下钻后明确选择「修 H-06+清 H-08」。本条为死代码清理（P3），价值在防止未来接线复活假成功，不影响当前用户链路。"
+    },
+    {
+      "id": "N240",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "duck.ai 的 messageList 把用户消息排在首位 ⇒ 取回的「AI 回复」其实是用户自己的提问",
+      "reader": "任何认为「duck.ai 源可用」的人；任何以为 replyPathVerified 起到了护栏作用的人；以及未来给新平台写 messageList 的人——本条是「选择器顺序 + 短路语义」组合陷阱的样板。",
+      "where": [
+        "chrome-extension/src/platforms/duck-adapter.js —— SELECTORS.messageList（修复前首项为 [data-testid=\"user-message\"]）",
+        "chrome-extension/src/platforms/adapter-utils.js:228-237 —— findElements「第一个有命中的选择器整组返回」",
+        "chrome-extension/tests/adapter-matrix/fixtures/mock-dom-deepseek.html:10 —— 契约原文「data-role=\"user-message\" human 气泡 —— 永远不该被 getMessageList() 计入」",
+        "chrome-extension/src/platforms/yiyan-adapter.js:55-61 —— 同一失效模式已写成硬约束"
+      ],
+      "detail": "duck-adapter.js 的 messageList 顺序是 ['[data-testid=\"user-message\"]', '[data-testid*=\"assistant-message\"]', '[data-testid*=\"ai-message\"]']。注释写的理由是「先用已取证的用户消息，至少保证发出去的那条能被看到」。但 findElements 是按优先级取**第一个有命中的选择器整组返回**（不是合并），所以只要页面上有用户消息，后面两个回复侧候选永远不被查询。jsdom 探针实测（同页放 user-message + assistant-message）：getMessageList() 只返回 1 条（user-message）、AI 回复未进入列表、extractMessage() 返回「我的第一条提问…」；把 assistant 候选取到最前后同一探针立刻取回真回复 ⇒ 根因就是顺序。后果是双分支的：prompt ≥ MIN_AI_CONTENT_LENGTH(50) 就顶过闸门、产物被污染而界面报成功（假成功）；不足 50 字则抛 AI_CONTENT_TOO_SHORT 走「续等」，而判据盯的是永不变化的用户消息 ⇒ 必然拖到超时。另外 messageContent 首项同样是把 user-message 当正文来源，所以「正文非空」这一层也一并被绕过。",
+      "fix": "messageList 移除 user-message，回复侧候选（assistant-message / ai-message）前置；messageContent 同样去掉 user-message。移除后若无回复容器命中 ⇒ 列表为空 ⇒ 如实等到超时（诚实失败优于静默取错）。同时让 replyPathVerified 真正被消费：adapter 侧加 waitLabel getter，生产侧（content-script 不持有 adapter 实例）在 wait-policy 加 REPLY_PATH_UNVERIFIED_PLATFORM_IDS 白名单，把「该平台回复侧容器尚未真机取证」拼进超时文案；两条路径由一致性测试钉住不得只改一边。",
+      "verification": "新增 tests/duck-reply-not-selfecho.test.mjs 7 条（列表只装回复 / 取回不是自己提问 / 无回复时列表为空 / 未取证文案生效 / 未在表内平台文案不变 / 白名单与标记一致）。adapter-matrix 新增通用契约用例「getMessageList() 不计入 data-role=user-message 的 human 气泡」（对 deepseek 与 duck 生效，其余 7 平台如实 SKIP）。变异验证：① 把 user-message 放回首位 ⇒ 3 条红；② 加回通用 p ⇒ 2 条红；③ hint 恒返回空串 ⇒ 1 条红；恢复后 7/7 绿。矩阵变异：注入旧顺序 ⇒ 「不计入 human 气泡」用例红。",
+      "note": "本条由「未覆盖页同法下钻」发现（用户 2026-11-29 选定方向），不是从既有界面清单里来的。它同时改写了 N231 的定性：从「待验」变成「代码层已可定论的缺陷」。原注释把「先放用户消息」写成有意的临时取舍，取舍本身可以理解，但缺了三样东西：判定时读 replyPathVerified 的护栏、用户可见的未验证提示、覆盖回复路径的测试——三者现已补齐。"
+    },
+    {
+      "id": "N241",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "duck.ai 的 messageContent 含通用 'p' 选择器 ⇒ 多段回复被截断成第一段",
+      "reader": "任何看到「duck 能返回内容」就认为它可用的人；以及未来给新平台写 messageContent 的人。",
+      "where": [
+        "chrome-extension/src/platforms/duck-adapter.js —— SELECTORS.messageContent（修复前含 \"p\"）",
+        "chrome-extension/src/platforms/adapter-utils.js:644-663 —— extractMessageContent 用 querySelector（只取第一个匹配）"
+      ],
+      "detail": "messageContent 曾是 ['[data-testid=\"user-message\"]', \"p\", '[class*=\"markdown\"]']。extractMessageContent 对每个选择器用 querySelector（只取第一个匹配），所以一旦命中通用 'p'，就只返回**第一个段落**。实测三段回复只取回「第一段：这是 AI 回复的开头。」，第二、三段（含真正的结论）丢失。这比超时更坏：它看起来是个完整的答案，长度也可能顶过 50 字闸门。",
+      "fix": "去掉通用 'p'，改为 ['[class*=\"markdown\"]', '[data-testid*=\"assistant-message\"]']：优先干净的 markdown 容器，未取证时退整卡作保守兜底（注释标明整卡可能带按钮文字，取证后应收紧）。宁可返回空串让等待继续（adapter-utils.js:655-660 的契约），也不返回一个看起来完整、实际被腰斩的答案。",
+      "verification": "tests/duck-reply-not-selfecho.test.mjs 中 H-10 两条：多段回复三段都要取到；静态守卫断言 messageContent 不含通用 'p'。变异验证：把 'p' 加回去 ⇒ 两条同时红；恢复后绿。",
+      "note": "与 N240 同源同轮发现。属于「产物残缺但界面报成功」类，严重度低于 N240（不会取错对象，只是取不全）。"
     }
   ]
 }
