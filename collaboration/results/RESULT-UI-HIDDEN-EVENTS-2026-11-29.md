@@ -7,7 +7,7 @@
 - 本增补版打开黑盒：对每条链补出**触发了哪些后台 handler、哪些隐藏状态机/判据、哪些异步等待与重试、哪些跨会话持久化、哪些失败被吞或假成功**。
 - 用户 2026-11-29 的登录盘问是这次下钻的样板：登录事件表面是「点一下、看到已登录」，背后是探测→四级判据→时间线因果→持久化四层（见 §2 P12/P13）。
 - 证据：全部来自当前工作树源码，带 `文件:行号`。
-- **2026-11-29 收口**：H-01/H-02（用户裁定「修 H-01+H-02」）与 H-03（用户裁定「修 H-03 + 校准 H-05 口径」）已修复并验证；H-05 为口径校准（取消不确认=有意设计，非缺陷）；H-04/H-06/H-07/H-08 仍 open，按台账流程推进。
+- **2026-11-29 收口**：H-01/H-02（裁定「修 H-01+H-02」）、H-03（裁定「修 H-03 + 校准 H-05 口径」）、H-04/H-07（裁定「修 H-04+H-07」）均已修复并验证；H-05 为口径校准（取消不确认=有意设计，非缺陷）；H-06/H-08 仍 open，按台账流程推进。
 
 ## 1. 分层模型：交互的冰山
 
@@ -113,16 +113,16 @@
 | ~~H-01~~ ✅已修 | 平台开关/执行参数保存是假生效 | 「✅ 设置已保存」 | `SETTINGS_UPDATED` SW 只 log（:706-709）；`settings-handler.js` 无引用 ⇒ 执行器拿空表 fail-open | 关掉的平台仍被注入；改的超时/重试从未应用 |
 | ~~H-02~~ ✅已修 | Pack 分支路径失败可能回成成功 | 状态栏「成功」 | pack-executor.js:695-735 只记 `stepResult.success=false` 不抛，对比顺序路径 :638-640 有 throw | 失败的 Pack 被当成完成 |
 | H-03 | JSON 顶层字段静默丢失 | 无提示 | parseStepsFromJson→renderSteps→syncStepsToJson 回写环（:1035/:1240-1243） | 用户写的 version/meta 消失 |
-| H-04 | 保存可写入跑不起来的 Pack | 「保存成功」 | CREATE/UPDATE 后台不校验（`packRunnabilityError` 只用于 IMPORT）；validatePack 不查 type | 运行时才炸 |
+| ~~H-04~~ ✅已修 | 保存可写入跑不起来的 Pack | 「保存成功」 | CREATE/UPDATE 后台不校验（`packRunnabilityError` 只用于 IMPORT）；validatePack 不查 type | 运行时才炸 |
 | ~~H-05~~ ⚠️口径校准 | 「取消/关页丢脏表单」——**取消部分不成立** | 无提示 | **校准（2026-11-29）**：`backBtn` 返回已有确认（pack-editor.js:953 / style-editor.js:629-633）；`cancelBtn` 不确认是**有意设计**（style-editor.js:618-622 明文「取消=显式放弃，不该再问」），非缺陷。唯一残留是**关标签页无 `beforeunload`**，本轮按用户裁定不引入（原生弹窗会在正常保存后误弹，代价大于收益） | 返回已覆盖；关标签页仍是无保护边界（已知、非本轮范围） |
 | H-06 | 编辑器忽略重复/旧格式标记 | 卡片正常显示 | loadPacks 忽略 `duplicates`/`unrecognized`（:279-298） | 后台折叠毫无感知 |
-| H-07 | 风格重名报「服务端错误」 | Toast「服务端」 | soul.py:168-169 只 catch ValueError，重名撞 IntegrityError→500 | 用户被误导去看后端日志 |
+| ~~H-07~~ ✅已修 | 风格重名报「服务端错误」 | Toast「服务端」 | soul.py:168-169 只 catch ValueError，重名撞 IntegrityError→500 | 用户被误导去看后端日志 |
 | H-08 | Studio 下载残留 mock 回落 | 潜在绿勾假产物 | bridge downloadArtifact:840-847（P22 不调用但路径仍在） | 未来接线时可能复活假成功 |
 
 ## 4. 与既有产物的关系
 
 - **原交互链枚举**（91 条）：本增补版的基表，每条链编号一致（P/S/K/T）。
-- **原问题清单**（I-01~I-06）：只覆盖界面层；H-01~H-08 是打开黑盒后的新发现，**未登记进 known_gaps.json**（本轮只做勘察，不改台账）。
+- **原问题清单**（I-01~I-06）：只覆盖界面层；H-01~H-08 是打开黑盒后的新发现。台账登记进展：H-01/H-02/H-03 → N233/N234/N235（closed），H-04/H-07 → N236/N237（closed），H-05 → 口径校准（非缺陷，不单列），H-06/H-08 仍 open 未登记（感知缺失/死代码，低优先）。
 - **隐式状态机枚举**（`RESULT-IMPLICIT-STATE-CONTRACT-2026-11-28.md`）：状态机的静态定义；本增补版给出它们在交互中的**触发点**。
 - **N231/N232**：登录/回复闭环的「界面全绿、背后未验证」样板，本增补版 §2 P12/P13 展开其背后四层。
 
@@ -132,9 +132,10 @@
 - ✅ **H-02（2026-11-29 已修，N234）**：分支路径失败且无 `on_error` 接管即 throw，对齐顺序路径。测试 `tests/pack-executor-branch-failure.test.mjs` 2 条 + 变异验证（合法错误分支未被误伤）。
 - ✅ **H-03（2026-11-29 已修）**：`syncStepsToJson()` 以 textarea 现有 JSON 为基底只更新 steps，不再抹掉 version/meta 顶层字段。测试 `tests/pack-editor-json-topfields.test.mjs` 3 条 + 变异验证（恢复旧覆盖后恰好顶层字段 2 条红、边界 1 条绿）。
 - ⚠️ **H-05（2026-11-29 口径校准，非修复）**：原描述「取消不确认=缺陷」**不成立**——取消=显式放弃是有意设计，返回键已有确认；真缺口只剩关标签页无 `beforeunload`，本轮按裁定不引入（避免正常保存后误弹）。K27/T12/H-05 表格已按源码事实改准。
-- **H-04/H-06/H-07/H-08**：仍 open，按台账流程后续推进。
-- **H-04**：CREATE/UPDATE 复用 runnability 校验——把「假成功」挡在写入前，仍 open。
-- **H-06/H-07/H-08**：低优先，仍 open。
+- ✅ **H-04（2026-11-29 已修，N236）**：CREATE/UPDATE_PACK 写入前复用 `packRunnabilityError()`，坏 Pack 回 `success:false + 原因` 不落盘。测试 `tests/pack-create-update-runnability.test.mjs` 4 条 + 变异验证（移除两处校验后恰好 3 条拒绝用例红、合法保存仍绿）。
+- ✅ **H-07（2026-11-29 已修，N237）**：soul.py 的 create_custom_style 增加 `sqlite3.IntegrityError` catch → 409 + 「名称已存在」。测试 `tests/unit/test_soul_style_duplicate_name.py` 3 条 + 变异验证（移除 catch 后 IntegrityError 真实冒泡）。
+- **H-06/H-08**：仍 open（编辑器忽略重复标记 / downloadArtifact 死代码 mock 回落），低优先，按台账流程后续推进。
+- **H-06/H-08**：低优先，仍 open（H-06 感知缺失；H-08 是 `downloadArtifact` 死代码，全仓无调用点）。
 - N231/N232 的站点取证仍需要用户浏览器登录态 + 可用网络出口（见前文），不在本增补版的执行范围。
 
 ## 6. 交付定位
@@ -142,6 +143,6 @@
 - 本报告：`collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md`
 - 基表：`RESULT-UI-HUMAN-INTERACTION-CHAINS-2026-11-29.md`（91 条）
 - 界面层清单：`RESULT-UI-INTERACTION-ISSUES-2026-11-29.md`
-- 台账：`known_gaps.json` N233（H-01）/ N234（H-02）/ N235（H-03），均 closed + 证据。
-- H-01/H-02/H-03 修复验证：lint 0、npm test、test:all rc=0；变异验证两根断链/两种失败/顶层字段保留分别被抓住。
-- 状态：H-01/H-02/H-03 已修并验证；H-05 口径校准（非缺陷）；H-04/H-06/H-07/H-08 仍 open；N231/N232 维持待验（外部取证阻塞）。
+- 台账：`known_gaps.json` N233（H-01）/ N234（H-02）/ N235（H-03）/ N236（H-04）/ N237（H-07），均 closed + 证据。
+- H-01/H-02/H-03/H-04/H-07 修复验证：lint 0、npm test、test:all rc=0；变异验证各自的关键判据分别被抓住。
+- 状态：H-01/H-02/H-03/H-04/H-07 已修并验证；H-05 口径校准（非缺陷）；H-06/H-08 仍 open；N231/N232 维持待验（外部取证阻塞）。

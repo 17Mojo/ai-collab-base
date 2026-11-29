@@ -485,6 +485,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             sendResponse({ success: false, error: `Pack 已存在: ${packId}` });
             return;
           }
+          // H-04（2026-11-29）：CREATE/UPDATE 此前只查 id 存在性，任何形状
+          // 的 packData 都能写进去，界面显示「保存成功」但点运行直接炸
+          // （IMPORT 早在 :599 用 packRunnabilityError 挡住了同类）。复用
+          // 同一判据写入前先挡一次，把「假成功」挡在落盘之前。
+          const broken = packRunnabilityError(message.packData);
+          if (broken) {
+            sendResponse({ success: false, error: `Pack 无法运行，未保存：${broken}` });
+            return;
+          }
           packs.push(message.packData);
           await chrome.storage.local.set({ packs });
           sendResponse({ success: true, packId });
@@ -504,6 +513,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           );
           if (index === -1) {
             sendResponse({ success: false, error: `Pack 不存在: ${packId}` });
+            return;
+          }
+          // H-04（2026-11-29）：同 CREATE —— 更新也要挡住跑不起来的 Pack。
+          const broken = packRunnabilityError(message.packData);
+          if (broken) {
+            sendResponse({ success: false, error: `Pack 无法运行，未保存：${broken}` });
             return;
           }
           packs[index] = message.packData;

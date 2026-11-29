@@ -3,6 +3,7 @@
 支持预设风格 + 自定义风格 CRUD
 """
 
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -167,6 +168,14 @@ async def create_custom_style(request: StyleCreateRequest):
         return StyleResponse(**style)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except sqlite3.IntegrityError:
+        # H-07（2026-11-29）：重名撞 custom_styles 的 PRIMARY KEY(name)，
+        # 此前只 catch ValueError ⇒ IntegrityError 冒泡成 500 ⇒ 前端误报
+        # 「服务端错误」，用户被误导去看后端日志。明确回 409 + 可读原因。
+        raise HTTPException(
+            status_code=409,
+            detail=f"风格名称已存在：{request.name}，请换一个名称",
+        )
 
 
 @router.put("/styles/{name}", response_model=StyleResponse)

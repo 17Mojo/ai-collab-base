@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29T20:30:00",
+  "updated_at": "2026-11-29T21:00:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4723,6 +4723,41 @@
       "fix": "syncStepsToJson() 改为先尝试解析 textarea 现有 JSON，若为非数组对象则以其为基底展开、只覆盖 steps；textarea 为空或非法 JSON 时回退到最小结构 `{steps}`（savePack 提交时自己会再校验格式，这里只负责不崩、不抹掉用户正在输入的内容）。",
       "verification": "新增 tests/pack-editor-json-topfields.test.mjs 3 条（走生产 pack-editor.js 的真实 DOM 事件）：手写顶层字段经回写环保留 / 卡片编辑触发的回写也保留 / 空 textarea 首次展开回退 {steps}。变异验证：恢复旧的无条件覆盖后恰好顶层字段 2 条变红、边界 1 条仍绿，证明测试抓的是真缺陷。",
       "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-03 + 校准 H-05 口径」，本条已当日修复关闭。H-05「取消不确认=缺陷」经源码核实不成立（取消=显式放弃是有意设计、返回键已有确认），作为口径校准写入报告，不单列台账条目。"
+    },
+    {
+      "id": "N236",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "CREATE/UPDATE_PACK 保存跑不起来的 Pack（假成功）",
+      "reader": "在 Pack 编辑器新建/更新一个缺 workflow.steps 或步骤缺 id/type 的 Pack、看到「保存成功」就去点运行的用户；以及拿这个回执判断 Pack 可运行的人。",
+      "where": [
+        "chrome-extension/src/background/service-worker.js —— CREATE_PACK（:477）/ UPDATE_PACK（:497）原只查 pack_id；packRunnabilityError（:141）原只在 IMPORT（:599）用",
+        "collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md —— H-04"
+      ],
+      "detail": "CREATE_PACK/UPDATE_PACK 两个 handler 只检查 metadata.pack_id 存在性，packData 形状完全不校验：workflow.steps 缺失、步骤缺 id/type 的 Pack 照样写进 storage.local，界面报「保存成功」。而 IMPORT_PACKS 早在 :599 用 packRunnabilityError 挡住了同类缺陷（2026-11-24 走查 T4 实测）。同一份判据在新建/更新路径漏用——用户保存时全绿，点运行才炸。",
+      "fix": "在 CREATE_PACK 与 UPDATE_PACK 写入前各调用一次现成的 packRunnabilityError(message.packData)，非空则回 success:false + `Pack 无法运行，未保存：<原因>`，不写盘。复用 IMPORT 同一最小判据（REQUIRED_STEP_FIELDS = id/type），不另立 schema 以免误拒能跑的 Pack。",
+      "verification": "新增 tests/pack-create-update-runnability.test.mjs 4 条（走生产 SW 消息通道）：CREATE 缺 steps 被拒且不落盘 / CREATE 步骤缺 type 被拒 / CREATE 合法 Pack 正常保存 / UPDATE 坏 Pack 被拒且原有 Pack 不被覆盖。变异验证：移除两处校验后恰好 3 条拒绝用例变红、合法保存仍绿。",
+      "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-04+H-07」，本条已当日修复关闭。"
+    },
+    {
+      "id": "N237",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-29",
+      "closed_at": "2026-11-29",
+      "title": "自定义风格重名撞 IntegrityError→500，前端误报「服务端错误」",
+      "reader": "在风格编辑器建一个与已有风格同名的风格、看到 Toast「服务端错误」就去翻后端日志的用户；以及以为后端挂了、其实只是名字重复的人。",
+      "where": [
+        "local-backend/app/api/soul.py —— create_custom_style（:150-169，原只 catch ValueError）",
+        "local-backend/app/db/style_db.py —— create_style（:163，裸 INSERT 撞 PRIMARY KEY(name)）",
+        "collaboration/results/RESULT-UI-HIDDEN-EVENTS-2026-11-29.md —— H-07"
+      ],
+      "detail": "style_db.create_style 用裸 INSERT，custom_styles 表 name 是 PRIMARY KEY（:60-61）。重名时 sqlite3 抛 IntegrityError，而 soul.py 的 create_custom_style 只 catch ValueError ⇒ IntegrityError 冒泡成 FastAPI 500 ⇒ 前端 classifySaveError 归到「server」类 Toast「服务端错误」，用户被误导去看后端日志，而不是知道「换个名字」。",
+      "fix": "soul.py 加 `import sqlite3`，create_custom_style 增加 `except sqlite3.IntegrityError` → HTTPException(status_code=409, detail=`风格名称已存在：<name>，请换一个名称`)。update_custom_style 不改 name，不会触发此路径，其 ValueError catch 保留（预设风格保护语义不变）。",
+      "verification": "新增 tests/unit/test_soul_style_duplicate_name.py 3 条（monkeypatch get_style_db 注入会抛 IntegrityError 的假 db）：重名回 409 且 detail 含「已存在」+ 名称 / ValueError 仍 400（预设保护不被误伤）/ 正常创建仍成功。变异验证：移除 IntegrityError catch 后恰好 409 用例红（IntegrityError 真实冒泡，复现 500 根因）。",
+      "note": "用户 2026-11-29 从「重做增补版」下钻后明确选择「修 H-04+H-07」，本条已当日修复关闭。H-08（downloadArtifact mock 回落）经核实全仓无调用点、是死代码，未纳入本轮。"
     }
   ]
 }
