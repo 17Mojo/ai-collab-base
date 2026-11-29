@@ -14,7 +14,7 @@
 
 | 功能 | 描述 | 适用场景 |
 |------|------|---------|
-| 多平台支持 | ChatGPT、Claude、Gemini、Kimi、通义千问等 10+ 平台 | 跨平台内容批量生成 |
+| 多平台支持 | Gemini、Duck.ai、DeepSeek、Kimi、通义千问等 10 个平台（清单见 `chrome-extension/tests/platforms.mjs`） | 跨平台内容批量生成 |
 | Pack 工作流 | 6 种步骤类型 + 分支逻辑 + 正则匹配 | 复杂对话流程自动化 |
 | 知识增强 | NotebookLM 集成，21+ 知识源 | 知识密集型任务 |
 

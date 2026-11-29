@@ -34,7 +34,7 @@
 
 | 特性 | 描述 |
 |------|------|
-| **多平台支持** | ChatGPT、Claude、Gemini、Kimi、通义千问、智谱清言等 **10+ 平台** |
+| **多平台支持** | Gemini、Duck.ai、DeepSeek、Kimi、通义千问、智谱清言等 **10 个平台**（清单见 `chrome-extension/tests/platforms.mjs`） |
 | **Pack 工作流** | 支持 **6 种步骤类型** + 分支逻辑 + 正则表达式匹配 |
 | **知识增强** | NotebookLM 集成，**21+ 知识源**注入 |
 
@@ -304,7 +304,7 @@ graph LR
 
 ### ✨ Key Features
 
-- **Multi-platform Support**: ChatGPT, Claude, Gemini, Kimi, Qwen, Zhipu, and **10+ platforms**
+- **Multi-platform Support**: Gemini, Duck.ai, DeepSeek, Kimi, Qwen, Zhipu, and **10 platforms** (see `chrome-extension/tests/platforms.mjs`)
 - **Pack Workflow**: **6 step types** + branching logic + regex matching
 - **Knowledge Enhancement**: NotebookLM integration, **21+ knowledge sources**
 - **Dynamic Role Orchestration**: Agent providers bound dynamically through configuration

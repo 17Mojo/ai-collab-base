@@ -61,6 +61,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working in this
 
 违规后果：轻微（提醒）→ 中度（blocked+返工）→ 严重（回滚+重新分配）
 
+### 平台清单变更同步规则（2026-11-29 新增）
+
+增删「模型服务网页源」时，除了工程清单层（`tests/platforms.mjs` 唯一事实源 → manifest / SW / content-script / settings / fixture / 冻结白名单 / 测试语义），**必须同步对外用户文档**，否则对外文档会列出已删除的源、用户照着找却找不到开关：
+
+- `README.md`（中文特性表 +英文 Key Features 两处平台列举）
+- `collaboration/guides/USAGE_SCENARIOS_GUIDE.md`（多平台支持行）
+- `docs/EXTERNAL_USER_ONBOARDING.md`（「扩展里适配的网站」域名清单 + 验证状态叙述）
+
+数量口径以 `tests/platforms.mjs` 为准（adapter 层），设置页开关数可少一个（stepfun 是 adapter 层目标、不在设置页）。历史叙述/已知限制段只在「清单删除导致自相矛盾」时加时间锚说明，不重写历史事实。改动后须在回执里列出这 3 份文档的同步状态。
+
 ### 资源调用强制要求
 
 协作最佳实践 → NotebookLM
