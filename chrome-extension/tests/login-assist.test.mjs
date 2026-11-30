@@ -222,17 +222,35 @@ test("★ 面板必须有可折叠标题 + 状态出口（否则点了不知道�
   );
   /*
    * 但**光有快照不算数**：只写不读就是台账 N258 记过的那种病
-   * （把证据搬到下一个内存对象，没人看得见）。所以这里再钉一步 ——
-   * 快照必须有真实消费方，当前是走查的 `snapshot()`，它把 `loginState`
-   * 带进每次点击前后的差分，登录态变化会以「变化：登录态」出现在证据里。
+   * （把证据搬到下一个内存对象，没人看得见）。
+   *
+   * 消费方是谁，这一轮改了两次，这里记清楚：
+   *   - 第一版想让走查的 `snapshot()` 读它 —— 写成了 `window.__ppLoginState || null`，
+   *     拿到的是**函数对象**，序列化后恒为 `undefined`，字段零信息量（N264）；
+   *   - 第二版改成调用 —— 字段有内容了，但走查的采样窗口是 150ms、popup 的自动重探
+   *     在 2.5s 后，**结构上永远看不到变化**（实测重跑一轮 popup：159 条证据行
+   *     一条「登录态」都没有）。留一个恒不变的字段只是噪音，已撤掉；
+   *   - 现役消费方是 `login-assist-probe.mjs`：它自己等 2.5s 再读，并用
+   *     「快照随点击变化」把「调用 vs 引用」这个坑钉死。
    */
-  const walk = read("./real-machine/walkthrough-interaction-full.mjs");
+  const probe = read("./real-machine/login-assist-probe.mjs");
   assert.match(
-    walk,
-    /loginState: window\.__ppLoginState \|\| null/,
-    "走查快照必须读 __ppLoginState —— 否则那个快照零消费方（同 N258）",
+    probe,
+    /typeof fn === "function" \? fn\(\) : null/,
+    "真机探针必须**调用** __ppLoginState() —— 它是函数，只引用等于没读（N264）",
   );
-  assert.match(walk, /loginState: "登录态"/, "新快照字段要有中文名，否则报告里只显示英文键");
+  assert.match(
+    probe,
+    /快照内容随点击变化/,
+    "探针必须有一条「点击前后快照不同」的断言，否则「调用 vs 引用」改回去也测不出来",
+  );
+  // 走查侧不许再留这个字段：它恒不变，会让人误以为走查在看登录态
+  const walk = read("./real-machine/walkthrough-interaction-full.mjs");
+  assert.doesNotMatch(
+    walk,
+    /loginState: window\.__ppLoginState/,
+    "走查快照不许再读 __ppLoginState（150ms 窗口看不到 2.5s 后的重探，只会制造噪音）",
+  );
 });
 
 test("默认收起：不给主路径添高度（400×600 只有那么多）", () => {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T18:05:00",
+  "updated_at": "2026-11-30T18:45:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5248,7 +5248,28 @@
       "impact": "快照那边：登录态永远只活在 popup 的内存里，证据里查不到，N231/N232 那种「我登录了」的口头结论无法被复核。探测那边：一个已知的易错判据存在两份拷贝，下一次修正只改一处就会产生两份互相矛盾的登录结论。",
       "fix": "① 抽 `probeLoginOn(tabId, send?)` 到 `login-assist.js`：`send` 可注入（单测不必起浏览器），默认走 `chrome.tabs.sendMessage`；「探测不了」统一成 `PROBE_UNKNOWN`（`loggedIn:null`）并在文档里写明为什么不能是 `false`。两个 service-worker 分支都改成一行 `await probeLoginOn(...)`。\n② 走查的 `snapshot()` 增加 `loginState: window.__ppLoginState || null`，并在 `SNAP_LABEL` 里给它中文名「登录态」—— 这样登录态变化会以「变化：登录态」出现在每条元素的证据行里。",
       "verification": "tests/login-assist.test.mjs 新增 5 条：探测成功原样透传（并断言发的就是 `{type:'PROBE_LOGIN'}`）/ 抛错（Receiving end does not exist）⇒ null 且带原因 / `{success:false,error}` ⇒ null 且带原因 / 返回 undefined ⇒ null 不抛 / 结构断言「`await probeLoginOn(` 恰好 2 处且 service-worker 里不许再手写 PROBE_LOGIN 收发」。另加 2 条结构断言钉住「走查必须读 `__ppLoginState`」与「新字段要有中文名」。全部 17 条绿。",
-      "note": "为什么快照的消费方选走查而不是 popup 自己：popup 里的徽标是给人看的，快照是给**证据**看的。走查是当前唯一在真机上批量读 popup 内部状态的装置，让它读一次，就让「登录态」从「一个变量」变成「每次点击前后的差分事实」。如果将来出现别的消费方（比如一个自动判 N231 的前置脚本），那是加分，不是替代。"
+      "note": "为什么快照的消费方选走查而不是 popup 自己：popup 里的徽标是给人看的，快照是给**证据**看的。走查是当前唯一在真机上批量读 popup 内部状态的装置，让它读一次，就让「登录态」从「一个变量」变成「每次点击前后的差分事实」。如果将来出现别的消费方（比如一个自动判 N231 的前置脚本），那是加分，不是替代。\n\n【2026-11-30 补证】本条修的第一版是假修：走查把 `__ppLoginState` 当快照对象引用（它是函数），字段恒为 undefined。已改为真正调用并加真机探针，详见 N264 —— 读本条时请一并读那条，别以为「给了消费方」这句话一次就成立。"
+    },
+    {
+      "id": "N264",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "修「只写不读」时又造了一个只写不读：__ppLoginState 是函数，被当成快照对象引用；结构断言还把错误实现钉成了「正确」",
+      "reader": "任何给 popup / 任何页面加「机器可读快照」的人；以及任何用手写正则结构断言去守自己刚写的代码的人 —— 这是同一个人写判据时最容易自证的地方。",
+      "where": [
+        "chrome-extension/public/popup.js:529 —— defineProperty(window, \"__ppLoginState\", { value: () => UIState.snapshot(...) })（值是函数，不是快照）",
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:866 附近 —— snapshot() 的 loginState 字段（第一版写成 window.__ppLoginState || null）",
+        "chrome-extension/tests/login-assist.test.mjs —— 第一版断言 /loginState: window\\.__ppLoginState \\|\\| null/",
+        "chrome-extension/tests/real-machine/login-assist-probe.mjs —— 新增：真机探针 7 断言（含 ⑦ 快照随点击变化）"
+      ],
+      "detail": "N263 的修法是「给 `__ppLoginState` 一个真消费方：走查的 `snapshot()` 增加 `loginState` 字段」。写完我还在台账里记了「已给它真消费方」，并在 `login-assist.test.mjs` 加了一条结构断言守它。**这三步都是错的，而且错了两次。**\n\n**第一版：只引用不调用。** `__ppLoginState` 是 `defineProperty` 上去的**函数**（`value: () => UIState.snapshot(...)`），而字段写的是 `window.__ppLoginState || null` —— 拿到同一个函数对象，Playwright 序列化时静默丢成 `undefined`。全量走查 21 态 403 条，这个字段一次都没进过「变化：」。\n\n**第二版：改成调用。** 字段有内容了、探针 ⑦ 也证明调用结果会变。但重跑一轮 popup（159 条证据行）**仍然一条「登录态」都没有** —— 因为走查的采样窗口是点击后 150ms，而 popup 的自动重探在 2.5s 之后。**结构上不可能在同一次采样里看到变化**。字段从「零信息量」变成「恒定值」，仍然零信息量。\n\n**第三版（定稿）：撤掉走查侧字段。** 留一个恒不变的字段不是覆盖，是噪音，还会让人以为走查在看登录态。消费方改成真机探针 `login-assist-probe.mjs`（它自己等 2.8s 再读）。\n\n最值得记的是**为什么前两版都没被发现**：`login-assist.test.mjs` 里那条结构断言是我**按自己的错误实现**写的（`/loginState: window\\.__ppLoginState \\|\\| null/`），它忠实记录了误解，于是绿着替 bug 背书。结构断言不是判据，是「我此刻想法」的快照。",
+      "impact": "N263 声称「登录态有了可复核的结论」，实际上没有：走查报告里永远不会有「变化：登录态」。如果这轮不再跑一次真机探针，下一轮读台账的人会以为这条链已经闭上，从而不再查它 —— 这比原来的「零消费方」更坏，因为它带着一个「已修」的标签。",
+      "fix": "① 撤掉走查 `snapshot()` 里的 `loginState` 字段与 `SNAP_LABEL` 条目，并在原位置写明为什么撤（两版错法都留在注释里，别让下一个人再试一次）。\n② 结构断言改成钉**探针**：`login-assist-probe.mjs` 必须出现 `typeof fn === \"function\" ? fn() : null`（调用形式）与「快照内容随点击变化」那条断言；同时断言走查里**不许再出现** `loginState: window.__ppLoginState`。\n③ 新增 `tests/real-machine/login-assist-probe.mjs`（真机 7 断言，含 ⑦ 点击前后快照比较），并在 `package.json` 加 `audit:login-assist` 入口，别让它变成又一个「写在 tests 里没人知道怎么跑」的脚本。",
+      "verification": "`tests/real-machine/login-assist-probe.mjs` 真机 7/7 PASS（证据 `collaboration/results/real-machine-runs/evidence/LOGIN-ASSIST-CHAIN.json`）：\n\n| # | 断言 | 实测 |\n|---|---|---|\n| ① | `__ppLoginState` 是函数，调用后两站 closed | `typeof=function · duck:closed,gemini:closed` |\n| ② | 面板默认收起，徽标=未打开、按钮=打开 | `hidden=true` |\n| ③ | 折叠钮可展开、按钮可见可点 | `hidden=false · 可见=true` |\n| ④ | 点「打开」后文案=已打开 **且 duck.ai 标签页真实存在** | 「已打开Duck.ai，登录后回到这里会重新检测」· tab id 1511674927 |\n| ⑤ | 2.8s 后自动重探 ⇒ duck 走到「状态未知」（探测不了≠未登录） | `unknown/状态未知 · 按钮=去登录` |\n| ⑥ | 再点复用同一标签页（不叠开） | 「已切到Duck.ai页面…」· 标签页数=1 |\n| ⑦ | 快照内容随点击变化 | `before ≠ after` |\n\n变异：把 `fn()` 改回 `fn` ⇒ ①⑤⑦ 三条红（4/7 PASS），`snap` 打印为 `undefined`；恢复 ⇒ 7/7。第 ⑦ 条就是钉死「调用 vs 引用」的回归针。\n\n撤字段后重跑 `--page=popup`：`新增 0 · 消失 0 · 变差 0 · 变好 0`，`[gate] PASS`（159 条证据行，与撤之前逐条一致 —— 因为那个字段本来就没进过任何一条）。",
+      "note": "上一轮我对「打开」这一环有过一个错误怀疑：走查记录里多平台的四条「打开」都带「新开 1 个标签页」，而登录辅助的两条没有，我当时倾向「后台可能没真建标签页」。探针 ④ 推翻了它 —— 标签页是真的（status 文案也证明 `res.success=true`），走查没记到只是 `context.pages()` 在 150ms 采样窗口内的时间差。**「没有证据」和「证据是反的」是两件事**：前者只能靠把采样做深（本探针直接问 `chrome.tabs.query`），不能靠推理补。\n\n**「采样窗口必须覆盖被测状态的转换时延」**：这条缺陷的第二版就是栽在这里 —— 判据看起来「读了正确的东西」，但那一刻的值必然还没变。凡是「点了之后过一会儿才变」的状态，用同一个 150ms 快照去测，永远只能测到「没变」。",
+      "updated_at": "2026-11-30"
     }
   ]
 }

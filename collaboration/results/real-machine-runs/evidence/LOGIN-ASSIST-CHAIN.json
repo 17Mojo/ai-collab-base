@@ -1,0 +1,51 @@
+{
+ "at": "2026-11-30T10:23:23.330Z",
+ "probe": "login-assist-probe",
+ "extension": "npganfoebdcmdjkagnignnkcncaepjfc",
+ "outboundAttempts": [],
+ "allPassed": true,
+ "steps": [
+  {
+   "id": "①",
+   "step": "__ppLoginState 是函数，调用后两站均为 closed",
+   "ok": true,
+   "detail": "typeof=function · states=duck:closed,gemini:closed"
+  },
+  {
+   "id": "②",
+   "step": "面板默认收起，两行徽标=未打开、按钮=打开",
+   "ok": true,
+   "detail": "hidden=true · duck:未打开/打开 gemini:未打开/打开"
+  },
+  {
+   "id": "③",
+   "step": "点折叠钮后面板展开、「打开」按钮可见可点",
+   "ok": true,
+   "detail": "hidden=false · duck 按钮可见=true"
+  },
+  {
+   "id": "④",
+   "step": "点「打开」后状态文案=已打开，且 duck.ai 标签页真实存在",
+   "ok": true,
+   "detail": "status=「已打开Duck.ai，登录后回到这里会重新检测」 · duck 标签页=[1511675125]"
+  },
+  {
+   "id": "⑤",
+   "step": "自动重探后 duck 从「未打开」走到「状态未知」（探测不了≠未登录）",
+   "ok": true,
+   "detail": "徽标=unknown/状态未知 · 按钮=去登录 · 快照=unknown"
+  },
+  {
+   "id": "⑥",
+   "step": "再点「去登录」复用同一标签页（不叠开）",
+   "ok": true,
+   "detail": "status=「已切到Duck.ai页面，登录后回到这里会重新检测」 · duck 标签页数=1"
+  },
+  {
+   "id": "⑦",
+   "step": "快照内容随点击变化（证明走查读的是调用结果而不是函数本身）",
+   "ok": true,
+   "detail": "before ≠ after"
+  }
+ ]
+}
