@@ -506,6 +506,25 @@
       <div id="studio-status" class="status-area" data-testid="studio-status" role="status" aria-live="polite"></div>
       </div>
     </section>
+
+    <!-- 登录辅助面板（2026-11-30）
+         为什么单独一块、而不是把 duck/gemini 加进「多平台共创」那 4 行：
+         那 4 行等于共创白名单（`MULTI_PLATFORM_UI_TARGETS` 与真机
+         `ACTIVE_PLATFORM_IDS` 逐字对账，冻结站不许进）。把登录站塞进去，
+         等于顺手扩大了「一次发 N 家」的语义 —— 而这里要的只是「打开去登录」。
+         所以本面板与共创完全隔离：不发送、不勾选、不参与并发注入。
+         放在最底部：不给主路径（选 Pack → 输入 → 运行）添任何高度。 -->
+    <section id="login-assist-panel" class="panel" data-testid="login-assist-panel" aria-labelledby="login-assist-title">
+      <h2 id="login-assist-title">
+        <button type="button" class="section-toggle" id="login-assist-toggle" data-testid="login-assist-toggle"
+                aria-expanded="false" aria-controls="login-assist-body">登录辅助<span class="section-toggle-mark" aria-hidden="true">展开</span></button>
+      </h2>
+      <div id="login-assist-body" data-testid="login-assist-body" hidden>
+        <div id="login-assist-options" class="studio-options" data-testid="login-assist-options"></div>
+        <p class="action-hint" id="login-assist-hint" data-testid="login-assist-hint">这两个站点只用于<b>登录和人工验证</b>，不参与多平台共创。点「打开」后在那个页面登录，回到这里会自动重新检测。</p>
+        <div id="login-assist-status" class="status-area" data-testid="login-assist-status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
   </main>
 
   <footer class="status" id="status" data-testid="status-bar" role="status" aria-live="polite">

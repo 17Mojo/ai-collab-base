@@ -27,6 +27,10 @@ import { DEFAULT_PACKS } from "./default-packs.js";
 // popup 想知道「4 个平台分别是什么状态」必须从后台问 —— popup 自己再抄一份
 // 就是第 N 份拷贝（本仓已经为此吃过苦头，见 platform-registry.test.mjs 的注释）。
 import { MULTI_PLATFORM_TARGETS } from "./multi-platform-targets.js";
+// 登录辅助（2026-11-30）：给不在共创白名单里的站（duck / gemini）一个
+// 「打开去登录 + 只读探测登录态」的入口。**刻意不走** MultiPlatformExecutor ——
+// 那条路的 openPlatformTab 会对着白名单抛 "Unknown or frozen platform"。
+import { LOGIN_ASSIST_TARGETS, findLoginTarget, pickTab, probeLoginOn } from "./login-assist.js";
 // 执行历史（2026-11-24）：popup 的 `lastOutputs` 只有一份，第二次执行就覆盖
 // 第一次 ⇒ 想留住三次执行的产出只能每次手动导出。记账点必须在后台：
 // popup 一关就没了，而 EXECUTE_PACK 是「执行」的唯一入口。
@@ -815,17 +819,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               });
               continue;
             }
-            let probe = { loggedIn: null, signal: "probe-failed", evidence: "探测没有响应" };
-            try {
-              const res = await chrome.tabs.sendMessage(hit.tabId, { type: "PROBE_LOGIN" });
-              if (res && res.success && res.result) probe = res.result;
-              else if (res && res.error) probe = { ...probe, evidence: res.error };
-            } catch (error) {
-              // 页面刚打开、content script 还没注入时就会走到这里。
-              // 「探测不了」≠「未登录」，所以 loggedIn 保持 null。
-              probe = { ...probe, evidence: error.message };
-            }
-            states.push({ platformId, opened: true, tabId: hit.tabId, ...probe });
+            // 探测判据只有一处：`probeLoginOn`（login-assist.js）。
+            // 以前这里和 LOGIN_ASSIST_STATE 各抄了一份，两份都会在
+            // 「页面刚打开、脚本还没注入」时把 loggedIn 判成 null —— 
+            // 但那是两份**各自**保证的，改一处就会漂。
+            const probe = await probeLoginOn(hit.tabId);            states.push({ platformId, opened: true, tabId: hit.tabId, ...probe });
           }
           sendResponse({ success: true, result: { states } });
         } catch (error) {
@@ -857,6 +855,74 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
           const tabId = await multiPlatformExecutor.openPlatformTab(platformId);
           sendResponse({ success: true, tabId, reused: false });
+        } catch (error) {
+          sendResponse({ success: false, error: error.message });
+        }
+      })();
+      return true;
+    }
+
+    // ── 登录辅助（2026-11-30）───────────────────────────────────────
+    //
+    // 只做两件事：问「这两个站开着吗、登没登录」，以及「打开它」。
+    // 不发送、不改共创白名单、不选平台。
+    case "LOGIN_ASSIST_STATE": {
+      (async () => {
+        let tabs = [];
+        try {
+          tabs = await chrome.tabs.query({});
+        } catch (error) {
+          sendResponse({ success: false, error: error.message });
+          return;
+        }
+        const states = [];
+        for (const target of LOGIN_ASSIST_TARGETS) {
+          const hit = pickTab(tabs, target);
+          if (!hit) {
+            states.push({
+              platformId: target.id,
+              opened: false,
+              loggedIn: null,
+              signal: "tab-closed",
+              evidence: "没有该站点的标签页",
+            });
+            continue;
+          }
+          // 与 PROBE_MULTI_PLATFORM_STATE 共用同一个判据（`probeLoginOn`）：
+          // content script 的 PROBE_LOGIN，只读 DOM。探测不了 ⇒ loggedIn 必须留 null，
+          // 「探测不了」不等于「未登录」，判成未登录会把刚打开、脚本还没注入的
+          // 页面永久标成需要登录。
+          const probe = await probeLoginOn(hit.id);
+          states.push({ platformId: target.id, opened: true, tabId: hit.id, ...probe });
+        }
+        sendResponse({ success: true, result: { states } });
+      })();
+      return true;
+    }
+
+    case "OPEN_LOGIN_TAB": {
+      (async () => {
+        try {
+          const target = findLoginTarget(message.platformId);
+          if (!target) {
+            sendResponse({ success: false, error: `不是登录辅助目标：${message.platformId}` });
+            return;
+          }
+          let tabs = [];
+          try {
+            tabs = await chrome.tabs.query({});
+          } catch {
+            // 查询失败不该挡住「打开」这个动作，往下走直接新建
+          }
+          const existing = pickTab(tabs, target);
+          if (existing) {
+            // 已经开着就切过去 —— 用户点「去登录」时最常见的就是这种
+            await chrome.tabs.update(existing.id, { active: true });
+            sendResponse({ success: true, tabId: existing.id, reused: true });
+            return;
+          }
+          const tab = await chrome.tabs.create({ url: target.url });
+          sendResponse({ success: true, tabId: tab.id, reused: false });
         } catch (error) {
           sendResponse({ success: false, error: error.message });
         }

@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T08:51:27.636Z",
+ "at": "2026-11-30T09:30:33.575Z",
  "pageArg": null,
  "items": [
   {
@@ -30,6 +30,11 @@
   {
    "state": "popup/初始",
    "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/初始",
+   "el": "login-assist-toggle",
    "verdict": "ok"
   },
   {
@@ -90,6 +95,11 @@
   {
    "state": "popup/已选Pack",
    "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/已选Pack",
+   "el": "login-assist-toggle",
    "verdict": "ok"
   },
   {
@@ -184,6 +194,11 @@
   },
   {
    "state": "popup/多平台展开",
+   "el": "login-assist-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/多平台展开",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
    "verdict": "ok"
   },
@@ -264,6 +279,11 @@
   },
   {
    "state": "popup/Studio展开",
+   "el": "login-assist-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio展开",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
    "verdict": "ok"
   },
@@ -340,6 +360,11 @@
   {
    "state": "popup/Studio已勾选",
    "el": "generate-studio-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio已勾选",
+   "el": "login-assist-toggle",
    "verdict": "ok"
   },
   {
@@ -434,6 +459,61 @@
   },
   {
    "state": "popup/Studio有产物",
+   "el": "login-assist-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/Studio有产物",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "login-assist-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
    "verdict": "ok"
   },
@@ -591,6 +671,11 @@
    "state": "popup/已选Pack+双面板",
    "el": "generate-studio-btn",
    "verdict": "warn"
+  },
+  {
+   "state": "popup/已选Pack+双面板",
+   "el": "login-assist-toggle",
+   "verdict": "ok"
   },
   {
    "state": "popup/已选Pack+双面板",
@@ -700,6 +785,11 @@
   {
    "state": "popup/有产出",
    "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/有产出",
+   "el": "login-assist-toggle",
    "verdict": "ok"
   },
   {
@@ -1929,10 +2019,10 @@
   }
  ],
  "meta": {
-  "at": "2026-11-29T08:51:27.636Z",
+  "at": "2026-11-30T09:30:33.575Z",
   "by": "AI-Collab Auditor",
-  "reason": "用户要求删除 Claude.ai 源、以 Gemini 替换 ChatGPT 源：settings 三态各消失 1 条 platform-claude + 1 条 platform-chatgpt、新增 1 条 platform-gemini（均 ok）。逐条判读确认是平台开关替换，非控件丢失或漏渲染；变差 0、变好 0、新增非 ok 0。本次收编只同步该预期结构变化。",
-  "git_head": "f8400eb",
+  "reason": "全量四页复查并收编登录辅助（N260/N262）：popup 新增「登录辅助」可折叠面板（duck.ai / gemini 的打开入口 + 登录态徽标，只服务登录与人工验证，不进共创白名单），并新增 popup/登录辅助展开 一态覆盖原来默认收起时 0 覆盖的 4 行控件。popup 上轮单独收编即 18 条新增全 ok；本轮全量四页复查 settings / packEditor / styleEditor 无结构变化。变差 0、消失 0、新增非 ok 0。",
+  "git_head": "c87abdf",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -2046,6 +2136,68 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-11-30T09:30:33.575Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "c87abdf",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/有产出",
+     "popup/登录辅助展开",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "全量四页复查并收编登录辅助（N260/N262）：popup 新增「登录辅助」可折叠面板（duck.ai / gemini 的打开入口 + 登录态徽标，只服务登录与人工验证，不进共创白名单），并新增 popup/登录辅助展开 一态覆盖原来默认收起时 0 覆盖的 4 行控件。popup 上轮单独收编即 18 条新增全 ok；本轮全量四页复查 settings / packEditor / styleEditor 无结构变化。变差 0、消失 0、新增非 ok 0。",
+    "diff": {
+     "added": 0,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 22
+   },
+   {
+    "at": "2026-11-30T09:13:54.952Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "c87abdf",
+    "pageArg": "popup",
+    "states": [
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/有产出",
+     "popup/登录辅助展开"
+    ],
+    "reason": "新增登录辅助面板（N260）：duck.ai / gemini 的「打开 + 登录态徽标」入口，只服务登录与人工验证，不进共创白名单（N231/N232 的取证前置）。popup 九态各新增 1 条 login-assist-toggle，另新增 popup/登录辅助展开 一态（原来面板默认收起、4 行控件 0 覆盖，属 N262）；该态 10 条全 ok，其中 2 个「打开」按钮真点后发出 OPEN_LOGIN_TAB 并新开标签页。18 条新增全 ok，变差 0、消失 0、新增非 ok 0。本次只同步该预期结构变化。",
+    "diff": {
+     "added": 18,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 14
+   },
    {
     "at": "2026-11-29T08:51:27.636Z",
     "by": "AI-Collab Auditor",

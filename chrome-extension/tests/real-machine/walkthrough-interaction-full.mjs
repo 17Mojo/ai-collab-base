@@ -62,6 +62,7 @@ import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 import { stubStyleApiOn } from "./style-api-stub.mjs";
 import { EXPECTED_RESOURCE_FAILURES, expectedFailure } from "./expected-console-failures.mjs";
+import { buildBlockedRe, matchBlocked } from "./outbound-blocklist.mjs";
 import { describeBaselineMeta, diffBaseline, gateViolations, planBaselineUpdate } from "./interaction-baseline.mjs";
 import { computeSourceDigest } from "./interaction-stamp.mjs";
 import { execFileSync } from "node:child_process";
@@ -214,18 +215,15 @@ const context = await launchGuardedContext(
  * 测试必须模拟「点开平台」这个动作，但**不许真的去访问 AI 站点**（与 walkthrough-ui-acceptance
  * 同一条边界）。拦在 context.route 层：既阻止出网，又能证明「这个按钮确实会跳外站」。
  */
-const BLOCKED_HOSTS = [
-  "claude.ai", "chatgpt.com", "chat.openai.com", "gemini.google.com", "kimi.moonshot.cn",
-  "qianwen.com", "tongyi.aliyun.com", "chatglm.cn", "longcat.chat", "yuanbao.tencent.com",
-  "yiyan.baidu.com", "chat.deepseek.com", "deepseek.com",
-];
+// 清单本体在 `outbound-blocklist.mjs`（那是唯一一份），这里只用它编译出的正则。
+// 抽出去的理由写在那个文件的头部：这份表不能只靠人记着往这里加站点 ——
+// 漏一行的后果不是「多跑了网络」，而是该站的报错全落进 `consoleErrors`，
+// 把「边界生效」读成「扩展有 N 个 bug」。
 const outboundAttempts = [];
 // 只拦**目标站点**（用正则让不匹配的请求走原生快路径）。
 // 反面教材：写成 context.route("**/*") 时，扩展页每个资源都要过一次 JS 拦截，
 // 实测把单元素耗时从 ~1s 拖到 ~30s（2026-11-25）。
-const BLOCKED_RE = new RegExp(
-  `^https?://([^/]*\\.)?(${BLOCKED_HOSTS.map((h) => h.replace(/\\./g, "\\.")).join("|")})/`,
-);
+const BLOCKED_RE = buildBlockedRe();
 await context.route(BLOCKED_RE, async (route) => {
   const u = route.request().url();
   let host = "";
@@ -247,13 +245,7 @@ await context.route(BLOCKED_RE, async (route) => {
  * 实测 2026-11-25：不区分的话 popup 一轮攒出 101 条「页面 JS 报错」，
  * 全是这些被拦的外站，会把人往「扩展有 101 个 bug」这个方向带。
  */
-const isBlockedUrl = (u) => {
-  try {
-    return BLOCKED_RE.test(u);
-  } catch {
-    return false;
-  }
-};
+const isBlockedUrl = (u) => matchBlocked(u, BLOCKED_RE);
 
 /**
  * 「预期内的资源 404」——声明与判定都放在 `expected-console-failures.mjs` 里。
@@ -870,6 +862,16 @@ async function snapshot(page) {
       // 通道不可用的**原因**。不带这个字段的话，报告里只有一句
       // 「DOM 变更 = -1」，看的人不知道是装早了、被禁了，还是代码又被改回去了。
       mutErr: window.__mutErr || "",
+      /*
+       * 登录辅助面板的**机器可读**状态（`popup.js` 的 `window.__ppLoginState`）。
+       *
+       * 带进快照不是「顺手多记一个字段」：不记的话那个快照就是**只写不读**
+       * ——正是台账 N258 记过的那个病（把证据搬到下一个内存对象，不等于
+       * 让人看得见）。带进来之后，点「打开」如果让登录态从 `loggedIn:null`
+       * 走到别的值，报告里会出现「变化：登录态」，那是**可复核的结论**，
+       * 而不是一句「我点了，应该开了」。
+       */
+      loginState: window.__ppLoginState || null,
     };
   });
 }
@@ -901,6 +903,7 @@ const SNAP_LABEL = {
   mutWhat: "变更目标",
   mutErr: "变更通道故障",
   req: "网络请求",
+  loginState: "登录态",
 };
 
 /**
@@ -1042,6 +1045,35 @@ const STATES = {
         });
         await p.locator("#generate-studio-btn").click({ timeout: 2500 }).catch(() => {});
         await p.waitForTimeout(900);
+      },
+    },
+    {
+      /*
+       * 「登录辅助展开」界面态 —— 2026-11-29 新增。
+       *
+       * 加它的原因与 `popup/Studio已勾选` 完全同类：**判据有结构性盲区**。
+       *
+       * 登录辅助面板默认收起（`#login-assist-body[hidden]`）。走查每个元素跑之前
+       * 都把页面重置回基线态，而基线态里这个面板是**关着**的 —— 于是
+       * `#login-assist-options` 里的两行（duck / gemini 的徽标 + 「打开」按钮）
+       * 和 `#login-assist-status` 从来没进过元素清单。实测 2026-11-29：
+       * 首轮 `--page=popup` 的 8 条新增全是 `login-assist-toggle`，
+       * 面板里**一个元素都没有** —— 4 行零覆盖，而它们正是「真人在这里点、在这里登录」
+       * 的那 4 个控件。
+       *
+       * `expect` 挂在 `#login-assist-options .platform-row` 上：如果哪天面板改成
+       * 「没检测到登录态就整块不渲染」，这一态会先红，提醒「入口没了」，
+       * 而不是静默退化成「这一态少了一堆元素」。
+       *
+       * 这一态里的「打开」按钮会被**真点**（走 `OPEN_LOGIN_TAB` →
+       * `chrome.tabs.create`），新标签页随即被出网闸 abort 掉，
+       * 判定依赖的是「新开 1 个标签页 / 发了 1 条消息」这类信号，不需要真连上网。
+       */
+      name: "popup/登录辅助展开",
+      expect: "#login-assist-options .platform-row",
+      reach: async (p) => {
+        await p.locator("#login-assist-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(400);
       },
     },
     {

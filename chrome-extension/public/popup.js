@@ -392,6 +392,147 @@ async function openPlatformPage(platformId) {
 }
 
 
+// ── 登录辅助（2026-11-30）─────────────────────────────────────────────
+//
+// 与「多平台共创」那 4 行**刻意隔离**：这里不发送、不勾选、不参与并发注入。
+// `MULTI_PLATFORM_UI_TARGETS` 是与真机白名单逐字对账的共创清单
+// （`multiplatform-unwired.test.mjs`），把登录站塞进去会改变共创语义。
+// 本清单只服务「打开去登录 + 看登录态」，镜像自后台 `login-assist.js`，
+// 由 `tests/login-assist.test.mjs` 对账，不许各自漂移。
+
+/** 登录辅助的目标站（与 src/background/login-assist.js 一致）。 */
+const LOGIN_ASSIST_UI_TARGETS = Object.freeze([
+  { id: 'duck', name: 'Duck.ai' },
+  { id: 'gemini', name: 'Gemini' },
+]);
+
+/** 登录辅助的探测结果（与 platformStates 分开：混在一起会污染共创引导文案的统计）。 */
+const loginStates = new Map();
+
+const loginAssistOptions = document.getElementById('login-assist-options');
+const loginAssistStatus = document.getElementById('login-assist-status');
+
+/** 渲染登录辅助的行（徽标 + 打开按钮），DOM 构建，不把站名当 HTML。 */
+function renderLoginAssistOptions() {
+  if (!loginAssistOptions) return;
+  loginAssistOptions.textContent = '';
+  for (const target of LOGIN_ASSIST_UI_TARGETS) {
+    const row = document.createElement('div');
+    row.className = 'platform-row';
+    row.dataset.loginPlatform = target.id;
+
+    const name = document.createElement('span');
+    name.className = 'platform-name';
+    name.textContent = target.name;
+
+    const badge = document.createElement('span');
+    badge.className = 'platform-badge';
+    // 初始态由同一契约投影（state + 文案 + title 同源），不手写「检测中」。
+    UIState.renderPlatformBadge(badge, null);
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'platform-open';
+    openBtn.dataset.loginPlatform = target.id;
+    openBtn.textContent = '打开';
+    openBtn.addEventListener('click', () => openLoginTab(target.id));
+
+    row.append(name, badge, openBtn);
+    loginAssistOptions.append(row);
+  }
+}
+
+/**
+ * 探测结果落地：只更新徽标与按钮，**不动任何勾选**（这里没有勾选）。
+ * 回执里没有的站按「未打开」处理 —— 不能把 undefined 交给投影，
+ * 那会让徽标在探测结束后永远停在「检测中…」（N180 的老坑）。
+ */
+function applyLoginAssistStates(states) {
+  loginStates.clear();
+  for (const st of states || []) {
+    if (st && st.platformId) loginStates.set(st.platformId, st);
+  }
+  for (const row of loginAssistOptions?.querySelectorAll('.platform-row') || []) {
+    const id = row.dataset.loginPlatform;
+    const st = loginStates.get(id);
+    const probeSt = st === undefined ? { platformId: id, opened: false, loggedIn: null } : st;
+    const key = UIState.renderPlatformBadge(row.querySelector('.platform-badge'), probeSt);
+    const btn = row.querySelector('.platform-open');
+    btn.hidden = key === PlatformState.LOGGED_IN;
+    btn.textContent = key === PlatformState.CLOSED ? '打开' : '去登录';
+  }
+}
+
+/** 问后台：这两个站现在各自什么状态。 */
+async function probeLoginAssistStates() {
+  if (!loginAssistOptions) return;
+  const fallback = (evidence) =>
+    applyLoginAssistStates(
+      LOGIN_ASSIST_UI_TARGETS.map((t) => ({
+        platformId: t.id,
+        opened: false,
+        loggedIn: null,
+        evidence,
+      })),
+    );
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'LOGIN_ASSIST_STATE' });
+    if (res && res.success && Array.isArray(res.result?.states)) {
+      applyLoginAssistStates(res.result.states);
+      return;
+    }
+    fallback(res?.error || '探测失败');
+  } catch (error) {
+    // 后台没起来：按「都不知道」处理，界面仍可用（按钮照样能打开站点）
+    fallback(error?.message || String(error));
+  }
+}
+
+/** 打开（或切到）某站的页面，让用户去登录。 */
+async function openLoginTab(platformId) {
+  const target = LOGIN_ASSIST_UI_TARGETS.find((t) => t.id === platformId);
+  const name = target?.name || platformId;
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'OPEN_LOGIN_TAB', platformId });
+    if (!res || !res.success) {
+      setLoginAssistStatus(`打开${name}失败：${res?.error || '未知原因'}`, 'error');
+      return;
+    }
+    setLoginAssistStatus(
+      res.reused
+        ? `已切到${name}页面，登录后回到这里会重新检测`
+        : `已打开${name}，登录后回到这里会重新检测`,
+    );
+    // 新标签页要先加载、再注入 content script，2.5 秒后重探一次。
+    window.setTimeout(() => {
+      probeLoginAssistStates();
+    }, 2500);
+  } catch (error) {
+    setLoginAssistStatus(`打开${name}失败：${error?.message || error}`, 'error');
+  }
+}
+
+/** 一行状态文案（role=status + aria-live，读屏也能听到）。 */
+function setLoginAssistStatus(text, kind) {
+  if (!loginAssistStatus) return;
+  loginAssistStatus.textContent = text;
+  loginAssistStatus.className = kind ? `status-area ${kind}` : 'status-area';
+}
+
+/**
+ * AX：登录辅助状态的只读快照。
+ *
+ * 与 `__ppState` 同一套做法（`defineProperty` 钉死，普通赋值在真 Chrome 里
+ * 会被任何脚本换掉）。用途是让「真人在 UI 里登录」这件事有**机器可读的结论**，
+ * 不靠截图或中文文案反推。
+ */
+Object.defineProperty(window, '__ppLoginState', {
+  value: () => UIState.snapshot(loginStates, document),
+  enumerable: true,
+  writable: false,
+  configurable: false,
+});
+
 /** 触发按钮只在「有勾选 + 有 prompt」时可点。 */
 function updateMultiPlatformButtonState() {
   if (!executeMultiPlatformBtn || !multiPlatformTopic) return;
@@ -546,6 +687,7 @@ function wirePanelToggle(toggleId, bodyId) {
 }
 wirePanelToggle('multi-platform-toggle', 'multi-platform-body');
 wirePanelToggle('studio-toggle', 'studio-body');
+wirePanelToggle('login-assist-toggle', 'login-assist-body');
 
 renderMultiPlatformOptions();
 // N118：初始态也要跑一次 —— 否则按钮在首次交互前是灰的但 title 为空，
@@ -554,6 +696,11 @@ updateMultiPlatformButtonState();
 // N180：立刻问一次「4 个平台各自开着没、登录没」。
 // 结果回来之前每行显示「检测中」，不勾任何一项 —— 不知道能不能用就先别参与发送。
 probeMultiPlatformStates();
+
+// 登录辅助：渲染两行 + 立刻问一次登录态（duck / gemini 不在共创白名单里，
+// 之前 popup 没有任何入口能打开它们，见 tests/login-assist.test.mjs）。
+renderLoginAssistOptions();
+probeLoginAssistStates();
 
 /**
  * 取用户当前所在的标签页 id

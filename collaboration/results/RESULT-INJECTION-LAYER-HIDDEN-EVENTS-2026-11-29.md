@@ -750,3 +750,150 @@ N254 之后设置值取 `max(它, 站点底线)`，所以把 60 改成 30 的人
    问题是孤例；实际上它们是同一个缺口的多次出现（缺的是「出口」这一层概念）。
 3. **阴性检查同样要落盘。** 「`retryDelay` / `maxRetries` 都有消费方、没有第三个死旋钮」
    这条否定结论，价值等于一条修复 —— 否则下一轮还会有人从 `applyExecutionSettings` 重查一遍。
+
+## 16. 第九轮：用户要「在 UI 里登录」，做出来才发现走查根本没看过它（N260 ~ N263）
+
+这一轮的起点不是我自己找的候选，是用户的一条裁定：
+
+> `登录 duck.ai 和 gemini 我需要在UI扩展页面实现，算是真人操作验证。`
+
+N231 / N232 两条 open 缺陷都卡在「需要一个已登录的真实会话」，而拿到那个会话的唯一路径
+一直是手工敲地址栏 —— 也就是说，取证的前置条件从来没被做进产品里。这轮把它做进去，
+然后顺着新入口挖出三条真缺陷，其中一条是**我自己的验收结论站不住**。
+
+### 16.1 为什么不能「顺手把它们加进白名单」
+
+popup 里原有的「打开 / 去登录」只有一个去向：`OPEN_PLATFORM_TAB` → `openPlatformTab()`，
+而那个方法对着 `MULTI_PLATFORM_TARGETS` 写死：
+
+```js
+const target = MULTI_PLATFORM_TARGETS.find((t) => t.id === platformId);
+if (!target) throw new Error(`Unknown or frozen platform: ${platformId}`);
+```
+
+而这张白名单与真机 `ACTIVE_PLATFORM_IDS` 逐字对账，`multiplatform-unwired.test.mjs`
+还断言「冻结站不许进来」。把 duck / gemini 加进去 = 顺手把「一次发 N 家」的语义
+扩到这两站，而用户要的只是**登录**。
+
+一个容易混淆的细节：设置页里**有** duck / gemini 的平台开关。但那个开关管的是
+「参不参与共创」，不是「能不能打开」。所以「有开关」不等于「有入口」。
+
+### 16.2 建的是什么（一条只做登录的独立通道）
+
+| 层 | 内容 |
+|---|---|
+| `src/background/login-assist.js` | `LOGIN_ASSIST_TARGETS`（id/name/host/url）、`pickTab()` 域名边界、`probeLoginOn()`、`PROBE_UNKNOWN` |
+| `service-worker.js` | `LOGIN_ASSIST_STATE`（只问不打开）、`OPEN_LOGIN_TAB`（有标签页就切过去，否则新建）；**不走 `openPlatformTab`** |
+| `popup.html` / `popup.js` | `<main>` 末尾默认收起的「登录辅助」面板，两行（徽标 + 打开/去登录），回到 popup 自动重探 |
+| 判定 | 仍由 content script 的 `PROBE_LOGIN` 做（只读 DOM，不碰 cookie）—— 与多平台共用同一个函数 |
+
+`pickTab` 的边界是这段唯一值得单独测的逻辑：`host === want || host.endsWith("." + want)`。
+`www.gemini.google.com` 必须算同一站（gemini 常落在 `www.` 上），
+而 `duck.ai.evil.com` / `notduck.ai` 必须不算 —— 判错就把别的站的登录态串过来了。
+
+### 16.3 第一次「走查跑完了」，但它是零覆盖（N262）
+
+我先跑了 `--page=popup`，diff 是 `新增 8 · 消失 0 · 变差 0 · 新增非 ok 0`，8 条全 ok。
+看上去完成了。但逐条读那 8 条的名字：
+
+```
++ popup/初始 :: login-assist-toggle — ok
++ popup/已选Pack :: login-assist-toggle — ok
++ popup/多平台展开 :: login-assist-toggle — ok
+... （8 条全是同一个开关）
+```
+
+面板里那 4 行（两站 × 徽标/按钮）和 `#login-assist-status` **一条都没有**。
+
+原因与 N205 是同一族：走查每跑一个元素前都把页面重置回基线态，而基线态里登录辅助面板
+是关着的（`#login-assist-body[hidden]`）。于是新增的那些控件永远进不了元素清单 ——
+**红绿都正常**，所以没人发现。
+
+补法照 `popup/Studio已勾选`：把「前置条件满足」做成一个独立状态
+`popup/登录辅助展开`，`reach` 点一下折叠钮，`expect` 挂在
+`#login-assist-options .platform-row` 上。补完这一态跑出 10 条，全 ok，
+其中两个「打开」是真点的：`发消息 2→3（OPEN_LOGIN_TAB）`。
+
+> 这条的教训不是「忘了加点东西」，而是**「新增 N 条全 ok」不能证明新功能被覆盖** ——
+> 得看那 N 条的名字是不是同一个。8 条同名就是 1 条覆盖。
+
+### 16.4 顺着入口挖出的第二个洞，以及一次归因更正（N261）
+
+新入口要打开 duck.ai，而走查的出网闸是一张硬编码表 —— 里面没有 `duck.ai`。
+写覆盖性测试时又发现第二处：`MULTI_PLATFORM_TARGETS` 里 yiyan 的第二个 hostname
+`wenxin.baidu.com` 也从来不在表里（只是过去没人从 `wenxin.` 打开过）。
+
+修法是把清单抽成 `tests/real-machine/outbound-blocklist.mjs`（可被测试 import ——
+走查脚本本身一 import 就真启动浏览器跑 16 分钟，任何测试都读不了它），
+补两个 host，`isBlockedUrl` 改为调用同一个 `matchBlocked()`。
+
+**但后果我一开始写错了。** 初稿写的是「漏拦 ⇒ 那个站的报错会冒充页面缺陷」，
+理由是文件注释里记着 2026-11-25 攒出过 101 条。可这轮两跑（popup 与全量）
+`consoleErrors` **都是 0**，而 duck.ai 当时确实不在表里、两个「打开」也确实被点了。
+再去看 `outboundAttempts` —— 也是空的。
+
+于是改成两层写：
+
+| 层 | 是否可复现 | 证据 |
+|---|---|---|
+| `outboundAttempts` 里缺它 | **是**（结构性：正则不命中就永远不记） | 清单本身 |
+| 新标签页的 `net::ERR_*` 落进 `consoleErrors` | **本轮未复现** | 两轮 `consoleErrors` = 0；2026-11-25 那个 101 条是**有真实网络**时的现场 |
+
+顺带记下一个更要紧的观察：全量走查的 `outboundAttempts` 是空的 ⇒
+**`context.route` 这一层本轮一次都没触发，出网实际上全靠 DNS 闸**。
+「点『打开』会真的出网、所以需要逻辑层兜底」这个假设，在本机没有观测支撑。
+下次谁要动这两层里的任何一层，先看 `result.json` 的 `outboundAttempts` 有没有内容。
+
+### 16.5 快照只写不读 + 判据抄两份（N263）
+
+两件同一类浪费凑在一起：
+
+**其一**：`window.__ppLoginState` 加了 `defineProperty` 之后，全仓 grep 只有一处测试
+在断言「它存在」—— 没有任何真实消费方。这与 N258 是同一个形态：把证据搬到下一个
+内存对象，不等于让人看得见。而它本来是为「真人登录后要有机器可读的结论」准备的。
+
+修法是给它一个真消费方：走查的 `snapshot()` 增加 `loginState` 字段（`SNAP_LABEL` 给中文名
+「登录态」）。这样登录态变化会以「变化：登录态」出现在每条元素的证据行里 ——
+从「一个变量」变成「每次点击前后的差分事实」。
+
+**其二**：`PROBE_MULTI_PLATFORM_STATE` 与新增的 `LOGIN_ASSIST_STATE` 各自手写了一遍
+`PROBE_LOGIN` 的收发与「探测不了 ⇒ `loggedIn:null`」的判据。两份都有同一个易错点
+（把「脚本还没注入」判成「未登录」，页面会被永久标成需要登录），但那是两份**各自**保证的
+—— 改一处就会漂，漂了之后「四个共创平台」和「两个登录站」会对同一个页面给出不同结论。
+
+修法：抽 `probeLoginOn(tabId, send?)`，`send` 可注入（单测不必起浏览器），
+两个分支都改成一行 `await probeLoginOn(...)`。并加一条结构断言：
+全仓 `await probeLoginOn(` 恰好 2 处、service-worker 里不许再手写 `PROBE_LOGIN` 收发。
+
+### 16.6 验收
+
+| 项 | 结果 |
+|---|---|
+| 新增测试 | `tests/login-assist.test.mjs` **17 条**、`tests/outbound-blocklist.test.mjs` **9 条** |
+| 变异 | 把 `duck.ai` 从清单删掉 ⇒ **3 红**（本站 + 回归针 + 子域）；恢复 ⇒ 9 绿 |
+| 真机走查（popup） | 新增 **18** 条全 ok；`popup/登录辅助展开` 一态 10 条全 ok |
+| 真机走查（全量四页） | 21 态 / 403 条；`新增 0 · 消失 0 · 变差 0 · 变好 0`；ok 393 / warn 22 / gap 0 / blind 0 |
+| 报错分栏 | `consoleErrors` **0** 条；预期内失败 188 条（style 桩回 404 的回声） |
+| `npm test` | **1595 pass / 0 fail / 0 skip** |
+| `npm run test:all` | EXIT=0，7 段 gate 全 PASS |
+| lint | rc=0 |
+| 台账 | **263 条 / 253 closed / 8 wontfix / 2 open**（open 仍只有 N231/N232） |
+| 基线收编 | 2 次（popup 单独 + 全量复查），理由与 diff 均落 `baseline.json` 的 `meta` |
+
+截图 `07-popup-登录辅助展开.png` 是这轮唯一「人眼可验」的东西：两行
+「Duck.ai 未打开 [打开]」「Gemini 未打开 [打开]」+ 提示语，收在 `<main>` 末尾，
+不挤占主路径（选 Pack → 输入 → 运行）。
+
+### 16.7 方法论
+
+1. **「新增 N 条全 ok」不是覆盖证据，先看名字。** N 条同名 = 1 条覆盖。默认收起的容器
+   （`[hidden]` / `<details>`）里的控件，只要不在某个状态里被展开过，就是零覆盖 ——
+   这是可以主动问的一句话，不必等到发现漏了什么才想起来。
+2. **做功能的同一轮里，最容易漏的是「这个功能怎么被观测」**。这轮链式出现的三条
+   （N261 清单没对账 / N262 面板零覆盖 / N263 快照没消费方）都不是新功能的 bug，
+   而是**观测设施没跟着长**。所以功能做完要问的不是「测了吗」，是
+   「它在证据里长什么样」。
+3. **归因要能复现，不能对着历史注释反推。** 我把 2026-11-25 的 101 条当成今天仍会发生的
+   后果写进台账，而今天 `consoleErrors` 是 0。写下来的每一条「后果」都要有一句
+   「本机怎么看到的」；看不到就写「未复现，依据是历史现场」——否则下一个读的人
+   会拿它当现状去查一个不存在的现象。
