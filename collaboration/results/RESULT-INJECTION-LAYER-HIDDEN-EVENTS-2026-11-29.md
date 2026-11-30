@@ -661,3 +661,92 @@ for (const dir of [tmpDir, distDir]) if (existsSync(dir)) rmSync(dir, { recursiv
 3. **用 `catch {}` 包住的拒绝会伪装成成功。** 沙箱 broker 拒绝 `rmdirSync` 时抛的是没有 `code` 的
    普通 Error，任何 `catch (e) { if (e.code === 'X') … }` 都匹配不上。要么记下来打出来，要么别 catch。
 4. **写完判据先问一句「它什么时候会是 false」。** 答不上来就是恒真，删掉。
+
+---
+
+## 15. 第八轮：诊断证据只写不读（N258 / N259）
+
+候选表空、N231/N232 卡真机。上一轮证明了「凭空列后续步骤」的命中率是 0/2，
+所以这次不再猜，直接从磁盘上找：先查一件具体的事，再顺着它的结果往下走。
+
+### 15.1 先做的两个检查（其中一个是否定的）
+
+1. **`applyExecutionSettings` 写的三个字段是不是都有消费方？**
+   我改 N254 时验证过 `timeout` 曾经是死控件，那 `maxRetries` / `retryDelay` 呢？
+   ⇒ `retryDelay` 在 `pack-executor.js:963` 的 `_delay()` 里读，`maxRetries` 在 956 行的
+   `attemptCap` 里读，`options` 构造器还有默认值（3 / 1000 / 60000）。
+   **没有第三个死旋钮。** 阴性结果，记下来省得下次重查。
+
+2. **我上一轮加的观测字段有没有人读？** 从 `overlayGuardErrors` 开始 grep ——
+   结果不是孤例，是**一排**。
+
+### 15.2 一排「只写不读」
+
+| 字段 | 写在哪 | 消费者 |
+|---|---|---|
+| `error.inputCleared` | content-script doSend → failureEnvelope → executor error（N244 说是「搬到后台」） | **无** |
+| `error.overlayGuardErrors` | overlay-watch → failureEnvelope → executor error（N249） | **无** |
+| `stepResult.diag` / `.serverError` / `.overlay` / `.output_oversize` | 执行器 | **无** |
+| `stepResult.retryAttempts` | 执行器（N255） | **无** |
+| `result.timeoutMs` / `.timeoutClampedFrom` | content-script 回执（N254） | **无** |
+
+而真正会到达人的只有两处：
+
+- `execution.errors[0].message` → `recordRun()` → `chrome.storage.local["runHistory"]`
+  → **设置页「执行历史」直接显示**；
+- `execution.output`（产出正文）。
+
+`inputCleared` 甚至没进 `stepResult`（catch 里只搬了 `serverError` / `overlay` / `diag`），
+随 error 对象在 catch 结束后直接丢掉。
+
+> ⇒ **N244 的「已修」只到位一半。** 它把证据从 content-script 搬到了后台的**另一个内存对象**，
+> 而那一层同样没人读。`retry-policy.js:331` 自己就写过一句
+> 「这与 N244（`inputCleared` 只设不搬）是同一种浪费」——
+> 说明这个形态被认出来过，但没被推到出口。
+
+后果很具体：「页面没有遮罩」与「我的遮挡守卫全程在报错」在回执里仍然同形；
+「消息已经发出去了、只是没等到回复」与「什么都没发出去」也仍然同形。
+N244 / N249 花的力气，用户一个字看不到。
+
+### 15.3 修法：只往唯一的出口上折，不再加字段
+
+新增 `src/utils/failure-notes.js`：
+
+- `failureNotes(error, {retryAttempts})` → `（A；B）`，当前三条：
+  `inputCleared`（并直接给结论「很可能已经发出」）、`overlayGuardErrors`
+  （并说明「没遮罩」不可信）、`retryAttempts > 1`（回答「为什么会话里多一条提问」）；
+- `withFailureNotes()` 幂等拼接（重试循环可能多次改写 `stepResult.error`）；
+- `_executeStep` 用 `lastFailure` 记住**最后一个**失败对象（循环结束后原对象已不在作用域），
+  在 return 前若 `!stepResult.success` 就折进 `stepResult.error`。
+
+**刻意不加任何结构化字段**：仓库里已经躺着 7 个没人读的键，再加一个只是把同一个坑挖深一格。
+
+### 15.4 N259（P3 wontfix）设置超时调小没反馈
+
+N254 之后设置值取 `max(它, 站点底线)`，所以把 60 改成 30 的人实际仍在等 180s，
+唯一信号是内容脚本控制台一行 warn（用户不会看）。
+
+**不修**，理由写明：① 加一句静态说明要动 `public/settings.html`，而它在交互门禁的印章
+覆盖范围内，会新增元素 ⇒ 基线 diff 出现 added、需要收编并写理由 —— 为一句文案付这个代价不划算；
+② 静态文案也回答不了「这一次到底用了多少秒」，真正的解是把 `timeoutClampedFrom` 显示在
+**每次执行的回执**上，那属于 N258 之后的 UI 版面工作，应当一次做对。
+前置条件：设置页有执行结果区域，或历史面板愿意显示回执字段。
+
+### 15.5 验收
+
+| 项 | 结果 |
+|---|---|
+| 新增测试 | `tests/failure-notes.test.mjs` **10 条**（纯函数 5 + 端到端 3 + 结构 1 + 幂等 1） |
+| 变异 | 删掉失败出口的折叠 ⇒ **3 红** |
+| `npm test` | **1568 pass / 0 fail**（1 skip 是印章门禁在拦：src 改过必须重跑走查） |
+| lint | rc=0 |
+| 台账 | **259 条 / 249 closed / 8 wontfix / 2 open**（open 仍只有 N231/N232） |
+
+### 15.6 方法论
+
+1. **「搬到下一个对象」不是「修好了」。** 判据是「这条证据能不能走到人会看的那一屏」，
+   不是「它还在不在内存里」。N244 就是这么结案的。
+2. **一个字段没人读，先别急着补消费者 —— 数一数这一排有几个。** 单点修补会让人以为
+   问题是孤例；实际上它们是同一个缺口的多次出现（缺的是「出口」这一层概念）。
+3. **阴性检查同样要落盘。** 「`retryDelay` / `maxRetries` 都有消费方、没有第三个死旋钮」
+   这条否定结论，价值等于一条修复 —— 否则下一轮还会有人从 `applyExecutionSettings` 重查一遍。

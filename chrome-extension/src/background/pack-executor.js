@@ -12,6 +12,8 @@ import {
   FAILURE_STRATEGY,
   failureStrategy,
 } from "../utils/retry-policy.js";
+// N258：把「只活在回执对象里」的诊断折进失败文案 —— 那是唯一到达人眼的通道。
+import { failureNotes, withFailureNotes } from "../utils/failure-notes.js";
 
 /**
  * Runtime Override 白名单 (prompt-pack-runtime-style Requirement 2)
@@ -868,6 +870,11 @@ class PackExecutor {
       ];
     }
 
+    // N258：记住**最后一个**失败对象 —— 重试循环结束后它已经不在了，
+    // 而它的诊断字段（inputCleared / overlayGuardErrors）是唯一能解释
+    // 「为什么这次失败长这样」的东西。见文件顶部的 failure-notes 导入注释。
+    let lastFailure = null;
+
     try {
       switch (step.type) {
         case "local":
@@ -907,6 +914,7 @@ class PackExecutor {
       stepResult.success = true;
     } catch (error) {
       stepResult.error = error.message;
+      lastFailure = error;
       // ★ 服务端错误码落到 stepResult（N72 ①）：回执里要能一眼看到
       // 「服务端说了什么」，而不只是「我们等超时了」。
       if (error.serverError) stepResult.serverError = error.serverError;
@@ -976,6 +984,7 @@ class PackExecutor {
           } catch (retryError) {
             stepResult.error = retryError.message;
             stepResult.retryAttempts = i + 1;
+            lastFailure = retryError;
             // ★ N255：重试途中失败的**语义可能已经变了**。
             //
             //   第 1 次是「输入框找不到」（可重发）；第 2 次可能已经是
@@ -994,6 +1003,18 @@ class PackExecutor {
       }
     }
 
+    // N258：把诊断折进文案 —— 这是**唯一**会到达人眼的通道。
+    //
+    //   失败时 `execution.errors[0].message` 会经 `recordRun()` 存进
+    //   `runHistory`，设置页「执行历史」直接显示；除此之外所有结构化字段
+    //   （diag / serverError / overlayGuardErrors / inputCleared / retryAttempts）
+    //   都**没有任何消费者**。只把证据搬到内存对象上，等于没搬。
+    if (!stepResult.success) {
+      stepResult.error = withFailureNotes(
+        stepResult.error,
+        failureNotes(lastFailure, { retryAttempts: stepResult.retryAttempts }),
+      );
+    }
     stepResult.endTime = Date.now();
     stepResult.duration = stepResult.endTime - stepResult.startTime;
 
