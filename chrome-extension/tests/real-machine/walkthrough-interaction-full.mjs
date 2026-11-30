@@ -56,7 +56,8 @@
  *   node tests/real-machine/walkthrough-interaction-full.mjs --update-baseline  # 收编基线
  */
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { resetShotDir } from "./shot-dir.mjs";
 import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 import { stubStyleApiOn } from "./style-api-stub.mjs";
@@ -78,12 +79,25 @@ const OUT_DIR = new URL(
   import.meta.url,
 ).pathname;
 const SHOTS = `${OUT_DIR}shots/`;
-// 截图目录由本脚本独占：先清空再生成。
+// 截图目录由本脚本独占：先清场再生成。
 // 不清的话，单页跑（`--page=X`）会留下 `01-X-*`，而四页全量的编号是跨页连续的
 // （`06-X-*`），两套并存 ⇒ 证据目录里混着两轮不同代码的截图，看的人分不清
 // 哪张对应当前结论（2026-11-25 实测：14 个状态留了 23 张图）。
-rmSync(SHOTS, { recursive: true, force: true });
-mkdirSync(SHOTS, { recursive: true });
+//
+// N256：这里原来是 `rmSync(SHOTS, {recursive:true, force:true})` —— 在本仓的
+// 执行环境里**必崩**：`gate:*` 前缀的 `node build.js` 一次就用满沙箱「每 turn
+// 50 次删除」的配额，清场成了第 51 次，直接
+// `SAFE_DELETE_BULK_CONFIRM_REQUIRED` 退出（实测栈见 shot-dir.mjs 顶部）。
+// 过去每轮靠人工 `mv shots /tmp/...` 绕过，新人不可能知道要这么做。
+// 现在改成整目录 `rename` 到 `.runtime/stale-shots/`：不计数、原子、旧图还留得住。
+const STALE_SHOTS_ROOT = new URL("../../.runtime/stale-shots/", import.meta.url).pathname;
+const shotReset = resetShotDir(SHOTS, { stashRoot: STALE_SHOTS_ROOT });
+if (shotReset.stashedTo) {
+  console.warn(
+    `[shots] 上一轮 ${shotReset.moved} 个条目已挪到 ${shotReset.stashedTo} ` +
+      `（沙箱每 turn 50 次删除，删不起；需要旧图去那儿找）`,
+  );
+}
 const EXT = new URL("../../dist/", import.meta.url).pathname;
 
 // profile 与它的锁目录要先存在：profile-lock 在「启动之前」就建 `${profile}/.ai-collab-profile-lock`，

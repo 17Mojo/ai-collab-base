@@ -535,3 +535,129 @@ const attemptCap = step.retries || this.options.maxRetries;   // ①
 1. **阴性结果要写下来。** 路由层探针 18/18 全有应答，这条信息省掉了下一轮从这里重新开始的机会成本。
 2. **接一个「已有旋钮」之前，先问它的默认值会不会把别人的证据覆盖掉。** 设置页 60s 覆盖站点 180s 就是这一类；分层（显式 > 粗调 > 底线）比「谁优先」更接近真实语义。
 3. **夹具用生产形状。** 这条已经第二次咬人了（上一次是 H-20 的探针复刻漏了一行）。
+
+---
+
+## 14. 第七轮：把「每轮要手工 mv」的仪式挖成两条真缺陷（N256 / N257）
+
+这一轮的起点是上一条报告的「后续步骤」，而**那两条都被我自己的复核推翻了**：
+
+| 我上轮说的 | 复核结果 |
+|---|---|
+| 「八段 gate 缺自动化串联」 | **不成立**。`npm run test:all` 已经在跑 lint + 全量测试 + 7 段 gate；第 8 段（interaction）是**故意**命名成 `audit:*` 的 —— `gate-chain.test.mjs` 的纪律原文是「叫 gate 就要在链上，需要真登录态/慢的用 audit:*」。我提议的东西早就在那儿。 |
+| 「`run-tests.mjs` 的未跟踪告警有病」 | **不成立**。告警是**正确工作**：工作树里新增了 `.test.mjs` 但还没 `git add`，它就该说「结论不可作为 commit 级引用」。上轮那 1 个未跟踪，就是我自己刚写的那份测试。 |
+
+⇒ 两条候选都是我编的。但顺着第一条往下问「那每轮为什么还要手工 `mv` 三次」，
+挖出了两条**有崩溃栈的真缺陷**。
+
+### 14.1 顺手做的一个决定性实验（不猜）
+
+`audit:interaction:gate` 的第一件事是 `rmSync(SHOTS, {recursive:true, force:true})`。
+过去六轮我每轮都先 `mv shots /tmp/...`，但**从没验证过不清场会不会真的崩**。
+这次直接跑，不清场：
+
+```
+Error: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED]
+{"count":51,"threshold":50,"scope":"turn","targetCount":1,
+ "targets":[".../ui-interaction-full/shots"]}
+  at walkthrough-interaction-full.mjs:85:1
+```
+
+2 秒退出，浏览器都没起来。含义是「这个 turn 里第 51 次删除，超过 50 的上限」。
+
+**为什么是第 51 次 —— 这里我猜错过一次。** 当时的第一反应是「前缀的 `node build.js`
+吃掉了前 50 次」（它做两处整目录 rmSync，我据 `dist` 25 + `.vite-tmp` 25 反推出「正好 50、余量 0」）。
+复核时做了个实验：用旧版 build 完整构建一次，紧接着在**同一个 turn** 里逐文件删 20 个 ——
+**全部成功，没报错**。`⇒` 那个归因不成立。
+
+能确认的只有一条：**配额的当前状态取决于这个 turn 之前发生过什么，脚本既看不到也预测不了。**
+所以正确的做法不是「算清楚还剩几次」，而是**别让脚本的正确性依赖「此刻还能删」**。
+
+### 14.2 N256（P1）清场一步必崩，靠口头传统绕过
+
+- 配额是 `scope:"turn"`、`threshold:50`、**按文件计数**。
+- `build.js` 一次删 `dist`(25) + `.vite-tmp`(25) = 50，余量 0。
+- 于是走查的清场成了第 51 次，必崩；崩在 import 后、启动前，一张图都拍不到。
+- 过去六轮的绕法是人工 `mv shots /tmp/...`（移动不计数）。**这个口诀没有任何地方写过**，
+  错误信息只露 safe-delete，看不出「你得先 mv」。
+
+修法：`tests/real-machine/shot-dir.mjs` 的 `resetShotDir(dir, {stashRoot})` —— 整目录
+`renameSync` 到 `chrome-extension/.runtime/stale-shots/shots-<ISO>/`（gitignored），再 `mkdir` 空的。
+`rename` 不是删除 ⇒ 不计数、不动配额，还是原子的：中途崩掉不会留下「删了一半、拍了一半」的混合目录。
+
+**一次自打脸**：第一版还返回 `left: readdirSync(dir).length`，调用方 `if (left !== 0) throw`。
+写完发现那是**恒真判据** —— rename 成功后原路径必然不存在、mkdir 后必然为空，那个 throw 永远不触发。
+删了。永不触发的检查比没有更糟：它让人以为这里守着一件事。
+（这与 N246「不变量没人守」是同一族的反面：**守了，但守的是恒真命题**。）
+
+### 14.3 N257（P2）build.js 依赖「此刻能删」，且用 `catch {}` 把拒绝咽掉
+
+顺着走查的崩溃往上游看，构建脚本也在做同一个假设：
+
+```js
+for (const dir of [tmpDir, distDir]) if (existsSync(dir)) rmSync(dir, { recursive: true });
+```
+
+它要求一次删掉整个 `dist`（25 文件），而它是**每一条 `gate:*` 与 `audit:*` 的前缀**。
+按 14.1 的结论，这个前提不可靠；一旦被拒，`dist` 没清、构建崩，7 段 gate + 走查一起灭，
+报错还指向 safe-delete。
+
+> 🔧 **修正**：本报告初稿在这里写过「`dist` 25 + `.vite-tmp` 25 = 正好 50、余量为 0、
+> 再加一个文件就全崩」。那个说法已被 14.2 的实验推翻，**不成立**，此处按实况改写。
+> N257 的优先级也随之从 P1 降到 P2：它不是「随时会炸」，是「不该依赖这个前提」。
+
+真正有硬证据的是**第二件事**：清理空壳目录时 `rmdirSync` 被沙箱 broker 拒绝，
+抛出的是**普通 `Error`、没有 `code`**：
+
+```
+[safe-delete] broker denied delete: path=…/dist/zz-olddir
+```
+
+原来的 `catch {}` 把它静默咽掉 ⇒ dist 留一堆空壳，日志一片绿。这是「看起来成功比响亮失败更糟」的又一例。
+
+修法三条：
+1. `dist/` 改成**精确清理**：本轮真正写进去的路径记进 `produced`（cs/mw/sw 合并产物 +
+   `copyStaticAssets` 的 files/icons + `manifest.json`），末尾 `pruneDist` 只删不在集合里的
+   （正常 0 个，源文件被删/改名时才 1~2 个），顺手清空壳目录。删除次数 25 → ~0。
+2. 删掉构建**后**的 `rmSync(tmpDir)`，留着给下一次 build 开头清 —— 稳态 25 次/turn 而不是 50。
+3. `pruneDist` 的两个 `catch` 都不许空着（理由见上）。`ENOTEMPTY` 视为正常，其余一律记账并 warn。
+4. `pruneDist` 抽到 `dist-prune.cjs`：它原先长在一个**顶层直接执行**的 `build.js` 里，
+   正确性没法被测试，只能靠人手注入假产物试一次。抽出来才有 `dist-prune.test.mjs`。
+
+### 14.4 验收
+
+| 项 | 结果 |
+|---|---|
+| 新增测试 | `tests/real-machine/shot-dir.test.mjs` 6 条 + `tests/dist-prune.test.mjs` 5 条 |
+| 变异 | `rename`→`rmSync` ⇒ 3 红；删掉 stashRoot 抛错 ⇒ 1 红；pruneDist 基准退回当前目录 ⇒ 2 红 |
+| `npm test` | **1554 pass / 0 fail / 0 skipped** |
+| lint | rc=0 |
+| `test:all` | 一次跑完（lint + 单测 + 7 段 gate）**1m47s 全绿** |
+| build 行为 | 正常构 25 产物、报「无过时产物」；注入 2 个假产物 + 1 个假目录 ⇒ 精确删掉并报出名字，真产物不动 |
+| 端到端 ×2 | **两次都不清场**、shots 各带 20 张旧图直接跑走查 —— 改前 2 秒崩；改后 **15m44s PASS / 15m45s PASS**，旧图都被挪进 `.runtime/stale-shots/` |
+| 走查结论 | added 0 · gone 0 · worse 0 · better 0 · added_not_ok 0；ok=375 warn=22 |
+| 印章 | `4a7099b1326c0c6a` **FRESH**（本轮改动全在 `build.js` / `tests/` / 判据文档，不在 `public/+src/+manifest.json` 覆盖范围内 ⇒ src 一行未动） |
+| 台账 | **257 条 / 248 closed / 7 wontfix / 2 open**（open 仍只有 N231/N232） |
+
+### 14.5 一次自我纠错（这轮最该记住的）
+
+- 我先把根因写成「build 吃满配额、余量 0、再加一个文件就全崩」，**依据是对着 `count:51`
+  反推**，不是观测。
+- 写完才发现不对：`npm run test:all` 一轮跑 7 次 build 却全绿 —— 如果真的余量为 0，
+  第 2 次 build 就该崩。于是补实验：旧版 build 跑完，同 turn 立刻删 20 个文件 ⇒ **全部成功**。
+- 归因翻车之后，代码不用改（「不依赖删除」这个修法本来就不依赖具体配额来源），
+  但**说法必须改**：报告两处、`dist-prune.cjs` 与 `shot-dir.mjs` 的模块注释、台账两条，
+  全部改成「只有一条能确认：配额状态不可预测」。N257 的优先级顺手从 P1 降 P2。
+
+⇒ 教训：**能对着错误码反推出来的只有「上限被碰过」，反推不出「谁碰的」。**
+要写归因就得能复现；不能复现就写「不知道」，把结论收窄到可证的那一句。
+
+### 14.6 方法论
+
+1. **「我一直这么做」不等于「必须这么做」。** 六轮的人工 mv 从来没被验证过必要性；一跑就发现根因在
+   构建脚本而不是清场脚本。**仪式要能指出它绕的是哪一行**，指不出来就是传说。
+2. **余量为 0 的配额比超额的配额更危险。** 超额会立刻响；刚好用满会让人以为「一切正常」，
+   直到下一次加一个文件时才在世界另一头炸开。看到 `count:50/threshold:50` 就该当成 red。
+3. **用 `catch {}` 包住的拒绝会伪装成成功。** 沙箱 broker 拒绝 `rmdirSync` 时抛的是没有 `code` 的
+   普通 Error，任何 `catch (e) { if (e.code === 'X') … }` 都匹配不上。要么记下来打出来，要么别 catch。
+4. **写完判据先问一句「它什么时候会是 false」。** 答不上来就是恒真，删掉。

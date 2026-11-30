@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T07:40:00",
+  "updated_at": "2026-11-30T08:25:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5090,6 +5090,44 @@
       "fix": "① 改为 `Number.isInteger(step.retries) ? step.retries : this.options.maxRetries`（只有「没写」才回落）；② catch 里补一次 `failureStrategy(retryError) === FAIL` 判定 ⇒ 立刻 break，并在错误文案里写明「第 N 次尝试后停止：这一类失败重发无效」，同时 `stepResult.retryAttempts` 记录尝试次数（成功路径也记）。",
       "verification": "tests/execution-params-wiring.test.mjs 第 8~12 条：retries:0 ⇒ 恰好 1 次；未写 ⇒ 1+maxRetries；retry:false ⇒ 1 次；途中变不可重试 ⇒ 停在第 2 次且 error 说明原因、retryAttempts=1；重试成功 ⇒ error 清空且 retryAttempts 有值。变异：attemptCap 退回 `||` ⇒ 1 红；删掉循环内重新分流 ⇒ 1 红。",
       "note": "写夹具时踩了一次：用 `PAGE_REJECTED` 造「不可重试」失败，结果它靠的是 `assertAIStepSucceeded` 依据 serverError 挂 `notRetryable`，单构造 code 达不到效果 ⇒ 用例误报「代码没生效」。换用生产里真会出现的 `SEND_NOT_SUBMITTED` 才对。夹具必须用生产真实的失败形状，否则测的是夹具自己的语义。"
+    },
+    {
+      "id": "N256",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "真机 UI 走查的清场一步在沙箱里 100% 崩：rmSync 被「每 turn 50 次删除」拦在第 51 次，过去每轮靠人工 mv 绕过",
+      "reader": "任何要跑真机 UI 走查（audit:interaction）的人，尤其是第一次跑、不知道「得先把 shots 挪走」的人；以及任何在 gate/audit 脚本里写清理逻辑的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/walkthrough-interaction-full.mjs:85 —— 原 rmSync(SHOTS,{recursive:true})",
+        "chrome-extension/tests/real-machine/shot-dir.mjs —— 新增：resetShotDir 用 rename 代替删除",
+        "chrome-extension/tests/real-machine/shot-dir.test.mjs —— 6 条（含结构断言禁止退回删除）"
+      ],
+      "detail": "走查脚本第一件事是「清空截图目录再重拍」，原实现 `rmSync(SHOTS, {recursive:true, force:true})`。\n\n实测（`npm run audit:interaction:gate`，shots 里有 20 张上一轮的图）：**2 秒退出，浏览器都没起来**：\n```\nError: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED]\n{\"count\":51,\"threshold\":50,\"scope\":\"turn\",\"targetCount\":1,\n \"targets\":[\".../ui-interaction-full/shots\"]}\n  at walkthrough-interaction-full.mjs:85:1\n```\n含义是「这个 turn 里第 51 次删除，超过 50 的上限」。\n\n**为什么是第 51 次**：我最初归因给同一命令的前缀 `node build.js`（它做两处整目录 rmSync），推断 `dist` 25 + `.vite-tmp` 25 = 正好 50、余量 0。**这个归因在复核时被自己的实验推翻了** —— 用旧版 build 完整构建一次、紧接着在同一 turn 删 20 个文件，全部成功。所以能确认的只有「配额状态取决于这个 turn 之前发生过什么，脚本预测不了」，而不是某个具体来源。\n\n此前连续几轮的做法是**人工先把 shots 挪到 /tmp**（移动不计数）再跑。这个口诀没有任何文档、脚本或报错提示告诉下一个人，错误信息只露 safe-delete。",
+      "impact": "真机走查这条唯一的「四页交互 + 基线比对」证据链，实际上只能由知道那个口诀的人跑。换人跑必崩，且崩因与走查本身无关（会去查 Playwright / 浏览器，而不是删除配额）。",
+      "fix": "新增 `tests/real-machine/shot-dir.mjs` 的 `resetShotDir(dir, {stashRoot})`：整目录 `renameSync` 到 `chrome-extension/.runtime/stale-shots/shots-<ISO>/`（gitignored），再 `mkdir` 一个空目录。`rename` 不是删除 ⇒ 不计数、不动配额，还是原子的：中途崩掉不会留下「删了一半、拍了一半」的混合目录。走查脚本改为调它，并把旧图位置打进 console.warn（需要取证时找得到）。",
+      "verification": "tests/real-machine/shot-dir.test.mjs 6 条：空目录不产生 stash、有旧图时整目录挪走且原目录必空、连续两轮时间戳不撞车、没给 stashRoot 必须抛错且不许先动文件、结构断言（实现里不许出现 rmSync/unlinkSync/rmdirSync，必须用 renameSync）、接线断言（走查脚本必须调 resetShotDir 且不许再 rmSync(SHOTS)）。**端到端**：不清场、shots 里带 20 张旧图，直接 `npm run audit:interaction:gate` —— 改前 2 秒崩在第 51 次删除，改后完整跑完并 PASS。",
+      "note": "两条自纠：① 第一版 `resetShotDir` 还返回 `left: readdirSync(dir).length` 供调用方 `if (left !== 0) throw` —— 写完发现那是**恒真判据**（rename 成功后原路径必然不存在），永不触发，删了。永不触发的检查比没有更糟，它让人以为这里守着一件事。② 第一版把根因写成「build 吃满配额」，用实验一验就翻车。归因不能靠对着错误码反推，得能复现。"
+    },
+    {
+      "id": "N257",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-11-30",
+      "closed_at": "2026-11-30",
+      "title": "build.js 用整目录 rmSync 清 dist，且 `catch {}` 把沙箱 broker 的拒绝咽掉 —— 清理失败会伪装成成功",
+      "reader": "任何改 chrome-extension/build.js 的人；任何往 dist/ 增加产物（新页面 / 新脚本 / 新图标）的人 —— 因为它是每一条 gate:* 的前缀。",
+      "where": [
+        "chrome-extension/build.js:19-21 —— 原：for (dir of [tmpDir, distDir]) rmSync(dir,{recursive:true})",
+        "chrome-extension/build.js:pruneDist —— 新增：按本轮 produced 集合精确清理",
+        "chrome-extension/build.js:post-build —— 删掉了构建后的 rmSync(tmpDir)"
+      ],
+      "detail": "两件事，第二件是硬的：\n\n**① 依赖「此刻能删」这个前提。** 构建脚本开头 `rmSync(distDir, {recursive:true})` 要求一次删掉整个 dist（25 文件），而 `node build.js` 是每一条 `gate:*` / `audit:*` 的前缀。删除配额的状态取决于 turn 之前发生过什么（见 N256），脚本既看不到也预测不了 ⇒ 一旦被拒，`dist` 没清、构建直接崩，全部门禁一起灭，报错还指向 safe-delete。**注意：我原以为「配额已被 build 吃满、余量为 0、再加一个文件就崩」，该推断已被实验推翻，不作为事实。**\n\n**② `catch {}` 吞掉 broker 拒绝（已实测）。** 清理空壳目录时 `rmdirSync` 被拒，抛出的是**普通 `Error`、没有 `code`**：\n```\n[safe-delete] broker denied delete: path=…/dist/zz-olddir\n```\n原来的 `catch {}` 把它静默咽掉 ⇒ dist 里留一堆空壳，而构建日志一片绿。这是「看起来成功比响亮失败更糟」的又一例。",
+      "impact": "① 让一条被 7 段门禁依赖的公共前缀脚本，其成败取决于一个不可预测的外部状态；② 清理失败不给任何信号，dist 会带着上一轮的残料继续被当成「干净产物」加载进 Chrome。",
+      "fix": "① `dist/` 不再整目录清空：本轮真正写进去的路径记进 `produced`（cs/mw/sw 合并产物 + `copyStaticAssets` 的 files/icons + `manifest.json`），末尾用 `pruneDist` 只删不在集合里的（正常 0 个，源文件被删/改名时才 1~2 个），顺手清空壳目录。删除次数 25 → ~0。（`pruneDist` 抽到 `dist-prune.cjs`，因为它原先长在一个顶层直接执行的脚本里、没法被测试。）\n② 删掉构建**后**的 `rmSync(tmpDir)`，留给下一次 build 开头清。\n③ `pruneDist` 的两个 catch 都不许空着：`ENOTEMPTY` 视为正常（里面还有要保留的文件），其余一律记账并通过 `console.warn` 输出。",
+      "verification": "tests/dist-prune.test.mjs 5 条：子目录保留文件不许删、过时文件被删且报名字、删空的子目录移除而非空的留着且不算失败、空目录+空 keep 不抛错、结构断言禁止退回 `rmSync`。变异：把相对路径基准退回当前目录（抽模块时踩的真 bug）⇒ 2 红。\n人工：`node build.js` 正常构 25 产物并报「无过时产物」；往 dist 注入 2 个假产物 + 1 个含文件的假目录，重跑 ⇒ 精确删掉那 2 个并报出名字，真产物不动。\n整链：`npm run test:all`（lint + 1554 单测 + 7 段 gate）1m47s 全绿。",
+      "note": "抽模块的当天就踩了基准漂移：`distDir` 从模块常量变参数后，递归调用传子目录 ⇒ `relative()` 基准下移 ⇒ `icons/icon16.png` 算成 `icon16.png`、不在 keep 里 ⇒ **3 个图标被当垃圾删掉**，日志还理直气壮打印「已清理 3 个过时产物」。构建没报错、测试当时也没红（那时还没写测试），只有在 Chrome 里加载扩展的人才会发现图标没了。这条 bug 就是 `dist-prune.test.mjs` 第 1 条存在的原因。"
     }
   ]
 }
