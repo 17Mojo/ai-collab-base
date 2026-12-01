@@ -5330,7 +5330,7 @@
       "detail": "用户问「gemini 我不是在 UI 界面删除了吗？」核对后确认：删除语义本身是对的（`SOURCE_DELETE` 只打 `removedAt`，popup 与三视图都把它排除），但设置页仍从 `PLATFORM_TOGGLES` 静态渲染九个 checkbox，没有消费 `views.settings`。于是用户在服务源管理器删掉 Gemini，回到设置页仍看到它，统一清单在时间序上只做到了一半。\n\n修法不是删 `PLATFORM_TOGGLES` 或删 `settings.platforms.gemini`：档案和设置值必须留着，重新新增同一源时才能承接。改为设置页启动时读 `SOURCE_LIST.views.settings`，只隐藏不可见源的 `.setting-item` 行；`chrome.storage.onChanged` 监听 `sourceRegistry`，另一个页面增删源后回到设置页也会同步。HTML 补 `.setting-item[hidden] { display:none }`，否则已有的 `display:flex` 会盖掉 UA 的 hidden 规则。",
       "impact": "不修的话，用户会认为删除没生效，或认为设置页开关仍在偷偷控制共创；而真正删掉设置值又会破坏「删除只移清单、档案可承接」的裁定。",
       "fix": "设置页由静态九站改为按 `views.settings` 投影；隐藏的是视图，不是数据。后台回执不可用时保持首屏静态结构，避免离线测试突然变空。",
-      "verification": "定向测试 61/61 PASS（source-manager / source-registry / settings-shared），`settings-dirty.test.mjs` 9/9 PASS，其中新增真实 DOM 用例直接让 SOURCE_LIST 返回不含 gemini 的视图并断言该行 hidden=true、duck 仍可见。重建后 `npm run test:all` lint PASS、1641 pass / 0 fail / 1 stale skip（源码刚改），所有子 gate PASS；随后只重跑设置页走查刷新印章（3 态 / 72 条，ok=78 / warn=0 / blind=0 / gap=0，零变差），`npm test` 1642 pass / 0 fail / 0 skip，印章 FRESH。",
+      "verification": "定向测试 61/61 PASS（source-manager / source-registry / settings-shared），`settings-dirty.test.mjs` 9/9 PASS，其中新增真实 DOM 用例直接让 SOURCE_LIST 返回不含 gemini 的视图并断言该行 hidden=true、duck 仍可见。重建后 `npm run test:all` lint PASS、1641 pass / 0 fail / 1 stale skip（源码刚改），所有子 gate PASS。单页走查虽能刷新印章，但会覆盖全量证据，已发现并用 `audit:interaction:baseline` 重跑四页全量走查收编：23 态 / 506 条，ok=496 / warn=22 / blind=0 / gap=0，基线比对新增 0 / 消失 0 / 变差 0 / 变好 0。最终 `npm test` 1642 pass / 0 fail / 0 skip，印章 FRESH（dac3279ed8ca96fb）。",
       "note": "删除一个源有三层后果，不能漏层：清单里移除、三视图隐藏、档案保留。只做前两层中的一层，用户就会看到互相矛盾的世界。",
       "updated_at": "2026-12-01"
     }

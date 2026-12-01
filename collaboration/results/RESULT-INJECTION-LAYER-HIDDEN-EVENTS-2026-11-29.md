@@ -1184,5 +1184,7 @@ SW 却是旧的，回 `Unknown message type` ⇒ `managedSources` 永远空 ⇒ 
 HTML 补 `.setting-item[hidden] { display:none }`，避免 `display:flex` 盖掉 hidden。
 
 验证：真实 DOM 用例让 `SOURCE_LIST` 返回不含 gemini 的视图，断言该行 `hidden=true`、
-duck 仍可见；设置页单页走查 `3 态 / 72 条，ok=78 / warn=0 / blind=0 / gap=0`，零变差；
-`npm test 1642 pass / 0 fail / 0 skip`，印章 FRESH。
+duck 仍可见。设置页单页走查只用于快速刷新印章；它把 `result.json` / `inventory.json`
+覆盖成单页证据的问题已纠正，最终以 `audit:interaction:baseline` 四页全量结果为准：
+`23 态 / 506 条，ok=496 / warn=22 / blind=0 / gap=0`，基线比对新增 0 / 消失 0 /
+变差 0 / 变好 0；`npm test 1642 pass / 0 fail / 0 skip`，印章 FRESH。
