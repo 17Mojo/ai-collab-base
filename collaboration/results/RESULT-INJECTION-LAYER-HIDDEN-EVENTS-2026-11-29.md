@@ -1073,6 +1073,16 @@ SW 却是旧的，回 `Unknown message type` ⇒ `managedSources` 永远空 ⇒ 
   40 条新增全 ok（源列表行、完成 / 编辑 / 删除 / 重新登录、新增表单 URL / 测试 / 保存，
   以及两个新状态里的全部控件），已由 `AI-Collab Auditor` 带理由收编进 baseline；
   交互印章 `FRESH`（摘要 `1210ca12c3655aae`），首轮门禁里的 blind 与「状态未达成」均已归零；
+- **用户截图抓到白底白字**：新增的「新增服务源 / 完成 / 编辑 / 测试 / 保存」按钮只写了间距，
+  没写背景与前景；全局 `button { color: inherit }` 继承了浅色文字，而 UA 的 `buttonface`
+  是白的 ⇒ 截图里只剩空白方块。只有 `.platform-open` 显式给了深色背景才幸存。
+  修法是把五个新选择器并进同一条暗底浅字规则（28px 几何档），真机 computed style
+  实测 `bg=rgb(15,52,96) / color=rgb(238,241,246)`，并加了结构断言防回归。
+- **N231/N232 登录取证入口**：新增只读探针 `n231-n232-login-check.mjs`（`audit:n231-n232-login`），
+  接 9223、验 SW 版本、跑生产登录判据与扩展侧 `PROBE_LOGIN`，不发送、不关真人标签页。
+  首轮实测两站 `loggedIn:true` 但 `accountUnverified:true` ⇒ 只输出 ⚠️「看起来已登录」，
+  `allLoggedIn=false`，不登记为「真人已登录」。截图里的「登录未完成 / 缓存未知」正是人还没点
+  「完成」、popup 也没重探的状态，不是探针结论矛盾。
 - **提交级重跑又抓到一个真问题**：我在台账 N265 的 `detail` 里用编辑工具写入了裸换行，
   JSON 在人类眼里看着好好的，`python3 -m json.tool` 之前没重跑，
   直到 `make check-gaps` 在提交后才报 `Invalid control character`。

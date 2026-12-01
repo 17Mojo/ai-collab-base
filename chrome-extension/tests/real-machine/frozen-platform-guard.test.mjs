@@ -98,6 +98,28 @@ const READ_ONLY_ATTACH = new Set(["verify-activetab.mjs"]);
 const EXEMPT_FROM_GATE = new Set([...COMPONENT_MODULES, ...READ_ONLY_ATTACH]);
 
 /**
+ * 组件层里唯一允许导航的目标类别：**扩展自己的页面**。
+ *
+ * N265 修常驻浏览器旧 SW 时，`browser-host.mjs` 需要打开
+ * `chrome-extension://<id>/popup.html` 调 `chrome.runtime.reload()`。
+ * 扩展页不是站点，冻结闸门管不到它；但「它有 goto」这件事不能一刀切放过，
+ * 否则哪天有人在里面写 `goto('https://duck.ai/')` 也会绿。
+ * ⇒ 只剥掉字面量为 `chrome-extension://` 的 goto，其余照旧判红。
+ */
+const EXTENSION_PAGE_GOTO = new Set(["browser-host.mjs"]);
+function hasSiteGoto(name, src) {
+  if (!EXTENSION_PAGE_GOTO.has(name)) return /\.goto\s*\(/.test(src);
+  // popupUrl 只能是扩展页；一旦有人把它改成站点 URL，先把这条判红
+  const assign = src.match(/(?:const|let|var)\s+popupUrl\s*=\s*`?([^`;\s]+)/);
+  if (assign && !assign[1].startsWith("chrome-extension://")) return true;
+  const scoped = src
+    .replace(/\.goto\(\s*(['"`])chrome-extension:\/\/[^'"`]*\1\s*\)/g, "<extension-page-navigation>")
+    .replace(/\.goto\(\s*popupUrl\s*,[^)]*\)/g, "<extension-page-navigation>")
+    .replace(/(?:const|let|var)\s+popupUrl\s*=\s*`chrome-extension:\/\/[^`]*`;/g, "");
+  return /\.goto\s*\(/.test(scoped);
+}
+
+/**
  * 剥掉 JS 注释。
  *
  * ⚠️ 2026-11-25（N161）：不剥注释时，**说明文字**会被当成代码扫到。
@@ -177,7 +199,7 @@ test("★ 组件模块与只连不导航的脚本自己不得 goto 任何站点�
     //
     // 修法不是让后来者把注释写歪，而是让判据只看代码 —— 注释不会 goto。
     const src = stripComments(readFileSync(p, "utf8"));
-    if (/\.goto\s*\(/.test(src)) offenders.push(`${name}（有 .goto()）`);
+    if (hasSiteGoto(name, src)) offenders.push(`${name}（有 .goto()）`);
     if (/https?:\/\/(www\.)?(chatgpt|claude|gemini|deepseek|kimi|longcat|qianwen|yiyan|yuanbao|chatglm|stepfun)\./.test(src)) {
       offenders.push(`${name}（硬编码了站点 URL）`);
     }
@@ -192,6 +214,11 @@ test("★ 兜底断言本身不是空转：把一条真 goto 塞进去必须能�
   assert.ok(!/\.goto\s*\(/.test(clean), "注释里的 goto 必须被剥掉");
   const dirty = stripComments("/** 注释 */\nawait page.goto('https://x.test');\n");
   assert.ok(/\.goto\s*\(/.test(dirty), "真代码里的 goto 必须留下 —— 剥过头会让上一条断言变成假绿");
+  // 放宽给 browser-host 的只是「扩展页 goto」这一类；站点 goto 仍必须判红
+  assert.ok(!hasSiteGoto("browser-host.mjs", "await p.goto('chrome-extension://abc/popup.html');"));
+  assert.ok(hasSiteGoto("browser-host.mjs", "await p.goto('https://duck.ai/');"));
+  assert.ok(hasSiteGoto("browser-host.mjs", "const popupUrl = 'https://duck.ai/';"));
+  assert.ok(hasSiteGoto("verify-activetab.mjs", "await p.goto('chrome-extension://abc/popup.html');"));
 });
 
 test("盘点本身不是空转（判据写坏了要能看出来）", () => {

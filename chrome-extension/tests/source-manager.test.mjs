@@ -71,6 +71,17 @@ test("★ 五个动作各自触发独立事件，UI 不从状态猜意图", () =
   }
 });
 
+test("★ 新按钮必须有暗色背景，不能是白底白字（真机截图抓到）", () => {
+  const css = read("../public/theme.css");
+  for (const selector of [".source-add", ".source-complete", ".source-edit", ".source-edit-body button", ".source-form-actions button"]) {
+    assert.ok(css.includes(selector), `theme.css 缺 ${selector}`);
+  }
+  const block = css.slice(css.indexOf(".source-add,\n.source-complete"), css.indexOf(".source-add { margin"));
+  assert.match(block, /background: var\(--pp-surface-2\)/);
+  assert.match(block, /color: var\(--pp-text\)/);
+  assert.match(block, /min-height: 28px/);
+});
+
 test("★ popup 有「新增 / 测试 / 保存 / 编辑 / 删除 / 重新登录 / 完成」七个按钮", () => {
   const html = read("../public/popup.html");
   const js = read("../public/popup.js");

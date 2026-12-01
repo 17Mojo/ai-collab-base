@@ -543,6 +543,26 @@ select:focus {
   display: flex; align-items: center; justify-content: space-between;
   padding: 8px 4px; font-weight: 600;
 }
+/*
+ * 新按钮必须自带背景与前景色：theme.css 的全局 `button { color: inherit }`
+ * 只继承文字色，不覆盖 UA 的白色 buttonface ⇒ 深色主题下变成白底白字、
+ * 截图里只剩空白方块（只有 .platform-open 显式给了背景才正常）。
+ * 几何沿用 .platform-open 的 28px 档，避免 geometry 门禁判定漂移。
+ */
+.source-add,
+.source-complete,
+.source-edit,
+.source-edit-body button,
+.source-form-actions button {
+  min-height: 28px;
+  padding: 0 12px;
+  font-size: var(--pp-fs-sm);
+  background: var(--pp-surface-2);
+  color: var(--pp-text);
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius-sm);
+  cursor: pointer;
+}
 .source-add { margin: 8px 0 4px; }
 #source-form {
   display: flex; flex-direction: column; gap: 8px;

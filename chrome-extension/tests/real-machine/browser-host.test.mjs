@@ -5,6 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   HOST_PORT,
@@ -36,4 +37,14 @@ test("hostStatus 必带 pidFile 与 logFile 两个绝对路径", () => {
   assert.ok(s.pidFile.startsWith("/"));
   assert.ok(s.logFile.startsWith("/"));
   assert.equal(typeof s.pidAlive, "boolean");
+});
+
+test("★ 常驻实例启动时必须刷新扩展 SW，避免 N265 旧代码冒充新代码", () => {
+  const src = readFileSync(new URL("./browser-host.mjs", import.meta.url), "utf8");
+  assert.match(src, /async function refreshExtensionFromDisk\(/);
+  assert.ok(src.includes("chrome.runtime.reload()"), "必须用原地 reload，不能删 profile 缓存");
+  // 版本探针必须是新事件层独有的 stage 字段；没有它就等于没验证
+  assert.match(src, /v\?\.stage === "parse-url"/);
+  // 必须真的在 serveHost 里调用，不能只定义不用
+  assert.match(src, /if \(id\) await refreshExtensionFromDisk\(context, id\)/);
 });

@@ -1,10 +1,10 @@
 {
- "at": "2026-12-01T00:10:36.999Z",
+ "at": "2026-12-01T09:04:11.493Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "1210ca12c3655aae",
+  "digest": "31b5f8182b96bcfd",
   "files": 59,
-  "at": "2026-12-01T00:10:37.011Z"
+  "at": "2026-12-01T09:04:11.511Z"
  },
  "totalElements": 443,
  "uniqueSelectors": 143,
@@ -998,7 +998,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-11-30T09:30:33.575Z",
+  "baseline_at": "2026-12-01T00:10:36.994Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -1024,208 +1024,7 @@
    "styleEditor/编辑自定义",
    "styleEditor/查看预设"
   ],
-  "added": [
-   {
-    "state": "popup/登录辅助展开",
-    "el": "source-add-btn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/登录辅助展开",
-    "el": "完成",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/登录辅助展开",
-    "el": "编辑",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/登录辅助展开",
-    "el": "完成",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/登录辅助展开",
-    "el": "编辑",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "refreshBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "openPackEditorBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "multi-platform-toggle",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "studio-toggle",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "login-assist-toggle",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "source-add-btn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "打开",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "完成",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "编辑",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "重新登录",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "删除",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "打开",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "完成",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "编辑",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/服务源编辑展开",
-    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "openSettingsBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "refreshBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "openPackEditorBtn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "multi-platform-toggle",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "studio-toggle",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "login-assist-toggle",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "source-add-btn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "打开",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "完成",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "编辑",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "打开",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "完成",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "编辑",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "source-url",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "source-test-btn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "source-save-btn",
-    "verdict": "ok"
-   },
-   {
-    "state": "popup/新增源表单",
-    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
-    "verdict": "ok"
-   }
-  ],
+  "added": [],
   "gone": [],
   "worse": [],
   "better": [],
@@ -2982,7 +2781,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261201-0801.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261201-1654.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3189,7 +2988,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-0801.json",
+   "action": "触发下载 pack-history-2runs-20261201-1655.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3414,7 +3213,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-0802.json",
+   "action": "触发下载 pack-history-2runs-20261201-1656.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3648,7 +3447,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-0803.json",
+   "action": "触发下载 pack-history-2runs-20261201-1657.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

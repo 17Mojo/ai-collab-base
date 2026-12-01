@@ -88,6 +88,58 @@ export function hostStatus() {
 }
 
 /**
+ * 刷新 unpacked 扩展，避免 N265：持久化 profile 缓存旧版 service worker。
+ *
+ * 实测 2026-12-01：常驻浏览器加载当前 dist 后，`SOURCE_TEST` 仍回
+ * `Unknown message type` —— 跑的是 profile 里缓存的旧 SW，而 popup.js 是新的。
+ * `chrome.runtime.reload()` 会原地重读磁盘代码，**不动站点 cookie**，
+ * 所以这是常驻实例上唯一可接受的刷新方式（不要删 profile 里的 Service Worker 存储）。
+ *
+ * 版本号用 `SOURCE_TEST` 的非法 URL 回执里的 `stage` 字段当探针：
+ * 新事件层回 `stage:"parse-url"`，旧版没有这个字段。
+ */
+async function refreshExtensionFromDisk(context, id) {
+  const popupUrl = `chrome-extension://${id}/popup.html`;
+  const p = await context.newPage();
+  try {
+    await p.goto(popupUrl, { waitUntil: "domcontentloaded" });
+    // reload 会把当前 popup 页一起关掉 ⇒ evaluate 常以 "Target closed" 拒绝。
+    // 那是预期结果，不是启动失败；真正的成功判据在下面的 stage 探针。
+    await p.evaluate(() => chrome.runtime.reload()).catch(() => {});
+  } finally {
+    await p.close().catch(() => {});
+  }
+  for (let i = 0; i < 12; i += 1) {
+    await new Promise((r) => setTimeout(r, 500));
+    const check = await context.newPage();
+    try {
+      await check.goto(popupUrl, { waitUntil: "domcontentloaded" });
+      const v = await check.evaluate(
+        async () => await chrome.runtime.sendMessage({ type: "SOURCE_TEST", url: "not a url" }),
+      );
+      if (v?.stage === "parse-url") {
+        console.log("[extension] SW 已刷新到当前 dist（stage=parse-url 探针通过）");
+        return true;
+      }
+    } catch {
+      // SW 重启窗口里的短暂失败：继续试，别当成通过
+    } finally {
+      await check.close().catch(() => {});
+    }
+  }
+  console.warn("[extension] ⚠️ 重载后仍没看到新事件层（stage=parse-url）；N265：真机可能在跑旧代码");
+  return false;
+}
+
+async function findExtensionId(context) {
+  let sw = context.serviceWorkers()[0];
+  if (!sw) sw = await context.waitForEvent("serviceworker", { timeout: 10000 }).catch(() => null);
+  if (sw) return new URL(sw.url()).host;
+  const bg = context.backgroundPages()[0];
+  return bg ? new URL(bg.url()).host : null;
+}
+
+/**
  * 用 Playwright 起常驻实例并**一直持有**，直到收到信号。
  * 只有这样才能保证启动参数与其它脚本零漂移（见文件头「硬约束」）。
  */
@@ -173,6 +225,14 @@ export async function serveHost({
     throw new Error(
       `Playwright 起来了但 ${HOST_URL}/json/version 不通 —— 可能被 --remote-debugging-pipe 顶掉`,
     );
+  }
+
+  // N265：先确认跑的是磁盘上的新扩展，再开放给真人登录/后续探针。
+  // 这里只 reload 扩展，不碰 profile 里的 cookie（登录态是金档）。
+  if (existsSync(extDir)) {
+    const id = await findExtensionId(context);
+    if (id) await refreshExtensionFromDisk(context, id);
+    else console.warn("[extension] 找不到扩展 service worker，跳过 SW 刷新");
   }
 
   const shutdown = async (sig) => {
