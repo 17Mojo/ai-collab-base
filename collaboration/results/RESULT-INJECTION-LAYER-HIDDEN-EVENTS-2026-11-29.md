@@ -1073,6 +1073,11 @@ SW 却是旧的，回 `Unknown message type` ⇒ `managedSources` 永远空 ⇒ 
   40 条新增全 ok（源列表行、完成 / 编辑 / 删除 / 重新登录、新增表单 URL / 测试 / 保存，
   以及两个新状态里的全部控件），已由 `AI-Collab Auditor` 带理由收编进 baseline；
   交互印章 `FRESH`（摘要 `1210ca12c3655aae`），首轮门禁里的 blind 与「状态未达成」均已归零；
+- **提交级重跑又抓到一个真问题**：我在台账 N265 的 `detail` 里用编辑工具写入了裸换行，
+  JSON 在人类眼里看着好好的，`python3 -m json.tool` 之前没重跑，
+  直到 `make check-gaps` 在提交后才报 `Invalid control character`。
+  修复后用 `json.load` + `make check-gaps` 双校，11 passed。
+  这正是「提交前绿不算绿、commit 级重跑」的价值：它不是仪式，是最后一道真闸。
 - 真机探针三条 URL 全绿：`duck.ai site-verdict / true`；`gemini` 当时页面未渲染出判据 ⇒
   如实落 `inconclusive / false`；`example.com opened-only / false`，`blockReason` 保留原始权限错误；
   `no-auto-save` 断言通过；
