@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-01T06:55:00",
+  "updated_at": "2026-12-02T06:33:59",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4648,7 +4648,7 @@
       "reader": "给「duck.ai 源已可用」签字的人；把保守选择器当成真机事实的人（包括我自己）。",
       "where": [
         "chrome-extension/src/platforms/duck-adapter.js —— 2026-12-01 真机选择器：发送键 type=submit / 中文「发送」、回复卡 user-message + div、正文 whitespace-normal",
-        "chrome-extension/tests/real-machine/n231-reply-probe.mjs —— 生产 SEND_TO_AI 真发短消息并取回正文",
+        "chrome-extension/tests/real-machine/reply-probe.mjs —— 按平台参数化的回复容器探针（2026-12-02 由 n231-reply-probe.mjs 改名泛化），duck 用 `--platform=duck`",
         "collaboration/results/real-machine-runs/evidence/N231-DUCK-REPLY.json —— replyOk=true、content=测试通过、messageCount=3",
         "chrome-extension/tests/real-machine/fixtures/real/duck.json —— 仍是 capture_failed；静态快照待解冻重采，见 N269"
       ],
@@ -4673,7 +4673,7 @@
       "detail": "2026-11-29 按用户要求以 Gemini 替换 ChatGPT（并删除 Claude.ai）。Gemini 的选择器有 2026-10-25 真机取证依据（zh-CN/en-US），adapter/fixture 从 git e0f9b0b 恢复；但站点可用性未重新实测，且该源上一轮正是以「不能用」为由删除。恢复时 fixture 是未登录落地页（outcome=captured 但 sendButtonFound=false、messageCount=0），sendbutton 对账把 gemini 归入 contradiction（假绿）。真人 UI 验收只证明设置开关增删正确，不证明站点能发能收。\n\n【2026-12-02 复测】9223 只读登录探针重跑：duck 仍只有 composer 信号；gemini 页面明确出现登录入口「登录」（a.action-link），判游客态，输入框/发送/回复闭环无法取证。N232 不是选择器问题，当前卡点是真人登录态。",
       "fix": "真机访问 gemini.google.com：登录态下取证输入框/发送按钮/回复容器稳定选择器，发一条短消息确认回复能取回；据实更新 gemini-adapter.js、mock-dom-gemini.html、fixtures/real/gemini.json（重采），修掉 sendbutton contradiction，并跑平台对账 + 真人走查。若站点仍不可用，回执如实标注并考虑再次下线。",
       "verification": "真机登录态取证 + 发送/回复闭环成功 + sendbutton 对账 gemini 从 contradiction 移出 + platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人 UI 验收通过。",
-      "note": "用户 2026-11-29 裁定「先接骨架并标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。\n\n【2026-11-30 前置入口就绪】取证需要的「一个已登录的真实会话」现在有产品内入口：popup 的「登录辅助」面板（默认收起）可一键打开 duck.ai / gemini 并显示登录态徽标，回到 popup 会自动重探（实现与边界见 N260）。本条仍为 open —— 入口只解决「怎么登录」，不解决「登录之后能不能取到回复」。\n\n【2026-12-02 状态】仍 open。当前 9223 的 gemini 是游客态（页面有 a.action-link「登录」），按边界不猜、不代登录、不发送；需真人在受控浏览器完成登录后重跑 `audit:n231-n232-login`，再走发送/回复取证。",
+      "note": "用户 2026-11-29 裁定「先接骨架并标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。\n\n【2026-11-30 前置入口就绪】取证需要的「一个已登录的真实会话」现在有产品内入口：popup 的「登录辅助」面板（默认收起）可一键打开 duck.ai / gemini 并显示登录态徽标，回到 popup 会自动重探（实现与边界见 N260）。本条仍为 open —— 入口只解决「怎么登录」，不解决「登录之后能不能取到回复」。\n\n【2026-12-02 状态】仍 open。当前 9223 的 gemini 是游客态（页面有 a.action-link「登录」），按边界不猜、不代登录、不发送；需真人在受控浏览器完成登录后重跑 `audit:n231-n232-login`，再走发送/回复取证。\n\n【2026-12-02 取证工具就绪】原来「登录之后怎么取证」没有入口：N231 用的探针写死了 duck（URL 模式/registry id/回执文件名全是字面量），验 gemini 只能复制一份再改，于是同一件事有两份会各自漂移的真相。现已把该探针改成按平台参数化（`tests/real-machine/reply-probe.mjs`，TARGETS 表 + `--platform`），gemini 的取证从「要先写脚本」变成一条命令：\n\n```\nnpm --prefix chrome-extension run audit:n232-reply\n```\n\n真人在 9223 登录 gemini 并在 popup 点「完成」之后跑它即可；它走生产链 `SEND_TO_AI`，取回的 content 就是生产代码从回复容器抽到的正文。三道闸（扩展版本 / loginCompletedAt / 标签页与未登录判定）任何一道不过就**不发**、不写回执、退出码 1；实测未登录的 gemini 会被第二道闸拒绝（`[拒绝发送] gemini 没有「完成」回执`，exit=1），不会误发。",
       "updated_at": "2026-12-02"
     },
     {
@@ -5374,6 +5374,26 @@
       "fix": "在用户明确允许 ALLOW_FROZEN=1（或解冻 duck）后，用同一持久 profile 跑一次 `snapshot-capture.mjs --platform=duck --profile-dir=...`，生成脱敏的 duck.html 与 captured 元数据；否则保持 capture_failed 并保留本 open 记录。",
       "verification": "未完成：待用户放行冻结平台后重采；验收以 `snapshot-fixtures.test.mjs` 与 `sendbutton-crosscheck` 同时全绿、且新 duck.html 通过脱敏/标注检查为准。",
       "note": "这不是把 N231 重新打开：回复链路的实时证据已成立；本条的读者是维护快照工件的人。旧 capture_failed 不得被改写成 captured 而没有 HTML 快照。",
+      "updated_at": "2026-12-02"
+    },
+    {
+      "id": "N270",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-12-02",
+      "closed_at": "2026-12-02",
+      "title": "跑 npm test 会 SIGTERM 真人正在登录的常驻浏览器（契约测试越界操作真实 pid 文件）",
+      "reader": "在 9223 上真人登录后随手跑一遍测试的人（包括我自己）；以及认定「测试不会动生产态」的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/browser-host.test.mjs —— 「没有 pid 时 stopHost 是幂等的」曾无条件调用 stopHost()，现在必须显式传 pidFile，并新增源级守护与加载时快照断言",
+        "chrome-extension/tests/real-machine/browser-host.mjs —— stopHost({ pidFile }) 可注入，默认仍是 .runtime/browser-host.pid",
+        "chrome-extension/.runtime/browser-host.pid —— 常驻实例占着 profile 的单实例锁（N71），这条 pid 就是被误杀的入口"
+      ],
+      "detail": "契约测试里的 `stopHost({ timeoutMs: 200 })` 走的是默认 pidFile，也就是 `.runtime/browser-host.pid`。它以为自己在测「没有 pid 时幂等」，但只要有常驻实例，readPid() 读到的就是一个活着的 pid，于是 process.kill(pid, SIGTERM) 直接发给真人正在登录的那个浏览器。2026-12-02 实测被杀了两次：一次是我在起 host 时用 `npm run host | head -30`（输出满 30 行后 SIGPIPE 把常驻进程掐了），另一次就是 `npm test`。第二次才是真缺陷 —— 前者是我的操作错误，后者是任何人在登录后跑测试都会踩的雷。",
+      "impact": "真人刚登录好的窗口无声消失，而日志里只有「收到 SIGTERM，正常退出」。人会以为是扩展坏了、或者站点把登录踢了，跑去重复登录；而每次误杀都在给 N71 关心的 profile 加一次非常规关闭。最坏的是它让「跑测试」变成有代价的动作，于是测试被少跑。",
+      "fix": "stopHost 支持 pidFile 注入（默认值不变）；契约测试改用 mkdtemp 下的临时 pidFile，覆盖「文件不存在」与「死 pid」两条分支；新增源级守护，扫描本文件里所有 stopHost({...}) 调用必须带 pidFile；新增加载时快照断言（模块加载瞬间记下 pidAlive，最后一个用例断言它没变），避免「被别的用例杀了之后 before 也变 false、于是永远绿」。",
+      "verification": "阳性对照：host pid=65111 起在 9223（/json/version=200），跑 `node --test tests/real-machine/browser-host.test.mjs` 7/7 PASS 后仍 200；再跑全量 `npm test` 1656 pass / 0 fail / 0 skip，跑完 /json/version 仍 200。改前同一序列会把实例杀掉（9223 转 000，pgrep 无残留）。",
+      "note": "附一条同源的操作陷阱：用 `npm run host | head -N` 起常驻服务，管道读端关闭会让 node 吃 SIGPIPE 静默退出 —— 与本次缺陷无关，但同样表现为「登录窗口莫名其妙没了」。起常驻实例要落日志文件，不要接 head。",
       "updated_at": "2026-12-02"
     }
   ]

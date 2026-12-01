@@ -5,7 +5,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   HOST_PORT,
@@ -27,9 +29,47 @@ test("常驻实例不在时 probeHost 返回 null 而不是抛", async () => {
 });
 
 test("没有 pid 时 stopHost 是幂等的", async () => {
-  const r = await stopHost({ timeoutMs: 200 });
-  assert.equal(typeof r.stopped, "boolean");
-  if (!r.stopped) assert.ok(typeof r.reason === "string");
+  // ★ 必须注入临时 pidFile：默认参数读的是 .runtime/browser-host.pid，
+  //   真人正在登录的常驻实例就在那儿。第一版这条测试无条件调用 stopHost()，
+  //   于是「跑 npm test」= 给登录窗口发 SIGTERM（2026-12-02 实测被杀了两次）。
+  const pidFile = join(mkdtempSync(join(tmpdir(), "host-stop-")), "browser-host.pid");
+
+  // 分支一：pid 文件根本不存在
+  const missing = await stopHost({ timeoutMs: 200, pidFile });
+  assert.equal(missing.stopped, false);
+  assert.match(missing.reason, /没有活着的 pid/);
+
+  // 分支二：文件在，但 pid 已死 —— 应清掉文件并幂等返回
+  writeFileSync(pidFile, "999999");
+  const dead = await stopHost({ timeoutMs: 200, pidFile });
+  assert.equal(dead.stopped, false);
+  assert.equal(existsSync(pidFile), false, "死 pid 的残留文件应被清掉");
+});
+
+test("★ 契约测试不得以默认参数调用 stopHost（那会杀掉真人正在登录的窗口）", () => {
+  const src = readFileSync(new URL("./browser-host.test.mjs", import.meta.url), "utf8");
+  const calls = [...src.matchAll(/stopHost\(\{([^}]*)\}\)/g)];
+  assert.ok(calls.length > 0, "本文件的契约测试至少要真调一次 stopHost，否则等于没测");
+  for (const [, opts] of calls) {
+    assert.match(
+      opts,
+      /pidFile/,
+      "stopHost 必须显式传 pidFile —— 用默认参数会在有常驻实例时给它发 SIGTERM，登录态是金档（N71）",
+    );
+  }
+});
+
+// 在任何测试跑之前记下常驻实例是否活着 —— 否则「被别的用例杀掉」这件事
+// 会让断言里的 before 也变成 false，于是永远绿。
+const HOST_ALIVE_AT_LOAD = hostStatus().pidAlive;
+
+test("跑完契约测试后，加载时活着的常驻实例必须还活着", () => {
+  if (!HOST_ALIVE_AT_LOAD) return; // 本来没开就不必谈「有没有被误杀」
+  assert.equal(
+    hostStatus().pidAlive,
+    true,
+    "契约测试把常驻实例弄没了 —— 有测试在越界操作真实 pid 文件（登录态是金档，N71）",
+  );
 });
 
 test("hostStatus 必带 pidFile 与 logFile 两个绝对路径", () => {

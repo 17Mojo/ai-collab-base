@@ -64,9 +64,9 @@ export async function probeHost(timeoutMs = 1200) {
   }
 }
 
-function readPid() {
+function readPid(pidFile = PID_FILE) {
   try {
-    return Number(readFileSync(PID_FILE, "utf8").trim()) || null;
+    return Number(readFileSync(pidFile, "utf8").trim()) || null;
   } catch {
     return null;
   }
@@ -251,11 +251,17 @@ export async function serveHost({
   return { context, ...ver };
 }
 
-/** 停：按 pid 文件发 SIGTERM，让 serve 自己正常收尾（不要直接杀 Chrome）。 */
-export async function stopHost({ timeoutMs = 15_000 } = {}) {
-  const pid = readPid();
+/**
+ * 停：按 pid 文件发 SIGTERM，让 serve 自己正常收尾（不要直接杀 Chrome）。
+ *
+ * `pidFile` 可注入，**只**是为了测试：契约测试必须能验证「没有活着的 pid 时
+ * 幂等返回」这条分支，而又不许碰真实的常驻实例 —— 真机登录态是金档（N71），
+ * 跑一次 `npm test` 就把真人正在登录的窗口 SIGTERM 掉，是不可接受的副作用。
+ */
+export async function stopHost({ timeoutMs = 15_000, pidFile = PID_FILE } = {}) {
+  const pid = readPid(pidFile);
   if (!pid || !alive(pid)) {
-    if (existsSync(PID_FILE)) rmSync(PID_FILE, { force: true });
+    if (existsSync(pidFile)) rmSync(pidFile, { force: true });
     return { stopped: false, reason: "没有活着的 pid" };
   }
   try {
@@ -264,7 +270,7 @@ export async function stopHost({ timeoutMs = 15_000 } = {}) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (!alive(pid)) {
-      rmSync(PID_FILE, { force: true });
+      rmSync(pidFile, { force: true });
       return { stopped: true, pid, how: "SIGTERM" };
     }
     await new Promise((r) => setTimeout(r, 300));
