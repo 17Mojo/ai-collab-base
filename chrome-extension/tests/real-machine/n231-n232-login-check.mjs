@@ -53,6 +53,26 @@ export async function checkLoginOn(target, context, extPage) {
 
   const raw = await probeLogin(page);
   const verdict = verdictOf(raw);
+  // accountUnverified=true 时，把「为什么没取到账号信号」变成可查的 DOM 证据，
+  // 而不是下一次又靠猜。只读，不点、不改。
+  const accountCandidates = await page.evaluate(() => {
+    const re = /avatar|user-?info|userinfo|profile|account|user-?name|nickname/i;
+    const out = [];
+    for (const el of document.querySelectorAll("*")) {
+      const cls = typeof el.className === "string" ? el.className : "";
+      if (!re.test(cls) && !re.test(el.id || "")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      out.push({
+        tag: el.tagName,
+        cls: cls.slice(0, 80),
+        id: String(el.id || "").slice(0, 60),
+        text: (el.innerText || "").slice(0, 60),
+      });
+      if (out.length >= 12) break;
+    }
+    return out;
+  });
   const extVerdict = await extPage.evaluate(
     async (pattern) => {
       const tabs = await chrome.tabs.query({ url: pattern });
@@ -82,6 +102,7 @@ export async function checkLoginOn(target, context, extPage) {
       error: raw.error,
     },
     extensionVerdict: extVerdict,
+    accountCandidates,
   };
 }
 
@@ -100,6 +121,14 @@ export async function runLoginCheck() {
     const versionProbe = await extPage.evaluate(
       async () => await chrome.runtime.sendMessage({ type: "SOURCE_TEST", url: "not a url" }),
     );
+    const registry = await extPage.evaluate(async () => {
+      const res = await chrome.runtime.sendMessage({ type: "SOURCE_LIST" });
+      return (res?.result?.sources || []).map((s) => ({
+        id: s.id,
+        loginCompletedAt: s.loginCompletedAt,
+        cacheState: s.cache?.state,
+      }));
+    });
     if (versionProbe?.stage !== "parse-url") {
       throw new Error("扩展 SW 不是当前版本（stage=parse-url 探针没过）；先在 9223 上重载扩展");
     }
@@ -119,6 +148,7 @@ export async function runLoginCheck() {
       at: new Date().toISOString(),
       probe: "n231-n232-login-check",
       note: "真人登录态取证；不发送、不关闭真人标签页。发送/回复闭环仍需另取证据。",
+      registry,
       allLoggedIn,
       results,
     };
