@@ -41,6 +41,12 @@
       border-bottom: 1px solid var(--pp-line);
     }
 
+    /* 源清单删除后，设置页视图也要隐藏这一行。
+       只加 hidden 属性不够：上面的 display:flex 会盖掉 UA 的 [hidden] 规则。 */
+    .setting-item[hidden] {
+      display: none;
+    }
+
     .setting-item label {
       font-size: var(--pp-fs-base);
     }

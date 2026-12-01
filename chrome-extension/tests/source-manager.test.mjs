@@ -76,6 +76,15 @@ test("★ 五个动作各自触发独立事件，UI 不从状态猜意图", () =
   }
 });
 
+test("★ 设置页按 SOURCE_LIST.views.settings 隐藏已删除源", () => {
+  const settings = read("../public/settings.js");
+  assert.match(settings, /type: 'SOURCE_LIST'/, "设置页没有问后台要统一清单");
+  assert.match(settings, /views\?\.settings/, "设置页没有消费 settings 视图");
+  assert.match(settings, /row\.hidden = !visible\.has\(id\)/, "没有按可见源隐藏开关行");
+  const html = read("../public/settings.html");
+  assert.match(html, /\.setting-item\[hidden\]/, "display:flex 会盖掉 UA 的 hidden 规则");
+});
+
 test("★ 新按钮必须有暗色背景，不能是白底白字（真机截图抓到）", () => {
   const css = read("../public/theme.css");
   for (const selector of [".source-add", ".source-complete", ".source-edit", ".source-edit-body button", ".source-form-actions button"]) {
@@ -136,6 +145,7 @@ test("★ SOURCE_DELETE 只移清单，档案保留（可再次新增承接）",
   assert.equal(del.result.archived, true);
   const list = await handleSourceEvent({ type: "SOURCE_LIST" }, api);
   assert.ok(!list.result.sources.some((s) => s.id === "duck"));
+  assert.ok(!list.result.views.settings.some((s) => s.id === "duck"), "删除必须同时退出设置页视图");
   const saved = await api.storage.local.get(null);
   assert.ok(saved[REGISTRY_KEY].entries.duck, "档案被删掉了 —— 缓存承接会失效");
 });

@@ -1170,3 +1170,19 @@ SW 却是旧的，回 `Unknown message type` ⇒ `managedSources` 永远空 ⇒ 
 按既有流程重跑四页全量走查并收编基线：`23 态 / 506 条`，
 `ok=496 / warn=22 / blind=0 / gap=0`，收编理由是「本轮无变差、无新增非 ok、无消失」，
 印章恢复 FRESH。
+
+### 18.5 N267：删除后设置页仍看到 Gemini
+
+用户追问「gemini 我不是在 UI 界面删除了吗？」——删除逻辑本身没错，
+`SOURCE_DELETE` 打 `removedAt`，popup 与三视图都会排除它；漏的是设置页：
+它仍静态渲染 `PLATFORM_TOGGLES` 九个 checkbox。人从服务源管理器删掉 Gemini，
+回到设置页又看到它，这就是视图没有真正统一。
+
+修法保留删除语义，不改档案、不删设置值：`settings.js` 启动时读
+`SOURCE_LIST.views.settings`，只隐藏不可见源的 `.setting-item` 行；
+`chrome.storage.onChanged` 监听 `sourceRegistry`，别的页面增删源后回来也会同步。
+HTML 补 `.setting-item[hidden] { display:none }`，避免 `display:flex` 盖掉 hidden。
+
+验证：真实 DOM 用例让 `SOURCE_LIST` 返回不含 gemini 的视图，断言该行 `hidden=true`、
+duck 仍可见；设置页单页走查 `3 态 / 72 条，ok=78 / warn=0 / blind=0 / gap=0`，零变差；
+`npm test 1642 pass / 0 fail / 0 skip`，印章 FRESH。

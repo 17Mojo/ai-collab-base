@@ -30,6 +30,29 @@ const FIELD_IDS = { timeout: 'timeout', retries: 'retries', retryDelay: 'retry-d
 /** 平台 checkbox 的 DOM 元素（id 约定：`platform-<platformId>`）。 */
 const platformInput = (id) => document.getElementById(`platform-${id}`);
 
+/**
+ * 按统一源清单的 settings 视图显示平台开关。
+ *
+ * 删除一个源只从清单移除、保留档案；因此这里隐藏的是**用户视图**，
+ * 不是删 `PLATFORM_TOGGLES`，也不是删设置值 —— 重新新增同一源时，
+ * 原来的 enabled 状态要能原样回来。后台回执不可用时保持首屏静态结构，
+ * 不让门禁用的离线页面突然变空。
+ */
+async function applySourceVisibility() {
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'SOURCE_LIST' });
+    const visibleIds = res?.result?.views?.settings;
+    if (!res?.success || !Array.isArray(visibleIds)) return;
+    const visible = new Set(visibleIds.map((s) => s.id));
+    for (const { id } of PLATFORM_TOGGLES) {
+      const row = platformInput(id)?.closest('.setting-item');
+      if (row) row.hidden = !visible.has(id);
+    }
+  } catch (error) {
+    console.warn('读取源清单可见性失败，保留默认平台开关:', error);
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────
 // I-04：未保存改动提示
 //
@@ -727,6 +750,12 @@ function initRunHistory() {
 
 function init() {
   loadSettings();
+  applySourceVisibility();
+  // 服务源管理器可能在另一个页面增删源。回来时设置页要跟着改，
+  // 不能靠「重新打开设置页」这种用户不知道的潜规则。
+  chrome.storage?.onChanged?.addListener?.((changes, area) => {
+    if (area === 'local' && changes.sourceRegistry) applySourceVisibility();
+  });
 
   document.getElementById('save-btn').addEventListener('click', saveSettings);
 

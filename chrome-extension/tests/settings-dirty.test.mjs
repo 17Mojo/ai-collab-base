@@ -45,6 +45,28 @@ test("首屏：#dirty-hint 存在但隐藏（刚加载完是干净态）", async
   assert.match(p.hint().textContent, /未保存/, "提示要说清是未保存，而不是含糊的星号");
 });
 
+test("★ SOURCE_LIST 已删除的源在设置页隐藏，其他源仍可见", async () => {
+  const visibleIds = ["duck", "kimi", "qianwen", "chatglm", "longcat", "yuanbao", "yiyan", "deepseek"];
+  const p = await loadSettingsPage({
+    onMessage: (msg) => {
+      if (msg.type === "SOURCE_LIST") {
+        return { success: true, result: { views: { settings: visibleIds.map((id) => ({ id })) } } };
+      }
+      if (msg.type === "REFRESH_PACKS") return { duplicates: [] };
+      if (msg.type === "GET_RUN_HISTORY") return { success: true, history: [] };
+      return {};
+    },
+  });
+
+  assert.ok(
+    p.sent.some((m) => m.type === "SOURCE_LIST"),
+    "设置页必须问后台要统一清单，而不是继续读静态九站",
+  );
+  const row = (id) => p.document.getElementById(`platform-${id}`)?.closest(".setting-item");
+  assert.equal(row("gemini")?.hidden, true, "Gemini 已从清单删除 ⇒ 设置页不能再显示它");
+  assert.equal(row("duck")?.hidden, false, "清单里还在的源不能误隐藏");
+});
+
 test("★ 切换平台开关 → 提示出现；点保存成功 → 提示消失", async () => {
   const p = await loadSettingsPage();
   assert.equal(p.document.getElementById("platform-duck").checked, true, "前置：Duck.ai 默认开");
