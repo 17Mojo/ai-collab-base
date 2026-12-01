@@ -28,9 +28,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
-import { BLOCKED_HOSTS, buildBlockedRe, matchBlocked } from "./real-machine/outbound-blocklist.mjs";
+import {
+  BLOCKED_HOSTS,
+  buildBlockedRe,
+  matchBlocked,
+  unblockedHosts,
+} from "./real-machine/outbound-blocklist.mjs";
 import { MULTI_PLATFORM_TARGETS } from "../src/background/multi-platform-targets.js";
 import { LOGIN_ASSIST_TARGETS } from "../src/background/login-assist.js";
+import { addSource, allKnownHosts, createRegistry, deleteSource } from "../src/background/source-registry.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WALKTHROUGH = resolve(HERE, "real-machine/walkthrough-interaction-full.mjs");
@@ -97,4 +103,23 @@ test("走查脚本只剩一份清单：不再本地定义 BLOCKED_HOSTS", () => 
 
 test("清单里没有重复项", () => {
   assert.equal(new Set(BLOCKED_HOSTS).size, BLOCKED_HOSTS.length);
+});
+
+// ── 服务源注册表联动（N265 / 用户裁定 6）─────────────────────────────
+
+test("服务源注册表的内置 host 全被拦网覆盖", () => {
+  assert.deepEqual(unblockedHosts(allKnownHosts(createRegistry())), []);
+});
+
+test("★ 已删除的源仍在 allKnownHosts 里 —— 删除不能绕过拦网", () => {
+  const out = addSource(createRegistry(), "https://new-source.example/");
+  const reg = deleteSource(out.registry, out.id);
+  assert.ok(allKnownHosts(reg).includes("new-source.example"));
+  assert.deepEqual(unblockedHosts(allKnownHosts(reg)), ["new-source.example"]);
+});
+
+test("走查启动时自检服务源 host 的拦网覆盖", () => {
+  const src = read(WALKTHROUGH);
+  assert.match(src, /unblockedHosts\(allKnownHosts\(createRegistry\(\)\)\)/);
+  assert.match(src, /throw new Error\(/);
 });

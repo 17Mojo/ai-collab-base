@@ -1,0 +1,82 @@
+{
+ "at": "2026-11-30T22:52:19.460Z",
+ "probe": "source-test-calibration",
+ "results": [
+  {
+   "url": "https://duck.ai/",
+   "at": "2026-11-30T22:52:11.409Z",
+   "ok": true,
+   "response": {
+    "success": true,
+    "result": {
+     "url": "https://duck.ai/",
+     "host": "duck.ai",
+     "via": "content-script",
+     "signals": {
+      "url": "https://duck.ai/",
+      "loggedIn": true,
+      "signal": "composer",
+      "evidence": "输入框可见且无登录墙"
+     },
+     "verdict": "site-verdict",
+     "canJudgeLogin": true,
+     "cacheHint": "valid",
+     "note": "站点自身判据给出了登录态"
+    }
+   }
+  },
+  {
+   "url": "https://gemini.google.com/",
+   "at": "2026-11-30T22:52:14.100Z",
+   "ok": true,
+   "response": {
+    "success": true,
+    "result": {
+     "url": "https://gemini.google.com/",
+     "host": "gemini.google.com",
+     "via": "content-script",
+     "signals": {
+      "url": "https://gemini.google.com/",
+      "loggedIn": null,
+      "signal": "unknown",
+      "evidence": "既没找到登录墙，也没找到输入框"
+     },
+     "verdict": "pending-calibration",
+     "canJudgeLogin": false,
+     "cacheHint": "unknown",
+     "note": "没有可用信号，判不了"
+    }
+   }
+  },
+  {
+   "url": "https://example.com/",
+   "at": "2026-11-30T22:52:16.784Z",
+   "ok": true,
+   "response": {
+    "success": true,
+    "result": {
+     "url": "https://example.com/",
+     "host": "example.com",
+     "via": "tab-level",
+     "signals": {
+      "url": "https://example.com/",
+      "tabId": 1305693953,
+      "title": "",
+      "status": "",
+      "domProbeBlocked": true,
+      "blockReason": "Cannot access contents of the page. Extension manifest must request permission to access the respective host."
+     },
+     "verdict": "opened-only",
+     "canJudgeLogin": false,
+     "cacheHint": "unknown",
+     "note": "没有该站点的 host 权限，只能打开标签页，读不到页面内容；登录态请人工确认"
+    }
+   }
+  },
+  {
+   "check": "no-auto-save",
+   "ok": true,
+   "at": "2026-11-30T22:52:19.460Z"
+  }
+ ]
+}

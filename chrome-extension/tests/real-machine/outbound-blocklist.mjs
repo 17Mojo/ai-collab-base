@@ -84,6 +84,20 @@ export function buildBlockedRe(hosts = BLOCKED_HOSTS) {
  * @param {string} u
  * @param {RegExp} [re]
  */
+/**
+ * 列出没被拦网覆盖的 host。
+ *
+ * 给走查启动时自检用：服务源注册表里的源（包括已删除档案）一旦没进这张清单，
+ * 那个源被新增/恢复后就能在走查里真出网，而证据里不会留下 outboundAttempts。
+ * 显式清单仍然只此一份；这里只做覆盖检查，不自动生成。
+ *
+ * @param {readonly string[]} hosts
+ * @returns {string[]}
+ */
+export function unblockedHosts(hosts) {
+  return [...new Set(hosts)].filter((h) => !BLOCKED_HOSTS.includes(String(h).toLowerCase()));
+}
+
 export function matchBlocked(u, re = buildBlockedRe()) {
   try {
     return re.test(String(u || ""));

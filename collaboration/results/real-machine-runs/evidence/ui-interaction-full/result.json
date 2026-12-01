@@ -1,19 +1,39 @@
 {
- "at": "2026-11-30T10:42:29.132Z",
+ "at": "2026-12-01T00:10:36.999Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "d471f83aa1094a10",
-  "files": 57,
-  "at": "2026-11-30T10:42:29.148Z"
+  "digest": "1210ca12c3655aae",
+  "files": 59,
+  "at": "2026-12-01T00:10:37.011Z"
  },
- "totalElements": 403,
- "uniqueSelectors": 133,
+ "totalElements": 443,
+ "uniqueSelectors": 143,
  "byVerdict": {
-  "ok": 393,
+  "ok": 433,
   "warn": 22
  },
  "consoleErrors": [],
  "consoleErrorsExpected": [
+  {
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
+  },
+  {
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
+  },
+  {
+   "url": "http://127.0.0.1:8000/api/orchestration/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
+  },
+  {
+   "url": "http://127.0.0.1:8000/api/hooks/status",
+   "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "why": "advanced-cards.js 每轮重检测都打 /api/orchestration|hooks/status，而 style-api-stub 只实现 /api/soul/styles、其余路径按设计回 404（测试装置的回声，不是页面缺陷）"
+  },
   {
    "url": "http://127.0.0.1:8000/api/orchestration/status",
    "error": "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -987,6 +1007,8 @@
    "popup/Studio已勾选",
    "popup/Studio有产物",
    "popup/登录辅助展开",
+   "popup/服务源编辑展开",
+   "popup/新增源表单",
    "popup/已选Pack+双面板",
    "popup/有产出",
    "settings/初始",
@@ -1002,7 +1024,208 @@
    "styleEditor/编辑自定义",
    "styleEditor/查看预设"
   ],
-  "added": [],
+  "added": [
+   {
+    "state": "popup/登录辅助展开",
+    "el": "source-add-btn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/登录辅助展开",
+    "el": "完成",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/登录辅助展开",
+    "el": "编辑",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/登录辅助展开",
+    "el": "完成",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/登录辅助展开",
+    "el": "编辑",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "openSettingsBtn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "refreshBtn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "openPackEditorBtn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "multi-platform-toggle",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "studio-toggle",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "login-assist-toggle",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "source-add-btn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "打开",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "完成",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "编辑",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "重新登录",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "删除",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "打开",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "完成",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "编辑",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/服务源编辑展开",
+    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "openSettingsBtn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "refreshBtn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "openPackEditorBtn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "multi-platform-toggle",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "studio-toggle",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "login-assist-toggle",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "source-add-btn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "打开",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "完成",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "编辑",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "打开",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "完成",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "编辑",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "source-url",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "source-test-btn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "source-save-btn",
+    "verdict": "ok"
+   },
+   {
+    "state": "popup/新增源表单",
+    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+    "verdict": "ok"
+   }
+  ],
   "gone": [],
   "worse": [],
   "better": [],
@@ -1258,7 +1481,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1276,7 +1499,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1294,7 +1517,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1312,7 +1535,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1807,7 +2030,7 @@
    "el": "generate-studio-btn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 发消息 3→4",
+   "actual": " · 发消息 5→6",
    "verdict": "ok"
   },
   {
@@ -1912,10 +2135,10 @@
   {
    "page": "popup",
    "state": "popup/登录辅助展开",
-   "el": "打开",
+   "el": "source-add-btn",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_LOGIN_TAB）",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
    "verdict": "ok"
   },
   {
@@ -1924,12 +2147,372 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_LOGIN_TAB）",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "li",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案/隐藏面板数/表单值/勾选数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "openSettingsBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "refreshBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "openPackEditorBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "input[radio]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/状态文案/隐藏面板数/表单值/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "multi-platform-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "studio-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "login-assist-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "source-add-btn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 4→6",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "重新登录",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 4→6 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "删除",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 4→6",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "li",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/状态文案/隐藏面板数/表单值/勾选数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "openSettingsBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "refreshBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：状态文案",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "openPackEditorBtn",
+   "action": "button",
+   "expected": "有可观察副作用",
+   "actual": " · 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "action": "input[radio]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=true · 变化：页面文本长度/状态文案/隐藏面板数/表单值/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "multi-platform-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "studio-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "login-assist-toggle",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "source-add-btn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "source-url",
+   "action": "input[url]",
+   "expected": "有可观察副作用",
+   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "source-test-btn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "source-save-btn",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
    "action": "li",
    "expected": "有可观察副作用",
@@ -2041,7 +2624,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2059,7 +2642,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2077,7 +2660,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2095,7 +2678,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 2→3（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2311,7 +2894,7 @@
    "el": "run-pack-btn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 发消息 3→4",
+   "actual": " · 发消息 5→6",
    "verdict": "ok"
   },
   {
@@ -2399,7 +2982,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261130-1832.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261201-0801.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2606,7 +3189,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261130-1833.json",
+   "action": "触发下载 pack-history-2runs-20261201-0801.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2831,7 +3414,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261130-1834.json",
+   "action": "触发下载 pack-history-2runs-20261201-0802.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3065,7 +3648,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261130-1835.json",
+   "action": "触发下载 pack-history-2runs-20261201-0803.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3209,7 +3792,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-30.json",
+   "action": "触发下载 prompt-packs-2026-12-01.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3416,7 +3999,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-30.json",
+   "action": "触发下载 prompt-packs-2026-12-01.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3848,7 +4431,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-30.json",
+   "action": "触发下载 prompt-packs-2026-12-01.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4127,7 +4710,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-30.json",
+   "action": "触发下载 prompt-packs-2026-12-01.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4343,7 +4926,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-11-30.json",
+   "action": "触发下载 prompt-packs-2026-12-01.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

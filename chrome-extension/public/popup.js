@@ -392,142 +392,319 @@ async function openPlatformPage(platformId) {
 }
 
 
-// ── 登录辅助（2026-11-30）─────────────────────────────────────────────
+// ── 服务源管理器（2026-12-01）────────────────────────────────────────
 //
-// 与「多平台共创」那 4 行**刻意隔离**：这里不发送、不勾选、不参与并发注入。
-// `MULTI_PLATFORM_UI_TARGETS` 是与真机白名单逐字对账的共创清单
-// （`multiplatform-unwired.test.mjs`），把登录站塞进去会改变共创语义。
-// 本清单只服务「打开去登录 + 看登录态」，镜像自后台 `login-assist.js`，
-// 由 `tests/login-assist.test.mjs` 对账，不许各自漂移。
+// 原来这里只有「登录辅助」两行硬编码站，UI 靠探测状态去猜用户想干什么 ——
+// 用户裁定：意图必须显式点出来，不猜。现在这是**源管理器**：
+//
+//   - 表头「新增」→ URL 填写栏 → 「测试」(只测不保存) → 「保存」
+//   - 每行两个状态：登录操作是否完成（人点「完成」）、缓存是否有效（站点判据）
+//   - 每行「编辑」→ 删除 / 重新登录
+//
+// 与「多平台共创」那 4 行刻意隔离：本清单不发送、不勾选、不参与并发注入。
+// 旧的 LOGIN_ASSIST_UI_TARGETS 名字保留（测试与旧证据链按它识别内置源），
+// 但清单本体改为后台注册表驱动 —— popup 不再持有第二份可变副本。
 
-/** 登录辅助的目标站（与 src/background/login-assist.js 一致）。 */
+/** 内置源镜像（只用于旧测试/旧证据对账；真实清单以 SOURCE_LIST 为准）。 */
 const LOGIN_ASSIST_UI_TARGETS = Object.freeze([
   { id: 'duck', name: 'Duck.ai' },
   { id: 'gemini', name: 'Gemini' },
 ]);
 
-/** 登录辅助的探测结果（与 platformStates 分开：混在一起会污染共创引导文案的统计）。 */
+/** 当前清单（来自后台注册表）。 */
+let managedSources = [];
+/** 登录态快照（保留给 __ppLoginState —— 探针靠它做机器可读结论）。 */
 const loginStates = new Map();
 
 const loginAssistOptions = document.getElementById('login-assist-options');
 const loginAssistStatus = document.getElementById('login-assist-status');
+const sourceAddBtn = document.getElementById('source-add-btn');
+const sourceForm = document.getElementById('source-form');
+const sourceUrlInput = document.getElementById('source-url');
+const sourceTestBtn = document.getElementById('source-test-btn');
+const sourceSaveBtn = document.getElementById('source-save-btn');
+const sourceTestResult = document.getElementById('source-test-result');
+/** 最近一次测试报告（未保存前只留在内存，「保存」才写注册表）。 */
+let pendingTest = null;
 
-/** 渲染登录辅助的行（徽标 + 打开按钮），DOM 构建，不把站名当 HTML。 */
-function renderLoginAssistOptions() {
-  if (!loginAssistOptions) return;
-  loginAssistOptions.textContent = '';
-  for (const target of LOGIN_ASSIST_UI_TARGETS) {
-    const row = document.createElement('div');
-    row.className = 'platform-row';
-    row.dataset.loginPlatform = target.id;
+const CACHE_TEXT = {
+  valid: '缓存有效',
+  invalid: '缓存失效',
+  unknown: '缓存未知',
+};
 
-    const name = document.createElement('span');
-    name.className = 'platform-name';
-    name.textContent = target.name;
-
-    const badge = document.createElement('span');
-    badge.className = 'platform-badge';
-    // 初始态由同一契约投影（state + 文案 + title 同源），不手写「检测中」。
-    UIState.renderPlatformBadge(badge, null);
-
-    const openBtn = document.createElement('button');
-    openBtn.type = 'button';
-    openBtn.className = 'platform-open';
-    openBtn.dataset.loginPlatform = target.id;
-    openBtn.textContent = '打开';
-    openBtn.addEventListener('click', () => openLoginTab(target.id));
-
-    row.append(name, badge, openBtn);
-    loginAssistOptions.append(row);
-  }
-}
-
-/**
- * 探测结果落地：只更新徽标与按钮，**不动任何勾选**（这里没有勾选）。
- * 回执里没有的站按「未打开」处理 —— 不能把 undefined 交给投影，
- * 那会让徽标在探测结束后永远停在「检测中…」（N180 的老坑）。
- */
-function applyLoginAssistStates(states) {
-  loginStates.clear();
-  for (const st of states || []) {
-    if (st && st.platformId) loginStates.set(st.platformId, st);
-  }
-  for (const row of loginAssistOptions?.querySelectorAll('.platform-row') || []) {
-    const id = row.dataset.loginPlatform;
-    const st = loginStates.get(id);
-    const probeSt = st === undefined ? { platformId: id, opened: false, loggedIn: null } : st;
-    const key = UIState.renderPlatformBadge(row.querySelector('.platform-badge'), probeSt);
-    const btn = row.querySelector('.platform-open');
-    btn.hidden = key === PlatformState.LOGGED_IN;
-    btn.textContent = key === PlatformState.CLOSED ? '打开' : '去登录';
-  }
-}
-
-/** 问后台：这两个站现在各自什么状态。 */
-async function probeLoginAssistStates() {
-  if (!loginAssistOptions) return;
-  const fallback = (evidence) =>
-    applyLoginAssistStates(
-      LOGIN_ASSIST_UI_TARGETS.map((t) => ({
-        platformId: t.id,
-        opened: false,
-        loggedIn: null,
-        evidence,
-      })),
-    );
-  try {
-    const res = await chrome.runtime.sendMessage({ type: 'LOGIN_ASSIST_STATE' });
-    if (res && res.success && Array.isArray(res.result?.states)) {
-      applyLoginAssistStates(res.result.states);
-      return;
-    }
-    fallback(res?.error || '探测失败');
-  } catch (error) {
-    // 后台没起来：按「都不知道」处理，界面仍可用（按钮照样能打开站点）
-    fallback(error?.message || String(error));
-  }
-}
-
-/** 打开（或切到）某站的页面，让用户去登录。 */
-async function openLoginTab(platformId) {
-  const target = LOGIN_ASSIST_UI_TARGETS.find((t) => t.id === platformId);
-  const name = target?.name || platformId;
-  try {
-    const res = await chrome.runtime.sendMessage({ type: 'OPEN_LOGIN_TAB', platformId });
-    if (!res || !res.success) {
-      setLoginAssistStatus(`打开${name}失败：${res?.error || '未知原因'}`, 'error');
-      return;
-    }
-    setLoginAssistStatus(
-      res.reused
-        ? `已切到${name}页面，登录后回到这里会重新检测`
-        : `已打开${name}，登录后回到这里会重新检测`,
-    );
-    // 新标签页要先加载、再注入 content script，2.5 秒后重探一次。
-    window.setTimeout(() => {
-      probeLoginAssistStates();
-    }, 2500);
-  } catch (error) {
-    setLoginAssistStatus(`打开${name}失败：${error?.message || error}`, 'error');
-  }
-}
-
-/** 一行状态文案（role=status + aria-live，读屏也能听到）。 */
 function setLoginAssistStatus(text, kind) {
   if (!loginAssistStatus) return;
   loginAssistStatus.textContent = text;
   loginAssistStatus.className = kind ? `status-area ${kind}` : 'status-area';
 }
 
+/** 是否人已确认登录完成（只由 SOURCE_MARK_LOGIN_DONE 写）。 */
+function completionText(source) {
+  if (!source?.loginCompletedAt) return '登录未完成';
+  const d = new Date(source.loginCompletedAt);
+  const stamp = Number.isNaN(d.getTime()) ? source.loginCompletedAt : d.toLocaleString('zh-CN', { hour12: false });
+  return `登录已完成 · ${stamp}`;
+}
+
+function renderSourceList() {
+  if (!loginAssistOptions) return;
+  // 表头不能被清掉：它是「新增」按钮所在的位置
+  loginAssistOptions.textContent = '';
+  const head = document.createElement('div');
+  head.className = 'source-list-head';
+  head.dataset.testid = 'source-list-head';
+  const title = document.createElement('span');
+  title.textContent = '服务源';
+  head.append(title);
+  // 「新增」按钮本身放在 HTML 里（走查/测试靠 id 锚定），这里只搬回 DOM
+  if (sourceAddBtn) head.append(sourceAddBtn);
+  loginAssistOptions.append(head);
+
+  for (const source of managedSources) {
+    const row = document.createElement('div');
+    row.className = 'platform-row';
+    row.dataset.loginPlatform = source.id;
+    row.dataset.sourceId = source.id;
+
+    const name = document.createElement('span');
+    name.className = 'platform-name';
+    name.textContent = source.name || source.host;
+    row.append(name);
+
+    // 状态一：登录操作是否完成（人点「完成」才有）
+    const done = document.createElement('span');
+    done.className = 'source-state source-login';
+    done.dataset.testid = `source-login-${source.id}`;
+    done.textContent = completionText(source);
+    row.append(done);
+
+    // 状态二：缓存是否有效（站点判据，扩展只显示）。沿用 platform-badge
+    // 类名与 data-state，让 UIState / 走查的既有判据继续有效。
+    const badge = document.createElement('span');
+    badge.className = 'platform-badge';
+    badge.dataset.state = source.cache?.state || 'unknown';
+    badge.textContent = CACHE_TEXT[source.cache?.state] || CACHE_TEXT.unknown;
+    badge.title = source.cache?.evidence || '还没测试过';
+    row.append(badge);
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'platform-open';
+    openBtn.dataset.action = 'open';
+    openBtn.textContent = '打开';
+    row.append(openBtn);
+
+    const doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.className = 'source-complete';
+    doneBtn.dataset.action = 'done';
+    doneBtn.textContent = '完成';
+    doneBtn.title = '由你确认：这个站已经登录完成';
+    row.append(doneBtn);
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'source-edit';
+    editBtn.dataset.action = 'edit';
+    editBtn.setAttribute('aria-expanded', 'false');
+    editBtn.textContent = '编辑';
+    row.append(editBtn);
+
+    const editBody = document.createElement('div');
+    editBody.className = 'source-edit-body';
+    editBody.dataset.testid = `source-edit-${source.id}`;
+    editBody.hidden = true;
+    const reloginBtn = document.createElement('button');
+    reloginBtn.type = 'button';
+    reloginBtn.dataset.action = 'relogin';
+    reloginBtn.textContent = '重新登录';
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.dataset.action = 'delete';
+    deleteBtn.textContent = '删除';
+    editBody.append(reloginBtn, deleteBtn);
+    row.append(editBody);
+
+    loginAssistOptions.append(row);
+  }
+
+  if (!managedSources.length) {
+    const empty = document.createElement('p');
+    empty.className = 'action-hint';
+    empty.dataset.testid = 'source-list-empty';
+    empty.textContent = '清单是空的。点表头「新增」添加服务源。';
+    loginAssistOptions.append(empty);
+  }
+}
+
+async function refreshSources() {
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'SOURCE_LIST' });
+    if (!res?.success) throw new Error(res?.error || '读取源清单失败');
+    managedSources = res.result?.sources || [];
+    renderSourceList();
+    return managedSources;
+  } catch (error) {
+    setLoginAssistStatus(`读取源清单失败：${error?.message || error}`, 'error');
+    return [];
+  }
+}
+
+/** 问后台每个源「开着吗、缓存还有效吗」，结果落到表格。 */
+async function probeSources() {
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'SOURCE_STATE' });
+    if (!res?.success) throw new Error(res?.error || '探测失败');
+    for (const st of res.result?.states || []) {
+      loginStates.set(st.id, st);
+    }
+    await refreshSources();
+  } catch (error) {
+    setLoginAssistStatus(`探测失败：${error?.message || error}`, 'error');
+  }
+}
+
+async function sendSourceEvent(msg, successText) {
+  try {
+    const res = await chrome.runtime.sendMessage(msg);
+    if (!res?.success) throw new Error(res?.error || '操作失败');
+    if (successText) setLoginAssistStatus(successText);
+    await refreshSources();
+    return res;
+  } catch (error) {
+    setLoginAssistStatus(`操作失败：${error?.message || error}`, 'error');
+    return null;
+  }
+}
+
+/** 行内事件委托：一个入口管住所有按钮，新增源行不需要重新接线。 */
+loginAssistOptions?.addEventListener('click', async (event) => {
+  const btn = event.target.closest('button[data-action]');
+  if (!btn) return;
+  const row = btn.closest('.platform-row');
+  const id = row?.dataset.sourceId;
+  const action = btn.dataset.action;
+
+  if (action === 'edit') {
+    const body = row.querySelector('.source-edit-body');
+    if (!body) return;
+    body.hidden = !body.hidden;
+    btn.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+    return;
+  }
+  if (action === 'open') {
+    const src = managedSources.find((s) => s.id === id);
+    // 旧消息仍可用；新源用 SOURCE_RELOGIN 里的 open 逻辑统一处理
+    if (src && ['duck', 'gemini'].includes(id)) {
+      const res = await chrome.runtime.sendMessage({ type: 'OPEN_LOGIN_TAB', platformId: id });
+      if (res?.success) setLoginAssistStatus(`已打开${src.name}，登录后点这一行的「完成」`);
+      else setLoginAssistStatus(`打开失败：${res?.error || '未知原因'}`, 'error');
+    } else {
+      await sendSourceEvent({ type: 'SOURCE_RELOGIN', id }, '已打开登录页');
+    }
+    return;
+  }
+  if (action === 'done') {
+    await sendSourceEvent({ type: 'SOURCE_MARK_LOGIN_DONE', id }, '已记录：你确认这一站登录完成');
+    return;
+  }
+  if (action === 'delete') {
+    await sendSourceEvent({ type: 'SOURCE_DELETE', id }, '已从清单移除（档案保留，之后可再加回）');
+    return;
+  }
+  if (action === 'relogin') {
+    await sendSourceEvent({ type: 'SOURCE_RELOGIN', id }, '已失效当前缓存并打开登录页，请重新登录');
+    return;
+  }
+});
+
+/** 表头「新增」→ 出现 URL 填写栏（不提交任何东西）。 */
+sourceAddBtn?.addEventListener('click', () => {
+  if (!sourceForm) return;
+  sourceForm.hidden = !sourceForm.hidden;
+  sourceAddBtn.setAttribute('aria-expanded', sourceForm.hidden ? 'false' : 'true');
+  if (!sourceForm.hidden) {
+    sourceUrlInput?.focus();
+    setLoginAssistStatus('填 URL 后可以点「测试」看通路；测试不会保存。');
+  }
+});
+
+/** 「测试」只测通路、返回原始信号 —— 判据在真机实测后再定，不写死。 */
+sourceTestBtn?.addEventListener('click', async () => {
+  const url = sourceUrlInput?.value?.trim();
+  if (!url) {
+    setLoginAssistStatus('先填 URL 再测试', 'error');
+    return;
+  }
+  sourceTestBtn.disabled = true;
+  setLoginAssistStatus('测试中…（会打开标签页采样，2.5 秒后自动关闭）');
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'SOURCE_TEST', url });
+    if (!res?.success) throw new Error(res?.error || '测试失败');
+    pendingTest = res.result;
+    const sig = res.result?.signals || {};
+    const lines = [
+      `测试完成（${res.result.via === 'content-script' ? '站点判据' : '动态注入'}）`,
+      `URL：${sig.url || res.result.url}`,
+      `标题：${sig.title || '（无）'}`,
+      `正文长度：${sig.bodyLen ?? '—'}`,
+      `登录提示：${(sig.loginHits || []).join('、') || '无'}`,
+      `退出入口：${(sig.logoutHits || []).join('、') || '无'}`,
+      `输入框：${sig.hasComposer ? '有' : '无'}`,
+      `判据：${res.result.verdict}`,
+      `能否判登录态：${res.result.canJudgeLogin ? '能' : '不能（需人工确认）'}`,
+      `说明：${res.result.note || ''}`,
+    ];
+    if (sourceTestResult) sourceTestResult.textContent = lines.join('\n');
+    setLoginAssistStatus('测试完成：只采集了证据，未保存。确认后再点「保存」。');
+  } catch (error) {
+    pendingTest = null;
+    if (sourceTestResult) sourceTestResult.textContent = `测试失败：${error?.message || error}`;
+    setLoginAssistStatus(`测试失败：${error?.message || error}`, 'error');
+  } finally {
+    sourceTestBtn.disabled = false;
+  }
+});
+
+/** 「保存」才写注册表 → 源出现在列表。测试不是保存的前置硬门槛（用户裁定）。 */
+sourceSaveBtn?.addEventListener('click', async () => {
+  const url = sourceUrlInput?.value?.trim();
+  if (!url) {
+    setLoginAssistStatus('先填 URL 再保存', 'error');
+    return;
+  }
+  const res = await sendSourceEvent(
+    { type: 'SOURCE_SAVE', url, testReport: pendingTest },
+    pendingTest ? '已保存（含刚才的测试报告），源已出现在列表' : '已保存，源已出现在列表（未测试）',
+  );
+  if (res) {
+    sourceForm.hidden = true;
+    sourceAddBtn?.setAttribute('aria-expanded', 'false');
+    sourceUrlInput.value = '';
+    sourceTestResult.textContent = '';
+    pendingTest = null;
+  }
+});
+
 /**
- * AX：登录辅助状态的只读快照。
+ * AX：源管理器的只读快照。
  *
- * 与 `__ppState` 同一套做法（`defineProperty` 钉死，普通赋值在真 Chrome 里
- * 会被任何脚本换掉）。用途是让「真人在 UI 里登录」这件事有**机器可读的结论**，
- * 不靠截图或中文文案反推。
+ * 保留 `__ppLoginState` 这个名字：真机探针靠它做「真人在 UI 里登录」的
+ * 机器可读结论（见 N260/N264）。现在它同时带出显式确认与缓存两维状态。
  */
 Object.defineProperty(window, '__ppLoginState', {
-  value: () => UIState.snapshot(loginStates, document),
+  value: () => ({
+    ...UIState.snapshot(loginStates, document),
+    sources: managedSources.map((s) => ({
+      id: s.id,
+      name: s.name,
+      host: s.host,
+      loginCompletedAt: s.loginCompletedAt,
+      cacheState: s.cache?.state || 'unknown',
+      cacheEvidence: s.cache?.evidence || '',
+    })),
+  }),
   enumerable: true,
   writable: false,
   configurable: false,
@@ -697,10 +874,10 @@ updateMultiPlatformButtonState();
 // 结果回来之前每行显示「检测中」，不勾任何一项 —— 不知道能不能用就先别参与发送。
 probeMultiPlatformStates();
 
-// 登录辅助：渲染两行 + 立刻问一次登录态（duck / gemini 不在共创白名单里，
-// 之前 popup 没有任何入口能打开它们，见 tests/login-assist.test.mjs）。
-renderLoginAssistOptions();
-probeLoginAssistStates();
+// 服务源管理器：从后台注册表读清单（可增删），并问一次缓存状态。
+// 不再在 popup 里持有第二份可变清单 —— 见 source-registry.js 的三层设计。
+refreshSources();
+probeSources();
 
 /**
  * 取用户当前所在的标签页 id

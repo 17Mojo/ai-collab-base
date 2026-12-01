@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30T18:45:00",
+  "updated_at": "2026-12-01T06:55:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5270,6 +5270,28 @@
       "verification": "`tests/real-machine/login-assist-probe.mjs` 真机 7/7 PASS（证据 `collaboration/results/real-machine-runs/evidence/LOGIN-ASSIST-CHAIN.json`）：\n\n| # | 断言 | 实测 |\n|---|---|---|\n| ① | `__ppLoginState` 是函数，调用后两站 closed | `typeof=function · duck:closed,gemini:closed` |\n| ② | 面板默认收起，徽标=未打开、按钮=打开 | `hidden=true` |\n| ③ | 折叠钮可展开、按钮可见可点 | `hidden=false · 可见=true` |\n| ④ | 点「打开」后文案=已打开 **且 duck.ai 标签页真实存在** | 「已打开Duck.ai，登录后回到这里会重新检测」· tab id 1511674927 |\n| ⑤ | 2.8s 后自动重探 ⇒ duck 走到「状态未知」（探测不了≠未登录） | `unknown/状态未知 · 按钮=去登录` |\n| ⑥ | 再点复用同一标签页（不叠开） | 「已切到Duck.ai页面…」· 标签页数=1 |\n| ⑦ | 快照内容随点击变化 | `before ≠ after` |\n\n变异：把 `fn()` 改回 `fn` ⇒ ①⑤⑦ 三条红（4/7 PASS），`snap` 打印为 `undefined`；恢复 ⇒ 7/7。第 ⑦ 条就是钉死「调用 vs 引用」的回归针。\n\n撤字段后重跑 `--page=popup`：`新增 0 · 消失 0 · 变差 0 · 变好 0`，`[gate] PASS`（159 条证据行，与撤之前逐条一致 —— 因为那个字段本来就没进过任何一条）。",
       "note": "上一轮我对「打开」这一环有过一个错误怀疑：走查记录里多平台的四条「打开」都带「新开 1 个标签页」，而登录辅助的两条没有，我当时倾向「后台可能没真建标签页」。探针 ④ 推翻了它 —— 标签页是真的（status 文案也证明 `res.success=true`），走查没记到只是 `context.pages()` 在 150ms 采样窗口内的时间差。**「没有证据」和「证据是反的」是两件事**：前者只能靠把采样做深（本探针直接问 `chrome.tabs.query`），不能靠推理补。\n\n**「采样窗口必须覆盖被测状态的转换时延」**：这条缺陷的第二版就是栽在这里 —— 判据看起来「读了正确的东西」，但那一刻的值必然还没变。凡是「点了之后过一会儿才变」的状态，用同一个 150ms 快照去测，永远只能测到「没变」。",
       "updated_at": "2026-11-30"
+    },
+    {
+      "id": "N265",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-12-01",
+      "closed_at": "2026-12-01",
+      "title": "真机探针用固定持久化 profile，跑的是缓存里的旧扩展：新写的降级逻辑在 dist 里，真机却仍报旧错",
+      "reader": "任何改了 unpacked 扩展代码、然后靠持久化 Chrome profile 上的真机探针验收的人；以及任何看到「代码明明写了但真机不生效」就准备继续加兜底的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/source-test-probe.mjs —— BUILD_STAMP 取自 dist/service-worker.js 的 mtimeMs，PROFILE 按构建 stamp 命名",
+        "chrome-extension/src/background/source-manager.js —— SOURCE_TEST 的 stage: open-tab / probe-tab 回执；describeTestResult() 三条判据",
+        "chrome-extension/tests/source-manager.test.mjs —— 新增 3 条：判据分路径 / stage 回执 / 探针 profile 绑定构建"
+      ],
+      "detail": "用户裁定 5 要求「测试判据从事件交互测试中找方向」。实测 `SOURCE_TEST` 对 `https://example.com/` 一直返回 `Cannot access contents of the page. Extension manifest must request permission…`。我先加了 `tabs.query` / `scripting.executeScript` 的 try-catch 降级，单元测试 14/14 绿、`dist/service-worker.js` 里也确实有降级代码，但真机**仍然**返回同一个旧错误。\n\n进一步在 `SOURCE_TEST` 里加 `stage: \"open-tab\"` / `\"probe-tab\"` 回执，真机回执里**没有 stage 字段** —— 说明回执根本不来自磁盘上的新事件层。把 profile 从固定路径换成全新目录后，同一份 `dist` 立刻返回 `via=tab-level`、`domProbeBlocked:true`、完整判据，三条 URL 全部通过。结论：Chrome 对持久化 profile 里的 unpacked 扩展用了缓存的旧 service worker；我一直在用旧代码验新改动。
+
+**同一根因第二次咬人**：全量走查也有固定 profile `/tmp/ai-collab-interaction-profile`。新增源列表后 `popup/登录辅助展开` 与 `popup/服务源编辑展开` 两态连判「状态未达成」；调试发现 popup.js 是新的（发 `SOURCE_LIST`），而 SW 是旧的，回 `Unknown message type` ⇒ `managedSources` 永远空 ⇒ 一行 `.platform-row` 都不渲染。走查每轮 `reseed` storage、不需要保留登录态，改为 pid 全新 profile（与 `walkthrough-pack-chain.mjs` 一致）后消除。\n\n顺带纠正一次自己的误判：证据时间戳 `2026-11-30T22:48Z` 与文件 mtime `2026-12-01 06:45`（本地 CST）只差几分钟，是 UTC/本地时区差，不是「旧证据」。当时差点按「证据过期」重跑一遍了事，那样会把真问题盖掉。",
+      "impact": "如果不修探针，改动会「测试绿、真机红」地来回拉扯：下次遇到同类现象，最自然的反应是继续加兜底/加权限，而真正的问题是运行中的根本不是新代码。这类假阴性比真失败更贵，因为它会污染归因。",
+      "fix": "① 探针 profile 路径绑定构建产物 mtime：`/tmp/ai-collab-source-test-${BUILD_STAMP}`，每次 build 自动换 profile；保留 `SOURCE_TEST_PROFILE` 环境变量用于刻意复用。全量走查改用 pid 全新 profile（`/tmp/ai-collab-interaction-${process.pid}`，可用 `PROFILE` 覆盖），两条路径都加了结构断言。\n② `SOURCE_TEST` 失败回执带 `stage`（parse-url / open-tab / probe-tab），以后「没 stage」本身就是「跑错版本」的信号。\n③ 按实测固化三条判据：`site-verdict`（站点自身布尔判据，可判登录态）/ `dom-signals`（动态注入的保守 DOM 提示）/ `opened-only`（无 host 权限，只证明标签页开得出来，**不能**判登录态，由人点「完成」确认）；信号不足落 `inconclusive`，绝不猜。",
+      "verification": "47/47 单测通过（source-manager 18 + source-registry 18 + outbound-blocklist 11）；`npm run test:all` 退出码 0（1634 pass / 0 fail / 0 skip），全量四页走查 23 态 443 条、新增 40 / 消失 0 / 变差 0、gate PASS、印章 FRESH。真机 `source-test-probe.mjs` 三条全绿并落证 `collaboration/results/real-machine-runs/evidence/SOURCE-TEST-CALIBRATION.json`：duck.ai `site-verdict / canJudgeLogin=true`；gemini 当时页面尚未渲染出判据 ⇒ `inconclusive / false`（如实记录，不硬判）；example.com `opened-only / false`，`blockReason` 保留原始权限错误文本；`no-auto-save` 断言通过。",
+      "note": "通用规则：**改了 unpacked 扩展代码后，真机验收必须确认跑的是新代码**。最低成本的确认法是在新代码里放一个可观测字段（本例是 `stage`）——回执里没有它，就别再调业务逻辑，先查版本。持久化 profile 的价值是保留登录态，代价是会缓存扩展代码；两者要分开管理，不能为了保留 cookie 就复用同一份代码缓存。",
+      "updated_at": "2026-12-01"
     }
   ]
 }

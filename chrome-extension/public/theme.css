@@ -537,3 +537,29 @@ select:focus {
 [hidden] {
   display: none !important;
 }
+
+/* ── 服务源管理器（2026-12-01）─────────────────────────────────────── */
+#login-assist-options .source-list-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 4px; font-weight: 600;
+}
+.source-add { margin: 8px 0 4px; }
+#source-form {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border: 1px solid var(--border, #445); border-radius: 8px;
+}
+#source-form[hidden], .source-edit-body[hidden] { display: none; }
+#source-form label { font-size: 12px; opacity: 0.85; }
+#source-url { width: 100%; box-sizing: border-box; }
+.source-form-actions { display: flex; gap: 8px; }
+.source-test-result {
+  white-space: pre-wrap; word-break: break-all; font-size: 11px;
+  max-height: 160px; overflow-y: auto; margin: 0;
+}
+#login-assist-options .platform-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 0; border-top: 1px solid var(--border, #334);
+}
+#login-assist-options .platform-name { min-width: 76px; }
+.source-state { font-size: 11px; opacity: 0.85; flex: 1 1 100%; }
+.source-edit-body { flex: 1 1 100%; display: flex; gap: 8px; padding: 4px 0 0 8px; }

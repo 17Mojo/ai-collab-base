@@ -521,7 +521,20 @@
       </h2>
       <div id="login-assist-body" data-testid="login-assist-body" hidden>
         <div id="login-assist-options" class="studio-options" data-testid="login-assist-options"></div>
-        <p class="action-hint" id="login-assist-hint" data-testid="login-assist-hint">这两个站点只用于<b>登录和人工验证</b>，不参与多平台共创。点「打开」后在那个页面登录，回到这里会自动重新检测。</p>
+        <!-- 表头的「新增」按钮：点击后出现 URL 填写栏（只展开表单，不保存） -->
+        <button type="button" id="source-add-btn" data-testid="source-add-btn"
+                class="source-add" aria-expanded="false" aria-controls="source-form">新增服务源</button>
+        <!-- 新增表单：测试只测通路不保存；保存才写入清单 -->
+        <div id="source-form" data-testid="source-form" hidden>
+          <label for="source-url">服务源 URL</label>
+          <input type="url" id="source-url" data-testid="source-url" placeholder="https://example.com/" autocomplete="off" />
+          <div class="source-form-actions">
+            <button type="button" id="source-test-btn" data-testid="source-test-btn">测试</button>
+            <button type="button" id="source-save-btn" data-testid="source-save-btn">保存</button>
+          </div>
+          <pre id="source-test-result" data-testid="source-test-result" class="source-test-result" aria-live="polite"></pre>
+        </div>
+        <p class="action-hint" id="login-assist-hint" data-testid="login-assist-hint">这里管理<b>登录和人工验证</b>用的服务源，不参与多平台共创。两行状态分别是「登录操作是否完成」（由你点「完成」）与「缓存是否有效」（站点判据）；「编辑」里可删除或重新登录。</p>
         <div id="login-assist-status" class="status-area" data-testid="login-assist-status" role="status" aria-live="polite"></div>
       </div>
     </section>

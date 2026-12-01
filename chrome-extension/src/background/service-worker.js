@@ -31,6 +31,9 @@ import { MULTI_PLATFORM_TARGETS } from "./multi-platform-targets.js";
 // 「打开去登录 + 只读探测登录态」的入口。**刻意不走** MultiPlatformExecutor ——
 // 那条路的 openPlatformTab 会对着白名单抛 "Unknown or frozen platform"。
 import { LOGIN_ASSIST_TARGETS, findLoginTarget, pickTab, probeLoginOn } from "./login-assist.js";
+// 服务源管理器（2026-12-01）：把「登录辅助」从硬编码两站升级成可增删的源清单。
+// 旧 LOGIN_ASSIST_* 分支刻意保留 —— 走查 / 探针 / 已落台账都依赖它们。
+import { handleSourceEvent } from "./source-manager.js";
 // 执行历史（2026-11-24）：popup 的 `lastOutputs` 只有一份，第二次执行就覆盖
 // 第一次 ⇒ 想留住三次执行的产出只能每次手动导出。记账点必须在后台：
 // popup 一关就没了，而 EXECUTE_PACK 是「执行」的唯一入口。
@@ -925,6 +928,29 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ success: true, tabId: tab.id, reused: false });
         } catch (error) {
           sendResponse({ success: false, error: error.message });
+        }
+      })();
+      return true;
+    }
+
+    // ── 服务源管理器（2026-12-01）──────────────────────────────────
+    // 每个按钮对应一个显式事件：UI 不再从登录态猜用户是想删除还是加入。
+    // 与上面的 LOGIN_ASSIST_* 并存：那两条是旧入口的证据链，不能随手拆掉。
+    case "SOURCE_LIST":
+    case "SOURCE_MARK_LOGIN_DONE":
+    case "SOURCE_DELETE":
+    case "SOURCE_RELOGIN":
+    case "SOURCE_TEST":
+    case "SOURCE_SAVE":
+    case "SOURCE_STATE": {
+      (async () => {
+        try {
+          const res = await handleSourceEvent(message);
+          if (res) sendResponse(res);
+          else sendResponse({ success: false, error: `Unknown message type: ${message.type}` });
+        } catch (error) {
+          console.warn("[source-manager] 事件失败：", message?.type, error?.stack || error);
+          sendResponse({ success: false, error: error?.message || String(error) });
         }
       })();
       return true;

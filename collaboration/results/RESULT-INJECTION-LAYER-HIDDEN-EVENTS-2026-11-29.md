@@ -984,3 +984,107 @@ loginState: (() => {
 
 仍未走通的只剩最后一格：**「已登录」这一态**。它需要一个真人真的登进去 —— 本机没有账号，
 也不该由脚本去登。这是 N231/N232 剩下的那部分，不是 UI 链路的问题。
+
+---
+
+## §17 服务源管理器：把「猜人意图」改成显式事件（2026-12-01）
+
+用户看完登录辅助面板后指出一个方向性错误：**人操作的时候，UI 凭什么判断他是想删 Gemini 还是想加一个源？
+这种事不用猜。** 于是登录辅助被重构成「服务源管理器」，按六条裁定落地：
+
+| # | 裁定 | 落地方式 |
+|---|---|---|
+| 1 | 「登录操作是否完成」由人点「完成」确认 | `SOURCE_MARK_LOGIN_DONE` 只写 `loginCompletedAt` |
+| 2 | 「登录信息缓存」= 站点 cookie/session 有效性，扩展只显示 | `cache.state` 三态 `valid/invalid/unknown` + 证据 |
+| 3 | 删除只移清单；再次新增可承接缓存 | 档案 `entries` 永久保留，删除只打 `removedAt`；`addSource()` 按 host 命中即 `restored:true` |
+| 4 | 「重新登录」先强制失效当前会话 | `invalidateCache()` 只失效扩展侧判定，不删站点 cookie；同时打开源页 |
+| 5 | 任意 URL 可新增，「测试」判据从事件交互实测得出 | `SOURCE_TEST` + `source-test-probe.mjs`，判据见下文 |
+| 6 | 内置源能删，清单可空，删过的能加回来 | `list` 可空；`allKnownHosts()` 含已删除档案，防出网闸绕过 |
+
+### 17.1 三层数据模型
+
+- **清单 `list`**：当前可见的源，可空，删除只从这里移除；
+- **档案 `entries`**：所有曾用过的源（含已删除），承载缓存与完成时间，重新新增时按 host 承接；
+- **运行时状态**：本次探测的即时结论，不落盘。
+
+两个状态刻意分开：`loginCompletedAt` 是**人的声明**，`cache.state` 是**站点的可见事实**。
+扩展永不把其中一个推导成另一个 —— 这正是用户说的「不用猜想」。
+
+### 17.2 七个显式事件
+
+`SOURCE_LIST` / `SOURCE_MARK_LOGIN_DONE` / `SOURCE_DELETE` / `SOURCE_RELOGIN` /
+`SOURCE_TEST` / `SOURCE_SAVE` / `SOURCE_STATE`，每个按钮发一条，后台不再从状态反推意图。
+旧的 `LOGIN_ASSIST_STATE` / `OPEN_LOGIN_TAB` 保留，避免破坏 N260~N264 的证据链。
+
+### 17.3 「测试」判据是实测出来的，不是写死的
+
+`SOURCE_TEST` 对三条 URL 真发消息、采原始信号，证据落在
+`collaboration/results/real-machine-runs/evidence/SOURCE-TEST-CALIBRATION.json`。
+三条路径能力不同，产物里明写：
+
+| 路径 | 来源 | verdict | 能否判登录态 |
+|---|---|---|---|
+| `content-script` | 站点自己的 `PROBE_LOGIN` 布尔判据 | `site-verdict` | 能 |
+| `injected` | 动态注入 DOM 采集器 | `dom-signals` | 仅在有明确登录/退出提示或输入框时给保守提示 |
+| `tab-level` | 没有 host 权限，DOM 注入被拒 | `opened-only` | **不能** —— 只证明标签页开得出来，由人点「完成」确认 |
+
+信号不足一律 `inconclusive`，`canJudgeLogin:false`。没有 `host_permissions` 的任意 URL
+只能走第三条路：这是 Chrome 的硬边界，有 `scripting` 权限也绕不过。
+**不放宽到 `<all_urls>`** —— 那会给整个扩展引入无关站点的读权限，与项目既有出网闸治理冲突。
+
+### 17.4 N265：真机跑的是缓存里的旧扩展
+
+这一段值得单独记。降级逻辑写完、单测绿、`dist/service-worker.js` 里也确实有代码，
+但真机对 `example.com` 一直返回同一个旧错误。于是我在事件层加了 `stage` 回执：
+
+```js
+return { success: false, stage: "open-tab", error: error?.message || String(error) };
+```
+
+真机回执里**没有 `stage`** —— 说明回执根本不来自磁盘上的新代码。
+把 profile 从固定路径换成全新目录后，同一份 `dist` 立刻全部通过。
+Chrome 对持久化 profile 里的 unpacked 扩展缓存了旧 service worker。
+
+修法：探针 profile 路径绑定 `dist/service-worker.js` 的 mtime
+（`/tmp/ai-collab-source-test-${BUILD_STAMP}`），每次 build 自动换 profile；
+保留 `SOURCE_TEST_PROFILE` 用于刻意复用。另加单测钉住「不许再用固定 profile」。
+
+**同一根因接着咬了全量走查。** 走查用的是固定 `/tmp/ai-collab-interaction-profile`，
+新增源列表后两个面板态连判「状态未达成」。调试发现 popup.js 是新的（会发 `SOURCE_LIST`），
+SW 却是旧的，回 `Unknown message type` ⇒ `managedSources` 永远空 ⇒ 一行 `.platform-row` 都不渲染。
+走查每轮 `reseed` storage、并不需要保留登录态，于是改成 pid 全新 profile
+（`/tmp/ai-collab-interaction-${process.pid}`，可用 `PROFILE` 覆盖），
+与 `walkthrough-pack-chain.mjs` 的策略一致。两条 profile 路径都有结构断言守着。
+
+另一个自我纠错：中途我一度以为证据是旧的，因为时间戳写 `2026-11-30T22:48Z`、
+文件 mtime 写 `2026-12-01 06:45`。那只是 UTC/本地 CST 的时区差，证据是新的。
+差点按「证据过期」重跑了事 —— 那样会把真问题盖掉。
+
+⇒ 通用判据：**改了 unpacked 扩展代码后，先用可观测字段确认真机跑的是新代码，
+再调业务逻辑。** 持久化 profile 保留的是登录态，不是代码版本；两者必须分开管理。
+
+### 17.5 验证
+
+- `source-registry.test.mjs` 18 条 + `source-manager.test.mjs` 18 条 +
+  `outbound-blocklist.test.mjs` 11 条 = **47/47 PASS**；最终 `npm run test:all` 退出码 0
+  （**1634 pass / 0 fail / 0 skip**）；`make check-gaps` 11 passed；
+- 全量四页走查 23 态 / 443 条：`新增 40 · 消失 0 · 变差 0 · 变好 0`，
+  `ok=433 / warn=22 / blind=0 / gap=0`，`[gate] PASS`；
+  40 条新增全 ok（源列表行、完成 / 编辑 / 删除 / 重新登录、新增表单 URL / 测试 / 保存，
+  以及两个新状态里的全部控件），已由 `AI-Collab Auditor` 带理由收编进 baseline；
+  交互印章 `FRESH`（摘要 `1210ca12c3655aae`），首轮门禁里的 blind 与「状态未达成」均已归零；
+- 真机探针三条 URL 全绿：`duck.ai site-verdict / true`；`gemini` 当时页面未渲染出判据 ⇒
+  如实落 `inconclusive / false`；`example.com opened-only / false`，`blockReason` 保留原始权限错误；
+  `no-auto-save` 断言通过；
+- 判据的边界已写进 UI：测试结果显示「能否判登录态」和说明文案，不会把「只开得了标签页」误读成「已登录」；
+- **出网闸联动**：走查启动时用 `unblockedHosts(allKnownHosts(createRegistry()))` 自检，
+  服务源清单里的 host（含已删除档案）若没进 `BLOCKED_HOSTS` 就拒绝启动；
+  清单仍只此一份，不自动生成（理由见 `outbound-blocklist.mjs` 头注）；
+- **N262 同类盲区预防**：新增两个走查状态 `popup/服务源编辑展开`（点击「编辑」后才可见的
+  「删除 / 重新登录」）与 `popup/新增源表单`（`#source-form` 里的 URL / 测试 / 保存）。
+  `reach` 只展开、不点测试/保存，避免走查污染注册表或真开外站；
+- **首轮走查实测暴露的两个判据问题**（不是 UI 缺陷，但会让新控件「测了等于没测」）：
+  ① 源行由 `SOURCE_LIST` 异步渲染，固定 1.4s 采样撞上后台冷启动 ⇒ 两态判「状态未达成」；
+     改成 `waitFor({state:"attached"})` 等目标出现。
+  ② `input[type=url]` 不在走查的 `fill` 白名单里，被当成 `click` ⇒ `#source-url` 判 `blind`；
+     把 `url` 加进 fill 通道。两处都加了结构断言，避免下次再加新输入类型时重演。

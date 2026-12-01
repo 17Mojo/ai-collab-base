@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30T09:30:33.575Z",
+ "at": "2026-12-01T00:10:36.994Z",
  "pageArg": null,
  "items": [
   {
@@ -504,7 +504,7 @@
   },
   {
    "state": "popup/登录辅助展开",
-   "el": "打开",
+   "el": "source-add-btn",
    "verdict": "ok"
   },
   {
@@ -514,6 +514,206 @@
   },
   {
    "state": "popup/登录辅助展开",
+   "el": "完成",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/登录辅助展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "login-assist-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "source-add-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "重新登录",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "删除",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/服务源编辑展开",
+   "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "openSettingsBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "refreshBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "openPackEditorBtn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "AI协作系统介绍文案生成器 · 已选生成AI协作系统的介绍文案，支持多种风格和平台",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "multi-platform-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "studio-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "login-assist-toggle",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "source-add-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "source-url",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "source-test-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
+   "el": "source-save-btn",
+   "verdict": "ok"
+  },
+  {
+   "state": "popup/新增源表单",
    "el": "AI协作系统介绍文案生成器 生成AI协作系统的介绍文案，支持多种风格和平台",
    "verdict": "ok"
   },
@@ -2019,10 +2219,10 @@
   }
  ],
  "meta": {
-  "at": "2026-11-30T09:30:33.575Z",
+  "at": "2026-12-01T00:10:36.994Z",
   "by": "AI-Collab Auditor",
-  "reason": "全量四页复查并收编登录辅助（N260/N262）：popup 新增「登录辅助」可折叠面板（duck.ai / gemini 的打开入口 + 登录态徽标，只服务登录与人工验证，不进共创白名单），并新增 popup/登录辅助展开 一态覆盖原来默认收起时 0 覆盖的 4 行控件。popup 上轮单独收编即 18 条新增全 ok；本轮全量四页复查 settings / packEditor / styleEditor 无结构变化。变差 0、消失 0、新增非 ok 0。",
-  "git_head": "c87abdf",
+  "reason": "服务源管理器改造：登录辅助面板换成源列表，新增完成/编辑/删除/重新登录/新增表单控件；新增两态覆盖默认隐藏的编辑区与新增表单；40 条新增全 ok，变差 0、消失 0、blind 0、gap 0，仅同步预期结构变化",
+  "git_head": "ff208de",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -2136,6 +2336,45 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-12-01T00:10:36.994Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "ff208de",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/新增源表单",
+     "popup/有产出",
+     "popup/服务源编辑展开",
+     "popup/登录辅助展开",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "服务源管理器改造：登录辅助面板换成源列表，新增完成/编辑/删除/重新登录/新增表单控件；新增两态覆盖默认隐藏的编辑区与新增表单；40 条新增全 ok，变差 0、消失 0、blind 0、gap 0，仅同步预期结构变化",
+    "diff": {
+     "added": 40,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 22
+   },
    {
     "at": "2026-11-30T09:30:33.575Z",
     "by": "AI-Collab Auditor",

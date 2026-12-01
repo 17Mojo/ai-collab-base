@@ -62,7 +62,8 @@ import { launchGuardedContext } from "./profile-lock.mjs";
 import { assertCandidatesAllowed } from "./platform-freeze.mjs";
 import { stubStyleApiOn } from "./style-api-stub.mjs";
 import { EXPECTED_RESOURCE_FAILURES, expectedFailure } from "./expected-console-failures.mjs";
-import { buildBlockedRe, matchBlocked } from "./outbound-blocklist.mjs";
+import { buildBlockedRe, matchBlocked, unblockedHosts } from "./outbound-blocklist.mjs";
+import { allKnownHosts, createRegistry } from "../../src/background/source-registry.js";
 import { describeBaselineMeta, diffBaseline, gateViolations, planBaselineUpdate } from "./interaction-baseline.mjs";
 import { computeSourceDigest } from "./interaction-stamp.mjs";
 import { execFileSync } from "node:child_process";
@@ -104,7 +105,14 @@ const EXT = new URL("../../dist/", import.meta.url).pathname;
 // profile 与它的锁目录要先存在：profile-lock 在「启动之前」就建 `${profile}/.ai-collab-profile-lock`，
 // 而 profile 目录本身是 Playwright 启动时才创建 ⇒ 不预建会报
 // `创建锁目录失败：No such file or directory`（实测 2026-11-25）。
-const PROFILE = "/tmp/ai-collab-interaction-profile";
+/*
+ * ★ N265（2026-12-01）：固定 profile 会缓存旧版 unpacked 扩展的 service worker。
+ * 真机实测：popup.js 是新的（会发 SOURCE_LIST），SW 却是旧的 ⇒
+ * `SOURCE_LIST` 返回 "Unknown message type" ⇒ 源列表永远空、状态永远未达成。
+ * 走查不需要保留登录态（storage 每轮 reseed），所以用 pid 建全新 profile；
+ * 与 walkthrough-pack-chain.mjs 同一策略。
+ */
+const PROFILE = process.env.PROFILE || `/tmp/ai-collab-interaction-${process.pid}`;
 mkdirSync(`${PROFILE}/.ai-collab-profile-lock`, { recursive: true });
 
 assertCandidatesAllowed([]);
@@ -224,6 +232,15 @@ const outboundAttempts = [];
 // 反面教材：写成 context.route("**/*") 时，扩展页每个资源都要过一次 JS 拦截，
 // 实测把单元素耗时从 ~1s 拖到 ~30s（2026-11-25）。
 const BLOCKED_RE = buildBlockedRe();
+// N265 联动：服务源清单（含已删除档案）里若出现没进拦网清单的 host，
+// 这个源恢复后就能在走查里真出网且不留 outboundAttempts —— 直接拒绝启动。
+const unblockedSources = unblockedHosts(allKnownHosts(createRegistry()));
+if (unblockedSources.length) {
+  throw new Error(
+    `[outbound-blocklist] 服务源 host 没被拦网覆盖：${unblockedSources.join("、")}；` +
+      "请在 tests/real-machine/outbound-blocklist.mjs 的 BLOCKED_HOSTS 补一行（不要自动生成）",
+  );
+}
 await context.route(BLOCKED_RE, async (route) => {
   const u = route.request().url();
   let host = "";
@@ -1079,7 +1096,49 @@ const STATES = {
       expect: "#login-assist-options .platform-row",
       reach: async (p) => {
         await p.locator("#login-assist-toggle").click({ timeout: 2500 }).catch(() => {});
-        await p.waitForTimeout(400);
+        // 源行由 SOURCE_LIST 异步渲染；固定 sleep 会在后台冷启动时先于回执采样
+        // （真机 2026-12-01：1.4s 采样时 0 行，2.3s 时 2 行）。等目标出现。
+        await p
+          .locator("#login-assist-options .platform-row")
+          .first()
+          .waitFor({ state: "attached", timeout: 4000 })
+          .catch(() => {});
+        await p.waitForTimeout(200);
+      },
+    },
+    {
+      /*
+       * N262 同类：服务源的编辑区默认 hidden，「删除 / 重新登录」只在点「编辑」
+       * 之后才进 DOM 可见集合。若只靠上面的展开态，这两个按钮又是一条都没测过。
+       * expect 挂在 [data-testid^="source-edit-"] 上 —— 编辑区不渲染就先红。
+       */
+      name: "popup/服务源编辑展开",
+      expect: '[data-testid^="source-edit-"] button',
+      reach: async (p) => {
+        await p.locator("#login-assist-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p
+          .locator("#login-assist-options .platform-row")
+          .first()
+          .waitFor({ state: "attached", timeout: 4000 })
+          .catch(() => {});
+        await p.locator("#login-assist-options .source-edit").first().click({ timeout: 2500 }).catch(() => {});
+        await p.locator('[data-testid^="source-edit-"] button').first().waitFor({ state: "visible", timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(200);
+      },
+    },
+    {
+      /*
+       * 新增源表单同样默认 hidden。这里只展开、只填 URL —— 不点「测试」（会开
+       * 标签页）、也不点「保存」（会写注册表），所以走查不会污染后续状态。
+       */
+      name: "popup/新增源表单",
+      expect: "#source-form #source-url",
+      reach: async (p) => {
+        await p.locator("#login-assist-toggle").click({ timeout: 2500 }).catch(() => {});
+        await p.locator("#source-add-btn").waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
+        await p.locator("#source-add-btn").click({ timeout: 2500 }).catch(() => {});
+        await p.locator("#source-url").waitFor({ state: "visible", timeout: 2500 }).catch(() => {});
+        await p.waitForTimeout(200);
       },
     },
     {
@@ -1306,8 +1365,8 @@ async function actOn(page, el) {
           ? "select"
           : el.tag === "textarea"
             ? "fill"
-            : el.tag === "input" && (el.type === "" || el.type === "text" || el.type === "number" || el.type === "search")
-              ? "fill"
+              : el.tag === "input" && (el.type === "" || el.type === "text" || el.type === "number" || el.type === "search" || el.type === "url")
+                ? "fill"
               : el.tag === "input" && el.type === "file"
                 ? "file"
                 : "click";
