@@ -130,7 +130,7 @@ export const CONTENT_GROWTH_PLATFORM_IDS = Object.freeze([
  * 站点恢复后补了真机回复取证，就把 id 从这里删掉、同时把 adapter 的
  * `replyPathVerified` 置 true；一致性测试会挡住只改一边的情况。
  */
-export const REPLY_PATH_UNVERIFIED_PLATFORM_IDS = Object.freeze(["duck.ai"]);
+export const REPLY_PATH_UNVERIFIED_PLATFORM_IDS = Object.freeze([]);
 
 /**
  * @param {string} platformId - content-script 的 currentPlatformId（hostname）

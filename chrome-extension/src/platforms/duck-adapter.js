@@ -11,11 +11,12 @@
  *   - 停止按钮是 button[aria-label="Stop generating"]；
  *   - 用户消息容器是 [data-testid="user-message"]。
  *
- * ⚠️ 回复容器**未取证**：两次真实提交都返回站点错误
- *   "Duck.ai is temporarily unavailable"（匿名码 84f2），AI 回复没有落地，
- *   因此 messageList / messageContent 里的回复侧选择器是**保守候选**，
- *   不是真机验证过的事实。站点恢复后必须补一次真机回复取证再收紧。
- *   在此之前本 adapter 的「取回回复」能力标记为待验，不声称可用。
+ * 2026-12-01 真机（zh-CN，真实短消息已落地）：
+ *   - 发送键 aria-label 本地化为「发送」，稳定锚是 `button[type="submit"]`；
+ *   - 停止键为「停止生成」；
+ *   - AI 回复卡没有 data-testid，卡内有 `[data-testid="feedback-prompt"]`
+ *     与「复制到剪贴板」按钮；正文容器带 `whitespace-normal` 工具类。
+ *   本 adapter 的回复侧选择器按这份真机结构取证，见 `getMessageList()`。
  *
  * class 全是构建期哈希（Pjdc_gGEjnjd_NraQ4DV 等），下次发版即变，
  * 一律不作为主选择器。
@@ -36,7 +37,16 @@ const SELECTORS = {
     '[data-testid="duckai-chat-input"]',
     'textarea[aria-label="Ask anything privately"]',
   ],
-  sendButton: ['button[type="submit"][aria-label="Ask"]', 'button[aria-label="Ask"]'],
+  sendButton: [
+    'button[type="submit"][aria-label="Ask"]',
+    'button[aria-label="Ask"]',
+    // 2026-12-01 真机：duck.ai 在 zh-CN 界面把 aria-label 本地化成「发送」。
+    // 只认英文 Ask 会找不到发送键，回车也提交不了。优先按 type=submit 兜底，
+    // 它不随界面语言变化；aria 中文只作为更明确的同义项。
+    'button[type="submit"][aria-label="发送"]',
+    'button[aria-label="发送"]',
+    'button[type="submit"]',
+  ],
   // 消息列表 = **只装 AI 回复**。
   //
   // 🔧 2026-11-29（H-09）：此前这里的第一项是 `[data-testid="user-message"]`
@@ -61,6 +71,10 @@ const SELECTORS = {
   messageList: [
     '[data-testid*="assistant-message"]',
     '[data-testid*="ai-message"]',
+    // 2026-12-01 真机：AI 回复卡本身没有 testid；它稳定地是
+    // `[data-testid="user-message"]` 的下一个兄弟 div。生产链只吃
+    // SELECTORS（不持有 adapter 实例），所以这条必须写进选择器本身。
+    '[data-testid="user-message"] + div',
   ],
   // 正文：优先 markdown 容器（干净）。
   //
@@ -75,10 +89,19 @@ const SELECTORS = {
   // 真机取证到回复侧容器后，应把这一项收紧或删掉。
   messageContent: [
     '[class*="markdown"]',
+    // 2026-12-01 真机：duck.ai 的回复正文容器没有 markdown class，实际是
+    // `space-y-4 whitespace-normal ...`。用工具类而不是构建哈希 class。
+    '[class*="whitespace-normal"]',
     '[data-testid*="assistant-message"]',
   ],
-  stopButton: ['button[aria-label="Stop generating"]'],
-  typingIndicator: ['button[aria-label="Stop generating"]'],
+  stopButton: [
+    'button[aria-label="Stop generating"]',
+    'button[aria-label="停止生成"]',
+  ],
+  typingIndicator: [
+    'button[aria-label="Stop generating"]',
+    'button[aria-label="停止生成"]',
+  ],
 };
 
 class DuckAdapter extends PlatformAdapter {
@@ -95,8 +118,12 @@ class DuckAdapter extends PlatformAdapter {
      * 任何行为的「风险标注」等于没有护栏。现在它由 `waitLabel` 消费：
      * 未取证时超时文案会写明「回复路径未验证」，用户不会再把原因误读成
      * 「站点慢」。
+     *
+     * ✅ 2026-12-01：真机短消息「请只回复：测试通过」已由生产 SEND_TO_AI
+     * 取回「测试通过」，回复侧容器与正文抽取完成取证，标记置 true，
+     * 同步从 wait-policy 的未验证白名单移除。
      */
-    this.replyPathVerified = false;
+    this.replyPathVerified = true;
   }
 
   /**
@@ -123,6 +150,7 @@ class DuckAdapter extends PlatformAdapter {
   }
 
   getMessageList() {
+    // 与生产链同一份语义：只读 SELECTORS，不在这里另写结构遍历。
     return findElements(this.selectors.messageList);
   }
 

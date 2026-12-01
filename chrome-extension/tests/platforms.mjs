@@ -46,7 +46,7 @@ export const PLATFORMS = [
   },
   {
     // 2026-11-28：按用户要求以 duck.ai 替换 Gemini（删一加一，总数仍 11）。
-    // 回复容器未真机取证（站点返回 84f2 unavailable），见 duck-adapter.js 文件头。
+    // 2026-12-01：回复容器已在真机短消息上取证，见 duck-adapter.js 文件头。
     id: "duck",
     name: "Duck.ai",
     hostnames: ["duck.ai"],

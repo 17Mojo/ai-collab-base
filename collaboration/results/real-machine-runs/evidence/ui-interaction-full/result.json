@@ -1,10 +1,10 @@
 {
- "at": "2026-12-01T10:59:31.085Z",
+ "at": "2026-12-01T22:02:18.368Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "c3561201bdf20c6d",
+  "digest": "85ae8bfbf8589458",
   "files": 60,
-  "at": "2026-12-01T10:59:31.098Z"
+  "at": "2026-12-01T22:02:18.379Z"
  },
  "totalElements": 506,
  "uniqueSelectors": 164,
@@ -998,7 +998,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-12-01T10:34:41.130Z",
+  "baseline_at": "2026-12-01T10:59:31.081Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -3348,7 +3348,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261201-1849.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261202-0552.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3555,7 +3555,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-1850.json",
+   "action": "触发下载 pack-history-2runs-20261202-0553.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3780,7 +3780,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-1851.json",
+   "action": "触发下载 pack-history-2runs-20261202-0554.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4014,7 +4014,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-1852.json",
+   "action": "触发下载 pack-history-2runs-20261202-0555.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

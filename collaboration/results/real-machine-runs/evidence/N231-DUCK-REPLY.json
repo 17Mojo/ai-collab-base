@@ -1,0 +1,35 @@
+{
+ "at": "2026-12-01T21:40:04.599Z",
+ "probe": "n231-duck-reply",
+ "prompt": "请只回复：测试通过",
+ "tab": {
+  "tabId": 1785717892,
+  "url": "https://duck.ai/?chatID=3015dce2-ca29-448a-81b9-b68cb0a4b487",
+  "pre": {
+   "success": true,
+   "result": {
+    "loggedIn": true,
+    "signal": "composer",
+    "evidence": "输入框可见且无登录墙"
+   }
+  }
+ },
+ "registry": {
+  "loginCompletedAt": "2026-12-01T09:23:50.189Z",
+  "cacheState": "valid"
+ },
+ "response": {
+  "success": true,
+  "result": {
+   "messageCount": 3,
+   "content": "测试通过",
+   "duration": 9146,
+   "baselineCount": 2,
+   "baselineContent": null,
+   "timeoutMs": 90000,
+   "timeoutClampedFrom": null
+  }
+ },
+ "replyOk": true,
+ "note": "生产 SEND_TO_AI 链路真发一条；content 即生产代码从回复容器抽取的正文"
+}

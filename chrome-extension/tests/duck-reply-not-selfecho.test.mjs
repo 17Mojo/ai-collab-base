@@ -154,22 +154,99 @@ test("H-10：messageContent 里不得再有通用 'p' 选择器", () => {
   );
 });
 
-test("H-09 护栏：replyPathVerified 必须真的被消费（超时文案带上未取证提示）", () => {
-  const adapter = new DuckAdapter();
-  assert.equal(adapter.replyPathVerified, false, "duck 的回复路径目前仍未真机取证");
-
-  // ① adapter 侧的 label 要能反映它（影子路径 / 未来接线时用）
-  assert.ok(
-    adapter.waitLabel.includes("回复路径未验证"),
-    `未取证时 waitLabel 应写明原因，实际：${adapter.waitLabel}`,
+test("N231 真机：回复卡没有 assistant testid 时，按 feedback-prompt + 复制按钮识别", () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body>
+      <section>
+        <div data-testid="user-message">
+          <div><p>请只回复：测试通过</p></div>
+          <button aria-label="复制到剪贴板"></button>
+        </div>
+        <div class="assistant-card">
+          <div>Duck.ai 说</div>
+          <div class="space-y-4 whitespace-normal *:first:mt-0 *:last:mb-0">
+            <p>测试通过</p>
+          </div>
+          <div>
+            <button aria-label="复制到剪贴板"></button>
+            <span data-testid="feedback-prompt"></span>
+          </div>
+        </div>
+      </section>
+    </body></html>`,
+    { url: "https://duck.ai/", pretendToBeVisual: true },
   );
+  global.window = dom.window;
+  global.document = dom.window.document;
+
+  assert.ok(
+    DUCK_SELECTORS.messageList.includes('[data-testid="user-message"] + div'),
+    "生产链只读 SELECTORS，回复卡的兄弟关系必须写进选择器，不能只写在实例方法里",
+  );
+  const adapter = new DuckAdapter();
+  const list = adapter.getMessageList();
+  assert.equal(list.length, 1, `回复卡应当只识别 1 张，实际 ${list.length}`);
+  assert.ok(
+    !list[0].querySelector('[data-testid="user-message"]'),
+    "不能把用户气泡当成回复卡",
+  );
+  assert.equal(adapter.extractMessage(list[0]).trim(), "测试通过");
+});
+
+test("N231 真机：duck.ai 中文界面的发送键仍能命中", () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body>
+      <form>
+        <textarea name="user-prompt" data-testid="duckai-chat-input"></textarea>
+        <button type="submit" aria-label="发送"></button>
+      </form>
+    </body></html>`,
+    { url: "https://duck.ai/", pretendToBeVisual: true },
+  );
+  global.window = dom.window;
+  global.document = dom.window.document;
+
+  const btn = new DuckAdapter().getSendButton();
+  assert.ok(btn, "中文界面的发送键必须命中；只认英文 Ask 会让真机发送直接落空");
+  assert.equal(btn.getAttribute("aria-label"), "发送");
+});
+
+test("N231 真机：发送键没有任何 aria-label 时，type=submit 仍能兜底", () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body>
+      <form>
+        <textarea name="user-prompt"></textarea>
+        <button type="submit"></button>
+      </form>
+    </body></html>`,
+    { url: "https://duck.ai/", pretendToBeVisual: true },
+  );
+  global.window = dom.window;
+  global.document = dom.window.document;
+
+  assert.ok(
+    new DuckAdapter().getSendButton(),
+    "发送键的稳定锚是 type=submit，不能只押在会随语言变化的 aria-label 上",
+  );
+});
+
+test("N231 真机：中文停止键也在 typing 判据里", () => {
+  assert.ok(
+    DUCK_SELECTORS.typingIndicator.includes('button[aria-label="停止生成"]'),
+    "duck.ai 中文界面的停止键叫「停止生成」，缺了会把生成中误判成空闲",
+  );
+});
+
+test("N231 已取证：duck 不再带「回复路径未验证」提示", () => {
+  const adapter = new DuckAdapter();
+  assert.equal(adapter.replyPathVerified, true, "真机已取回回复，标记必须置 true");
+
+  // ① adapter 侧：已验证后 waitLabel 不能再挂「未验证」限定语
+  assert.equal(adapter.waitLabel, "duck.ai");
 
   // ② 生产侧（content-script 用的是纯函数白名单，不持有 adapter 实例）
-  assert.equal(isReplyPathUnverified("duck.ai"), true);
-  assert.ok(
-    replyPathUnverifiedHint("duck.ai").includes("尚未真机取证"),
-    "生产超时文案必须带上未取证提示，否则用户/排查会把它误读成「站点慢」",
-  );
+  assert.equal(isReplyPathUnverified("duck.ai"), false);
+  assert.equal(replyPathUnverifiedHint("duck.ai"), "");
 
   // ③ 未在表内的平台文案一个字都不许多：这是「不改变已跑绿平台行为」的护栏
   assert.equal(replyPathUnverifiedHint("chat.deepseek.com"), "");
