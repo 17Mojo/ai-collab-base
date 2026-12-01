@@ -447,6 +447,19 @@ function setLoginAssistStatus(text, kind) {
   loginAssistStatus.className = kind ? `status-area ${kind}` : 'status-area';
 }
 
+/**
+ * N265 的用户可见症状：popup.js 已是新代码，常驻 profile 里的 SW 还是旧的，
+ * 于是 SOURCE_* 消息回 `Unknown message type`。别让用户对着「探测失败」猜，
+ * 直接告诉他去 chrome://extensions 重新加载。
+ */
+function describeSourceError(error, fallback) {
+  const raw = error?.message || String(error || '');
+  if (/Unknown message type/i.test(raw)) {
+    return '扩展后台版本过旧：请在 chrome://extensions 点「重新加载」，再打开本面板';
+  }
+  return `${fallback}：${raw || '未知错误'}`;
+}
+
 /** 是否人已确认登录完成（只由 SOURCE_MARK_LOGIN_DONE 写）。 */
 function completionText(source) {
   if (!source?.loginCompletedAt) return '登录未完成';
@@ -565,7 +578,7 @@ async function refreshSources() {
     }
     return managedSources;
   } catch (error) {
-    setLoginAssistStatus(`读取源清单失败：${error?.message || error}`, 'error');
+    setLoginAssistStatus(describeSourceError(error, '读取源清单失败'), 'error');
     return [];
   }
 }
@@ -580,7 +593,7 @@ async function probeSources() {
     }
     await refreshSources();
   } catch (error) {
-    setLoginAssistStatus(`探测失败：${error?.message || error}`, 'error');
+    setLoginAssistStatus(describeSourceError(error, '探测失败'), 'error');
   }
 }
 
@@ -592,7 +605,7 @@ async function sendSourceEvent(msg, successText) {
     await refreshSources();
     return res;
   } catch (error) {
-    setLoginAssistStatus(`操作失败：${error?.message || error}`, 'error');
+    setLoginAssistStatus(describeSourceError(error, '操作失败'), 'error');
     return null;
   }
 }

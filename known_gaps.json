@@ -5333,6 +5333,26 @@
       "verification": "定向测试 61/61 PASS（source-manager / source-registry / settings-shared），`settings-dirty.test.mjs` 9/9 PASS，其中新增真实 DOM 用例直接让 SOURCE_LIST 返回不含 gemini 的视图并断言该行 hidden=true、duck 仍可见。重建后 `npm run test:all` lint PASS、1641 pass / 0 fail / 1 stale skip（源码刚改），所有子 gate PASS。单页走查虽能刷新印章，但会覆盖全量证据，已发现并用 `audit:interaction:baseline` 重跑四页全量走查收编：23 态 / 506 条，ok=496 / warn=22 / blind=0 / gap=0，基线比对新增 0 / 消失 0 / 变差 0 / 变好 0。最终 `npm test` 1642 pass / 0 fail / 0 skip，印章 FRESH（dac3279ed8ca96fb）。",
       "note": "删除一个源有三层后果，不能漏层：清单里移除、三视图隐藏、档案保留。只做前两层中的一层，用户就会看到互相矛盾的世界。",
       "updated_at": "2026-12-01"
+    },
+    {
+      "id": "N268",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-12-01",
+      "closed_at": "2026-12-01",
+      "title": "旧 Service Worker 的 Unknown message type 被显示成无动作的「探测失败」",
+      "reader": "任何在常驻浏览器里更新 unpacked 扩展后看到登录辅助报错的人；以及维护 N265 防护的人。",
+      "where": [
+        "chrome-extension/public/popup.js —— describeSourceError() 把 Unknown message type 翻成可操作的重新加载提示",
+        "chrome-extension/tests/source-manager.test.mjs —— 真实 DOM 用例模拟旧 SW 回 SOURCE_STATE 未注册",
+        "chrome-extension/dist/service-worker.js —— 已注册 SOURCE_LIST / SOURCE_STATE，证明这不是当前代码缺事件"
+      ],
+      "detail": "用户截图里的登录辅助面板显示「探测失败：Unknown message type」。核对当前源码与 dist 后确认：SOURCE_LIST / SOURCE_STATE 已在 service worker 注册，错误来自常驻 profile 缓存的旧 SW —— 正是 N265 的运行态错配，不是新增事件漏接。旧提示只说「探测失败」，人会一直重开 popup 或重复点按钮，却不知道要做的是重新加载扩展。",
+      "impact": "把版本错配伪装成普通网络/站点探测失败，会把人引到错误的排查方向；服务端事件层本身没有坏，反复操作也修不好。",
+      "fix": "popup 侧把 `Unknown message type` 统一映射为「扩展后台版本过旧：请在 chrome://extensions 点『重新加载』，再打开本面板」。SOURCE_LIST / SOURCE_STATE / 显式按钮操作三条错误路径都走同一个说明。",
+      "verification": "定向 `source-manager.test.mjs` 22/22 PASS（新增真实 DOM 用例：SOURCE_STATE 返回 Unknown message type 时，状态行必须含 chrome://extensions 与「重新加载」）。重建后四页全量走查 23 态 / 506 条，ok=496 / warn=22 / blind=0 / gap=0，基线比对新增 0 / 消失 0 / 变差 0 / 变好 0；`npm test` 1643 pass / 0 fail / 0 skip，印章 FRESH（c3561201bdf20c6d）。",
+      "note": "N265 的根因在运行态：磁盘上的 popup 是新的、profile 里的 SW 是旧的。修文案不是修根因，但能让人立刻做正确动作；真正的根因防护仍是 browser-host 的 reload 与 pid 新 profile。",
+      "updated_at": "2026-12-01"
     }
   ]
 }

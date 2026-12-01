@@ -1188,3 +1188,21 @@ duck 仍可见。设置页单页走查只用于快速刷新印章；它把 `resu
 覆盖成单页证据的问题已纠正，最终以 `audit:interaction:baseline` 四页全量结果为准：
 `23 态 / 506 条，ok=496 / warn=22 / blind=0 / gap=0`，基线比对新增 0 / 消失 0 /
 变差 0 / 变好 0；`npm test 1642 pass / 0 fail / 0 skip`，印章 FRESH。
+
+### 18.6 N268：旧 SW 的 Unknown message type 给出可操作提示
+
+用户截图里登录辅助面板显示「探测失败：Unknown message type」。核对当前源码与
+`dist` 后确认：`SOURCE_LIST` / `SOURCE_STATE` 已在 service worker 注册；这不是
+后台漏接事件，而是常驻 profile 仍缓存旧 SW（N265 的运行态错配）。旧文案把
+版本错配说成普通探测失败，人会反复重开 popup，却不知道真正要做的是重新加载扩展。
+
+修法是把 `Unknown message type` 统一映射为「扩展后台版本过旧：请在
+chrome://extensions 点『重新加载』，再打开本面板」，`SOURCE_LIST` / `SOURCE_STATE`
+和显式按钮操作三条错误路径共用这句提示。根因防护不变：browser-host 启动时
+`chrome.runtime.reload()`，走查使用 pid 新 profile。
+
+验证：新增真实 DOM 用例模拟旧 SW 回 `SOURCE_STATE` 未注册，断言状态行同时含
+`chrome://extensions` 与「重新加载」。定向 `source-manager.test.mjs` 22/22 PASS；
+重建后四页全量走查 `23 态 / 506 条，ok=496 / warn=22 / blind=0 / gap=0`，
+基线比对新增 0 / 消失 0 / 变差 0 / 变好 0；`npm test 1643 pass / 0 fail / 0 skip`，
+印章 FRESH（`c3561201bdf20c6d`）。

@@ -20,6 +20,7 @@ import {
   describeTestResult,
 } from "../src/background/source-manager.js";
 import { REGISTRY_KEY, createRegistry, CACHE_STATE } from "../src/background/source-registry.js";
+import { loadPopup } from "./helpers/popup-harness.mjs";
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
@@ -83,6 +84,22 @@ test("★ 设置页按 SOURCE_LIST.views.settings 隐藏已删除源", () => {
   assert.match(settings, /row\.hidden = !visible\.has\(id\)/, "没有按可见源隐藏开关行");
   const html = read("../public/settings.html");
   assert.match(html, /\.setting-item\[hidden\]/, "display:flex 会盖掉 UA 的 hidden 规则");
+});
+
+test("★ 旧 SW 回 Unknown message type 时给出重新加载提示（N265 用户可见症状）", async () => {
+  const dom = await loadPopup([], async (msg) => {
+    if (msg?.type === "SOURCE_STATE") return { success: false, error: "Unknown message type" };
+    if (msg?.type === "SOURCE_LIST") {
+      return { success: true, result: { sources: [], views: { coCreate: [] } } };
+    }
+    if (msg?.type === "PROBE_MULTI_PLATFORM_STATE") return { success: true, result: { states: [] } };
+    return { success: true };
+  });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const status = dom.window.document.getElementById("login-assist-status")?.textContent || "";
+  assert.match(status, /chrome:\/\/extensions/, `提示里没有给出入口：${status}`);
+  assert.match(status, /重新加载/, `提示里没有告诉人怎么修：${status}`);
+  assert.doesNotMatch(status, /^探测失败：Unknown message type$/, "不要把旧 SW 症状伪装成普通探测失败");
 });
 
 test("★ 新按钮必须有暗色背景，不能是白底白字（真机截图抓到）", () => {
