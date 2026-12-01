@@ -1,15 +1,15 @@
 {
- "at": "2026-12-01T09:04:11.493Z",
+ "at": "2026-12-01T10:01:05.292Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "31b5f8182b96bcfd",
-  "files": 59,
-  "at": "2026-12-01T09:04:11.511Z"
+  "digest": "96a7691f7131473e",
+  "files": 60,
+  "at": "2026-12-01T10:01:05.303Z"
  },
- "totalElements": 443,
- "uniqueSelectors": 143,
+ "totalElements": 506,
+ "uniqueSelectors": 164,
  "byVerdict": {
-  "ok": 433,
+  "ok": 496,
   "warn": 22
  },
  "consoleErrors": [],
@@ -1268,24 +1268,6 @@
   {
    "page": "popup",
    "state": "popup/多平台展开",
-   "el": "腾讯元宝",
-   "action": "input[checkbox]",
-   "expected": "有可观察副作用",
-   "actual": "点击后 checked=? · 变化：页面文本长度/勾选数 + 自身状态已变",
-   "verdict": "ok"
-  },
-  {
-   "page": "popup",
-   "state": "popup/多平台展开",
-   "el": "打开",
-   "action": "button[button]",
-   "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
-   "verdict": "ok"
-  },
-  {
-   "page": "popup",
-   "state": "popup/多平台展开",
    "el": "智谱清言",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
@@ -1298,7 +1280,25 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/多平台展开",
+   "el": "腾讯元宝",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=? · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/多平台展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1316,7 +1316,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1334,7 +1334,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1829,7 +1829,7 @@
    "el": "generate-studio-btn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 发消息 5→6",
+   "actual": " · 发消息 7→8",
    "verdict": "ok"
   },
   {
@@ -1946,7 +1946,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_LOGIN_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1955,7 +1955,7 @@
    "el": "完成",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
    "verdict": "ok"
   },
   {
@@ -1973,7 +1973,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_LOGIN_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -1982,7 +1982,196 @@
    "el": "完成",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/登录辅助展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
    "verdict": "ok"
   },
   {
@@ -2081,7 +2270,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_LOGIN_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2090,7 +2279,7 @@
    "el": "完成",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 4→6",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
    "verdict": "ok"
   },
   {
@@ -2108,7 +2297,7 @@
    "el": "重新登录",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 4→6 + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2117,7 +2306,7 @@
    "el": "删除",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
    "verdict": "ok"
   },
   {
@@ -2126,7 +2315,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_LOGIN_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2135,7 +2324,196 @@
    "el": "完成",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 4→6",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/服务源编辑展开",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键/隐藏面板数 + 发消息 6→9",
    "verdict": "ok"
   },
   {
@@ -2234,7 +2612,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_LOGIN_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2243,7 +2621,7 @@
    "el": "完成",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
    "verdict": "ok"
   },
   {
@@ -2261,7 +2639,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_LOGIN_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_LOGIN_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2270,7 +2648,196 @@
    "el": "完成",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 4→6",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "编辑",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/隐藏面板数",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9 + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/新增源表单",
+   "el": "完成",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度/storage 体积/storage 键 + 发消息 6→9",
    "verdict": "ok"
   },
   {
@@ -2411,24 +2978,6 @@
   {
    "page": "popup",
    "state": "popup/已选Pack+双面板",
-   "el": "腾讯元宝",
-   "action": "input[checkbox]",
-   "expected": "有可观察副作用",
-   "actual": "点击后 checked=? · 变化：页面文本长度/勾选数 + 自身状态已变",
-   "verdict": "ok"
-  },
-  {
-   "page": "popup",
-   "state": "popup/已选Pack+双面板",
-   "el": "打开",
-   "action": "button[button]",
-   "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
-   "verdict": "ok"
-  },
-  {
-   "page": "popup",
-   "state": "popup/已选Pack+双面板",
    "el": "智谱清言",
    "action": "input[checkbox]",
    "expected": "有可观察副作用",
@@ -2441,7 +2990,25 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/已选Pack+双面板",
+   "el": "腾讯元宝",
+   "action": "input[checkbox]",
+   "expected": "有可观察副作用",
+   "actual": "点击后 checked=? · 变化：页面文本长度/勾选数 + 自身状态已变",
+   "verdict": "ok"
+  },
+  {
+   "page": "popup",
+   "state": "popup/已选Pack+双面板",
+   "el": "打开",
+   "action": "button[button]",
+   "expected": "有可观察副作用",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2459,7 +3026,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2477,7 +3044,7 @@
    "el": "打开",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度 + 发消息 4→5（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
+   "actual": " · 变化：页面文本长度 + 发消息 6→7（OPEN_PLATFORM_TAB） + 新开 1 个标签页",
    "verdict": "ok"
   },
   {
@@ -2693,7 +3260,7 @@
    "el": "run-pack-btn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 发消息 5→6",
+   "actual": " · 发消息 7→8",
    "verdict": "ok"
   },
   {
@@ -2781,7 +3348,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261201-1654.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261201-1751.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -2988,7 +3555,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-1655.json",
+   "action": "触发下载 pack-history-2runs-20261201-1752.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3044,7 +3611,7 @@
    "el": "advRefreshBtn",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 发出 7→9 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
+   "actual": " · 发出 8→10 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
    "verdict": "ok"
   },
   {
@@ -3213,7 +3780,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-1656.json",
+   "action": "触发下载 pack-history-2runs-20261201-1753.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3278,7 +3845,7 @@
    "el": "advRefreshBtn",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 发出 7→9 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
+   "actual": " · 发出 8→10 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
    "verdict": "ok"
   },
   {
@@ -3447,7 +4014,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261201-1657.json",
+   "action": "触发下载 pack-history-2runs-20261201-1753.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3521,7 +4088,7 @@
    "el": "advRefreshBtn",
    "action": "button[button]",
    "expected": "有可观察副作用",
-   "actual": " · 发出 7→9 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
+   "actual": " · 发出 8→10 个网络请求 + 注：这是**幂等重检测**，唯一的用户可见反馈是状态栏在「未知 → 检测中… → 未知」之间闪一下；目标地址不通时实测全程 <5ms（30 次 ×5ms 采样只看到两端），探针点击后 150ms 才采样，抓不到中间态。所以以出站请求为准 —— 它证明「按钮确实让后端重算了一遍」，但**不证明**「用户真能看见检测中」；后者要给状态加最短可见时长（改产品），不是改探针。",
    "verdict": "ok"
   },
   {
@@ -3539,7 +4106,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 发出 3→10 个网络请求 + 原元素随跳转消失",
+   "actual": " · 变化：页面文本长度/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 发出 3→11 个网络请求 + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -3629,7 +4196,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/步骤行数/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 发出 3→10 个网络请求 + 原元素随跳转消失",
+   "actual": " · 变化：页面文本长度/步骤行数/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 发出 3→11 个网络请求 + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -3836,7 +4403,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/步骤行数/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 发出 3→10 个网络请求 + 原元素随跳转消失",
+   "actual": " · 变化：页面文本长度/步骤行数/状态文案/隐藏面板数/表单值/JSON 视图/勾选数 + 发消息 1→2（GET_RUN_HISTORY） + 发出 3→11 个网络请求 + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -4763,7 +5330,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→11 个网络请求 + 原元素随跳转消失",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→12 个网络请求 + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -4799,7 +5366,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→11 个网络请求 + 原元素随跳转消失",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→12 个网络请求 + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -4907,7 +5474,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→11 个网络请求 + 原元素随跳转消失",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→12 个网络请求 + 原元素随跳转消失",
    "verdict": "ok"
   },
   {
@@ -5024,7 +5591,7 @@
    "el": "backBtn",
    "action": "button",
    "expected": "有可观察副作用",
-   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→11 个网络请求 + 原元素随跳转消失",
+   "actual": " · 变化：页面文本长度/风格卡数/状态文案/隐藏面板数/表单值/勾选数 + 发消息 0→2（GET_RUN_HISTORY） + 发出 4→12 个网络请求 + 原元素随跳转消失",
    "verdict": "ok"
   },
   {

@@ -5290,6 +5290,28 @@
       "verification": "47/47 单测通过（source-manager 18 + source-registry 18 + outbound-blocklist 11）；`npm run test:all` 退出码 0（1634 pass / 0 fail / 0 skip），全量四页走查 23 态 443 条、新增 40 / 消失 0 / 变差 0、gate PASS、印章 FRESH。真机 `source-test-probe.mjs` 三条全绿并落证 `collaboration/results/real-machine-runs/evidence/SOURCE-TEST-CALIBRATION.json`：duck.ai `site-verdict / canJudgeLogin=true`；gemini 当时页面尚未渲染出判据 ⇒ `inconclusive / false`（如实记录，不硬判）；example.com `opened-only / false`，`blockReason` 保留原始权限错误文本；`no-auto-save` 断言通过。",
       "note": "通用规则：**改了 unpacked 扩展代码后，真机验收必须确认跑的是新代码**。最低成本的确认法是在新代码里放一个可观测字段（本例是 `stage`）——回执里没有它，就别再调业务逻辑，先查版本。持久化 profile 的价值是保留登录态，代价是会缓存扩展代码；两者要分开管理，不能为了保留 cookie 就复用同一份代码缓存。",
       "updated_at": "2026-12-01"
+    },
+    {
+      "id": "N266",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-12-01",
+      "closed_at": "2026-12-01",
+      "title": "同一个「源」被三份清单各写一次：辅助登录完成的源不会进共创，设置页开关也没有消费方",
+      "reader": "任何从人使用视角理解服务源、设置页平台开关与多平台共创关系的人；以及以后要新增或删除一个源的人。",
+      "where": [
+        "chrome-extension/public/source-catalog.js —— 九站静态目录（id / 名称 / 域名 / 角色），settings-shared 与 source-registry 共同投影",
+        "chrome-extension/src/background/source-registry.js —— v2 注册表：role / enabled / active 与三视图投影函数",
+        "chrome-extension/src/background/source-manager.js —— SOURCE_LIST 返回 sources + views.settings/login/coCreate + activeIds",
+        "chrome-extension/public/popup.js —— 多平台共创与服务源管理器都消费 SOURCE_LIST 投影",
+        "chrome-extension/static-assets.cjs —— source-catalog.js 进入 dist，设置页可直接 import"
+      ],
+      "detail": "用户三张截图暴露的不是样式问题，而是产品模型分裂：设置页有 9 个 `PLATFORM_TOGGLES`，多平台共创有 4 个 `MULTI_PLATFORM_TARGETS`，登录辅助/服务源注册表只有 duck 与 gemini。人点完「登录完成」只写 `loginCompletedAt`，不参与共创目标选择；设置页里 Gemini / Duck.ai 等开关对当前共创没有消费方。用户裁定应该放在一起，但登录完成不能自动变成一次发 N 家的目标。\n\n修法不是把三份数组合并成一个大数组，而是拆成三层：静态目录（认识哪些站）、用户注册表（清单/档案/登录/缓存）、治理白名单（允许自动发消息）。`SOURCE_LIST` 从注册表投影三视图：settings=全部、login=role 含登录、coCreate=role 含共创 AND enabled AND active。`enabled` 仍来自 `settings.platforms`，`active` 仍来自 `MULTI_PLATFORM_TARGETS`，登录完成只写时间戳，三者互不推导。新增任意 URL 默认 login-only；相似 host（yuanbao.evil.example）不许混进治理白名单；删除仍只移清单并保留档案，被删除源同时退出三视图。",
+      "impact": "不统一时，用户会把「设置里开着」「登录辅助显示」「共创会发」当成同一件事，实际三条链互不相通：一个站可能开关有效但登录辅助看不到，也可能登录完成但共创完全不用它。反过来，若把登录完成直接当成共创放行，新增源就能借登录入口变成自动发送目标，穿过冻结站治理。",
+      "fix": "① 新增 `public/source-catalog.js` 九站目录，`settings-shared.js` 的 `PLATFORM_TOGGLES`、默认开关与域名别名都从目录投影；\n② `source-registry.js` 升到 v2：`BUILTIN_SOURCES` 退为兼容导出，新增 `role/enabled/active/canLogin/canCoCreate` 投影与 `listLoginViews/listCoCreateViews`；v1 清单归一化补齐未删除目录源；\n③ `source-manager.js` 的 `SOURCE_LIST` 读 storage.sync 设置开关，返回整份清单与三视图；popup 多平台行与源管理器都改读投影，保留静态首屏锚点给离线门禁；\n④ 冻结白名单未改：生产目标仍由 `MULTI_PLATFORM_TARGETS` 与真机 `ACTIVE_PLATFORM_IDS` 对账。",
+      "verification": "定向测试 97/97 PASS（source-registry / source-manager / settings-shared / platform-toggle-coverage / multiplatform-unwired / login-assist / popup-platform-state）；重建后 `npm run test:all` lint PASS、1639 pass / 0 fail，所有子 gate PASS。新增断言覆盖：登录完成不进共创、设置停用退出共创、删除退出共创、相似 host 不进白名单、v1 迁移补齐目录源。交互印章因源码变更出现一次预期 skip；重跑四页全量走查并收编基线（23 态 / 506 条，ok=496 / warn=22 / blind=0 / gap=0，理由「本轮无变差、无新增非 ok、无消失」）后恢复 FRESH。",
+      "note": "统一的是**视图**，不是权限。人看到一份源清单，不等于三种状态可以互相推导；`loginCompletedAt` 是人说的话，`cache.state` 是站点的可见事实，`enabled` 是人的开关，`active` 是治理的闸门。把这四件事压成一个布尔值，正是此前 N34 与冻结站治理反复警告的老病根。",
+      "updated_at": "2026-12-01"
     }
   ]
 }

@@ -12,9 +12,13 @@
 
 import {
   addSource,
+  coCreateActiveIds,
   deleteSource,
   invalidateCache,
+  listCoCreateViews,
+  listLoginViews,
   listSources,
+  listSourceViews,
   markLoginDone,
   parseSourceUrl,
   recordTest,
@@ -224,19 +228,30 @@ export async function handleSourceEvent(message, api = globalThis.chrome) {
 
   if (type === "SOURCE_LIST") {
     const reg = await loadRegistry(storage);
+    // 人的启用开关在 settings.platforms（storage.sync），不写进注册表：
+    // 否则设置页与源管理器各写一份 enabled，又会变成两个真相。
+    let flags = {};
+    try {
+      const sync = api.storage?.sync;
+      if (sync?.get) {
+        const got = await sync.get("promptPackSettings");
+        flags = got?.promptPackSettings?.platforms || {};
+      }
+    } catch {
+      flags = {};
+    }
+    const sources = listSourceViews(reg, { flags });
     return {
       success: true,
       result: {
-        sources: listSources(reg).map((e) => ({
-          id: e.id,
-          name: e.name,
-          host: e.host,
-          url: e.url,
-          builtin: e.builtin,
-          loginCompletedAt: e.loginCompletedAt,
-          cache: e.cache,
-          lastTest: e.lastTest,
-        })),
+        sources,
+        // 三个界面只读同一份清单的不同筛选视图。
+        views: {
+          settings: sources,
+          login: listLoginViews(reg, { flags }),
+          coCreate: listCoCreateViews(reg, { flags }),
+        },
+        activeIds: coCreateActiveIds(),
       },
     };
   }

@@ -43,6 +43,7 @@ const STATIC_FILES = [
   "theme.css",
   "settings.js",
   "settings-shared.js",
+  "source-catalog.js",
   "pack-editor.js",
   "style-editor.js",
 ];

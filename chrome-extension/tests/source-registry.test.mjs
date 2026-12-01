@@ -9,7 +9,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  BUILTIN_SOURCES,
   CACHE_STATE,
   REGISTRY_KEY,
   addSource,
@@ -18,13 +17,18 @@ import {
   deleteSource,
   hostOfUrl,
   invalidateCache,
+  listCoCreateViews,
+  listLoginViews,
   listSources,
+  listSourceViews,
   markLoginDone,
   normalizeRegistry,
   parseSourceUrl,
+  projectSource,
   recordTest,
   setCacheState,
 } from "../src/background/source-registry.js";
+import { SOURCE_CATALOG, SOURCE_ROLE } from "../public/source-catalog.js";
 
 const AT = "2026-12-01T00:00:00.000Z";
 
@@ -52,22 +56,62 @@ test("hostOfUrl 坏值返回空串，不抛", () => {
 
 // ── 初始状态 ─────────────────────────────────────────────────────────
 
-test("初始清单是内置两源，缓存状态是 unknown（不是 false）", () => {
+test("初始清单是统一目录的九源，缓存状态是 unknown（不是 false）", () => {
   const r = createRegistry(AT);
-  assert.deepEqual(r.list, BUILTIN_SOURCES.map((s) => s.id));
+  assert.deepEqual(r.list, SOURCE_CATALOG.map((s) => s.id));
   for (const e of listSources(r)) {
     assert.equal(e.loginCompletedAt, null);
     assert.equal(e.cache.state, CACHE_STATE.UNKNOWN);
     assert.match(e.cache.evidence, /还没测试过/);
+    assert.ok(e.role, "每个源都必须有角色");
   }
 });
 
-test("★ 清单可以为空（用户裁定 6）", () => {
+test("★ 清单可以为空（用户裁定 6，统一目录后要删满九站）", () => {
   let r = createRegistry(AT);
-  r = deleteSource(r, "duck", AT);
-  r = deleteSource(r, "gemini", AT);
+  for (const spec of SOURCE_CATALOG) r = deleteSource(r, spec.id, AT);
   assert.deepEqual(r.list, []);
-  assert.equal(Object.keys(r.entries).length, 2, "档案必须还在");
+  assert.equal(Object.keys(r.entries).length, SOURCE_CATALOG.length, "档案必须还在");
+});
+
+// ── 统一视图：一份清单，三种筛选 ────────────────────────────────────
+
+test("★ 三视图来自同一清单；登录完成 ≠ 自动进入共创", () => {
+  const r = createRegistry(AT);
+  const all = listSourceViews(r);
+  const login = listLoginViews(r);
+  const coCreate = listCoCreateViews(r);
+
+  assert.equal(all.length, 9);
+  assert.equal(login.length, 9, "九站都可承担登录辅助视图");
+  assert.deepEqual(coCreate.map((s) => s.id).sort(), ["chatglm", "deepseek", "yiyan", "yuanbao"]);
+
+  const done = markLoginDone(r, "duck", AT);
+  assert.ok(!listCoCreateViews(done).some((s) => s.id === "duck"), "人点完成不能把 duck 变成共创目标");
+});
+
+test("★ 共创还要叠加 enabled 与 active；删除源直接退出共创视图", () => {
+  let r = createRegistry(AT);
+  const off = { yuanbao: false };
+  assert.ok(!listCoCreateViews(r, { flags: off }).some((s) => s.id === "yuanbao"));
+
+  r = deleteSource(r, "chatglm", AT);
+  const ids = listCoCreateViews(r).map((s) => s.id);
+  assert.ok(!ids.includes("chatglm"), "删除后不该靠档案继续参与共创");
+});
+
+test("★ 任意新增源默认仅登录；相似 host 不能混进治理白名单", () => {
+  const r0 = createRegistry(AT);
+  const out = addSource(r0, "https://chat.example.org/", AT);
+  const view = projectSource(out.registry.entries[out.id]);
+  assert.equal(view.role, SOURCE_ROLE.LOGIN_ONLY);
+  assert.equal(view.active, false);
+  assert.equal(view.canCoCreate, false);
+  assert.equal(view.canLogin, true);
+
+  const spoof = addSource(r0, "https://yuanbao.evil.example/", AT);
+  const spoofView = projectSource(spoof.registry.entries[spoof.id]);
+  assert.equal(spoofView.active, false, "域名像 yuanbao 也不许进共创白名单");
 });
 
 // ── 裁定 1：登录完成由人确认 ─────────────────────────────────────────
@@ -169,6 +213,7 @@ test("★ 任意合法 URL 可新增；重复源被拒；新源默认未登录�
   assert.ok(out.registry.list.includes("src-chat"));
   const e = out.registry.entries["src-chat"];
   assert.equal(e.builtin, false);
+  assert.equal(e.role, SOURCE_ROLE.LOGIN_ONLY);
   assert.equal(e.loginCompletedAt, null);
   assert.equal(e.cache.state, CACHE_STATE.UNKNOWN);
 
@@ -208,7 +253,10 @@ test("normalizeRegistry 补缺字段，未知 id 从清单剔除但档案不删"
     },
   };
   const r = normalizeRegistry(raw, AT);
-  assert.deepEqual(r.list, ["duck"], "list 里指向不存在档案的 id 被剔除");
+  assert.ok(!r.list.includes("nonexistent"), "list 里指向不存在档案的 id 被剔除");
+  for (const spec of SOURCE_CATALOG) {
+    assert.ok(r.list.includes(spec.id), `统一目录源 ${spec.id} 应在迁移后补齐`);
+  }
   assert.equal(r.entries.duck.cache.state, CACHE_STATE.UNKNOWN);
   assert.ok(r.entries.orphan, "档案保留 —— 那是恢复的依据");
   assert.equal(r.entries.gemini.host, "gemini.google.com", "内置源档案补回");

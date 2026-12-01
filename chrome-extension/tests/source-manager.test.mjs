@@ -24,8 +24,9 @@ import { REGISTRY_KEY, createRegistry, CACHE_STATE } from "../src/background/sou
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
 /** 最小 chrome API 桩：storage 内存、tabs 可控、scripting 记录注入。 */
-function fakeApi({ tabs = [], injected = null, registry = createRegistry() } = {}) {
+function fakeApi({ tabs = [], injected = null, registry = createRegistry(), settings = null } = {}) {
   const store = { [REGISTRY_KEY]: registry };
+  const syncStore = settings ? { promptPackSettings: settings } : {};
   const calls = { create: [], remove: [], injected: [], updated: [] };
   return {
     calls,
@@ -33,6 +34,10 @@ function fakeApi({ tabs = [], injected = null, registry = createRegistry() } = {
       local: {
         get: async (key) => (key ? { [key]: store[key] } : { ...store }),
         set: async (obj) => Object.assign(store, obj),
+      },
+      sync: {
+        get: async (key) => (key ? { [key]: syncStore[key] } : { ...syncStore }),
+        set: async (obj) => Object.assign(syncStore, obj),
       },
     },
     tabs: {
@@ -99,10 +104,29 @@ test("SOURCE_LIST 返回两状态字段（缺一不可）", async () => {
   const api = fakeApi();
   const res = await handleSourceEvent({ type: "SOURCE_LIST" }, api);
   assert.equal(res.success, true);
-  assert.equal(res.result.sources.length, 2);
+  assert.equal(res.result.sources.length, 9);
   for (const s of res.result.sources) {
     assert.ok("loginCompletedAt" in s && "cache" in s);
+    for (const key of ["role", "enabled", "active", "canLogin", "canCoCreate"]) {
+      assert.ok(key in s, `统一视图缺字段 ${key}`);
+    }
   }
+});
+
+test("★ SOURCE_LIST 三视图共用一份清单，enabled 来自设置而非注册表", async () => {
+  const api = fakeApi({ settings: { platforms: { yuanbao: false } } });
+  const res = await handleSourceEvent({ type: "SOURCE_LIST" }, api);
+  const { sources, views, activeIds } = res.result;
+
+  assert.equal(views.settings.length, 9);
+  assert.equal(views.login.length, 9);
+  assert.equal(sources.length, views.settings.length, "设置视图与源管理器必须是同一份清单");
+  assert.deepEqual(
+    views.coCreate.map((s) => s.id).sort(),
+    ["chatglm", "deepseek", "yiyan"],
+    "yuanbao 被设置停用，不该出现在共创视图",
+  );
+  assert.ok(activeIds.includes("yuanbao"), "治理白名单仍由生产白名单决定，不受 UI 开关改写");
 });
 
 test("★ SOURCE_DELETE 只移清单，档案保留（可再次新增承接）", async () => {

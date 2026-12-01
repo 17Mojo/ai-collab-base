@@ -1103,3 +1103,70 @@ SW 却是旧的，回 `Unknown message type` ⇒ `managedSources` 永远空 ⇒ 
      改成 `waitFor({state:"attached"})` 等目标出现。
   ② `input[type=url]` 不在走查的 `fill` 白名单里，被当成 `click` ⇒ `#source-url` 判 `blind`；
      把 `url` 加进 fill 通道。两处都加了结构断言，避免下次再加新输入类型时重演。
+
+## §18 统一源清单：三处视图同源，但权限不合并（2026-12-01）
+
+用户看完三张截图后问了一个产品层面的问题：
+
+> 从人使用视角源的处理是什么逻辑，不是应该放在一起吗？辅助登录完成的源会进入多平台共创吗？
+
+磁盘核对确认此前确实分裂成三份：设置页 `PLATFORM_TOGGLES` 9 个开关、共创白名单
+`MULTI_PLATFORM_TARGETS` 4 个活跃站、服务源注册表 `BUILTIN_SOURCES` 2 个登录站。
+辅助登录完成的源**不会**进入共创；设置页里 Gemini / Duck.ai 的开关对当前共创没有消费方。
+
+### 18.1 改前 / 改后
+
+| 维度 | 改前 | 改后 |
+|---|---|---|
+| 源目录 | 三处各抄一份 | `public/source-catalog.js` 九站唯一目录 |
+| 服务源管理器 | 只列 duck / gemini | 列整份用户清单，九站初始全在 |
+| 多平台共创 | popup 自己写死四站 | 读 `SOURCE_LIST.views.coCreate` 投影 |
+| 设置页开关 | 自己写死九个 | 从同一目录投影 `PLATFORM_TOGGLES` |
+| 治理放行 | 与界面混在一起 | 仍只由生产白名单 `MULTI_PLATFORM_TARGETS` 决定 |
+
+### 18.2 一份清单，三个筛选视图
+
+注册表的每条源现在带三类互不推导的属性：
+
+- `role = login-only | co-create | both`：这个源能承担什么职责；
+- `enabled`：人是否在设置里启用，值来自 `settings.platforms`，不写回注册表；
+- `active`：治理白名单是否放行，值来自 `MULTI_PLATFORM_TARGETS`。
+
+`SOURCE_LIST` 一次返回四组数据：`sources`（整份清单）、`views.settings`、`views.login`、
+`views.coCreate`，以及 `activeIds`。三处界面只读不同筛选：
+
+```text
+设置页     → views.settings = 全部清单源
+登录辅助   → views.login    = role 含登录的源
+多平台共创 → views.coCreate = role 含共创 AND enabled AND active
+```
+
+因此：**人点「完成」只写 `loginCompletedAt`，不改 `role/enabled/active`，不会自动进入共创。**
+新增任意 URL 默认 `login-only`、`active=false`；哪怕 host 长得像 `yuanbao.evil.example`，
+也必须同时匹配白名单 id 与主 host 才算 active。删除仍只移清单、保留档案；
+被删除的源同时退出三视图，重新新增可按 host 承接原来的登录/缓存状态。
+
+### 18.3 为什么要拆「目录 / 注册表 / 白名单」
+
+这是本轮最关键的边界：统一的是**用户看到的那份清单**，不是权限模型。
+
+- 目录只是「系统认识哪些站」；
+- 注册表只管「用户清单、删除、登录确认、缓存状态」；
+- 白名单只管「谁真的可以自动发消息」。
+
+把三者揉成一个布尔值会直接复发两个老问题：要么辅助登录完成的站被当成共创目标，
+要么新增任意 URL 后扩展自动向它发消息。测试为此钉了四条：登录完成不进共创、
+设置停用即退出共创、删除即退出共创、相似 host 不能混进白名单。
+
+### 18.4 迁移与验证
+
+注册表 `REGISTRY_VERSION` 升到 2。v1 清单只有两站；归一化时补齐尚未删除的目录源，
+已删除源靠 `removedAt` 挡住，绝不借迁移复活。`BUILTIN_SOURCES` 保留导出，
+只服务旧证据链，不再是初始清单本体。
+
+定向测试 97/97 PASS；重建后 `npm run test:all`：lint PASS、1639 pass / 0 fail，
+冻结站、设置开关、登录辅助隔离、多平台白名单各条对账均 PASS。
+首次全量测试出现 1 条 `skip`，原因是走查印章落后于本次源码改动，属于预期提示；
+按既有流程重跑四页全量走查并收编基线：`23 态 / 506 条`，
+`ok=496 / warn=22 / blind=0 / gap=0`，收编理由是「本轮无变差、无新增非 ok、无消失」，
+印章恢复 FRESH。

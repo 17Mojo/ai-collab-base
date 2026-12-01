@@ -12,12 +12,16 @@ const openSettingsBtn = document.getElementById('openSettingsBtn');
 // 2026-11-22 范例二接线：多平台勾选 UI。
 // 这里镜像生产白名单，tests/multiplatform-unwired.test.mjs 会把它与
 // tests/real-machine/platform-freeze.mjs 的 ACTIVE_PLATFORM_IDS 对账。
+// 首屏静态锚点：源码对账测试与离线 jsdom 都靠它认四个活跃站。
+// 真机运行时以 SOURCE_LIST 的 views.coCreate 为准，这份常量不再决定行为。
 const MULTI_PLATFORM_UI_TARGETS = Object.freeze([
   { id: 'yuanbao', name: '腾讯元宝' },
   { id: 'chatglm', name: '智谱清言' },
   { id: 'yiyan', name: '文心一言' },
   { id: 'deepseek', name: 'DeepSeek' },
 ]);
+/** 后台投影出来的共创视图；还没拿到回执时沿用静态首屏锚点。 */
+let coCreateSources = [];
 
 /**
  * 内置风格（P2-1）。
@@ -97,10 +101,10 @@ const PlatformState = UIState.PlatformState;
  * 默认勾选由探测结果决定：**只勾已登录的**。全都不勾时按钮会说明差什么。
  * DOM 构建，不把平台名当 HTML。
  */
-function renderMultiPlatformOptions() {
+function renderMultiPlatformOptions(targets = MULTI_PLATFORM_UI_TARGETS) {
   if (!multiPlatformOptions) return;
   multiPlatformOptions.textContent = '';
-  for (const target of MULTI_PLATFORM_UI_TARGETS) {
+  for (const target of targets) {
     const row = document.createElement('div');
     row.className = 'platform-row';
     row.dataset.platform = target.id;
@@ -346,8 +350,9 @@ async function probeMultiPlatformStates() {
       applyPlatformStates(res.result.states);
       return;
     }
+    const fallbackTargets = coCreateSources.length ? coCreateSources : MULTI_PLATFORM_UI_TARGETS;
     applyPlatformStates(
-      MULTI_PLATFORM_UI_TARGETS.map((t) => ({
+      fallbackTargets.map((t) => ({
         platformId: t.id,
         opened: false,
         loggedIn: null,
@@ -356,8 +361,9 @@ async function probeMultiPlatformStates() {
     );
   } catch (error) {
     // 后台没起来 / 权限不足：按「都不知道」处理，界面仍然可用（用户可手动勾）
+    const fallbackTargets = coCreateSources.length ? coCreateSources : MULTI_PLATFORM_UI_TARGETS;
     applyPlatformStates(
-      MULTI_PLATFORM_UI_TARGETS.map((t) => ({
+      fallbackTargets.map((t) => ({
         platformId: t.id,
         opened: false,
         loggedIn: null,
@@ -401,9 +407,11 @@ async function openPlatformPage(platformId) {
 //   - 每行两个状态：登录操作是否完成（人点「完成」）、缓存是否有效（站点判据）
 //   - 每行「编辑」→ 删除 / 重新登录
 //
-// 与「多平台共创」那 4 行刻意隔离：本清单不发送、不勾选、不参与并发注入。
+// 2026-12-01：统一视图后，服务源管理器显示**整份清单**，多平台共创只显示
+// 其中 role 含共创、人启用、治理放行的子集。两边不再各写一份源；
+// 但登录确认仍不等于进入共创，删除也仍只移清单、保留档案。
 // 旧的 LOGIN_ASSIST_UI_TARGETS 名字保留（测试与旧证据链按它识别内置源），
-// 但清单本体改为后台注册表驱动 —— popup 不再持有第二份可变副本。
+// 清单与视图本体都由后台 SOURCE_LIST 投影 —— popup 不再持有第二份可变副本。
 
 /** 内置源镜像（只用于旧测试/旧证据对账；真实清单以 SOURCE_LIST 为准）。 */
 const LOGIN_ASSIST_UI_TARGETS = Object.freeze([
@@ -542,8 +550,19 @@ async function refreshSources() {
   try {
     const res = await chrome.runtime.sendMessage({ type: 'SOURCE_LIST' });
     if (!res?.success) throw new Error(res?.error || '读取源清单失败');
-    managedSources = res.result?.sources || [];
-    renderSourceList();
+    // 离线 jsdom 的桩回执常只有 { success: true }，没有视图数据就别把
+    // 首屏静态锚点清空 —— 那些用例守的是多平台状态投影，不是源管理器。
+    if (res.result?.sources) {
+      managedSources = res.result.sources;
+      const views = res.result.views || {};
+      if (Array.isArray(views.coCreate)) {
+        coCreateSources = views.coCreate;
+        renderMultiPlatformOptions(coCreateSources);
+        probeMultiPlatformStates();
+      }
+      renderSourceList();
+      return managedSources;
+    }
     return managedSources;
   } catch (error) {
     setLoginAssistStatus(`读取源清单失败：${error?.message || error}`, 'error');
@@ -703,6 +722,11 @@ Object.defineProperty(window, '__ppLoginState', {
       loginCompletedAt: s.loginCompletedAt,
       cacheState: s.cache?.state || 'unknown',
       cacheEvidence: s.cache?.evidence || '',
+      role: s.role,
+      enabled: s.enabled,
+      active: s.active,
+      canLogin: s.canLogin,
+      canCoCreate: s.canCoCreate,
     })),
   }),
   enumerable: true,
@@ -771,7 +795,7 @@ function addMultiPlatformStatus(text, cls) {
  * @returns {string}
  */
 function platformDisplayName(id) {
-  return MULTI_PLATFORM_UI_TARGETS.find((t) => t.id === id)?.name || id;
+  return (coCreateSources.find((t) => t.id === id) || MULTI_PLATFORM_UI_TARGETS.find((t) => t.id === id))?.name || id;
 }
 
 /** 真实发起三阶段共创，回执写进 data-testid=multi-platform-result 供人工/自动核验。 */

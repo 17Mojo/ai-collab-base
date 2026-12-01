@@ -25,11 +25,20 @@
  * `chrome.storage` 只在 service-worker 里注入，纯函数不碰全局。
  */
 
+import { MULTI_PLATFORM_TARGETS } from "./multi-platform-targets.js";
+import {
+  SOURCE_CATALOG,
+  SOURCE_ROLE,
+  canCoCreateRole,
+  canLoginRole,
+  findSourceSpec,
+} from "../../public/source-catalog.js";
+
 /** storage key。改名等于弃用全部档案，不许随便动。 */
 export const REGISTRY_KEY = "sourceRegistry";
 
-/** 当前 schema 版本。将来加字段时在此升级并写迁移。 */
-export const REGISTRY_VERSION = 1;
+/** 当前 schema 版本。v2 加入 role/enabled/active 三视图，并把目录扩到九站。 */
+export const REGISTRY_VERSION = 2;
 
 /** 缓存三态。与 UI 徽标不是一一对应 —— UI 还要叠加 loginCompletedAt。 */
 export const CACHE_STATE = Object.freeze({
@@ -38,17 +47,27 @@ export const CACHE_STATE = Object.freeze({
   UNKNOWN: "unknown",
 });
 
-/** 内置源。删除后仍在档案里，重新新增即可承接。 */
-export const BUILTIN_SOURCES = Object.freeze([
-  Object.freeze({ id: "duck", name: "Duck.ai", host: "duck.ai", url: "https://duck.ai/", builtin: true }),
-  Object.freeze({
-    id: "gemini",
-    name: "Gemini",
-    host: "gemini.google.com",
-    url: "https://gemini.google.com/",
-    builtin: true,
-  }),
-]);
+/** 历史内置两源。保留导出给旧证据链；新清单本体来自 SOURCE_CATALOG。 */
+export const BUILTIN_SOURCES = Object.freeze(
+  SOURCE_CATALOG.filter((s) => s.builtin),
+);
+
+/** 治理白名单里真正允许自动共创的 id（来自生产白名单镜像，不另抄）。 */
+export function coCreateActiveIds() {
+  return MULTI_PLATFORM_TARGETS.map((t) => t.id);
+}
+
+/**
+ * 治理是否放行这个源自动共创。
+ *
+ * 必须同时匹配 id 与主 host：新增 `https://yuanbao.evil.example/` 得到的 id
+ * 也是 `src-yuanbao`，但绝不能因为字符串像就混进白名单。
+ */
+function isGovernanceActive(entry) {
+  return MULTI_PLATFORM_TARGETS.some(
+    (t) => t.id === entry.id && t.hostnames.includes(entry.host),
+  );
+}
 
 /** 新源 id 的后缀：只用 host 的字母数字，避免把点/横线带进 data-* 属性。 */
 function idFromHost(host) {
@@ -107,6 +126,10 @@ function entryFromSpec(spec, now) {
     host: spec.host,
     url: spec.url,
     builtin: !!spec.builtin,
+    /** 角色决定这个源能出现在哪些视图；人工登录不会改写它。 */
+    role: spec.role || SOURCE_ROLE.LOGIN_ONLY,
+    /** 人是否在设置里启用。真正的值来自 settings.platforms，这里是缺省。 */
+    enabled: spec.enabled !== false,
     createdAt: now,
     removedAt: null,
     /** 人点「完成」的时间；null = 人还没确认过这一轮登录。 */
@@ -117,13 +140,13 @@ function entryFromSpec(spec, now) {
   };
 }
 
-/** 一份全新注册表（内置源在清单里）。 */
+/** 一份全新注册表：统一目录里的九站全部在清单里。 */
 export function createRegistry(now = new Date().toISOString()) {
   const entries = {};
-  for (const spec of BUILTIN_SOURCES) entries[spec.id] = entryFromSpec(spec, now);
+  for (const spec of SOURCE_CATALOG) entries[spec.id] = entryFromSpec(spec, now);
   return {
     version: REGISTRY_VERSION,
-    list: BUILTIN_SOURCES.map((s) => s.id),
+    list: SOURCE_CATALOG.map((s) => s.id),
     entries,
   };
 }
@@ -141,18 +164,34 @@ export function normalizeRegistry(raw, now = new Date().toISOString()) {
   const normalized = {};
   for (const [id, e] of Object.entries(entries)) {
     if (!e || typeof e !== "object" || !e.host) continue;
+    const spec = findSourceSpec(id);
     normalized[id] = {
-      ...entryFromSpec({ id, name: e.name || id, host: e.host, url: e.url || `https://${e.host}/`, builtin: e.builtin }, now),
+      ...entryFromSpec({
+        id,
+        name: e.name || id,
+        host: e.host,
+        url: e.url || `https://${e.host}/`,
+        builtin: e.builtin ?? !!spec?.builtin,
+        role: e.role || spec?.role || SOURCE_ROLE.LOGIN_ONLY,
+        enabled: e.enabled !== false,
+      }, now),
       ...e,
       id,
+      role: e.role || spec?.role || SOURCE_ROLE.LOGIN_ONLY,
       cache: { ...blankCache(), ...(e.cache || {}) },
-      // 内置源的档案创建时间不该被后来的 normalize 覆盖
+      // 档案创建时间不该被后来的 normalize 覆盖
       createdAt: e.createdAt || now,
     };
   }
   const list = Array.isArray(raw.list)
     ? raw.list.filter((id) => typeof id === "string" && normalized[id])
-    : base.list;
+    : [...base.list];
+  // v1 的 list 只装着登录辅助两源。统一目录后，尚未删除的目录源都要进清单；
+  // 已删除源靠 removedAt 挡住，绝不能借迁移复活。
+  for (const spec of SOURCE_CATALOG) {
+    const entry = normalized[spec.id];
+    if (entry && !entry.removedAt && !list.includes(spec.id)) list.push(spec.id);
+  }
   return { version: REGISTRY_VERSION, list: [...new Set(list)], entries: normalized };
 }
 
@@ -160,6 +199,54 @@ export function normalizeRegistry(raw, now = new Date().toISOString()) {
 export function listSources(reg) {
   const r = normalizeRegistry(reg);
   return r.list.map((id) => r.entries[id]);
+}
+
+/**
+ * 把档案投影成「人能看懂的三视图字段」。
+ *
+ * `active` 只由治理白名单决定；`enabled` 只由设置里的平台开关决定；
+ * `loginCompletedAt` 只由人点完成决定。三者互不推导 —— 这是用户此前
+ * 反复强调的边界，不能因为统一视图就糊成一团。
+ */
+export function projectSource(entry, { flags = {} } = {}) {
+  const role = entry.role || SOURCE_ROLE.LOGIN_ONLY;
+  const enabled = flags && typeof flags === "object"
+    ? flags[entry.id] !== false
+    : entry.enabled !== false;
+  const active = isGovernanceActive(entry);
+  return {
+    id: entry.id,
+    name: entry.name,
+    host: entry.host,
+    url: entry.url,
+    builtin: !!entry.builtin,
+    role,
+    enabled,
+    active,
+    canLogin: canLoginRole(role),
+    canCoCreate: canCoCreateRole(role) && enabled && active,
+    loginCompletedAt: entry.loginCompletedAt,
+    cache: entry.cache,
+    lastTest: entry.lastTest,
+  };
+}
+
+/** 全部清单源的视图（设置页与人操作的服务源管理器共用）。 */
+export function listSourceViews(reg, options = {}) {
+  return listSources(reg).map((entry) => projectSource(entry, options));
+}
+
+/** 登录辅助视图：角色含登录的源，含已加入的共创站。 */
+export function listLoginViews(reg, options = {}) {
+  return listSourceViews(reg, options).filter((s) => s.canLogin);
+}
+
+/**
+ * 多平台共创视图：角色含共创 AND 人启用 AND 治理放行。
+ * 删除的源已经不在 list 里，这里自然取不到 —— 不需要第二套删除语义。
+ */
+export function listCoCreateViews(reg, options = {}) {
+  return listSourceViews(reg, options).filter((s) => s.canCoCreate);
 }
 
 /** 档案里所有 host（含已删除）—— 出网闸要用它动态扩表，见 N261。 */
@@ -277,7 +364,9 @@ export function addSource(reg, input, now = new Date().toISOString()) {
     };
   }
 
-  const spec = { id, name: parsed.name, host: parsed.host, url: parsed.url, builtin: false };
+  // 新增源默认只做登录管理。要进共创必须有人显式改 role 且治理白名单放行，
+  // 不能因为「能打开 URL」就自动变成一次发 N 家的目标。
+  const spec = { id, name: parsed.name, host: parsed.host, url: parsed.url, builtin: false, role: SOURCE_ROLE.LOGIN_ONLY };
   return {
     registry: { ...r, list: [...r.list, id], entries: { ...r.entries, [id]: entryFromSpec(spec, now) } },
     id,

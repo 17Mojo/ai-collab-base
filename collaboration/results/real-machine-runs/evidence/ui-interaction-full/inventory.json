@@ -1,8 +1,8 @@
 {
- "at": "2026-12-01T09:04:11.488Z",
+ "at": "2026-12-01T10:01:05.290Z",
  "states": 23,
- "totalElements": 443,
- "uniqueSelectors": 143,
+ "totalElements": 506,
+ "uniqueSelectors": 164,
  "inventory": {
   "popup/初始": [
    {
@@ -530,14 +530,14 @@
     }
    },
    {
-    "sel": "[data-platform=\"yuanbao\"]",
+    "sel": "[data-platform=\"chatglm\"]",
     "inClosedDetails": false,
-    "clickSel": "[data-platform=\"yuanbao\"]",
+    "clickSel": "[data-platform=\"chatglm\"]",
     "tag": "input",
     "type": "checkbox",
     "id": "",
     "testid": "",
-    "label": "腾讯元宝",
+    "label": "智谱清言",
     "text": "",
     "disabled": false,
     "checked": false,
@@ -570,14 +570,14 @@
     }
    },
    {
-    "sel": "[data-platform=\"chatglm\"]",
+    "sel": "[data-platform=\"yuanbao\"]",
     "inClosedDetails": false,
-    "clickSel": "[data-platform=\"chatglm\"]",
+    "clickSel": "[data-platform=\"yuanbao\"]",
     "tag": "input",
     "type": "checkbox",
     "id": "",
     "testid": "",
-    "label": "智谱清言",
+    "label": "腾讯元宝",
     "text": "",
     "disabled": false,
     "checked": false,
@@ -2158,6 +2158,426 @@
     }
    },
    {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 743,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 743,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 743,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 848,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 848,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 848,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 953,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 953,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 953,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1058,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1058,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1058,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1163,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1163,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1163,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1268,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1268,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1268,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1373,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1373,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1373,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
@@ -2500,6 +2920,426 @@
     }
    },
    {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 783,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 783,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 783,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 888,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 888,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 888,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 993,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 993,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 993,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1098,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1098,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1098,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1203,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1203,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1203,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1308,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1308,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1308,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 1413,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 1413,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 1413,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
     "sel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
     "inClosedDetails": false,
     "clickSel": "body > main:nth-child(2) > ul:nth-child(2) > li:nth-child(1)",
@@ -2536,7 +3376,7 @@
     "value": "",
     "rect": {
      "x": 233,
-     "y": 16,
+     "y": -737,
      "w": 71,
      "h": 38
     }
@@ -2556,7 +3396,7 @@
     "value": "",
     "rect": {
      "x": 153,
-     "y": 87,
+     "y": -666,
      "w": 55,
      "h": 28
     }
@@ -2576,7 +3416,7 @@
     "value": "",
     "rect": {
      "x": 216,
-     "y": 87,
+     "y": -666,
      "w": 88,
      "h": 28
     }
@@ -2596,7 +3436,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": 124,
+     "y": -629,
      "w": 286,
      "h": 82
     }
@@ -2616,7 +3456,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 232,
+     "y": -521,
      "w": 262,
      "h": 28
     }
@@ -2636,7 +3476,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 306,
+     "y": -447,
      "w": 262,
      "h": 28
     }
@@ -2656,7 +3496,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 380,
+     "y": -373,
      "w": 262,
      "h": 28
     }
@@ -2676,7 +3516,7 @@
     "value": "",
     "rect": {
      "x": 201,
-     "y": 432,
+     "y": -321,
      "w": 86,
      "h": 28
     }
@@ -2696,7 +3536,7 @@
     "value": "",
     "rect": {
      "x": 85,
-     "y": 533,
+     "y": -220,
      "w": 50,
      "h": 28
     }
@@ -2716,7 +3556,7 @@
     "value": "",
     "rect": {
      "x": 143,
-     "y": 533,
+     "y": -220,
      "w": 50,
      "h": 28
     }
@@ -2736,7 +3576,7 @@
     "value": "",
     "rect": {
      "x": 201,
-     "y": 533,
+     "y": -220,
      "w": 50,
      "h": 28
     }
@@ -2756,7 +3596,7 @@
     "value": "",
     "rect": {
      "x": 85,
-     "y": 638,
+     "y": -115,
      "w": 50,
      "h": 28
     }
@@ -2776,7 +3616,7 @@
     "value": "",
     "rect": {
      "x": 143,
-     "y": 638,
+     "y": -115,
      "w": 50,
      "h": 28
     }
@@ -2796,7 +3636,427 @@
     "value": "",
     "rect": {
      "x": 201,
-     "y": 638,
+     "y": -115,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": -10,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": -10,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": -10,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 95,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 95,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 95,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 200,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 200,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(6) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 200,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 305,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 305,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(7) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 305,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 410,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 410,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(8) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 410,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 515,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 515,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(9) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 515,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(4)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(4)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "打开",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 85,
+     "y": 620,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(5)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(5)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "完成",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 143,
+     "y": 620,
+     "w": 50,
+     "h": 28
+    }
+   },
+   {
+    "sel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(6)",
+    "inClosedDetails": false,
+    "clickSel": "body > main:nth-child(2) > section:nth-child(7) > div:nth-child(2) > div:nth-child(1) > div:nth-child(10) > button:nth-child(6)",
+    "tag": "button",
+    "type": "button",
+    "id": "",
+    "testid": "",
+    "label": "",
+    "text": "编辑",
+    "disabled": false,
+    "checked": null,
+    "value": "",
+    "rect": {
+     "x": 201,
+     "y": 620,
      "w": 50,
      "h": 28
     }
@@ -2816,7 +4076,7 @@
     "value": "",
     "rect": {
      "x": 42,
-     "y": 713,
+     "y": 695,
      "w": 236,
      "h": 36
     }
@@ -2836,7 +4096,7 @@
     "value": "",
     "rect": {
      "x": 42,
-     "y": 757,
+     "y": 739,
      "w": 50,
      "h": 28
     }
@@ -2856,7 +4116,7 @@
     "value": "",
     "rect": {
      "x": 100,
-     "y": 757,
+     "y": 739,
      "w": 50,
      "h": 28
     }
@@ -2876,7 +4136,7 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": 123,
+     "y": -630,
      "w": 288,
      "h": 84
     }
@@ -3084,14 +4344,14 @@
     }
    },
    {
-    "sel": "[data-platform=\"yuanbao\"]",
+    "sel": "[data-platform=\"chatglm\"]",
     "inClosedDetails": false,
-    "clickSel": "[data-platform=\"yuanbao\"]",
+    "clickSel": "[data-platform=\"chatglm\"]",
     "tag": "input",
     "type": "checkbox",
     "id": "",
     "testid": "",
-    "label": "腾讯元宝",
+    "label": "智谱清言",
     "text": "",
     "disabled": false,
     "checked": false,
@@ -3124,14 +4384,14 @@
     }
    },
    {
-    "sel": "[data-platform=\"chatglm\"]",
+    "sel": "[data-platform=\"yuanbao\"]",
     "inClosedDetails": false,
-    "clickSel": "[data-platform=\"chatglm\"]",
+    "clickSel": "[data-platform=\"yuanbao\"]",
     "tag": "input",
     "type": "checkbox",
     "id": "",
     "testid": "",
-    "label": "智谱清言",
+    "label": "腾讯元宝",
     "text": "",
     "disabled": false,
     "checked": false,

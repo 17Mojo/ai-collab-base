@@ -20,6 +20,8 @@
  * @file
  */
 
+import { SOURCE_CATALOG } from "./source-catalog.js";
+
 /** 执行参数的合法区间（唯一事实源）。 */
 export const EXECUTION_LIMITS = Object.freeze({
   timeout: Object.freeze({ min: 10, max: 300, label: "执行超时", unit: "秒" }),
@@ -31,45 +33,27 @@ export const EXECUTION_LIMITS = Object.freeze({
  * 设置页可开关的平台（顺序即页面顺序）。
  *
  * `id` 也是 `settings.platforms` 的键；`label` 只用于展示。
+ * 2026-12-01 起不再手写九行：设置页、登录辅助、共创三处都从
+ * `source-catalog.js` 的同一份目录投影，谁再单独改一处就红门禁。
+ *
  * 注意：这里含冷冻站（kimi/longcat 等）——它们仍出现在设置里，
  * 冻结由 `platform-freeze.mjs` 在真机侧守，不在设置层假装不存在。
  */
-export const PLATFORM_TOGGLES = Object.freeze([
-  Object.freeze({ id: "gemini", label: "Gemini" }),
-  Object.freeze({ id: "duck", label: "Duck.ai" }),
-  Object.freeze({ id: "kimi", label: "Kimi (月之暗面)" }),
-  Object.freeze({ id: "qianwen", label: "千问 (阿里云)" }),
-  Object.freeze({ id: "chatglm", label: "ChatGLM (智谱AI)" }),
-  Object.freeze({ id: "longcat", label: "LongCat AI" }),
-  Object.freeze({ id: "yuanbao", label: "腾讯元宝" }),
-  Object.freeze({ id: "yiyan", label: "文心一言" }),
-  Object.freeze({ id: "deepseek", label: "DeepSeek" }),
-]);
+export const PLATFORM_TOGGLES = Object.freeze(
+  SOURCE_CATALOG.map((s) => Object.freeze({ id: s.id, label: s.label })),
+);
 
 /** 全开时的默认值（新装/配置损坏时的兜底）。 */
 export const DEFAULT_PLATFORM_FLAGS = Object.freeze(
   Object.fromEntries(PLATFORM_TOGGLES.map((p) => [p.id, true])),
 );
 
-/** 常见域名 → 平台 id。用于把 hostname 归一到设置键。 */
-const HOSTNAME_ALIASES = Object.freeze({
-  "gemini.google.com": "gemini",
-  "duck.ai": "duck",
-  "kimi.moonshot.cn": "kimi",
-  "kimi.com": "kimi",
-  "www.kimi.com": "kimi",
-  "qianwen.aliyun.com": "qianwen",
-  "tongyi.aliyun.com": "qianwen",
-  "qianwen.com": "qianwen",
-  "www.qianwen.com": "qianwen",
-  "chatglm.cn": "chatglm",
-  "longcat.ai": "longcat",
-  "longcat.chat": "longcat",
-  "yuanbao.tencent.com": "yuanbao",
-  "yiyan.baidu.com": "yiyan",
-  "wenxin.baidu.com": "yiyan",
-  "chat.deepseek.com": "deepseek",
-});
+/** 常见域名 → 平台 id。由统一目录的 `hosts` 别名投影，不再另抄一份。 */
+const HOSTNAME_ALIASES = Object.freeze(
+  Object.fromEntries(
+    SOURCE_CATALOG.flatMap((s) => s.hosts.map((host) => [host, s.id])),
+  ),
+);
 
 /**
  * 把「平台 id」或「域名」归一到设置键。
