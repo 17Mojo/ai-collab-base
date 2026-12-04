@@ -12,10 +12,13 @@
  * 「Gemini 说 / 测试通过」，用户提问在「你说」节点，不是把 prompt 当回复。
  * 故本源的登录态与发送/回复闭环**已实测可用**，不再标注待验。
  *
- * ⚠️ 仍然是待办：`fixtures/real/gemini.json` 是 2026-10-25 的未登录落地页
- * （sendButtonFound=false、messageCount=0），sendbutton 对账仍把 gemini 列在
- * contradiction。静态快照重采被冻结平台闸门挡住，需用户放行（见 N271）。
- * 这不推翻上面的实时回复证据：一个是真机当前行为，一个是旧快照工件。
+ * 2026-12-04 静态快照已在用户放行后重采：fixtures/real/gemini.json 为会话页
+ * （outcome=captured、messageCount=1、model-response 命中），但 sendButtonFound
+ * 仍是 false —— 采集器红线是「不注入文本、不点发送」，而发送按钮只在输入框
+ * 有内容时渲染。2026-12-05 用户裁定（N273）不改红线，改用 fixture 的
+ * `data-expect-send-button="requires-input"` 显式声明：空态快照 + N232 真发
+ * 回执双侧见证后，矩阵不再把这份 false 判成假绿。声明不是站点已验证的通行证，
+ * 真机发送/回复闭环的依据仍是上面那条 SEND_TO_AI 回执。
  */
 
 import PlatformAdapter from "./adapter.js";

@@ -34,6 +34,7 @@ import {
   judgeSendButtonCrossCheck,
   judgeSendButtonDeclaration,
   readRealSnapshotMeta,
+  readReplyEvidenceMeta,
   isWithin,
   runTest,
   formatResults,
@@ -190,6 +191,7 @@ function buildCases(spec, mod) {
           hit: el !== null,
           hitIsAnnotated: el !== null && expected.length === 1 && el === expected[0],
           realMeta,
+          replyMeta: readReplyEvidenceMeta(spec.id),
           id: spec.id,
         });
         // ⚠️ ★★ 2026-11-21 修一条**存活的变异锚**（N59 的「自证循环」另一面）
@@ -221,15 +223,22 @@ function buildCases(spec, mod) {
           mockHit: el !== null,
           id: spec.id,
         });
-        if (verdict.status === "fail") throw new Error(verdict.reason);
-        if (verdict.status === "contradiction") {
+        // N273：声明站 requires-input 的假矛盾有双侧见证（空输入框快照 + 真发回执），
+        // 声明判据已验过；这里仍**照常调用**对账判据，只是不把它的 contradiction
+        // 当成假绿。没声明、或声明未通过，原样 SKIP / STRICT FAIL，一点没放宽。
+        const crossCheck =
+          expectDecl === "requires-input" && decl.status === "pass"
+            ? { ...verdict, status: "pass" }
+            : verdict;
+        if (crossCheck.status === "fail") throw new Error(crossCheck.reason);
+        if (crossCheck.status === "contradiction") {
           if (STRICT_SENDBUTTON) {
-            throw new Error(`[STRICT_SENDBUTTON=1] ${verdict.reason}`);
+            throw new Error(`[STRICT_SENDBUTTON=1] ${crossCheck.reason}`);
           }
-          return { skip: verdict.reason };
+          return { skip: crossCheck.reason };
         }
-        if (verdict.status === "unusable" || verdict.status === "no-snapshot") {
-          return { skip: verdict.reason };
+        if (crossCheck.status === "unusable" || crossCheck.status === "no-snapshot") {
+          return { skip: crossCheck.reason };
         }
 
         // 真机与 mock 一致。fixture 契约：必须标注恰好 1 个，且必须命中同一个。

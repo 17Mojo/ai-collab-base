@@ -19,11 +19,13 @@
  *   3. 事实地图：当前 10 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「已显式声明」——
  *      这条一变就必须有人来解释；
  *   4. 接线：runner 真的调了两个判据、真读了真机快照、真有 STRICT 开关、声明真从 body 读；
- *   5. 行为：仍有假 button 的站（chatglm；gemini 见 N273 —— 2026-12-04 真机已证
- *      登录与发送/回复闭环可用，快照也已重采成会话页，但采集器遵守「不注入文本」
- *      红线，空输入框时 Gemini 不渲染发送按钮 ⇒ sendButtonFound 仍 false，与 mock
- *      命中矛盾。这是采集口径的盲区，不是站点不可用；仍算 contradiction，默认 SKIP / 严格 FAIL；
- *      声明站（deepseek）两种模式都 PASS。
+ *   5. 行为：仍有假 button 的站（chatglm）默认 SKIP / 严格 FAIL；声明站
+ *      （deepseek 的 role-button、gemini 的 requires-input）两种模式都 PASS。
+ *
+ * N273（2026-12-05 用户裁定）：Gemini 不放宽「采集器不注入文本」红线，改用
+ * `data-expect-send-button="requires-input"` 显式声明。它是**待证主张**，必须有
+ * 两个独立见证人：空输入框快照 captured+composerFound+sendButtonFound=false，
+ * 以及 N232 生产链真发回执 replyOk=true。缺任一个仍是 SKIP，不伪造 pass。
  *
  * 变异锚共 6 条，见 tests/real-machine/mutation-check.mjs 的「send-button 对账…」与「声明判据…」两组。
  */
@@ -39,6 +41,7 @@ import {
   judgeSendButtonCrossCheck,
   judgeSendButtonDeclaration,
   readRealSnapshotMeta,
+  readReplyEvidenceMeta,
 } from "./adapter-matrix/adapter-test-utils.js";
 import { PLATFORMS } from "./platforms.mjs";
 
@@ -128,7 +131,7 @@ test("声明判据：没声明 ⇒ no-declaration（调用方走原对账路径�
 test("声明判据：不认识的取值 ⇒ unknown（不许静默放过）", () => {
   const v = judgeSendButtonDeclaration({ expectDecl: "maybe", annotated: 0, hit: false, realMeta: witness() });
   assert.equal(v.status, "unknown");
-  assert.match(v.reason, /只认 "none"/);
+  assert.match(v.reason, /只认 "none"、"role-button" 与 "requires-input"/);
 });
 
 test("声明判据：声明 none 却还标注了 send-button ⇒ self-contradictory", () => {
@@ -172,6 +175,58 @@ test("声明判据：三方一致 ⇒ pass", () => {
   assert.equal(v.status, "pass");
 });
 
+// ── requires-input（N273）：声明必须双侧见证，不能靠嘴 ──────────────────
+
+const inputState = (over = {}) => ({
+  expectDecl: "requires-input",
+  annotated: 1,
+  hit: true,
+  hitIsAnnotated: true,
+  realMeta: witness(),
+  replyMeta: { replyOk: true },
+  ...over,
+});
+
+test("声明判据：requires-input 双侧见证齐全 ⇒ pass", () => {
+  const v = judgeSendButtonDeclaration(inputState());
+  assert.equal(v.status, "pass");
+  assert.match(v.reason, /replyOk=true/);
+});
+
+test("声明判据：requires-input 缺生产链回执 ⇒ no-reply-witness（不许自己声明自己）", () => {
+  for (const replyMeta of [null, {}, { replyOk: false }]) {
+    const v = judgeSendButtonDeclaration(inputState({ replyMeta }));
+    assert.equal(v.status, "no-reply-witness");
+    assert.match(v.reason, /replyOk=true/);
+  }
+});
+
+test("声明判据：requires-input 空输入框快照若命中按钮 ⇒ contradicts-real", () => {
+  const v = judgeSendButtonDeclaration(inputState({ realMeta: witness({ sendButtonFound: true }) }));
+  assert.equal(v.status, "contradicts-real");
+});
+
+test("声明判据：requires-input 无快照或快照不可用 ⇒ no-witness", () => {
+  assert.equal(judgeSendButtonDeclaration(inputState({ realMeta: null })).status, "no-witness");
+  assert.equal(
+    judgeSendButtonDeclaration(
+      inputState({ realMeta: witness({ outcome: "unverified", composerFound: false }) }),
+    ).status,
+    "no-witness",
+  );
+});
+
+test("声明判据：requires-input 的 mock 标注与命中必须一致（否则不许放行）", () => {
+  assert.equal(judgeSendButtonDeclaration(inputState({ annotated: 0 })).status, "self-contradictory");
+  assert.equal(judgeSendButtonDeclaration(inputState({ hit: false, hitIsAnnotated: false })).status, "missed");
+  assert.equal(judgeSendButtonDeclaration(inputState({ hitIsAnnotated: false })).status, "wrong-element");
+});
+
+test("N273 的第二见证人取自真实回执工件，不是测试里现造的", () => {
+  assert.equal(readReplyEvidenceMeta("gemini")?.replyOk, true);
+  assert.equal(readReplyEvidenceMeta("chatglm"), null, "没有生产链回执的站不许借用别人的见证");
+});
+
 // ─────────────────────────────────────────────────────────────────────
 // 3 · 事实地图（改了就要来解释）
 // ─────────────────────────────────────────────────────────────────────
@@ -187,7 +242,7 @@ test("声明判据：三方一致 ⇒ pass", () => {
 const mockDocument = (id) =>
   new JSDOM(readFileSync(`${MOCK_DIR}/mock-dom-${id}.html`, "utf-8")).window.document;
 
-test("当前 10 站的事实地图：deepseek 显式声明、yuanbao 已对账通过，仍有 5 站是假绿", () => {
+test("当前 10 站的事实地图：deepseek / gemini 显式声明、yuanbao 已对账通过，仍有 4 站是假绿", () => {
   const judged = {};
   const declared = {};
   for (const p of PLATFORMS) {
@@ -212,8 +267,8 @@ test("当前 10 站的事实地图：deepseek 显式声明、yuanbao 已对账�
 
   assert.deepEqual(
     byStatus("declared"),
-    ["deepseek"],
-    "目前只有 deepseek 显式声明（role-button）；别的站要声明必须先有工件",
+    ["deepseek", "gemini"],
+    "deepseek 声明 role-button；gemini 声明 requires-input（N273，双侧见证）；别的站要声明必须先有工件",
   );
   // 2026-11-19 N68：yuanbao 从 contradiction 挪到 pass。
   // 依据是两件事同时到位，缺一不可：
@@ -237,23 +292,24 @@ test("当前 10 站的事实地图：deepseek 显式声明、yuanbao 已对账�
   );
   assert.deepEqual(
     byStatus("contradiction"),
-    ["chatglm", "gemini", "kimi", "longcat", "yiyan"],
-    "这 5 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
+    ["chatglm", "kimi", "longcat", "yiyan"],
+    "这 4 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
       "如果这里变了：要么真机补采了快照、要么 fixture 被按真机重写了——" +
       "两种情况都要同步更新本断言并在台账里写清依据，别直接删。" +
-      "（yuanbao 已于 2026-11-19 走完这条路，见 N68。gemini 2026-12-04 重采成会话页后" +
-      "sendButtonFound 仍 false —— 空输入框时按钮不渲染，采集器又不许注入文本，" +
-      "故仍与 mock 命中矛盾；见 N273。）",
+      "（yuanbao 见 N68；duck 见 N269；gemini 2026-12-05 按 N273 用户裁定走 requires-input " +
+      "显式声明 + 双侧见证，从 contradiction 移出，不是硬挪进 pass。）",
   );
   assert.deepEqual(byStatus("fail"), [], "不该有「真机有、mock 没有」的站");
 
-  // 声明这一列：目前只有 deepseek 敢声明，且只有它一个。
+  // 声明这一列：deepseek（role-button）与 gemini（requires-input）。
   // 2026-11-19 N64：取值从 "none" 改为 "role-button"——真机确实没有 <button>，
   // 但有一个 div[role="button"] 在发消息。"none" 这个字面被读成「没有发送控件」过，
   // 改名就是为了让措辞不再能骗人。
+  // 2026-12-05 N273：新增 "requires-input" 表达「按钮输入后才渲染」，
+  // 它必须有空态快照 + 生产链真发回执两个见证人，不许拿声明本身当证据。
   assert.deepEqual(
     Object.entries(declared).filter(([, v]) => v !== null),
-    [["deepseek", "role-button"]],
+    [["gemini", "requires-input"], ["deepseek", "role-button"]],
     "声明必须逐站显式表态，不许靠默认值悄悄成立",
   );
 });
@@ -363,6 +419,18 @@ test("声明站（deepseek）：两种模式都 PASS，且打印的用例名不�
     assert.ok(
       !/\[(SKIP|FAIL)\] getSendButton\(\)/.test(out),
       "声明站的三方一致是**验过的 PASS**，不该显示成 SKIP 或 FAIL",
+    );
+    assert.match(out, /\[PASS\] getSendButton\(\) 与 fixture 的 send-button 契约一致/);
+  }
+});
+
+test("声明站（gemini / N273）：两种模式都 PASS，不再因空输入框快照报假绿", () => {
+  for (const env of [{}, { STRICT_SENDBUTTON: "1" }]) {
+    const { exitCode, out } = runMatrix("gemini", env);
+    assert.equal(exitCode, 0, `gemini 不该在 ${JSON.stringify(env)} 下报红`);
+    assert.ok(
+      !/\[(SKIP|FAIL)\] getSendButton\(\)/.test(out),
+      "requires-input 是双侧见证后的 PASS，不该显示成 SKIP 或 FAIL",
     );
     assert.match(out, /\[PASS\] getSendButton\(\) 与 fixture 的 send-button 契约一致/);
   }

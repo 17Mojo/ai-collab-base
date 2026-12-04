@@ -5444,21 +5444,24 @@
     {
       "id": "N273",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-12-04",
-      "updated_at": "2026-12-04T16:45:00",
+      "closed_at": "2026-12-05",
+      "updated_at": "2026-12-05T06:30:00",
       "title": "gemini 发送按钮在空输入框时不渲染：快照已重采但 sendbutton 仍 contradiction",
-      "reader": "维护真机 fixture 与 sendbutton 对账的人；把「实时回复可用」误当成「快照已重采」的人（包括我自己）。",
+      "reader": "维护真机 fixture 与 sendbutton 对账的人；把「实时回复可用」误当成「快照已重采」的人；以及下次想靠「放宽采集红线」换绿的人（包括我自己）。",
       "where": [
         "chrome-extension/tests/real-machine/fixtures/real/gemini.json —— capturedAt 2026-12-04T08:38:20.328Z、outcome=captured、pageKind=session、messageCount=1，但 sendButtonFound=false",
-        "chrome-extension/tests/sendbutton-crosscheck.test.mjs —— contradiction 集合仍含 gemini；注释已改述为「采集口径盲区」",
-        "chrome-extension/tests/real-machine/snapshot-capture.mjs —— 「只读：不注入文本」红线使采集器在空输入框状态看不到发送按钮"
+        "chrome-extension/tests/adapter-matrix/fixtures/mock-dom-gemini.html —— body 上 data-expect-send-button=\"requires-input\"",
+        "chrome-extension/tests/adapter-matrix/adapter-test-utils.js —— judgeSendButtonDeclaration 的 requires-input 分支 + readReplyEvidenceMeta；adapter-test-runner.js 的双侧见证接线",
+        "chrome-extension/tests/sendbutton-crosscheck.test.mjs —— 事实地图 declared=[deepseek, gemini]、contradiction 剩 4 站",
+        "chrome-extension/tests/real-machine/snapshot-capture.mjs —— 「只读：不注入文本」红线保持不动"
       ],
-      "detail": "2026-12-04 用户放行冻结平台后已重采：gemini.json/gemini.html 都是会话页，outcome=captured、composerFound=true、messageCount=1、`model-response` 命中且有内容，所以「快照未重采」这个原卡点已经消失。但 sendButtonFound 仍是 false：采集器红线是「不注入文本、不点发送」，而 Gemini 的发送按钮只在输入框有内容时才渲染（生产链 N232 注入文本后确实点到了它并取回回复）。于是同一适配器在两个 DOM 状态下结论相反 —— 这不是站点不可用，也不是快照过期，是**采集口径与被测对象的交互形态不匹配**。按判据仍属 contradiction，不能硬把 gemini 挪进 pass。",
-      "impact": "任何只读 fixture 的门禁仍会报告 gemini 假绿；新读者会把 2025-10-25 的落地页当成今天站点的事实。实时链路的正面证据不受影响。",
-      "fix": "不再靠重采解决：要么给快照引入「有输入态」的第二张快照（仍需用户裁定是否放宽「不注入文本」红线），要么用 `data-expect-send-button` 的显式声明表达「按钮输入后才出现」（需扩展声明枚举并补变异锚）。两种都要用户拍板；在此之前保持 contradiction 与 SKIP，不伪造 pass。",
-      "verification": "已达标部分：快照重采 captured、脱敏与标注检查 8/8、联合 30/30 全绿。未完成部分：sendbutton contradiction 移出 —— 等上述口径裁定，不声称已绿。",
-      "note": "N269（duck 快照）已于同轮收口；本条不再是「快照未重采」，而是「采集口径盲区」。不推翻 N232 的实时回复证据 —— 一个是当前行为，一个是静态采集形态。"
+      "detail": "2026-12-04 用户放行冻结平台后已重采：gemini.json/gemini.html 都是会话页，outcome=captured、composerFound=true、messageCount=1、`model-response` 命中且有内容，所以「快照未重采」这个原卡点已经消失。但 sendButtonFound 仍是 false：采集器红线是「不注入文本、不点发送」，而 Gemini 的发送按钮只在输入框有内容时才渲染（生产链 N232 注入文本后确实点到了它并取回回复）。于是同一适配器在两个 DOM 状态下结论相反 —— 这不是站点不可用，也不是快照过期，是**采集口径与被测对象的交互形态不匹配**。2026-12-05 用户裁定走「显式声明枚举」：不改红线、不硬挪 pass。",
+      "impact": "收口前：任何只读 fixture 的门禁都把 gemini 报成假绿，新读者会把 2025-10-25 的落地页当成今天站点的事实。声明落地后该误报消除；实时链路的正面证据自始未受影响。",
+      "fix": "按用户 2026-12-05 裁定选第二条路：扩展 data-expect-send-button 枚举，新增 requires-input 表达「按钮只在输入后出现」。声明不是通行证，必须双侧见证：① 空输入框快照 captured + composerFound=true + sendButtonFound=false；② 同站生产链 SEND_TO_AI 回执 N232-GEMINI-REPLY.json 的 replyOk=true（证明输入后按钮确实可用）。缺第二见证人判 no-reply-witness、真机空态若命中判 contradicts-real，都降级不放行。runner 照常调用对账判据，只有声明 pass 时豁免它的 contradiction；同一调用路径上的 deepseek 与 chatglm 行为未变。补 3 条变异锚。",
+      "verification": "sendbutton-crosscheck.test.mjs 29/29（新增 6 条 requires-input 纯函数用例 + 1 条回执来源用例 + gemini 行为用例）；MUTATION_TESTFILE=sendbutton-crosscheck.test.mjs 变异检查 9/9 全杀死，含 3 条本次新增锚；gemini 在默认与 STRICT_SENDBUTTON=1 两种模式下均 PASS 且无 SKIP/FAIL；chatglm 仍默认 SKIP、严格 FAIL。快照采集器未改，不注入文本红线保留。",
+      "note": "N269（duck 快照）已于同轮收口；本条不再是「快照未重采」，而是「采集口径盲区」，现以显式声明 + 双侧见证收口，不是把 gemini 硬挪进 pass。过程中修掉一个变异基建洞：readReplyEvidenceMeta 在 .mutation-tmp 副本里相对层级深一层，原解析会找不到回执 ⇒ 行为测试基线就红 ⇒ 锚被误判成假杀死（N156）；现兼容两种层级。gemini-adapter.js 头部过期注释（仍写 2026-10-25 落地页）同步修正。"
     },
     {
       "id": "N274",

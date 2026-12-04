@@ -30,7 +30,11 @@
      **常驻 DOM 但空闲态 display:none**（实测 getComputedStyle.display=none、
      盒子 0x0）→ 「正在生成」必须按**可见性**判定，不能按「元素存在」判定。
 -->
-<body class="ssr-nav-open enable-lm-loading-animation lr26 enable-lm-fast-follows chrome-context-v39 light-theme viewer-signed-out zero-state-theme">
+<!-- N273（2026-12-05）：这个 mock 表现的是「输入框已有内容」的形态——真机上
+     Gemini 的发送按钮只在此时渲染。只读快照不能注入文本，所以空输入框快照的
+     sendButtonFound=false 与本 mock 的命中并不矛盾。声明 requires-input 必须
+     同时有空态快照和生产链真发回执两个见证人，见 judgeSendButtonDeclaration。 -->
+<body data-expect-send-button="requires-input" class="ssr-nav-open enable-lm-loading-animation lr26 enable-lm-fast-follows chrome-context-v39 light-theme viewer-signed-out zero-state-theme">
   <!-- Chat Input: Quill 编辑器。
        实测真实 aria-label 含 "Gemini"（命中 aria-label*="Gemini"）、
        不含 "prompt"（aria-label*="prompt" 实测命中 0）——

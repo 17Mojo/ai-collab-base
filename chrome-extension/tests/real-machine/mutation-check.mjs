@@ -1547,6 +1547,33 @@ const MUTATIONS = [
     expectTest: "声明判据：声明 none 但 adapter 仍然命中 ⇒ still-matches（硬红）",
   },
   {
+    name: "requires-input 声明不再要求生产链真发回执（空态快照自己作证）",
+    why: "空输入框快照只能证明「空态没按钮」，证明不了「输入后有按钮」；删掉第二见证人，N273 就变成 fixture 自己声明自己",
+    target: "adapter-matrix/adapter-test-utils.js",
+    find: "    if (replyMeta?.replyOk !== true) {",
+    replace: "    if (false) {",
+    testFile: "sendbutton-crosscheck.test.mjs",
+    expectTest: "声明判据：requires-input 缺生产链回执 ⇒ no-reply-witness（不许自己声明自己）",
+  },
+  {
+    name: "requires-input 声明不再检查空输入框快照是否真的没命中",
+    why: "真机若在空态就渲染按钮，「输入后才有」就是假的；不比这一条，声明可以永远绿",
+    target: "adapter-matrix/adapter-test-utils.js",
+    find: "    if (realMeta.sendButtonFound !== false) {",
+    replace: "    if (false) {",
+    testFile: "sendbutton-crosscheck.test.mjs",
+    expectTest: "声明判据：requires-input 空输入框快照若命中按钮 ⇒ contradicts-real",
+  },
+  {
+    name: "runner 不再让 requires-input 的双侧见证豁免假矛盾",
+    why: "声明判据过了却仍把空态 false 当假绿，gemini 永远 SKIP —— N273 等于没收口",
+    target: "adapter-matrix/adapter-test-runner.js",
+    find: '          expectDecl === "requires-input" && decl.status === "pass"',
+    replace: "          false",
+    testFile: "sendbutton-crosscheck.test.mjs",
+    expectTest: "声明站（gemini / N273）：两种模式都 PASS，不再因空输入框快照报假绿",
+  },
+  {
     name: "runner 不读 fixture 的 data-expect-send-button 声明",
     why: "声明读了却不生效 = 等于没有；deepseek 会掉回「既没标注也没声明」的硬错，说明这条路真的在走。。⚠️ 2026-11-21 实测：原 replace 把整个表达式删成 null; ⇒ 语法错误 ⇒ 测试文件加载失败 ⇒ 期望的测试「没红」⇒ 变异被误判成存活。修法：replace 保持语法合法，这样声明读取真的失效 ⇒ 期望的测试必须红",
     target: "adapter-matrix/adapter-test-runner.js",
@@ -3525,6 +3552,9 @@ function main() {
   if (existsSync(packsSrc)) {
     cpSync(packsSrc, join(TMP_ROOT, "packs"), { recursive: true });
   }
+  // 真机回执证据不拷贝（148M）：readReplyEvidenceMeta() 自己认仓库根与变异副本两种层级，
+  // 否则 requires-input 声明在副本里永远「无见证」⇒ 行为测试基线就红 ⇒ 假杀死（N156）。
+
   const COPY_ROOT = join(TMP_ROOT, "tests");
 
   // 0) 基线：**未变异**时，这些测试文件本来是什么颜色。

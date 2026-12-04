@@ -35,6 +35,34 @@ export const PLATFORMS_DIR = path.resolve(__dirname, "..", "..", "src", "platfor
 export const REAL_FIXTURES_DIR = path.resolve(__dirname, "..", "real-machine", "fixtures", "real");
 
 /**
+ * 生产链回复证据目录（N232/N273）。
+ *
+ * 快照采集器有「不注入文本、不点发送」红线，所以空输入框时看不到 Gemini 的发送按钮。
+ * 要证明「按钮在输入后才渲染」，必须另有一份**真发过**的回执作独立见证——
+ * 不能让 fixture 自己声明自己。表中只登记有生产链回执的平台。
+ */
+export const REPLY_EVIDENCE_BY_PLATFORM = Object.freeze({ gemini: "N232-GEMINI-REPLY.json" });
+// 正式位置在仓库根；变异检查把 tests/ 复制到 .mutation-tmp/tests/ 下，
+// 相对层级会深一层。两处都认，否则声明在变异副本里永远「无见证」，
+// 行为测试基线就是红的，锚会被误判成假杀死（N156）。
+const REPLY_EVIDENCE_SUFFIX = ["collaboration", "results", "real-machine-runs", "evidence"];
+export const REPLY_EVIDENCE_DIR =
+  [
+    path.resolve(__dirname, "..", "..", "..", ...REPLY_EVIDENCE_SUFFIX),
+    path.resolve(__dirname, "..", "..", "..", "..", ...REPLY_EVIDENCE_SUFFIX),
+  ].find((p) => existsSync(p)) || path.resolve(__dirname, "..", "..", "..", ...REPLY_EVIDENCE_SUFFIX);
+
+export function readReplyEvidenceMeta(fixtureId) {
+  const file = REPLY_EVIDENCE_BY_PLATFORM[fixtureId];
+  if (!file) return null;
+  try {
+    return JSON.parse(readFileSync(path.join(REPLY_EVIDENCE_DIR, file), "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
  * 列出生产 adapter 源文件（用于「矩阵必须覆盖全部平台」的守护）。
  * @returns {string[]}
  */
@@ -257,14 +285,23 @@ export function isWithin(el, containers) {
  *
  * 状态：
  *   no-declaration     没声明 ⇒ 调用方走原对账路径
- *   pass               声明「无按钮」，且 fixture / adapter / 真机三方一致
- *   unknown            声明了不认识的取值（目前只认 none）
- *   self-contradictory 声明「无按钮」却又标注了 send-button
+ *   pass               声明与 fixture / adapter / 见证人三方一致
+ *   unknown            声明了不认识的取值
+ *   self-contradictory 声明与 fixture 标注数量自相矛盾
  *   no-witness         没有可用的真机快照 ⇒ 声明无人作证
- *   contradicts-real   声明「无按钮」但真机快照说 sendButtonFound=true
+ *   contradicts-real   声明与真机快照相反
  *   still-matches      声明「无按钮」但 getSendButton() 仍然返回了元素
+ *   no-reply-witness   声明「输入后才有按钮」但没有生产链真发回执作证（N273）
  *
- * @param {{expectDecl: string|null, annotated: number, hit: boolean, realMeta: object|null, id?: string}} arg
+ * 三种取值：
+ *   none          站点真机上没有发送控件；
+ *   role-button   控件是 div[role=button]（N64）；
+ *   requires-input 按钮只在输入框有内容时渲染（N273）——空输入框快照的 false
+ *                  是采集口径差，不是按钮不存在。这类声明必须有两个见证人：
+ *                  ① 空输入框快照 captured+composerFound+sendButtonFound=false；
+ *                  ② 同站生产链真发回执 replyOk=true，证明输入后按钮确实可用。
+ *
+ * @param {{expectDecl: string|null, annotated: number, hit: boolean, hitIsAnnotated?: boolean, realMeta: object|null, replyMeta?: object|null, id?: string}} arg
  * @returns {{status: string, reason: string}}
  */
 export function judgeSendButtonDeclaration({
@@ -273,6 +310,7 @@ export function judgeSendButtonDeclaration({
   hit,
   hitIsAnnotated,
   realMeta,
+  replyMeta = null,
   id = "?",
 }) {
   if (expectDecl === null || expectDecl === undefined) {
@@ -346,10 +384,76 @@ export function judgeSendButtonDeclaration({
     };
   }
 
+  // ── 声明 "requires-input"：按钮只在输入框有内容后渲染（N273） ──
+  //
+  // 2026-12-05 用户裁定：不放宽「采集器不注入文本」红线，改用显式声明枚举。
+  // 声明不是通行证：它需要两个**独立**见证人同时到位——
+  //   ① 空输入框快照：captured + composerFound=true + sendButtonFound=false；
+  //   ② 生产链真发回执：replyOk=true（N232 的 SEND_TO_AI 回执，不是探针自写）。
+  // 少任何一个都降级 SKIP；真机若在空输入框就命中按钮，则声明被推翻。
+  if (expectDecl === "requires-input") {
+    if (annotated !== 1) {
+      return {
+        status: "self-contradictory",
+        reason:
+          `fixture 声明 data-expect-send-button="requires-input"（输入后有按钮），` +
+          `却标注了 ${annotated} 个 [data-role="send-button"]——mock 必须恰好 1 个`,
+      };
+    }
+    if (!realMeta) {
+      return {
+        status: "no-witness",
+        reason: `fixture 声明 requires-input，但没有真机快照 fixtures/real/${id}.json 作证`,
+      };
+    }
+    if (realMeta.outcome !== "captured" || realMeta.composerFound !== true) {
+      return {
+        status: "no-witness",
+        reason:
+          `fixture 声明 requires-input，但真机快照不可用（outcome=${realMeta.outcome}, ` +
+          `composerFound=${realMeta.composerFound}）——空输入框的 false 需要有效快照作证`,
+      };
+    }
+    if (realMeta.sendButtonFound !== false) {
+      return {
+        status: "contradicts-real",
+        reason:
+          "fixture 声明「按钮只在输入后出现」，但空输入框快照 sendButtonFound=" +
+          `${realMeta.sendButtonFound}——声明被真机推翻，先确认站点是否改了形状`,
+      };
+    }
+    if (replyMeta?.replyOk !== true) {
+      return {
+        status: "no-reply-witness",
+        reason:
+          `声明 requires-input 缺第二见证人：fixtures/real/${id}.json 的空输入框快照只能证明「空态没按钮」，` +
+          "不能证明「输入后有按钮」。需要同站生产链 SEND_TO_AI 回执 replyOk=true（N273）",
+      };
+    }
+    if (!hit) {
+      return {
+        status: "missed",
+        reason: "fixture 声明 requires-input 且标注了 1 个，但 getSendButton() 没命中——选择器或 fixture 漂移",
+      };
+    }
+    if (!hitIsAnnotated) {
+      return {
+        status: "wrong-element",
+        reason: "getSendButton() 命中的不是 fixture 标注的发送控件——选择器可能放宽到了同行其他控件",
+      };
+    }
+    return {
+      status: "pass",
+      reason:
+        "声明 requires-input：空输入框快照未命中按钮、生产链真发回执 replyOk=true、" +
+        "mock 标注且 adapter 命中同一元素 —— 采集口径差有双侧见证（N273）",
+    };
+  }
+
   if (expectDecl !== "none") {
     return {
       status: "unknown",
-      reason: `未知的 data-expect-send-button="${expectDecl}"——目前只认 "none" 与 "role-button"；新增取值请同时改矩阵与 N59/N64 的记录`,
+      reason: `未知的 data-expect-send-button="${expectDecl}"——目前只认 "none"、"role-button" 与 "requires-input"；新增取值请同时改矩阵与台账记录`,
     };
   }
   if (annotated !== 0) {
