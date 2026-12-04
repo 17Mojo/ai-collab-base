@@ -196,7 +196,13 @@ export async function serveHost({
     viewport: null,
     // Playwright 默认注入 --disable-extensions，会直接废掉 --load-extension。
     // 与 injection-path-probe.mjs 同一处理；不加则扩展 SW 永远起不来。
-    ignoreDefaultArgs: ["--disable-extensions"],
+    //
+    // --enable-automation 也必须去掉：Google 登录页读 navigator.webdriver，
+    // 为 true 就直接给 `accounts.google.com/v3/signin/rejected`（「此浏览器或
+    // 应用可能不安全」），真人手工输入密码也过不去。2026-12-04 实测：同一
+    // profile、同一扩展，只差这个开关 —— 有它 → rejected，没它 → 正常登录页。
+    // 去掉它不改变 CDP 连接与扩展加载；受控浏览器仍靠 9223 端口识别。
+    ignoreDefaultArgs: ["--disable-extensions", "--enable-automation"],
     args: [
       ...(existsSync(extDir)
         ? [
@@ -209,6 +215,11 @@ export async function serveHost({
         : []),
       "--no-first-run",
       "--no-default-browser-check",
+      // 只去掉 --enable-automation 还不够：Playwright 自带 --remote-debugging-pipe，
+      // Chrome 仍会把 navigator.webdriver 置 true。这个开关直接关掉 Blink 的
+      // AutomationControlled 特性（Chrome 官方参数），让 navigator.webdriver=false。
+      // 不做自动化登录 —— 只是让真人能在受控扩展环境里手工登录。
+      "--disable-blink-features=AutomationControlled",
       `--remote-debugging-port=${HOST_PORT}`,
       "--remote-debugging-address=127.0.0.1",
     ],

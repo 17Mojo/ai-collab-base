@@ -63,6 +63,15 @@ test("★ 契约测试不得以默认参数调用 stopHost（那会杀掉真人�
 // 会让断言里的 before 也变成 false，于是永远绿。
 const HOST_ALIVE_AT_LOAD = hostStatus().pidAlive;
 
+test("★ 常驻实例不得注入 --enable-automation（Google 登录会直接拒绝）", () => {
+  const src = readFileSync(new URL("./browser-host.mjs", import.meta.url), "utf8");
+  assert.match(
+    src,
+    /ignoreDefaultArgs:\s*\[[^\]]*--disable-extensions[^\]]*--enable-automation[^\]]*\]/,
+    "必须同时去掉 --disable-extensions 与 --enable-automation；后者会让 navigator.webdriver=true ⇒ Google 登录页 v3/signin/rejected",
+  );
+});
+
 test("跑完契约测试后，加载时活着的常驻实例必须还活着", () => {
   if (!HOST_ALIVE_AT_LOAD) return; // 本来没开就不必谈「有没有被误杀」
   assert.equal(
