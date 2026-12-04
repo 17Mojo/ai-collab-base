@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-04T08:11:33.947Z",
+ "probe": "reply-probe-gemini",
+ "gap": "N232",
+ "platform": "gemini",
+ "prompt": "请只回复：测试通过",
+ "tab": {
+  "tabId": 1785718722,
+  "url": "https://gemini.google.com/app",
+  "pre": {
+   "success": true,
+   "result": {
+    "loggedIn": true,
+    "signal": "composer",
+    "evidence": "输入框可见且无登录墙"
+   }
+  }
+ },
+ "registry": {
+  "loginCompletedAt": "2026-12-04T08:10:24.222Z",
+  "cacheState": "valid"
+ },
+ "response": {
+  "success": true,
+  "result": {
+   "messageCount": 1,
+   "content": "测试通过",
+   "duration": 17038,
+   "baselineCount": 0,
+   "baselineContent": null,
+   "timeoutMs": 90000,
+   "timeoutClampedFrom": null
+  }
+ },
+ "replyOk": true,
+ "note": "生产 SEND_TO_AI 链路真发一条；content 即生产代码从回复容器抽取的正文"
+}

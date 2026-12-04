@@ -19,7 +19,9 @@
  *   3. 事实地图：当前 10 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「已显式声明」——
  *      这条一变就必须有人来解释；
  *   4. 接线：runner 真的调了两个判据、真读了真机快照、真有 STRICT 开关、声明真从 body 读；
- *   5. 行为：仍有假 button 的站（chatglm；gemini 2026-11-29 恢复后同样假绿，见 N232）默认 SKIP / 严格 FAIL；
+ *   5. 行为：仍有假 button 的站（chatglm；gemini 2026-11-29 恢复后同样假绿，
+ *      见 N232 / N271 —— 2026-12-04 真机已证登录与发送/回复闭环可用，但旧快照
+ *      仍是未登录落地页，冻结闸门未放行重采，所以这里仍算 contradiction）默认 SKIP / 严格 FAIL；
  *      声明站（deepseek）两种模式都 PASS。
  *
  * 变异锚共 6 条，见 tests/real-machine/mutation-check.mjs 的「send-button 对账…」与「声明判据…」两组。

@@ -5,10 +5,17 @@
  * 2026-10-25 在真实 Chrome、zh-CN / en-US 两种界面下取证，并修过一次发送按钮漂移
  * （见 fixture 头部注释与 SELECTORS.sendButton）。
  *
- * ⚠️ 站点可用性**未重新实测**：恢复时 `fixtures/real/gemini.json` 是未登录落地页
- * （outcome=captured 但 sendButtonFound=false、messageCount=0），且该源上一轮正是以
- * 「不能用」为由删除。按用户裁定「先接骨架、标注待验」恢复：本 adapter 的登录态与
- * 发送/回复闭环标记为待验（见 N232），不声称整个源可用；待真机复核后再收紧标注。
+ * 2026-12-04 真机复核（N232 收口）：真人在此浏览器登录、popup 点「完成」后，
+ * 生产链 `SEND_TO_AI` 真发「请只回复：测试通过」并取回「测试通过」
+ * （回执 N232-GEMINI-REPLY.json；loggedIn=true、cacheState=valid、
+ * messageCount=1）。人工核验 DOM：唯一命中的 `model-response` 卡内是
+ * 「Gemini 说 / 测试通过」，用户提问在「你说」节点，不是把 prompt 当回复。
+ * 故本源的登录态与发送/回复闭环**已实测可用**，不再标注待验。
+ *
+ * ⚠️ 仍然是待办：`fixtures/real/gemini.json` 是 2026-10-25 的未登录落地页
+ * （sendButtonFound=false、messageCount=0），sendbutton 对账仍把 gemini 列在
+ * contradiction。静态快照重采被冻结平台闸门挡住，需用户放行（见 N271）。
+ * 这不推翻上面的实时回复证据：一个是真机当前行为，一个是旧快照工件。
  */
 
 import PlatformAdapter from "./adapter.js";

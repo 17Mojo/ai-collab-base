@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T06:33:59",
+  "updated_at": "2026-12-04T16:14:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -4661,20 +4661,22 @@
     {
       "id": "N232",
       "priority": "P2",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-11-29",
-      "title": "Gemini 源恢复后的站点可用性未重新实测（上一轮以「不能用」删除），发送/回复闭环待验",
+      "title": "Gemini 源登录态与发送/回复闭环已真机取证（N232 核心命题收口）",
       "reader": "给「Gemini 源已可用」签字的人；把 2026-10-25 的历史选择器快照当成今天站点事实的人（包括我自己）。",
       "where": [
-        "chrome-extension/src/platforms/gemini-adapter.js —— 2026-11-29 恢复，文件头标注可用性待验",
-        "chrome-extension/tests/real-machine/fixtures/real/gemini.json —— 未登录落地页，sendButtonFound=false、messageCount=0",
-        "collaboration/results/PLAN-GEMINI-REPLACE-CHATGPT-REMOVE-CLAUDE-2026-11-29.md —— 取证事实与未取证项"
+        "chrome-extension/src/platforms/gemini-adapter.js —— 头部改为 2026-12-04 真机复核结论；静态快照残留转 N273",
+        "collaboration/results/real-machine-runs/evidence/N232-GEMINI-REPLY.json —— replyOk=true / content=测试通过 / messageCount=1 / loginCompletedAt 有值 / cacheState=valid",
+        "chrome-extension/tests/real-machine/reply-probe.mjs —— 按平台参数化的生产链探针，--platform=gemini",
+        "collaboration/results/real-machine-runs/evidence/N231-N232-LOGIN-CHECK.json —— 修复前 gemini 游客态（a.action-link「登录」）的对照"
       ],
-      "detail": "2026-11-29 按用户要求以 Gemini 替换 ChatGPT（并删除 Claude.ai）。Gemini 的选择器有 2026-10-25 真机取证依据（zh-CN/en-US），adapter/fixture 从 git e0f9b0b 恢复；但站点可用性未重新实测，且该源上一轮正是以「不能用」为由删除。恢复时 fixture 是未登录落地页（outcome=captured 但 sendButtonFound=false、messageCount=0），sendbutton 对账把 gemini 归入 contradiction（假绿）。真人 UI 验收只证明设置开关增删正确，不证明站点能发能收。\n\n【2026-12-02 复测】9223 只读登录探针重跑：duck 仍只有 composer 信号；gemini 页面明确出现登录入口「登录」（a.action-link），判游客态，输入框/发送/回复闭环无法取证。N232 不是选择器问题，当前卡点是真人登录态。",
-      "fix": "真机访问 gemini.google.com：登录态下取证输入框/发送按钮/回复容器稳定选择器，发一条短消息确认回复能取回；据实更新 gemini-adapter.js、mock-dom-gemini.html、fixtures/real/gemini.json（重采），修掉 sendbutton contradiction，并跑平台对账 + 真人走查。若站点仍不可用，回执如实标注并考虑再次下线。",
-      "verification": "真机登录态取证 + 发送/回复闭环成功 + sendbutton 对账 gemini 从 contradiction 移出 + platform-registry/sendbutton-crosscheck/snapshot-fixtures 全绿 + 真人 UI 验收通过。",
-      "note": "用户 2026-11-29 裁定「先接骨架并标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。\n\n【2026-11-30 前置入口就绪】取证需要的「一个已登录的真实会话」现在有产品内入口：popup 的「登录辅助」面板（默认收起）可一键打开 duck.ai / gemini 并显示登录态徽标，回到 popup 会自动重探（实现与边界见 N260）。本条仍为 open —— 入口只解决「怎么登录」，不解决「登录之后能不能取到回复」。\n\n【2026-12-02 状态】仍 open。当前 9223 的 gemini 是游客态（页面有 a.action-link「登录」），按边界不猜、不代登录、不发送；需真人在受控浏览器完成登录后重跑 `audit:n231-n232-login`，再走发送/回复取证。\n\n【2026-12-02 取证工具就绪】原来「登录之后怎么取证」没有入口：N231 用的探针写死了 duck（URL 模式/registry id/回执文件名全是字面量），验 gemini 只能复制一份再改，于是同一件事有两份会各自漂移的真相。现已把该探针改成按平台参数化（`tests/real-machine/reply-probe.mjs`，TARGETS 表 + `--platform`），gemini 的取证从「要先写脚本」变成一条命令：\n\n```\nnpm --prefix chrome-extension run audit:n232-reply\n```\n\n真人在 9223 登录 gemini 并在 popup 点「完成」之后跑它即可；它走生产链 `SEND_TO_AI`，取回的 content 就是生产代码从回复容器抽到的正文。三道闸（扩展版本 / loginCompletedAt / 标签页与未登录判定）任何一道不过就**不发**、不写回执、退出码 1；实测未登录的 gemini 会被第二道闸拒绝（`[拒绝发送] gemini 没有「完成」回执`，exit=1），不会误发。",
-      "updated_at": "2026-12-02"
+      "detail": "2026-11-29 按用户要求以 Gemini 替换 ChatGPT（并删除 Claude.ai）。Gemini 的选择器有 2026-10-25 真机取证依据（zh-CN/en-US），adapter/fixture 从 git e0f9b0b 恢复；但站点可用性未重新实测，且该源上一轮正是以「不能用」为由删除。恢复时 fixture 是未登录落地页（outcome=captured 但 sendButtonFound=false、messageCount=0），sendbutton 对账把 gemini 归入 contradiction（假绿）。真人 UI 验收只证明设置开关增删正确，不证明站点能发能收。\n\n【2026-12-02 复测】9223 只读登录探针重跑：duck 仍只有 composer 信号；gemini 页面明确出现登录入口「登录」（a.action-link），判游客态，输入框/发送/回复闭环无法取证。N232 不是选择器问题，当前卡点是真人登录态。\n\n【2026-12-04 收口】用户先拿到 Google 的 v3/signin/rejected（navigator.webdriver=true），修 browser-host 启动参数（去 --enable-automation + 加 --disable-blink-features=AutomationControlled）后navigator.webdriver=false，真人手工登录成功、popup 点「完成」registry 落 loginCompletedAt=2026-12-04T08:10:24.222Z、cacheState=valid。生产 SEND_TO_AI 真发「请只回复：测试通过」并取回「测试通过」（17s，messageCount=1）。人工核验 DOM：messageList 唯一命中是 <model-response>，卡内「Gemini 说 / 测试通过」；用户提问在「你说」节点，content 不是 prompt 回显。核心命题「源恢复后站点可用、能发能收」成立。",
+      "fix": "已完成：修受控 Chrome 的自动化标记让真人能登录（0f5faa0）；回复探针按平台参数化（968a4aa），gemini 入口 `npm --prefix chrome-extension run audit:n232-reply`；真机回复闭环取证并人工核验 DOM；gemini-adapter.js 头部改为实测结论。残留的静态快照重采与 sendbutton contradiction 转 N273，不塞进本条冒充已完成。",
+      "verification": "真机登录并完成确认（registry loginCompletedAt 有值、cacheState=valid、PROBE_LOGIN loggedIn=true/signal=composer）；生产 SEND_TO_AI 回复回执 replyOk=true / content=\"测试通过\" / messageCount=1 / duration=17038ms；人工 DOM 核验唯一命中 <model-response> 且正文来自「Gemini 说」而非「你说」；定向 sendbutton-crosscheck 22/22、snapshot-fixtures 8/8；全量 npm test 1656 pass / 0 fail / 0 skip；make check-gaps 11 passed；印章 FRESH。**未做**：fixture 重采与 sendbutton contradiction 移出（冻结闸门，N273），不声称这两项绿。",
+      "note": "用户 2026-11-29 裁定「先接骨架并标注待验」，本条是按该裁定登记的显式 open，不是伪装成已完成的绿。\n\n【2026-11-30 前置入口就绪】取证需要的「一个已登录的真实会话」现在有产品内入口：popup 的「登录辅助」面板（默认收起）可一键打开 duck.ai / gemini 并显示登录态徽标，回到 popup 会自动重探（实现与边界见 N260）。本条仍为 open —— 入口只解决「怎么登录」，不解决「登录之后能不能取到回复」。\n\n【2026-12-02 状态】仍 open。当前 9223 的 gemini 是游客态（页面有 a.action-link「登录」），按边界不猜、不代登录、不发送；需真人在受控浏览器完成登录后重跑 `audit:n231-n232-login`，再走发送/回复取证。\n\n【2026-12-02 取证工具就绪】原来「登录之后怎么取证」没有入口：N231 用的探针写死了 duck（URL 模式/registry id/回执文件名全是字面量），验 gemini 只能复制一份再改，于是同一件事有两份会各自漂移的真相。现已把该探针改成按平台参数化（`tests/real-machine/reply-probe.mjs`，TARGETS 表 + `--platform`），gemini 的取证从「要先写脚本」变成一条命令：\n\n```\nnpm --prefix chrome-extension run audit:n232-reply\n```\n\n真人在 9223 登录 gemini 并在 popup 点「完成」之后跑它即可；它走生产链 `SEND_TO_AI`，取回的 content 就是生产代码从回复容器抽到的正文。三道闸（扩展版本 / loginCompletedAt / 标签页与未登录判定）任何一道不过就**不发**、不写回执、退出码 1；实测未登录的 gemini 会被第二道闸拒绝（`[拒绝发送] gemini 没有「完成」回执`，exit=1），不会误发。\n\n【2026-12-04 收口说明】只收核心命题：登录态与发送/回复闭环已正面取证。原 verification 里写的「fixture 重采 + contradiction 移出」需要用户放行冻结平台，另开 N273 跟踪；不能因为回复可用就把旧快照说成已重采。",
+      "updated_at": "2026-12-04T16:14:00",
+      "closed_at": "2026-12-04"
     },
     {
       "id": "N233",
@@ -5395,6 +5397,67 @@
       "verification": "阳性对照：host pid=65111 起在 9223（/json/version=200），跑 `node --test tests/real-machine/browser-host.test.mjs` 7/7 PASS 后仍 200；再跑全量 `npm test` 1656 pass / 0 fail / 0 skip，跑完 /json/version 仍 200。改前同一序列会把实例杀掉（9223 转 000，pgrep 无残留）。",
       "note": "附一条同源的操作陷阱：用 `npm run host | head -N` 起常驻服务，管道读端关闭会让 node 吃 SIGPIPE 静默退出 —— 与本次缺陷无关，但同样表现为「登录窗口莫名其妙没了」。起常驻实例要落日志文件，不要接 head。",
       "updated_at": "2026-12-02"
+    },
+    {
+      "id": "N271",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-12-03",
+      "title": "存量 RMR 的 L1 证据链缺口仍在（25 处不一致），且 11-15 登记的 N26 在台账重建中丢失、编号被复用",
+      "reader": "准备据 RMR 的 verdict=passed 宣布真机 L2 已过的人；把 known_gaps 的 open 数当成交付证据的人；以及按「N26」这个编号去检索历史结论的人。",
+      "where": [
+        "collaboration/results/real-machine-runs/RMR-2026-11-05-01.json、-02.json（各 1 处）",
+        "collaboration/results/real-machine-runs/RMR-2026-11-10-02.json（6 处）",
+        "collaboration/results/real-machine-runs/RMR-2026-11-11-01.json（7 处）",
+        "collaboration/results/real-machine-runs/RMR-2026-11-11-03.json（10 处）",
+        "scripts/real_machine_regression.py:312-329（verdict 与 errors 分离：errors 非空时 verdict 仍可为 passed，只有 complete 为 false）",
+        "known_gaps.json conventions.id（「N1、N2……递增，永不复用」）与 gaps 中现存的 N26"
+      ],
+      "detail": "2026-12-03 全量 verify --json 实测 10 份 RMR 共 25 处不一致，分类为缺 L1 记录 12 + L2 记为 pass 但 L1 无 pass 12 + platform 越界 1，与 2026-11-15 的数字完全一致 ⇒ 欠账未消失。5 份记录在 errors 非空时仍回显 verdict=passed（complete=false），只看 verdict 会误判为已过。该欠账于 2026-11-15 以 N26 / P1 / open 登记；11-16 后台账由 26 条扩到 270 条时该条目从 gaps 中消失，而 N26 这个 id 被复用为「身份审计只读状态账本（18 条）」P2 / closed（found_at 2026-11-16、closed_at 2026-11-18）。这违反台账自身 conventions.id「递增，永不复用」，且旧编号检索会指向完全无关的条目。本条是恢复登记，不是新发现。",
+      "impact": "① 据 verdict=passed 宣布真机 L2 已过，实际证据链缺口未补；② 台账 open 只剩 2 条，容易被当成历史欠账已清空；③ 引用「N26」会读到无关条目，错误结论在检索里自我强化；④ 与 N40（证据文件漏 git add）同型：证据链缺口不显式登记，后续审计就看不见。",
+      "fix": "唯一裁定：不改任何 RMR JSON、不补跑 L1 探针（需真人授权）、不凭空补一条 L1 pass —— L1 是 DOM 契约探针的机器证据，必须带可机检的 evidence_file，凭空补等于伪造证据，比留着红更坏。本条只恢复登记；关单条件为补跑真机 L1 探针并留证，或用户明确裁定关单。N26 编号复用建议保留现状并在本条留痕，不改动已关闭条目（换号会破坏既有引用）。",
+      "verification": "2026-12-03 逐份执行 `python3 scripts/real_machine_regression.py verify --run-id <id> --json`：10 份 / total_errors=25；RMR-2026-11-11-02 errors=0、verdict=l1-only、driver=browser-extension（存量缺省推断）；`git status --short -- collaboration/results/real-machine-runs/*.json` 无 tracked 改动 ⇒ 存量 RMR JSON 一份没改。",
+      "note": "对应开发日志 `.workbuddy/memory/2026-11-15.md` 18:51 段（首次登记）与 2026-12-03 段（恢复登记）。11-15 原条目的「凭空补 L1 pass 等于伪造证据」结论继续有效。",
+      "updated_at": "2026-12-03"
+    },
+    {
+      "id": "N272",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-12-04",
+      "title": "本机无 Android SDK / adb / AVD，B 路线「零成本」判断不成立：M1 起跑前需另备整套环境",
+      "reader": "准备据「设备路线 B 已定」宣布 M1 只差合规放行的人；以及按立项书 §4「一台可连 adb 的本地 AVD」排期、以为环境已就绪的人。",
+      "where": [
+        "docs/PROPOSAL-DOTS-L2-APP-AUTOMATION.md:111（§4 M1 依赖列：一台可连 adb 的本地 AVD）",
+        "docs/PROPOSAL-DOTS-L2-APP-AUTOMATION.md:31（§0.2 决策 2：✅ 已定 B 本地模拟器）",
+        "事项 r8W2lB 的 11-15 22:02 推荐段（「AVD 能落 adb，零外设成本、可快照回滚」）",
+        "本机 PATH / ~/Library/Android/sdk / /Applications / brew / Spotlight 只读核查（/tmp/dots_avd_env_probe.txt）"
+      ],
+      "detail": "2026-12-04 15:34 只读实测：`command -v adb` 无、`adb version` command not found；`ANDROID_HOME` / `ANDROID_SDK_ROOT` 均 unset；`~/Library/Android/sdk`、`~/Android/Sdk`、`/opt/android-sdk`、`/usr/local/lib/android/sdk` 四处全 ABSENT；`/Applications` 无 Android Studio / Genymotion；brew 无 android 相关 cask/formula；`sdkmanager` / `avdmanager` / `fastboot` / `emulator` 均不在 PATH；`emulator -list-avds` command not found；Spotlight `mdfind` 查 adb 零命中；`java` 在 `/usr/bin/java` 但不代表有 SDK。⚠️ 一次 `Glob ~/Library/**/platform-tools/adb` 被 macOS 权限拦截（大量 Application Support / Containers 目录 Operation not permitted），**该路径未完整搜完**，故结论是「高置信度无可用环境」，不是「全盘证明不存在」。🔧 回溯修正 11-15 22:02 的论证：「零外设成本」把「不买设备」偷换成「不需要准备」——零外设成本 ≠ 零安装成本。B 仍是三条里最优（C 无 adb 直连出局、A 需常驻真机），**路线裁定本身不撤销**，但 M1 之前须先装 command line tools + platform-tools + emulator + system image、建 AVD、装 dots APK、登录测试小号；立项书 7–11 人日估算未计入这一段。",
+      "impact": "① 合规书面意见一到就来跑 M1，才发现 `adb` 命令都不存在，白等一轮；② 立项书 §4「一台可连 adb 的本地 AVD」被读成环境已就绪；③ 「零成本」表述若进入后续排期或对外沟通，会变成未确认承诺；④ 若因此改投 A（安卓真机），前面 B 的裁定与文档回填都要回滚重拍。",
+      "fix": "**本轮不安装任何东西**。装 SDK / 改环境变量 / 下载数 GB system image 属本机系统级改动，需用户明确授权；`rBDOgx` 六条边界只约束「不碰第三方 App」，不覆盖「动本机环境」。推荐最小集：Android command line tools + platform-tools + emulator + 一个可装 APK 的 system image（不装完整 Android Studio IDE）。装完以 `adb devices` 与 `emulator -list-avds` 留证，再把设备五件套回填 `r8W2lB` 与立项书 §0.2。关单条件：环境留证齐备且可连 adb，或用户明确改用 A / 撤销 B。",
+      "verification": "2026-12-04 15:34 只读命令与逐项结果见 `/tmp/dots_avd_env_probe.txt`；`make check-gaps` 11 passed（追加后复跑）；本地与网盘即时回拉同为 `bc0e4b03…`（14970 B），立项书未因本条改动。",
+      "note": "合规书面意见仍是第一阻塞；本条是**第二阻塞**，但可与合规等待期并行准备且不碰第三方 App。立项书 §4 依赖列「一台可连 adb 的本地 AVD」本身正确（它要求的正是这个环境），故不改立项书、不制造新一轮 Drive 批准。对应日志 `.workbuddy/memory/2026-12-04.md` 15:34 段。",
+      "updated_at": "2026-12-04"
+    },
+    {
+      "id": "N273",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04T16:14:00",
+      "title": "gemini 静态快照仍是未登录落地页：sendbutton 对账仍列 contradiction",
+      "reader": "维护真机 fixture 与 sendbutton 对账的人；把「实时回复可用」误当成「快照已重采」的人（包括我自己）。",
+      "where": [
+        "chrome-extension/tests/real-machine/fixtures/real/gemini.json —— capturedAt 2026-10-25，未登录落地页，sendButtonFound=false / messageCount=0",
+        "chrome-extension/tests/sendbutton-crosscheck.test.mjs —— contradiction 集合仍含 gemini，注释已指向 N273",
+        "chrome-extension/tests/real-machine/snapshot-capture.mjs —— guardPlatforms({sites}) 冻结闸门，gemini 不在 ACTIVE_PLATFORM_IDS"
+      ],
+      "detail": "N232 已于 2026-12-04 用真机生产链证明 gemini 能登录、能发、能取回回复；但静态快照 fixtures/real/gemini.json 仍是 2026-10-25 的未登录落地页，sendButtonFound=false。sendbutton 对账因此仍把 gemini 列在 contradiction（mock 命中而真机快照没有），这是「快照工件过期」，不是「站点不可用」。重采脚本 snapshot-capture.mjs 会先过冻结平台闸门，gemini 不在 ACTIVE_PLATFORM_IDS，未授权不能跑。",
+      "impact": "任何只读 fixture 的门禁仍会报告 gemini 假绿；新读者会把 2025-10-25 的落地页当成今天站点的事实。实时链路的正面证据不受影响。",
+      "fix": "需用户明确放行冻结平台后，用 --profile-dir 指向已登录的持久 profile 重采 gemini.json + gemini.html（必须先停 9223 常驻实例，profile 同时只能有一个持有者，N71）；核对 sendButtonFound=true / messageCount>0 且脱敏通过后，同步把 sendbutton-crosscheck.test.mjs 的 contradiction 集合移出 gemini。",
+      "verification": "未完成：待放行后重采。验收以 snapshot-fixtures.test.mjs 与 sendbutton-crosscheck.test.mjs 同时全绿、且新 gemini.html 通过脱敏/标注检查为准。",
+      "note": "与 N269 同类不同站：N269 是 duck 静态快照待解冻重采，本条是 gemini。都不推翻 N231/N232 的实时回复证据 —— 一个是当前行为，一个是旧快照工件。"
     }
   ]
 }
