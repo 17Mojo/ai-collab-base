@@ -1,3 +1,6 @@
+// 与 public 页面共用同一份地址定义（import 只为执行 installBackendConfig）。
+import "../../public/backend-config.js";
+
 /**
  * NotebookLMPackExecutorBridge
  * NotebookLM + PackExecutor 协作桥接器
@@ -271,7 +274,7 @@ class NotebookLMPackExecutorBridge {
    * @returns {Promise<Object>}
    */
   async _queryViaBackendAPI(notebookId, query) {
-    const backendUrl = this.notebooklmConfig.backendUrl || 'http://127.0.0.1:8000';
+    const backendUrl = this.notebooklmConfig.backendUrl || globalThis.AI_COLLAB_BACKEND_BASE;
 
     try {
       const response = await fetch(`${backendUrl}/api/notebooklm/query`, {
@@ -569,7 +572,7 @@ ${knowledgeContext}
       content_type: contentType,
       mode: 'unreachable',
       reason: 'backend-unreachable',
-      error: '连不上本地后端（http://127.0.0.1:8000），本次没有产生产物。请确认后端已启动',
+      error: `连不上本地后端（${globalThis.AI_COLLAB_BACKEND_BASE}），本次没有产生产物。请确认后端已启动`,
       download_url: null,
     };
   }
@@ -596,7 +599,7 @@ ${knowledgeContext}
    * @returns {Promise<Object>}
    */
   async _generateViaBackendAPI(notebookId, contentType, options) {
-    const backendUrl = this.notebooklmConfig.backendUrl || 'http://127.0.0.1:8000';
+    const backendUrl = this.notebooklmConfig.backendUrl || globalThis.AI_COLLAB_BACKEND_BASE;
 
     try {
       const response = await fetch(`${backendUrl}/api/notebooklm/generate`, {
@@ -857,7 +860,7 @@ ${knowledgeContext}
    * @returns {Promise<Object>}
    */
   async _downloadViaBackendAPI(artifactId, savePath) {
-    const backendUrl = this.notebooklmConfig.backendUrl || 'http://127.0.0.1:8000';
+    const backendUrl = this.notebooklmConfig.backendUrl || globalThis.AI_COLLAB_BACKEND_BASE;
 
     try {
       const response = await fetch(`${backendUrl}/api/notebooklm/download/${artifactId}`, {

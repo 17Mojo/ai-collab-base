@@ -108,10 +108,13 @@ test("API_STUB_BASE 必须与 public/style-editor.js 的 API_BASE 一致", async
     new URL("../../public/style-editor.js", import.meta.url),
     "utf8",
   );
-  const m = src.match(/const API_BASE\s*=\s*['"]([^'"]+)['"]/);
-  assert.ok(m, "style-editor.js 里找不到 API_BASE —— 页面改了地址，桩也要跟着改");
+  const cfg = readFileSync(new URL("../../public/backend-config.js", import.meta.url), "utf8");
+  const origin = /const\s+BASE_URL\s*=\s*['"]([^'"]+)['"]/.exec(cfg)?.[1];
+  assert.ok(origin, "backend-config.js 里找不到 BASE_URL —— 桩无法派生地址");
+  assert.match(src, /const API_BASE\s*=\s*globalThis\.AI_COLLAB_BACKEND_BASE/,
+    "style-editor.js 必须从全局配置读地址，不再自带字面量");
   assert.equal(
-    m[1],
+    origin,
     API_STUB_BASE,
     "桩的地址与页面不一致 ⇒ 桩装上了也拦不到请求（页面仍显示「无法连接后端服务」）",
   );

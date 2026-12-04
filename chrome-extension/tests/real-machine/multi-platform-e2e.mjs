@@ -37,7 +37,7 @@ const IDS = (process.env.PLATFORM_IDS || "yuanbao,chatglm,yiyan")
   .map((s) => s.trim())
   .filter(Boolean);
 const WAIT_MS = Number(process.env.WAIT_MS || 420000);
-const BACKEND = process.env.BACKEND_URL || "http://127.0.0.1:8000";
+const BACKEND = process.env.BACKEND_URL || "http://127.0.0.1:18080";
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));

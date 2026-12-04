@@ -43,7 +43,7 @@ test("parseSourceUrl：合法的 https 域名归一到首页", () => {
 });
 
 test("★ 非 http(s) / IP / localhost 一律拒绝（出网闸按域名匹配，IP 会漏）", () => {
-  for (const bad of ["", "not a url", "chrome://extensions", "javascript:alert(1)", "https://127.0.0.1:8000/", "http://localhost/"]) {
+  for (const bad of ["", "not a url", "chrome://extensions", "javascript:alert(1)", "https://127.0.0.1:18080/", "http://localhost/"]) {
     assert.equal(parseSourceUrl(bad).ok, false, `${bad} 不该通过`);
   }
 });

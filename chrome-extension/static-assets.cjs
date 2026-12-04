@@ -34,6 +34,7 @@ const STATIC_FILES = [
   "settings.html",
   "pack-editor.html",
   "style-editor.html",
+  "backend-config.js",
   "popup.js",
   "ui-state.js",
   "notebook-context.js",

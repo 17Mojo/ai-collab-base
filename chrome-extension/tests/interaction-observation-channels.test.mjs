@@ -43,11 +43,11 @@ const REAL_TEXT = "Failed to load resource: the server responded with a status o
  * 用的地址，页面根本不请求它，于是声明表里有一条、实际一条也没滤掉。
  * 这条注释就是那个教训：**路径必须去盘上核对，别凭记忆**。
  */
-const REAL_URL = "http://127.0.0.1:8000/api/orchestration/status";
+const REAL_URL = "http://127.0.0.1:18080/api/orchestration/status";
 
 test("预期失败声明：实测的 404 那一条必须被认出来", () => {
   for (const p of ["/api/orchestration/status", "/api/hooks/status"]) {
-    const hit = expectedFailure(`http://127.0.0.1:8000${p}`, REAL_TEXT);
+    const hit = expectedFailure(`http://127.0.0.1:18080${p}`, REAL_TEXT);
     assert.ok(hit, `${p} 的 404 没被认出来 ⇒ 192 条噪音会照旧冒充页面报错`);
     assert.ok(hit.why.length >= MIN_WHY_LENGTH, "命中后必须带回理由，否则报告里只有数字没有归因");
   }
@@ -56,7 +56,7 @@ test("预期失败声明：实测的 404 那一条必须被认出来", () => {
 test("预期失败声明：背景桥接器用的 /api/notebooklm/status 不算页面预期失败", () => {
   // 这条是反向护栏：把背景脚本的地址写进页面的白名单，等于给一条**没人验过**
   // 的路径开后门。页面不请求它，声明了也只会让表看起来更全。
-  assert.equal(expectedFailure("http://127.0.0.1:8000/api/notebooklm/status/abc", REAL_TEXT), null);
+  assert.equal(expectedFailure("http://127.0.0.1:18080/api/notebooklm/status/abc", REAL_TEXT), null);
 });
 
 test("预期失败声明：★ 用 m.text() 去当 URL 匹配必须**不**命中（这是当初会踩的坑）", () => {
@@ -81,7 +81,7 @@ test("预期失败声明：同一个地址从 404 变成 500 ⇒ 不许放走", 
 
 test("预期失败声明：文本像 404 但路径不是那条没实现的 ⇒ 不许放走", () => {
   assert.equal(expectedFailure("chrome-extension://abc/style-editor.js", REAL_TEXT), null);
-  assert.equal(expectedFailure("http://127.0.0.1:8000/api/soul/styles", REAL_TEXT), null);
+  assert.equal(expectedFailure("http://127.0.0.1:18080/api/soul/styles", REAL_TEXT), null);
 });
 
 test("预期失败声明：空/异常入参不崩，且不命中", () => {

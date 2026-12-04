@@ -544,6 +544,8 @@
     状态: 就绪
   </footer>
 
+  <!-- 后端地址唯一事实源，必须先于所有读它的业务脚本。 -->
+  <script src="backend-config.js"></script>
   <!-- N96：字段显示名表必须先于 popup.js 加载（经典脚本，挂到 globalThis） -->
   <script src="notebook-context.js"></script>
   <script src="pack-field-labels.js"></script>

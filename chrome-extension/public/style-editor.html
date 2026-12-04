@@ -246,7 +246,7 @@
     }
 
     /* ── 后端不可达（P2-3） ──
-       风格数据存在本机 `127.0.0.1:8000`，扩展里没有副本。连不上时只写一句
+       风格数据存在本机后端（地址见 backend-config.js），扩展里没有副本。连不上时只写一句
        「无法连接后端服务」等于什么都没说：用户既不知道这是个本机服务、
        也不知道该怎么起、更不知道「我填的六个字段为什么一点用都没有」。
 
@@ -388,6 +388,7 @@
   <!-- Toast 提示 -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="backend-config.js"></script>
   <script src="page-nav.js"></script>
   <script src="style-editor.js"></script>
 </body>

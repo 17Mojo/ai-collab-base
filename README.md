@@ -112,10 +112,10 @@ python3 -m ai_collab.cli orchestration cold-start
 
 ```bash
 cd local-backend
-uvicorn app.main:app --reload --port 8000
+PORT=18080 uvicorn app.main:app --reload --port 18080
 
 # 访问 API 文档
-open http://127.0.0.1:8000/docs
+open http://127.0.0.1:18080/docs
 ```
 
 #### 6. 安装 Chrome 扩展
@@ -327,7 +327,7 @@ python3 -m ai_collab.cli orchestration cold-start
 
 # Start backend
 cd local-backend
-uvicorn app.main:app --reload --port 8000
+PORT=18080 uvicorn app.main:app --reload --port 18080
 ```
 
 ### 📖 Documentation

@@ -24,7 +24,7 @@
  * 不是偷懒** —— 区别在于卡片上没有假装自己知道。
  */
 
-const ADV_API_BASE = 'http://127.0.0.1:8000';
+const ADV_API_BASE = globalThis.AI_COLLAB_BACKEND_BASE;
 
 /** 三条复制命令。与文档 / CLI 实际可执行的写法一致，写错等于让用户白粘。 */
 const ADV_COMMANDS = {

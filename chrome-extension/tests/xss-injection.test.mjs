@@ -218,6 +218,10 @@ test("★ N122：风格卡片的名称/基调/前缀后缀里的 HTML 只当文�
   });
 
   const scriptEl = window.document.createElement("script");
+  // 生产里 style-editor.html 先加载配置；测试也必须同序，否则 API_BASE 是 undefined。
+  const cfgEl = window.document.createElement("script");
+  cfgEl.textContent = readFileSync(join(PUBLIC, "backend-config.js"), "utf-8");
+  window.document.body.appendChild(cfgEl);
   scriptEl.textContent = readFileSync(join(PUBLIC, "style-editor.js"), "utf-8");
   window.document.body.appendChild(scriptEl);
 

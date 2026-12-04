@@ -4,7 +4,7 @@
  * ## 为什么需要它
  *
  * `public/style-editor.html` 是四页里**唯一**依赖外部后端的页面：
- * `public/style-editor.js` 用 `fetch('http://127.0.0.1:8000/api/soul/styles')`
+ * `public/style-editor.js` 用 `fetch('${API_BASE}/api/soul/styles')`
  * 拉风格列表，拉不到就渲染成「无法连接后端服务」⇒ **一张 `.style-card` 都没有**。
  *
  * 2026-11-25 全量 UI 走查实测，这个依赖造成了三种**互不相同**的坏结果：
@@ -32,8 +32,14 @@
  * `tests/e2e/`，别拿这个桩冒充。
  */
 
+import { readFileSync } from "node:fs";
+
 /** style-editor 唯一的外部依赖地址（与 `public/style-editor.js` 的 `API_BASE` 一致）。 */
-export const API_STUB_BASE = "http://127.0.0.1:8000";
+// 地址只从 public/backend-config.js 读，桩不再自带一份字面量。
+// 页面改端口而桩没跟上时，桩会装上却拦不到请求 —— 那是最难查的假绿。
+const CONFIG_SRC = readFileSync(new URL("../../public/backend-config.js", import.meta.url), "utf8");
+export const API_STUB_BASE = /const\s+BASE_URL\s*=\s*["']([^"']+)["']/.exec(CONFIG_SRC)?.[1];
+if (!API_STUB_BASE) throw new Error("backend-config.js 里找不到 BASE_URL —— 桩无法派生地址");
 
 /**
  * 两张卡就够覆盖两条渲染分支：

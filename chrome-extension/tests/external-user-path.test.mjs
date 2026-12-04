@@ -166,7 +166,12 @@ test("host_permissions 的站点部分与 content_scripts.matches 必须是同�
   );
   const a = [...manifest.host_permissions].sort();
   const b = [...manifest.content_scripts[0].matches].sort();
-  const allowedBackend = new Set(["http://127.0.0.1:8000/*"]);
+  // 本地后端地址由 public/backend-config.js 单点定义，测试不能直接抄字面量
+  // （抄了就又多一处要同步的真相）。从配置源码里读。
+  const cfg = readFileSync(join(EXT_ROOT, "public", "backend-config.js"), "utf-8");
+  const origin = /const\s+BASE_URL\s*=\s*["']([^"']+)["']/.exec(cfg)?.[1];
+  assert.ok(origin, "backend-config.js 里找不到 BASE_URL");
+  const allowedBackend = new Set([`${origin}/*`]);
   const missing = b.filter((p) => !a.includes(p));
   const extra = a.filter((p) => !b.includes(p) && !allowedBackend.has(p));
 
@@ -175,7 +180,7 @@ test("host_permissions 的站点部分与 content_scripts.matches 必须是同�
   // 但绝不能把 content script 注入到 localhost 页面（那不是 AI 站点）。
   assert.deepEqual(extra, [], "两份清单出现计划外漂移");
   assert.ok(
-    a.includes("http://127.0.0.1:8000/*"),
+    a.includes(`${origin}/*`),
     "多平台共创需要本地后端 host 权限，否则 service-worker fetch 会 Failed to fetch",
   );
 });

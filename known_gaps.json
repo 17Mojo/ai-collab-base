@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T16:45:00",
+  "updated_at": "2026-12-05T04:30:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5459,6 +5459,27 @@
       "fix": "不再靠重采解决：要么给快照引入「有输入态」的第二张快照（仍需用户裁定是否放宽「不注入文本」红线），要么用 `data-expect-send-button` 的显式声明表达「按钮输入后才出现」（需扩展声明枚举并补变异锚）。两种都要用户拍板；在此之前保持 contradiction 与 SKIP，不伪造 pass。",
       "verification": "已达标部分：快照重采 captured、脱敏与标注检查 8/8、联合 30/30 全绿。未完成部分：sendbutton contradiction 移出 —— 等上述口径裁定，不声称已绿。",
       "note": "N269（duck 快照）已于同轮收口；本条不再是「快照未重采」，而是「采集口径盲区」。不推翻 N232 的实时回复证据 —— 一个是当前行为，一个是静态采集形态。"
+    },
+    {
+      "id": "N274",
+      "priority": "P2",
+      "status": "closed",
+      "created_at": "2026-12-05",
+      "closed_at": "2026-12-05",
+      "title": "本地后端地址写死在五处代码 + manifest，ComfyUI 占 8000 后风格编辑器只报「后端暂时不可用」",
+      "reader": "把 Chrome 扩展和 ComfyUI 同时跑在本机的人；以及下次想改后端端口却只改一处常量的人（包括我自己）。",
+      "where": [
+        "chrome-extension/public/backend-config.js —— 唯一事实源，BASE_URL=http://127.0.0.1:18080",
+        "chrome-extension/manifest.json —— host_permissions 声明同一 origin（Chrome 不支持运行时扩权）",
+        "chrome-extension/tests/backend-config.test.mjs —— 守护配置、manifest、消费者、HTML 加载顺序、测试桩五者一致",
+        "chrome-extension/public/style-editor.js —— 用户可见的错误文案与启动命令都从配置派生"
+      ],
+      "detail": "用户从扩展 UI 进风格编辑器后看到「后端暂时不可用 · 后端返回 404」。现场探测 127.0.0.1:8000：Server: Python/3.12 aiohttp、<title>ComfyUI、/health 返回 404 —— 8000 上是 ComfyUI，不是这个项目的 FastAPI local-backend。请求 /api/soul/styles 打到 ComfyUI 上自然 404，而界面提示既没说端口冲突、也没说地址写在哪。翻代码发现旧地址散在 5 处代码（style-editor.js / popup.js / advanced-cards.js / multi-platform-backend-client.js / notebooklm-packexecutor-bridge.js）+ manifest 权限 + 用户文案 + docker-compose + README，共 8 类位置；换端口漏一处就变成「有的页面能用、有的不能」，症状都是最难读的 404。",
+      "impact": "本地跑两个项目时，风格/Pack/NotebookLM 全部静默失效；提示文案把端口冲突说成「服务可能正在重启」，用户反复点重试无果。改端口的高遗漏率还会长期制造半可用状态。",
+      "fix": "把地址收敛为 public/backend-config.js 一份：public 页面用 <script src> 先加载，src/background 直接 import 同一文件读 globalThis.AI_COLLAB_BACKEND_BASE；manifest 权限、启动命令、用户文案、测试桩、真机脚本全部从它派生或由一致性测试守护。端口改 18080（避开 ComfyUI 生态默认 8188/8765 与通用 8080/9000）。后端用 PORT=18080 uvicorn 启动，notebooklm.py 生成的下载链接也跟端口一致。",
+      "verification": "真机：9223 上重载扩展后打开 style-editor.html?from=settings，globalThis.AI_COLLAB_BACKEND_BASE=http://127.0.0.1:18080、无 #backendDownText、渲染 4 张风格卡；SW 侧读到同一 base，manifest 只声明 18080 一条本地权限。后端 /health=200、/api/soul/styles 返回真实风格数据。测试：新增 backend-config.test.mjs 7/7；npm test 1663 pass / 0 fail / 0 skip（1 条印章守卫按设计 SKIP）；make check-gaps 11 passed。全库 grep 再无 127.0.0.1:8000 生产代码残留。",
+      "note": "没有停 ComfyUI —— 它是用户另一个项目的服务，队列虽空也不能擅自动。选 18080 是因为它不是任何生态默认端口，避免下次 ComfyUI 换端口又撞上。四页全量走查需重跑（改了 public/src/manifest）。",
+      "updated_at": "2026-12-05T04:30:00"
     }
   ]
 }

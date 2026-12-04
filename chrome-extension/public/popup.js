@@ -49,7 +49,7 @@ const DEFAULT_SOUL_PROFILE = 'dongyuhui';
 /** 上次选择的风格落在 storage，重开弹窗仍是同一项（P2-5 的前半截）。 */
 const SOUL_PROFILE_STORAGE_KEY = 'pp.soulProfile';
 
-const SOUL_API_BASE = 'http://127.0.0.1:8000';
+const SOUL_API_BASE = globalThis.AI_COLLAB_BACKEND_BASE;
 
 const multiPlatformOptions = document.getElementById('multi-platform-options');
 const multiPlatformTopic = document.getElementById('multi-platform-topic');

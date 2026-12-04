@@ -26,12 +26,14 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
 import { JSDOM, VirtualConsole } from "jsdom";
+import { API_STUB_BASE } from "./real-machine/style-api-stub.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXT_ROOT = resolve(HERE, "..");
 const PUBLIC = join(EXT_ROOT, "public");
 
 const CARDS_SRC = readFileSync(join(PUBLIC, "advanced-cards.js"), "utf-8");
+const BACKEND_CONFIG_SRC = readFileSync(join(PUBLIC, "backend-config.js"), "utf-8");
 const SETTINGS_HTML = readFileSync(join(PUBLIC, "settings.html"), "utf-8");
 
 /** 与 `python3 -m ai_collab.cli orchestration status` 实测输出同形（2026-11-27）。 */
@@ -106,7 +108,7 @@ async function loadCards({ routes = {} } = {}) {
   let table = { ...routes };
 
   window.fetch = async (url, init = {}) => {
-    const path = String(url).replace("http://127.0.0.1:8000", "");
+    const path = String(url).replace(API_STUB_BASE, "");
     requests.push({ url: String(url), method: (init.method || "GET").toUpperCase() });
     const route = table[path] ?? "throw";
 
@@ -127,9 +129,13 @@ async function loadCards({ routes = {} } = {}) {
     },
   });
 
-  const scriptEl = window.document.createElement("script");
-  scriptEl.textContent = CARDS_SRC;
-  window.document.body.appendChild(scriptEl);
+  // settings.html 先加载 backend-config.js 再加载 advanced-cards.js；
+  // harness 必须同序，否则 ADV_API_BASE 读到 undefined。
+  for (const code of [BACKEND_CONFIG_SRC, CARDS_SRC]) {
+    const scriptEl = window.document.createElement("script");
+    scriptEl.textContent = code;
+    window.document.body.appendChild(scriptEl);
+  }
 
   const $ = (sel) => window.document.querySelector(sel);
   const settle = async (ms = 30) => new Promise((r) => setTimeout(r, ms));

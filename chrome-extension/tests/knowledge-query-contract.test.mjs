@@ -81,7 +81,7 @@ function makeBridge(overrides = {}) {
   const bridge = new NotebookLMPackExecutorBridge({
     notebooklmConfig: {
       notebookId: "d2b04caa-257a-4aad-82b0-f58c28e0dad5",
-      backendUrl: "http://127.0.0.1:8000",
+      backendUrl: "http://127.0.0.1:18080",
       fallbackToMock: true,
       ...overrides,
     },

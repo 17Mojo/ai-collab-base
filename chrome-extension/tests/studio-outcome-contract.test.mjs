@@ -310,7 +310,7 @@ test("N205-A8：生成还没完（status 一直 queued）⇒ pending + 仍然给
       return { success: true, found: true, status: "queued", content_type: "audio" };
     }
     if (url.includes("/download-url/")) {
-      return { success: true, download_url: "http://127.0.0.1:8000/api/notebooklm/download/abc" };
+      return { success: true, download_url: "http://127.0.0.1:18080/api/notebooklm/download/abc" };
     }
     return {
       success: true,
@@ -318,7 +318,7 @@ test("N205-A8：生成还没完（status 一直 queued）⇒ pending + 仍然给
       content_type: "audio",
       mode: "real",
       status: "queued",
-      download_url: "http://127.0.0.1:8000/api/notebooklm/download/e1ca33b2",
+      download_url: "http://127.0.0.1:18080/api/notebooklm/download/e1ca33b2",
     };
   });
   try {
@@ -332,7 +332,7 @@ test("N205-A8：生成还没完（status 一直 queued）⇒ pending + 仍然给
     assert.ok(/仍在生成/.test(r.error), `要说清还在跑，实际「${r.error}」`);
     assert.equal(
       r.download_url,
-      "http://127.0.0.1:8000/api/notebooklm/download/e1ca33b2",
+      "http://127.0.0.1:18080/api/notebooklm/download/e1ca33b2",
       "进行中也必须给出链接（稍后点开就有文件）",
     );
     assert.equal(r.artifact_id, "e1ca33b2-5608-42ef-aeff-04cabab00e89", "artifact_id 要留住");
@@ -465,7 +465,7 @@ test("N205-B5：pending（还在生成）渲染成 warn + 链接文案说清「�
       reason: "still-running",
       status: "queued",
       error: "已提交到 NotebookLM Studio，仍在生成（当前 queued）",
-      download_url: "http://127.0.0.1:8000/api/notebooklm/download/abc",
+      download_url: "http://127.0.0.1:18080/api/notebooklm/download/abc",
     },
   ]);
 
@@ -477,7 +477,7 @@ test("N205-B5：pending（还在生成）渲染成 warn + 链接文案说清「�
 
   const links = doc.querySelectorAll("#studio-status a");
   assert.equal(links.length, 1, "进行中也要给链接：稍后点开就有文件");
-  assert.equal(links[0].getAttribute("href"), "http://127.0.0.1:8000/api/notebooklm/download/abc");
+  assert.equal(links[0].getAttribute("href"), "http://127.0.0.1:18080/api/notebooklm/download/abc");
   assert.equal(
     links[0].textContent,
     "生成完成后可下载",

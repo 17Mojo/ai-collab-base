@@ -3,7 +3,7 @@
  * 支持：风格列表展示、创建、编辑、删除、预览
  */
 
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = globalThis.AI_COLLAB_BACKEND_BASE;
 
 /**
  * 后端启动命令（P2-3）。
@@ -13,7 +13,10 @@ const API_BASE = 'http://127.0.0.1:8000';
  * 「请启动后端服务」而不给命令，等于把问题推回给用户 —— 而这页的用户
  * 未必知道这个项目还有个 Python 后端。
  */
-const BACKEND_START_CMD = 'cd local-backend && PYTHONPATH=.. uvicorn app.main:app --port 8000';
+const BACKEND_PORT = new URL(API_BASE).port;
+// PORT 环境变量必须一起给：notebooklm.py 用它拼下载链接，漏了会生成指向旧端口的 href。
+const BACKEND_START_CMD =
+  `cd local-backend && PORT=${BACKEND_PORT} PYTHONPATH=.. uvicorn app.main:app --port ${BACKEND_PORT}`;
 
 /**
  * 把一次 fetch 失败归类（P2-3 / P2-4 共用）。
@@ -190,10 +193,10 @@ function renderBackendDown(kind, detail) {
   text.id = 'backendDownText';
   text.textContent =
     kind === 'unreachable'
-      ? '风格数据存在本机 127.0.0.1:8000，扩展里没有副本，所以这里一条风格都看不到。'
+      ? `风格数据存在本机 ${API_BASE}，扩展里没有副本，所以这里一条风格都看不到。`
         + '在项目根目录执行下面这条命令启动服务，然后点「↻ 重试」。'
       : `请求没成功${detail ? `：${detail}` : ''}。服务可能正在重启，或这个接口返回了异常；`
-        + '先确认 http://127.0.0.1:8000/health 是不是 200，再点「↻ 重试」。';
+        + `先确认 ${API_BASE}/health 是不是 200，再点「↻ 重试」。`;
   box.appendChild(text);
 
   // 只有「根本没起来」才需要给启动命令。4xx/5xx 时服务已经在跑，

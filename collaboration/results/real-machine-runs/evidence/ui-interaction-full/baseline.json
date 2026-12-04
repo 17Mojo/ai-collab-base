@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T08:33:26.193Z",
+ "at": "2026-12-04T20:49:04.572Z",
  "pageArg": null,
  "items": [
   {
@@ -2534,10 +2534,10 @@
   }
  ],
  "meta": {
-  "at": "2026-12-04T08:33:26.193Z",
+  "at": "2026-12-04T20:49:04.572Z",
   "by": "AI-Collab Auditor",
   "reason": "（同步：本轮无变差、无新增非 ok、无消失）",
-  "git_head": "0f5faa0",
+  "git_head": "51c3eed",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -2651,6 +2651,45 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-12-04T20:49:04.572Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "51c3eed",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/新增源表单",
+     "popup/有产出",
+     "popup/服务源编辑展开",
+     "popup/登录辅助展开",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "（同步：本轮无变差、无新增非 ok、无消失）",
+    "diff": {
+     "added": 0,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 22
+   },
    {
     "at": "2026-12-04T08:33:26.193Z",
     "by": "AI-Collab Auditor",

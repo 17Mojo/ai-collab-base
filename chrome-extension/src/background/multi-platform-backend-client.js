@@ -6,7 +6,10 @@
  * 不是照抄旧文档里的草案字段名（文档已按 11-22 实测修正）。
  */
 
-const DEFAULT_BASE_URL = "http://127.0.0.1:8000";
+// 与 public 页面共用同一份地址定义（import 只为执行 installBackendConfig）。
+import "../../public/backend-config.js";
+
+const DEFAULT_BASE_URL = globalThis.AI_COLLAB_BACKEND_BASE;
 
 /**
  * 读取错误体里的 detail，失败时不让调用方只看到 "HTTP 500"。

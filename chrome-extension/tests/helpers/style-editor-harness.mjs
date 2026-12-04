@@ -148,10 +148,14 @@ export async function loadStyleEditor({
     return { ok: false, status: 404, json: async () => ({ error: "not found" }) };
   };
 
-  const script = readFileSync(join(EXT_ROOT, "public", "style-editor.js"), "utf-8");
-  const scriptEl = window.document.createElement("script");
-  scriptEl.textContent = script;
-  window.document.body.appendChild(scriptEl);
+  // 生产里 style-editor.html 先加载 backend-config.js 再加载业务脚本；
+  // harness 必须照同样顺序，否则测的是「配置缺失」这种生产里不存在的状态。
+  for (const name of ["backend-config.js", "style-editor.js"]) {
+    const code = readFileSync(join(EXT_ROOT, "public", name), "utf-8");
+    const scriptEl = window.document.createElement("script");
+    scriptEl.textContent = code;
+    window.document.body.appendChild(scriptEl);
+  }
 
   // 等首屏 loadStyles() 的那次 fetch 落地并渲染出卡片
   await new Promise((r) => setTimeout(r, 80));

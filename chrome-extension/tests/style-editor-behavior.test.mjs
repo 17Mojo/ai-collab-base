@@ -22,6 +22,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { loadStyleEditor } from "./helpers/style-editor-harness.mjs";
 
@@ -240,7 +241,11 @@ test("后端连不上 ⇒ 空态说清「没启动」并给出可复制的启动
 
   const cmd = p.document.getElementById("backendCmd");
   assert.ok(cmd, "没启动时必须把启动命令直接摆出来，而不是让用户去翻文档");
-  assert.match(cmd.textContent, /uvicorn app\.main:app --port 8000/, `实际「${cmd.textContent}」`);
+  // 端口从唯一配置派生，测试不再抄字面量。
+  const cfg = readFileSync(new URL("../public/backend-config.js", import.meta.url), "utf8");
+  const port = /const\s+BASE_URL\s*=\s*["'][^"']+:(\d+)["']/.exec(cfg)?.[1];
+  assert.ok(port, "backend-config.js 里找不到端口");
+  assert.match(cmd.textContent, new RegExp(`uvicorn app\\.main:app --port ${port}`), `实际「${cmd.textContent}」`);
   assert.match(cmd.textContent, /local-backend/, "命令里要含 cd 到后端的路径，否则照抄跑不起来");
 
   assert.ok(p.document.getElementById("copyBackendCmdBtn"), "要给复制按钮：命令有 70 多个字符，手抄必错");
