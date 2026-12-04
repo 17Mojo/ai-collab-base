@@ -111,7 +111,12 @@ test("快照 HTML 里不得残留未脱敏的个人信息 / 令牌", () => {
     const html = readFileSync(join(REAL_DIR, `${p.id}.html`), "utf-8");
     assert.doesNotMatch(html, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, `平台 ${p.id} 的快照里有邮箱`);
     assert.doesNotMatch(html, /(?:\+?86[-\s]?)?1[3-9]\d{9}/, `平台 ${p.id} 的快照里有手机号`);
-    assert.doesNotMatch(html, /\b[A-Za-z0-9_-]{40,}\b/, `平台 ${p.id} 的快照里有长随机串`);
+    // class / id 是**结构属性**：CSS Module 哈希类名天然是长随机串，
+    // sanitize.mjs 的 STRUCTURAL_ATTRS 口径明确保留它们（否则选择器依据被抹掉）。
+    // 判据必须跟实现同口径，否则每次采到 Angular 站点都会假红。
+    // 其余属性（data-* / jslog / 文本）仍按长串=令牌严格扫。
+    const withoutStructural = html.replace(/\b(?:class|id)="[^"]*"/gi, "");
+    assert.doesNotMatch(withoutStructural, /\b[A-Za-z0-9_-]{40,}\b/, `平台 ${p.id} 的快照里有长随机串`);
     assert.doesNotMatch(html, /<script/i, `平台 ${p.id} 的快照里有 script`);
     assert.doesNotMatch(html, /\son[a-z]+=/i, `平台 ${p.id} 的快照里有事件属性`);
   }

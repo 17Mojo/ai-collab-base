@@ -19,9 +19,10 @@
  *   3. 事实地图：当前 10 站里谁「一致」、谁「假绿降级」、谁「快照不可用」、谁「已显式声明」——
  *      这条一变就必须有人来解释；
  *   4. 接线：runner 真的调了两个判据、真读了真机快照、真有 STRICT 开关、声明真从 body 读；
- *   5. 行为：仍有假 button 的站（chatglm；gemini 2026-11-29 恢复后同样假绿，
- *      见 N232 / N271 —— 2026-12-04 真机已证登录与发送/回复闭环可用，但旧快照
- *      仍是未登录落地页，冻结闸门未放行重采，所以这里仍算 contradiction）默认 SKIP / 严格 FAIL；
+ *   5. 行为：仍有假 button 的站（chatglm；gemini 见 N273 —— 2026-12-04 真机已证
+ *      登录与发送/回复闭环可用，快照也已重采成会话页，但采集器遵守「不注入文本」
+ *      红线，空输入框时 Gemini 不渲染发送按钮 ⇒ sendButtonFound 仍 false，与 mock
+ *      命中矛盾。这是采集口径的盲区，不是站点不可用；仍算 contradiction，默认 SKIP / 严格 FAIL；
  *      声明站（deepseek）两种模式都 PASS。
  *
  * 变异锚共 6 条，见 tests/real-machine/mutation-check.mjs 的「send-button 对账…」与「声明判据…」两组。
@@ -220,15 +221,18 @@ test("当前 10 站的事实地图：deepseek 显式声明、yuanbao 已对账�
   //   ② 真机快照**重采**了（fixtures/real/yuanbao.json 现在 outcome=captured 且
   //      sendButtonFound=true）。旧快照的 false 是用模板选择器采的，对新选择器不作证。
   // 只有 ① 的话，矩阵仍会 SKIP（真机说 false、mock 说命中 ⇒ 矛盾），那才是诚实状态。
+  // 2026-12-04 N269：duck 快照在用户放行冻结平台后重采（会话页，messageList 命中 3 个
+  // 有内容气泡），sendButtonFound 从 false 变 true ⇒ 与 mock 一致，挪到 pass。
   assert.deepEqual(
     byStatus("pass"),
-    ["qianwen", "stepfun", "yuanbao"],
-    "两边一致的这三家：真机快照 sendButtonFound=true，mock 也命中",
+    ["duck", "qianwen", "stepfun", "yuanbao"],
+    "两边一致的这四家：真机快照 sendButtonFound=true，mock 也命中",
   );
   assert.deepEqual(
     byStatus("unusable"),
-    ["duck"],
-    "duck 是站点 84f2 不可用（回复容器未取证），它的 false 不能当「没有发送按钮」的证据。" +
+    [],
+    "原唯一 unusable 是 duck（84f2 站点不可用 / 回复容器未取证）；2026-12-04 重采后 " +
+      "outcome=captured、sendButtonFound=true，已挪到 pass。" +
       "（chatgpt/claude 原也是登录墙，2026-11-29 按用户要求删除/替换，已不在清单里。）",
   );
   assert.deepEqual(
@@ -237,8 +241,9 @@ test("当前 10 站的事实地图：deepseek 显式声明、yuanbao 已对账�
     "这 5 家的 send-button 从未被真机验证过（N59），假 button 还在 fixture 里。" +
       "如果这里变了：要么真机补采了快照、要么 fixture 被按真机重写了——" +
       "两种情况都要同步更新本断言并在台账里写清依据，别直接删。" +
-      "（yuanbao 已于 2026-11-19 走完这条路，见 N68。gemini 于 2026-11-29 恢复，其快照是" +
-      "未登录落地页 sendButtonFound=false，与 mock 命中矛盾，同属假绿；见 N232。）",
+      "（yuanbao 已于 2026-11-19 走完这条路，见 N68。gemini 2026-12-04 重采成会话页后" +
+      "sendButtonFound 仍 false —— 空输入框时按钮不渲染，采集器又不许注入文本，" +
+      "故仍与 mock 命中矛盾；见 N273。）",
   );
   assert.deepEqual(byStatus("fail"), [], "不该有「真机有、mock 没有」的站");
 

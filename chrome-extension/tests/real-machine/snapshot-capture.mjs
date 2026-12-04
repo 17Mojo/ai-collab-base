@@ -543,6 +543,19 @@ async function main() {
     channel: args.channel,
     headless: !args.headed,
   };
+  // 持久 profile 模式下必须与 browser-host.mjs 同一套反自动化启动条件：
+  // Google 会读 navigator.webdriver，为 true 就把已登录会话踢到
+  // v3/signin/rejected（2026-12-04 实测，见 0f5faa0）。不带这套参数，
+  // 采集器只会把「被拦截的页面」误记成 login_wall / bot_check，
+  // 然后又得出「快照采不到」的错误结论。
+  if (args.profileDir) {
+    launchOptions.ignoreDefaultArgs = ["--disable-extensions", "--enable-automation"];
+    launchOptions.args = [
+      "--disable-blink-features=AutomationControlled",
+      "--no-first-run",
+      "--no-default-browser-check",
+    ];
+  }
   const contextOptions = {
     locale: args.locale || "zh-CN",
     viewport: { width: 1440, height: 900 },

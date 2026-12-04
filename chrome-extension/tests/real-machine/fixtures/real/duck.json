@@ -1,23 +1,132 @@
 {
-  "capturedAt": "2026-11-28T13:30:00.000Z",
+  "capturedAt": "2026-12-04T08:38:01.616Z",
   "platform": "duck",
   "name": "Duck.ai",
-  "url": "https://duck.ai/",
-  "locale": "en-US",
+  "url": "https://duck.ai/?chatID=3015dce2-ca29-448a-81b9-b68cb0a4b487",
+  "locale": "zh-CN",
   "httpStatus": 200,
-  "sanitized": true,
   "composerAppeared": true,
-  "outcome": "capture_failed",
-  "reason": "站点两次真实提交均返回 Duck.ai is temporarily unavailable（匿名码 84f2），AI 回复未落地：输入框/发送/停止/用户消息已只读取证，但回复容器无法取证。不提供 HTML 快照，不声称回复路径可用；待站点恢复补采。",
+  "outcome": "captured",
+  "reason": "",
   "composerFound": true,
   "sendButtonFound": true,
-  "messageCount": 1,
+  "messageCount": 3,
+  "pageKind": "session",
+  "pageKindEvidence": [
+    "页面上有 3 个有内容的消息元素"
+  ],
   "messageListSelectors": [
     {
-      "selector": "[data-testid=\"user-message\"]",
+      "selector": "[data-testid*=\"assistant-message\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": "[data-testid*=\"ai-message\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": "[data-testid=\"user-message\"] + div",
       "matched": true,
-      "count": 1,
-      "samples": ["user-prompt submitted"]
+      "count": 3,
+      "samples": [
+        {
+          "tag": "div",
+          "className": "ulhFWA5BGGH5z8M1KsWn nw7b7GB9Ken93vtu_c79",
+          "text": "Duck.ai 说\nGPT-6 Luna\n\n测试通过",
+          "textLength": 26,
+          "childCount": 4,
+          "rect": {
+            "width": 810,
+            "height": 124,
+            "top": -363,
+            "left": 463
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ulhFWA5BGGH5z8M1KsWn nw7b7GB9Ken93vtu_c79",
+          "text": "Duck.ai 说\nGPT-6 Luna\n\n测试通过",
+          "textLength": 26,
+          "childCount": 4,
+          "rect": {
+            "width": 810,
+            "height": 124,
+            "top": -127,
+            "left": 463
+          }
+        },
+        {
+          "tag": "div",
+          "className": "ulhFWA5BGGH5z8M1KsWn",
+          "text": "Duck.ai 说\nGPT-6 Luna\n\n测试通过",
+          "textLength": 26,
+          "childCount": 4,
+          "rect": {
+            "width": 810,
+            "height": 124,
+            "top": 109,
+            "left": 463
+          }
+        }
+      ]
+    }
+  ],
+  "messageContentSelectors": [
+    {
+      "selector": "[class*=\"markdown\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": "[class*=\"whitespace-normal\"]",
+      "matched": true,
+      "count": 3,
+      "samples": [
+        {
+          "tag": "div",
+          "className": "space-y-4 whitespace-normal *:first:mt-0 *:last:mb-0 U09wq0cxqsXjr06LOSSz MmViXVVh27cQF7CjyozL",
+          "text": "测试通过",
+          "textLength": 4,
+          "childCount": 1,
+          "rect": {
+            "width": 790,
+            "height": 24,
+            "top": -311,
+            "left": 483
+          }
+        },
+        {
+          "tag": "div",
+          "className": "space-y-4 whitespace-normal *:first:mt-0 *:last:mb-0 U09wq0cxqsXjr06LOSSz MmViXVVh27cQF7CjyozL",
+          "text": "测试通过",
+          "textLength": 4,
+          "childCount": 1,
+          "rect": {
+            "width": 790,
+            "height": 24,
+            "top": -75,
+            "left": 483
+          }
+        },
+        {
+          "tag": "div",
+          "className": "space-y-4 whitespace-normal *:first:mt-0 *:last:mb-0 U09wq0cxqsXjr06LOSSz MmViXVVh27cQF7CjyozL",
+          "text": "测试通过",
+          "textLength": 4,
+          "childCount": 1,
+          "rect": {
+            "width": 790,
+            "height": 24,
+            "top": 161,
+            "left": 483
+          }
+        }
+      ]
     },
     {
       "selector": "[data-testid*=\"assistant-message\"]",
@@ -25,5 +134,43 @@
       "count": 0,
       "samples": []
     }
-  ]
+  ],
+  "typingIndicatorSelectors": [
+    {
+      "selector": "button[aria-label=\"Stop generating\"]",
+      "matched": false,
+      "count": 0,
+      "samples": []
+    },
+    {
+      "selector": "button[aria-label=\"停止生成\"]",
+      "matched": true,
+      "count": 1,
+      "samples": [
+        {
+          "tag": "button",
+          "className": "J9THqonAEmeoTPBbc6yl TMqvZ1I3qrRJwtwIiaVN mDfTLfECeDUwedENpz0Z rpUl9U1eM_BmhYCtUbPZ NnfE7Mf03sXXFF0IK1Y7 OhG9LLPvxEfkc58soEam",
+          "text": "",
+          "textLength": 0,
+          "childCount": 1,
+          "rect": {
+            "width": 0,
+            "height": 0,
+            "top": 843,
+            "left": 1240
+          }
+        }
+      ]
+    }
+  ],
+  "isTyping": false,
+  "messageCountModel": {
+    "ok": true,
+    "count": 3,
+    "reason": "页种=session：会话页：命中的元素应当有内容（那才是真消息气泡）；全空反而可疑；会话页上 messageList 命中 3 个**有内容的元素**（div.ulhFWA5BGGH5z8M1KsWn(文字 26 字)、div.ulhFWA5BGGH5z8M1KsWn(文字 26 字)、div.ulhFWA5BGGH5z8M1KsWn(文字 26 字)）——这正是真消息气泡，会话页快照对 messageList 的覆盖成立",
+    "falsePositiveSelectors": [
+      "[data-testid=\"user-message\"] + div"
+    ]
+  },
+  "sanitized": true
 }

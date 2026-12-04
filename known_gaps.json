@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T16:14:00",
+  "updated_at": "2026-12-04T16:45:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5362,21 +5362,22 @@
     {
       "id": "N269",
       "priority": "P3",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-12-02",
-      "title": "duck 真机静态快照仍是 capture_failed；实时回复已取证但快照未重采",
+      "title": "duck 静态快照已重采为 captured；实时回复与静态工件不再打架",
       "reader": "维护 fixtures/real 快照与 adapter 对账的人；给「快照能代表真机」签字的人。",
       "where": [
-        "chrome-extension/tests/real-machine/fixtures/real/duck.json —— 仍是 2026-11-28 的 capture_failed（84f2），没有 duck.html",
-        "chrome-extension/tests/real-machine/snapshot-capture.mjs —— 采集器被冻结平台闸门拦住，需 ALLOW_FROZEN=1 或用户明确放行",
-        "collaboration/results/real-machine-runs/evidence/N231-DUCK-REPLY.json —— 实时回复证据已成立，但不能替代静态快照"
+        "chrome-extension/tests/real-machine/fixtures/real/duck.json —— capturedAt 2026-12-04T08:38:01.616Z、outcome=captured、sendButtonFound=true、messageCount=3、pageKind=session",
+        "chrome-extension/tests/real-machine/fixtures/real/duck.html —— 新采的脱敏会话页快照（22 KB）",
+        "chrome-extension/tests/sendbutton-crosscheck.test.mjs —— duck 从 unusable 挪到 pass"
       ],
-      "detail": "N231 已于 2026-12-02 用生产 SEND_TO_AI 真机取回「测试通过」，但 `fixtures/real/duck.json` 仍是 2026-11-28 的 capture_failed，且没有 duck.html。尝试用同一持久 profile 重采时，snapshot-capture 的冻结平台闸门按红线拒绝（duck 属冻结平台；预检也会打开页面，故不能静默放行）。实时证据与静态快照是两种工件：前者证明链路可用，后者供 adapter 对账与离线回归；不能让旧快照继续冒充今天的 DOM，也不能用实时证据伪造快照。",
+      "detail": "N231 已于 2026-12-02 用生产 SEND_TO_AI 真机取回「测试通过」，但 `fixtures/real/duck.json` 仍是 2026-11-28 的 capture_failed，且没有 duck.html。尝试用同一持久 profile 重采时，snapshot-capture 的冻结平台闸门按红线拒绝（duck 属冻结平台；预检也会打开页面，故不能静默放行）。实时证据与静态快照是两种工件：前者证明链路可用，后者供 adapter 对账与离线回归；不能让旧快照继续冒充今天的 DOM，也不能用实时证据伪造快照。\n\n【2026-12-04 收口】用户明确放行冻结平台（ALLOW_FROZEN=1）后，停 9223 让 profile 独占，用 N231 回执里的会话 URL（?chatID=3015dce2-…）重采：`CAPTURED`，outcome=captured、sendButtonFound=true、messageCount=3，messageList 的 `[data-testid=\"user-message\"] + div` 命中 3 个有内容气泡，pageKind=session 且消息计数模型成立。旧 84f2 capture_failed 已被真实快照替换，不是改写元数据。",
       "impact": "不补快照，duck 的离线 adapter 对账仍会拿不到可用的 captured HTML；但 N231 的回复可用性已由实时回执证明，不影响当前生产链。",
-      "fix": "在用户明确允许 ALLOW_FROZEN=1（或解冻 duck）后，用同一持久 profile 跑一次 `snapshot-capture.mjs --platform=duck --profile-dir=...`，生成脱敏的 duck.html 与 captured 元数据；否则保持 capture_failed 并保留本 open 记录。",
-      "verification": "未完成：待用户放行冻结平台后重采；验收以 `snapshot-fixtures.test.mjs` 与 `sendbutton-crosscheck` 同时全绿、且新 duck.html 通过脱敏/标注检查为准。",
-      "note": "这不是把 N231 重新打开：回复链路的实时证据已成立；本条的读者是维护快照工件的人。旧 capture_failed 不得被改写成 captured 而没有 HTML 快照。",
-      "updated_at": "2026-12-02"
+      "fix": "已完成：用户放行后以 `--platform=duck --url=<会话URL> --profile-dir=<已登录 profile> --channel=chromium --headed` 重采，生成 duck.json + duck.html；采集器 profile 模式补齐与 browser-host 相同的反自动化启动参数（去 --enable-automation + 加 --disable-blink-features=AutomationControlled）。",
+      "verification": "snapshot-fixtures.test.mjs 8/8（含邮箱/手机号/长串/script/事件属性/标注检查）；sendbutton-crosscheck.test.mjs 22/22，duck 由 unusable 移入 pass；两组联合 30/30。新增 duck.html 22 KB，sanitized=true。",
+      "note": "这不是把 N231 重新打开：回复链路的实时证据已成立；本条的读者是维护快照工件的人。旧 capture_failed 不得被改写成 captured 而没有 HTML 快照。\n\n【2026-12-04】不是把旧 capture_failed 改写成 captured —— 是真的重采了会话页并产出 HTML 快照。",
+      "updated_at": "2026-12-04T16:45:00",
+      "closed_at": "2026-12-04"
     },
     {
       "id": "N270",
@@ -5445,19 +5446,19 @@
       "priority": "P2",
       "status": "open",
       "created_at": "2026-12-04",
-      "updated_at": "2026-12-04T16:14:00",
-      "title": "gemini 静态快照仍是未登录落地页：sendbutton 对账仍列 contradiction",
+      "updated_at": "2026-12-04T16:45:00",
+      "title": "gemini 发送按钮在空输入框时不渲染：快照已重采但 sendbutton 仍 contradiction",
       "reader": "维护真机 fixture 与 sendbutton 对账的人；把「实时回复可用」误当成「快照已重采」的人（包括我自己）。",
       "where": [
-        "chrome-extension/tests/real-machine/fixtures/real/gemini.json —— capturedAt 2026-10-25，未登录落地页，sendButtonFound=false / messageCount=0",
-        "chrome-extension/tests/sendbutton-crosscheck.test.mjs —— contradiction 集合仍含 gemini，注释已指向 N273",
-        "chrome-extension/tests/real-machine/snapshot-capture.mjs —— guardPlatforms({sites}) 冻结闸门，gemini 不在 ACTIVE_PLATFORM_IDS"
+        "chrome-extension/tests/real-machine/fixtures/real/gemini.json —— capturedAt 2026-12-04T08:38:20.328Z、outcome=captured、pageKind=session、messageCount=1，但 sendButtonFound=false",
+        "chrome-extension/tests/sendbutton-crosscheck.test.mjs —— contradiction 集合仍含 gemini；注释已改述为「采集口径盲区」",
+        "chrome-extension/tests/real-machine/snapshot-capture.mjs —— 「只读：不注入文本」红线使采集器在空输入框状态看不到发送按钮"
       ],
-      "detail": "N232 已于 2026-12-04 用真机生产链证明 gemini 能登录、能发、能取回回复；但静态快照 fixtures/real/gemini.json 仍是 2026-10-25 的未登录落地页，sendButtonFound=false。sendbutton 对账因此仍把 gemini 列在 contradiction（mock 命中而真机快照没有），这是「快照工件过期」，不是「站点不可用」。重采脚本 snapshot-capture.mjs 会先过冻结平台闸门，gemini 不在 ACTIVE_PLATFORM_IDS，未授权不能跑。",
+      "detail": "2026-12-04 用户放行冻结平台后已重采：gemini.json/gemini.html 都是会话页，outcome=captured、composerFound=true、messageCount=1、`model-response` 命中且有内容，所以「快照未重采」这个原卡点已经消失。但 sendButtonFound 仍是 false：采集器红线是「不注入文本、不点发送」，而 Gemini 的发送按钮只在输入框有内容时才渲染（生产链 N232 注入文本后确实点到了它并取回回复）。于是同一适配器在两个 DOM 状态下结论相反 —— 这不是站点不可用，也不是快照过期，是**采集口径与被测对象的交互形态不匹配**。按判据仍属 contradiction，不能硬把 gemini 挪进 pass。",
       "impact": "任何只读 fixture 的门禁仍会报告 gemini 假绿；新读者会把 2025-10-25 的落地页当成今天站点的事实。实时链路的正面证据不受影响。",
-      "fix": "需用户明确放行冻结平台后，用 --profile-dir 指向已登录的持久 profile 重采 gemini.json + gemini.html（必须先停 9223 常驻实例，profile 同时只能有一个持有者，N71）；核对 sendButtonFound=true / messageCount>0 且脱敏通过后，同步把 sendbutton-crosscheck.test.mjs 的 contradiction 集合移出 gemini。",
-      "verification": "未完成：待放行后重采。验收以 snapshot-fixtures.test.mjs 与 sendbutton-crosscheck.test.mjs 同时全绿、且新 gemini.html 通过脱敏/标注检查为准。",
-      "note": "与 N269 同类不同站：N269 是 duck 静态快照待解冻重采，本条是 gemini。都不推翻 N231/N232 的实时回复证据 —— 一个是当前行为，一个是旧快照工件。"
+      "fix": "不再靠重采解决：要么给快照引入「有输入态」的第二张快照（仍需用户裁定是否放宽「不注入文本」红线），要么用 `data-expect-send-button` 的显式声明表达「按钮输入后才出现」（需扩展声明枚举并补变异锚）。两种都要用户拍板；在此之前保持 contradiction 与 SKIP，不伪造 pass。",
+      "verification": "已达标部分：快照重采 captured、脱敏与标注检查 8/8、联合 30/30 全绿。未完成部分：sendbutton contradiction 移出 —— 等上述口径裁定，不声称已绿。",
+      "note": "N269（duck 快照）已于同轮收口；本条不再是「快照未重采」，而是「采集口径盲区」。不推翻 N232 的实时回复证据 —— 一个是当前行为，一个是静态采集形态。"
     }
   ]
 }

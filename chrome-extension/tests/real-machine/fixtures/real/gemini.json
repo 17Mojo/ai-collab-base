@@ -1,8 +1,8 @@
 {
-  "capturedAt": "2026-10-25T01:11:05.473Z",
+  "capturedAt": "2026-12-04T08:38:20.328Z",
   "platform": "gemini",
   "name": "Gemini",
-  "url": "https://gemini.google.com/",
+  "url": "https://gemini.google.com/app/686cbfe1467b1da9",
   "locale": "zh-CN",
   "httpStatus": 200,
   "composerAppeared": true,
@@ -10,13 +10,31 @@
   "reason": "",
   "composerFound": true,
   "sendButtonFound": false,
-  "messageCount": 0,
+  "messageCount": 1,
+  "pageKind": "session",
+  "pageKindEvidence": [
+    "页面上有 1 个有内容的消息元素"
+  ],
   "messageListSelectors": [
     {
       "selector": "model-response",
-      "matched": false,
-      "count": 0,
-      "samples": []
+      "matched": true,
+      "count": 1,
+      "samples": [
+        {
+          "tag": "model-response",
+          "className": "enable-lr26-response-chrome-updates ng-star-inserted",
+          "text": "Gemini 说\n\n测试通过",
+          "textLength": 14,
+          "childCount": 1,
+          "rect": {
+            "width": 1128,
+            "height": 67,
+            "top": 188,
+            "left": 300
+          }
+        }
+      ]
     },
     {
       "selector": ".chat-turn",
@@ -34,21 +52,63 @@
   "messageContentSelectors": [
     {
       "selector": ".model-response-text",
-      "matched": false,
-      "count": 0,
-      "samples": []
+      "matched": true,
+      "count": 1,
+      "samples": [
+        {
+          "tag": "structured-content-container",
+          "className": "model-response-text processing-state-visible ng-star-inserted",
+          "text": "测试通过",
+          "textLength": 4,
+          "childCount": 1,
+          "rect": {
+            "width": 1128,
+            "height": 26,
+            "top": 192,
+            "left": 300
+          }
+        }
+      ]
     },
     {
       "selector": "message-content",
-      "matched": false,
-      "count": 0,
-      "samples": []
+      "matched": true,
+      "count": 1,
+      "samples": [
+        {
+          "tag": "message-content",
+          "className": "ng-star-inserted",
+          "text": "测试通过",
+          "textLength": 4,
+          "childCount": 1,
+          "rect": {
+            "width": 1128,
+            "height": 26,
+            "top": 192,
+            "left": 300
+          }
+        }
+      ]
     },
     {
       "selector": ".markdown",
-      "matched": false,
-      "count": 0,
-      "samples": []
+      "matched": true,
+      "count": 1,
+      "samples": [
+        {
+          "tag": "div",
+          "className": "markdown markdown-main-panel md-content enable-luminous-fast-follows enable-updated-hr-color stronger",
+          "text": "测试通过",
+          "textLength": 4,
+          "childCount": 1,
+          "rect": {
+            "width": 1128,
+            "height": 26,
+            "top": 192,
+            "left": 300
+          }
+        }
+      ]
     }
   ],
   "typingIndicatorSelectors": [
@@ -85,10 +145,10 @@
       "samples": [
         {
           "tag": "body",
-          "className": "ssr-nav-open enable-lm-loading-animation lr26 enable-lm-fast-follows chrome-context-v39 hide-ogb-signed-out-mweb light-theme lm-component-theme enable-lm-mobile-tokens enable-lm-spacing-tokens sidenav-mavatar-migration-enabled theme-host variable-context viewer-signed-out zero-state-theme",
-          "text": "Gemini\n发起新对话\n图片\n登录即可保存活动记录\n登录\n认识 Gemini：你的私人 AI 助理\n\n\n\n\nFlash-Lite\n\n须遵守《Google 条款》\n在新窗口中打开\n和《Google 隐私权政策》\n在新窗口中打开\n。Gemin",
-          "textLength": 176,
-          "childCount": 19,
+          "className": "ssr-nav-open enable-lm-loading-animation lr26 enable-lm-fast-follows chat-app-side-nav-open chrome-context-v39 enable-mweb-header-mavatar light-theme lm-component-theme enable-lm-locale-line-height enable-lm-mobile-tokens enable-lm-non-latin-bold-weight enable-lm-spacing-tokens sidenav-mavatar-migration-enabled theme-host variable-context",
+          "text": "Gemini\n发起新对话\n库\n已安排\n自定义\n更多\n笔记本\n新建笔记本\nAI 船队：资深工程师的智能并行开发工作流\n中国新能源汽车市场分析\n中国新能源汽车市场分析\n所有笔记本\n全部\n测试通过\n专属彩蛋惊喜\n手机壁纸尺寸图片扩图\n炭笔画艺术风",
+          "textLength": 308,
+          "childCount": 22,
           "rect": {
             "width": 1440,
             "height": 900,
@@ -115,9 +175,11 @@
   "isTyping": false,
   "messageCountModel": {
     "ok": true,
-    "count": 0,
-    "reason": "落地页消息数为 0、isTyping() 为 false，符合「无会话即无消息 / 空闲即不忙」的不变量",
-    "falsePositiveSelectors": []
+    "count": 1,
+    "reason": "页种=session：会话页：命中的元素应当有内容（那才是真消息气泡）；全空反而可疑；会话页上 messageList 命中 1 个**有内容的元素**（model-response.enable-lr26-response-chrome-updates(文字 14 字)）——这正是真消息气泡，会话页快照对 messageList 的覆盖成立",
+    "falsePositiveSelectors": [
+      "model-response"
+    ]
   },
   "sanitized": true
 }
