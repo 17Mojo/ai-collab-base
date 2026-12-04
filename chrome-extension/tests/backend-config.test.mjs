@@ -17,7 +17,10 @@
  *   3. 消费者都从 globalThis 读，不自己写地址；
  *   4. 三个用到后端的 HTML 都必须先加载配置再加载业务脚本；
  *   5. 两个直接 eval 业务脚本的 harness 也要加载配置（否则测试测的是
- *      生产里不存在的状态）。
+ *      生产里不存在的状态）；
+ *   6. docker compose 对外映射与宿主可见的下载地址必须跟配置同源 ——
+ *      容器内 8000 是对的，但把 8000 当「宿主地址」写进下载链接会指向 ComfyUI；
+ *   7. 给外部看的 curl 示例也不能留旧端口。
  */
 
 import test from "node:test";
@@ -26,6 +29,7 @@ import { readFileSync } from "node:fs";
 import { URL } from "node:url";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const readRepo = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
 const CONFIG = read("public/backend-config.js");
 const MANIFEST = JSON.parse(read("manifest.json"));
@@ -129,4 +133,26 @@ test("两个直接 eval 业务脚本的 harness 也加载了配置", () => {
 
   const cardsTest = read("tests/advanced-cards.test.mjs");
   assert.match(cardsTest, /BACKEND_CONFIG_SRC/, "advanced-cards harness 没加载配置");
+});
+
+test("docker compose 对外只映射配置端口，宿主可见下载地址不再指回 8000", () => {
+  const origin = configuredOrigin();
+  const port = new URL(origin).port;
+  const compose = readRepo("local-backend/docker-compose.yml");
+
+  assert.ok(compose.includes(`"${port}:8000"`), `compose 没把容器的 8000 映射到宿主 ${port}`);
+  assert.doesNotMatch(compose, /"8000:8000"/, "compose 还留着旧的宿主 8000 映射");
+  assert.ok(
+    compose.includes(`NOTEBOOKLM_PUBLIC_BASE_URL=${origin}`),
+    "compose 里的下载链接宿主地址没跟配置同源 —— 会指到 127.0.0.1:8000 的 ComfyUI",
+  );
+  const portLines = compose.match(/^\s*- PORT=8000\s*$/gm) || [];
+  assert.equal(portLines.length, 2, `api / api-dev 应各有一条 PORT=8000，实际 ${portLines.length} 条（批量替换容易重复）`);
+});
+
+test("对外 curl 示例只看得到配置里的地址", () => {
+  const origin = configuredOrigin();
+  const doc = readRepo("local-backend/docs/CLIENT_TOKENS.md");
+  assert.doesNotMatch(doc, /127\.0\.0\.1:8000/, "CLIENT_TOKENS.md 还有旧的 8000 示例");
+  assert.ok(doc.includes(origin), `CLIENT_TOKENS.md 没出现配置地址 ${origin}`);
 });

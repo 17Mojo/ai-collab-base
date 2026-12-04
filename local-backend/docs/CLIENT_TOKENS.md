@@ -48,7 +48,7 @@ Token: 8b99671c3b0ff746c0ee87d7965bb12693293a772b977425b86e9fb13f76cfc0
 
 ```bash
 # 客户端仅获取元数据（不包含敏感信息）
-curl http://127.0.0.1:8000/api/packs/xiaohongshu-explosive-copy/metadata
+curl http://127.0.0.1:18080/api/packs/xiaohongshu-explosive-copy/metadata
 ```
 
 **返回内容**:
@@ -62,7 +62,7 @@ curl http://127.0.0.1:8000/api/packs/xiaohongshu-explosive-copy/metadata
 
 ```bash
 # 服务端获取完整 Pack（包含敏感信息）
-curl -X POST http://127.0.0.1:8000/api/packs/xiaohongshu-explosive-copy/full \
+curl -X POST http://127.0.0.1:18080/api/packs/xiaohongshu-explosive-copy/full \
   -H "X-Client-Token: b81814a603fa90bad18558ee51a968925ad3800d648e8707119d5c6043f3a3f3"
 ```
 
@@ -109,7 +109,7 @@ import requests
 
 # 获取元数据（不需要 Token）
 response = requests.get(
-    'http://127.0.0.1:8000/api/packs/xiaohongshu-explosive-copy/metadata'
+    'http://127.0.0.1:18080/api/packs/xiaohongshu-explosive-copy/metadata'
 )
 metadata = response.json()
 
@@ -118,7 +118,7 @@ headers = {
     'X-Client-Token': 'b81814a603fa90bad18558ee51a968925ad3800d648e8707119d5c6043f3a3f3'
 }
 response = requests.post(
-    'http://127.0.0.1:8000/api/packs/xiaohongshu-explosive-copy/full',
+    'http://127.0.0.1:18080/api/packs/xiaohongshu-explosive-copy/full',
     headers=headers
 )
 full_pack = response.json()
@@ -128,14 +128,14 @@ full_pack = response.json()
 
 ```javascript
 // 获取元数据（不需要 Token）
-fetch('http://127.0.0.1:8000/api/packs/xiaohongshu-explosive-copy/metadata')
+fetch('http://127.0.0.1:18080/api/packs/xiaohongshu-explosive-copy/metadata')
   .then(response => response.json())
   .then(metadata => {
     console.log('Pack metadata:', metadata);
   });
 
 // 获取完整 Pack（需要 Token）
-fetch('http://127.0.0.1:8000/api/packs/xiaohongshu-explosive-copy/full', {
+fetch('http://127.0.0.1:18080/api/packs/xiaohongshu-explosive-copy/full', {
   method: 'POST',
   headers: {
     'X-Client-Token': 'b81814a603fa90bad18558ee51a968925ad3800d648e8707119d5c6043f3a3f3'

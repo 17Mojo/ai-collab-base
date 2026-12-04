@@ -4,12 +4,14 @@ services:
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "18080:8000"
     volumes:
       - ./data:/app/data
       - ./app:/app/app
     environment:
+      - PORT=8000
       - DATABASE_URL=sqlite:///data/packs.db
+      - NOTEBOOKLM_PUBLIC_BASE_URL=http://127.0.0.1:18080
       - CACHE_BACKEND=redis
       - REDIS_URL=redis://redis:6379/0
     depends_on:
@@ -20,10 +22,12 @@ services:
   api-dev:
     build: .
     ports:
-      - "8000:8000"
+      - "18080:8000"
     volumes:
       - .:/app
     environment:
+      - PORT=8000
+      - NOTEBOOKLM_PUBLIC_BASE_URL=http://127.0.0.1:18080
       - CACHE_BACKEND=redis
       - REDIS_URL=redis://redis:6379/0
     depends_on:
