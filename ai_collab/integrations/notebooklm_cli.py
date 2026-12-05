@@ -301,7 +301,12 @@ def health_check(
     只有明确"已登录"才返回 True。`unknown` 一律 False——健康检查不该在
     "不知道"的时候报健康。
     """
-    return probe_login_state(proxy=proxy, timeout=timeout, runner=runner)["state"] == LOGIN_AUTHENTICATED
+    # probe_login_state 返回 dict[str, Any]，["state"] 是 Any ⇒ 比较结果仍是
+    # Any，声明 `-> bool` 会触发 mypy no-any-return。这里用 bool() 收口：
+    # 比较本来就只有 True/False 两值，bool() 不改变语义，只把 Any 收敛成
+    # 真正的 bool（满足 `is True` / `is False` 的严格断言）。
+    state = probe_login_state(proxy=proxy, timeout=timeout, runner=runner)["state"]
+    return bool(state == LOGIN_AUTHENTICATED)
 
 
 _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
