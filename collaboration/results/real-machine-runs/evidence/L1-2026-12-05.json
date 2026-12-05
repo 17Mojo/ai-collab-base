@@ -1,0 +1,1352 @@
+{
+  "generatedAt": "2026-12-05T09:06:44.411Z",
+  "layer": "L1-real-machine-dom-contract",
+  "method": "生产 adapter 经 esbuild 打包注入真实页面，调用真实方法",
+  "readOnly": true,
+  "sendsMessages": false,
+  "sendButtonProbed": false,
+  "browserChannel": "chrome",
+  "locale": "default(en-US)",
+  "platforms": [
+    {
+      "platform": "gemini",
+      "name": "Gemini",
+      "url": "https://gemini.google.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<div>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "div",
+        "inputContentEditable": "true",
+        "hasSendButton": false,
+        "sendButtonTag": null,
+        "messageCount": 0,
+        "hits": {
+          "chatInput": [
+            {
+              "selector": "div[contenteditable=\"true\"][aria-label*=\"prompt\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "div[contenteditable=\"true\"][aria-label*=\"Gemini\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"].ql-editor",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "[role=\"textbox\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "textarea[placeholder*=\"prompt\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "gem-icon-button.send-button button",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".send-button button",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"发送\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"Send message\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"Send prompt\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "send-button",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"Send\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "model-response",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-turn",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"conversation-turn\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": ".loading-content-spinner-container",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "mat-progress-bar",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"loading\"]",
+              "matched": true,
+              "tag": "body"
+            }
+          ],
+          "stopButton": [
+            {
+              "selector": "button[aria-label=\"停止生成\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"停止\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"Stop\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"Stop\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".model-response-text",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "message-content",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".markdown",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "Google Gemini",
+        "bodySnippet": ""
+      },
+      "durationMs": 3010,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "duck",
+      "name": "Duck.ai",
+      "url": "https://duck.ai/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<textarea>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": true,
+        "sendButtonTag": "button",
+        "messageCount": 0,
+        "hits": {
+          "chatInput": [
+            {
+              "selector": "textarea[name=\"user-prompt\"]",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "[data-testid=\"duckai-chat-input\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "textarea[aria-label=\"Ask anything privately\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "button[type=\"submit\"][aria-label=\"Ask\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"Ask\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[type=\"submit\"][aria-label=\"发送\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[aria-label=\"发送\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[type=\"submit\"]",
+              "matched": true,
+              "tag": "button"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "[data-testid*=\"assistant-message\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[data-testid*=\"ai-message\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[data-testid=\"user-message\"] + div",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": "[class*=\"markdown\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"whitespace-normal\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[data-testid*=\"assistant-message\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "stopButton": [
+            {
+              "selector": "button[aria-label=\"Stop generating\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"停止生成\"]",
+              "matched": true,
+              "tag": "button"
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "button[aria-label=\"Stop generating\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"停止生成\"]",
+              "matched": true,
+              "tag": "button"
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "Duck.ai 是由 DuckDuckGo 提供的免费人工智能私聊工具。",
+        "bodySnippet": "Duck.ai Duck.ai 新聊天记录 ⌘ + ⇧ + O 新语音聊天 新图像 ⌘ + ⇧ + I 设置与更多功能 Free 来自 DuckDuckGo | 下载应用 所有聊天记录均为私密 工具 快速 6 Luna 使用我们免费浏览器中的 Duck.ai 侧边栏，即可在任何网站上进行私密聊天。 下载浏览器"
+      },
+      "durationMs": 2868,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "deepseek",
+      "name": "DeepSeek",
+      "url": "https://chat.deepseek.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<textarea>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": true,
+        "sendButtonTag": "div",
+        "messageCount": 0,
+        "hits": {
+          "chatInput": [
+            {
+              "selector": "textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "#chat-input",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "textarea[placeholder*=\"message\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "div[role=\"button\"][class*=\"ds-button--primary\"][class*=\"ds-button--circle\"]",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": ".ds-assistant-message-main-content",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".ds-assistant-message-main-content",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".markdown",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".prose",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"message-content\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"content\"]",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "newChatText": [],
+          "typingIndicator": [
+            {
+              "selector": "[class*=\"generating\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".typing-indicator",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "stopButton": [
+            {
+              "selector": "button[aria-label=\"Stop generating\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"Stop\"]",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {
+          "newChatText": {
+            "kind": "object",
+            "keys": [
+              "selector",
+              "texts"
+            ]
+          }
+        },
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "DeepSeek - 探索未至之境",
+        "bodySnippet": "开启新对话 你好，我能帮什么忙吗？ 深度思考 智能搜索"
+      },
+      "durationMs": 840,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "kimi",
+      "name": "Kimi AI",
+      "url": "https://www.kimi.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<div>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "div",
+        "inputContentEditable": "true",
+        "hasSendButton": true,
+        "sendButtonTag": "div",
+        "messageCount": 0,
+        "hits": {
+          "newChat": [
+            {
+              "selector": "a.new-chat-btn[data-testid=\"sidebar-new-chat\"]",
+              "matched": true,
+              "tag": "a"
+            },
+            {
+              "selector": "a.logo[aria-label=\"新建会话\"]",
+              "matched": true,
+              "tag": "a"
+            },
+            {
+              "selector": "div.sidebar-new-chat",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "chatInput": [
+            {
+              "selector": "div.chat-input-editor",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "textarea",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "div.send-button-container:not(.stop)",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div.send-button-container",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": ".chat-content-item-assistant",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-content-item",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".markdown-container:not(.toolcall-content-text)",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".markdown",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": ".segment .segment-generate-tip",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-content-item.awaiting-first-response .awaiting-loading",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".segment .segment-pending-loading",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".send-button-container.stop",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "Kimi AI 官网：K3.1 Pro 上线，编程与智能体任务全面升级",
+        "bodySnippet": "新建会话 ⌘ K 我的 Kimi 插件 任务中心 灵感库 3D Make PPT 深度研究 文档 更多 项目 新建项目 尽管问，或做个 Agent 任务... 选择项目 插件 探索灵感"
+      },
+      "durationMs": 1814,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "longcat",
+      "name": "LongCat AI",
+      "url": "https://longcat.chat/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<div>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "div",
+        "inputContentEditable": "true",
+        "hasSendButton": true,
+        "sendButtonTag": "div",
+        "messageCount": 0,
+        "hits": {
+          "chatInput": [
+            {
+              "selector": "div[role=\"textbox\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "div.send-btn",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "button[type=\"submit\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "img[cursor=\"pointer\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageList": [
+            {
+              "selector": ".assistant-message",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".v-chat-assistant-message",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".md-show-container",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".mt-markdown-body",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".markdown",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "newChat": [
+            {
+              "selector": ".v-slider-header .new-content",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": ".slider-header .new-content",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div.new-content span",
+              "matched": true,
+              "tag": "span"
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": ".assistant-main .v-loading-dot",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".v-loading-dot",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"stop-generate\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"loading-dot-box\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"loading-text\"]",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "LongCat AI",
+        "bodySnippet": "开启新对话 下载手机应用 请先登录 简体中文 加入我们 API 开放平台 , Beyond Scale 深度思考 联网搜索 本地生活 图片生成 更多 吃喝玩乐推荐 附近好店 发现周边高口碑餐厅 吃点什么 根据时间与口味找灵感 闪购好物 附近好物快速送到家 舒适住宿 精选高性价比住宿 内容由AI生成，请仔细甄别 | 京ICP备2024094994号-3"
+      },
+      "durationMs": 1044,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "qianwen",
+      "name": "Qianwen (千问)",
+      "url": "https://www.qianwen.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<div>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "div",
+        "inputContentEditable": "true",
+        "hasSendButton": false,
+        "sendButtonTag": null,
+        "messageCount": 0,
+        "hits": {
+          "chatInput": [
+            {
+              "selector": "div[data-slate-editor=\"true\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "textarea",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "button[data-session-switch-target=\"send-query\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"发送\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[title*=\"发送\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[class*=\"send\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "div.answer-text.md-text-card",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "div.answer-common-card:not(.answer-receiving-card)",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".qk-markdown",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".qk-md-text",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"markdown-content\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "button[data-status=\"working\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"generatingThinking\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "div.answer-receiving-card",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"停止回答\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"stop\" i]",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "千问-阿里 AI 助手",
+        "bodySnippet": "千问 - 阿里旗下全能AI助手 你好，我是千问"
+      },
+      "durationMs": 819,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "yiyan",
+      "name": "Yiyan (文心一言)",
+      "url": "https://yiyan.baidu.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<textarea>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": true,
+        "sendButtonTag": "img",
+        "messageCount": 0,
+        "hits": {
+          "newChat": [
+            {
+              "selector": ".new-dialog-container-plain",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": ".new-dialog-container",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "chatInput": [
+            {
+              "selector": "textarea.ci-textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[role=\"textbox\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "input[type=\"text\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "#ci-submit-button-ai",
+              "matched": true,
+              "tag": "img"
+            },
+            {
+              "selector": "img.ci-submit-button-ai-active",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "span.ci-submit-button img",
+              "matched": true,
+              "tag": "img"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "div.answer-container",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "div.ai-entry",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".cosd-markdown-content",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".marklang",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"content\"]",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "thinking-loading",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"thinking-loading\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"text-loading\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".answer-generate-state-button[data-module=\"stop\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"statusbox\"] [role=\"button\"][aria-label=\"停止回答\"]",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "百度文心助手 - 办公学习一站解决",
+        "bodySnippet": "新对话 新任务 定时任务 技能广场 知识库 收藏夹 对话历史 登录同步历史对话 请登录 百度首页 更多 登录 对话 内容由AI生成，仅供参考 京ICP证030173号 《用户协议》"
+      },
+      "durationMs": 1329,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "yuanbao",
+      "name": "Yuanbao (腾讯元宝)",
+      "url": "https://yuanbao.tencent.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<div>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "div",
+        "inputContentEditable": "true",
+        "hasSendButton": true,
+        "sendButtonTag": "div",
+        "messageCount": 0,
+        "hits": {
+          "newChat": [
+            {
+              "selector": ".yb-new-chat-entry__item",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": ".yb-new-chat-entry",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "chatInput": [
+            {
+              "selector": "div.ql-editor",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "textarea",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[role=\"textbox\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "#yuanbao-send-btn[aria-label*=\"发送\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "#yuanbao-send-btn",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "[data-conv-speaker]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"message\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"response\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".message-item",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".hyc-content-md-done",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".agent-chat__bubble__content",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".prose",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"answer\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"content\"]",
+              "matched": true,
+              "tag": "html"
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "[data-conv-speaker=\"ai\"][data-conv-outputting=\"true\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"ai-placeholder\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "#yuanbao-send-btn[aria-label=\"停止回答\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"SendButton_sendStop\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".hyc-deepthink-steps__header-icon--anim",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".hyc-common-markdown__code__generating-dots",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "元宝-腾讯旗下全能AI助手",
+        "bodySnippet": "元宝 新建对话 AI 创作 技能 前往下载中心 17Mojo Hi, 今天从哪里开始 内容由AI生成，仅供参考 快速回答 内容由AI生成，仅供参考"
+      },
+      "durationMs": 1446,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "chatglm",
+      "name": "ChatGLM (智谱清言)",
+      "url": "https://chatglm.cn/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<textarea>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": true,
+        "sendButtonTag": "button",
+        "messageCount": 0,
+        "hits": {
+          "newChat": [
+            {
+              "selector": ".new-session",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "chatInput": [
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "[role=\"textbox\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "button.send-button[aria-label=\"发送\"]:not(.send-button--stop)",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[aria-label*=\"发送\"]:not(.send-button--stop)",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button.send-button:not(.send-button--stop)",
+              "matched": true,
+              "tag": "button"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "div.assistant-message-item",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-list__message-row",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".answer-content-wrap",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-message",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".assistant-message-item__content-box",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".chat-content",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".message-text",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"content\"]",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "button.send-button--stop",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"停止生成\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".assistant-message-item__thinking-text",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".assistant-message-item__thinking",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "p.loading",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[ga-data=\"stop\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".markdown-body .loadingGif",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".loading-text.is-no-data",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".stop-generate",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "AgentMore - 智谱清言 | 多 Agent 云端协作平台",
+        "bodySnippet": "下载客户端 登录 hi，今天的工作需要帮忙？ 对话 任务 深度 选择分组 插件 2026 ChatGLM5 京公网安备11010802041394号 用户协议 | 隐私政策 | 开源模型"
+      },
+      "durationMs": 575,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    },
+    {
+      "platform": "stepfun",
+      "name": "StepFun (阶跃星辰 AI Studio)",
+      "url": "https://studio.stepfun.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<textarea>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": true,
+        "sendButtonTag": "button",
+        "messageCount": 0,
+        "hits": {
+          "newChat": [
+            {
+              "selector": "button[data-slot=\"sidebar-menu-button\"][data-active=\"true\"]",
+              "matched": true,
+              "tag": "button"
+            }
+          ],
+          "chatInput": [
+            {
+              "selector": "textarea[data-slot=\"textarea\"]",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "[role=\"textbox\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "button[aria-label=\"发送\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[aria-label*=\"发送\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[type=\"submit\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "[data-split-pane=\"chat\"] div[class~=\"flex-col\"][class~=\"gap-6\"] > div",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[data-split-pane=\"chat\"] [data-role=\"message\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": "div[class*=\"leading-relaxed\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "p.my-6",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"markdown\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "typingIndicator": []
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "AI Studio | 阶跃星辰",
+        "bodySnippet": "Toggle Sidebar 新建任务 资产库 妙思 Playground 定时任务 即将上线 更多 和 Step 5 一起，所想皆可创造 选择项目 StepFun 精选 展开全部 全部 3D 营销 工具 网站 创意 创意 涌现 选择 3D 阳光小象乐园 · 微缩儿童乐园 选择 创意 莫奈的花园 · 走进画中 选择 营销 超级沙拉 · 新鲜食材小票 选择 3D 上海路书 · 梧桐深处 选择 正在准备资源 马上就能开始这段对话"
+      },
+      "durationMs": 635,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null
+    }
+  ],
+  "passed": 10,
+  "unverified": 0,
+  "failed": 0,
+  "verdict": "pass"
+}

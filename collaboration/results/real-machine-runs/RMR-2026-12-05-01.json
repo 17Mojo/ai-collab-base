@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "run_id": "RMR-2026-12-05-01",
+  "created_at": "2026-12-05T17:07:38+08:00",
+  "updated_at": "2026-12-05T17:07:39+08:00",
+  "operator": "AI-Collab Auditor",
+  "purpose": "L1 只读 DOM 契约复核（N271 欠账的可机检现状证据；不回填旧 run）",
+  "platforms": [
+    "gemini",
+    "duck",
+    "deepseek",
+    "kimi",
+    "longcat",
+    "qianwen",
+    "yiyan",
+    "yuanbao",
+    "chatglm",
+    "stepfun"
+  ],
+  "locales": [
+    "default(en-US)"
+  ],
+  "driver": "browser-extension",
+  "records": [
+    {
+      "layer": "L1",
+      "platform": "gemini",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "gemini",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "duck",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "duck",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "deepseek",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "deepseek",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "kimi",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "kimi",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "longcat",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "longcat",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:38+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "qianwen",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "qianwen",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "yiyan",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "yiyan",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "yuanbao",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "yuanbao",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "chatglm",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "chatglm",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "stepfun",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-05.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-05 用户授权的只读 L1 探针；未注入文本、未点发送"
+    },
+    {
+      "layer": "L2",
+      "platform": "stepfun",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "default(en-US)",
+      "checked_at": "2026-12-05T17:07:39+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本次仅授权只读 L1 探针；未获真人发送授权，不宣称 L2 通过",
+      "notes": ""
+    }
+  ]
+}
