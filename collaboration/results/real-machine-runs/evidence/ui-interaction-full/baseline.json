@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:33:52.968Z",
+ "at": "2026-12-05T14:11:07.938Z",
  "pageArg": null,
  "items": [
   {
@@ -2534,10 +2534,10 @@
   }
  ],
  "meta": {
-  "at": "2026-12-04T23:33:52.968Z",
+  "at": "2026-12-05T14:11:07.938Z",
   "by": "AI-Collab Auditor",
   "reason": "（同步：本轮无变差、无新增非 ok、无消失）",
-  "git_head": "d05b03b",
+  "git_head": "62e15d2",
   "accepted_non_ok": [
    {
     "state": "packEditor/编辑已有",
@@ -2651,6 +2651,45 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-12-05T14:11:07.938Z",
+    "by": "AI-Collab Auditor",
+    "git_head": "62e15d2",
+    "pageArg": null,
+    "states": [
+     "packEditor/列表",
+     "packEditor/新建+JSON视图",
+     "packEditor/新建+加步骤",
+     "packEditor/新建表单",
+     "packEditor/编辑已有",
+     "popup/Studio展开",
+     "popup/Studio已勾选",
+     "popup/Studio有产物",
+     "popup/初始",
+     "popup/多平台展开",
+     "popup/已选Pack",
+     "popup/已选Pack+双面板",
+     "popup/新增源表单",
+     "popup/有产出",
+     "popup/服务源编辑展开",
+     "popup/登录辅助展开",
+     "settings/初始",
+     "settings/去重已武装",
+     "settings/清空历史已武装",
+     "styleEditor/列表",
+     "styleEditor/新建表单",
+     "styleEditor/查看预设",
+     "styleEditor/编辑自定义"
+    ],
+    "reason": "（同步：本轮无变差、无新增非 ok、无消失）",
+    "diff": {
+     "added": 0,
+     "gone": 0,
+     "worse": 0,
+     "better": 0
+    },
+    "non_ok_total": 22
+   },
    {
     "at": "2026-12-04T23:33:52.968Z",
     "by": "AI-Collab Auditor",
@@ -3324,36 +3363,6 @@
      "better": 4
     },
     "non_ok_total": 8
-   },
-   {
-    "at": "2026-11-25T14:07:10.274Z",
-    "by": "AI-Collab Auditor",
-    "git_head": "f805445",
-    "pageArg": null,
-    "states": [
-     "packEditor/列表",
-     "packEditor/新建+JSON视图",
-     "packEditor/新建+加步骤",
-     "packEditor/新建表单",
-     "popup/Studio展开",
-     "popup/初始",
-     "popup/多平台展开",
-     "popup/已选Pack",
-     "popup/已选Pack+双面板",
-     "settings/初始",
-     "settings/去重已武装",
-     "settings/清空历史已武装",
-     "styleEditor/列表",
-     "styleEditor/新建表单"
-    ],
-    "reason": "首次收编（N197 修复后）：12 条非 ok 已逐条判读——4 条「点击前已选中」属幂等、4 条 disabled 有页面自带解释、3 条 refreshBtn 直读 storage 重绘无可观察信号、1 条 createBtn 重复打开表单；均非缺陷，明细见 RESULT-UI-INTERACTION-FULL-2026-11-25.md 的 §4/§5",
-    "diff": {
-     "added": 0,
-     "gone": 0,
-     "worse": 0,
-     "better": 0
-    },
-    "non_ok_total": 12
    }
   ]
  }

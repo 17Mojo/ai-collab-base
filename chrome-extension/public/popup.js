@@ -1474,8 +1474,15 @@ async function selectPack(packId) {
         label.appendChild(flag);
       }
 
-      const input = document.createElement('input');
-      input.type = 'text';
+      // N277（P3①）：Pack 输入字段用 textarea，长提示词的换行原样保留。
+      // 此前是 <input type="text">：HTML 规范会把它 value 里的换行压成空格，
+      // 真机实测 1908 字符 / 92 行的负载里 [思考过程]/[对话] 的代码框分行
+      // 在送达 AI 之前就丢了。textarea 的 .value 原样保留 \n。
+      // 读取侧（readFieldValues / runPackBtn）一律按 [data-field] 取值，
+      // 不依赖标签名，所以这次升级不动其它代码路径。
+      const input = document.createElement('textarea');
+      input.className = 'form-textarea';
+      input.rows = 3;
       input.id = inputId;
       input.setAttribute('data-field', f);
       if (required) {
@@ -1604,7 +1611,9 @@ function markSelectedPack(packId) {
 runPackBtn?.addEventListener('click', async () => {
   if (!selectedPackId) return;
   const input = {};
-  packInputFields.querySelectorAll('input[data-field]').forEach(el => {
+  // 按 [data-field] 而非 input[data-field]：字段控件已升级为 textarea
+  // （N277/P3①），按标签名取会漏掉全部字段，必填校验把每个字段当空。
+  packInputFields.querySelectorAll('[data-field]').forEach(el => {
     input[el.dataset.field] = el.value;
   });
   // N3：必填留空不放行——空串出城会拼出「主题：。」这类残句提示词，

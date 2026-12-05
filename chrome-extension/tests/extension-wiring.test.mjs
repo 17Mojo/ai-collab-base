@@ -594,7 +594,7 @@ test("popup 要把用户当前所在的标签页告诉后台（否则 AI 步骤�
 
   const panel = dom.window.document.getElementById("pack-input-panel");
   assert.equal(panel.hidden, false, "有 input_fields 的 Pack 应渲染出输入面板");
-  const field = dom.window.document.querySelector('#pack-input-fields input[data-field="topic"]');
+  const field = dom.window.document.querySelector('#pack-input-fields [data-field="topic"]');
   assert.ok(field, "应按 input_fields 渲染出 topic 输入框");
   field.value = "接线测试";
   dom.window.document.getElementById("run-pack-btn").click();
@@ -609,6 +609,52 @@ test("popup 要把用户当前所在的标签页告诉后台（否则 AI 步骤�
       "不带就只能广播给每一个打开的 AI 页面",
   );
   assert.equal(exec.input?.topic, "接线测试", "popup 必须把用户填的 input 透传给后台");
+});
+
+test("★ N277/P3①：Pack 输入字段是 textarea，长提示词的换行原样透传到 EXECUTE_PACK", async () => {
+  const html = readFileSync(join(EXT_ROOT, "public", "popup.html"), "utf-8");
+  const dom = new JSDOM(html, { url: "https://localhost/", runScripts: "outside-only" });
+
+  const sent = [];
+  dom.window.chrome = {
+    storage: { local: { get: async () => ({ packs: [LOCAL_PACK] }) } },
+    runtime: {
+      sendMessage: async (msg) => {
+        sent.push(msg);
+        return { success: true };
+      },
+      getURL: (p) => `chrome-extension://fake-id/${p}`,
+    },
+    tabs: { query: async () => [{ id: 7 }], create: async () => ({ id: 8 }) },
+  };
+
+  loadPopupScripts(dom.window);
+  await new Promise((r) => setTimeout(r, 0));
+  dom.window.document.querySelector(".pack-item")?.click();
+  await new Promise((r) => setTimeout(r, 0));
+
+  const field = dom.window.document.querySelector('#pack-input-fields [data-field="topic"]');
+  assert.ok(field, "topic 字段必须渲染出来");
+  assert.equal(
+    field.tagName,
+    "TEXTAREA",
+    "Pack 输入字段必须是 textarea：input[type=text] 会把 value 里的换行压成空格，长提示词的分行格式在送达 AI 前就丢了",
+  );
+
+  // 真机负载的形态：多行 + 代码框缩进。input[type=text] 下这段会变成一整行。
+  const multiline = ["[角色]", "  你是资深运营", "[对话]", "  ```plaintext", "  思考过程", "  ```"].join("\n");
+  field.value = multiline;
+  dom.window.document.getElementById("run-pack-btn").click();
+  await new Promise((r) => setTimeout(r, 0));
+
+  const exec = sent.find((m) => m?.type === "EXECUTE_PACK");
+  assert.ok(exec, "点运行必须发出 EXECUTE_PACK");
+  assert.equal(
+    exec.input?.topic,
+    multiline,
+    "EXECUTE_PACK 必须拿到原样的多行文本：若回退成 input[type=text]，这里会因换行被压成空格而红",
+  );
+  assert.equal(exec.input.topic.split("\n").length, 6, "6 行必须原样保留，不能压成 1 行");
 });
 
 test("★ N114：选中 Pack 只做选中，绝不发 EXECUTE_PACK（浏览不该有副作用）", async () => {
@@ -688,7 +734,7 @@ test("popup 必填输入留空不放行（N3：空串出城会拼出残句提示
   dom.window.document.querySelector(".pack-item").click();
   await new Promise((r) => setTimeout(r, 0));
 
-  const field = dom.window.document.querySelector('#pack-input-fields input[data-field="topic"]');
+  const field = dom.window.document.querySelector('#pack-input-fields [data-field="topic"]');
   assert.ok(field, "应渲染出 topic 输入框");
   assert.equal(field.dataset.required, "1", "必填字段要带 data-required 标记");
   field.value = "   "; // 纯空白也算空
@@ -744,7 +790,7 @@ test("N2：输入字段名含 HTML 时不得被解析（只当文本）", async 
   const panel = dom.window.document.getElementById("pack-input-fields");
   assert.equal(panel.querySelector("img"), null, "字段名里的 <img> 不许被解析成元素");
   assert.equal(panel.querySelector("i"), null, "字段名里的 <i> 不许被解析成元素");
-  const input = panel.querySelector("input[data-field]");
+  const input = panel.querySelector("[data-field]");
   assert.ok(input, "输入框必须渲染出来");
   assert.equal(
     input.dataset.field,
@@ -811,7 +857,7 @@ test("N8：广播投递时 popup 要提示用户（不能让他以为只发了�
   dom.window.document.querySelector(".pack-item").click();
   await new Promise((r) => setTimeout(r, 0));
   dom.window.document
-    .querySelector('#pack-input-fields input[data-field="topic"]')
+    .querySelector('#pack-input-fields [data-field="topic"]')
     .value = "接线测试";
   dom.window.document.getElementById("run-pack-btn").click();
   await new Promise((r) => setTimeout(r, 0));
@@ -972,7 +1018,7 @@ async function drivePopupExecution(outputs) {
   await new Promise((r) => setTimeout(r, 0));
   dom.window.document.querySelector(".pack-item").click();
   await new Promise((r) => setTimeout(r, 0));
-  const field = dom.window.document.querySelector('#pack-input-fields input[data-field="topic"]');
+  const field = dom.window.document.querySelector('#pack-input-fields [data-field="topic"]');
   field.value = "接线测试";
   dom.window.document.getElementById("run-pack-btn").click();
   await new Promise((r) => setTimeout(r, 0));

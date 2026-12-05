@@ -1,10 +1,10 @@
 {
- "at": "2026-12-04T23:33:52.972Z",
+ "at": "2026-12-05T14:11:07.942Z",
  "pageArg": null,
  "sourceDigest": {
-  "digest": "dcf42c744d8d6706",
+  "digest": "844bd8a9ba25d37c",
   "files": 61,
-  "at": "2026-12-04T23:33:52.980Z"
+  "at": "2026-12-05T14:11:07.949Z"
  },
  "totalElements": 506,
  "uniqueSelectors": 164,
@@ -998,7 +998,7 @@
   }
  ],
  "baselineDiff": {
-  "baseline_at": "2026-12-04T20:49:04.572Z",
+  "baseline_at": "2026-12-04T23:33:52.968Z",
   "compared_states": [
    "popup/初始",
    "popup/已选Pack",
@@ -1143,36 +1143,36 @@
    "page": "popup",
    "state": "popup/已选Pack",
    "el": "pack-field-0",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/已选Pack",
    "el": "pack-field-1",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/已选Pack",
    "el": "pack-field-2",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/已选Pack",
    "el": "pack-field-3",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -2925,36 +2925,36 @@
    "page": "popup",
    "state": "popup/已选Pack+双面板",
    "el": "pack-field-0",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/已选Pack+双面板",
    "el": "pack-field-1",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/已选Pack+双面板",
    "el": "pack-field-2",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/已选Pack+双面板",
    "el": "pack-field-3",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -3222,36 +3222,36 @@
    "page": "popup",
    "state": "popup/有产出",
    "el": "pack-field-0",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/有产出",
    "el": "pack-field-1",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/有产出",
    "el": "pack-field-2",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
    "page": "popup",
    "state": "popup/有产出",
    "el": "pack-field-3",
-   "action": "input[text]",
+   "action": "textarea",
    "expected": "有可观察副作用",
-   "actual": "填入「交互测试样本内容」 · 变化：表单值 + 自身状态已变",
+   "actual": "填入「交互测试样本内容⏎第二行」 · 变化：表单值 + 自身状态已变",
    "verdict": "ok"
   },
   {
@@ -3348,7 +3348,7 @@
    "page": "popup.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-output-ai-collab-intro-20261205-0724.json",
+   "action": "触发下载 pack-output-ai-collab-intro-20261205-2201.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3555,7 +3555,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261205-0725.json",
+   "action": "触发下载 pack-history-2runs-20261205-2202.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -3780,7 +3780,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261205-0725.json",
+   "action": "触发下载 pack-history-2runs-20261205-2203.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4014,7 +4014,7 @@
    "page": "settings.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 pack-history-2runs-20261205-0726.json",
+   "action": "触发下载 pack-history-2runs-20261205-2204.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4158,7 +4158,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-12-04.json",
+   "action": "触发下载 prompt-packs-2026-12-05.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4365,7 +4365,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-12-04.json",
+   "action": "触发下载 prompt-packs-2026-12-05.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -4797,7 +4797,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-12-04.json",
+   "action": "触发下载 prompt-packs-2026-12-05.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -5076,7 +5076,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-12-04.json",
+   "action": "触发下载 prompt-packs-2026-12-05.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"
@@ -5292,7 +5292,7 @@
    "page": "pack-editor.html",
    "state": "-",
    "el": "(download)",
-   "action": "触发下载 prompt-packs-2026-12-04.json",
+   "action": "触发下载 prompt-packs-2026-12-05.json",
    "expected": "可触发，不落盘",
    "actual": "已触发并被拦截",
    "verdict": "ok"

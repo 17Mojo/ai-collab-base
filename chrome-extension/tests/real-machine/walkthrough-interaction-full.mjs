@@ -1171,11 +1171,11 @@ const STATES = {
         await p.waitForTimeout(400);
         // 必填留空会被 N3 拦下（那是正确行为），所以真填
         await p
-          .locator('#pack-input-fields input[data-field="topic"]')
+          .locator('#pack-input-fields [data-field="topic"]')
           .fill("AI 协作系统", { timeout: 2000 })
           .catch(() => {});
         await p
-          .locator('#pack-input-fields input[data-field="key_features"]')
+          .locator('#pack-input-fields [data-field="key_features"]')
           .fill("多引擎调度, 治理层", { timeout: 2000 })
           .catch(() => {});
         // 桩回执的字段名照 `packs/templates/ai_collab_intro.json` 的 output_field，

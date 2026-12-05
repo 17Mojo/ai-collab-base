@@ -115,7 +115,7 @@ async function setup(opts = {}) {
     },
     /** 在第一个字段里打字（直接设 value —— 本文件测的是刷新，不是输入法） */
     type(text) {
-      const el = doc.querySelector("#pack-input-fields input[data-field]");
+      const el = doc.querySelector("#pack-input-fields [data-field]");
       el.value = text;
       return el;
     },
@@ -127,7 +127,7 @@ async function setup(opts = {}) {
     },
     state() {
       const checked = doc.querySelector('#packList input[name="pp-pack"]:checked');
-      const input = doc.querySelector("#pack-input-fields input[data-field]");
+      const input = doc.querySelector("#pack-input-fields [data-field]");
       return {
         checked: checked?.value ?? null,
         panelHidden: doc.getElementById("pack-input-panel")?.hidden,

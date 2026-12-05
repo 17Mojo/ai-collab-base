@@ -89,7 +89,7 @@ async function render() {
   radio.dispatchEvent(new window.Event("change", { bubbles: true }));
   await settle();
 
-  doc.querySelector('#pack-input-fields input[data-field="topic"]').value = "开源项目REA 是什么？";
+  doc.querySelector('#pack-input-fields [data-field="topic"]').value = "开源项目REA 是什么？";
   doc.getElementById("run-pack-btn").click();
   await settle();
 

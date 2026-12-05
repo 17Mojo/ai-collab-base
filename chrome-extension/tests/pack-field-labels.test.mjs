@@ -113,7 +113,7 @@ test("popup 用中文显示名渲染，placeholder 不放字段名", async () =>
   doc.querySelector(".pack-item").click();
   await new Promise((r) => setTimeout(r, 10));
 
-  const topicInput = doc.querySelector('#pack-input-fields input[data-field="topic"]');
+  const topicInput = doc.querySelector('#pack-input-fields [data-field="topic"]');
   assert.ok(topicInput, "topic 输入框必须渲染出来");
   const label = topicInput.closest("label");
   assert.match(label.textContent, /主题/, "label 应当是中文显示名");
@@ -121,7 +121,7 @@ test("popup 用中文显示名渲染，placeholder 不放字段名", async () =>
   assert.notEqual(topicInput.placeholder, "topic", "placeholder 不许再是字段名");
   assert.match(topicInput.placeholder, /例如|粘|一行|示例/, "placeholder 应当是填写提示");
 
-  const levelInput = doc.querySelector('#pack-input-fields input[data-field="target_audience_level"]');
+  const levelInput = doc.querySelector('#pack-input-fields [data-field="target_audience_level"]');
   assert.match(levelInput.closest("label").textContent, /读者层次/);
 });
 
@@ -135,7 +135,7 @@ test("未登记的字段降级为原 key + 「未登记字段」标注，不猜�
   doc.querySelector(".pack-item").click();
   await new Promise((r) => setTimeout(r, 10));
 
-  const input = doc.querySelector('#pack-input-fields input[data-field="brand_new_field"]');
+  const input = doc.querySelector('#pack-input-fields [data-field="brand_new_field"]');
   const label = input.closest("label");
   assert.match(label.textContent, /brand_new_field/, "未登记字段必须显示原 key，让作者知道该补哪一条");
   assert.match(label.textContent, /未登记/, "必须标注未登记，而不是假装认识它");
@@ -151,7 +151,7 @@ test("label 与 input 用 for/id 关联（点文字能聚焦、读屏能念出�
   doc.querySelector(".pack-item").click();
   await new Promise((r) => setTimeout(r, 10));
 
-  const inputs = [...doc.querySelectorAll("#pack-input-fields input[data-field]")];
+  const inputs = [...doc.querySelectorAll("#pack-input-fields [data-field]")];
   assert.equal(inputs.length, 2);
   const ids = new Set();
   for (const input of inputs) {

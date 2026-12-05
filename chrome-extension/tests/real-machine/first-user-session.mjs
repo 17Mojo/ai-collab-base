@@ -180,7 +180,7 @@ const afterSelect = await page.evaluate(() => {
       })(),
     })),
     inputPanelVisible: vis(document.getElementById("pack-input-panel")),
-    fields: [...document.querySelectorAll("#pack-input-fields input[data-field]")].map((el) => ({
+    fields: [...document.querySelectorAll("#pack-input-fields [data-field]")].map((el) => ({
       key: el.dataset.field,
       label: txt(el.closest("label")),
       placeholder: el.getAttribute("placeholder") || "",
@@ -206,7 +206,7 @@ rec("S3 留空直接运行", {
 await page.screenshot({ path: `${OUT}/03-empty-run.png`, fullPage: true });
 
 // ── S4 逐字输入主题 ──
-const firstField = page.locator("#pack-input-fields input[data-field]").first();
+const firstField = page.locator("#pack-input-fields [data-field]").first();
 await humanClick(page, firstField, "第一个输入框");
 await page.waitForTimeout(200);
 await page.keyboard.type(TOPIC, { delay: 45 });

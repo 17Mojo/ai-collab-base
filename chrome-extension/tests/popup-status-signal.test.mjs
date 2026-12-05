@@ -94,7 +94,7 @@ async function runOnce(execReply) {
   radio.dispatchEvent(new window.Event("change", { bubbles: true }));
   for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
 
-  const topic = doc.querySelector('#pack-input-fields input[data-field="topic"]');
+  const topic = doc.querySelector('#pack-input-fields [data-field="topic"]');
   assert.ok(topic, "前置条件：选中 Pack 后要渲染出 topic 输入框");
   topic.value = "状态信号自检";
 

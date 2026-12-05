@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T23:33:52.970Z",
+ "at": "2026-12-05T14:11:07.940Z",
  "states": 23,
  "totalElements": 506,
  "uniqueSelectors": 164,
@@ -251,8 +251,8 @@
     "sel": "#pack-field-0",
     "inClosedDetails": false,
     "clickSel": "#pack-field-0",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-0",
     "testid": "",
     "label": "主题 *",
@@ -262,17 +262,17 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 289,
+     "y": 281,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-1",
     "inClosedDetails": false,
     "clickSel": "#pack-field-1",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-1",
     "testid": "",
     "label": "核心亮点 *",
@@ -282,17 +282,17 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 358,
+     "y": 382,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-2",
     "inClosedDetails": false,
     "clickSel": "#pack-field-2",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-2",
     "testid": "",
     "label": "目标读者",
@@ -302,17 +302,17 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 428,
+     "y": 483,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-3",
     "inClosedDetails": false,
     "clickSel": "#pack-field-3",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-3",
     "testid": "",
     "label": "风格",
@@ -322,9 +322,9 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 497,
+     "y": 584,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
@@ -342,7 +342,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 603,
+     "y": 729,
      "w": 262,
      "h": 38
     }
@@ -362,7 +362,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 679,
+     "y": 805,
      "w": 262,
      "h": 28
     }
@@ -382,7 +382,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 753,
+     "y": 879,
      "w": 262,
      "h": 28
     }
@@ -402,7 +402,7 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 827,
+     "y": 953,
      "w": 262,
      "h": 28
     }
@@ -4158,7 +4158,7 @@
     "value": "",
     "rect": {
      "x": 233,
-     "y": -275,
+     "y": -401,
      "w": 71,
      "h": 38
     }
@@ -4178,7 +4178,7 @@
     "value": "",
     "rect": {
      "x": 153,
-     "y": -204,
+     "y": -330,
      "w": 55,
      "h": 28
     }
@@ -4198,7 +4198,7 @@
     "value": "",
     "rect": {
      "x": 216,
-     "y": -204,
+     "y": -330,
      "w": 88,
      "h": 28
     }
@@ -4218,7 +4218,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": -167,
+     "y": -293,
      "w": 286,
      "h": 82
     }
@@ -4227,8 +4227,8 @@
     "sel": "#pack-field-0",
     "inClosedDetails": false,
     "clickSel": "#pack-field-0",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-0",
     "testid": "",
     "label": "主题 *",
@@ -4238,17 +4238,17 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": -2,
+     "y": -136,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-1",
     "inClosedDetails": false,
     "clickSel": "#pack-field-1",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-1",
     "testid": "",
     "label": "核心亮点 *",
@@ -4258,17 +4258,17 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 67,
+     "y": -35,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-2",
     "inClosedDetails": false,
     "clickSel": "#pack-field-2",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-2",
     "testid": "",
     "label": "目标读者",
@@ -4278,17 +4278,17 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 137,
+     "y": 66,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-3",
     "inClosedDetails": false,
     "clickSel": "#pack-field-3",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-3",
     "testid": "",
     "label": "风格",
@@ -4298,9 +4298,9 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 206,
+     "y": 167,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
@@ -4798,7 +4798,7 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": -168,
+     "y": -294,
      "w": 288,
      "h": 84
     }
@@ -4820,7 +4820,7 @@
     "value": "",
     "rect": {
      "x": 233,
-     "y": -302,
+     "y": -428,
      "w": 71,
      "h": 38
     }
@@ -4840,7 +4840,7 @@
     "value": "",
     "rect": {
      "x": 153,
-     "y": -231,
+     "y": -357,
      "w": 55,
      "h": 28
     }
@@ -4860,7 +4860,7 @@
     "value": "",
     "rect": {
      "x": 216,
-     "y": -231,
+     "y": -357,
      "w": 88,
      "h": 28
     }
@@ -4880,7 +4880,7 @@
     "value": "ai-collab-intro",
     "rect": {
      "x": 17,
-     "y": -194,
+     "y": -320,
      "w": 286,
      "h": 82
     }
@@ -4889,8 +4889,8 @@
     "sel": "#pack-field-0",
     "inClosedDetails": false,
     "clickSel": "#pack-field-0",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-0",
     "testid": "",
     "label": "主题 *",
@@ -4900,17 +4900,17 @@
     "value": "AI 协作系统",
     "rect": {
      "x": 29,
-     "y": -29,
+     "y": -163,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-1",
     "inClosedDetails": false,
     "clickSel": "#pack-field-1",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-1",
     "testid": "",
     "label": "核心亮点 *",
@@ -4920,17 +4920,17 @@
     "value": "多引擎调度, 治理层",
     "rect": {
      "x": 29,
-     "y": 40,
+     "y": -62,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-2",
     "inClosedDetails": false,
     "clickSel": "#pack-field-2",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-2",
     "testid": "",
     "label": "目标读者",
@@ -4940,17 +4940,17 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 110,
+     "y": 39,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
     "sel": "#pack-field-3",
     "inClosedDetails": false,
     "clickSel": "#pack-field-3",
-    "tag": "input",
-    "type": "text",
+    "tag": "textarea",
+    "type": "",
     "id": "pack-field-3",
     "testid": "",
     "label": "风格",
@@ -4960,9 +4960,9 @@
     "value": "",
     "rect": {
      "x": 29,
-     "y": 179,
+     "y": 140,
      "w": 262,
-     "h": 36
+     "h": 71
     }
    },
    {
@@ -5260,7 +5260,7 @@
     "value": "0",
     "rect": {
      "x": 16,
-     "y": -195,
+     "y": -321,
      "w": 288,
      "h": 84
     }

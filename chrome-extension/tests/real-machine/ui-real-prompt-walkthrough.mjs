@@ -57,6 +57,10 @@ const pack = {
         name: "发送提示词",
         type: "ai",
         prompt_template: "{{prompt}}",
+        // N174「成品优先」以最后一个 output_field 判定成品：不声明的话
+        // collected（输入回显）会被误当成成品默认展开，真正的 AI 回复 ask
+        // 反而折叠。显式声明后 UI 默认展开的就是回复正文。
+        output_field: "ask",
         config: { multiPlatform: false },
       },
     ],
@@ -159,18 +163,19 @@ async function main() {
     await field.fill(PROMPT);
     await delay(300);
     const filled = await field.inputValue();
-    // popup 的字段是 <input type="text">（popup.js:1477-1478）：HTML 规范会把它
-    // 的 value 里换行符规范化为空格。92 个 \n → 92 个空格，长度不变但字节不等。
-    // 这是 UI 的真实能力边界（不是脚本 bug），判据应为「语义等价」，并把
-    // 「换行被压平」单列为观察项，绝不谎报 byte-exact。
+    // N277/P3①：字段已从 input[type=text] 升级为 textarea，换行原样保留。
+    // 判据收紧为 byte-exact：若有人回退成单行 input，92 个 \n 会被压成空格，
+    // 这里立刻红（旧版的「语义等价」口径不再放行）。
     const normalized = PROMPT.replace(/\n/g, " ");
+    const byteExact = filled === PROMPT;
     const semanticEqual = filled === normalized;
     const lineBreaks = (PROMPT.match(/\n/g) || []).length;
+    const filledLineBreaks = (filled.match(/\n/g) || []).length;
     rec(
       "UI-3",
-      "长提示词完整进入输入框（语义等价；input[type=text] 会把换行压成空格）",
-      `payloadChars=${PROMPT.length} inputChars=${filled.length} lineBreaks=${lineBreaks} byteExact=${filled === PROMPT} semanticExact=${semanticEqual}`,
-      semanticEqual ? "ok" : "gap",
+      "长提示词完整进入输入框（textarea 保留换行，字节严格相等）",
+      `payloadChars=${PROMPT.length} inputChars=${filled.length} lineBreaks=${lineBreaks}/${filledLineBreaks} byteExact=${byteExact} semanticOnly=${semanticEqual && !byteExact}`,
+      byteExact ? "ok" : "gap",
       "测试负载来自 fixtures/ui-real-prompt.txt，按普通字符串处理",
     );
 
@@ -218,7 +223,10 @@ async function main() {
     // 产出块是 <details>：折叠时 innerText 不含正文，必须直接读 .output-text
     // 的 textContent，否则会误报「AI 没回复」。
     const outputByField = async () => {
-      const fields = await popup.locator(".output-item").evaluateAll((nodes) =>
+      // 只数直接产出块：`.output-intermediate` 是「中间产物」的外层容器，
+      // 它没有 data-field，内层 collected 的 .output-text 会被误计成一个
+      // field=null 的重复块（不是渲染 bug，是选择器统计口径）。
+      const fields = await popup.locator(".output-item[data-field]").evaluateAll((nodes) =>
         nodes.map((n) => ({
           field: n.dataset.field ?? null,
           text: n.querySelector(".output-text")?.textContent ?? "",
@@ -283,6 +291,10 @@ async function main() {
       for (const details of await popup.locator(".output-item").all()) {
         await details.evaluate((el) => { el.open = true; });
       }
+      // 中间产物外层也展开，让截图能自证 collected 确实被收进了这一块。
+      for (const box of await popup.locator(".output-intermediate").all()) {
+        await box.evaluate((el) => { el.open = true; });
+      }
     }
     await popup.screenshot({ path: join(OUT, "02-popup-after-run.png"), fullPage: true });
     await site.screenshot({ path: join(OUT, "03-site-after-run.png") });
@@ -314,7 +326,12 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error(`[真机 UI 走查失败] ${e?.stack || e}`);
-  process.exit(2);
-});
+// 可执行脚本守卫：被 import 时不得自启动浏览器（script-side-effect-guard）。
+const isMain =
+  process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  main().catch((e) => {
+    console.error(`[真机 UI 走查失败] ${e?.stack || e}`);
+    process.exit(2);
+  });
+}
