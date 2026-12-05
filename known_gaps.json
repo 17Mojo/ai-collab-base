@@ -5414,11 +5414,11 @@
         "scripts/real_machine_regression.py:312-329（verdict 与 errors 分离：errors 非空时 verdict 仍可为 passed，只有 complete 为 false）",
         "known_gaps.json conventions.id（「N1、N2……递增，永不复用」）与 gaps 中现存的 N26"
       ],
-      "detail": "2026-12-03 全量 verify --json 实测 10 份 RMR 共 25 处不一致，分类为缺 L1 记录 12 + L2 记为 pass 但 L1 无 pass 12 + platform 越界 1，与 2026-11-15 的数字完全一致 ⇒ 欠账未消失。5 份记录在 errors 非空时仍回显 verdict=passed（complete=false），只看 verdict 会误判为已过。该欠账于 2026-11-15 以 N26 / P1 / open 登记；11-16 后台账由 26 条扩到 270 条时该条目从 gaps 中消失，而 N26 这个 id 被复用为「身份审计只读状态账本（18 条）」P2 / closed（found_at 2026-11-16、closed_at 2026-11-18）。这违反台账自身 conventions.id「递增，永不复用」，且旧编号检索会指向完全无关的条目。本条是恢复登记，不是新发现。",
+      "detail": "2026-12-03 全量 verify --json 实测 10 份 RMR 共 25 处不一致，分类为缺 L1 记录 12 + L2 记为 pass 但 L1 无 pass 12 + platform 越界 1，与 2026-11-15 的数字完全一致 ⇒ 欠账未消失。🔧 2026-12-05 逐份复核校正：实际是 **4 份**（RMR-11-05-01、11-05-02、11-10-02、11-11-03）在 errors 非空时仍回显 verdict=passed（complete=false）；RMR-11-11-01 的 verdict 是 failed。原写「5 份」是把 failed 那份也算进去了，看完型数字未逐个核对；只看 verdict 仍会误判为已过。该欠账于 2026-11-15 以 N26 / P1 / open 登记；11-16 后台账由 26 条扩到 270 条时该条目从 gaps 中消失，而 N26 这个 id 被复用为「身份审计只读状态账本（18 条）」P2 / closed（found_at 2026-11-16、closed_at 2026-11-18）。这违反台账自身 conventions.id「递增，永不复用」，且旧编号检索会指向完全无关的条目。本条是恢复登记，不是新发现。",
       "impact": "① 据 verdict=passed 宣布真机 L2 已过，实际证据链缺口未补；② 台账 open 只剩 2 条，容易被当成历史欠账已清空；③ 引用「N26」会读到无关条目，错误结论在检索里自我强化；④ 与 N40（证据文件漏 git add）同型：证据链缺口不显式登记，后续审计就看不见。",
       "fix": "唯一裁定：不改任何 RMR JSON、不补跑 L1 探针（需真人授权）、不凭空补一条 L1 pass —— L1 是 DOM 契约探针的机器证据，必须带可机检的 evidence_file，凭空补等于伪造证据，比留着红更坏。本条只恢复登记；关单条件为补跑真机 L1 探针并留证，或用户明确裁定关单。N26 编号复用建议保留现状并在本条留痕，不改动已关闭条目（换号会破坏既有引用）。",
-      "verification": "2026-12-03 逐份执行 `python3 scripts/real_machine_regression.py verify --run-id <id> --json`：10 份 / total_errors=25；RMR-2026-11-11-02 errors=0、verdict=l1-only、driver=browser-extension（存量缺省推断）；`git status --short -- collaboration/results/real-machine-runs/*.json` 无 tracked 改动 ⇒ 存量 RMR JSON 一份没改。",
-      "note": "对应开发日志 `.workbuddy/memory/2026-11-15.md` 18:51 段（首次登记）与 2026-12-03 段（恢复登记）。11-15 原条目的「凭空补 L1 pass 等于伪造证据」结论继续有效。",
+      "verification": "2026-12-03 逐份执行 `python3 scripts/real_machine_regression.py verify --run-id <id> --json`：10 份 / total_errors=25；RMR-2026-11-11-02 errors=0、verdict=l1-only、driver=browser-extension（存量缺省推断）；`git status --short -- collaboration/results/real-machine-runs/*.json` 无 tracked 改动 ⇒ 存量 RMR JSON 一份没改。2026-12-05 15:4x 只读重跑同样 10 份：errors 总数仍 25，分类复核为缺 L1 记录 12 / L2 无同通道 L1 pass 12 / platform 越界 1；逐份 verdict 为 passed 且 errors>0 的只有 4 份（见 detail 校正）。RMR JSON 仍未改动。",
+      "note": "对应开发日志 `.workbuddy/memory/2026-11-15.md` 18:51 段（首次登记）与 2026-12-03 段（恢复登记）。11-15 原条目的「凭空补 L1 pass 等于伪造证据」结论继续有效。2026-12-05 查过 evidence/L1-2026-11-20.json（kimi/yiyan/yuanbao/chatglm/stepfun 为 pass），但那是 11-20 的探针产物，不能回填 11-05/11-10/11-11 的 run —— 时间不同、证据不对应同一次 run，拿它补记录等于另一种伪造。关单仍需「同 run 补跑 L1 并留证」或用户明确裁定。",
       "updated_at": "2026-12-03"
     },
     {
