@@ -233,3 +233,21 @@ cd chrome-extension && npm run test:all && node tests/real-machine/mutation-chec
 - 代码层：本轮修复集中在一个本地 commit；用 `git revert <commit>` 可整体回滚。
 - 证据层：报告与验收日志不参与回滚；若回滚代码，须同步把本报告裁定改回「NO-GO」或标明「修复已回滚」。
 - 不建议只回滚单个 scanner/测试文件：对抗测试与放宽判定属于同一保险丝，拆开会把静态门改回「可能永远绿/永远红」的旧状态。
+
+## 10. 最终范围裁定与收口（2026-12-05T20:22+08:00）
+
+按用户「依赖顺序继续推进」及此前明确裁定，完成最终范围裁定：
+
+| 项 | 裁定 | 结果 |
+|---|---|---|
+| `N271` | 保持 open，不作为本轮 gate 硬门槛；旧 RMR 的 `verdict=passed` 不得对外表述为真机 L2 已过 | 已在 `known_gaps.json` note 留痕；新 L1-only run 仍只证明当前 DOM 契约 |
+| `N272` | 保持 open；dots / M1 不在本次扩展与后端全量 gate 范围 | 已在 `known_gaps.json` note 留痕；未安装 Android SDK / AVD，未获系统级改动授权 |
+| dots / M1 合规书面意见 | 由合规 / 法务负责人拍板，助手不代批；未放行则 dots 继续 `not-run` / 冻结 | 保持现状，不计入 10 平台 L2 分母 |
+| 工作区验收产物 | 不删除、不擅自收编；作为待决产物留痕 | token-watch、UI 交互证据、`.runtime/`、人工走查 JSON、HEALTH_CHECK 报告仍在工作区 |
+| health score | 40/100 (D)、mypy 1 错误、coverage 67% 登记为质量债，不纳入本轮 gate | 已在 §9「风险」留痕，不混入通过结论 |
+
+**最终裁定：条件通过（本轮项目 gate）。**
+
+- 可对外表述：本轮扩展与后端全量门禁已通过，红项已清零。
+- 不可对外表述：项目全量零欠账、真机 L2 全过、dots 已验收、Android 环境已就绪。
+- 若后续把 `N271`、`N272` 或 dots / M1 纳入硬门槛，必须重新按其专属证据链与授权条件推进，不复用本次 gate 结论。
