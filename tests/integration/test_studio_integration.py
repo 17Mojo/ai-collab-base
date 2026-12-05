@@ -276,9 +276,7 @@ class TestStudioEndpointContract:
         client, mod = api
 
         def boom(*a, **k):
-            raise mod.nlm_studio.NlmStudioError(
-                mod.nlm_studio.REASON_NOT_AUTHENTICATED, "cookie 过期"
-            )
+            raise mod.nlm_studio.NlmStudioError(mod.nlm_studio.REASON_NOT_AUTHENTICATED, "cookie 过期")
 
         monkeypatch.setattr(mod.nlm_studio, "create_artifact", boom)
 
@@ -384,9 +382,7 @@ class TestStudioEndpointContract:
         client, mod = api
         monkeypatch.setenv("NLM_DOWNLOAD_WAIT", "0")
 
-        record = mod.nlm_studio.ArtifactRecord(
-            artifact_id="aid-wait", notebook_id="nb-1", content_type="audio"
-        )
+        record = mod.nlm_studio.ArtifactRecord(artifact_id="aid-wait", notebook_id="nb-1", content_type="audio")
         monkeypatch.setattr(mod.nlm_studio, "load_record", lambda _id: record)
         # 永远 queued
         monkeypatch.setattr(mod.nlm_studio, "refresh_status", lambda rec: rec)
@@ -525,8 +521,7 @@ class TestQueryEndpointContract:
         path = REPO_ROOT / "local-backend" / "app" / "api" / "notebooklm.py"
         src = path.read_text(encoding="utf-8")
         assert "get_mock_knowledge" not in _code_only(src), (
-            "get_mock_knowledge 又出现在可执行代码里 —— "
-            "拿不到知识就该诚实失败，不许拿硬编码顶替"
+            "get_mock_knowledge 又出现在可执行代码里 —— 拿不到知识就该诚实失败，不许拿硬编码顶替"
         )
 
 
@@ -662,6 +657,5 @@ class TestStudioLive:
         dl = client.get(f"/api/notebooklm/download/{artifact_id}")
         assert dl.status_code == 200, f"{content_type}: 下载 HTTP {dl.status_code}"
         assert len(dl.content) > case["min_bytes"], (
-            f"{content_type}: 只有 {len(dl.content)} 字节（下限 {case['min_bytes']}，"
-            f"只验不是空壳）"
+            f"{content_type}: 只有 {len(dl.content)} 字节（下限 {case['min_bytes']}，只验不是空壳）"
         )

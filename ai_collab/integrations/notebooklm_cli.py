@@ -410,9 +410,7 @@ def read_sources(
     这里把 title 里的 URL 提到 `url` 并把 `placeholder` 置 True —— 占位算「在册」
     （否则每次差集都判缺失，会反复重补、把占位越堆越多），但内容确实没取到。
     """
-    result = run_cli(
-        ["source", "list", notebook_id, "--json"], proxy=proxy, timeout=timeout, runner=runner
-    )
+    result = run_cli(["source", "list", notebook_id, "--json"], proxy=proxy, timeout=timeout, runner=runner)
     text = _combined_text(result)
     fail = failure_state(text, result.returncode)
     if fail is not None:
@@ -591,9 +589,7 @@ def research_status(
     text = _combined_text(result)
     fail = failure_state(text, result.returncode)
     if fail is not None:
-        raise NotebookLMCliError(
-            f"取研究状态失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000]
-        )
+        raise NotebookLMCliError(f"取研究状态失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000])
     found_raw = _kv(text, "Sources found")
     return {
         "status": _kv(text, "Status"),
@@ -664,9 +660,7 @@ def add_sources_by_url(
     failed: list[str] = []
     for start in range(0, len(urls), batch_size):
         chunk = urls[start : start + batch_size]
-        ok = _try_add_urls(
-            notebook_id, chunk, retries=retries, proxy=proxy, timeout=timeout, runner=runner
-        )
+        ok = _try_add_urls(notebook_id, chunk, retries=retries, proxy=proxy, timeout=timeout, runner=runner)
         if ok:
             added += chunk
             continue
@@ -675,9 +669,7 @@ def add_sources_by_url(
             continue
         logger.warning("整批 %d 条失败，退化成逐条重试（避免一条坏 URL 连坐）", len(chunk))
         for u in chunk:
-            if _try_add_urls(
-                notebook_id, [u], retries=retries, proxy=proxy, timeout=timeout, runner=runner
-            ):
+            if _try_add_urls(notebook_id, [u], retries=retries, proxy=proxy, timeout=timeout, runner=runner):
                 added.append(u)
             else:
                 failed.append(u)
@@ -756,9 +748,7 @@ def deep_research(
     # 否则同名主题复跑会认领上一轮的旧 notebook，拿旧源冒充本次结果。
     pre_existing: set[str] = set()
     if title:
-        pre_existing = {
-            str(it.get("id")) for it in _list_notebooks(proxy=proxy, runner=runner) if it.get("id")
-        }
+        pre_existing = {str(it.get("id")) for it in _list_notebooks(proxy=proxy, runner=runner) if it.get("id")}
 
     recovered = False
     try:
@@ -783,12 +773,8 @@ def deep_research(
     resolved_nb = notebook_id or _uuid_in(text)
     if not resolved_nb:
         if fail is not None:
-            raise NotebookLMCliError(
-                f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000]
-            )
-        raise NotebookLMCliError(
-            "研究已启动但拿不到 notebook id，无法取源", state=LOGIN_UNKNOWN, raw=text[:2000]
-        )
+            raise NotebookLMCliError(f"深度研究失败（{LOGIN_STATE_TEXT.get(fail)}）", state=fail, raw=text[:2000])
+        raise NotebookLMCliError("研究已启动但拿不到 notebook id，无法取源", state=LOGIN_UNKNOWN, raw=text[:2000])
 
     # ---- 判成败用磁盘真值，不用命令的输出 ----
     # 实测（2026-11-25）：`research import` 报 "The read operation timed out"，
@@ -801,8 +787,7 @@ def deep_research(
     read = _read_sources_with_retry(resolved_nb, proxy=proxy, timeout=timeout, runner=runner)
     if not read["ok"]:
         raise NotebookLMCliError(
-            f"读不到 notebook 的源清单（{read['error']}），拒绝在状态不明时补源——"
-            f"这不等于「盘上为空」",
+            f"读不到 notebook 的源清单（{read['error']}），拒绝在状态不明时补源——这不等于「盘上为空」",
             state=failure_state(read["error"] or "") or LOGIN_UNKNOWN,
             raw=str(read["error"])[:500],
         )
@@ -847,9 +832,7 @@ def deep_research(
             actual = reread["sources"]
             have_now = {s["url"].rstrip("/") for s in actual}
             still_missing = [d["url"] for d in discovered if d["url"].rstrip("/") not in have_now]
-            topped_up = [
-                u for u in attempted if u.rstrip("/") in have_now and u.rstrip("/") not in have
-            ]
+            topped_up = [u for u in attempted if u.rstrip("/") in have_now and u.rstrip("/") not in have]
         else:
             # 补完读不到 = 无法确认。保守记为「仍缺失」，不报 verified。
             verify_ok = False
@@ -880,7 +863,7 @@ def deep_research(
         "sources": actual,
         # ── 三个数含义不同，别互相替代 ──────────────────────────────────
         # `source_count` 是**行数**：既会漏（notebook 里的源可能重复），也会变
-        #（research 在命令返回之后仍在异步写入，同一条 notebook 几小时内能从
+        # （research 在命令返回之后仍在异步写入，同一条 notebook 几小时内能从
         #  43 涨到 86）。所以它是**时点值**，`observed_at` 是它的有效期起点。
         # `unique_url_count` 才是可复核的口径：拿 `sources` 里的 URL 去重即可复现。
         # 复核请比**集合**，不要比数字 —— 数字对不上通常不代表数据被改过。

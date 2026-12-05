@@ -90,8 +90,16 @@ CONTENT_TYPE_SPECS: dict[str, dict[str, Any]] = {
         "mime": "video/mp4",
         "formats": {"explainer", "brief", "cinematic", "short"},
         "styles": {
-            "auto_select", "custom", "classic", "whiteboard", "kawaii",
-            "anime", "watercolor", "retro_print", "heritage", "paper_craft",
+            "auto_select",
+            "custom",
+            "classic",
+            "whiteboard",
+            "kawaii",
+            "anime",
+            "watercolor",
+            "retro_print",
+            "heritage",
+            "paper_craft",
         },
         # N209：--style custom 必须配 --style-prompt，CLI 缺它会直接拒。
         # 声明这个位，让拼参函数知道该类型能收自定义提示词。
@@ -120,9 +128,17 @@ CONTENT_TYPE_SPECS: dict[str, dict[str, Any]] = {
         # N213：`nlm infographic create --help` 的完整取值（2026-11-27 实测）。
         # 此前未声明 ⇒ UI/API 只能拿到 CLI 默认 auto_select。
         "styles": {
-            "auto_select", "sketch_note", "professional", "bento_grid",
-            "editorial", "instructional", "bricks", "clay", "anime",
-            "kawaii", "scientific",
+            "auto_select",
+            "sketch_note",
+            "professional",
+            "bento_grid",
+            "editorial",
+            "instructional",
+            "bricks",
+            "clay",
+            "anime",
+            "kawaii",
+            "scientific",
         },
         "details": {"concise", "standard", "detailed"},
         "focus": "flag",
@@ -393,7 +409,9 @@ def describe_availability(*, timeout: float = 60.0) -> dict[str, Any]:
         "login_state": state["state"],
         "login_text": state["text"],
         "action": state["action"],
-        "reason": None if ready else REASON_TEXT.get(
+        "reason": None
+        if ready
+        else REASON_TEXT.get(
             {
                 "no-cli": REASON_NO_CLI,
                 "network-error": REASON_NETWORK_ERROR,
@@ -461,11 +479,7 @@ def _build_create_args(
             # focus 走 prompt 模式时，非空的 focus 会落到 --prompt（见上文），
             # 此时 --format 已经有了；但若 focus 为空，只发 --format 会被 CLI 拒。
             # 宁可如实判 ignored，也不拼一条注定失败的命令。
-            needs_prompt = (
-                fmt_value == "Create Your Own"
-                and focus_mode == "prompt"
-                and not focus_value
-            )
+            needs_prompt = fmt_value == "Create Your Own" and focus_mode == "prompt" and not focus_value
             # focus 走 prompt 模式时已经写过 --format，别写第二次；
             # 但要说清「你给的 format 被 focus 顶掉了」，否则用户以为两个都生效。
             if focus_mode == "prompt" and focus_value:
@@ -548,9 +562,7 @@ def _build_create_args(
         if need_fmt and effective_fmt == need_fmt:
             args += ["--template", template_value]
         else:
-            ignored.append(
-                f"template={template_value}（只有 format={need_fmt or 'Interactive'} 时用得上）"
-            )
+            ignored.append(f"template={template_value}（只有 format={need_fmt or 'Interactive'} 时用得上）")
 
     args += ["--confirm", "--json"]
     return args, ignored
@@ -668,8 +680,8 @@ def refresh_status(record: ArtifactRecord) -> ArtifactRecord:
 
     raw_status = str(found.get("status") or "").lower() or "unknown"
     record.raw_status = raw_status
-    record.status = "completed" if raw_status in _STATUS_DONE else (
-        "failed" if raw_status in _STATUS_FAILED else raw_status
+    record.status = (
+        "completed" if raw_status in _STATUS_DONE else ("failed" if raw_status in _STATUS_FAILED else raw_status)
     )
     if record.status == "failed":
         record.error = found.get("error") or found.get("message") or record.error
@@ -768,8 +780,13 @@ def query_notebook(
         raise NlmStudioError(REASON_INVALID_TYPE, "question 为空")
 
     args = [
-        "notebook", "query", notebook_id, str(question).strip(),
-        "--json", "--timeout", str(timeout if timeout is not None else QUERY_TIMEOUT),
+        "notebook",
+        "query",
+        notebook_id,
+        str(question).strip(),
+        "--json",
+        "--timeout",
+        str(timeout if timeout is not None else QUERY_TIMEOUT),
     ]
     if new_conversation:
         args.append("--new-conversation")

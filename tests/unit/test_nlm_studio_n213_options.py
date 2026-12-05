@@ -34,9 +34,17 @@ def _build(ctype: str, **kwargs):
 
 def test_infographic_styles_match_cli_help_exactly():
     assert CONTENT_TYPE_SPECS["infographic"]["styles"] == {
-        "auto_select", "sketch_note", "professional", "bento_grid",
-        "editorial", "instructional", "bricks", "clay", "anime",
-        "kawaii", "scientific",
+        "auto_select",
+        "sketch_note",
+        "professional",
+        "bento_grid",
+        "editorial",
+        "instructional",
+        "bricks",
+        "clay",
+        "anime",
+        "kawaii",
+        "scientific",
     }
 
 

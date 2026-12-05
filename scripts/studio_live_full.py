@@ -27,7 +27,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_ROOT / "local-backend"))
 
-from app.core import nlm_studio as S  # noqa: E402
+from app.core import nlm_studio  # noqa: E402
 
 # 与 tests/integration/test_studio_integration.py 的 LIVE_CASES 保持一致。
 # 参数刻意避开两个已知静默失败组合（台账 N209/N210）：
@@ -36,7 +36,11 @@ from app.core import nlm_studio as S  # noqa: E402
 CASES: dict[str, dict] = {
     "audio": {"payload": {"fmt": "brief", "length": "short", "language": "zh-CN"}, "min_bytes": 10_000, "wait": 600},
     "video": {"payload": {"fmt": "brief"}, "min_bytes": 50_000, "wait": 1200},
-    "slides": {"payload": {"fmt": "detailed_deck", "length": "short", "language": "zh-CN"}, "min_bytes": 5_000, "wait": 600},
+    "slides": {
+        "payload": {"fmt": "detailed_deck", "length": "short", "language": "zh-CN"},
+        "min_bytes": 5_000,
+        "wait": 600,
+    },
     "infographic": {"payload": {"orientation": "landscape", "language": "zh-CN"}, "min_bytes": 5_000, "wait": 600},
     "mindmap": {"payload": {}, "min_bytes": 100, "wait": 300},
     "flashcards": {"payload": {"style": "easy"}, "min_bytes": 100, "wait": 300},
@@ -93,7 +97,7 @@ def main() -> int:
         print("中止：CDP 刷新失败，先看上面的原文再重试")
         return 1
 
-    availability = S.describe_availability(timeout=60)
+    availability = nlm_studio.describe_availability(timeout=60)
     print(f"\n可用性: ready={availability['ready']} state={availability['login_state']}")
     if not availability["ready"]:
         print(f"中止：{availability['reason']}")
@@ -109,13 +113,15 @@ def main() -> int:
             results.append((ctype, "ERROR", "CDP 刷新失败", 0))
             continue
         try:
-            record = S.create_artifact(notebook_id, ctype, focus="端到端自检", **case["payload"])
-            print(f"[{ctype}] 已提交 id={record.artifact_id} status={record.status} "
-                  f"ignored={record.ignored_options}", flush=True)
+            record = nlm_studio.create_artifact(notebook_id, ctype, focus="端到端自检", **case["payload"])
+            print(
+                f"[{ctype}] 已提交 id={record.artifact_id} status={record.status} ignored={record.ignored_options}",
+                flush=True,
+            )
 
             deadline = time.time() + case["wait"]
             while time.time() < deadline:
-                record = S.refresh_status(record)
+                record = nlm_studio.refresh_status(record)
                 if record.is_done or record.is_failed:
                     break
                 time.sleep(10)
@@ -128,7 +134,7 @@ def main() -> int:
                 results.append((ctype, "FAIL", f"{case['wait']}s 未终态 {record.status}", 0))
                 continue
 
-            path = S.ensure_download(record)
+            path = nlm_studio.ensure_download(record)
             size = path.stat().st_size
             ok = size > case["min_bytes"]
             detail = f"{path.name} {size}B / {time.time() - started:.0f}s"

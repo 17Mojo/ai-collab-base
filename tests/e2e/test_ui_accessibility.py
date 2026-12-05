@@ -184,9 +184,7 @@ def test_active_state_is_not_lost_in_consolidation() -> None:
     css = _effective_css(html_content) or ""
     active_rules = re.findall(r"[^\n{}]*:active[^{]*\{", css)
     assert active_rules, "有效 CSS 里没有任何 :active 规则"
-    assert any(":not(:disabled)" in rule for rule in active_rules), (
-        "按下反馈必须用 :active:not(:disabled) 排除禁用态"
-    )
+    assert any(":not(:disabled)" in rule for rule in active_rules), "按下反馈必须用 :active:not(:disabled) 排除禁用态"
     assert any("scale(" in rule or "transform" in css for rule in active_rules) or "transform" in css, (
         ":active 规则要有实际的视觉变化（transform）"
     )
@@ -220,8 +218,20 @@ class _LandmarkTree(HTMLParser):
     """收集每个地标标签的祖先链，用来查嵌套错误（例如 header 被 main 罩住）。"""
 
     VOID = {
-        "area", "base", "br", "col", "embed", "hr", "img", "input",
-        "link", "meta", "param", "source", "track", "wbr",
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
     }
 
     def __init__(self) -> None:
@@ -446,8 +456,14 @@ def test_a11y_coverage_reflects_disk_not_aspirations() -> None:
 
 def test_a11y_coverage_flips_when_wiring_is_removed() -> None:
     """摘掉默认链接线 ⇒ 状态必须自己翻回 OPEN（状态是算出来的，不是抄的）。"""
-    wired = {"test:all": "npm run lint && npm test && npm run gate:ax", "gate:ax": "node build.js && node tests/real-machine/ax-tree-audit.mjs --gate"}
-    broken = {"test:all": "npm run lint && npm test", "gate:ax": "node build.js && node tests/real-machine/ax-tree-audit.mjs --gate"}
+    wired = {
+        "test:all": "npm run lint && npm test && npm run gate:ax",
+        "gate:ax": "node build.js && node tests/real-machine/ax-tree-audit.mjs --gate",
+    }
+    broken = {
+        "test:all": "npm run lint && npm test",
+        "gate:ax": "node build.js && node tests/real-machine/ax-tree-audit.mjs --gate",
+    }
 
     name = "屏幕阅读器回归检查进默认链"
     ok = {c["item"]: c["status"] for c in _a11y_coverage(scripts=wired)}

@@ -17,9 +17,8 @@ if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 
 import pytest  # noqa: E402
-from fastapi import HTTPException  # noqa: E402
-
 from app.api.soul import StyleCreateRequest, create_custom_style  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
 
 
 class _IntegrityErrorDB:

@@ -46,8 +46,7 @@ def sources_json(*urls: str, extra_without_url: int = 0) -> str:
     所以「JSON 条数」和「有 URL 的源数」不是一回事。
     """
     items = [
-        {"id": f"s{i}", "title": f"Source {i}", "type": "web_page", "url": u, "status": 2}
-        for i, u in enumerate(urls)
+        {"id": f"s{i}", "title": f"Source {i}", "type": "web_page", "url": u, "status": 2} for i, u in enumerate(urls)
     ]
     for j in range(extra_without_url):
         items.append({"id": f"t{j}", "title": f"Text {j}", "type": "unknown", "url": "", "status": 2})
@@ -473,9 +472,7 @@ class TestTopUpReceiptIsNotTrusted:
                 return fake_result("Error: Could not add url source.", returncode=1)
             if args[:2] == ["source", "list"]:
                 if state["tried"]:
-                    return fake_result(
-                        sources_json("https://example.com/a", "https://example.com/b")
-                    )
+                    return fake_result(sources_json("https://example.com/a", "https://example.com/b"))
                 return fake_result(sources_json("https://example.com/a"))
             if args[:2] == ["notebook", "list"]:
                 return fake_result("[]")
@@ -497,9 +494,7 @@ class TestPlaceholderSources:
     """
 
     def test_title_url_is_promoted_and_flagged(self):
-        payload = json.dumps(
-            [{"id": "x", "title": "https://a.com/p", "type": "unknown", "url": "", "status": 2}]
-        )
+        payload = json.dumps([{"id": "x", "title": "https://a.com/p", "type": "unknown", "url": "", "status": 2}])
         got = nc.read_sources("nb", runner=lambda cmd, **kw: fake_result(payload))
         assert got["ok"] is True
         assert got["sources"][0]["url"] == "https://a.com/p"
@@ -580,8 +575,7 @@ class TestCountsAreNotInterchangeable:
         assert result["import_verified"] is True, "前置条件：条目确实都在册"
         assert result["unfetched_count"] == 1
         assert result["content_verified"] is False, (
-            "有一条源只有标题没有正文，`content_verified` 不许为真 —— "
-            "否则下游拿它当「全量可用」，摘要里那条等于没读到"
+            "有一条源只有标题没有正文，`content_verified` 不许为真 —— 否则下游拿它当「全量可用」，摘要里那条等于没读到"
         )
 
     def test_all_fetched_makes_content_verified_true(self):
@@ -615,8 +609,7 @@ class TestCountsAreNotInterchangeable:
 
         assert result["source_count"] == 3, "行数就是 3 —— 这里不粉饰"
         assert result["unique_url_count"] == 2, (
-            "尾斜杠没归一 ⇒ 同一个页面被算成两个源，集合口径失效（实际是 "
-            f"{result['unique_url_count']}）"
+            f"尾斜杠没归一 ⇒ 同一个页面被算成两个源，集合口径失效（实际是 {result['unique_url_count']}）"
         )
 
     def test_observed_at_is_recorded_so_the_number_carries_its_own_expiry(self):
@@ -634,5 +627,3 @@ class TestCountsAreNotInterchangeable:
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", stamp), (
             f"时间戳格式要能被机器解析（UTC ISO8601），实际「{stamp}」"
         )
-
-

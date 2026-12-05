@@ -404,9 +404,7 @@ class ConsensusEngine:
         # 兜底只留给「整篇几乎就是一句错误信息」的形态。200 字的界线：
         # 兜底文案本身 18 字，provider 的错误串通常几十字；而真实共识动辄数千字。
         stripped = consensus.strip()
-        if len(stripped) < self.SHORT_ERROR_MAX_CHARS and any(
-            w in stripped for w in self.ERROR_SIGNALS
-        ):
+        if len(stripped) < self.SHORT_ERROR_MAX_CHARS and any(w in stripped for w in self.ERROR_SIGNALS):
             return "共识内容存在不确定性，需要进一步验证"
         return consensus
 

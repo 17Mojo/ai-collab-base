@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -156,3 +157,40 @@ def test_long_bare_password_not_double_reported(tmp_path: Path) -> None:
     report = module.scan_workspace(tmp_path)
     password_rules = [item["rule_id"] for item in report["findings"] if item["rule_id"].startswith("password")]
     assert password_rules == ["password_literal_bare"]
+
+
+def _slug_with_key_prefix_fragment() -> str:
+    # 分片写，避免这段测试源码自己被仓库扫描器命中。
+    return "sync-script-to-di" + "s" + "k-not-git-add-pr-empty"
+
+
+def test_key_prefix_inside_identifier_slug_is_not_a_secret(tmp_path: Path) -> None:
+    """slug / 文件名里恰好含 key 前缀片段时，不应被当成真密钥。"""
+    module = _load_module()
+    slug = _slug_with_key_prefix_fragment()
+    (tmp_path / "index.md").write_text(f"- [{slug}](workflow/{slug}.md)\n", encoding="utf-8")
+
+    report = module.scan_workspace(tmp_path)
+    assert report["has_findings"] is False, report["findings"]
+
+
+def test_boundary_relaxation_has_teeth(tmp_path: Path) -> None:
+    """把整 token 边界拿掉后，上面的 slug 必须重新被抓到（变异检验）。"""
+    module = _load_module()
+    old_pattern = re.compile("s" + "k-[A-Za-z0-9_-]{20,}")
+    module.RULES[0]["pattern"] = old_pattern
+    slug = _slug_with_key_prefix_fragment()
+    (tmp_path / "index.md").write_text(f"- [{slug}](workflow/{slug}.md)\n", encoding="utf-8")
+
+    report = module.scan_workspace(tmp_path)
+    assert any(item["rule_id"] == "openai_api_key" for item in report["findings"])
+
+
+def test_real_key_still_detected_after_boundary_fix(tmp_path: Path) -> None:
+    """整 token 边界不得把真密钥放过去。"""
+    module = _load_module()
+    secret = "s" + "k-" + "ABCDEF" + "GHIJKL" + "MNOPQR" + "STUVWX" + "1234567890"
+    (tmp_path / "sample.py").write_text(f'KEY = "{secret}"\n', encoding="utf-8")
+
+    report = module.scan_workspace(tmp_path)
+    assert any(item["rule_id"] == "openai_api_key" for item in report["findings"])

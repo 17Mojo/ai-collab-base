@@ -66,11 +66,6 @@ def test_routes_are_marked_deprecated_in_openapi():
 
 
 def test_uat_scenarios_no_longer_recommend_fake_endpoint():
-    doc = (
-        Path(__file__).resolve().parents[2]
-        / "tests"
-        / "uat"
-        / "UAT_SCENARIOS.md"
-    ).read_text()
+    doc = (Path(__file__).resolve().parents[2] / "tests" / "uat" / "UAT_SCENARIOS.md").read_text()
     assert "后端 API `/api/generate-studio` 可用" not in doc
     assert _REAL_API in doc

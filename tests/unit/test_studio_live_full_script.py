@@ -35,9 +35,7 @@ def test_cdp_refresh_precedes_availability_probe(monkeypatch, script):
 
     monkeypatch.setenv("STUDIO_TEST_NOTEBOOK_ID", "fake-notebook")
     monkeypatch.setattr(sys, "argv", _argv("--cdp-url", "http://cdp.invalid:18800"))
-    monkeypatch.setattr(
-        script, "_refresh_login", lambda url: calls.append(("refresh", url)) or True
-    )
+    monkeypatch.setattr(script, "_refresh_login", lambda url: calls.append(("refresh", url)) or True)
 
     def fake_availability(timeout=60):
         calls.append(("availability", timeout))
@@ -47,8 +45,8 @@ def test_cdp_refresh_precedes_availability_probe(monkeypatch, script):
         calls.append(("create",))
         raise RuntimeError("在提交前停下即可，不碰真机")  # noqa: TRY002
 
-    monkeypatch.setattr(script.S, "describe_availability", fake_availability)
-    monkeypatch.setattr(script.S, "create_artifact", fake_create)
+    monkeypatch.setattr(script.nlm_studio, "describe_availability", fake_availability)
+    monkeypatch.setattr(script.nlm_studio, "create_artifact", fake_create)
 
     script.main()
 
@@ -69,8 +67,8 @@ def test_failed_cdp_refresh_aborts_before_probe(monkeypatch, script):
     def forbidden(*args, **kwargs):
         raise AssertionError("刷新失败后不应探测可用性，也不应提交")
 
-    monkeypatch.setattr(script.S, "describe_availability", forbidden)
-    monkeypatch.setattr(script.S, "create_artifact", forbidden)
+    monkeypatch.setattr(script.nlm_studio, "describe_availability", forbidden)
+    monkeypatch.setattr(script.nlm_studio, "create_artifact", forbidden)
 
     assert script.main() == 1
     assert calls == [("refresh", "http://cdp.invalid:18800")]

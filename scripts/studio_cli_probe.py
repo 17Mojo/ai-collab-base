@@ -5,6 +5,7 @@
   "No such option: X"                    -> 选项名不合法
   "Invalid <dim>: 'v'. Must be one of:"  -> 取值不合法（CLI 会回列真实枚举）
 """
+
 import json
 import subprocess
 import sys
@@ -67,12 +68,8 @@ def main():
             st, msg = probe(create + [FAKE, "--title", "probe title", "--confirm", "--json"])
             rows.append({"type": ctype, "item": "--title", "status": st, "msg": msg})
         elif fm == "prompt":
-            st, msg = probe(
-                create + [FAKE, "--format", "Create Your Own", "--prompt", "probe", "--confirm", "--json"]
-            )
-            rows.append(
-                {"type": ctype, "item": "--format 'Create Your Own'+--prompt", "status": st, "msg": msg}
-            )
+            st, msg = probe(create + [FAKE, "--format", "Create Your Own", "--prompt", "probe", "--confirm", "--json"])
+            rows.append({"type": ctype, "item": "--format 'Create Your Own'+--prompt", "status": st, "msg": msg})
         # language：声明支持与不支持都要探，验证「声明不支持」与 CLI 实际一致
         label = "--language zh-CN" if spec.get("language") else "--language zh-CN (spec 说不支持)"
         st, msg = probe(create + [FAKE, "--language", "zh-CN", "--confirm", "--json"])
@@ -87,9 +84,7 @@ def main():
         ):
             st, msg = probe(create + [FAKE, gap_flag, gap_val, "--confirm", "--json"])
             if st in ("OK", "BAD_VALUE"):
-                rows.append(
-                    {"type": ctype, "item": f"[缺口] {gap_flag}={gap_val}", "status": st, "msg": msg}
-                )
+                rows.append({"type": ctype, "item": f"[缺口] {gap_flag}={gap_val}", "status": st, "msg": msg})
 
     # download 子命令是否存在（不需要登录）
     for ctype, spec in CONTENT_TYPE_SPECS.items():

@@ -415,8 +415,7 @@ async def download_artifact(artifact_id: str):
         raise HTTPException(
             status_code=404,
             detail=(
-                f"不认识 artifact_id={artifact_id}。台账里没有它 —— "
-                "可能由另一个后端进程生成，或后端重启前的旧记录。"
+                f"不认识 artifact_id={artifact_id}。台账里没有它 —— 可能由另一个后端进程生成，或后端重启前的旧记录。"
             ),
         )
 

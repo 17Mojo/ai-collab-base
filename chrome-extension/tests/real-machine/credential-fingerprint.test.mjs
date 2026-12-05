@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { rmSync } from "node:fs";
 import { credentialFingerprint, decodeJwtPayload } from "./credential-fingerprint.mjs";
+import { makeCookieProfile } from "./fixtures/profile-with-cookies.mjs";
 
 test("credentialFingerprint 结构完整（含按域统计与整罐重写判据）", () => {
   const fp = credentialFingerprint();
@@ -45,20 +47,40 @@ test("decodeJwtPayload 对垃圾输入返回 null（不抛）", () => {
 // ⇒ yiyan / stepfun / deepseek 的「空」是结构性的，不是「没有」。
 // ─────────────────────────────────────────────────────────────────────
 
-test("★ 指纹必须带 httpOnly 标记（否则「页面读不到」会被读成「不在」）", () => {
+test("★ 指纹必须带 httpOnly 标记（合成阳性对照，不赌本机登录过哪一站）", () => {
+  const profile = makeCookieProfile([
+    { host: ".baidu.com", name: "BDUSS", httpOnly: true },
+    { host: ".tencent.com", name: "hy_token", httpOnly: false },
+  ]);
+  try {
+    const fp = credentialFingerprint(profile);
+    assert.equal(fp.ok, true, fp.reason || "合成 profile 读失败");
+    const entries = Object.entries(fp.byName);
+    assert.ok(entries.length > 0, "合成凭据一条都没读到 ⇒ 这条守护变成空转");
+    for (const [name, agg] of entries) {
+      assert.equal(
+        typeof agg.httpOnlyCount,
+        "number",
+        `${name} 缺 httpOnlyCount —— 页面读不到它的时候没人说得清`,
+      );
+      assert.ok(agg.httpOnlyCount <= agg.count, `${name}: httpOnlyCount 不该超过 count`);
+    }
+    assert.equal(fp.byName.BDUSS.httpOnlyCount, 1, "BDUSS 的 HttpOnly 列漏读了");
+    assert.equal(fp.byName.hy_token.httpOnlyCount, 0, "非 HttpOnly 被误记成盲区");
+  } finally {
+    rmSync(profile, { recursive: true, force: true });
+  }
+});
+
+test("真实 profile 的 HttpOnly 统计（只在确实读到关键凭据时判）", (t) => {
   const fp = credentialFingerprint();
-  if (!fp.ok) return;
+  if (!fp.ok) return t.skip("当前 profile 读不到 cookie 库；阳性对照已由合成 profile 覆盖");
   const entries = Object.entries(fp.byName);
-  assert.ok(entries.length > 0, "一个关键凭据都没读到 ⇒ 这条守护变成空转，得先确认 profile");
+  if (entries.length === 0) {
+    return t.skip("当前 profile 无关键凭据；阳性对照已由合成 profile 覆盖");
+  }
   for (const [name, agg] of entries) {
-    assert.equal(
-      typeof agg.httpOnlyCount,
-      "number",
-      `${name} 缺 httpOnlyCount —— 页面读不到它的时候没人说得清`,
-    );
+    assert.equal(typeof agg.httpOnlyCount, "number", `${name} 缺 httpOnlyCount`);
     assert.ok(agg.httpOnlyCount <= agg.count, `${name}: httpOnlyCount 不该超过 count`);
   }
-  // 至少有一个是 HttpOnly（实测如此）—— 若全为 0，说明 sqlite 查询又漏了列
-  const anyBlind = entries.some(([, agg]) => agg.httpOnlyCount > 0);
-  assert.ok(anyBlind, "当前 profile 里所有关键凭据都不是 HttpOnly？先确认查询列没漏（实测 BDUSS=HttpOnly）");
 });

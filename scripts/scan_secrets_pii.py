@@ -22,7 +22,9 @@ EXCLUDED_DIRS = {
 RULES = [
     {
         "rule_id": "openai_api_key",
-        "pattern": re.compile(r"sk-[A-Za-z0-9_-]{20,}"),
+        # 必须整 token 匹配：slug 里出现 `...-disk-not-...` 时，
+        # 裸 `sk-...` 正则会把它误读成 OpenAI key（实测 .codeartsdoer 4 条假阳）。
+        "pattern": re.compile(r"(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"),
         "placeholder_indicators": ["your-", "dummy-", "xxxx", "replace-me", "<", "{"],
     },
     {

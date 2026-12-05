@@ -36,11 +36,9 @@ def fake_result(stdout: str = "", stderr: str = "", returncode: int = 0) -> subp
 def sources_json(*urls: str) -> str:
     """`nlm source list --json` 的输出（真实形态：数组元素含 id/title/type/url/status）。"""
     return json.dumps(
-        [{"id": f"s{i}", "title": f"S{i}", "type": "web_page", "url": u, "status": 2}
-         for i, u in enumerate(urls)],
+        [{"id": f"s{i}", "title": f"S{i}", "type": "web_page", "url": u, "status": 2} for i, u in enumerate(urls)],
         ensure_ascii=False,
     )
-
 
 
 # ---------------------------------------------------------------------------
@@ -60,8 +58,7 @@ REAL_EXPIRED = "✗ Authentication failed: Credentials have expired.\nRun 'nlm l
 
 # 真实业务调用（列 notebook）
 REAL_AUTH_ERROR = (
-    "✗ Authentication Error\n"
-    "  Authentication expired. Run 'nlm login' in your terminal to re-authenticate."
+    "✗ Authentication Error\n  Authentication expired. Run 'nlm login' in your terminal to re-authenticate."
 )
 
 # 浏览器会话层面也没有登录
@@ -213,6 +210,7 @@ class TestFailureState:
 class TestListSourceUrls:
     def test_accepts_output_without_success_marker(self):
         """`source list --url` 的产出是 URL 本身，不该要求它带 ✓ 才算成功。"""
+
         def runner(cmd: list[str], **kwargs: Any):
             return fake_result("s1: https://example.com/a\n")
 
@@ -433,10 +431,7 @@ class TestTimeoutRecovery:
 
     def test_find_notebook_by_title_exact_match_only(self):
         def runner(cmd: list[str], **kwargs: Any):
-            return fake_result(
-                '[{"id": "a", "title": "前缀匹配误导项"},'
-                ' {"id": "b", "title": "目标标题"}]'
-            )
+            return fake_result('[{"id": "a", "title": "前缀匹配误导项"}, {"id": "b", "title": "目标标题"}]')
 
         assert nc._find_notebook_by_title("目标标题", runner=runner) == "b"
         assert nc._find_notebook_by_title("目标", runner=runner) is None
@@ -472,14 +467,11 @@ class TestTitleCollisionGuard:
     def test_find_notebook_by_title_respects_exclude(self):
         def runner(cmd: list[str], **kwargs: Any):
             return fake_result(
-                f'[{{"id": "{self.OLD}", "title": "{self.TITLE}"}},'
-                ' {"id": "new-id", "title": "' + self.TITLE + '"}]'
+                f'[{{"id": "{self.OLD}", "title": "{self.TITLE}"}}, {{"id": "new-id", "title": "' + self.TITLE + '"}]'
             )
 
         assert nc._find_notebook_by_title(self.TITLE, runner=runner) == self.OLD
-        assert nc._find_notebook_by_title(
-            self.TITLE, exclude_ids={self.OLD}, runner=runner
-        ) == "new-id"
+        assert nc._find_notebook_by_title(self.TITLE, exclude_ids={self.OLD}, runner=runner) == "new-id"
 
 
 class TestUuidExtraction:
@@ -489,16 +481,11 @@ class TestUuidExtraction:
     """
 
     def test_prefers_labeled_notebook_id(self):
-        text = (
-            "  Notebook ID: 11111111-2222-3333-4444-555555555555\n"
-            "  Task ID: 99999999-8888-7777-6666-555555555555\n"
-        )
+        text = "  Notebook ID: 11111111-2222-3333-4444-555555555555\n  Task ID: 99999999-8888-7777-6666-555555555555\n"
         assert nc._uuid_in(text) == "11111111-2222-3333-4444-555555555555"
 
     def test_falls_back_to_first_uuid(self):
-        assert nc._uuid_in("x 99999999-8888-7777-6666-555555555555 y") == (
-            "99999999-8888-7777-6666-555555555555"
-        )
+        assert nc._uuid_in("x 99999999-8888-7777-6666-555555555555 y") == ("99999999-8888-7777-6666-555555555555")
 
     def test_none_when_absent(self):
         assert nc._uuid_in("no id here") is None

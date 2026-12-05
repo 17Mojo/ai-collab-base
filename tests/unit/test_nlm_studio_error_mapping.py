@@ -25,6 +25,7 @@ if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 
 from app.core import nlm_studio  # noqa: E402
+
 from ai_collab.integrations import notebooklm_cli as nc  # noqa: E402
 
 

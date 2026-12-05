@@ -243,20 +243,31 @@ class TestChromeExtensionFiles:
 
         assert "const adapters = {" in content, "缺少 adapters 注册表"
         assert "function getAdapter" in content, "缺少 getAdapter(url) 函数"
-        # 守护实际注册的 10 个平台
-        for platform in (
-            "claude.ai",
-            "chat.openai.com",
+
+        # 从注册表本身取域名，避免「平台替换后测试还守着旧名单」；
+        # 但期望集合是硬编码的，新增/删除平台必须显式改测试，不能被静默吞掉。
+        registry = content.split("const adapters = {", 1)[1].split("};", 1)[0]
+        registered = set(re.findall(r'"([^"]+)"\s*:', registry))
+        expected = {
             "gemini.google.com",
+            "duck.ai",
             "qianwen.aliyun.com",
+            "tongyi.aliyun.com",
+            "qianwen.com",
             "chatglm.cn",
             "kimi.moonshot.cn",
+            "kimi.com",
             "yiyan.baidu.com",
+            "wenxin.baidu.com",
             "yuanbao.tencent.com",
             "longcat.ai",
+            "longcat.chat",
             "chat.deepseek.com",
-        ):
-            assert platform in content, f"缺少平台适配器: {platform}"
+            "studio.stepfun.com",
+        }
+        assert registered == expected, (
+            f"适配器注册表漂移：缺少 {sorted(expected - registered)}，多出 {sorted(registered - expected)}"
+        )
 
     def test_content_script_error_handling(self):
         """测试 Content Script 错误处理路径（handleInjectText/handleClickSend）"""

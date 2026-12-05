@@ -111,9 +111,7 @@ def tmp_path_is_system_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 
 @pytest.fixture(autouse=True)
-def isolated_home(
-    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Path:
+def isolated_home(request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """把 HOME / USERPROFILE 指向临时目录，隔离全局状态文件。
 
     隔离的是**路径解析**，不是产品行为：产品照常往「全局文件」写，只是

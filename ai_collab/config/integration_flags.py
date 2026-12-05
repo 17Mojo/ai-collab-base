@@ -146,7 +146,5 @@ def get_notebooklm_transport() -> str:
     """
     value = (os.getenv("NLM_TRANSPORT") or DEFAULT_NOTEBOOKLM_TRANSPORT).strip().lower()
     if value not in NOTEBOOKLM_TRANSPORTS:
-        raise ValueError(
-            f"Invalid NLM_TRANSPORT value: '{value}'. Valid values: {list(NOTEBOOKLM_TRANSPORTS)}"
-        )
+        raise ValueError(f"Invalid NLM_TRANSPORT value: '{value}'. Valid values: {list(NOTEBOOKLM_TRANSPORTS)}")
     return value

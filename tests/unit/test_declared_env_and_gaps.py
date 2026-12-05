@@ -144,9 +144,9 @@ _CITATION_RE = re.compile(
     #   ② 绝对路径分支也必须**要求**扩展名（否则 `chrome-extension/.gitignore:83`
     #      会从中间的斜杠起算，变成 `/`.gitignore` —— 文件不存在，纯属自己造的）。
     r"(?P<path>("
-    r"(?:/[A-Za-z0-9_.\-]+)+"                    # 绝对路径
+    r"(?:/[A-Za-z0-9_.\-]+)+"  # 绝对路径
     r"|"
-    r"(?:[A-Za-z0-9_.\-]+/)*[A-Za-z0-9_.\-]+"   # 相对路径：可带目录前缀
+    r"(?:[A-Za-z0-9_.\-]+/)*[A-Za-z0-9_.\-]+"  # 相对路径：可带目录前缀
     r")"
     r"\.(?:js|mjs|cjs|py|json|md|html|css|txt|toml|yml|yaml)"
     r")"

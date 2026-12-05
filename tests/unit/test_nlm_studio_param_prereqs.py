@@ -36,9 +36,7 @@ def test_custom_style_without_prompt_is_ignored_not_a_doomed_command():
 
     assert "--style" not in args, "缺 prompt 时不能拼出 CLI 必拒的 --style custom"
     assert "--style-prompt" not in args
-    assert any("custom" in item and "style_prompt" in item for item in ignored), (
-        f"要说清为什么丢掉 custom：{ignored}"
-    )
+    assert any("custom" in item and "style_prompt" in item for item in ignored), f"要说清为什么丢掉 custom：{ignored}"
 
 
 def test_custom_style_with_prompt_emits_both_flags():
@@ -73,9 +71,7 @@ def test_create_your_own_without_focus_is_ignored_not_a_doomed_command():
 
     assert "--format" not in args, "缺 prompt 时不能拼出 CLI 必拒的 --format"
     assert "--prompt" not in args
-    assert any("Create Your Own" in item for item in ignored), (
-        f"要说清为什么丢掉这个格式：{ignored}"
-    )
+    assert any("Create Your Own" in item for item in ignored), f"要说清为什么丢掉这个格式：{ignored}"
 
 
 def test_create_your_own_with_focus_falls_back_to_prompt_mode():
@@ -99,7 +95,5 @@ def test_api_request_model_accepts_style_prompt():
     """模型漏字段 = Pydantic 静默丢参数，正是这两个 bug 的同一家族。"""
     from app.api.notebooklm import GenerateArtifactRequest
 
-    req = GenerateArtifactRequest(
-        notebook_id="fake", content_type="video", style="custom", style_prompt="一只猫"
-    )
+    req = GenerateArtifactRequest(notebook_id="fake", content_type="video", style="custom", style_prompt="一只猫")
     assert req.style_prompt == "一只猫"

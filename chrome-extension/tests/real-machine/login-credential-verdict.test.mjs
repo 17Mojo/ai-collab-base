@@ -540,6 +540,42 @@ test("★ 每个凭据名都得能被对应平台**看到**（宿主作用域，
   );
 });
 
+test("★ 每个凭据名都得能被对应平台看到（静态宿主对照，不依赖本机 profile）", async () => {
+  const { PLATFORM_CREDENTIALS } = await import("./login-credential-verdict.mjs");
+  const { PLATFORMS } = await import("../platforms.mjs");
+
+  // 只放已经实证过宿主的凭据名；未观测过的名字不在这里猜。
+  const observedHost = {
+    BDUSS: ".baidu.com",
+    hy_token: ".tencent.com",
+    "Oasis-Token": "studio.stepfun.com",
+    ds_session_id: "chat.deepseek.com",
+    chatglm_token: "chatglm.cn",
+  };
+  const hostsOf = (id) => PLATFORMS.find((p) => p.id === id)?.hostnames || [];
+  const reachable = (cookieHost, platformHost) => {
+    const c = cookieHost.replace(/^\./, "");
+    return platformHost === c || platformHost.endsWith("." + c);
+  };
+
+  const bad = [];
+  for (const [pid, names] of Object.entries(PLATFORM_CREDENTIALS)) {
+    const hs = hostsOf(pid);
+    for (const n of names) {
+      const host = observedHost[n];
+      if (!host) continue;
+      if (!hs.some((h) => reachable(host, h))) {
+        bad.push(`${pid}: ${n} 只在 ${host}，到不了 ${hs.join("/")}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    bad,
+    [],
+    `跨站凭据混进清单会让「别的站登录着」被读成「这一站凭据在」⇒ 掉线不喊人。\n${bad.join("\n")}`,
+  );
+});
+
 // ─────────────────────────────────────────────────────────────────────
 // 1.9 · 读失败 ≠ 读到 0（N150）
 //

@@ -244,10 +244,16 @@ test("N177：多平台共创必须写明「要各自开着页面并已登录」"
   const p = await setup();
   const el = p.doc.getElementById("multi-platform-site-hint");
   assert.ok(el, "缺少 #multi-platform-site-hint —— 默认 4 个平台全勾，却没告诉用户前提");
-  // 读可见文本，不读 HTML 源码：注释不是「已经告诉过用户」
+  // 静态说明是一层，运行时引导是另一层：popup.js 的 updateMultiPlatformGuidance()
+  // 会覆写 textContent，所以只查可见文本会漏掉「静态说明被删掉」这种回归。
+  assert.match(
+    HTML,
+    /各自开着页面并已登录/,
+    "静态说明没写明前置条件（可见文本会被运行时引导覆写，不能替它作证）",
+  );
   const text = (el.textContent || "").replace(/\s+/g, " ").trim();
-  assert.match(text, /已登录|登录/, `文案没提到登录前提，实际「${text}」`);
-  assert.match(text, /开着|打开/, `文案没提到「页面要开着」，实际「${text}」`);
+  assert.match(text, /已登录|登录/, `运行时文案没提到登录前提，实际「${text}」`);
+  assert.match(text, /开着|打开/, `运行时文案没提到「页面要开着」，实际「${text}」`);
 });
 
 test("N177：Studio 必须写明产物发到当前标签页的 AI 站点", async () => {
