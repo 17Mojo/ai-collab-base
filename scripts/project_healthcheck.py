@@ -383,7 +383,9 @@ def main():
     parser.add_argument("--json", action="store_true", help="输出 JSON 而非 Markdown")
     args = parser.parse_args()
 
-    print("🔍 Running project health check...")
+    # --json 的 stdout 是给机器消费的 ⇒ 进度行只能走 stderr。
+    # 原先无条件 print 到 stdout，json.loads(stdout) 直接炸（N278 收尾时留下的毛刺）。
+    print("🔍 Running project health check...", file=sys.stderr)
     data = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "date_stamp": datetime.now().strftime("%Y-%m-%d"),

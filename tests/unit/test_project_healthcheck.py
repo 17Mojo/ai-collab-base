@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -121,6 +122,48 @@ def test_check_health_rules_count_matches_grep():
 
     assert h["claude_md_rules_count"] == expected
     assert h["claude_md_has_rules"] == (expected >= 3)
+
+
+def test_json_mode_stdout_is_pure_json(monkeypatch, capsys):
+    """--json 的 stdout 必须能被 json.loads 直接吃下；进度行只走 stderr。
+
+    N278 收尾时留下的毛刺：main() 无条件 print 进度行到 stdout，
+    下游 `json.loads(stdout)` 会炸 —— 而 JSON 模式存在的唯一理由就是给机器消费。
+    """
+    module = _load_module()
+    for name in (
+        "check_tests",
+        "check_git",
+        "check_code_health",
+        "check_coverage_breakdown",
+        "check_static_analysis",
+        "check_dependencies",
+        "check_health_rules",
+    ):
+        monkeypatch.setattr(module, name, lambda: {})
+    monkeypatch.setattr(sys, "argv", ["project_healthcheck.py", "--json"])
+
+    rc = module.main()
+    captured = capsys.readouterr()
+
+    assert rc == 0
+    # 这条断言在污染版本上直接抛 JSONDecodeError —— 正是要守的失败形态。
+    parsed = json.loads(captured.out)
+    assert "tests" in parsed and "git" in parsed
+    assert "Running project health check" in captured.err, "人类仍要看到进度，只是不能污染 stdout"
+
+
+def test_text_mode_keeps_report_on_stdout():
+    """反例：别为了修 JSON 把文本模式的 stdout 也搬走。
+
+    静态断言即可守住这条边界 —— 真跑 main() 会写仓库里的报告文件，
+    而这里的目的是防止「顺手把 print(md) 也改成 stderr」这种误伤。
+    """
+    src = SCRIPT_PATH.read_text(encoding="utf-8")
+
+    assert 'print("🔍 Running project health check...", file=sys.stderr)' in src
+    assert "    print(md)" in src, "文本模式的报告必须留在 stdout"
+    assert "报告已写入" in src
 
 
 def test_n278_check_tests_fails_loud_when_no_cov_interpreter(monkeypatch):
