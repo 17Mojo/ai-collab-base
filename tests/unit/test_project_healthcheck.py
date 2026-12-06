@@ -123,6 +123,77 @@ def test_check_health_rules_count_matches_grep():
     assert h["claude_md_has_rules"] == (expected >= 3)
 
 
+def test_n278_check_tests_fails_loud_when_no_cov_interpreter(monkeypatch):
+    """采集器缺失时不得写「0 passed / 陈旧覆盖率」冒充真值。"""
+    module = _load_module()
+    monkeypatch.setattr(module, "resolve_coverage_python", lambda: None)
+    result = module.check_tests()
+    assert result["collection_error"] is True
+    assert result["passed"] == "N/A"
+    assert result["coverage_pct"] == "N/A"
+    assert "unavailable" in result["last_line"]
+
+
+def test_n278_check_tests_fails_loud_on_nonzero_rc(monkeypatch):
+    """pytest 跑失败（如 --cov 不识别）时，不许回退去读旧 .coverage。"""
+    module = _load_module()
+    monkeypatch.setattr(module, "resolve_coverage_python", lambda: "/fake/python")
+    calls = []
+
+    def fake_run(cmd, cwd=None, timeout=60):
+        calls.append(cmd)
+        if "-m pytest" in cmd:
+            return (2, "unrecognized arguments: --cov=ai_collab", "")
+        return (0, "TOTAL 100 10 90%", "")
+
+    monkeypatch.setattr(module, "run", fake_run)
+    result = module.check_tests()
+    assert result["collection_error"] is True
+    assert result["passed"] == "N/A"
+    # 关键：根本不该发起 coverage report，否则就会读到陈旧数据
+    assert not any("-m coverage report" in c for c in calls)
+
+
+def test_n278_check_tests_uses_same_interpreter_for_collect_and_report(monkeypatch):
+    """采集与读报告必须走同一个解释器，消除 7.15/7.16 版本错位。"""
+    module = _load_module()
+    py = "/fake/cov-python"
+    monkeypatch.setattr(module, "resolve_coverage_python", lambda: py)
+    calls = []
+
+    def fake_run(cmd, cwd=None, timeout=60):
+        calls.append(cmd)
+        if "-m pytest" in cmd:
+            return (0, "3237 passed, 1 skipped in 84s", "")
+        return (0, "TOTAL 17183 1871 89%", "")
+
+    monkeypatch.setattr(module, "run", fake_run)
+    result = module.check_tests()
+    assert result["collection_error"] is False
+    assert result["passed"] == 3237
+    assert result["coverage_pct"] == "89"
+    assert result["coverage_python"] == py
+    report_cmds = [c for c in calls if "coverage report" in c]
+    assert len(report_cmds) == 1
+    assert report_cmds[0].startswith(py + " -m coverage report")
+
+
+def test_n278_collection_error_denies_score(monkeypatch):
+    """采集失败时不给 failed=0 的 30 分，也不给覆盖率分。"""
+    module = _load_module()
+    git = _git()
+    health = _health()
+    data = _minimal_data(git, health)
+    data["tests"]["collection_error"] = True
+    data["tests"]["passed"] = "N/A"
+    data["tests"]["failed"] = "N/A"
+    data["tests"]["coverage_pct"] = "N/A"
+    md = module.render_markdown(data)
+    assert "采集失败" in md
+    # 采集失败 → failed 30 分与 coverage 25 分都不给；只剩 git 20 + ahead 15 + rules 10
+    assert "总分: 45/100" in md
+
+
 def test_check_coverage_breakdown_parses_4col(tmp_path, monkeypatch):
     module = _load_module()
     fake = tmp_path / "coverage.txt"
@@ -139,6 +210,10 @@ def test_check_coverage_breakdown_parses_4col(tmp_path, monkeypatch):
         r = subprocess.run(new_cmd, shell=True, capture_output=True, text=True, timeout=timeout)
         return r.returncode, r.stdout.strip(), r.stderr.strip()
 
+    # N278：check_coverage_breakdown 现在会用探测到的解释器拼
+    # `<py> -m coverage report`。这里 mock 成 None，让它退化成裸
+    # `coverage report`，fake_run 的 replace 才能命中（本测试只验解析，不验解释器）。
+    monkeypatch.setattr(module, "resolve_coverage_python", lambda: None)
     monkeypatch.setattr(module, "run", fake_run)
     result = module.check_coverage_breakdown()
     low = dict(result["low_coverage_modules"])

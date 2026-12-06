@@ -17,6 +17,44 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
+# ── 覆盖率口径（N278）────────────────────────────────────────────────
+# 2026-12-06 审计发现：报告里的「67%」是 2026-11-09 的陈旧快照，采集链
+# 三重错位且静默降级：
+#   1. `python -m pytest --cov=...` 用的 python（workbuddy versions/3.13.12）
+#      没装 pytest-cov ⇒ unrecognized arguments ⇒ rc 非零被 run() 吞掉 ⇒
+#      解析不到 passed ⇒ 报告写「0 passed」；
+#   2. `coverage report` 走 envs/default 的 coverage 7.15.2，而写 .coverage
+#      的是 miniforge base 的 7.16.1 ⇒ 同一数据文件读出 88%/89% 两个数；
+#   3. 采集失败后不写新 .coverage，report 读到的是一个月前旧数据。
+# 修复原则：探测出「同时装了 pytest-cov + coverage」的解释器，采集与读取
+# 统一走它；拿不到就 fail-loud，绝不把「没采到」渲染成「0 passed / 67%」。
+_COV_PY_CACHE = None
+
+
+def resolve_coverage_python():
+    """返回能跑 --cov 的 Python 解释器绝对路径；找不到返回 None（fail-loud）。"""
+    global _COV_PY_CACHE
+    if _COV_PY_CACHE is not None:
+        return _COV_PY_CACHE
+    candidates = [
+        sys.executable,
+        "python3",
+        "python",
+        str(Path.home() / "miniforge3/bin/python"),
+        str(Path.home() / "miniconda3/bin/python"),
+        str(Path.home() / "anaconda3/bin/python"),
+    ]
+    probe = "import pytest_cov, coverage; print(coverage.__version__)"
+    for py in candidates:
+        if not py:
+            continue
+        rc, out, _ = run(f"{py} -c '{probe}'", timeout=15)
+        if rc == 0 and out.strip():
+            _COV_PY_CACHE = py
+            return py
+    _COV_PY_CACHE = ""
+    return None
+
 
 def run(cmd, cwd=None, timeout=60):
     """Run shell command, return (returncode, stdout, stderr)"""
@@ -34,11 +72,25 @@ def section(title):
 
 
 def check_tests():
-    """1. 跑测试 + 拿覆盖率"""
+    """1. 跑测试 + 拿覆盖率（N278：采集与读取统一解释器，失败 fail-loud）"""
+    cov_py = resolve_coverage_python()
+    if not cov_py:
+        # 没装 pytest-cov：宁可显式报错，也不写「0 passed / 67%」冒充真值。
+        return {
+            "passed": "N/A",
+            "skipped": "N/A",
+            "failed": "N/A",
+            "coverage_pct": "N/A",
+            "miss_lines": "N/A",
+            "last_line": "coverage collection unavailable: no python with pytest_cov+coverage",
+            "collection_error": True,
+            "coverage_python": None,
+        }
+
     rc, out, err = run(
-        "python -m pytest tests/unit -q --no-header -p no:warnings "
+        f"{cov_py} -m pytest tests/unit -q --no-header -p no:warnings "
         "--cov=ai_collab --cov-report= --no-cov-on-fail 2>&1 | tail -3",
-        timeout=180,
+        timeout=300,
     )
     lines = out.split("\n") if out else []
     last = lines[-1] if lines else ""
@@ -58,8 +110,22 @@ def check_tests():
                 failed = int(m.group(1))
             elif attr == "skipped":
                 skipped = int(m.group(1))
-    # 单独拿覆盖率数字
-    cov_rc, cov_out, _ = run("coverage report 2>&1 | tail -3")
+
+    # 采集失败（rc!=0 或没解析到 passed）→ fail-loud，不回退读陈旧 .coverage。
+    if rc != 0 or not re.search(r"\d+\s*passed", last):
+        return {
+            "passed": "N/A",
+            "skipped": "N/A",
+            "failed": "N/A",
+            "coverage_pct": "N/A",
+            "miss_lines": "N/A",
+            "last_line": last or (err or "coverage collection failed")[:200],
+            "collection_error": True,
+            "coverage_python": cov_py,
+        }
+
+    # 用**同一个解释器**读报告：消除 7.15.2 读 7.16.1 数据的版本错位。
+    cov_rc, cov_out, cov_err = run(f"{cov_py} -m coverage report 2>&1 | tail -3")
     cov_pct = "N/A"
     cov_miss = "N/A"
     for line in (cov_out or "").split("\n"):
@@ -75,6 +141,8 @@ def check_tests():
         "coverage_pct": cov_pct,
         "miss_lines": cov_miss,
         "last_line": last,
+        "collection_error": False,
+        "coverage_python": cov_py,
     }
 
 
@@ -128,8 +196,10 @@ def check_code_health():
 
 
 def check_coverage_breakdown():
-    """4. 关键模块覆盖率分解"""
-    rc, out, _ = run("coverage report 2>&1 | grep -E '^ai_collab' | awk '{print $1, $NF}' | sort -k2 -n | head -10")
+    """4. 关键模块覆盖率分解（N278：与 check_tests 同解释器，避免版本错位）"""
+    cov_py = resolve_coverage_python() or "coverage"
+    report_cmd = f"{cov_py} -m coverage report" if cov_py != "coverage" else "coverage report"
+    rc, out, _ = run(f"{report_cmd} 2>&1 | grep -E '^ai_collab' | awk '{{print $1, $NF}}' | sort -k2 -n | head -10")
     low_modules = []
     for line in (out or "").split("\n"):
         parts = line.split()
@@ -201,8 +271,13 @@ def render_markdown(data):
     lines.append(section("测试"))
     t = data["tests"]
     status = "✅" if t["failed"] == 0 else "🔴"
+    if t.get("collection_error"):
+        lines.append("- 🔴 **测试/覆盖率采集失败**：本次未拿到真实数据，下面不是当前状态，不得用于判定。")
     lines.append(f"- {status} **测试结果**: {t['passed']} passed, {t['failed']} failed, {t['skipped']} skipped")
     lines.append(f"- **覆盖率**: {t['coverage_pct']}% (miss {t['miss_lines']} 行)")
+    cov_py = t.get("coverage_python")
+    if cov_py:
+        lines.append(f"- **采集口径**: `{cov_py}`（采集与读取同一解释器；N278）")
     if t["last_line"]:
         lines.append(f"```\n{t['last_line']}\n```")
 
@@ -269,15 +344,18 @@ def render_markdown(data):
     # 总评
     lines.append(section("总评"))
     score = 0
-    score += 30 if data["tests"]["failed"] == 0 else 0
-    try:
-        cov = float(data["tests"]["coverage_pct"])
-        if cov >= 80:
-            score += 25
-        elif cov >= 70:
-            score += 15
-    except Exception:
-        pass
+    # N278：采集失败时 failed 是 "N/A" 字符串，不等于 0，天然不给这 30 分；
+    # 覆盖率也拿不到，不给分。绝不拿陈旧快照冒充当前状态。
+    if not data["tests"].get("collection_error"):
+        score += 30 if data["tests"]["failed"] == 0 else 0
+        try:
+            cov = float(data["tests"]["coverage_pct"])
+            if cov >= 80:
+                score += 25
+            elif cov >= 70:
+                score += 15
+        except Exception:
+            pass
     score += 20 if data["git"]["untracked_count"] == 0 else 0
     score += 15 if not data["git"]["ahead_of_origin"] else 0
     score += 10 if data["health_rules"]["claude_md_has_rules"] else 0

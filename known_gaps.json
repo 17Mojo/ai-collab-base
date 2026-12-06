@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05T04:30:00",
+  "updated_at": "2026-12-06T19:10:00+08:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5483,6 +5483,28 @@
       "verification": "真机：9223 上重载扩展后打开 style-editor.html?from=settings，globalThis.AI_COLLAB_BACKEND_BASE=http://127.0.0.1:18080、无 #backendDownText、渲染 4 张风格卡；SW 侧读到同一 base，manifest 只声明 18080 一条本地权限。后端 /health=200、/api/soul/styles 返回真实风格数据。测试：新增 backend-config.test.mjs 7/7；npm test 1663 pass / 0 fail / 0 skip（1 条印章守卫按设计 SKIP）；make check-gaps 11 passed。全库 grep 再无 127.0.0.1:8000 生产代码残留。",
       "note": "没有停 ComfyUI —— 它是用户另一个项目的服务，队列虽空也不能擅自动。选 18080 是因为它不是任何生态默认端口，避免下次 ComfyUI 换端口又撞上。四页全量走查需重跑（改了 public/src/manifest）。",
       "updated_at": "2026-12-05T04:30:00"
+    },
+    {
+      "id": "N278",
+      "priority": "P1",
+      "status": "closed",
+      "created_at": "2026-12-06",
+      "closed_at": "2026-12-06",
+      "title": "healthcheck 覆盖率 67% 是三重口径错位产出的陈旧快照：采集器缺失静默降级 + coverage 版本错位 + 旧 .coverage 冒充当前值",
+      "reader": "读 HEALTH_CHECK 报告并据「覆盖率 67% / 40分 D」判断项目质量的人；以及下次给 healthcheck 加指标的人（包括我自己）。",
+      "where": [
+        "scripts/project_healthcheck.py:36 check_tests() —— 用 `python -m pytest --cov`，但该 python 无 pytest_cov；rc 非零被 run() 吞掉",
+        "scripts/project_healthcheck.py:62 coverage report —— 走 envs/default 的 coverage 7.15.2，与写数据的 miniforge 7.16.1 不同版本",
+        "scripts/project_healthcheck.py:130 check_coverage_breakdown() —— 第三处裸 coverage report",
+        "tests/unit/test_project_healthcheck.py —— 新增 4 条 N278 对抗测试"
+      ],
+      "detail": "2026-12-06 审计 coverage 质量债时发现三个数字打架：health 报告 67%(miss 5391)、coverage.xml 88.23%(10-24 快照)、实测 89%(miss 1871)。复现 healthcheck 命令得到 `python -m pytest: error: unrecognized arguments: --cov=ai_collab` —— 当前 PATH 的 python 是 workbuddy versions/3.13.12，无 pytest_cov；而 coverage CLI 在 envs/default(7.15.2)，写 .coverage 的却是 miniforge base(7.16.1)。采集链失败后 run() 吞掉非零退出码，解析末行拿不到 passed 就写「0 passed」；随后 coverage report 读 2026-11-09 的陈旧 .coverage 报 67%。同一版本错位还让同一数据文件读出 88%(7.15.2) 与 89%(7.16.1) 两个数（分母差 140 行）。三重错位全是静默降级，不崩溃、不告警。",
+      "impact": "health 报告长期用一个月前的覆盖率冒充当前值（67% vs 真实 89%，差 22 个百分点），并把「采集失败」渲染成「0 passed / failed=0」白送 30 分，覆盖率因旧值只拿 15 分 → 总分被压成 40(D)。据此判断项目质量或决定『要不要补测试』会全错。",
+      "fix": "resolve_coverage_python() 探测同时装了 pytest_cov+coverage 的解释器（找到 miniforge base），采集与三处报告读取统一走 `<py> -m coverage`；rc 非零或解析不到 passed 时返回 collection_error=True + N/A，不回退读旧数据、不给分；渲染层显式标红采集失败并显示采集口径。评分：collection_error 时 failed/coverage 分都不给。",
+      "verification": "用 miniforge base 实测 tests/unit：3237~3240 passed / coverage 89%(miss 1871)；修复后 healthcheck --json 报 passed=3240 coverage=89% collection_error=False coverage_python=/Users/raymondna/miniforge3/bin/python；healthcheck 单测 8/8（含 4 条 N278 对抗：无解释器 fail-loud、rc 非零不回退旧数据、采集读报告同解释器、采集失败不给分）。",
+      "verification_source": "disk-truth: coverage report 实测 + healthcheck --json 实跑 + 单测",
+      "note": "结论适用范围：只证明 healthcheck 采集口径已修正且真实覆盖率约 89%；推不出『高覆盖率=测试有效』——覆盖率是行覆盖，不是分支/断言质量。coverage.xml 仍是 10-24 旧快照，未重生成（非 healthcheck 输入）。JSON 模式先打印进度行导致纯 JSON 解析失败，是脚本原有小瑕疵，未在本条修复。",
+      "reader_note": "受影响读者：所有据 HEALTH_CHECK 评分判断项目状态的人；下一步给 healthcheck 加指标的人须沿用同一解释器探测与 fail-loud 约定。"
     }
   ]
 }
