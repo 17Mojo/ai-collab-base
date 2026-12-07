@@ -202,6 +202,10 @@ class CodexIntegration:
         runtime["operator"] = operator
         runtime["role_plan"] = plan.to_dict()
         runtime["last_plan_at"] = datetime.now().isoformat()
+        # 2026-12-08：CLI 调用链里 plan_roles 排在 write_progress 之前，
+        # 而建目录的 ensure_initialized 在 write_progress 里 ⇒ 全新 workspace
+        # 首次调用会 FileNotFoundError。这里自己保证父目录存在。
+        self.state_dir.mkdir(parents=True, exist_ok=True)
         self.runtime_file.write_text(json.dumps(runtime, ensure_ascii=False, indent=2), encoding="utf-8")
         return plan.to_dict()
 

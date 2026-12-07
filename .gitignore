@@ -82,6 +82,11 @@ tests/playwright/test-results/
 # 常驻浏览器运行态（pid / 日志）：只描述本机当前这一刻，不入库
 chrome-extension/.runtime/
 
+# 仓库根的运行态：pytest 临时 fixture + 后端日志（2026-12-08 实测 1837 文件 / 28M）。
+# healthcheck 每次跑都会往这里倒垃圾；之前只忽略了 chrome-extension/.runtime/，
+# 根目录这份漏网 ⇒ make lint 扫到 fixture 里的 validate_locks.py 报 6 条假红。
+.runtime/
+
 # 真机脚本的持久 profile（Chromium 用户数据目录，约 10MB 起）：
 # 里面是 cookie / cache / Local Storage，只属于本机这一次，绝不能进仓库。
 # 2026-11-27 新建 human-walkthrough.mjs 时实测漏进了 git status。
