@@ -44,6 +44,7 @@ def _clean_child_env():
         env.pop("PYTHONPATH", None)
     return env
 
+
 # ── 覆盖率口径（N278）────────────────────────────────────────────────
 # 2026-12-06 审计发现：报告里的「67%」是 2026-11-09 的陈旧快照，采集链
 # 三重错位且静默降级：
@@ -86,7 +87,15 @@ def resolve_coverage_python():
 def run(cmd, cwd=None, timeout=60):
     """Run shell command, return (returncode, stdout, stderr)"""
     try:
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=cwd or REPO_ROOT, timeout=timeout, env=_clean_child_env())
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            capture_output=True,
+            text=True,
+            cwd=cwd or REPO_ROOT,
+            timeout=timeout,
+            env=_clean_child_env(),
+        )
         return result.returncode, result.stdout.strip(), result.stderr.strip()
     except subprocess.TimeoutExpired:
         return -1, "", "timeout"

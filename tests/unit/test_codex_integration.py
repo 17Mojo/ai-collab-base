@@ -542,7 +542,7 @@ def test_plan_roles_persists_intent_and_plan_to_runtime(tmp_path, monkeypatch):
     assert runtime["models"] == ["claude"]
     assert runtime["operator"] == "tester"
     assert runtime["role_plan"] == plan
-    assert runtime["last_plan_at"]
+    assert runtime["last_plan_at"].startswith("20")  # ISO 时间戳，不是空串占位
 
 
 class _StubOrchestrator:
@@ -704,3 +704,17 @@ def test_doctor_hooks_without_repair_does_not_write(tmp_path, monkeypatch):
     assert result.details["repaired"] is False
     assert any("不是合法 JSON" in i for i in result.details["issues"])
     assert settings_file.read_text(encoding="utf-8") == "{broken"  # 没修就不许写
+
+
+def test_entry_is_our_hook_rejects_malformed_shapes(tmp_path):
+    """断言质量锚：非 dict entry / hooks 非 list 必须判 False，
+    否则畸形配置会被当成自家 hook 改写（变异探针实测此处曾有盲区）。"""
+    integration = CodexIntegration(str(tmp_path))
+    our_cmd = 'python3 "/tmp/ai_collab/hooks/stop_check.py"'
+    valid = {"hooks": [{"type": "command", "command": our_cmd}]}
+
+    assert integration._entry_is_our_hook(valid) is True
+    assert integration._entry_is_our_hook("not-a-dict") is False
+    assert integration._entry_is_our_hook(None) is False
+    assert integration._entry_is_our_hook({"hooks": "not-list"}) is False
+    assert integration._entry_is_our_hook({"hooks": None}) is False
