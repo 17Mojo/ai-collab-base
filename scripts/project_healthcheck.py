@@ -10,12 +10,39 @@ Usage:
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# ── 子进程环境（2026-12-08）────────────────────────────────────────────
+# 宿主可能用 PYTHONPATH 注入 sandbox shim 的 `sitecustomize.py`（Python 启动时
+# 自动加载，跟"沙箱开关"无关）。它把 pathlib.Path.mkdir / shutil.rmtree 代理
+# 到 broker 且丢掉 exist_ok ⇒ pytest 建/清 tmp 目录时 EEXIST / trash-failed，
+# 全量跑会报 3243 errors，体检因此拿到假红（N75 同类的老问题）。
+#
+# 体检的职责是给真值 ⇒ 子进程必须看到干净的 PYTHONPATH。
+# 只剔除含 shim 特征的条目，不碰用户其他 PYTHONPATH 项。
+_SHIM_MARKER = "sandbox-center-runtime-kit/shim"
+
+
+def _clean_child_env():
+    """返回给体检子进程用的环境：去掉宿主注入的 shim PYTHONPATH 条目。"""
+    env = os.environ.copy()
+    raw = env.get("PYTHONPATH", "")
+    if not raw:
+        return env
+    kept = [p for p in raw.split(os.pathsep) if p and _SHIM_MARKER not in p]
+    if len(kept) == len(raw.split(os.pathsep)):
+        return env
+    if kept:
+        env["PYTHONPATH"] = os.pathsep.join(kept)
+    else:
+        env.pop("PYTHONPATH", None)
+    return env
 
 # ── 覆盖率口径（N278）────────────────────────────────────────────────
 # 2026-12-06 审计发现：报告里的「67%」是 2026-11-09 的陈旧快照，采集链
@@ -59,7 +86,7 @@ def resolve_coverage_python():
 def run(cmd, cwd=None, timeout=60):
     """Run shell command, return (returncode, stdout, stderr)"""
     try:
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=cwd or REPO_ROOT, timeout=timeout)
+        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=cwd or REPO_ROOT, timeout=timeout, env=_clean_child_env())
         return result.returncode, result.stdout.strip(), result.stderr.strip()
     except subprocess.TimeoutExpired:
         return -1, "", "timeout"

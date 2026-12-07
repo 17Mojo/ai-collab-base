@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -122,6 +123,28 @@ def test_check_health_rules_count_matches_grep():
 
     assert h["claude_md_rules_count"] == expected
     assert h["claude_md_has_rules"] == (expected >= 3)
+
+
+def test_child_env_strips_sandbox_shim_but_keeps_other_pythonpath(monkeypatch):
+    """体检子进程不能继承宿主的 shim PYTHONPATH —— 它会让 pytest 假红。
+
+    只剔除 shim 条目；用户自己的 PYTHONPATH 必须原样保留。
+    """
+    module = _load_module()
+    monkeypatch.setenv(
+        "PYTHONPATH",
+        f"/my/own/lib{os.pathsep}/Applications/WorkBuddy.app/Contents/Resources/"
+        f"app.asar.unpacked/cli/vendor/sandbox-center-runtime-kit/shim{os.pathsep}/also/mine",
+    )
+
+    env = module._clean_child_env()
+
+    assert module._SHIM_MARKER not in env.get("PYTHONPATH", "")
+    assert "/my/own/lib" in env["PYTHONPATH"]
+    assert "/also/mine" in env["PYTHONPATH"]
+
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    assert "PYTHONPATH" not in module._clean_child_env()
 
 
 def test_json_mode_stdout_is_pure_json(monkeypatch, capsys):
