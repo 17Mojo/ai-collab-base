@@ -41,7 +41,7 @@
 | `env -u PYTHONPATH make check-gaps` | 11 passed |
 | `env -u PYTHONPATH make lint` | ruff check 全过；365 文件已格式化 |
 | 结果文件契约 | `check-result` 通过 |
-| 网盘状态 | 本地已改；网盘覆盖**未上传**，等待用户确认 |
+| 网盘状态 | 用户批准覆盖后已上传并回拉校验：网盘与本地同为 `35f72395…`（16089 B），成对同步完成 |
 
 `make check-gaps` 直跑同样会因会话 `PYTHONPATH` 注入 `sandbox-center-runtime-kit/shim` 报假 E；剥掉注入后为真值。本轮只改文档与台账，未重跑全量 pytest。
 
@@ -62,11 +62,11 @@ python3 -m ai_collab.cli tasks check-result \
 
 - **这不是法律意见**。本归档不判断任何用户协议的合法性，只记录「不执行」这一风险规避决定。
 - 若未来有人把本归档当成合规放行依据，属于误用；README 与 RISK-REGISTER 均已写明禁止引用。
-- 立项书本地与网盘当前分叉：本地已改、网盘仍是 `bc0e4b03…` 版。按项目规则，单边修改只算本地落地，必须经用户确认后覆盖上传才算成对同步。
-- 事项系统 `rBDOgx` / `r8W2lB` 未改；若需对外呈现状态，必须另行同步，不得据本地文档声称事项已关。
+- 立项书本地与网盘曾短暂分叉；用户批准覆盖后已完成上传与回拉校验，两端同为 `35f72395…`（16089 B），分叉已消除。
+- 事项系统 `rBDOgx` / `r8W2lB` 仍未改；若需对外呈现状态，必须另行同步，不得据本地/网盘文档声称事项已关。
 
 ## 6. 回滚
 
 - 本地改动：`docs/PROPOSAL-DOTS-L2-APP-AUTOMATION.md`、`known_gaps.json`、两个新增红队文件、本报告。
 - `git revert <commit>` 可回滚本地：立项书回到 `bc0e4b03…` 内容，N272 回到 open，红队归档目录消失。
-- 网盘尚未改动，无需回滚；若用户批准上传后又需回滚，用改前下载文件 `/tmp/proposal-dots-drive-latest.md` 覆盖恢复。
+- 网盘已覆盖为 `35f72395…` 版；若需回滚，用改前快照恢复（改前 sha `bc0e4b03…`，14970 B；临时下载文件已在上传校验后清理，需重新从历史版本或备份取回）。
