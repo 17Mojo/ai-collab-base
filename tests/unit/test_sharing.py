@@ -10,6 +10,7 @@ Tests for:
 - create_permission_manager
 """
 
+import json
 import shutil
 import tempfile
 from datetime import datetime
@@ -336,3 +337,209 @@ class TestPermissionManager:
 
             assert manager.current_user == "testuser"
             assert isinstance(manager, PermissionManager)
+
+
+class TestPermissionManagerNonOwnerPaths:
+    """Non-owner permission paths — previously uncovered real contract branches."""
+
+    @pytest.fixture
+    def manager(self, tmp_path: Path) -> PermissionManager:
+        manager = PermissionManager(tmp_path)
+        manager.current_user = "owner"
+        return manager
+
+    def _write_teams(self, manager: PermissionManager, teams: dict) -> None:
+        manager.teams_file.write_text(
+            json.dumps(
+                {
+                    name: TeamInfo(
+                        name=name,
+                        display_name=name,
+                        members=set(data["members"]),
+                        packs=set(data.get("packs", [])),
+                    ).to_dict()
+                    for name, data in teams.items()
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+    def test_permission_round_trip_preserves_expiry(self):
+        granted = datetime(2026, 12, 8, 10, 0, 0)
+        expires = datetime(2027, 1, 1, 0, 0, 0)
+        permission = Permission(
+            user="alice",
+            level=PermissionLevel.WRITE,
+            granted_at=granted,
+            granted_by="owner",
+            expires_at=expires,
+        )
+
+        restored = Permission.from_dict(permission.to_dict())
+
+        assert restored == permission
+        assert restored.expires_at == expires
+
+    def test_get_user_permissions_owner_has_all(self, manager: PermissionManager):
+        result = manager.get_user_permissions("pack")
+
+        assert result["is_owner"] is True
+        assert result["has_read"] is True
+        assert result["has_write"] is True
+        assert result["has_admin"] is True
+        assert result["permission_level"] == "admin"
+
+    def test_get_user_permissions_public_pack_is_read_only(self, manager: PermissionManager):
+        manager.set_pack_public("pack", True)
+
+        result = manager.get_user_permissions("pack", user="stranger")
+
+        assert result["is_owner"] is False
+        assert result["has_read"] is True
+        assert result["has_write"] is False
+        assert result["has_admin"] is False
+        assert result["permission_level"] == "read"
+        assert manager.check_permission("pack", "stranger", PermissionLevel.READ) is True
+        assert manager.check_permission("pack", "stranger", PermissionLevel.WRITE) is False
+
+    def test_get_user_permissions_explicit_write_level(self, manager: PermissionManager):
+        manager.grant_permission("pack", "bob", PermissionLevel.WRITE)
+
+        result = manager.get_user_permissions("pack", user="bob")
+
+        assert result["has_read"] is True
+        assert result["has_write"] is True
+        assert result["has_admin"] is False
+        assert result["permission_level"] == "write"
+
+    def test_get_user_permissions_and_check_permission_via_team(self, manager: PermissionManager):
+        self._write_teams(manager, {"core": {"members": ["alice"], "packs": ["pack"]}})
+        manager.share_with_team("pack", "core", PermissionLevel.WRITE)
+
+        result = manager.get_user_permissions("pack", user="alice")
+
+        assert result["has_read"] is True
+        assert result["has_write"] is True
+        assert result["has_admin"] is False
+        assert result["permission_level"] == "write"
+        assert result["team"] == "core"
+        assert manager.check_permission("pack", "alice", PermissionLevel.WRITE) is True
+        assert manager.check_permission("pack", "alice", PermissionLevel.ADMIN) is False
+
+    def test_get_user_permissions_without_grant_returns_all_false(self, manager: PermissionManager):
+        result = manager.get_user_permissions("pack", user="outsider")
+
+        assert result["is_owner"] is False
+        assert result["has_read"] is False
+        assert result["has_write"] is False
+        assert result["has_admin"] is False
+        assert result["permission_level"] is None
+        assert "team" not in result
+
+    def test_share_with_team_rejects_unknown_team(self, manager: PermissionManager):
+        with pytest.raises(ValueError, match="Team ghost does not exist"):
+            manager.share_with_team("pack", "ghost", PermissionLevel.READ)
+
+    def test_share_with_team_rejects_non_admin(self, manager: PermissionManager):
+        self._write_teams(manager, {"core": {"members": ["alice"]}})
+        manager._save_share_info(
+            PackShareInfo(pack_name="pack", owner="owner", permissions={}, teams={}, is_public=False)
+        )
+        manager.current_user = "bob"
+
+        with pytest.raises(PermissionError, match="does not have admin permission"):
+            manager.share_with_team("pack", "core", PermissionLevel.READ)
+
+    def test_revoke_permission_rejects_non_admin(self, manager: PermissionManager):
+        manager.grant_permission("pack", "alice", PermissionLevel.WRITE)
+        manager.current_user = "bob"
+
+        with pytest.raises(PermissionError, match="does not have admin permission"):
+            manager.revoke_permission("pack", "alice")
+
+    def test_non_admin_user_permission_does_not_grant_admin(self, manager: PermissionManager):
+        manager.grant_permission("pack", "bob", PermissionLevel.READ)
+
+        manager.current_user = "bob"
+        with pytest.raises(PermissionError, match="does not have admin permission"):
+            manager.grant_permission("pack", "carol", PermissionLevel.READ)
+
+    def test_team_admin_check_skips_non_admin_team_before_admin_team(self, manager: PermissionManager):
+        self._write_teams(
+            manager,
+            {
+                "readonly": {"members": ["alice"]},
+                "core": {"members": ["alice"]},
+            },
+        )
+        manager.share_with_team("pack", "readonly", PermissionLevel.READ)
+        manager.share_with_team("pack", "core", PermissionLevel.ADMIN)
+        manager.current_user = "alice"
+
+        manager.grant_permission("pack", "carol", PermissionLevel.READ)
+
+        assert manager._load_share_info("pack").permissions["carol"].level == PermissionLevel.READ
+
+    def test_unshare_with_team_is_idempotent(self, manager: PermissionManager):
+        self._write_teams(manager, {"core": {"members": ["alice"]}})
+        manager.share_with_team("pack", "core", PermissionLevel.ADMIN)
+
+        assert manager.unshare_with_team("pack", "core") is True
+        assert manager.unshare_with_team("pack", "core") is False
+        assert manager._load_share_info("pack").teams == {}
+
+    def test_unshare_with_team_rejects_non_admin_for_existing_share(self, manager: PermissionManager):
+        self._write_teams(manager, {"core": {"members": ["alice"]}})
+        manager.share_with_team("pack", "core", PermissionLevel.READ)
+        manager.current_user = "bob"
+
+        with pytest.raises(PermissionError, match="does not have admin permission"):
+            manager.unshare_with_team("pack", "core")
+
+    def test_team_admin_member_can_grant_permission(self, manager: PermissionManager):
+        self._write_teams(manager, {"core": {"members": ["alice"]}})
+        manager.share_with_team("pack", "core", PermissionLevel.ADMIN)
+        manager.current_user = "alice"
+
+        manager.grant_permission("pack", "carol", PermissionLevel.READ)
+
+        assert manager._load_share_info("pack").permissions["carol"].level == PermissionLevel.READ
+
+    def test_stale_team_reference_is_skipped_without_blocking_valid_team(self, manager: PermissionManager):
+        self._write_teams(manager, {"core": {"members": ["alice"]}, "other": {"members": ["bob"]}})
+        manager._save_share_info(
+            PackShareInfo(
+                pack_name="pack",
+                owner="owner",
+                permissions={},
+                teams={
+                    "ghost": PermissionLevel.READ,
+                    "other": PermissionLevel.READ,
+                    "core": PermissionLevel.ADMIN,
+                },
+                is_public=False,
+            )
+        )
+        manager.current_user = "alice"
+
+        result = manager.get_user_permissions("pack")
+
+        assert result["permission_level"] == "admin"
+        assert result["team"] == "core"
+        assert manager.check_permission("pack", "alice", PermissionLevel.ADMIN) is True
+        manager.grant_permission("pack", "carol", PermissionLevel.READ)
+        assert manager._load_share_info("pack").permissions["carol"].level == PermissionLevel.READ
+
+    def test_list_accessible_packs_filters_by_permission(self, manager: PermissionManager):
+        manager.set_pack_public("public-pack", True)
+        manager._save_share_info(
+            PackShareInfo(pack_name="private-pack", owner="owner", permissions={}, teams={}, is_public=False)
+        )
+
+        assert manager.list_accessible_packs("alice") == ["public-pack"]
+
+        manager.grant_permission("private-pack", "alice", PermissionLevel.READ)
+
+        assert sorted(manager.list_accessible_packs("alice")) == ["private-pack", "public-pack"]
