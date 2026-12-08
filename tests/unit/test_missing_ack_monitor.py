@@ -233,3 +233,63 @@ def test_missing_ack_monitor_restores_result_from_mirror_workspace(tmp_path: Pat
     assert report["bridged_count"] == 0
     assert report["stale_explicit_ack_count"] == 1
     assert report["stale_explicit_ack_tasks"][0]["task_id"] == "TASK-ACK-004"
+
+
+def test_auto_bridge_path_is_an_extension_point_for_non_explicit_assignees(tmp_path: Path, monkeypatch):
+    """PROTOCOL §12.1：新增执行主体要改 SUPPORTED_ASSIGNEES。
+
+    当前全部正式 assignee 都要求显式 ACK，所以自动补桥路径在默认配置下不触发；
+    但它不是死代码，而是给「未来新增且不要求显式 ACK」的执行主体留的扩展点。
+    本测试用模拟的新 assignee 锁住该契约，避免误删。
+    """
+    workspace = tmp_path / "ws"
+    workspace.mkdir()
+    mirror_root = tmp_path / "mirror-root"
+    mirror_workspace = mirror_root / "future-workspace"
+    mirror_workspace.mkdir(parents=True)
+    result_rel = "collaboration/results/RESULT_TASK-FUTURE.md"
+
+    monkeypatch.setattr(missing_ack_monitor, "MIRROR_SEARCH_ROOTS", (mirror_root,))
+    monkeypatch.setattr(missing_ack_monitor, "SUPPORTED_ASSIGNEES", {"future_agent"})
+    monkeypatch.setattr(missing_ack_monitor, "requires_explicit_ack", lambda assignee: False)
+
+    state = _base_state(workspace)
+    state["tasks"]["TASK-FUTURE"] = {
+        "task_id": "TASK-FUTURE",
+        "assignee": "future_agent",
+        "status": "completed",
+        "completed_at": "2026-12-08T10:00:00",
+        "updated_at": "2026-12-08T10:05:00",
+        "result_file": result_rel,
+    }
+    _write_json(workspace / "logs" / "collaboration_state.json", state)
+    _write_json(
+        workspace / "logs" / "agent_receipt_state.json",
+        {"version": "1.0.0", "items": {}},
+    )
+    _write_result(mirror_workspace, result_rel)
+
+    report = run_missing_ack_monitor(workspace=workspace, dry_run=True)
+
+    assert report["candidate_count"] == 1
+    assert report["bridged_count"] == 1
+    assert report["state_updated"] is False
+    assert report["error_count"] == 0
+    assert (workspace / result_rel).exists()
+
+    candidate = report["candidate_tasks"][0]
+    assert candidate["task_id"] == "TASK-FUTURE"
+    assert candidate["assignee"] == "future_agent"
+    assert candidate["bridge_source"] == "missing_ack_monitor:completed_state_fallback"
+    assert candidate["result_synced_from"] == str(mirror_workspace / result_rel)
+
+    bridged = report["bridged_tasks"][0]
+    assert bridged["task_id"] == "TASK-FUTURE"
+    assert "ACK|task=TASK-FUTURE" in bridged["ack_line"]
+    assert result_rel in bridged["ack_line"]
+
+    summary_text = (workspace / "collaboration" / "monitoring" / "MISSING_ACK_SUMMARY_latest.md").read_text(
+        encoding="utf-8"
+    )
+    assert "TASK-FUTURE" in summary_text
+    assert "## 可直接复制的 ACK 行" in summary_text

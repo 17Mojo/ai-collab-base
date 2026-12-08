@@ -177,12 +177,6 @@ class PermissionManager:
 
         return {name: TeamInfo.from_dict(data) for name, data in teams_data.items()}
 
-    def _save_teams(self, teams: dict[str, TeamInfo]) -> None:
-        """保存团队信息"""
-        with open(self.teams_file, "w", encoding="utf-8") as f:
-            teams_data = {name: team.to_dict() for name, team in teams.items()}
-            json.dump(teams_data, f, ensure_ascii=False, indent=2)
-
     def grant_permission(
         self, pack_name: str, user: str, level: PermissionLevel, granted_by: str | None = None
     ) -> None:
