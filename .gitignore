@@ -198,3 +198,18 @@ chrome-extension/logs/
 local-backend/logs/
 tests/logs/
 tests/playwright/logs/
+
+# 外部用户交付包构建生成物（2026-12-16 补）：W-D2-delivery 目录是 chrome-extension/
+# 的构建副本（含 sourcemap），zip 与 manifest 由同一构建流程生成，每次重建内容都变，
+# 不是源文件，不入库。只挡 W-D2-delivery-* 这一命名族，不碰外发 README/TEMPLATE。
+collaboration/results/external-user/W-D2-delivery-*/
+collaboration/results/external-user/W-D2-delivery-*.zip
+collaboration/results/external-user/W-D2-delivery-*.manifest.json
+
+# human-walkthrough 旧证据副本（2026-12-16 补）：runs/ 是每次运行的中间快照，
+# 除此前已入库的 7 个 2026-11-27T13-* 外不再新增入库；11-27 遗留的 1 张失败截图同理。
+# 只挡 runs/ 下的新文件与这张指定截图，不挡 human-walkthrough-*/ 下的常规证据入库；
+# 例外规则让已跟踪的 7 个文件不被本规则命中。
+collaboration/results/real-machine-runs/evidence/human-walkthrough-*/runs/*
+!collaboration/results/real-machine-runs/evidence/human-walkthrough-*/runs/walkthrough-2026-11-27T13-*.json
+collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/11b-style-editor-save-fail.png
