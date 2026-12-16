@@ -151,9 +151,9 @@ Chrome Extension ←→ VSCode ←→ FastAPI (local)
 
 | Component | Role | Location |
 |-----------|------|----------|
-| Chrome Extension | Injects scripts, executes Packs, monitors DOM | Future implementation |
-| VSCode Extension | Pack editor, Native Messaging bridge | Future implementation |
-| Local Backend | Pack registry (`packs.db`), API endpoints, OpenSpec engine | `local-backend/` (planned) |
+| Chrome Extension | Injects scripts, executes Packs, monitors DOM | 🔧 Implemented (`chrome-extension/`) |
+| VSCode Extension | Pack editor, Native Messaging bridge | Future implementation (only `products/vscode-extension/native_host.py` present) |
+| Local Backend | Pack registry (`packs.db`), API endpoints, OpenSpec engine | 🔧 Implemented (`local-backend/`) |
 
 ---
 
@@ -217,7 +217,7 @@ cat handoff_status.json
 ### Project State
 
 - **Architecture**: Complete ([`ARCHITECTURE.md`](ARCHITECTURE.md))
-- **Schema v2.0**: Partially defined ([`ai_collab/pack/schema_v2.py`](ai_collab/pack/schema_v2.py))
+- **Schema v2.0**: 🔧 Completed ([`ai_collab/pack/schema_v2.py`](ai_collab/pack/schema_v2.py))
 - **Notification System**: Complete ([`ai_collab/notification.py`](ai_collab/notification.py))
 - **Backend alternatives researched**: See [`docs/backend-alternatives.md`](docs/backend-alternatives.md)
 
@@ -281,10 +281,10 @@ Activate Copilot for:
 Based on [`ARCHITECTURE.md`](ARCHITECTURE.md) Phase 1-5:
 
 1. ✅ Architecture design
-2. ⏳ Pack v2.0 complete Schema
-3. ⏳ Chrome Extension Manifest V3
-4. ⏳ Content Script + DOM Observer
-5. ⏳ Local Backend (FastAPI + SQLite)
+2. 🔧 ✅ Pack v2.0 complete Schema
+3. 🔧 ✅ Chrome Extension Manifest V3
+4. 🔧 ✅ Content Script + DOM Observer
+5. 🔧 ✅ Local Backend (FastAPI + SQLite)
 
 ## Backwards Compatibility Notes
 

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-01T22:29:10.567Z",
+ "at": "2026-12-05T12:34:23.465Z",
  "probe": "n231-n232-login-check",
  "note": "真人登录态取证；不发送、不关闭真人标签页。发送/回复闭环仍需另取证据。",
  "registry": [
@@ -42,6 +42,11 @@
    "id": "deepseek",
    "loginCompletedAt": null,
    "cacheState": "unknown"
+  },
+  {
+   "id": "gemini",
+   "loginCompletedAt": "2026-12-04T08:10:24.222Z",
+   "cacheState": "valid"
   }
  ],
  "allLoggedIn": false,
@@ -50,7 +55,7 @@
    "id": "duck",
    "url": "https://duck.ai/",
    "reusedTab": false,
-   "at": "2026-12-01T22:29:06.433Z",
+   "at": "2026-12-05T12:34:18.669Z",
    "prodVerdict": {
     "loggedIn": true,
     "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
@@ -70,7 +75,7 @@
    },
    "extensionVerdict": {
     "probed": true,
-    "tabId": 1785718134,
+    "tabId": 1785719527,
     "response": {
      "success": true,
      "result": {
@@ -86,10 +91,11 @@
    "id": "gemini",
    "url": "https://gemini.google.com/app",
    "reusedTab": false,
-   "at": "2026-12-01T22:29:10.558Z",
+   "at": "2026-12-05T12:34:23.457Z",
    "prodVerdict": {
-    "loggedIn": false,
-    "why": "页面上仍有登录入口「登录」(a.action-link)，游客态"
+    "loggedIn": true,
+    "why": "输入框可见 + 无登录提示 + 非认证路径 + 无登录弹窗（⚠️ 未取到任何账号信号，只能说「看起来有人登录了」）",
+    "accountUnverified": true
    },
    "raw": {
     "url": "https://gemini.google.com/app",
@@ -101,27 +107,11 @@
      "cls": "",
      "text": ""
     },
-    "pageCta": [
-     {
-      "text": "登录",
-      "tag": "a",
-      "cls": "action-link"
-     },
-     {
-      "text": "登录",
-      "tag": "button",
-      "cls": "mdc-button mat-mdc-button-base mat-badge mdc-button--unelevated mat-mdc-unelevat"
-     },
-     {
-      "text": "登录",
-      "tag": "button",
-      "cls": "mdc-button mat-mdc-button-base mat-badge mdc-button--unelevated mat-mdc-unelevat"
-     }
-    ]
+    "pageCta": []
    },
    "extensionVerdict": {
     "probed": true,
-    "tabId": 1785718135,
+    "tabId": 1785719528,
     "response": {
      "success": true,
      "result": {
@@ -136,37 +126,7 @@
      "tag": "BODY",
      "cls": "ssr-nav-open enable-lm-loading-animation lr26 enable-lm-fast-follows chat-app-si",
      "id": "",
-     "text": "发起新对话\n图片\n登录即可保存活动记录\n设置\n登录\n下载应用\n嗨，我是 Gemini。需要我为你做些什么？\n\n\n\n\n关于"
-    },
-    {
-     "tag": "SIDE-NAVIGATION-CONTENT",
-     "cls": "ia-redesign lr26 sidenav-mavatar-migration-enabled enable-mweb-nav-improvements ",
-     "id": "",
-     "text": "发起新对话\n图片\n登录即可保存活动记录\n设置\n登录\n下载应用"
-    },
-    {
-     "tag": "DIV",
-     "cls": "mavatar-footer-row full-width-buttons",
-     "id": "",
-     "text": "登录\n下载应用"
-    },
-    {
-     "tag": "DIV",
-     "cls": "mavatar-signed-out-buttons full-width ng-star-inserted",
-     "id": "",
-     "text": "登录\n下载应用"
-    },
-    {
-     "tag": "GEM-BUTTON",
-     "cls": "gds-body-m mavatar-sign-in-button gem-button gem-button-badge-size-small gem-but",
-     "id": "",
-     "text": "登录"
-    },
-    {
-     "tag": "GEM-BUTTON",
-     "cls": "gds-body-m mavatar-get-app-button gem-button gem-button-badge-size-small gem-but",
-     "id": "",
-     "text": "下载应用"
+     "text": "\n"
     }
    ]
   }
