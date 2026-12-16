@@ -10,7 +10,7 @@
     nlm studio status <nb> --artifact-id <id> --json  → [{"status":"completed"}]
     nlm download audio <nb> --id <id> -o <path>      → 真文件落盘
 
-真机证据（2026-11-26，账号 redacted@example.com）：brief/short 音频从 queued 到
+真机证据（2026-11-26，用你自己的 Google 账号邮箱登录）：brief/short 音频从 queued 到
 completed 约 3 分钟，下载得 736KB 真 m4a；另一条历史产物 18MB m4a 亦是真文件。
 
 三条必须守住的不变量
