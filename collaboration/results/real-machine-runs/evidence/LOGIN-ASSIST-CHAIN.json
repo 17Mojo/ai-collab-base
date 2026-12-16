@@ -1,21 +1,21 @@
 {
- "at": "2026-11-30T10:23:23.330Z",
+ "at": "2026-12-10T11:38:27.512Z",
  "probe": "login-assist-probe",
  "extension": "npganfoebdcmdjkagnignnkcncaepjfc",
  "outboundAttempts": [],
- "allPassed": true,
+ "allPassed": false,
  "steps": [
   {
    "id": "①",
    "step": "__ppLoginState 是函数，调用后两站均为 closed",
-   "ok": true,
-   "detail": "typeof=function · states=duck:closed,gemini:closed"
+   "ok": false,
+   "detail": "typeof=function · states=gemini:closed,duck:closed,kimi:closed,qianwen:closed,chatglm:closed,longcat:closed,yuanbao:closed,yiyan:closed,deepseek:closed"
   },
   {
    "id": "②",
    "step": "面板默认收起，两行徽标=未打开、按钮=打开",
-   "ok": true,
-   "detail": "hidden=true · duck:未打开/打开 gemini:未打开/打开"
+   "ok": false,
+   "detail": "hidden=true · gemini:缓存未知/打开 duck:缓存未知/打开 kimi:缓存未知/打开 qianwen:缓存未知/打开 chatglm:缓存未知/打开 longcat:缓存未知/打开 yuanbao:缓存未知/打开 yiyan:缓存未知/打开 deepseek:缓存未知/打开"
   },
   {
    "id": "③",
@@ -27,25 +27,25 @@
    "id": "④",
    "step": "点「打开」后状态文案=已打开，且 duck.ai 标签页真实存在",
    "ok": true,
-   "detail": "status=「已打开Duck.ai，登录后回到这里会重新检测」 · duck 标签页=[1511675125]"
+   "detail": "status=「已打开Duck.ai，登录后点这一行的「完成」」 · duck 标签页=[1627017763]"
   },
   {
    "id": "⑤",
    "step": "自动重探后 duck 从「未打开」走到「状态未知」（探测不了≠未登录）",
-   "ok": true,
-   "detail": "徽标=unknown/状态未知 · 按钮=去登录 · 快照=unknown"
+   "ok": false,
+   "detail": "徽标=unknown/缓存未知 · 按钮=打开 · 快照=closed"
   },
   {
    "id": "⑥",
    "step": "再点「去登录」复用同一标签页（不叠开）",
-   "ok": true,
-   "detail": "status=「已切到Duck.ai页面，登录后回到这里会重新检测」 · duck 标签页数=1"
+   "ok": false,
+   "detail": "status=「已打开Duck.ai，登录后点这一行的「完成」」 · duck 标签页数=1"
   },
   {
    "id": "⑦",
-   "step": "快照内容随点击变化（证明走查读的是调用结果而不是函数本身）",
-   "ok": true,
-   "detail": "before ≠ after"
+   "step": "快照内容随点击变化（证明读的是调用结果，不是函数本身）",
+   "ok": false,
+   "detail": "两次快照完全相同 ⇒ 又变成零信息量字段了"
   }
  ]
 }

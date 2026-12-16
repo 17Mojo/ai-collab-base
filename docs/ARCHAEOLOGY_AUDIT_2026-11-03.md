@@ -1,5 +1,9 @@
 # AI Collab Base — 代码考古（2026-11-03 对账版）
 
+> 📦 **状态：历史考古快照**（2026-12-10 核）。本文基准是 2026-11-03 的 HEAD，
+> 此后项目已演进。**当前现状以 [`SOURCE-OF-TRUTH.md`](SOURCE-OF-TRUTH.md) 为准。**
+> 引用本文的数字前请先确认它是否已被后续事实取代。
+
 > 对账对象：`docs/ARCHAEOLOGY_CODE_INVENTORY.md`（992 行，初版 2026-05-18/19）
 > 对账基准：磁盘真值 + `git log`，HEAD = `932f7cf`（`fix/global-state-reclaim`）
 > 方法：旧文档每条断言回源验证，不采信任何自述。修正处标 🔧。

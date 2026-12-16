@@ -75,13 +75,13 @@
 
 ### 3.2 选平台与界面语言
 
-优先 **千问**（我们对它的页面结构查得最细）＋ **中文界面**。
-想一次多拿一份证据就加 **Gemini 英文界面**——
-但**一次只跑一个平台**，两个平台连着跑会把「哪个平台的问题」搅在一起。
+🔧 **2026-12-10 用户裁定：本轮用 duck.ai**（`--platform=duck`），一次只跑一个平台。
+原文「优先千问」作废：千问自 2026-11-18 因反自动化移出活跃白名单；duck 也不在活跃白名单，
+按 [`RESULT-DUCK-UNFREEZE-WD2-2026-12-10.md`](../collaboration/results/RESULT-DUCK-UNFREEZE-WD2-2026-12-10.md)
+逐命令 `ALLOW_FROZEN=1` 放行，**不改白名单常量**。
 
-> 界面语言不是我们能指定的：真实站点按 IP 地区决定。
-> 观测器会记下**实际观察到的**界面语言（`verdict.observedLanguage`），
-> 所以「这一轮跑的到底是什么语言」有据可查，不靠参数推断。
+> 界面语言按站点实际显示。观测器记下**实际观察到的**界面语言
+> （`verdict.observedLanguage`），不靠参数推断。
 
 ### 3.3 构建扩展（我们做，不让试用者做）
 
@@ -95,12 +95,24 @@ npm run build          # 必须看到 === Build Complete ===
 
 ### 3.4 环境自检（**在邀请试用者之前**先自己跑一遍）
 
+先由**用户本人**登录 duck.ai（脚本只开窗、不判定、不代登录）：
+
 ```bash
 cd chrome-extension
-node tests/real-machine/dom-contract-probe.mjs \
-  --platform=qianwen \
-  --profile-dir=/tmp/rm-profile \
-  --out=../collaboration/results/real-machine-runs/evidence/L1-precheck-qianwen-<日期>.json
+ALLOW_FROZEN=1 \
+PROFILE="/Users/raymondna/Library/Application Support/rm-wd2-external-profile" \
+URL=https://duck.ai/ WAIT_MIN=20 \
+node tests/real-machine/login-window.mjs
+```
+
+然后跑只读 L1 预检：
+
+```bash
+cd chrome-extension
+ALLOW_FROZEN=1 node tests/real-machine/dom-contract-probe.mjs \
+  --platform=duck \
+  --profile-dir="/Users/raymondna/Library/Application Support/rm-wd2-external-profile" \
+  --out=../collaboration/results/real-machine-runs/evidence/L1-precheck-duck-<日期>.json
 ```
 
 > `--profile-dir` 指向**已登录**的持久 profile——没登录态的话探针只会撞登录墙，
@@ -126,10 +138,13 @@ node tests/real-machine/dom-contract-probe.mjs \
 
 ```
 交付包/
-├── 说明书.pdf（或 .md）        ← docs/EXTERNAL_USER_ONBOARDING.md
-├── 扩展/                        ← chrome-extension/dist/ 整个文件夹
-└── 冒烟自检 Pack.json            ← packs/examples/external-user-smoke.json
+├── README.md                    ← docs/EXTERNAL_USER_ONBOARDING.md
+├── extension/                   ← chrome-extension/dist/ 整个文件夹
+└── smoke-pack.json              ← packs/examples/external-user-smoke.json
 ```
+
+> 🔧 2026-12-08 修正：交付包内**文件名一律 ASCII**。中文目录名在 zip 里需要
+> UTF-8 flag，部分解压器不认，会把 `扩展/` 解成乱码。中文说明放在 `README.md` 正文里。
 
 **不要给的**：
 
@@ -171,11 +186,11 @@ node tests/real-machine/dom-contract-probe.mjs \
 
 ```bash
 cd chrome-extension
-node tests/real-machine/l2-send-observer.mjs --i-will-send \
-  --platform=qianwen \
-  --profile-dir=/tmp/rm-profile \
+ALLOW_FROZEN=1 node tests/real-machine/l2-send-observer.mjs --i-will-send \
+  --platform=duck \
+  --profile-dir="/Users/raymondna/Library/Application Support/rm-wd2-external-profile" \
   --wait-for-login \
-  --out=../collaboration/results/real-machine-runs/evidence/L2-wd2-qianwen-<日期>.json
+  --out=../collaboration/results/real-machine-runs/evidence/L2-wd2-duck-<日期>.json
 ```
 
 - `--i-will-send` 是硬闸门：没有它脚本拒绝启动。
@@ -258,22 +273,27 @@ node tests/real-machine/l2-send-observer.mjs --i-will-send \
 
    > **`record` 要求那份 run 已经存在**（它只往已有记录里加条目，
    > 没有就报错「记录不存在（先跑 init）」）。
-   > 用**已经跑过 L1 的那份**——`RMR-2026-10-26-01` 里已经有 qianwen 的
-   > L1 `pass` 和 L2 `not-run` 两条，重登记会**就地替换**那条 `not-run`：
+   > 🔧 **2026-12-08 修正**：用 `RMR-2026-12-05-01`。这份 run 已经是
+   > 10 平台 L1 `pass` + 10 平台 L2 `not-run`，`errors 0`；duck 的
+   > L1 `pass` 与 L2 `not-run` 都在，重登记会**就地替换**那条 `not-run`。
+   > 原文写 `RMR-2026-10-26-01` 已作废：那份旧 run 含已冻结平台与
+   > `L1 unverified`，不适合承接本轮 L2。
+   > 🔧 **2026-12-10 修正**：平台从 qianwen 改为 duck；`locale` 按该 run 的
+   > `default(en-US)`，不是 `zh-CN`。
 
    ```bash
    python3 scripts/real_machine_regression.py record \
-     --run-id RMR-2026-10-26-01 --layer L2 --platform qianwen --locale zh-CN \
+     --run-id RMR-2026-12-05-01 --layer L2 --platform duck --locale 'default(en-US)' \
      --status pass \
      --evidence "真人外部用户跑通整条链路" \
-     --evidence-file collaboration/results/real-machine-runs/evidence/L2-wd2-qianwen-<日期>.json
+     --evidence-file collaboration/results/real-machine-runs/evidence/L2-wd2-duck-<日期>.json
    ```
 
    > **为什么必须是这份已有 run**：`verify` 有两条硬规则——
    > 「平台 X 缺 L1 记录」与「L2 记为 pass，但 L1 没有 pass 的记录」。
    > 另起一份新 run 只登记 L2，`verify` 会直接报错。
    >
-   > **跑完立刻对账**：`python3 scripts/real_machine_regression.py verify --run-id RMR-2026-10-26-01`
+   > **跑完立刻对账**：`python3 scripts/real_machine_regression.py verify --run-id RMR-2026-12-05-01`
    > （退出码 0 = 一致且跑完；2 = 一致但仍有平台没跑完——**这一场只覆盖一个平台，
    > 拿到 2 是正常的**，别把它当成失败）。
 

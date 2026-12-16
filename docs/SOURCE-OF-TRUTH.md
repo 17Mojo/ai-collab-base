@@ -1,0 +1,119 @@
+# 产品现状事实源（SOURCE OF TRUTH）
+
+> **这份文件回答「项目现在到哪、还缺什么」。** 只有这 6 节是事实源。
+> 其它文档（README / CLAUDE.md / runbook / 回执）里的**状态字段**一律引用本文件，
+> 不许各写一份。发现不一致时：**以本文件为准**，改对方，并在 §7 留一行。
+>
+> **为什么需要它**：2026-12-10 考古发现文档漂移是系统性的——`README.md` 还写
+> Chrome Extension「待开始」（早已实现）、`docs/FACTS.generated.md` 只是 git 状态快照
+> 不是产品事实、登录辅助探针停在 `bdbf54a` 没跟上 UI 的 `4790753`。
+> 根因是没有产品现状的单一事实源，靠人记忆对齐 ⇒ 必然漂移。
+>
+> **手工维护**，不是自动生成。改之前先读 §7 的变更记录。
+
+**最后核对**: 2026-12-10（磁盘真值：HEAD 工作树，非 archive）
+
+---
+
+## 1. 产品是什么
+
+**一个产品**：Chrome 扩展 **Prompt Pack** ——「把一段话存成按钮，点一下就发出去」，
+并在 AI 网站上取回回复。当前只承诺**冒烟自检**级链路：一次跑通即成功。
+
+**一套工厂**（不对外）：`ai_collab/` Python 编排 + CLI + 治理/门禁/证据链。
+工厂是给产品服务的，**不是产品**。
+
+| 资产 | 规模 | 可跑？ |
+|---|---|---|
+| `packs/examples/external-user-smoke.json` | 1 step / 1 prompt_template | ✅ |
+| `packs/examples/xiaohongshu_knowledge_creator.json` | 8 steps / 7 prompt_template | ✅ |
+| `packs/templates/*.json`（15 个） | `prompt_template=0` | ❌ **有意的结构参考语料**，不是缺陷（`packs/templates/README.md` + `test_templates_has_structural_corpus` 守着） |
+
+**非产品**：`chrome-extension/` 里的 125 个真机脚本、`tests/` 的 3560 个用例、
+`ai_collab/` 的治理层 —— 都是验证与治理基建。规模 190k 行 vs 产品 Pack 资产 1.1k 行。
+
+---
+
+## 2. 路线状态
+
+| 路线 | 内容 | 状态 |
+|---|---|---|
+| **A** | Prompt Pack 面向创作者 | **未拍板** |
+| **B** | Agent 协作控制面产品化 | **未拍板** |
+
+**决策门禁**（`memory/project_route_decision.md`）：缺「真机 3 平台回归 + **第一个真人外部用户**」。
+**不得用工程健康度替代路线证据**（台账清零、gate 全绿都不是路线证据）。
+
+---
+
+## 3. 三层验证进度（⚠️ 三种「L2」口径必须分开）
+
+历史回执里三个不同的东西都叫过「L2」，混用会误判「一直在退步」。本节固定口径：
+
+| 口径 | 定义 | 现状 | 证据 |
+|---|---|---|---|
+| **L2-a 扩展自动化执行** | 扩展自己注入→发→取，8 步 `exec.success` | **5 站同日同构建 PASS** | `RMR-2026-11-11-03.json`（qianwen/yuanbao/chatglm/yiyan/kimi，8 步全 success） |
+| **L2-b 真人发送 + 观测器** | 真人点发送，`l2-send-observer` 并行跑 `waitForResponse` | **从未跑过** | `RMR-2026-12-05-01` 中 10 站全 `L2 not-run` 是诚实登记 |
+| **L2-c 真人外部走查（W-D2）** | 非团队成员照说明书从头走 | **0 份记录** | `collaboration/results/external-user/` 只有 README + TEMPLATE + 交付包 |
+
+**L1（只读 DOM 契约）**：`RMR-2026-12-05-01` = 10 站 `L1 pass`，`errors 0`。
+**历史 RMR**：`RMR-2026-10-26-01` 等含已冻结平台与 `L1 unverified`，**不作为本轮登记目标**。
+
+⇒ **当前真正的缺口是 L2-b 和 L2-c**，不是 L2-a。L2-a 的 pass 是真的，别当没做过。
+
+---
+
+## 4. 平台白名单
+
+**唯一事实源**：`chrome-extension/tests/real-machine/platform-freeze.mjs` 的 `ACTIVE_PLATFORM_IDS`。
+
+```
+活跃白名单 = [yuanbao, chatglm, yiyan, deepseek]
+```
+
+| 平台 | 状态 | 备注 |
+|---|---|---|
+| yuanbao / chatglm / yiyan / deepseek | **活跃** | 2026-11-22 用户裁定收窄至此 4 站 |
+| **duck** | 🔓 一次性放行 | W-D2 本轮用；`RESULT-DUCK-UNFREEZE-WD2-2026-12-10.md`，逐命令 `ALLOW_FROZEN=1`，**不改常量** |
+| qianwen | 冻结 | 2026-11-18 因反自动化换出；runbook 原写「优先千问」已作废 |
+| stepfun / kimi / longcat | 冻结 | 2026-11-22 暂冻；解冻须逐站显式授权 |
+| chatgpt / claude / gemini | 不在活跃清单 | gemini 曾占位，2026-11-28 由 duck 替换 |
+
+---
+
+## 5. 开放阻塞（只列真 open）
+
+| 编号 | 内容 | 卡在哪 |
+|---|---|---|
+| **W-D2-1** | 观测器 profile 未登录 duck.ai | 等**用户本人**登录（`login-window.mjs` 开窗，脚本不代登录） |
+| **W-D2-2** | 外部试用者未指定 | 等**用户**给一个人（非团队、没用过扩展、有 duck.ai 账号） |
+| **N271** | 存量 RMR 的 L1 证据链缺口（25 处不一致） | 用户裁定**保持 open**，不回填、不伪造 |
+
+已就绪：交付包 `W-D2-delivery-2026-12-08.zip`（SHA-256 `735382bf…4118`）、runbook、duck 解冻回执、新 profile 目录。
+
+---
+
+## 6. 验证面冻结令（2026-12-10 起，主线走完即解除）
+
+**主线只有一条**：L2-b + L2-c 取证 → 路线 A/B 裁定。冻结令服务于它。
+
+1. **不加新探针、不加新 gate、不加新台账条目**（阻塞主线的除外）。
+2. 发现的新问题一律进 backlog，**不开工**。
+3. 已有 125 个真机脚本：只跑**服务主线**的（`dom-contract-probe` 的 L1 预检、`l2-send-observer`）。
+   其余 gate 类脚本在主线走完前**不跑、不改**。
+4. 过期探针（如 `login-assist-probe.mjs` 断言停在 2 站、UI 已改 9 源）**记 backlog，不在本轮修**。
+
+### 收口 DoD（四条同时成立即停，之后只维护）
+
+1. 本文件与全部文档**零漂移**（校验通过）
+2. L2-c 有真人记录且结论够用（真跑通，或暴露可修的具体缺陷）
+3. 路线 A/B 裁定落档
+4. 台账只剩真 open（含 N271）
+
+---
+
+## 7. 变更记录
+
+| 日期 | 改了什么 | 依据 |
+|---|---|---|
+| 2026-12-10 | 首建。同步修 `README.md` Phase 2-5 的 ⏳ 漂移（三样早已实现）；固定三种 L2 口径；下达验证面冻结令 | 考古：792 提交 74% 是 fix/docs/chore/test，190k 治理/验证 vs 1.1k 产品 Pack，外部用户 0 人 |

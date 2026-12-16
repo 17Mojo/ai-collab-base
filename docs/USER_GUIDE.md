@@ -1,5 +1,9 @@
 # User Guide
 
+> ⚠️ **状态：历史文档 / 未随产品演进**（2026-12-10 核）。本文停在 2026-09-14，
+> 与当前产品状态有漂移。**现状以 [`SOURCE-OF-TRUTH.md`](SOURCE-OF-TRUTH.md) 为准；**
+> 外部用户请看 `EXTERNAL_USER_ONBOARDING.md`。
+
 **Version**: 1.0.0
 **Last Updated**: 2026-09-14
 

@@ -233,21 +233,21 @@ python3 -m ai_collab.cli status --verbose
 
 ### 🛠️ 开发路线
 
-```mermaid
-graph LR
-    A[✅ 架构设计] --> B[⏳ Pack v2.0 Schema]
-    B --> C[⏳ Chrome Extension]
-    C --> D[⏳ Local Backend]
-    D --> E[⏳ 测试覆盖]
-```
+> 🔧 **2026-12-10 对齐**：下列阶段的 ⏳ 原标记与磁盘不符——Pack v2.0 Schema、
+> Chrome Extension MV3、Content Script、Local Backend **均早已实现**（见
+> [`docs/SOURCE-OF-TRUTH.md`](docs/SOURCE-OF-TRUTH.md)）。状态字段以该事实源为准。
 
 | 阶段 | 状态 | 描述 |
 |------|------|------|
 | Phase 1 | ✅ 完成 | 架构设计、协议定义 |
-| Phase 2 | ⏳ 进行 | Pack v2.0 完整 Schema |
-| Phase 3 | ⏳ 待开始 | Chrome Extension Manifest V3 |
-| Phase 4 | ⏳ 待开始 | Content Script + DOM Observer |
-| Phase 5 | ⏳ 待开始 | Local Backend (FastAPI + SQLite) |
+| Phase 2 | ✅ 完成 | Pack v2.0 完整 Schema（`ai_collab/pack/schema_v2.py`） |
+| Phase 3 | ✅ 完成 | Chrome Extension Manifest V3（`chrome-extension/`） |
+| Phase 4 | ✅ 完成 | Content Script + DOM Observer |
+| Phase 5 | ✅ 完成 | Local Backend (FastAPI + SQLite，`local-backend/`，63 路由） |
+| Phase 6 | ⏳ **当前** | 三层证据链收口：L2-b（真人发送+观测器）与 L2-c（真人外部走查）→ 路线 A/B 裁定 |
+
+> **当前真实缺口不是功能，是证据**：产品能力已实现，缺的是第一个真人外部用户与真人发送取证。
+> 详见 [`docs/SOURCE-OF-TRUTH.md`](docs/SOURCE-OF-TRUTH.md) §3 / §5。
 
 ### 🤝 贡献指南
 
