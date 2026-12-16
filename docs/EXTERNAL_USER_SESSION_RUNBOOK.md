@@ -37,7 +37,7 @@
 | 目标 | 需要什么 | 这一场怎么顺带拿到 |
 |---|---|---|
 | **W-D2**：第一个真人外部用户 | 一个没用过这产品的人，照着说明书做 | 试用者本人 |
-| **L2 第 1 轮**：真实发送 + 等回复 | **人在机器前登录并点发送** | 试用者本人（他在第 5 步就会点） |
+| **L2 第 1 轮**：真实发送 + 等回复 | **人在机器前点发送**（🔧 2026-12-17：本轮 duck.ai 匿名可用，无需登录） | 试用者本人（他在第 5 步就会点） |
 
 ⇒ **同一场会话，两份证据**：
 试用者的主观反馈（人证）＋ 观测器抓的机器时间线（机证）。
@@ -70,7 +70,7 @@
 |---|---|
 | **没用过这个扩展** | 用过的人不算；团队成员**不算** |
 | 能装 Chrome 扩展 | 会点「加载已解压的扩展程序」；不会就现场教——但**教到这一步为止** |
-| 有那个 AI 网站的账号 | 自己注册也行；**账号额度是他自己的**，我们不报销也不代付 |
+| 有那个 AI 网站的账号 | 自己注册也行；**账号额度是他自己的**，我们不报销也不代付。🔧 2026-12-17：本轮 duck.ai Free 档匿名可用，**无需账号** |
 | **愿意按说明书做、不看我们的聊天** | 提前说清：中途不要来问我们 |
 
 ### 3.2 选平台与界面语言
@@ -95,17 +95,10 @@ npm run build          # 必须看到 === Build Complete ===
 
 ### 3.4 环境自检（**在邀请试用者之前**先自己跑一遍）
 
-先由**用户本人**登录 duck.ai（脚本只开窗、不判定、不代登录）：
-
-```bash
-cd chrome-extension
-ALLOW_FROZEN=1 \
-PROFILE="/Users/raymondna/Library/Application Support/rm-wd2-external-profile" \
-URL=https://duck.ai/ WAIT_MIN=20 \
-node tests/real-machine/login-window.mjs
-```
-
-然后跑只读 L1 预检：
+🔧 **2026-12-17 修正（W-D2-1 判定改为「duck.ai 匿名可用即可」）**：duck.ai Free 档匿名可用，
+**不需要登录**——站点没有普通账号登录入口（「设置与更多功能 → 升级 → 我有一个订阅」只对应
+DuckDuckGo Pro 订阅登录，与本轮无关）。原「本人登录 duck.ai」与 `login-window.mjs` 步骤作废，
+直接跑只读 L1 预检：
 
 ```bash
 cd chrome-extension
@@ -115,8 +108,9 @@ ALLOW_FROZEN=1 node tests/real-machine/dom-contract-probe.mjs \
   --out=../collaboration/results/real-machine-runs/evidence/L1-precheck-duck-<日期>.json
 ```
 
-> `--profile-dir` 指向**已登录**的持久 profile——没登录态的话探针只会撞登录墙，
-> 那个结论对「试用者能不能跑通」没有任何参考价值。
+> `--profile-dir` 指向持久 profile；duck.ai 匿名可用，**不依赖登录态**（若撞
+> `login_wall` / `bot_check`，按环境限制记录，不算缺陷）。
+> 该结论对「试用者能不能跑通」没有任何参考价值。
 > `--out` 让证据落盘可机检（不写的话这一轮的结论只在终端里，看不见也存不住）。
 
 读法（`outcome` 取值以探针源码为准）：
@@ -124,7 +118,7 @@ ALLOW_FROZEN=1 node tests/real-machine/dom-contract-probe.mjs \
 | outcome | 含义 | 怎么办 |
 |---|---|---|
 | `pass` | 生产 adapter 在真实站点上还找得到输入框 | 继续 |
-| `login_wall` / `bot_check` | 环境限制，**不算缺陷** | 换个已登录的 profile，或改平台 |
+| `login_wall` / `bot_check` | 环境限制，**不算缺陷** | 换 profile / 环境，或改平台 |
 | `no_composer` | 到了页面但找不到输入框 | **算失败**：先修，别把坏环境交给试用者 |
 | `detect_failed` / `adapter_probe_error` / `adapter_build_failed` | adapter 自己没跑起来 | **算失败**：这是我们的代码问题，不是站点问题 |
 | `unreachable` | 站点根本没打开 | **算失败**：网络或 profile 问题 |
@@ -189,13 +183,12 @@ cd chrome-extension
 ALLOW_FROZEN=1 node tests/real-machine/l2-send-observer.mjs --i-will-send \
   --platform=duck \
   --profile-dir="/Users/raymondna/Library/Application Support/rm-wd2-external-profile" \
-  --wait-for-login \
   --out=../collaboration/results/real-machine-runs/evidence/L2-wd2-duck-<日期>.json
 ```
 
 - `--i-will-send` 是硬闸门：没有它脚本拒绝启动。
-- `--wait-for-login`：脚本会等试用者登录（**登录也在这个浏览器里完成**，
-  浏览器从头到尾只开一次——cookie 不必在「关—开」之间落盘，那一步不可靠）。
+- 🔧 **2026-12-17 修正**：不传 `--wait-for-login`——duck.ai Free 档匿名可用、无需登录，
+  而该参数只认 `--login-cookie` / `--login-flag` 两种登录信号，传了会一直等到超时。
 - 脚本**只读**：给页面打 `data-probe-role` 标注之外不改页面，**绝不点发送**。
 - 试用者在第 5 步点发送时，脚本正好在并行跑生产 `waitForResponse` ⇒
   产出一份**可机检的 JSON**，而不是一张截图。

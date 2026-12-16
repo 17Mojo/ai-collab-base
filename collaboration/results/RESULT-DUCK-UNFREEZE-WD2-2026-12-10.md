@@ -8,6 +8,13 @@
 >
 > **未授权、未执行**：不改 `ACTIVE_PLATFORM_IDS` 常量；不碰 qianwen / stepfun / kimi / longcat 等其他冻结站；
 > 不绕验证码或风控；不替用户或外部试用者登录；不在本回执里宣称 L2 已过。
+>
+> 🔧 **2026-12-17 修正（W-D2-1 判定改为「duck.ai 匿名可用即可」）**：用户裁定 duck.ai **Free 档匿名可用即可**，
+> 不需要登录态。实测 duck.ai 首页在匿名临时 profile 可正常打开并显示输入框；站点无普通账号登录入口，
+> 「设置与更多功能 → 升级 → 我有一个订阅」只指向 DuckDuckGo Pro 订阅登录页。
+> ⇒ 上文授权范围中的「本人登录」、下方步骤 1 的 `login-window.mjs` 命令，以及
+> `l2-send-observer` 的 `--wait-for-login` 参数均作废（该参数只认 cookie/flag 登录信号，duck 匿名态会等到超时）。
+> 事实源 `docs/SOURCE-OF-TRUTH.md` §5 已关闭 W-D2-1，runbook 与 onboarding 已同步；原文保留不改。
 
 ## 执行命令
 
