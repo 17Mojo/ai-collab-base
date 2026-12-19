@@ -50,6 +50,8 @@
  * 登录容器的文案里有**登录语义**（登录/扫码/验证码/注册/手机号），
  * 而不是「同意/知道了」这类**弹窗语义**。
  */
+import { detectInteractionBlocker } from "./challenge-detect.js";
+
 const LOGIN_WALL_TEXT = [
   /登录/,
   /扫码/,
@@ -421,6 +423,25 @@ export function isAffirmativeAction(text) {
 export function dismissKnownOverlay(target, doc = document) {
   const overlay = findBlockingOverlay(target, doc);
   if (!overlay) return { dismissed: false, button: null, reason: "没有检测到遮挡浮层" };
+
+  // ★ 2026-12-18：人机验证 / 登录要求**绝不能自动点**。
+  //   挑战浮层里也可能有「继续」「确定」这种肯定动作按钮，若被这里点掉，
+  //   既是在自动绕过验证，也会掩盖真实失败原因。
+  //   只报告、不点击，由等待循环把本次执行判为失败。
+  const blocker = detectInteractionBlocker(
+    doc,
+    doc?.defaultView?.location || (typeof location !== "undefined" ? location : null),
+  );
+  if (blocker) {
+    return {
+      dismissed: false,
+      button: null,
+      reason:
+        blocker.kind === "login"
+          ? "检测到登录要求，不自动操作任何按钮"
+          : "检测到人机验证/验证码挑战，不自动点击任何按钮",
+    };
+  }
 
   // 白名单：只认明确「同意/知道了/跳过」性质的按钮。
   //

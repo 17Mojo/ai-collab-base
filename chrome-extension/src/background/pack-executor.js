@@ -10,10 +10,20 @@ import {
 } from "../utils/wait-policy.js";
 import {
   FAILURE_STRATEGY,
+  EXECUTION_CANCELLED_CODE,
+  EXECUTION_IN_PROGRESS_CODE,
+  PAGE_NAVIGATED_DURING_SEND_CODE,
   failureStrategy,
+  isNavigationInterruptedSendError,
 } from "../utils/retry-policy.js";
 // N258：把「只活在回执对象里」的诊断折进失败文案 —— 那是唯一到达人眼的通道。
 import { failureNotes, withFailureNotes } from "../utils/failure-notes.js";
+// 会话能力矩阵（单一事实源，2026-12-19 第七条缺陷）：fresh_session 校验与
+// 用户可见警告都从这张表取值，不在执行器里另抄一份站点名单。
+import {
+  getSessionCapability,
+  describeFreshSessionLimitation,
+} from "../platforms/session-capabilities.js";
 
 /**
  * Runtime Override 白名单 (prompt-pack-runtime-style Requirement 2)
@@ -103,6 +113,31 @@ const HINT_BY_CODE = {
     "**站点生成卡住**（页面显示「正在准备资源」这类状态，而且一直没结束）——" +
     "消息**已经发出去了**，卡住的是**站点侧的生成**；" +
     "**别重发**（还是同样的卡住，还烧额度、留重复提问），等站点恢复再试。",
+  // ★ 页面在执行中被刷新/跳转（2026-12-18 Duck.ai 实测）：
+  //   重发会在刷新后的会话里留下重复提问，明确说不重试。
+  PAGE_NAVIGATED_DURING_SEND:
+    "**页面在执行过程中被刷新或跳转**——内容脚本随旧页面卸载，提示词是否已经发出无法确认；" +
+    "为避免把同一句提示词再发一遍，本次**不重试**、判为失败。等页面加载完成后再重新运行。",
+  // ★ 内容脚本凭发送日志发现同一步已发送过，拒绝重发。
+  SEND_ALREADY_ISSUED:
+    "**同一提示词在这次执行里已经发过一次**（页面刷新/跳转后再次收到同一步的发送请求）——" +
+    "已拒绝重发以免留下重复提问；本次判为失败。",
+  // ★ 页面里出现同一提示词的多条用户消息。
+  DUPLICATE_SEND_DETECTED:
+    "**页面里检测到同一提示词出现多条用户消息**（本次只应发送 1 次）——" +
+    "判定为重复发送，本次执行失败；**不重试**。",
+  // ★ 人机验证 / 验证码挑战（2026-12-18 能力边界阻塞缺陷）。
+  //   与 LOGIN_REQUIRED 分开说，因为用户要做的事不同。
+  CHALLENGE_REQUIRED:
+    "这是「**验证码 / 人机验证**」挑战——扩展不会自动绕过或代填任何信息，" +
+    "请在页面上自己完成验证后再重新运行；本次执行判为失败、不重试。",
+  // ★ 登录墙（与验证码挑战分开）。
+  LOGIN_REQUIRED:
+    "这是「**需要登录**」——扩展不会替你登录或填写任何信息，" +
+    "请在页面上登录后再重新运行；本次执行判为失败、不重试。",
+  // ★ 用户主动取消。
+  EXECUTION_CANCELLED:
+    "本次执行已按你的要求**取消**——后续步骤没有继续；如需再次执行请重新点「运行 Pack」。",
 };
 
 /**
@@ -174,6 +209,33 @@ export function serverErrorAdvice(serverError) {
   };
 }
 
+/**
+ * 把「页面在发送/续等期间被卸载」的 `tabs.sendMessage` 拒绝转成不可重试错误。
+ *
+ * 返回 `null` 表示不是导航打断 ⇒ 调用方走原有分类（例如
+ * `Receiving end does not exist` 仍按「内容脚本没注入」重试 + 提示刷新）。
+ *
+ * @param {Error & {message?: string}} error - `tabs.sendMessage` 拒绝的原因
+ * @param {number} targetTabId
+ * @returns {Error|null}
+ */
+function navigationInterruptError(error, targetTabId) {
+  const raw = error?.message || String(error);
+  if (!isNavigationInterruptedSendError(raw)) return null;
+  const interrupted = new Error(
+    "页面在执行过程中被刷新或跳转（内容脚本随旧页面卸载，发送结果无法确认）。" +
+      "为避免把同一句提示词再发一遍，本次执行判为失败、不重试；" +
+      "等页面加载完成后重新运行。",
+  );
+  interrupted.code = PAGE_NAVIGATED_DURING_SEND_CODE;
+  interrupted.diag = {
+    stage: "tabs.sendMessage",
+    tabId: targetTabId,
+    raw,
+  };
+  return interrupted;
+}
+
 function assertAIStepSucceeded(response, targetTabId) {
   if (!response || response.success !== false) return;
 
@@ -191,11 +253,22 @@ function assertAIStepSucceeded(response, targetTabId) {
       `）——这才是消息没发出去的真正原因：按钮的 click() 事件派发了，` +
       `但站点收不到真实点击。`
     : null;
-  const hint = overlayHint
-    ? overlayHint
-    : advice
-      ? advice.hint
-      : HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
+  // ★ 人机验证 / 登录要求 / 取消优先于通用「被浮层挡住」：
+  //   挑战浮层可能同时被遮挡守卫记录，若被当成普通遮挡，用户会以为是
+  //   「关掉弹窗就行」，看不到真正的原因（2026-12-18）。
+  const blockerHint =
+    response.code === "CHALLENGE_REQUIRED" ||
+    response.code === "LOGIN_REQUIRED" ||
+    response.code === "EXECUTION_CANCELLED"
+      ? HINT_BY_CODE[response.code]
+      : null;
+  const hint = blockerHint
+    ? blockerHint
+    : overlayHint
+      ? overlayHint
+      : advice
+        ? advice.hint
+        : HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
   // ★★ **不要把同一件事说两遍**（2026-11-21 实测）。
   //
   //   内容脚本的 `response.error` 已经带着**它自己的**完整解释
@@ -216,6 +289,7 @@ function assertAIStepSucceeded(response, targetTabId) {
   // （N21）：超时若被当成「可重试」，重试就会把同一句话再发一遍。
   if (response.code) error.code = response.code;
   if (response.sendOutcome) error.sendOutcome = response.sendOutcome;
+  if (response.blocker) error.blocker = response.blocker;
   // ★ 「输入框确实被站点清空了」这条正向证据（H-12，2026-11-29）。
   //
   //   它比 `sendOutcome` 的瞬时快照可靠：content-script 在超时后还会继续观察
@@ -598,6 +672,27 @@ class PackExecutor {
    * @returns {Promise<Object>}
    */
   async execute(packId, input = {}, options = {}) {
+    // ── 并发锁（2026-12-19）：同一时间只允许一个执行 ──────────────────
+    //
+    // 此前只有一个执行槽 currentExecution，却没有锁：第二个 execute() 调用
+    // 会直接覆盖 currentExecution / status，两个执行互相干扰、结果错配，
+    // 而且关闭 popup 后重开或直接发 EXECUTE_PACK 都能绕过按钮禁用触发。
+    //
+    // 口径：单槽拒绝（不排队、不并行）。第二个请求明确报错并说明可以等它
+    // 结束或先取消；正在执行的第一个请求完全不受影响。
+    // 注意这里在 any await 之前同步检查并占槽，避免两个调用同时穿过检查。
+    if (this.currentExecution) {
+      const active = this.currentExecution;
+      const error = new Error(
+        `已有执行在进行${active?.packId ? `（Pack: ${active.packId}）` : ""}，本次执行已拒绝；` +
+          "请等待当前执行结束，或先取消当前执行后再运行。",
+      );
+      error.code = EXECUTION_IN_PROGRESS_CODE;
+      error.activeExecutionId = active?.id || null;
+      error.activePackId = active?.packId || null;
+      throw error;
+    }
+
     const pack = this.getPack(packId);
     if (!pack) {
       throw new Error(`Pack not found: ${packId}`);
@@ -607,6 +702,13 @@ class PackExecutor {
     const validatedOverrides = this._validateRuntimeOverrides(input);
 
     const execution = {
+      // ★ 执行级唯一 id（2026-12-18）：AI 步骤的发送幂等键靠它 + step.id 组成。
+      //   刷新页面后，内容脚本据此认出「这是同一次执行的同一步」，而不是新发送；
+      //   popup 取消时也用它作为 runId（options.runId 由 popup 生成，跨页面可对应）。
+      id:
+        typeof options.runId === "string" && options.runId
+          ? options.runId
+          : `exec_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
       packId,
       input,
       runtime_overrides: validatedOverrides, // 存储验证后的合法 overrides
@@ -622,7 +724,16 @@ class PackExecutor {
       // 「这一步到底有没有真的开成新会话」——否则「开了新会话」就是一句
       // 无法核验的声明。
       sessionResets: [],
+      // ★ 会话能力的用户可见警告（2026-12-19，第七条阻塞缺陷）：
+      //   - 站点不支持新建会话（strict 非空会失败 / prefer 沿用旧会话上下文）
+      //   - 空会话以 already-empty 推定通过、未验证真实重置（verified:false）
+      //   - 其他开新会话失败但仍然继续（prefer 降级）
+      // 只追加警告，不改变 strict / prefer 原本的成功/失败结论。
+      sessionWarnings: [],
       stepIndex: new Map(), // 步骤 ID 到索引的映射
+      // ★ 用户取消标志（2026-12-18）：cancel() 置 true，各执行循环据此尽快停下。
+      cancelled: false,
+      cancelRequestedAt: null,
     };
 
     this.currentExecution = execution;
@@ -649,6 +760,7 @@ class PackExecutor {
       } else {
         // 使用传统顺序执行 (向后兼容)
         for (const step of steps) {
+          this._throwIfCancelled(execution);
           const stepResult = await this._executeStep(step, execution);
           execution.steps.push(stepResult);
 
@@ -659,6 +771,8 @@ class PackExecutor {
           if (!stepResult.success) {
             throw new Error(`Step ${step.id} failed: ${stepResult.error}`);
           }
+          // ★ 取消检查：最后一步完成后、返回成功之前也要确认没有取消请求。
+          this._throwIfCancelled(execution);
         }
       }
 
@@ -672,19 +786,81 @@ class PackExecutor {
       execution.duration = execution.endTime - execution.startTime;
       execution.errors.push({
         message: error.message,
+        ...(error.code ? { code: error.code } : {}),
         timestamp: Date.now(),
       });
+    } finally {
+      // 执行槽释放必须放在 finally：成功、失败、取消，以及任何逃出上面的
+      // 异常路径都必须归还执行槽，否则后续所有执行都会被锁永久拒绝（死锁）。
+      //
+      // 先记录历史；再套一层 finally 保证即使记账自己抛错也会清槽。
+      // `currentExecution === execution` 守卫避免误清不是自己的槽位。
+      try {
+        // 保存历史（滚动窗口：每次执行都存着完整 steps，长命 SW 里不设限会一直涨）
+        this.executionHistory.push(execution);
+        if (this.executionHistory.length > MAX_EXECUTION_HISTORY) {
+          this.executionHistory.shift();
+        }
+      } finally {
+        if (this.currentExecution === execution) {
+          this.currentExecution = null;
+          this.status = ExecutionStatus.IDLE;
+        }
+      }
     }
-
-    // 保存历史（滚动窗口：每次执行都存着完整 steps，长命 SW 里不设限会一直涨）
-    this.executionHistory.push(execution);
-    if (this.executionHistory.length > MAX_EXECUTION_HISTORY) {
-      this.executionHistory.shift();
-    }
-    this.currentExecution = null;
-    this.status = ExecutionStatus.IDLE;
 
     return execution;
+  }
+
+  /**
+   * 请求取消当前正在执行的 Pack（2026-12-18）。
+   *
+   * 只置标志并返回执行信息；真正打断正在进行中的内容脚本等待由
+   * service-worker 发送 CANCEL_ACTIVE_WAIT 完成。执行器在步骤之间、
+   * 重试之前、等待返回后都会检查 cancelled 标志。
+   *
+   * @param {string|null} [runId] - popup 传来的执行 id；为空则取消当前任何执行
+   * @returns {{cancelled: boolean, reason?: string, executionId?: string,
+   *   targetTabId?: number|null, packId?: string, already?: boolean}}
+   */
+  cancel(runId = null) {
+    const execution = this.currentExecution;
+    if (!execution) {
+      return { cancelled: false, reason: "no-active-execution" };
+    }
+    if (runId && String(execution.id) !== String(runId)) {
+      return {
+        cancelled: false,
+        reason: "run-mismatch",
+        executionId: execution.id,
+        targetTabId: execution.targetTabId,
+      };
+    }
+    const already = execution.cancelled === true;
+    execution.cancelled = true;
+    if (!already) execution.cancelRequestedAt = Date.now();
+    return {
+      cancelled: true,
+      already,
+      executionId: execution.id,
+      packId: execution.packId,
+      targetTabId: execution.targetTabId,
+    };
+  }
+
+  /** 构造「已取消」错误（不重试） */
+  _cancelledError() {
+    const error = new Error(
+      "已取消执行（用户取消）——后续步骤没有继续，本次执行判为失败。",
+    );
+    error.code = EXECUTION_CANCELLED_CODE;
+    error.notRetryable = true;
+    return error;
+  }
+
+  /** 执行流中的取消检查点 */
+  _throwIfCancelled(execution) {
+    if (execution?.cancelled === true) throw this._cancelledError();
   }
 
   /**
@@ -713,6 +889,7 @@ class PackExecutor {
       }
 
       // 执行当前步骤
+      this._throwIfCancelled(execution);
       const stepResult = await this._executeStep(step, execution);
       execution.steps.push(stepResult);
       executedSteps.add(step.id);
@@ -721,6 +898,9 @@ class PackExecutor {
       if (stepResult.output) {
         execution.output[step.output_field || step.id] = stepResult.output;
       }
+
+      // ★ 取消优先于 on_error/分支跳转：用户取消后不再继续任何后续步骤。
+      this._throwIfCancelled(execution);
 
       // 处理错误分支
       if (!stepResult.success && step.on_error) {
@@ -815,6 +995,7 @@ class PackExecutor {
    * @returns {Promise<Object>}
    */
   async _executeStep(step, execution) {
+    this._throwIfCancelled(execution);
     const stepResult = {
       id: step.id,
       name: step.name,
@@ -847,28 +1028,38 @@ class PackExecutor {
       return stepResult;
     }
 
-    // ── 声明了但本执行器不实现的字段（N171）────────────────────────
+    // ── 声明了但本执行器不实现的字段（N171 / 2026-12-18 schema 一致性）──
     //
     // `ai_models: ["qianwen"]` 在 **Python 执行器**里是有作用的：它会关掉其余
     // provider 并走 ConsensusEngine（`pack_executor_mvp.py:167`）。本执行器
     // （Chrome 侧）没有这条路径 —— 投递目标只看用户当前活动标签页。
+    // `parallel: true` 同理：Chrome 执行器逐步骤顺序执行，没有并行调度。
     //
     // 于是同一个 Pack 在两个执行器上语义不同，而且 Chrome 侧是**静默**不同：
     // 声明了千问、跑在元宝上，8 步照样全成功，回执里一个字都没有。
     // 「看起来有约束、实际没有」正是这一类字段最坏的地方。
     //
-    // 这里不改行为（强行按 ai_models 选站会从建议变硬约束，直接拒绝用户的
-    // 现有 Pack），只把差异**写进回执**：谁声明了没被实现的字段，回执里就能看见。
+    // 这里不改行为（强行按 ai_models 选站 / 并行会直接拒绝用户现有 Pack），
+    // 但把差异**明确写进回执**（并说明「当前不支持、该字段未生效」），
+    // 由 popup 在状态栏一并提示用户。
+    const unimplemented = [];
     if (Array.isArray(step.ai_models) && step.ai_models.length) {
-      stepResult.unimplemented = [
-        {
-          field: "ai_models",
-          declared: step.ai_models.slice(),
-          reason:
-            "Chrome 执行器按当前活动标签页投递，不读 ai_models（Python 执行器才用它选 provider / 走共识引擎）",
-        },
-      ];
+      unimplemented.push({
+        field: "ai_models",
+        declared: step.ai_models.slice(),
+        reason:
+          "当前 Chrome 扩展执行器按当前活动标签页投递，不支持 ai_models 指定模型/站点（Python 执行器才用它选 provider / 走共识引擎）；该字段未生效",
+      });
     }
+    if (step.parallel === true) {
+      unimplemented.push({
+        field: "parallel",
+        declared: true,
+        reason:
+          "当前 Chrome 扩展执行器逐步骤顺序执行，不支持 parallel 并行；该字段未生效，本步骤仍按顺序执行",
+      });
+    }
+    if (unimplemented.length) stepResult.unimplemented = unimplemented;
 
     // N258：记住**最后一个**失败对象 —— 重试循环结束后它已经不在了，
     // 而它的诊断字段（inputCleared / overlayGuardErrors）是唯一能解释
@@ -894,27 +1085,18 @@ class PackExecutor {
           throw new Error(`Unknown step type: ${step.type}`);
       }
 
-      // 产出长度阀门（N169）：量一下，超了就在回执里标出来。
-      //
-      // 不截断、不失败 —— 只让「模型没听话」这件事第一次变得可见。
-      // 修之前的状态是：提示词写着「只输出这一句开头」，模型多写了 30 字反问，
-      // 而我们既没有信号也没有判据，只能靠人去读那 90 个字才发现。
-      //
-      // 为什么判据放在这里而不是 `_executeAIStep` 里：那个函数只返回内容字符串，
-      // 携带不了「超了多少」；而 `output_oversize` 属于**这一步的诊断**，
-      // 跟 `diag` / `unimplemented` 是同一类东西，应该落在同一个地方。
-      const cap = this._resolveOutputCap(step);
-      if (cap && typeof stepResult.output === "string" && stepResult.output.length > cap) {
-        stepResult.output_oversize = {
-          declared: cap,
-          actual: stepResult.output.length,
-        };
-      }
+      // ★ 步骤执行期间收到取消（例如 AI 等待被中止 / 刚返回就点了取消）
+      //   ⇒ 这一步按失败收口，不再继续后续重试或步骤。
+      this._throwIfCancelled(execution);
 
       stepResult.success = true;
     } catch (error) {
       stepResult.error = error.message;
       lastFailure = error;
+      // ★ 失败语义/诊断落进回执：错误码决定后台是否重试，blocker 区分
+      //   验证码挑战与登录要求（2026-12-18）。
+      if (error.code) stepResult.code = error.code;
+      if (error.blocker) stepResult.blocker = error.blocker;
       // ★ 服务端错误码落到 stepResult（N72 ①）：回执里要能一眼看到
       // 「服务端说了什么」，而不只是「我们等超时了」。
       if (error.serverError) stepResult.serverError = error.serverError;
@@ -967,8 +1149,16 @@ class PackExecutor {
             ? Math.max(1, Math.min(attemptCap, error.maxResumeAttempts))
             : attemptCap;
         for (let i = 0; i < retries; i++) {
+          if (execution.cancelled) {
+            const cancelledError = this._cancelledError();
+            stepResult.error = cancelledError.message;
+            if (cancelledError.code) stepResult.code = cancelledError.code;
+            lastFailure = cancelledError;
+            break;
+          }
           try {
             await this._delay(this.options.retryDelay);
+            if (execution.cancelled) throw this._cancelledError();
             stepResult.output = resumeOnly
               ? await this._resumeWaitForResponse(
                   step,
@@ -977,6 +1167,7 @@ class PackExecutor {
                   error.baselineContent,
                 )
               : await this._executeStepByType(step, execution);
+            if (execution.cancelled) throw this._cancelledError();
             stepResult.success = true;
             stepResult.error = null;
             stepResult.retryAttempts = i + 1;
@@ -985,6 +1176,7 @@ class PackExecutor {
             stepResult.error = retryError.message;
             stepResult.retryAttempts = i + 1;
             lastFailure = retryError;
+            if (retryError.code) stepResult.code = retryError.code;
             // ★ N255：重试途中失败的**语义可能已经变了**。
             //
             //   第 1 次是「输入框找不到」（可重发）；第 2 次可能已经是
@@ -993,13 +1185,41 @@ class PackExecutor {
             //
             //   旧代码只在**进入循环前**分流一次，之后不再看新错误的语义
             //   ⇒ 一轮最多能重发 3 次无效请求。这里补上「边重试边重新分流」。
-            if (failureStrategy(retryError) === FAILURE_STRATEGY.FAIL) {
-              stepResult.error =
-                `${retryError.message}（第 ${i + 1} 次尝试后停止：这一类失败重发无效）`;
+            if (
+              execution.cancelled ||
+              retryError.code === EXECUTION_CANCELLED_CODE ||
+              failureStrategy(retryError) === FAILURE_STRATEGY.FAIL
+            ) {
+              if (execution.cancelled || retryError.code === EXECUTION_CANCELLED_CODE) {
+                const cancelledError = this._cancelledError();
+                stepResult.error = cancelledError.message;
+                stepResult.code = cancelledError.code;
+                lastFailure = cancelledError;
+              } else {
+                stepResult.error =
+                  `${retryError.message}（第 ${i + 1} 次尝试后停止：这一类失败重发无效）`;
+              }
               break;
             }
           }
         }
+      }
+    }
+
+    // 产出长度上限（N169 → 2026-12-18 schema 一致性修复）：按声明硬截断。
+    //
+    // 之前只把上限写进提示词并在回执记 output_oversize，产出原文不改 ——
+    // Pack 作者声明的是「最多 N 字符」，实际却可能收到更长文本。现在超长时
+    // 把 stepResult.output 截到前 cap 个字符，同时在回执保留
+    // output_oversize: { declared, actual }（actual 是截断前长度），让下游步骤、
+    // execution.output、弹窗产出与导出 JSON 拿到的是同一个受限结果。
+    // 放在重试循环之后统一处理：首次成功与重试成功走同一条截断路径。
+    if (stepResult.success) {
+      const cap = this._resolveOutputCap(step);
+      if (cap && typeof stepResult.output === "string" && stepResult.output.length > cap) {
+        const actual = stepResult.output.length;
+        stepResult.output = stepResult.output.slice(0, cap);
+        stepResult.output_oversize = { declared: cap, actual };
       }
     }
 
@@ -1097,6 +1317,7 @@ class PackExecutor {
   async _executeAIStep(step, execution) {
     // AI 步骤：需要与 AI 平台交互
     // 这里发送消息给 content script 执行
+    this._throwIfCancelled(execution);
     const config = step.config || {};
 
     // 构建提示词
@@ -1113,6 +1334,11 @@ class PackExecutor {
     // 不知道目标标签页时才退回广播，并在结果里标明是广播。
     const targetTabId = execution.targetTabId;
 
+    // ★ 发送幂等键（2026-12-18）：同一次执行 + 同一个步骤在重试/刷新后仍是同一个
+    //   sendId ⇒ 内容脚本的发送日志能认出「已经发过」，拒绝第二次发送。
+    const executionId = execution.id || `exec_${execution.startTime ?? "adhoc"}`;
+    const sendId = `${executionId}:${step.id}`;
+
     // ── 会话边界（Pack 声明的 fresh_session）────────────────────────
     //
     // deepseek / longcat 的 step_8 在同一会话里跑到第 8 轮时撞墙：deepseek
@@ -1125,6 +1351,7 @@ class PackExecutor {
     // （例如「把上面那版再改短一点」），只有自足的步骤才该声明。
     if (step.fresh_session) {
       await this._resetSession(execution, step);
+      this._throwIfCancelled(execution);
     }
 
     if (targetTabId !== null && targetTabId !== undefined) {
@@ -1141,6 +1368,12 @@ class PackExecutor {
           // 那个控件是死的。这里显式传下去；内容脚本按 max(用户值, 站点底线) 解析，
           // 调大立刻生效，调小被站点底线挡住但会在回执里带 timeoutClampedFrom。
           settingsTimeout: this.options.timeout,
+          // 幂等键：刷新后的页面据此看出是「同一次执行的同一步」，不是新发送。
+          executionId,
+          stepId: step.id,
+          sendId,
+          // 用户取消时后台用同一个 id 通知内容脚本中止等待（2026-12-18）。
+          runId: executionId,
         });
       } catch (error) {
         // 最常见的原因：那个标签页不是受支持的 AI 站点，
@@ -1162,6 +1395,12 @@ class PackExecutor {
         console.warn(
           `[pack-executor] tabs.sendMessage 失败 tabId=${targetTabId}: ${error.message}`,
         );
+        // ★ 2026-12-18：若页面在等待回话时刷新/跳转，消息通道会以「closed before
+        //   a response was received」关闭。旧路径把它当普通错误走了 RETRY ⇒
+        //   在刷新后的页面里把同一句提示词再发一遍（重复提问 + 假成功）。
+        //   这里识别为导航打断：直接判失败、不重试。
+        const navError = navigationInterruptError(error, targetTabId);
+        if (navError) throw navError;
         const friendly = new Error(
           "这个页面不是受支持的 AI 站点，或者扩展装好后它重新加载过。" +
             "刷新一次这个页面，再跑一次；仍然失败就换一个 AI 站点标签页。",
@@ -1186,6 +1425,7 @@ class PackExecutor {
         baselineCount: response?.result?.baselineCount,
         baselineContent: response?.result?.baselineContent,
       });
+      this._throwIfCancelled(execution);
       return content;
     }
 
@@ -1195,6 +1435,11 @@ class PackExecutor {
       prompt,
       config,
       settingsTimeout: this.options.timeout,
+      // 广播路径同样带幂等键（多个内容脚本各自执行时按同一 sendId 记日志）。
+      executionId,
+      stepId: step.id,
+      sendId,
+      runId: executionId,
     });
     assertAIStepSucceeded(response, null);
     const content = response?.result?.content ?? "";
@@ -1202,6 +1447,7 @@ class PackExecutor {
       baselineCount: response?.result?.baselineCount,
       baselineContent: response?.result?.baselineContent,
     });
+    this._throwIfCancelled(execution);
     return content;
   }
 
@@ -1260,23 +1506,62 @@ class PackExecutor {
           `标签页 ${targetTabId} 开新会话失败：${response.error || "未知原因"}。`,
         );
         if (response.code) error.code = response.code;
+        // 内容脚本在失败信封里带回平台与会话能力（旧版内容脚本可能没有）。
+        error.platformId = response.platformId ?? null;
+        error.capability =
+          response.sessionCapability ??
+          (error.platformId ? getSessionCapability(error.platformId) : null);
+        error.strategy = response.code === "NEW_SESSION_CONTROL_NOT_FOUND" ? "none" : "failed";
         throw error;
       }
       const result = response?.result ?? {};
-      record = {
+      const merged = {
         ...base,
         available: result.available !== false,
         ...result,
       };
+      // 能力声明以内容脚本带回的为准；缺省时按 platformId 从矩阵补。
+      const platformId =
+        merged.platformId ?? response?.platformId ?? null;
+      const capability =
+        merged.capability ??
+        response?.sessionCapability ??
+        (platformId ? getSessionCapability(platformId) : null);
+      record = {
+        ...merged,
+        ...(platformId ? { platformId } : {}),
+        ...(capability ? { capability } : {}),
+        // 只有明确 verified:true 才算已验证；already-empty / 未回报一律 false。
+        verified: merged.verified === true,
+      };
     } catch (error) {
       if (mode === "strict") {
+        // strict 失败也要留下会话边界记录与警告：失败回执里必须看得出
+        // 「这是站点不支持新建会话 / 没验证」而不只是一句普通步骤失败。
+        this._recordSessionReset(execution, {
+          ...base,
+          available: false,
+          verified: false,
+          strategy: error.strategy || "failed",
+          reason: error.message,
+          ...(error.platformId ? { platformId: error.platformId } : {}),
+          ...(error.capability ? { capability: error.capability } : {}),
+        });
         const wrapped = new Error(
           `${error.message}这一步声明了 fresh_session —— 宁可不发，也不把提示词发进旧会话。`,
         );
         if (error.code) wrapped.code = error.code;
         throw wrapped;
       }
-      record = { ...base, available: false, strategy: "failed", reason: error.message };
+      record = {
+        ...base,
+        available: false,
+        verified: false,
+        strategy: "failed",
+        reason: error.message,
+        ...(error.platformId ? { platformId: error.platformId } : {}),
+        ...(error.capability ? { capability: error.capability } : {}),
+      };
     }
 
     this._recordSessionReset(execution, record);
@@ -1290,8 +1575,69 @@ class PackExecutor {
    * @param {Object} record
    */
   _recordSessionReset(execution, record) {
+    // 能力声明尽量补齐：record 里没带就按 platformId 从矩阵取（单一事实源）。
+    const capability =
+      record.capability && typeof record.capability === "object"
+        ? record.capability
+        : record.platformId
+          ? getSessionCapability(record.platformId)
+          : null;
+    const normalized = {
+      ...record,
+      ...(capability ? { capability } : {}),
+      // 只有明确 verified:true 才算已验证；缺失/推定一律 false。
+      verified: record.verified === true,
+    };
     if (!Array.isArray(execution.sessionResets)) execution.sessionResets = [];
-    execution.sessionResets.push(record);
+    execution.sessionResets.push(normalized);
+
+    if (!Array.isArray(execution.sessionWarnings)) execution.sessionWarnings = [];
+    const warnings = [];
+    if (capability && capability.supportsNewSession === false) {
+      // 站点能力层面的警告：不管这次是 strict 失败还是 prefer 降级/空会话推定，
+      // 都要明确告诉用户「这个站点开不了新会话」以及两种模式的后果。
+      warnings.push({
+        code: "FRESH_SESSION_SITE_UNSUPPORTED",
+        stepId: record.stepId,
+        mode: record.mode,
+        platformId:
+          normalized.platformId ?? capability.platformId ?? null,
+        message:
+          `步骤 ${record.stepId}：${describeFreshSessionLimitation(capability)}` +
+          `（本次 fresh_session="${record.mode}"）。`,
+      });
+    } else if (!normalized.available) {
+      warnings.push({
+        code: "FRESH_SESSION_NOT_AVAILABLE",
+        stepId: record.stepId,
+        mode: record.mode,
+        platformId: normalized.platformId ?? null,
+        message:
+          `步骤 ${record.stepId} 未能新建会话` +
+          `（${record.reason || record.strategy || "未知原因"}）：` +
+          (record.mode === "prefer"
+            ? "prefer 已沿用旧会话上下文继续发送"
+            : "strict 已按失败处理、未发送提示词") +
+          "。",
+      });
+    }
+    if (normalized.available && normalized.verified === false) {
+      warnings.push({
+        code: "FRESH_SESSION_UNVERIFIED",
+        stepId: record.stepId,
+        mode: record.mode,
+        platformId: normalized.platformId ?? null,
+        message:
+          `步骤 ${record.stepId} 以「${normalized.strategy || "unknown"}」推定通过，` +
+          `但未验证真实重置（verified:false）——` +
+          "这是推定，不是已确认的全新会话。",
+      });
+    }
+    for (const warning of warnings) {
+      execution.sessionWarnings.push(warning);
+      console.warn(`[pack-executor] ${warning.message}`);
+    }
+
     if (!record.available) {
       console.warn(
         `[pack-executor] 步骤 ${record.stepId} 未能开新会话` +
@@ -1345,6 +1691,7 @@ class PackExecutor {
       throw error;
     }
 
+    this._throwIfCancelled(execution);
     const response = await chrome.tabs.sendMessage(targetTabId, {
       type: "WAIT_FOR_RESPONSE",
       // 不传 timeout 时内容脚本按 PLATFORM_RESPONSE_TIMEOUT 回落，
@@ -1356,12 +1703,21 @@ class PackExecutor {
       // 内容基准必须跟着续等一路走：丢了就等于把内容通道关掉，
       // 虚拟列表站点第二次续等又会退化成「计数不涨 ⇒ 假超时」。
       baselineContent,
+      // 续等同样可被用户取消（2026-12-18）。
+      runId: execution.id ?? null,
+    }).catch((error) => {
+      // ★ 2026-12-18：续等期间页面刷新同样会让消息通道关闭。旧路径把它当普通
+      //   错误走 RETRY ⇒ 首次发送已发过、这里又重发一次。识别为导航打断：直接
+      //   判失败、不重发。
+      const navError = navigationInterruptError(error, targetTabId);
+      throw navError || error;
     });
     assertAIStepSucceeded(response, targetTabId);
     const content = response?.result?.content ?? "";
     // 续等回来的正文还要过同一道长度闸（碎片可能续等之后仍是碎片）。
     // 基准照传：再失败时错误里仍带着「发送前」的数，语义依然是「可续等」。
     assertUsableAIContent(content, step, targetTabId, { baselineCount, baselineContent });
+    this._throwIfCancelled(execution);
     return content;
   }
 
@@ -1437,11 +1793,11 @@ class PackExecutor {
     //
     // 所以约束变成 Pack 的可选声明 `max_output_chars`，执行器做两件事：
     //   ① 把数字**字面写进提示词**（模型对具体数字的遵守率高于形容词）；
-    //   ② 回来后量一下，超了就在回执里标 `output_oversize`（见 _executeStep）。
+    //   ② 回来后超长则按声明硬截断产出，并在回执记 `output_oversize`
+    //      （见 _executeStep）。
     //
-    // 只是「可观测」，不裁剪、不失败 —— 理由见 N169 的处置结论：
-    // 自动判断「哪句是模型的对话尾巴」会误杀正常问句（有些产出本身就是一句提问），
-    // 而「超长即失败」会让一段本可用的 90 字整体作废。
+    // 不失败：一段超长但仍可用的产出不该整体作废；但也不放任超长，
+    // 按作者声明的上限截断，使声明与实际产出一致。
     const cap = this._resolveOutputCap(step);
     if (cap) {
       prompt +=

@@ -32,12 +32,28 @@ import {
 } from "../utils/response-budget.js";
 import {
   RESPONSE_TIMEOUT_CODE,
+  DUPLICATE_SEND_DETECTED_CODE,
+  SEND_ALREADY_ISSUED_CODE,
+  EXECUTION_CANCELLED_CODE,
+  SEND_OUTCOME,
   buildTimeoutError,
   classifySendOutcome,
   resolveBaselineContent,
   resolveInitialCount,
   sendReceiptError,
 } from "../utils/retry-policy.js";
+// 人机验证 / 登录墙检测（2026-12-18）：等待期间页面进入验证码挑战或要求登录时
+// 立即判失败并说明是哪种原因，不自动绕过/代填。
+import { detectInteractionBlocker } from "./challenge-detect.js";
+// 发送日志（2026-12-18 刷新重复发送缺陷）：跨页面刷新认出「同一步已经发过」。
+import {
+  SEND_JOURNAL_STATES,
+  clearSendJournal,
+  isSendAlreadyIssued,
+  promptFingerprint,
+  readSendJournal,
+  writeSendJournal,
+} from "./send-journal.js";
 
 import { SELECTORS as GEMINI_SELECTORS } from "../platforms/gemini-adapter.js";
 import { SELECTORS as DUCK_SELECTORS } from "../platforms/duck-adapter.js";
@@ -51,6 +67,9 @@ import { SELECTORS as DEEPSEEK_SELECTORS } from "../platforms/deepseek-adapter.j
 import { SELECTORS as STEPFUN_SELECTORS } from "../platforms/stepfun-adapter.js";
 
 import { handleNewSession as handleNewSessionCore } from "./new-session-control.js";
+// 会话能力矩阵（单一事实源）：NEW_SESSION 回执随平台声明一起带回，
+// 执行器据此在回执/界面上给出「该站点无法新建会话」的显式警告。
+import { getSessionCapability } from "../platforms/session-capabilities.js";
 // 发送动作（N65）：生产路径唯一实现。抽出来是为了能在 jsdom 里验——
 // 这段逻辑内联时一条测试都没有，而它才是决定「发不发得出去」的那段。
 import { clickSendCore, getLastSend, getSendTally } from "./send-control.js";
@@ -247,6 +266,89 @@ let rejectSnapshotBeforeSend = null;
  */
 let lastOverlay = null;
 
+// ── 发送日志 / 重复发送检测（2026-12-18 刷新重复发送缺陷）──────────────
+// 存储不可用（极端沙箱）时退回模块内存，至少同页面内不放行二次发送。
+let memorySendJournal = null;
+// 最近一次发送的「用户消息重复检测」基准：同一页面的续等用它继续盯重复。
+let lastSendEchoGuard = null;
+
+/**
+ * @returns {Storage|null}
+ */
+function sendJournalStorage() {
+  try {
+    return typeof window !== "undefined" && window.sessionStorage
+      ? window.sessionStorage
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 读发送日志（sessionStorage 优先，内存兜底）。
+ * @returns {object|null}
+ */
+function readJournal() {
+  const storage = sendJournalStorage();
+  const fromStorage = storage ? readSendJournal(storage) : null;
+  return fromStorage || memorySendJournal;
+}
+
+/**
+ * 写发送日志（sessionStorage + 内存各一份）。
+ * @param {object} record
+ */
+function writeJournal(record) {
+  memorySendJournal = record;
+  const storage = sendJournalStorage();
+  if (storage) writeSendJournal(storage, record);
+}
+
+/**
+ * 清发送日志（仅当记录属于同一个 sendId 时才清，避免误清别的步骤）。
+ * @param {string|null} sendId
+ */
+function clearJournalForSend(sendId) {
+  if (sendId && memorySendJournal?.sendId === sendId) memorySendJournal = null;
+  const storage = sendJournalStorage();
+  if (!storage) return;
+  const current = readSendJournal(storage);
+  if (!current || !sendId || current.sendId === sendId) clearSendJournal(storage);
+}
+
+/**
+ * 把文本规范化后用于「用户气泡里是否出现这句提示词」的比较。
+ * @param {string} text
+ * @returns {string}
+ */
+function normalizeEchoText(text) {
+  return String(text ?? "").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * 数一数页面上有多少条**用户消息**包含这句提示词。
+ *
+ * 平台必须显式声明 `userMessageList` 才启用（Duck 已验证该容器）；
+ * 未声明的平台返回 `null` ⇒ 不启用 DOM 重复检测（不猜选择器）。
+ *
+ * @param {string} prompt
+ * @returns {number|null}
+ */
+function countPromptEchoes(prompt) {
+  const selectors = currentConfig?.userMessageList;
+  if (!Array.isArray(selectors) || selectors.length === 0) return null;
+  const needle = normalizeEchoText(prompt);
+  if (!needle) return null;
+  const userMessages = findElements(selectors);
+  let count = 0;
+  for (const el of userMessages) {
+    const text = normalizeEchoText(el.textContent ?? el.innerText ?? "");
+    if (text.includes(needle)) count += 1;
+  }
+  return count;
+}
+
 /**
  * 初始化 Content Script
  */
@@ -288,6 +390,117 @@ async function initialize() {
  * @returns {{success: false, error: string, code: string|null,
  *   baselineCount: number|null, baselineContent: string|null}}
  */
+// ── 取消与验证检测的模块级状态（2026-12-18）───────────────────────────
+
+/** 当前正在等待回复的控制器（每个标签页同一时刻通常只有一个） */
+const activeWaitHandles = new Set();
+
+/**
+ * 已收到取消请求的 runId。
+ *
+ * 取消消息可能先于 SEND_TO_AI/WAIT_FOR_RESPONSE 到达（例如在注入/点击的
+ * 窗口里取消），所以不能只取消「当下正在等的那个」；记住 runId，后续进入
+ * 等待时看到就立刻中止。10 分钟后自动过期，避免长期占用内存。
+ */
+const cancelledRunIds = new Map();
+const CANCELLED_RUN_TTL_MS = 10 * 60 * 1000;
+
+function pruneCancelledRuns(now = Date.now()) {
+  for (const [id, at] of cancelledRunIds) {
+    if (now - at > CANCELLED_RUN_TTL_MS) cancelledRunIds.delete(id);
+  }
+}
+
+function markRunCancelled(runId) {
+  if (runId === null || runId === undefined || runId === "") return;
+  pruneCancelledRuns();
+  cancelledRunIds.set(String(runId), Date.now());
+}
+
+function isRunCancelled(runId) {
+  if (runId === null || runId === undefined || runId === "") return false;
+  pruneCancelledRuns();
+  return cancelledRunIds.has(String(runId));
+}
+
+function buildCancelledError() {
+  const error = new Error("已取消执行（用户取消）——等待已中止，本次执行判为失败");
+  error.code = EXECUTION_CANCELLED_CODE;
+  error.notRetryable = true;
+  return error;
+}
+
+function throwIfRunCancelled(runId) {
+  if (isRunCancelled(runId)) throw buildCancelledError();
+}
+
+function registerWaitHandle(handle) {
+  activeWaitHandles.add(handle);
+}
+
+function unregisterWaitHandle(handle) {
+  activeWaitHandles.delete(handle);
+}
+
+/**
+ * 取消符合 runId 的等待控制器；runId 为空时取消全部（兜底）。
+ * @returns {number} 被通知取消的等待数
+ */
+function cancelActiveWaits(runId) {
+  let count = 0;
+  for (const handle of [...activeWaitHandles]) {
+    if (!runId || !handle.runId || String(handle.runId) === String(runId)) {
+      try {
+        handle.cancel();
+        count += 1;
+      } catch {
+        /* 单个控制器异常不能挡住其余取消 */
+      }
+    }
+  }
+  return count;
+}
+
+/** 把当前平台的消息/回复选择器交给检测器，避免把 AI 回复里的词误判成提示 */
+function interactionBlockerOptions() {
+  const cfg = currentConfig || {};
+  const excludeSelectors = [];
+  for (const key of ["messageList", "messageContent", "userMessageList"]) {
+    if (Array.isArray(cfg[key])) excludeSelectors.push(...cfg[key]);
+  }
+  return {
+    excludeSelectors,
+    composerSelectors: Array.isArray(cfg.chatInput) ? cfg.chatInput : [],
+  };
+}
+
+function detectCurrentBlocker() {
+  try {
+    return detectInteractionBlocker(
+      document,
+      typeof location !== "undefined" ? location : null,
+      interactionBlockerOptions(),
+    );
+  } catch (error) {
+    // 检测器自己抛错不能让等待流程崩掉；但也不能静默假装没看到
+    console.debug(`[prompt-pack] 人机验证/登录墙检测异常：${error?.message || error}`);
+    return null;
+  }
+}
+
+function buildBlockerError(blocker) {
+  const error = new Error(blocker.message);
+  error.code = blocker.code;
+  error.blocker = blocker;
+  error.notRetryable = true;
+  return error;
+}
+
+function throwIfInteractionBlocker() {
+  const blocker = detectCurrentBlocker();
+  if (blocker) throw buildBlockerError(blocker);
+}
+
 function failureEnvelope(error) {
   return {
     success: false,
@@ -338,6 +551,9 @@ function failureEnvelope(error) {
     // 文案里也写了，但文案给不了聚合统计 —— 这条能回答「到底是哪些站、
     // 以哪种方式发不出去」。
     sendReason: typeof error?.sendReason === "string" ? error.sendReason : null,
+    // ★ 人机验证/登录墙证据（2026-12-18）：只留命中的类型与元素描述，
+    //   让回执能区分「验证码挑战」和「需要登录」，不泄漏页面上的用户内容。
+    blocker: error?.blocker ?? null,
   };
 }
 
@@ -359,6 +575,17 @@ function setupEventListeners() {
           sendResponse({ success: false, error: error?.message || String(error) });
         }
         return false;
+
+      // ★ 用户取消执行（2026-12-18）：后台通知内容脚本中止正在进行的等待。
+      //   即使当前还没进入等待（注入/点击窗口），也记下 runId，后续进入
+      //   等待时立刻按取消处理；不点按钮、不改页面。
+      case "CANCEL_ACTIVE_WAIT": {
+        const runId = message.runId ?? message.executionId ?? null;
+        markRunCancelled(runId);
+        const cancelledWaits = cancelActiveWaits(runId);
+        sendResponse({ success: true, runId, cancelledWaits });
+        return false;
+      }
       case "INJECT_TEXT":
         handleInjectText(message.text)
           .then(() => sendResponse({ success: true }))
@@ -392,7 +619,17 @@ function setupEventListeners() {
       case "NEW_SESSION":
         handleNewSession(message.strict === true)
           .then((result) => sendResponse({ success: true, result }))
-          .catch((error) => sendResponse(failureEnvelope(error)));
+          .catch((error) =>
+            sendResponse({
+              ...failureEnvelope(error),
+              // 失败路径也把平台与会话能力带回去：strict 在 Duck 等不支持
+              // 新建会话的站点上失败时，执行器仍要能给出明确的能力警告。
+              platformId: error?.platformId ?? currentPlatformId,
+              sessionCapability:
+                error?.capability ??
+                (currentPlatformId ? getSessionCapability(currentPlatformId) : null),
+            }),
+          );
         return true;
 
       case "WAIT_FOR_RESPONSE":
@@ -409,6 +646,8 @@ function setupEventListeners() {
           resumeBudget.ms,
           message.baselineCount,
           message.baselineContent,
+          lastSendEchoGuard,
+          { runId: message.runId ?? message.executionId ?? null },
         )
           .then((result) =>
             sendResponse({
@@ -443,7 +682,12 @@ function setupEventListeners() {
               `${Math.round(budget.ms / 1000)}s，按底线执行（调小不会让慢站提前放弃）。`,
           );
         }
-        handleSendToAI(message.prompt, budget.ms)
+        handleSendToAI(
+          message.prompt,
+          budget.ms,
+          { sendId: message.sendId },
+          message.runId ?? message.executionId ?? null,
+        )
           .then((result) =>
             sendResponse({
               success: true,
@@ -583,6 +827,8 @@ async function handleNewSession(strict = false) {
     document,
     config: currentConfig,
     strict,
+    // 会话能力矩阵按当前站点的 platformId 取值（单一事实源），随回执带回。
+    platformId: currentPlatformId,
     findVisibleElement,
     isElementRendered,
     findElements,
@@ -616,10 +862,53 @@ async function handleNewSession(strict = false) {
  * @param {number} [timeout=60000] - 等回复的超时（毫秒）
  * @returns {Promise<{messageCount: number, content: string, duration: number}>}
  */
-async function handleSendToAI(prompt, timeout = 60000) {
+async function handleSendToAI(prompt, timeout = 60000, options = {}, runIdArg = null) {
   if (!currentConfig) throw new Error("No adapter available");
   if (!prompt || !String(prompt).trim()) {
     throw new Error("SEND_TO_AI requires a non-empty prompt");
+  }
+
+  const runId =
+    options?.runId ??
+    options?.executionId ??
+    runIdArg ??
+    (typeof options?.sendId === "string" && options.sendId.includes(":")
+      ? options.sendId.slice(0, options.sendId.lastIndexOf(":"))
+      : null) ??
+    options?.sendId ??
+    null;
+
+  // ★ 取消（2026-12-18）：用户在注入/等待期间点了取消 ⇒ 不再继续发送。
+  throwIfRunCancelled(runId);
+
+  // ★ 人机验证 / 登录墙（2026-12-18）：发送前页面已经被验证码或登录要求挡住时，
+  //   直接判失败并说明原因，不注入、不点击、不尝试绕过。
+  throwIfInteractionBlocker();
+
+  // ★ 发送幂等（2026-12-18 刷新重复发送缺陷）：按 sendId 查发送日志。
+  //   页面刷新后 sessionStorage 仍在 ⇒ 旧内容脚本已把状态写成 issued/done，
+  //   同一步的 SEND_TO_AI 再来时直接拒绝，绝不会在刷新后的页面里重发。
+  const sendId =
+    typeof options?.sendId === "string" && options.sendId ? options.sendId : null;
+  const promptHash = promptFingerprint(prompt);
+  if (sendId) {
+    const prior = readJournal();
+    if (isSendAlreadyIssued(prior, sendId)) {
+      const error = new Error(
+        "同一提示词在这次执行里已经发送过（页面刷新/跳转后再次收到同一步的发送请求）；" +
+          "为避免在会话里留下重复提问，已拒绝重发，本次判为失败。",
+      );
+      error.code = SEND_ALREADY_ISSUED_CODE;
+      error.sendOutcome = SEND_OUTCOME.SUBMITTED;
+      throw error;
+    }
+    writeJournal({
+      sendId,
+      promptHash,
+      state: SEND_JOURNAL_STATES.PREPARING,
+      startedAt: Date.now(),
+      updatedAt: Date.now(),
+    });
   }
 
   // 发送**之前**数一次消息条数。这个数就是本次发送的「基准」：
@@ -658,7 +947,34 @@ async function handleSendToAI(prompt, timeout = 60000) {
   // 关掉之后再看一次：还有就是没关掉，要记进回执。
   lastOverlay = overlay.remaining || findBlockingOverlay(composerEl);
 
+  // 重复发送检测基准：发送前页面里已有多少条包含这句提示词的用户消息。
+  // 只有平台声明了 userMessageList 才启用（未声明返回 null）。
+  const echoBaseline = countPromptEchoes(prompt);
+  lastSendEchoGuard = echoBaseline === null ? null : { prompt, baseline: echoBaseline };
+
+  // 遮罩清理之后、注入之前再看一次：登录墙/验证码不能被当成普通浮层
+  // 自动关闭，也不能继续往里注入。
+  throwIfRunCancelled(runId);
+  throwIfInteractionBlocker();
+
   await handleInjectText(prompt);
+  // 注入期间可能收到取消请求（或被站点挂出验证码/登录墙）⇒ 点击前再确认。
+  throwIfRunCancelled(runId);
+  throwIfInteractionBlocker();
+  // ★ 点发送**之前**就把日志写成 issued：只要 reload 发生在点击之后，
+  //   刷新后的新内容脚本就能凭它拒绝重发（宁可在极小窗口里保守失败，
+  //   也不冒重复提问的险）。
+  if (sendId) {
+    const prior = readJournal();
+    writeJournal({
+      sendId,
+      promptHash,
+      state: SEND_JOURNAL_STATES.ISSUED,
+      startedAt: prior?.startedAt ?? Date.now(),
+      issuedAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  }
   const sendResult = await handleClickSend();
 
   // ★ N248：发送刚结束就能确定的「什么都没发生」，不要用 180 秒超时去发现它。
@@ -671,7 +987,11 @@ async function handleSendToAI(prompt, timeout = 60000) {
   //   判据收得极窄：只有「既没点按钮、也没派发 Enter」。派发过的（button-disabled
   //   会派发 Enter）一律不判，因为那一下可能真的发出去了。
   const receiptError = sendReceiptError(sendResult);
-  if (receiptError) throw receiptError;
+  if (receiptError) {
+    // 动作层面确定没发出去 ⇒ 日志清回 preparing/无，不把后续重试挡死。
+    if (sendId) clearJournalForSend(sendId);
+    throw receiptError;
+  }
 
   // ★★ 记下**点击后**输入框的状态（2026-11-21 实测，stepfun）：
   //
@@ -703,11 +1023,34 @@ async function handleSendToAI(prompt, timeout = 60000) {
   const composerSettledPromise = waitComposerSettled(composerBaseline, COMPOSER_SETTLE_MS);
 
   try {
-    const result = await handleWaitForResponse(timeout, baselineCount, baselineContent);
+    const result = await handleWaitForResponse(timeout, baselineCount, baselineContent, lastSendEchoGuard, { runId });
+    if (sendId) {
+      const prior = readJournal();
+      writeJournal({
+        sendId,
+        promptHash,
+        state: SEND_JOURNAL_STATES.DONE,
+        startedAt: prior?.startedAt ?? Date.now(),
+        issuedAt: prior?.issuedAt ?? null,
+        doneAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+    }
     // settle 观察只是「正向证据」；成功了就无所谓了
     composerSettledPromise?.catch?.(() => {});
     return result;
   } catch (error) {
+    // ★ 取消 / 人机验证 / 登录墙必须立刻上报：不能白等 composer settle，
+    //   否则用户点了取消还要等好几秒才看到失败。
+    if (
+      error?.code === EXECUTION_CANCELLED_CODE ||
+      error?.blocker ||
+      error?.code === "CHALLENGE_REQUIRED" ||
+      error?.code === "LOGIN_REQUIRED"
+    ) {
+      composerSettledPromise?.catch?.(() => {});
+      throw error;
+    }
     // ★ 超时时把 settle 的观察结果带进错误消息（若有）：
     //   「输入框在 2 秒内变空」⇒ 消息**确实发出去了**（是服务端慢，不是没发出去）
     const settled = await composerSettledPromise.catch(() => null);
@@ -832,8 +1175,19 @@ function composerTextOrNull() {
  * @param {string|null} [baselineContent] - 发送前的最新正文。非字符串一律关掉
  *   内容通道（见 retry-policy.resolveBaselineContent），绝不就地快照
  */
-async function handleWaitForResponse(timeout = 60000, baselineCount, baselineContent) {
+async function handleWaitForResponse(
+  timeout = 60000,
+  baselineCount,
+  baselineContent,
+  duplicateGuard = null,
+  options = {},
+) {
   if (!currentConfig) throw new Error("No adapter available");
+  const runId = options?.runId ?? null;
+
+  // ★ 取消 / 人机验证 / 登录墙：进入等待前先判一次，避免开始一段注定要中止的等待。
+  throwIfRunCancelled(runId);
+  throwIfInteractionBlocker();
 
   const startTime = Date.now();
   const initialCount = resolveInitialCount(
@@ -867,10 +1221,69 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
   });
 
   return new Promise((resolve, reject) => {
-    const interval = setInterval(() => {
+    let interval = null;
+    let settled = false;
+
+    const cleanupWait = () => {
+      if (interval) clearInterval(interval);
+      interval = null;
+      overlayGuard.stop();
+      unregisterWaitHandle(waitHandle);
+    };
+    const failWait = (error) => {
+      if (settled) return;
+      settled = true;
+      cleanupWait();
+      reject(error);
+    };
+    const waitHandle = {
+      runId,
+      cancel: () => {
+        failWait(buildCancelledError());
+      },
+    };
+    registerWaitHandle(waitHandle);
+
+    interval = setInterval(() => {
+      if (settled) return;
+
+      // ★ 用户取消（2026-12-18）：取消消息可能先于等待登记到达 ⇒ 每 tick 自查一次。
+      if (isRunCancelled(runId)) {
+        failWait(buildCancelledError());
+        return;
+      }
+
+      // ★ 人机验证 / 登录墙（2026-12-18）：等待期间页面被挑战或登录要求挡住时
+      //   立刻判失败并带上原因（区分验证码挑战与需要登录），不继续空等超时，
+      //   也不自动点击/绕过验证。
+      const blocker = detectCurrentBlocker();
+      if (blocker) {
+        const error = buildBlockerError(blocker);
+        error.baselineCount = initialCount;
+        error.baselineContent = initialContent;
+        failWait(error);
+        return;
+      }
+
+      // ★ 重复发送检测（2026-12-18）：页面里的用户消息数若比发送前多出 **2 条以上**
+      //   包含同一提示词的气泡，说明这一步被发了不止一次 ⇒ 判失败、不再报成功。
+      //   发送前基准在 handleSendToAI 里取（发送前页面已有多少条同文案用户消息）。
+      if (duplicateGuard) {
+        const echoes = countPromptEchoes(duplicateGuard.prompt);
+        if (echoes !== null && echoes > duplicateGuard.baseline + 1) {
+          const error = new Error(
+            `检测到同一提示词在页面上出现了 ${echoes} 条用户消息（本次只应发送 1 次）——` +
+              "判定为重复发送，本次执行失败、不重试。",
+          );
+          error.code = DUPLICATE_SEND_DETECTED_CODE;
+          error.sendOutcome = SEND_OUTCOME.SUBMITTED;
+          error.baselineCount = initialCount;
+          error.baselineContent = initialContent;
+          failWait(error);
+          return;
+        }
+      }
       if (Date.now() - startTime > timeout) {
-        clearInterval(interval);
-        overlayGuard.stop();
         // 先分辨「慢」「没发出去」「看不见」—— 这三件事此前全叫 Response timeout（N70）。
         // 判据只有两条，都是页面自身的事实：消息多了没有、输入框空了没有。
         // ★★ 先问「站点自己有没有说它还没准备好」
@@ -975,7 +1388,7 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
         error.baselineContent = initialContent;
         // N249：守卫自己出了几次异常 —— 0 次不带（老回执形状不变）。
         if (overlayGuard.errors > 0) error.overlayGuardErrors = overlayGuard.errors;
-        reject(error);
+        failWait(error);
         return;
       }
 
@@ -995,9 +1408,6 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
       lastChangeAt = state.lastChangeAt;
 
       if (state.ready && !isTyping()) {
-        clearInterval(interval);
-        overlayGuard.stop();
-
         // ★★★ 拿到的「回复」可能**根本不是回复** —— 而是站点的拒答文案。
         //
         // 2026-11-21 补（longcat 归因的连带发现）：
@@ -1026,10 +1436,13 @@ async function handleWaitForResponse(timeout = 60000, baselineCount, baselineCon
           error.sendOutcome = "submitted";
           error.baselineCount = initialCount;
           error.baselineContent = initialContent;
-          reject(error);
+          failWait(error);
           return;
         }
 
+        if (settled) return;
+        settled = true;
+        cleanupWait();
         resolve({
           messageCount: currentCount,
           content,

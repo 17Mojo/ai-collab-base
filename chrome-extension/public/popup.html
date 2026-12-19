@@ -430,8 +430,10 @@
            第一次使用时（2026-11-25 真机走查）填完主题就点运行，3 秒后收到
            「无法把提示词发到标签页 1785715469：Could not establish connection」——
            而用户根本没开过任何 AI 页面，也不知道要去开。 -->
-      <p class="action-hint" id="pack-run-hint" data-testid="pack-run-hint">AI 步骤会把提示词发到<b>当前标签页</b>：请先打开一个受支持的 AI 站点（腾讯元宝 / 智谱清言 / 文心一言 / DeepSeek），再从那个页面上运行。</p>
+      <p class="action-hint" id="pack-run-hint" data-testid="pack-run-hint">AI 步骤会把提示词发到<b>当前标签页</b>：请先打开一个受支持的 AI 站点（如腾讯元宝 / 智谱清言 / 文心一言 / DeepSeek / Duck.ai 等），再从那个页面上运行。</p>
       <button id="run-pack-btn" class="btn-primary btn-block" data-testid="run-pack-btn">运行 Pack</button>
+      <!-- 2026-12-18：执行期间可取消（此前 popup 只能停在「执行中…」等超时）。 -->
+      <button id="cancel-pack-btn" class="btn-secondary" data-testid="cancel-pack-btn" hidden>取消执行</button>
     </section>
 
     <!-- 执行产出面板（N13：产出此前只在回执里，用户拿不到） -->

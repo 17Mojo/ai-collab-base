@@ -1276,6 +1276,47 @@ function revealAfterRun(target, block = 'nearest') {
 }
 
 /**
+ * 把执行回执里「声明了但当前执行器不支持」的字段整理成用户可见提示。
+ *
+ * 执行器在 `step.unimplemented` 里记录 `ai_models` / `parallel` 等未被实现的
+ * 声明；此前这些字段只留在回执对象里，弹窗只显示「执行成功」——用户会以为
+ * 它们真的生效了。这里只追加提示，不改变成功/失败结论，也不阻断既有 Pack。
+ *
+ * @param {Array<object>|undefined} steps EXECUTE_PACK 回执的 result.steps
+ * @returns {string} 空串表示没有未实现声明
+ */
+function unsupportedFieldsNote(steps) {
+  const notes = [];
+  for (const step of steps || []) {
+    const items = Array.isArray(step?.unimplemented) ? step.unimplemented : [];
+    const fields = items.map((item) => item?.field).filter(Boolean);
+    if (!fields.length) continue;
+    notes.push(`步骤 ${step.id || '(未命名)'} 声明的 ${fields.join('、')} 当前不支持、未生效`);
+  }
+  return notes.length ? `（提示：${notes.join('；')}）` : '';
+}
+
+/**
+ * 把执行回执里的会话能力警告整理成用户可见提示（2026-12-19，第七条阻塞缺陷）。
+ *
+ * 警告由后台执行器根据单一能力矩阵（session-capabilities.js）生成，弹窗只负责
+ * 展示，不自己判断哪个站点支持/不支持新建会话。文案里已经写明：
+ *   - 站点无法新建会话时 strict / prefer 各自会发生什么；
+ *   - already-empty 推定通过时「未验证真实重置（verified:false）」。
+ * 只追加提示，不改变成功/失败结论。
+ *
+ * @param {object|undefined} result EXECUTE_PACK 回执的 result
+ * @returns {string} 空串表示没有会话警告
+ */
+function sessionWarningsNote(result) {
+  const warnings = Array.isArray(result?.sessionWarnings) ? result.sessionWarnings : [];
+  const messages = warnings
+    .map((warning) => (typeof warning === 'string' ? warning : warning?.message))
+    .filter(Boolean);
+  return messages.length ? `（提示：${messages.join('；')}）` : '';
+}
+
+/**
  * 执行 Pack
  * @param {string} packId
  */
@@ -1293,13 +1334,24 @@ async function executePack(packId, input) {
     runPackBtn.textContent = '执行中…';
   }
 
+  // ★ 2026-12-18：每次执行生成唯一 runId 并显示「取消执行」。
+  //   取消消息带着同一个 runId 发给后台，后台据此停止本次执行并通知内容脚本。
+  const runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  activeRunId = runId;
+  if (cancelPackBtn) {
+    cancelPackBtn.hidden = false;
+    cancelPackBtn.disabled = false;
+    cancelPackBtn.textContent = '取消执行';
+  }
+
   try {
     const tabId = await getActiveTabId();
     const response = await chrome.runtime.sendMessage({
       type: 'EXECUTE_PACK',
       packId,
       tabId,
-      input: input || {}
+      input: input || {},
+      runId,
     });
 
     if (response.success) {
@@ -1323,11 +1375,21 @@ async function executePack(packId, input) {
         (s) => s?.delivery === 'broadcast',
       );
       const tail = broadcasted ? '（未指定标签页：提示词已广播到所有打开的 AI 页面）' : '';
-      updateStatus((count ? `执行成功，${count} 个产出见下` : '执行成功（无产出字段）') + tail, 'success');
+      const unsupported = unsupportedFieldsNote(response.result?.steps);
+      const sessionNote = sessionWarningsNote(response.result);
+      updateStatus(
+        (count ? `执行成功，${count} 个产出见下` : '执行成功（无产出字段）') +
+          tail +
+          unsupported +
+          sessionNote,
+        'success',
+      );
       // N172：成功时把产出面板拉进视野（状态条在它下面，先看产出更符合目的）
       revealAfterRun(count ? packOutputPanel : statusEl, 'start');
     } else {
-      updateStatus(`执行失败: ${response.error}`, 'error');
+      const unsupported = unsupportedFieldsNote(response.result?.steps);
+      const sessionNote = sessionWarningsNote(response.result);
+      updateStatus(`执行失败: ${response.error}${unsupported}${sessionNote}`, 'error');
       revealAfterRun(statusEl, 'end');
     }
   } catch (error) {
@@ -1340,12 +1402,64 @@ async function executePack(packId, input) {
       runPackBtn.disabled = false;
       runPackBtn.textContent = idleLabel;
     }
+    if (activeRunId === runId) activeRunId = null;
+    if (cancelPackBtn) {
+      cancelPackBtn.hidden = true;
+      cancelPackBtn.disabled = false;
+      cancelPackBtn.textContent = '取消执行';
+    }
+  }
+}
+
+/**
+ * 请求取消当前执行（2026-12-18）。
+ *
+ * 只发 CANCEL_PACK 并等后台确认已标记取消；真正结束由 EXECUTE_PACK 的失败
+ * 回执收口（状态栏显示「执行失败: …取消…」），这里不重复改状态栏为失败。
+ */
+async function requestCancelPack() {
+  if (!activeRunId) return;
+  const runId = activeRunId;
+  if (cancelPackBtn) {
+    cancelPackBtn.disabled = true;
+    cancelPackBtn.textContent = '取消中…';
+  }
+  try {
+    const response = await chrome.runtime.sendMessage({
+      type: 'CANCEL_PACK',
+      runId,
+    });
+    if (response && response.success === false) {
+      if (activeRunId === runId) {
+        updateStatus(`取消失败: ${response.error || '当前没有正在执行的任务'}`, 'warn');
+        if (cancelPackBtn) {
+          cancelPackBtn.disabled = false;
+          cancelPackBtn.textContent = '取消执行';
+        }
+      }
+    } else if (activeRunId === runId) {
+      // 执行可能已经先一步结束（取消回执晚到）：此时不得用「正在取消」
+      // 覆盖已经显示的「执行失败: 已取消…」。
+      updateStatus('正在取消执行…', 'warn');
+    }
+  } catch (error) {
+    console.error('Cancel pack error:', error);
+    if (activeRunId === runId) {
+      updateStatus('取消失败', 'error');
+      if (cancelPackBtn) {
+        cancelPackBtn.disabled = false;
+        cancelPackBtn.textContent = '取消执行';
+      }
+    }
   }
 }
 
 const packInputPanel = document.getElementById('pack-input-panel');
 const packInputFields = document.getElementById('pack-input-fields');
 const runPackBtn = document.getElementById('run-pack-btn');
+const cancelPackBtn = document.getElementById('cancel-pack-btn');
+/** 当前正在进行中的执行 id（与 EXECUTE_PACK / CANCEL_PACK 对应） */
+let activeRunId = null;
 let selectedPackId = null;
 let selectedRequiredFields = [];
 // N174：产出面板的排序/分组依据，全部来自选中 Pack 的 workflow
@@ -1607,6 +1721,8 @@ function markSelectedPack(packId) {
     if (radio) radio.checked = on;
   }
 }
+
+cancelPackBtn?.addEventListener('click', requestCancelPack);
 
 runPackBtn?.addEventListener('click', async () => {
   if (!selectedPackId) return;

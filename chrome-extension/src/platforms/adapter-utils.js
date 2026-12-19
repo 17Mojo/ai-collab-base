@@ -636,6 +636,235 @@ export async function clickSendGeneric(sendButton, findInputElementFn) {
 }
 
 /**
+ * 结构化正文抽取（2026-12-18）：按 DOM 块级语义把回复还原成可解析的文本，
+ * 而不是 `textContent` 的无分隔拼接。
+ *
+ * ## 为什么需要它（2026-12-18 能力边界实测阻塞缺陷：结构化输出丢结构）
+ *
+ * 旧实现在 `extractMessageContent` 里直接 `contentEl.textContent.trim()`。
+ * Duck.ai 的 Markdown 渲染会把表格转成真正的 HTML `<table>`：
+ *   `<div><table><thead><tr><th>名称</th><th>数量</th>…`
+ * `textContent` 不产生任何块/单元格分隔 ⇒ 取回的是一串
+ * `名称数量备注龙井2绿茶丝绸1织物`，段落/列表之间也没有换行；
+ * JSON 段落的缩进同样被 HTML 渲染折叠。下游无法直接解析，必须人工还原。
+ *
+ * 这里把常见的 Markdown DOM 结构重新序列化：
+ *   - `<table>` → Markdown 表格（`| a | b |` + `| --- | --- |` 分隔行）；
+ *   - `<pre><code>` → 带围栏的代码块（保留缩进与换行，json 会规整缩进）；
+ *   - `<ul>/<ol>` → `- ` / `1. ` 列表；
+ *   - `<h1>`..`<h6>` → `#` 标题；`<blockquote>` → `> ` 引用；
+ *   - 段落/块级元素之间用换行分隔，不再粘连；
+ *   - 整个段落就是 JSON 时用 2 空格缩进重新序列化（保留缩进与换行）。
+ */
+
+/** 按块级语义处理的标签集合。 */
+const STRUCTURED_BLOCK_TAGS = new Set([
+  'p', 'div', 'section', 'article', 'main', 'header', 'footer', 'aside', 'nav',
+  'figure', 'figcaption', 'details', 'summary', 'ul', 'ol', 'li', 'dl', 'dt', 'dd',
+  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'pre', 'blockquote', 'hr',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'form', 'fieldset', 'legend',
+]);
+
+/**
+ * 整段文本是不是合法 JSON：是 ⇒ 用 2 空格缩进重新序列化，保住缩进与换行。
+ * 不是（或只是以 { / [ 开头的普通文本）⇒ 原样返回。
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function formatJsonIfWhole(text) {
+  const trimmed = text.trim();
+  if (trimmed.length < 2) return text;
+  const looksObject = trimmed.startsWith('{') && trimmed.endsWith('}');
+  const looksArray = trimmed.startsWith('[') && trimmed.endsWith(']');
+  if (!looksObject && !looksArray) return text;
+  try {
+    return JSON.stringify(JSON.parse(trimmed), null, 2);
+  } catch {
+    return text;
+  }
+}
+
+/**
+ * 行内渲染：保留文本节点（含内部换行），`<br>` 转成换行。
+ * @param {Node} node
+ * @returns {string}
+ */
+function renderStructuredInline(node) {
+  if (!node) return '';
+  if (node.nodeType === 3) return node.textContent || '';
+  if (node.nodeType !== 1) return '';
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'br') return '\n';
+  if (tag === 'script' || tag === 'style') return '';
+  let out = '';
+  for (const child of node.childNodes || []) out += renderStructuredInline(child);
+  return out;
+}
+
+function hasStructuredBlockChild(el) {
+  if (!el || !el.children) return false;
+  for (const child of el.children) {
+    if (STRUCTURED_BLOCK_TAGS.has(child.tagName.toLowerCase())) return true;
+  }
+  return false;
+}
+
+function renderStructuredTable(table) {
+  const rows = Array.from(table.querySelectorAll('tr')).filter(
+    (row) => row.closest('table') === table,
+  );
+  const grid = [];
+  for (const row of rows) {
+    const cells = Array.from(row.children).filter((c) =>
+      /^(td|th)$/i.test(c.tagName),
+    );
+    if (cells.length === 0) continue;
+    grid.push(
+      cells.map((cell) =>
+        renderStructuredInline(cell)
+          .replace(/\r\n?/g, '\n')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/\|/g, '\\|'),
+      ),
+    );
+  }
+  if (grid.length === 0) return '';
+  const width = Math.max(...grid.map((r) => r.length), 1);
+  const pad = (row) => {
+    const next = row.slice();
+    while (next.length < width) next.push('');
+    return next;
+  };
+  const header = pad(grid[0]);
+  const lines = [
+    `| ${header.join(' | ')} |`,
+    `| ${header.map(() => '---').join(' | ')} |`,
+  ];
+  for (const row of grid.slice(1)) lines.push(`| ${pad(row).join(' | ')} |`);
+  return lines.join('\n');
+}
+
+function renderStructuredCodeBlock(pre) {
+  const codeEl = pre.querySelector?.('code') || pre;
+  const cls = `${codeEl.getAttribute?.('class') || ''} ${pre.getAttribute?.('class') || ''}`;
+  const langMatch = cls.match(/(?:language|lang)-([\w+#.-]+)/);
+  const lang = langMatch ? langMatch[1] : (pre.getAttribute?.('data-language') || '');
+  let text = (codeEl.textContent || '').replace(/\r\n?/g, '\n');
+  text = text.replace(/^\n+/, '').replace(/\n+$/, '');
+  if (lang.toLowerCase() === 'json') {
+    try {
+      text = JSON.stringify(JSON.parse(text), null, 2);
+    } catch {
+      // 不是合法 JSON 就保持原文
+    }
+  }
+  const fence = text.includes('```') ? '~~~' : '```';
+  return `${fence}${lang}\n${text}\n${fence}`;
+}
+
+function renderStructuredList(list, ordered) {
+  const lines = [];
+  let index = 1;
+  for (const child of list.children || []) {
+    if (child.tagName.toLowerCase() !== 'li') continue;
+    const marker = ordered ? `${index++}. ` : '- ';
+    const inner = collectStructuredBlocks(child).join('\n');
+    if (!inner.trim()) continue;
+    const innerLines = inner.split('\n');
+    lines.push(marker + (innerLines.shift() || ''));
+    for (const line of innerLines) lines.push(line ? `  ${line}` : '');
+  }
+  return lines.join('\n');
+}
+
+function renderStructuredBlock(el) {
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'table') return renderStructuredTable(el);
+  if (tag === 'pre') return renderStructuredCodeBlock(el);
+  if (tag === 'ul' || tag === 'ol') return renderStructuredList(el, tag === 'ol');
+  if (tag === 'hr') return '---';
+  if (/^h[1-6]$/.test(tag)) {
+    const title = renderStructuredInline(el).replace(/\s+/g, ' ').trim();
+    return title ? `${'#'.repeat(Number(tag[1]))} ${title}` : '';
+  }
+  if (tag === 'blockquote') {
+    const inner = collectStructuredBlocks(el).join('\n\n');
+    if (!inner) return '';
+    return inner
+      .split('\n')
+      .map((line) => (line ? `> ${line}` : '>'))
+      .join('\n');
+  }
+  if (tag === 'p') {
+    const raw = renderStructuredInline(el)
+      .replace(/\r\n?/g, '\n')
+      .replace(/^\n+|\n+$/g, '')
+      .trim();
+    return raw ? formatJsonIfWhole(raw) : '';
+  }
+  if (hasStructuredBlockChild(el)) {
+    return collectStructuredBlocks(el).join('\n\n');
+  }
+  const raw = renderStructuredInline(el).replace(/\r\n?/g, '\n').trim();
+  return raw ? formatJsonIfWhole(raw) : '';
+}
+
+function collectStructuredBlocks(node) {
+  const blocks = [];
+  let inline = '';
+  const hasBlocks = node.nodeType === 1 && hasStructuredBlockChild(node);
+  const flushInline = () => {
+    const text = inline.replace(/\r\n?/g, '\n').replace(/^[ \t\n]+|[ \t\n]+$/g, '');
+    if (text) blocks.push(formatJsonIfWhole(text));
+    inline = '';
+  };
+  for (const child of node.childNodes || []) {
+    if (child.nodeType === 3) {
+      const text = child.textContent || '';
+      // 块级元素之间的排版空白（换行/缩进）不是正文，丢掉
+      if (hasBlocks && !/\S/.test(text)) continue;
+      inline += text;
+      continue;
+    }
+    if (child.nodeType !== 1) continue;
+    const tag = child.tagName.toLowerCase();
+    if (tag === 'br') {
+      inline += '\n';
+      continue;
+    }
+    if (STRUCTURED_BLOCK_TAGS.has(tag)) {
+      flushInline();
+      const rendered = renderStructuredBlock(child);
+      if (rendered) blocks.push(rendered);
+    } else {
+      inline += renderStructuredInline(child);
+    }
+  }
+  flushInline();
+  return blocks;
+}
+
+/**
+ * 把回复内容元素按 DOM 结构序列化成保留块级结构的文本。
+ *
+ * @param {Element|{textContent?: string}|null} root
+ * @returns {string}
+ */
+export function serializeStructuredText(root) {
+  if (!root) return '';
+  if (root.nodeType !== 1) {
+    return typeof root.textContent === 'string' ? root.textContent.trim() : '';
+  }
+  const tag = (root.tagName || '').toLowerCase();
+  const rendered = STRUCTURED_BLOCK_TAGS.has(tag)
+    ? renderStructuredBlock(root)
+    : collectStructuredBlocks(root).join('\n\n');
+  return rendered.replace(/\r\n?/g, '\n').trim();
+}
+
+/**
  * 提取消息内容（通用实现）
  * @param {HTMLElement} messageElement - 消息元素
  * @param {string[]} contentSelectors - 内容选择器数组
@@ -649,7 +878,7 @@ export function extractMessageContent(messageElement, contentSelectors = []) {
     // 只查后代会漏掉它（qianwen-contract 的「同元素」用例钉着这一点）。
     const self = messageElement.matches?.(selector) ? messageElement : null;
     const contentEl = self || messageElement.querySelector(selector);
-    if (contentEl) return contentEl.textContent.trim();
+    if (contentEl) return serializeStructuredText(contentEl);
   }
 
   // 契约收紧（2026-11-04）：给了 contentSelectors 却一个都没命中时，
@@ -659,7 +888,7 @@ export function extractMessageContent(messageElement, contentSelectors = []) {
   // 等真正的正文容器渲染出来再取。
   if (contentSelectors.length > 0) return '';
 
-  return messageElement.textContent?.trim() || '';
+  return serializeStructuredText(messageElement);
 }
 
 /**

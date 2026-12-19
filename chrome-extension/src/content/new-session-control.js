@@ -14,6 +14,8 @@
  * 由 content-script.js 的 `NEW_SESSION` 分支调用。
  */
 
+import { getSessionCapability } from "../platforms/session-capabilities.js";
+
 /** 「新对话」入口的文案候选。站点改文案就失效，所以另有选择器与语义属性两层兜底。 */
 export const NEW_SESSION_TEXTS = [
   "新对话",
@@ -308,8 +310,11 @@ export async function waitForSessionReset({
  * @param {(() => string|null)|null} [deps.readLatestContent] 读当前最新一条正文
  *   （用于「条数没降但会话换了」的内容通道，H-25）；不给则关闭该通道
  * @param {number} [deps.resetTimeout=8000] 等消息数下降的上限；单测里可调短
- * @returns {Promise<{available: boolean, strategy: string, messageCountBefore: number,
- *   messageCountAfter: number, durationMs: number, reason?: string}>}
+ * @param {string|null} [deps.platformId] 当前站点 platformId；给了就把能力矩阵
+ *   的声明随回执带回（单一事实源：`session-capabilities.js`）
+ * @returns {Promise<{available: boolean, verified: boolean, strategy: string,
+ *   messageCountBefore: number, messageCountAfter: number, durationMs: number,
+ *   reason?: string, platformId?: string, capability?: object}>}
  * @throws {Error} strict 模式下找不到入口 / 点了没生效
  */
 export async function handleNewSession({
@@ -321,12 +326,19 @@ export async function handleNewSession({
   findElements,
   readLatestContent = null,
   resetTimeout = 8000,
+  platformId = null,
 }) {
   if (!config) throw new Error("No adapter available");
 
+  const capability = platformId ? getSessionCapability(platformId) : null;
   const startedAt = Date.now();
   /** 每条返回路径都带上耗时，包括降级——降级也要能看出它花了多久才放弃 */
-  const finish = (result) => ({ ...result, durationMs: Date.now() - startedAt });
+  const finish = (result) => ({
+    ...result,
+    ...(platformId ? { platformId } : {}),
+    ...(capability ? { capability } : {}),
+    durationMs: Date.now() - startedAt,
+  });
   const before = findElements(config.messageList).length;
 
   /**
@@ -347,10 +359,16 @@ export async function handleNewSession({
     if (strict) {
       const error = new Error(reason);
       error.code = code;
+      // 失败信封也要能带上能力声明：执行器据此给出「该站点无法新建会话」的可见警告。
+      error.verified = false;
+      if (platformId) error.platformId = platformId;
+      if (capability) error.capability = capability;
       throw error;
     }
     return finish({
       available: false,
+      // 没开成就是没验证过重置——即便外层把它当降级继续跑，也不能写成已验证。
+      verified: false,
       strategy,
       reason,
       messageCountBefore: before,
@@ -426,6 +444,8 @@ export async function handleNewSession({
     });
     return finish({
       available: true,
+      // 消息数下降 / 内容变化 / URL 行为已确认会话真的换了 ⇒ 这是已验证的重置。
+      verified: true,
       strategy: found.how,
       messageCountBefore: before,
       messageCountAfter: after,

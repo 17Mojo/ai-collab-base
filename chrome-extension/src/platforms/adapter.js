@@ -7,6 +7,7 @@ import { STABLE_MS_DEFAULT } from '../utils/wait-policy.js';
 // 发送动作的**生产实现**（N65 起，content-script 唯一使用的那一份）。
 // adapter 的 clickSend 委托它，而不是各写一份——见 clickSend 的注释。
 import { clickSendCore } from '../content/send-control.js';
+import { getSessionCapability } from './session-capabilities.js';
 
 class PlatformAdapter {
   /**
@@ -14,6 +15,26 @@ class PlatformAdapter {
    */
   constructor(platformId) {
     this.platformId = platformId;
+  }
+
+  /**
+   * 本站点的会话能力声明（单一事实源：`session-capabilities.js`）。
+   *
+   * 每个适配器按自己的 `platformId` 从同一张矩阵取值，不另写一份——
+   * 这样执行器生成警告、内容脚本回报 `verified`、测试核对时看的都是同一份声明。
+   *
+   * @returns {Readonly<import('./session-capabilities.js').SessionCapability>}
+   */
+  getSessionCapability() {
+    return getSessionCapability(this.platformId);
+  }
+
+  /**
+   * 会话能力声明的实例属性访问器（便于测试/排查直接读 adapter.sessionCapability）。
+   * @returns {Readonly<import('./session-capabilities.js').SessionCapability>}
+   */
+  get sessionCapability() {
+    return this.getSessionCapability();
   }
 
   /**

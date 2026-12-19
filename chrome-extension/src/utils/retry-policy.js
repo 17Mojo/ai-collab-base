@@ -41,6 +41,80 @@ export const FAILURE_STRATEGY = {
 export const RESPONSE_TIMEOUT_CODE = "RESPONSE_TIMEOUT";
 
 /**
+ * ★ 页面在执行过程中被刷新/跳转（2026-12-18 能力边界实测阻塞缺陷）。
+ *
+ * 2026-12-18 匿名 Duck.ai 实测：Pack 执行到等待回复时刷新页面，
+ * 旧内容脚本随页面卸载，`chrome.tabs.sendMessage` 的 promise 以
+ * `A listener indicated an asynchronous response by returning true,
+ *  but the message channel closed before a response was received` 拒绝
+ * （见 capability-probe-2026-12-18/logs/probe-refresh-detail.json）。
+ * 旧路径把这个拒绝包成**没有 code 的普通错误** ⇒ `failureStrategy()` 落到
+ * RETRY ⇒ 执行器把同一句提示词再发一次；刷新后的页面还保留着第一条提问
+ * （无回复的孤儿），于是会话里出现 **2 条相同提问**，扩展最终仍报成功。
+ *
+ * ⇒ 这个错误必须判 FAIL：页面已经换了文档，重发只会制造重复提问。
+ */
+export const PAGE_NAVIGATED_DURING_SEND_CODE = "PAGE_NAVIGATED_DURING_SEND";
+
+/**
+ * ★ 同一执行步骤已经发过一次，内容脚本拒绝再次发送。
+ * 跨刷新记录在 sessionStorage 的发送日志里（send-journal.js）。
+ */
+export const SEND_ALREADY_ISSUED_CODE = "SEND_ALREADY_ISSUED";
+
+/**
+ * ★ 页面里检测到同一提示词出现多条用户消息（本次只应发送 1 次）。
+ */
+export const DUPLICATE_SEND_DETECTED_CODE = "DUPLICATE_SEND_DETECTED";
+
+/**
+ * ★ 页面出现人机验证 / 验证码挑战（2026-12-18 能力边界阻塞缺陷）。
+ *
+ * 2026-12-18 匿名 Duck.ai 走查：页面弹出人机验证时扩展没有任何检测，
+ * popup 停在「执行中…」直到 180 秒超时，回执只说 Response timeout。
+ * 新行为：检测到即判失败、不重试、不自动绕过/代填，并给明确原因。
+ */
+export const CHALLENGE_REQUIRED_CODE = "CHALLENGE_REQUIRED";
+
+/**
+ * ★ 页面要求登录 / 出现登录墙（与 CHALLENGE_REQUIRED 分开，原因不同）。
+ */
+export const LOGIN_REQUIRED_CODE = "LOGIN_REQUIRED";
+
+/**
+ * ★ 用户取消了正在执行的 Pack。
+ */
+export const EXECUTION_CANCELLED_CODE = "EXECUTION_CANCELLED";
+
+/**
+ * ★ 已有执行在进行，第二个执行请求被拒绝（2026-12-19 并发锁）。
+ *
+ * 执行器只有一个执行槽 `currentExecution`；锁在 `PackExecutor.execute()` 里
+ * 强制生效。这个错误不是步骤失败、不重试、不进入执行历史。
+ */
+export const EXECUTION_IN_PROGRESS_CODE = "EXECUTION_IN_PROGRESS";
+
+/**
+ * 判断 `chrome.tabs.sendMessage` 的拒绝是不是「页面在等待回话时被卸载/刷新」。
+ *
+ * 只认 Chrome 的「消息通道关闭」原文，**不认** `Receiving end does not exist`：
+ * 后者是「内容脚本压根没注入」（扩展装好后页面没刷新），重试是安全的，
+ * 既有的文案分层测试（ai-step-error-copy.test.mjs）也依赖那条路径继续报
+ * 「刷新一次页面再跑一次」并走 RETRY。
+ *
+ * @param {string} message
+ * @returns {boolean}
+ */
+export function isNavigationInterruptedSendError(message) {
+  const text = typeof message === "string" ? message : String(message ?? "");
+  return (
+    /message port closed before a response was received/i.test(text) ||
+    /message channel closed before a response was received/i.test(text) ||
+    /page keeping the extension port is moved into back\/forward cache/i.test(text)
+  );
+}
+
+/**
  * 重试也不会好的失败：配置错了、前置条件不满足。
  * 重试它们只是把同一个错误再打印一遍，白等 retryDelay。
  */
@@ -60,6 +134,22 @@ const NON_RETRYABLE_CODES = new Set([
   //   ⇒ 与服务端拒答同理：**不重试**，等站点恢复。
   //   字面量与 SITE_GENERATION_STUCK_CODE 一致（同上，避开 TDZ）。
   "SITE_GENERATION_STUCK",
+  // ★ 刷新/跳转打断发送：页面已经换了文档，重发 = 重复提问（2026-12-18）。
+  //   字面量与上方常量一致（常量在函数前已初始化，但这里沿用本表的字面量习惯）。
+  "PAGE_NAVIGATED_DURING_SEND",
+  // ★ 内容脚本凭发送日志拒绝重发（刷新后再次收到同一步的发送请求）。
+  "SEND_ALREADY_ISSUED",
+  // ★ 页面里已检测到同一提示词的重复用户消息。
+  "DUPLICATE_SEND_DETECTED",
+  // ★ 人机验证/验证码挑战：重试会被当成机器人反复冲击验证码，且仍过不去。
+  //   扩展不自动绕过，判失败让用户手动完成后重新运行（2026-12-18）。
+  "CHALLENGE_REQUIRED",
+  // ★ 登录墙：重发同样发不出去，先让用户登录。
+  "LOGIN_REQUIRED",
+  // ★ 用户取消：这是用户意图，绝不能自动重试/重发。
+  "EXECUTION_CANCELLED",
+  // ★ 已有执行在进行：并发请求被拒绝，重试同样无效（应先等待或取消）。
+  "EXECUTION_IN_PROGRESS",
 ]);
 
 /**

@@ -22,6 +22,7 @@ import DeepSeekAdapter from "../platforms/deepseek-adapter.js";
 import StepFunAdapter from "../platforms/stepfun-adapter.js";
 import PackExecutor from "./pack-executor.js";
 import NotebookLMPackExecutorBridge from "./notebooklm-packexecutor-bridge.js";
+import { EXECUTION_IN_PROGRESS_CODE } from "../utils/retry-policy.js";
 import { DEFAULT_PACKS } from "./default-packs.js";
 // N180：多平台列表与「打开某平台」需要它。此前只有执行器内部用到这份清单，
 // popup 想知道「4 个平台分别是什么状态」必须从后台问 —— popup 自己再抄一份
@@ -380,6 +381,71 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ adapterId: adapter?.platformId || null });
       break;
 
+    // ★ 用户取消正在执行的 Pack（2026-12-18）。
+    //   popup 在执行期间显示「取消执行」按钮，点击后发这条消息：
+    //   1. 执行器置 cancelled 标志（后续步骤/重试不再继续）；
+    //   2. 通知目标标签页内容脚本中止正在等待的 SEND_TO_AI/WAIT_FOR_RESPONSE；
+    //   3. 最终 EXECUTE_PACK 以失败回执收口（原因「已取消」）。
+    case "CANCEL_PACK": {
+      if (!packExecutor) {
+        sendResponse({ success: false, error: "Pack 执行器未初始化" });
+        break;
+      }
+      const info = packExecutor.cancel(message.runId ?? message.executionId ?? null);
+      if (!info?.cancelled) {
+        sendResponse({
+          success: false,
+          error:
+            info?.reason === "run-mismatch"
+              ? "要取消的执行与当前正在执行的 Pack 不匹配"
+              : "当前没有正在执行的 Pack",
+          result: info,
+        });
+        break;
+      }
+      (async () => {
+        let notified = 0;
+        try {
+          if (info.targetTabId !== null && info.targetTabId !== undefined) {
+            try {
+              await chrome.tabs.sendMessage(info.targetTabId, {
+                type: "CANCEL_ACTIVE_WAIT",
+                runId: info.executionId,
+                executionId: info.executionId,
+              });
+              notified = 1;
+            } catch (error) {
+              // 页面可能已经卸载/未注入内容脚本：取消标志已经置上，
+              // 不需要因此把取消本身判失败。
+              console.warn(`[Prompt Pack] 取消通知未送达标签页 ${info.targetTabId}: ${error.message}`);
+            }
+          } else if (typeof chrome.tabs?.query === "function") {
+            // 广播投递：不知道具体是哪个标签页，逐个通知（失败忽略）。
+            const tabs = await chrome.tabs.query({});
+            await Promise.all(
+              (tabs || [])
+                .filter((tab) => tab && tab.id !== null && tab.id !== undefined)
+                .map(async (tab) => {
+                  try {
+                    await chrome.tabs.sendMessage(tab.id, {
+                      type: "CANCEL_ACTIVE_WAIT",
+                      runId: info.executionId,
+                      executionId: info.executionId,
+                    });
+                    notified += 1;
+                  } catch {
+                    /* 不是受支持站点或没有内容脚本，忽略 */
+                  }
+                }),
+            );
+          }
+        } finally {
+          sendResponse({ success: true, cancelled: true, notified, result: info });
+        }
+      })();
+      return true;
+    }
+
     case "EXECUTE_PACK":
       if (packExecutor) {
         (async () => {
@@ -394,7 +460,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               message.input,
               // 目标标签页：popup 告诉后台「用户当前在哪个页面」，
               // AI 步骤据此精确投递，而不是给每个打开的 AI 页面都发一遍。
-              { tabId: message.tabId ?? null },
+              // runId：popup 生成，取消消息按它对应到这一次执行（2026-12-18）。
+              { tabId: message.tabId ?? null, runId: message.runId ?? null },
             );
             // 执行器把失败**收进结果里**（status: "failed" + errors[]），
             // 不抛异常 ⇒ 这里必须看 status，不能一律回 success: true。
@@ -421,6 +488,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               sendResponse({ success: true, result });
             }
           } catch (error) {
+            // ★ 并发锁拒绝（2026-12-19）：已有执行在进行时执行器直接抛
+            //   EXECUTION_IN_PROGRESS。这次请求根本没开始执行，不能记进
+            //   执行历史，也不能影响正在跑的那一次；把明确原因回给调用方。
+            if (error?.code === EXECUTION_IN_PROGRESS_CODE) {
+              sendResponse({
+                success: false,
+                error: error.message,
+                code: error.code,
+                activePackId: error.activePackId ?? null,
+                activeExecutionId: error.activeExecutionId ?? null,
+              });
+              return;
+            }
             // 执行器抛异常（例如 Pack not found）时 result 根本不存在，
             // 这种「没跑起来」的经历同样要留痕 —— 否则用户只会在
             // 「历史里查不到」和「执行失败」之间反复怀疑自己记错了。

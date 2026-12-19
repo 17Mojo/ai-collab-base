@@ -87,6 +87,10 @@ const SELECTORS = {
   // 末项 assistant 整卡是**未取证状态下的保守兜底**：有内容总比超时好，
   // 但整卡 textContent 可能带复制/赞踩等按钮文字（N14 抽取污染的同型风险）。
   // 真机取证到回复侧容器后，应把这一项收紧或删掉。
+  // 用户自己发的消息容器（只用于「同一提示词是否重复发送」的检测，
+  // **不参与** messageList 的回复计数/抽取；messageList 的顺序约束见上方注释）。
+  // 2026-12-18 刷新重复发送缺陷：同一提示词出现 2 条 user-message 即重复。
+  userMessageList: ['[data-testid="user-message"]'],
   messageContent: [
     '[class*="markdown"]',
     // 2026-12-01 真机：duck.ai 的回复正文容器没有 markdown class，实际是

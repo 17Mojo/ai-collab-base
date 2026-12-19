@@ -485,6 +485,12 @@ function populateForm(pack) {
   // Workflow - 使用可视化编辑器
   const workflow = pack.workflow || { steps: [] };
   currentSteps = workflow.steps || [];
+  // ★ 2026-12-18：把完整 workflow 先写进 JSON textarea 作为基底。
+  //   syncStepsToJson() 只更新 steps，其余 workflow 顶层字段（如
+  //   max_parallel_steps / allow_parallel / 自定义 meta）必须从一开始就在
+  //   基底里，否则可视化保存时会被 `{ steps }` 抹掉。
+  //   同时避免新建 Pack 时沿用上一个 Pack 残留的 textarea 内容。
+  workflowJsonInput.value = JSON.stringify({ ...workflow, steps: currentSteps }, null, 2);
   renderSteps();
   selectedStepIndex = -1;
 }
@@ -499,15 +505,20 @@ function clearForm() {
   packCategorySelect.value = 'custom';
 
   // 初始化默认步骤
+  // ★ 2026-12-18：默认步骤必须带执行器认识的 prompt_template / output_field
+  //   （与导入 Pack 的步骤结构一致），否则新建后直接保存会留下空提示词步骤。
   currentSteps = [
     {
       id: 'step1',
       name: 'AI 查询',
       type: 'analysis',
+      output_field: 'step1_output',
+      prompt_template: '{{prompt}}',
       branches: [],
       config: {}
     }
   ];
+  workflowJsonInput.value = JSON.stringify({ steps: currentSteps }, null, 2);
   renderSteps();
   selectedStepIndex = -1;
 }
@@ -531,24 +542,55 @@ async function savePack(event) {
   const packCategory = packCategorySelect.value;
 
   // 使用可视化编辑器的步骤数据（或 JSON textarea）
+  // ★ 2026-12-18：保存必须基于原 Pack 做合并，不能从零重建：
+  //   界面没展示的顶层字段（domain/quality_metrics/system_prompt…）、
+  //   metadata 额外字段、workflow 顶层字段与步骤额外字段都要原样保留。
+  let parsedWorkflow = null;
+  try {
+    const parsed = JSON.parse(workflowJsonInput.value);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      parsedWorkflow = parsed;
+    }
+  } catch {
+    // 下面按模式分别处理：JSON 模式报格式错误；可视化模式回退原 workflow。
+  }
+
   let workflow;
   if (showJsonToggle.checked) {
-    try {
-      workflow = JSON.parse(workflowJsonInput.value);
-    } catch (e) {
+    if (!parsedWorkflow) {
       updateStatus('Workflow JSON 格式错误', 'error');
       return;
     }
+    workflow = parsedWorkflow;
   } else {
-    workflow = { steps: currentSteps };
+    const baseWorkflow =
+      currentEditingPack?.workflow &&
+      typeof currentEditingPack.workflow === 'object' &&
+      !Array.isArray(currentEditingPack.workflow)
+        ? currentEditingPack.workflow
+        : {};
+    // textarea 在打开/新增时已同步为原 workflow（或最小结构），只更新 steps；
+    // 若 textarea 被改坏则退回原 workflow，至少不丢未展示字段。
+    workflow = { ...(parsedWorkflow || baseWorkflow), steps: currentSteps };
   }
 
   // 构建 Pack 数据
+  const basePack =
+    currentEditingPack && typeof currentEditingPack === 'object'
+      ? currentEditingPack
+      : {};
+  const baseMetadata =
+    basePack.metadata && typeof basePack.metadata === 'object'
+      ? basePack.metadata
+      : {};
+  const effectivePackId = currentEditingPack?.metadata?.pack_id || packId;
   const packData = {
+    ...basePack,
     metadata: {
-      pack_id: packId,
+      ...baseMetadata,
+      pack_id: effectivePackId,
       pack_name: packName,
-      version: currentEditingPack?.metadata?.version || '1.0.0',
+      version: baseMetadata.version || '1.0.0',
       type: packCategory,
       description: packDescription
     },
@@ -1081,6 +1123,7 @@ function createStepCard(step, index) {
         ${STEP_TYPES.map(t => `<option value="${t.value}" ${step.type === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
       </select>
       <input type="text" class="field-input step-output-input" placeholder="输出字段" value="${esc(step.output_field || '')}" data-step="${index}" data-field="output_field">
+      <textarea class="field-input step-prompt-input" rows="2" placeholder="提示词模板（支持 {{prompt}} 等变量）" aria-label="提示词模板" data-step="${index}" data-field="prompt_template">${esc(step.prompt_template || '')}</textarea>
     </div>
     <div class="branch-config">
       <div class="branch-header">
@@ -1164,10 +1207,14 @@ function createBranchItem(stepIndex, branchIndex, branch) {
  * 添加步骤
  */
 function addStep() {
+  const n = currentSteps.length + 1;
+  // ★ 2026-12-18：与已有步骤/执行器结构对齐，带可编辑的提示词模板与输出字段。
   const newStep = {
-    id: `step_${currentSteps.length + 1}`,
-    name: `步骤 ${currentSteps.length + 1}`,
+    id: `step_${n}`,
+    name: `步骤 ${n}`,
     type: 'analysis',
+    output_field: `step_${n}_output`,
+    prompt_template: '{{prompt}}',
     branches: [],
     config: {}
   };

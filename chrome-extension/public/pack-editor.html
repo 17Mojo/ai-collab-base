@@ -403,6 +403,16 @@
       font-size: var(--pp-fs-sm);
     }
 
+    /* 提示词模板文本域：占满步骤字段网格整行（2026-12-18） */
+    textarea.step-prompt-input {
+      grid-column: 1 / -1;
+      height: auto;
+      min-height: 54px;
+      padding: 6px var(--pp-field-pad-x);
+      font-size: var(--pp-fs-sm);
+      resize: vertical;
+    }
+
     /* 步骤底部那一行：两个「下一跳」下拉 + 删除按钮 */
     .step-footer {
       display: flex;
