@@ -124,4 +124,12 @@ globalThis.PACK_OUTPUT_LABELS = Object.freeze({
   outline: { label: "大纲" },
   summary: { label: "摘要" },
   metadata: { label: "元信息" },
+
+  // ── 自检 / 常见自建 Pack 的产出（2026-12-21）──
+  // 自建 Pack 仍可在步骤上填 `output_label` 覆盖这里；这里只收高频常见 key，
+  // 未登记的 key 依然显示原 key + 「未登记字段」，不猜。
+  echo_reply: { label: "回显回复" },
+  structured_reply: { label: "结构化回复" },
+  short_reply: { label: "短回复" },
+  step1_output: { label: "步骤产出" },
 });

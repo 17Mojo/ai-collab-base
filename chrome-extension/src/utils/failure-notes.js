@@ -39,10 +39,10 @@ const SEP = "；";
  * 生成失败附注。
  *
  * @param {object|null|undefined} error 失败对象（`_executeStep` 抓到的那个）
- * @param {{retryAttempts?: number}} [extra]
+ * @param {{retryAttempts?: number, resumeAttempts?: number}} [extra]
  * @returns {string} 形如 `（A；B）`；没有任何可说的就返回空串
  */
-export function failureNotes(error, { retryAttempts } = {}) {
+export function failureNotes(error, { retryAttempts, resumeAttempts } = {}) {
   const notes = [];
   const e = error && typeof error === "object" ? error : {};
 
@@ -57,6 +57,12 @@ export function failureNotes(error, { retryAttempts } = {}) {
     notes.push(
       `等待期遮挡检测自身报错 ${e.overlayGuardErrors} 次，本次「页面没有遮罩」的结论不可信`,
     );
+  }
+
+  // 续等次数：续等只是接着等同一个回复，**没有重发** —— 必须与「重试」分开说，
+  // 否则「只发了 1 次、续等 2 次」会被写成「共尝试 2 次」。
+  if (Number.isInteger(resumeAttempts) && resumeAttempts > 0) {
+    notes.push(`已续等 ${resumeAttempts} 次（未重发提示词）`);
   }
 
   // 重试次数：1 次 = 没重试，不必吵。

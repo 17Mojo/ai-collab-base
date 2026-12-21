@@ -97,7 +97,8 @@ const MAX_EXECUTION_HISTORY = 20;
  */
 const HINT_BY_CODE = {
   SEND_NOT_SUBMITTED:
-    "消息**没有发出去**（输入框里原文还在）——先确认页面上已登录（游客态同样能看到输入框），再重试。",
+    "消息**没有发出去**（输入框里原文还在）——先确认这个页面当前能正常发送" +
+    "（匿名可用的站点通常游客态就行；需要登录的站点请先在页面上登录），再重试。",
   // ★ 页面拒答被当成回复读回来了（2026-11-21 补）
   //   —— 长猫归因的连带发现：超时分支有拒答检测，但「拿到回复」那条路径没有
   //   ⇒ 站点**立刻**回拒答时，我们会把错误文案当成 AI 的回复读走。
@@ -268,7 +269,9 @@ function assertAIStepSucceeded(response, targetTabId) {
       ? overlayHint
       : advice
         ? advice.hint
-        : HINT_BY_CODE[response.code] || "如果那个网站要求先登录，请先在页面上登录再重试。";
+        : HINT_BY_CODE[response.code] ||
+          "先看页面当前状态再决定下一步：停在登录或验证页就先在页面上完成；" +
+            "如果消息已经发出去了，别重复点发送（会在会话里留下重复提问）。";
   // ★★ **不要把同一件事说两遍**（2026-11-21 实测）。
   //
   //   内容脚本的 `response.error` 已经带着**它自己的**完整解释
@@ -1170,11 +1173,15 @@ class PackExecutor {
             if (execution.cancelled) throw this._cancelledError();
             stepResult.success = true;
             stepResult.error = null;
-            stepResult.retryAttempts = i + 1;
+            if (resumeOnly) stepResult.resumeAttempts = i + 1;
+            else stepResult.retryAttempts = i + 1;
             break;
           } catch (retryError) {
             stepResult.error = retryError.message;
-            stepResult.retryAttempts = i + 1;
+            // 续等不是重发：分开计数，失败附注才不会把「只发了 1 次、续等 2 次」
+            // 说成「共尝试 2 次」（报告 §4.2 #2 / #7）。
+            if (resumeOnly) stepResult.resumeAttempts = i + 1;
+            else stepResult.retryAttempts = i + 1;
             lastFailure = retryError;
             if (retryError.code) stepResult.code = retryError.code;
             // ★ N255：重试途中失败的**语义可能已经变了**。
@@ -1232,7 +1239,10 @@ class PackExecutor {
     if (!stepResult.success) {
       stepResult.error = withFailureNotes(
         stepResult.error,
-        failureNotes(lastFailure, { retryAttempts: stepResult.retryAttempts }),
+        failureNotes(lastFailure, {
+          retryAttempts: stepResult.retryAttempts,
+          resumeAttempts: stepResult.resumeAttempts,
+        }),
       );
     }
     stepResult.endTime = Date.now();

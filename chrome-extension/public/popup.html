@@ -21,6 +21,17 @@
       list-style: none;
     }
 
+    .pack-item[hidden] {
+      display: none;
+    }
+
+    /* 运行中的状态栏吸底：长 Pack 列表滚下去时，仍能看见「执行中… 已耗时」与结果。 */
+    #status {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+
     /* N111：卡片变成一个原生 radio 的 label。内边距从 li 移到 .pack-option，
        这样「点卡片任何位置」都落在 label 上、都会勾选 —— 视觉完全不变，
        但键盘从此有真控件可用（方向键由浏览器在 name 组内实现）。 */
@@ -149,6 +160,16 @@
     .list-tools {
       display: flex;
       gap: 8px;
+    }
+
+    /* Pack 列表搜索（2026-12-21）：Pack 多时不用靠滚动找。 */
+    .pack-search-row {
+      margin-bottom: 8px;
+    }
+
+    .pack-search {
+      width: 100%;
+      box-sizing: border-box;
     }
 
     /* N96：Pack 声明了但显示名表里没有的字段，明确标出来而不是假装认识 */
@@ -416,6 +437,12 @@
       </div>
     </div>
 
+    <div class="pack-search-row">
+      <input type="search" id="packSearch" class="form-input pack-search" data-testid="pack-search"
+             placeholder="搜索 Pack（名称或描述）" aria-label="搜索 Pack" autocomplete="off">
+    </div>
+    <p class="action-hint" id="packSearchEmpty" data-testid="pack-search-empty" hidden>没有匹配的 Pack</p>
+
     <ul class="pack-list" id="packList" data-testid="pack-list" aria-label="Pack 列表">
       <!-- Pack 列表将由 JS 动态填充 -->
       <li class="pack-item">
@@ -439,6 +466,7 @@
     <!-- 执行产出面板（N13：产出此前只在回执里，用户拿不到） -->
     <section id="pack-output-panel" class="panel" data-testid="pack-output-panel" aria-labelledby="pack-output-title" hidden>
       <h2 id="pack-output-title">执行产出</h2>
+      <p class="action-hint" id="output-restore-note" data-testid="output-restore-note" hidden></p>
       <div id="pack-output-fields" data-testid="pack-output-fields"></div>
       <button id="export-output-btn" class="btn-secondary btn-block" data-testid="export-output-btn">导出 JSON</button>
     </section>

@@ -686,6 +686,36 @@ function formatJsonIfWhole(text) {
 }
 
 /**
+ * 判断节点是不是站点注入的「来源角标 / 引用徽标」。
+ *
+ * 2026-12-21 真机（Duck.ai 匿名）实测：
+ *   - 行内引用按钮：`<button aria-label="显示引用">…<span data-citation-lead="5">
+ *     weather.com.cn</span>…<span>2</span></button>`，按钮文字是 `weather.com.cn2`；
+ *   - 早期版本是 `<a class=…><img><span data-citation-lead="1">Nobel Prize</span></a>`。
+ * 这些都是站点 UI 角标，不是回复正文；按 `textContent` 抽会把域名+序号拼进产物
+ * （报告里的 `qq.com1` 同一形状）。
+ *
+ * 只跳过「引用徽标自身」：带 `data-citation-lead` 的元素、包着它的 `<a>` / `<button>`、
+ * 以及明确标成引用来源的按钮。普通 Markdown 链接（没有 `data-citation-lead`）保留。
+ *
+ * @param {Node} node
+ * @returns {boolean}
+ */
+function isCitationArtifact(node) {
+  if (!node || node.nodeType !== 1) return false;
+  if (node.hasAttribute?.('data-citation-lead')) return true;
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'a' || tag === 'button') {
+    if (node.querySelector?.('[data-citation-lead]')) return true;
+  }
+  if (tag === 'button') {
+    const label = (node.getAttribute?.('aria-label') || '').trim();
+    if (/显示引用|Show sources|引用来源/i.test(label)) return true;
+  }
+  return false;
+}
+
+/**
  * 行内渲染：保留文本节点（含内部换行），`<br>` 转成换行。
  * @param {Node} node
  * @returns {string}
@@ -697,6 +727,7 @@ function renderStructuredInline(node) {
   const tag = node.tagName.toLowerCase();
   if (tag === 'br') return '\n';
   if (tag === 'script' || tag === 'style') return '';
+  if (isCitationArtifact(node)) return '';
   let out = '';
   for (const child of node.childNodes || []) out += renderStructuredInline(child);
   return out;
@@ -829,6 +860,7 @@ function collectStructuredBlocks(node) {
       continue;
     }
     if (child.nodeType !== 1) continue;
+    if (isCitationArtifact(child)) continue;
     const tag = child.tagName.toLowerCase();
     if (tag === 'br') {
       inline += '\n';

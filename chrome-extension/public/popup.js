@@ -4,6 +4,8 @@
 
 // DOM 元素
 const packList = document.getElementById('packList');
+const packSearchInput = document.getElementById('packSearch');
+const packSearchEmpty = document.getElementById('packSearchEmpty');
 const refreshBtn = document.getElementById('refreshBtn');
 const statusEl = document.getElementById('status');
 const openEditorBtn = document.getElementById('openPackEditorBtn');
@@ -1071,6 +1073,33 @@ function refreshStamp() {
   }
 }
 
+/**
+ * 按搜索框过滤 Pack 列表（2026-12-21）。
+ *
+ * 只切 `.pack-item` 的 hidden，**不重建列表**：重建会牵动选中态与输入草稿
+ * （N176 / N178 刚修过的坑），过滤只是视觉筛选，不应改变「当前选的是哪个 Pack」。
+ */
+function applyPackFilter() {
+  const q = (packSearchInput?.value || '').trim().toLowerCase();
+  const items = packList ? [...packList.querySelectorAll('.pack-item')] : [];
+  let visible = 0;
+  let filterable = 0;
+  for (const li of items) {
+    if (!li.dataset.search) {
+      // 「加载中…」「暂无 Pack」这类说明行不受搜索影响
+      li.hidden = false;
+      continue;
+    }
+    filterable += 1;
+    const hit = !q || li.dataset.search.includes(q);
+    li.hidden = !hit;
+    if (hit) visible += 1;
+  }
+  if (packSearchEmpty) {
+    packSearchEmpty.hidden = !(q && filterable > 0 && visible === 0);
+  }
+}
+
 async function loadPacks() {
   updateStatus('加载中...');
   // N176/N178：刷新不是「无副作用」，先记住用户做到哪一步了。
@@ -1120,6 +1149,7 @@ async function loadPacks() {
         const li = document.createElement('li');
         li.className = unrecognized ? 'pack-item pack-unrecognized' : 'pack-item';
         li.dataset.id = id;
+        li.dataset.search = `${id} ${name} ${desc}`.toLowerCase();
         if (unrecognized) li.dataset.unrecognized = 'true';
 
         // N111：从「div + role=option + tabIndex=0」改成**原生 radio**。
@@ -1224,6 +1254,7 @@ async function loadPacks() {
     } else {
       updateStatus(`就绪${dedupNote}${idleSuffix}`);
     }
+    applyPackFilter();
   } catch (error) {
     // 失败态也带上时刻：连续两次读 storage 都失败时，文案若逐字相同，
     // 用户会以为「第二下没点进去」。时刻也是「这一次确实跑过」的证据。
@@ -1317,6 +1348,18 @@ function sessionWarningsNote(result) {
 }
 
 /**
+ * 把执行器回执里的内部前缀 `Step <id> failed: …` 换成人话，其余内容保持不动。
+ * 技术细节（错误码/原始文案）仍然完整保留 —— 这里只换标签，不删信息。
+ * @param {string} message
+ * @returns {string}
+ */
+function formatFailureMessage(message) {
+  const text = String(message || '').trim();
+  const m = text.match(/^Step\s+([^\s:]+)\s+failed:\s*([\s\S]+)$/);
+  return m ? `步骤 ${m[1]} 失败：${m[2]}` : text;
+}
+
+/**
  * 执行 Pack
  * @param {string} packId
  */
@@ -1338,11 +1381,25 @@ async function executePack(packId, input) {
   //   取消消息带着同一个 runId 发给后台，后台据此停止本次执行并通知内容脚本。
   const runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   activeRunId = runId;
+  cancelRequestedRunId = null;
   if (cancelPackBtn) {
     cancelPackBtn.hidden = false;
     cancelPackBtn.disabled = false;
     cancelPackBtn.textContent = '取消执行';
   }
+
+  // 运行中状态：至少让用户看到「已耗时 N 秒」与取消入口，而不是一个静止的
+  // 「执行中…」（报告 §4.2 #5）。取消请求发出后不再覆盖「正在取消执行…」。
+  const startedAt = Date.now();
+  const paintRunningStatus = () => {
+    if (activeRunId !== runId) return;
+    if (cancelRequestedRunId === runId) return;
+    const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    if (runPackBtn) runPackBtn.textContent = `执行中… ${elapsed}s`;
+    updateStatus(`执行中… 已耗时 ${elapsed} 秒（可点「取消执行」）`);
+  };
+  paintRunningStatus();
+  const elapsedTimer = setInterval(paintRunningStatus, 1000);
 
   try {
     const tabId = await getActiveTabId();
@@ -1389,7 +1446,10 @@ async function executePack(packId, input) {
     } else {
       const unsupported = unsupportedFieldsNote(response.result?.steps);
       const sessionNote = sessionWarningsNote(response.result);
-      updateStatus(`执行失败: ${response.error}${unsupported}${sessionNote}`, 'error');
+      updateStatus(
+        `执行失败: ${formatFailureMessage(response.error)}${unsupported}${sessionNote}`,
+        'error',
+      );
       revealAfterRun(statusEl, 'end');
     }
   } catch (error) {
@@ -1397,12 +1457,14 @@ async function executePack(packId, input) {
     console.error('Execute pack error:', error);
     revealAfterRun(statusEl, 'end');
   } finally {
+    clearInterval(elapsedTimer);
     // N173：无论成功/失败/抛错都要恢复，否则一次失败就让按钮永远灰着
     if (runPackBtn) {
       runPackBtn.disabled = false;
       runPackBtn.textContent = idleLabel;
     }
     if (activeRunId === runId) activeRunId = null;
+    if (cancelRequestedRunId === runId) cancelRequestedRunId = null;
     if (cancelPackBtn) {
       cancelPackBtn.hidden = true;
       cancelPackBtn.disabled = false;
@@ -1420,6 +1482,7 @@ async function executePack(packId, input) {
 async function requestCancelPack() {
   if (!activeRunId) return;
   const runId = activeRunId;
+  cancelRequestedRunId = runId;
   if (cancelPackBtn) {
     cancelPackBtn.disabled = true;
     cancelPackBtn.textContent = '取消中…';
@@ -1431,6 +1494,7 @@ async function requestCancelPack() {
     });
     if (response && response.success === false) {
       if (activeRunId === runId) {
+        cancelRequestedRunId = null;
         updateStatus(`取消失败: ${response.error || '当前没有正在执行的任务'}`, 'warn');
         if (cancelPackBtn) {
           cancelPackBtn.disabled = false;
@@ -1445,6 +1509,7 @@ async function requestCancelPack() {
   } catch (error) {
     console.error('Cancel pack error:', error);
     if (activeRunId === runId) {
+      cancelRequestedRunId = null;
       updateStatus('取消失败', 'error');
       if (cancelPackBtn) {
         cancelPackBtn.disabled = false;
@@ -1460,6 +1525,8 @@ const runPackBtn = document.getElementById('run-pack-btn');
 const cancelPackBtn = document.getElementById('cancel-pack-btn');
 /** 当前正在进行中的执行 id（与 EXECUTE_PACK / CANCEL_PACK 对应） */
 let activeRunId = null;
+/** 已发出取消请求、等待后台收口的 runId（运行中计时据此让位给「正在取消」）。 */
+let cancelRequestedRunId = null;
 let selectedPackId = null;
 let selectedRequiredFields = [];
 // N174：产出面板的排序/分组依据，全部来自选中 Pack 的 workflow
@@ -1467,6 +1534,8 @@ let selectedRequiredFields = [];
 //  = 由 local 步骤产出的字段，即输入回显这类中间产物）。
 let selectedDeliverableField = null;
 let selectedIntermediateFields = new Set();
+/** 选中/恢复的 Pack 在步骤上声明的产出显示名（`step.output_label`），优先于内置表。 */
+let selectedOutputLabels = {};
 /** @type {{pack_id: string, pack_name: string}|null} 当前选中的 Pack（导出时写进 _meta） */
 let selectedPackMeta = null;
 /**
@@ -1500,6 +1569,38 @@ function describeField(key) {
     return { label: entry.label, hint: entry.hint || '', registered: true };
   }
   return { label: key, hint: '', registered: false };
+}
+
+/**
+ * 从 Pack 的 workflow 推导产出面板需要的三样东西（N174 + 2026-12-21 自定义显示名）：
+ *   - deliverable：最后一个 output_field（成品优先排第一）；
+ *   - intermediate：local 步骤的产出（收进「中间产物」）；
+ *   - customLabels：步骤上声明的 `output_label`（自建 Pack 不再一律显示「未登记字段」）。
+ *
+ * 抽成一个函数是为了 selectPack 与「恢复上次执行结果」两处用同一判据，
+ * 不在两个地方各写一份会漂移的推导。
+ *
+ * @param {object|undefined} pack
+ * @returns {{deliverable: string|null, intermediate: Set<string>, customLabels: object}}
+ */
+function computePackOutputProfile(pack) {
+  const steps = Array.isArray(pack?.workflow?.steps) ? pack.workflow.steps : [];
+  const outputSteps = steps.filter((s) => s && s.output_field);
+  const deliverable = outputSteps.length
+    ? outputSteps[outputSteps.length - 1].output_field
+    : null;
+  const intermediate = new Set(
+    steps
+      .filter((s) => s && s.type === 'local' && s.output_field)
+      .map((s) => s.output_field)
+      .filter((f) => f !== deliverable),
+  );
+  const customLabels = {};
+  for (const s of outputSteps) {
+    const label = typeof s.output_label === 'string' ? s.output_label.trim() : '';
+    if (label) customLabels[s.output_field] = label;
+  }
+  return { deliverable, intermediate, customLabels };
 }
 
 async function selectPack(packId) {
@@ -1536,18 +1637,10 @@ async function selectPack(packId) {
     //   - 中间产物 = `local` 步骤的产出（那是数据搬运，不是 AI 写的东西）
     // 不用「被下游引用」来判定——这个 Pack 里 hook/use_cases 等也被下游引用，
     // 但它们**是用户要的成品零件**，按那条规则会被误藏。
-    const steps = Array.isArray(pack?.workflow?.steps) ? pack.workflow.steps : [];
-    const outputSteps = steps.filter((s) => s && s.output_field);
-    selectedDeliverableField = outputSteps.length
-      ? outputSteps[outputSteps.length - 1].output_field
-      : null;
-    selectedIntermediateFields = new Set(
-      steps
-        .filter((s) => s && s.type === 'local' && s.output_field)
-        .map((s) => s.output_field)
-        // 万一某个 Pack 只有一条 local 步骤，别把成品也收进「中间产物」
-        .filter((f) => f !== selectedDeliverableField),
-    );
+    const profile = computePackOutputProfile(pack);
+    selectedDeliverableField = profile.deliverable;
+    selectedIntermediateFields = profile.intermediate;
+    selectedOutputLabels = profile.customLabels;
 
     // N2：字段名来自 Pack 作者（IMPORT_PACKS 不做 schema 校验），此前
     // innerHTML 拼接会把它当 HTML/属性解析——伪造输入框骗凭据的注入面。
@@ -1643,6 +1736,7 @@ async function selectPack(packId) {
 
 // 事件监听
 refreshBtn.addEventListener('click', loadPacks);
+packSearchInput?.addEventListener('input', applyPackFilter);
 
 // 打开 Pack 编辑器（管理 / 导入 / 导出 的入口）
 //
@@ -1746,6 +1840,7 @@ runPackBtn?.addEventListener('click', async () => {
 const packOutputPanel = document.getElementById('pack-output-panel');
 const packOutputFields = document.getElementById('pack-output-fields');
 const exportOutputBtn = document.getElementById('export-output-btn');
+const outputRestoreNote = document.getElementById('output-restore-note');
 let lastOutputs = null;
 /** @type {{pack_id: string, pack_name: string, executed_at: string, step_count: number|null}|null} */
 let lastOutputMeta = null;
@@ -1758,6 +1853,11 @@ function clearOutputs() {
   lastOutputMeta = null;
   if (packOutputPanel) packOutputPanel.hidden = true;
   if (packOutputFields) packOutputFields.textContent = '';
+  if (outputRestoreNote) {
+    outputRestoreNote.hidden = true;
+    outputRestoreNote.textContent = '';
+  }
+  if (exportOutputBtn) exportOutputBtn.hidden = false;
 }
 
 /**
@@ -1770,6 +1870,9 @@ function clearOutputs() {
  * @returns {{label: string, registered: boolean}}
  */
 function describeOutputField(key) {
+  // 自定义优先：Pack 作者在步骤上声明的 output_label 比内置表更贴近这个 Pack。
+  const custom = selectedOutputLabels[key];
+  if (custom) return { label: custom, registered: true };
   const table = globalThis.PACK_OUTPUT_LABELS || {};
   const hit = table[key];
   return hit ? { label: hit.label, registered: true } : { label: key, registered: false };
@@ -1869,7 +1972,120 @@ function renderOutputs(outputs) {
 
   lastOutputs = entries.length ? { ...outputs } : null;
   packOutputPanel.hidden = entries.length === 0;
+  if (exportOutputBtn) exportOutputBtn.hidden = entries.length === 0;
   return entries.length;
+}
+
+/** 把 ISO 时间格成 `12-21 09:30`（弹窗提示行用，本地时区）。 */
+function formatHistoryTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/**
+ * 弹窗打开时恢复**最近一次**执行结果（报告 §4.2 #4）。
+ *
+ * 背景：popup 一关 `lastOutputs` 就没了，用户只能去「设置 → 执行历史」翻；
+ * 而那次记录其实早在后台 `recordRun()` 写进 `chrome.storage.local["runHistory"]`
+ * 了 —— 恢复缺的不是数据，是 popup 没去读它。
+ *
+ * 这里只恢复历史里**最新一条**（不是把整个历史搬进弹窗），并明确标出：
+ *   - 这是恢复的上次结果 + 哪个 Pack + 时间；
+ *   - 执行历史最多保留 20 条、完整历史入口在设置页；
+ *   - 上次产出超过单条上限被截断时，不假装还有正文。
+ *
+ * 不写状态栏：打开 popup 的状态仍是「就绪」，只在产出面板里给来源提示，
+ * 避免把「恢复」误当成一次新执行。
+ *
+ * @returns {Promise<number>} 恢复出的产出字段数（0 = 没有可恢复内容）
+ */
+async function restoreLastRun() {
+  if (!packOutputPanel || !packOutputFields) return 0;
+  let res;
+  try {
+    res = await chrome.storage.local.get('runHistory');
+  } catch {
+    return 0;
+  }
+  const history = Array.isArray(res?.runHistory) ? res.runHistory : [];
+  const record = history.find((r) => r && typeof r === 'object');
+  if (!record) return 0;
+
+  const outputs =
+    record.outputs && typeof record.outputs === 'object' && !Array.isArray(record.outputs)
+      ? record.outputs
+      : null;
+  const entryCount = outputs
+    ? Object.entries(outputs).filter(([, v]) => v != null && v !== '').length
+    : 0;
+
+  let packName = record.pack_name || '';
+  if (record.pack_id) {
+    try {
+      const packsRes = await chrome.storage.local.get('packs');
+      const pack = (Array.isArray(packsRes?.packs) ? packsRes.packs : []).find(
+        (p) => p?.metadata?.pack_id === record.pack_id,
+      );
+      if (pack) {
+        const profile = computePackOutputProfile(pack);
+        selectedDeliverableField = profile.deliverable;
+        selectedIntermediateFields = profile.intermediate;
+        selectedOutputLabels = profile.customLabels;
+        if (!packName) packName = pack.metadata?.pack_name || '';
+      } else {
+        selectedDeliverableField = null;
+        selectedIntermediateFields = new Set();
+        selectedOutputLabels = {};
+      }
+    } catch {
+      selectedDeliverableField = null;
+      selectedIntermediateFields = new Set();
+      selectedOutputLabels = {};
+    }
+  }
+  if (!packName) packName = record.pack_id || '未知 Pack';
+
+  const at = formatHistoryTime(record.finished_at || record.started_at || '');
+  const statusPart = record.status === 'failed' ? ' · 失败' : '';
+  const head = `已恢复上次执行结果（${packName}${at ? ` · ${at}` : ''}${statusPart}）`;
+  const capTip = '执行历史最多保留 20 条；全部历史见「设置 → 执行历史」';
+
+  if (entryCount > 0) {
+    renderOutputs(outputs);
+    lastOutputMeta = {
+      pack_id: record.pack_id || '',
+      pack_name: record.pack_name || packName,
+      executed_at: record.finished_at || record.started_at || '',
+      step_count: Number.isInteger(record.step_count) ? record.step_count : null,
+    };
+    const bits = [head];
+    if (record.outputs_truncated) {
+      bits.push(`上次产出超过单条上限，未保存完整正文（${record.outputs_bytes || 0} 字节）`);
+    }
+    bits.push(capTip);
+    if (outputRestoreNote) {
+      outputRestoreNote.textContent = bits.join('；');
+      outputRestoreNote.hidden = false;
+    }
+    return entryCount;
+  }
+
+  if (record.outputs_truncated) {
+    packOutputFields.textContent = '';
+    lastOutputs = null;
+    lastOutputMeta = null;
+    packOutputPanel.hidden = false;
+    if (exportOutputBtn) exportOutputBtn.hidden = true;
+    if (outputRestoreNote) {
+      outputRestoreNote.textContent =
+        `${head}；上次产出超过单条上限，历史里没有保存正文（${record.outputs_bytes || 0} 字节）；${capTip}`;
+      outputRestoreNote.hidden = false;
+    }
+  }
+  return 0;
 }
 
 /**
@@ -2279,5 +2495,7 @@ chrome.storage?.onChanged?.addListener?.((changes, areaName) => {
 soulProfileSelect?.addEventListener('change', persistSoulProfile);
 loadSoulProfiles();
 
-// 初始化
-loadPacks();
+// 初始化：先渲染 Pack 列表，再恢复最近一次执行结果（若有）。
+loadPacks()
+  .then(() => restoreLastRun())
+  .catch(() => {});

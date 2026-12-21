@@ -1123,6 +1123,7 @@ function createStepCard(step, index) {
         ${STEP_TYPES.map(t => `<option value="${t.value}" ${step.type === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
       </select>
       <input type="text" class="field-input step-output-input" placeholder="输出字段" value="${esc(step.output_field || '')}" data-step="${index}" data-field="output_field">
+      <input type="text" class="field-input step-output-label-input" placeholder="产出显示名（可选，例如：回显结果）" aria-label="产出显示名" value="${esc(step.output_label || '')}" data-step="${index}" data-field="output_label">
       <textarea class="field-input step-prompt-input" rows="2" placeholder="提示词模板（支持 {{prompt}} 等变量）" aria-label="提示词模板" data-step="${index}" data-field="prompt_template">${esc(step.prompt_template || '')}</textarea>
     </div>
     <div class="branch-config">
