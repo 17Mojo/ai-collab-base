@@ -44,6 +44,9 @@ import {
   readRunHistory,
   recordRun,
 } from "./run-history.js";
+// 导出形状与文件名规则放在 `public/run-export.js`（与设置页「执行历史」共用）。
+// **后台自己不拼导出内容** —— 一次性导出页（`public/export-last.html`）负责，
+// 因为文件名的唯一可靠来源是页面里的 `<a download="…">`（见该文件头的实测记录）。
 // 范例二接线（2026-11-22，用户授权）：多平台共创的三段流水线入口。
 // 目标白名单在 multi-platform-targets.js 里镜像当前活跃站，冻结站不进执行器。
 import MultiPlatformExecutor from "./multi-platform-executor.js";
@@ -111,6 +114,9 @@ function initialize() {
   syncPacksToExecutor().catch((error) =>
     console.warn("[Prompt Pack] 同步 Pack 失败：", error.message),
   );
+  // 图标右键菜单（2026-12-22）：SW 会被浏览器随时回收重启，而菜单项不会
+  // 自动回来 ⇒ 每次启动重建一次（removeAll + create 是幂等的）。
+  ensureExportContextMenu();
 }
 
 /**
@@ -353,6 +359,215 @@ function getAdapter(url) {
   }
   return null;
 }
+
+// ─────────────────────────────────────────────────────────────────────
+// 首次使用体验修复（2026-12-22，外部试用者的两条反馈）
+//
+// 1. 「当前标签页是不是受支持的 AI 站点」由后台判定
+//    —— 弹窗要把「请先打开一个受支持的 AI 站点」这句从**常驻**变成**状态**，
+//    但判定依据（哪个域名算受支持站点）只有适配器注册表这一份事实源。
+//    弹窗是经典脚本、import 不了 ⇒ 由后台按注册表回答。
+// 2. 「关掉弹窗后仍能导出」
+//    —— 扩展图标右键菜单（contextMenus）+ Service Worker 下载（downloads）。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 图标右键菜单里「导出上次结果」的菜单项 id。 */
+const EXPORT_LAST_RESULT_MENU_ID = "prompt-pack-export-last-result";
+
+/**
+ * 判定一个 URL 是不是受支持的 AI 站点。
+ *
+ * ## 为什么不在弹窗里判
+ *
+ * 受支持站点的清单就是上面的 `adapters` 注册表（15 个域名条目）。
+ * 弹窗自己再抄一份域名表 = 第 N 份拷贝；本仓已经因为「清单各写一份」
+ * 吃过两次亏（`manifest.dist.json` 与 `manifest.json` 漂移、设置页漏掉
+ * DeepSeek）。⇒ 由后台用注册表回答。
+ *
+ * ## 判定口径
+ *
+ * 与 `getAdapter()` 完全一致（按 hostname 子串匹配），所以「弹窗说这个站点
+ * 受支持」与「真的会把提示词发到这个站点」是同一个判据 —— 两处不一致的话，
+ * 用户会看到「已就绪」然后收到「无法把提示词发到标签页」。
+ *
+ * @param {string} url - 标签页地址
+ * @returns {{supported: boolean, platformId: string, platformName: string, hostname: string, reason: string}}
+ */
+function resolveTabSite(url) {
+  const hostname = hostOf(url) || "";
+  const hit = getAdapter(url);
+  if (!hit) {
+    return {
+      supported: false,
+      platformId: "",
+      platformName: "",
+      hostname,
+      reason: hostname ? "当前页面不是受支持的 AI 站点" : "拿不到当前标签页地址",
+    };
+  }
+  return {
+    supported: true,
+    platformId: hit.platformId,
+    // Gemini 等适配器没有设 platformName ⇒ 退回 platformId，不留 undefined。
+    platformName: hit.adapter.platformName || hit.platformId,
+    hostname,
+    reason: "",
+  };
+}
+
+/**
+ * 打开一次性导出页（后台标签页），由它下载文件。
+ *
+ * ## 为什么不是 Service Worker 自己下载
+ *
+ * 实测（Chrome for Testing 156）：`chrome.downloads.download` 的
+ * **`filename` 参数被忽略**（落盘名变成 MIME 推出来的 `download.json`），
+ * 且同名下载会**互相覆盖**。而从页面里用
+ * `URL.createObjectURL(blob)` + `<a download="…">` 文件名才说了算。
+ *
+ * Service Worker 里没有 DOM、`URL.createObjectURL` 也不存在 ⇒
+ * 下载这件事必须有一个「有 DOM 的地方」。
+ *
+ * ## 为什么是**后台**标签页
+ *
+ * `active: false` ⇒ 用户看不到它、焦点也不动。它下载完自己关掉。
+ *
+ * @param {string} [requestId] - 发起方的请求 id（页面回报时带回）
+ * @returns {Promise<{ok: boolean, tabId?: number, error?: string}>}
+ */
+async function openExportPage(requestId = "") {
+  try {
+    const url = chrome.runtime.getURL("export-last.html");
+    const target = requestId ? `${url}?requestId=${encodeURIComponent(requestId)}` : url;
+    const tab = await chrome.tabs.create({ url: target, active: false });
+    return { ok: true, tabId: tab?.id };
+  } catch (error) {
+    return { ok: false, error: `打不开导出页：${error?.message || error}` };
+  }
+}
+
+/** 在等导出结果的请求（requestId → resolve）。 */
+const pendingExports = new Map();
+
+/**
+ * 等一次导出完成（由导出页回报）。
+ *
+ * @param {string} requestId
+ * @param {number} [timeoutMs]
+ * @returns {Promise<{success: boolean, filename?: string, error?: string}>}
+ */
+function awaitExportResult(requestId, timeoutMs = 20000) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      pendingExports.delete(requestId);
+      resolve({ success: false, error: "导出超时（导出页没有回报）" });
+    }, timeoutMs);
+    pendingExports.set(requestId, (result) => {
+      clearTimeout(timer);
+      pendingExports.delete(requestId);
+      resolve(result);
+    });
+  });
+}
+
+/**
+ * 在扩展图标上挂「导出上次结果 JSON」右键菜单。
+ *
+ * ## 为什么是右键菜单
+ *
+ * 外部试用者的原话：「导出入口要赶在关弹窗前点，弹窗一关就得去设置页的
+ * 执行历史里找」。也就是说**弹窗一关，导出入口就没了**。
+ * 右键菜单是唯一一个「弹窗关掉之后依然在、而且不用重跑 Pack」的入口：
+ * 它挂在扩展图标上，用户右键图标就能拿到上一次执行的结果。
+ *
+ * ## 为什么每次 SW 启动都重建
+ *
+ * SW 会被浏览器随时回收重启；`chrome.contextMenus.create` 在扩展重载后
+ * 不会自动回来。`removeAll` + `create` 是幂等的（先清后建，不会重复）。
+ *
+ * @returns {void}
+ */
+function ensureExportContextMenu() {
+  // 没有 contextMenus 权限的环境（测试台）直接跳过 —— 不是错误。
+  if (!chrome.contextMenus?.removeAll) return;
+  try {
+    chrome.contextMenus.removeAll(() => {
+      try {
+        chrome.contextMenus.create({
+          id: EXPORT_LAST_RESULT_MENU_ID,
+          title: "导出上次结果 JSON",
+          contexts: ["action"],
+        });
+      } catch (error) {
+        console.warn("[Prompt Pack] 右键菜单创建失败：", error?.message || error);
+      }
+    });
+  } catch (error) {
+    console.warn("[Prompt Pack] 右键菜单清理失败：", error?.message || error);
+  }
+}
+
+/** 角标自动清除的定时器（模块级，避免多个角标互相取消）。 */
+let badgeTimer = null;
+
+/**
+ * 用图标角标给一次后台动作一个短反馈（几秒后自动消失）。
+ *
+ * 右键菜单导出时**没有页面**可以写状态栏 —— 用户点了菜单、文件下下来了，
+ * 但界面上什么也没变，他会以为没生效。角标是此时唯一能被看见的信号。
+ *
+ * @param {string} text - 角标文字（空串 = 清除）
+ * @param {string} color - 角标底色（CSS 颜色）
+ * @returns {void}
+ */
+function flashBadge(text, color) {  try {
+    chrome.action?.setBadgeText?.({ text: text || "" });
+    if (text) {
+      chrome.action?.setBadgeBackgroundColor?.({ color });
+      chrome.action?.setBadgeTextColor?.({ color: "#ffffff" });
+    }
+    if (badgeTimer) clearTimeout(badgeTimer);
+    badgeTimer = null;
+    if (text) {
+      badgeTimer = setTimeout(() => {
+        try {
+          chrome.action?.setBadgeText?.({ text: "" });
+        } catch {
+          /* 扩展已被卸载时忽略 */
+        }
+      }, 4000);
+    }
+  } catch (error) {
+    console.warn("[Prompt Pack] 角标设置失败：", error?.message || error);
+  }
+}
+
+
+chrome.contextMenus?.onClicked?.addListener?.((info) => {
+  if (info?.menuItemId !== EXPORT_LAST_RESULT_MENU_ID) return;
+  const requestId = `menu-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  // 等导出页回报（它下载完会发 EXPORT_LAST_RESULT_DONE）。
+  const done = awaitExportResult(requestId);
+  openExportPage(requestId)
+    .then((opened) => {
+      if (!opened.ok) throw new Error(opened.error);
+      return done;
+    })
+    .then((result) => {
+      if (result?.success) {
+        flashBadge("✓", "#1f7a3d");
+        console.log(`[Prompt Pack] 已导出上次结果：${result.filename}`);
+      } else {
+        flashBadge("!", "#b3261e");
+        console.warn("[Prompt Pack] 导出上次结果失败：", result?.error);
+      }
+    })
+    .catch((error) => {
+      flashBadge("!", "#b3261e");
+      console.warn("[Prompt Pack] 导出上次结果异常：", error?.message || error);
+    });
+});
+
 
 // 监听扩展安装
 chrome.runtime.onInstalled.addListener((details) => {
@@ -1034,6 +1249,62 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
       })();
       return true;
+    }
+
+    // ── 首次使用体验（2026-12-22）──────────────────────────────────
+    //
+    // RESOLVE_TAB_SITE：弹窗问「当前标签页是不是受支持的 AI 站点」。
+    // 判据在后台的适配器注册表里（唯一事实源），弹窗不自己抄域名表。
+    case "RESOLVE_TAB_SITE": {
+      (async () => {
+        try {
+          let url = message.url;
+          if (!url) {
+            // 没传 URL 就问当前标签页；问不到就说问不到，不猜。
+            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+            url = tabs?.[0]?.url || "";
+          }
+          sendResponse({ success: true, site: resolveTabSite(url) });
+        } catch (error) {
+          sendResponse({ success: false, error: error?.message || String(error) });
+        }
+      })();
+      return true;
+    }
+
+    // EXPORT_LAST_RESULT：导出**最近一次**执行（不重跑 Pack）。
+    // 图标右键菜单与弹窗头部按钮都走这一条 —— 一条路径、一种文件格式。
+    case "EXPORT_LAST_RESULT": {
+      (async () => {
+        const requestId = `msg-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+        const done = awaitExportResult(requestId);
+        const opened = await openExportPage(requestId);
+        if (!opened.ok) {
+          sendResponse({ success: false, error: opened.error });
+          return;
+        }
+        sendResponse(await done);
+      })();
+      return true;
+    }
+
+    // EXPORT_LAST_RESULT_DONE：一次性导出页回报结果。
+    // 同步回话（页面只关心「收到了」），并唤醒在等它的发起方。
+    case "EXPORT_LAST_RESULT_DONE": {
+      const result = {
+        success: message?.ok === true,
+        filename: message?.filename || "",
+        error: message?.error || "",
+      };
+      const resolver = pendingExports.get(message?.requestId);
+      if (resolver) resolver(result);
+      // 菜单触发的导出没有发起方在等 ⇒ 用角标给用户一个看得见的反馈。
+      if (!resolver) {
+        if (result.success) flashBadge("✓", "#1f7a3d");
+        else flashBadge("!", "#b3261e");
+      }
+      sendResponse({ success: true });
+      return undefined;
     }
 
     default:

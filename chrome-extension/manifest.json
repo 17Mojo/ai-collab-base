@@ -6,7 +6,18 @@
   "permissions": [
     "storage",
     "activeTab",
-    "scripting"
+    "scripting",
+    "contextMenus"
+  ],
+  "_comment_permissions": [
+    "★ contextMenus 是 2026-12-22 为「关掉弹窗后仍能导出」加的。",
+    "  外部试用者的反馈：导出入口要赶在关弹窗前点，弹窗一关就得去设置页的",
+    "  执行历史里找（稍不顺手）。修法是给扩展图标加一个右键菜单项",
+    "  「导出上次结果 JSON」——右键菜单在弹窗关闭后依然在，且**不需要重跑 Pack**。",
+    "  这项权限不扩大站点访问面（host_permissions 一字未动）。",
+    "  刻意**不加** downloads：实测（Chrome 156）chrome.downloads.download 的",
+    "  filename 参数被忽略（落盘名变成 download.json）、同名还会互相覆盖；",
+    "  而页面里的 <a download=\"…\"> 文件名才说了算 ⇒ 导出走一次性导出页。"
   ],
   "_comment_host_permissions": [
     "★ 这些模式决定了扩展能碰哪些站点——写错一个字符，那个站点上就",

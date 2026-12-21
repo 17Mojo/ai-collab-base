@@ -34,6 +34,8 @@ const STATIC_FILES = [
   "settings.html",
   "pack-editor.html",
   "style-editor.html",
+  // 一次性导出页（2026-12-22）：扩展图标右键菜单与弹窗头部按钮都靠它导出。
+  "export-last.html",
   "backend-config.js",
   "popup.js",
   "ui-state.js",
@@ -44,6 +46,10 @@ const STATIC_FILES = [
   "theme.css",
   "settings.js",
   "settings-shared.js",
+  // 导出形状与文件名规则（设置页运行时 import、一次性导出页运行时 import，
+  // 与 settings-shared.js 同一种「一份源文件、两个消费者」的做法）。
+  "run-export.js",
+  "export-last.js",
   "source-catalog.js",
   "pack-editor.js",
   "style-editor.js",

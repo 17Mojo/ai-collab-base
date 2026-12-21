@@ -131,6 +131,43 @@
       display: none;
     }
 
+    /* ── 首次使用体验（2026-12-22，问题一）────────────────────────────
+       「请先打开一个受支持的 AI 站点」此前是一段**静态常驻**文案：
+       用户已经在受支持站点上、Pack 也跑成功了，它仍然写在「运行 Pack」
+       按钮正上方 —— 读起来像一条没满足的前置条件，也就是「报错」。
+
+       现在它是**当前标签页的状态**，由 JS 写 `data-state`：
+         ready   → 成功色（绿）：已经就绪，提示词会发到这里
+         missing → 警示色（琥珀）：提示，不是报错
+         unknown → 中性灰（.action-hint 默认色）：判断不出来时不编结论
+
+       报错色 `--pp-danger-text` 只留给真正的错误（`.status.error`）——
+       这一行**永远不与它同色**，这是「扫一眼不再当成出错」的关键。 */
+    #pack-run-hint[data-state="ready"] {
+      color: var(--pp-success-text);
+    }
+
+    #pack-run-hint[data-state="missing"] {
+      color: var(--pp-warn-text);
+    }
+
+    /* 头部右侧的两个按钮（导出 + 设置）排在一起。
+       ⚠️ 弹窗正文只有 320px 宽（body width），而标题「🧩 Prompt Pack」占 141.7px、
+       「⚙ 设置」占 71.4px —— 加上 12px 间距后只剩 62.9px 给导出按钮。
+       标准按钮内边距（--pp-btn-pad-x）下，「导出」两个字要 60px ⇒ 标题会被挤到换行
+       （实测：标题变成两行，页头从 58px 高涨到 85px）。
+       ⇒ 导出按钮用 8px 内边距（4px 网格上的值）：44px，标题保持单行，
+       合计 277.1px，离 288px 还差 10.9px 余量。 */
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .header-actions #export-last-result-btn {
+      padding: 0 8px;
+    }
+
     .pack-no-input {
       margin: 0 0 8px;
     }
@@ -414,11 +451,23 @@
 <body>
   <header class="page-header">
     <h1>🧩 Prompt Pack</h1>
-    <!-- P0-1：popup 此前**没有**任何通往设置页的入口。设置页只能靠
-         「管理 Pack → 编辑器 → ← 返回设置」绕两次才能到，而执行历史、
-         数据维护、编辑器入口全在设置页里 —— 等于半藏起来。
-         这里直接给标准入口（右键图标→「选项」是系统行为，用户不知道）。 -->
-    <button class="header-btn" id="openSettingsBtn" data-testid="open-settings">⚙ 设置</button>
+    <!-- 2026-12-22（问题二：弹窗一关，导出入口就没了）。
+         外部试用者的原话：「导出入口要赶在关弹窗前点，弹窗一关就得去设置页的
+         执行历史里找」。
+         这里给一个**常驻**的入口：它导的是**最近一次执行**的产出，
+         不需要重跑 Pack，所以「关掉弹窗 → 重新打开 → 点一下」这条路上
+         不用再去设置页翻执行历史（扩展图标的右键菜单里还有一份）。
+         没有执行记录时它禁用，title 说清为什么。 -->
+    <div class="header-actions">
+      <button class="header-btn" id="export-last-result-btn" data-testid="export-last-result"
+              title="导出最近一次执行的产出 JSON（不需要重新运行 Pack）"
+              aria-label="导出最近一次执行的产出 JSON">导出</button>
+      <!-- P0-1：popup 此前**没有**任何通往设置页的入口。设置页只能靠
+           「管理 Pack → 编辑器 → ← 返回设置」绕两次才能到，而执行历史、
+           数据维护、编辑器入口全在设置页里 —— 等于半藏起来。
+           这里直接给标准入口（右键图标→「选项」是系统行为，用户不知道）。 -->
+      <button class="header-btn" id="openSettingsBtn" data-testid="open-settings">⚙ 设置</button>
+    </div>
   </header>
 
   <main class="page-body">

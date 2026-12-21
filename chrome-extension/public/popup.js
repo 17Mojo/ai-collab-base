@@ -2051,10 +2051,14 @@ async function restoreLastRun() {
   try {
     res = await chrome.storage.local.get('runHistory');
   } catch {
+    updateExportLastResultButton(false);
     return 0;
   }
   const history = Array.isArray(res?.runHistory) ? res.runHistory : [];
   const record = history.find((r) => r && typeof r === 'object');
+  // 有执行记录 ⇒ 头部「导出上次结果」可用（问题二：弹窗关掉后仍能导出，
+  // 这里保证的是「重新打开弹窗」这条路上也是一键）。
+  updateExportLastResultButton(!!record);
   if (!record) return 0;
 
   const outputs =
@@ -2247,6 +2251,213 @@ packOutputFields?.addEventListener('click', (e) => {
 });
 
 exportOutputBtn?.addEventListener('click', exportOutputs);
+
+// ─────────────────────────────────────────────────────────────────────
+// 首次使用体验（2026-12-22，外部试用者的两条反馈）
+//
+// ## 问题一：「请先打开一个受支持的 AI 站点」是**常驻**的
+//
+// 这一行此前是 popup.html 里的一段**静态**文案，没有任何 JS 改过它：
+// 于是用户已经在 Duck.ai 上、Pack 也跑成功了，弹窗里那行仍然写着
+// 「请先打开一个受支持的 AI 站点」。外部试用者的原话是「容易误以为报错」。
+//
+// 根因不是颜色（它是灰的 `--pp-text-dim`，不是红色的报错色），
+// 而是三件事叠在一起：
+//   1. 它是**祈使句**（「请先…」）—— 读起来像一条没满足的前置条件；
+//   2. 它**永远不变** —— 站点对不对它都不改；
+//   3. 它就**压在「运行 Pack」按钮上面** —— 成功之后它还在原地。
+//
+// ⇒ 改成**状态化**：判一次当前标签页，三种状态三种说法三种颜色。
+//   ready   （当前标签页就是受支持站点）→ 绿色 ✓「已经就绪，提示词会发到这里」
+//   missing （当前标签页不是）           → 琥珀色 💡「提示：……请先切到那个页面」
+//   unknown （判断不出来）               → 保持原静态文案，灰色，中性
+//
+// 「判断不出来」必须单列：拿不到地址时若说成「当前页面不是受支持的站点」，
+// 那是在**编造**一个用户能验证的结论 —— 而这正是本条修复要消灭的东西。
+//
+// ## 问题二：弹窗一关，导出入口就没了
+//
+// 外部试用者的原话：「导出入口要赶在关弹窗前点，弹窗一关就得去设置页的执行历史里找」。
+// ⇒ 头部加一个**常驻**的「导出上次结果」按钮，点了走后台导出**最近一次**执行，
+//    **不需要重跑 Pack**；另外扩展图标的右键菜单里也有一份（后台已实现）。
+//
+// ## 为什么静态文案一个字没改
+//
+// `scripts/check-delivery-consistency.mjs` 断言 `#pack-run-hint` 的文案在
+// 源码 `public/`、构建产物 `dist/`、交付包三处**逐字一致**。本轮不重建交付包，
+// ⇒ 静态文案保持原样（它同时是「判断不出来」时的兜底），
+//    三种状态的话术全部在**运行时**换上去。
+// ─────────────────────────────────────────────────────────────────────
+
+/** Pack 输入面板里那行说明（问题一）。 */
+const packRunHint = document.getElementById('pack-run-hint');
+/** 头部常驻的「导出上次结果」（问题二）。 */
+const exportLastResultBtn = document.getElementById('export-last-result-btn');
+
+/**
+ * 那行说明的三种状态。
+ *
+ * `dataset.state` 与文案由**同一个函数**投影，避免「dataset 说就绪、文案说请先打开」
+ * 这种两个真相（与 `ui-state.js` 的首个状态契约同一条纪律）。
+ */
+const RunHintState = Object.freeze({
+  READY: 'ready',
+  MISSING: 'missing',
+  UNKNOWN: 'unknown',
+});
+
+/**
+ * 设置那行说明的样式状态（文案由调用方给）。
+ * @param {string} state - RunHintState 之一
+ */
+function setRunHintState(state) {
+  if (!packRunHint) return;
+  packRunHint.dataset.state = state;
+}
+
+/**
+ * 「判断不出来」：**不动**静态文案。
+ *
+ * 静态文案里那句「AI 步骤会把提示词发到当前标签页：请先打开一个受支持的 AI 站点…」
+ * 是 N166 真机走查补上的有用信息（N205/N166 契约测试守的就是它）。
+ * 判断不出来时它仍然是**正确**的说明，只是语气偏祈使 —— 那也比编一个
+ * 「当前页面不是受支持的站点」强。
+ */
+function setRunHintUnknown() {
+  setRunHintState(RunHintState.UNKNOWN);
+}
+
+/**
+ * 「当前标签页就是受支持的 AI 站点」：换成一句**就绪**说明。
+ *
+ * 站点名来自后台的适配器注册表，是**外部内容** ⇒ 一律用 textContent 写，
+ * 不拼 innerHTML（同设置页渲染历史的判据）。
+ *
+ * @param {string} siteName - 站点显示名（如 "Duck.ai"）
+ */
+function setRunHintReady(siteName) {
+  if (!packRunHint) return;
+  const frag = document.createDocumentFragment();
+  frag.append(document.createTextNode('✅ 当前标签页：'));
+  const b = document.createElement('b');
+  b.textContent = siteName || '当前页面';
+  frag.append(b, document.createTextNode(' · 运行 Pack 会把提示词发到这里。'));
+  packRunHint.replaceChildren(frag);
+  setRunHintState(RunHintState.READY);
+}
+
+/**
+ * 「当前标签页不是受支持的 AI 站点」：明确写成**提示**，不是报错。
+ *
+ * 颜色用琥珀（warn）而不是红的报错色；文案以「💡 提示：」开头，
+ * 保留 N166 那句「AI 步骤会把提示词发到当前标签页」（仍是有用信息）。
+ */
+function setRunHintMissing() {
+  if (!packRunHint) return;
+  const frag = document.createDocumentFragment();
+  frag.append(document.createTextNode('💡 提示：AI 步骤会把提示词发到'));
+  const b = document.createElement('b');
+  b.textContent = '当前标签页';
+  frag.append(
+    b,
+    document.createTextNode(
+      '。当前标签页不是受支持的 AI 站点（如腾讯元宝 / 智谱清言 / 文心一言 / DeepSeek / Duck.ai 等），请先切到那个页面再运行。',
+    ),
+  );
+  packRunHint.replaceChildren(frag);
+  setRunHintState(RunHintState.MISSING);
+}
+
+/**
+ * 判一次当前标签页，把那行说明换成对应状态的说法。
+ *
+ * ## 判据在后台
+ *
+ * 「哪些域名算受支持站点」的唯一事实源是 Service Worker 的适配器注册表。
+ * 弹窗是经典脚本、import 不了 ⇒ 问后台（`RESOLVE_TAB_SITE`）。
+ *
+ * ## URL 从哪儿来
+ *
+ * 弹窗自己取（`chrome.tabs.query`）：用户点图标打开弹窗这个动作就是
+ * `activeTab` 的授权时机，此时弹窗能读到**任何**站点的当前标签页地址。
+ * 后台自己查则拿不到没有 host 权限的站点地址（`tab.url` 会是 undefined）。
+ * ⇒ 弹窗取到就带上，取不到才让后台自己试。
+ *
+ * @returns {Promise<void>}
+ */
+async function refreshRunHintState() {
+  if (!packRunHint) return;
+  let url = '';
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    url = tabs?.[0]?.url || '';
+  } catch {
+    url = '';
+  }
+
+  let res;
+  try {
+    res = await chrome.runtime.sendMessage({ type: 'RESOLVE_TAB_SITE', url });
+  } catch {
+    setRunHintUnknown();
+    return;
+  }
+
+  const site = res?.site;
+  if (!site || !site.hostname) {
+    // 判断不出来 ⇒ 保持静态文案，不编结论。
+    setRunHintUnknown();
+    return;
+  }
+  if (site.supported) {
+    setRunHintReady(site.platformName || site.platformId);
+  } else {
+    setRunHintMissing();
+  }
+}
+
+/**
+ * 导出**最近一次**执行（不重跑 Pack）。
+ *
+ * 走后台的 `EXPORT_LAST_RESULT`：与扩展图标右键菜单是同一条路径、同一种文件格式。
+ * 后台没有 DOM，下载由它自己做（Service Worker 里没有 `<a download>` 可点）。
+ */
+async function exportLastResult() {
+  if (!exportLastResultBtn) return;
+  const original = exportLastResultBtn.textContent;
+  exportLastResultBtn.disabled = true;
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'EXPORT_LAST_RESULT' });
+    if (res?.success) {
+      updateStatus(`已导出 ${res.filename || 'JSON'}`);
+    } else {
+      updateStatus(res?.error || '导出失败', 'warn');
+    }
+  } catch (error) {
+    updateStatus(`导出失败：${error?.message || error}`, 'error');
+  } finally {
+    exportLastResultBtn.disabled = false;
+    exportLastResultBtn.textContent = original;
+  }
+}
+
+/**
+ * 头部「导出上次结果」按钮的可用态。
+ *
+ * 没有执行记录时禁用，并说清为什么（禁用按钮的 `title` 键盘用户看不到，
+ * 所以文案也放在按钮下方那行说明里）。
+ *
+ * @param {boolean} hasRun - 是否存在可导出的执行记录
+ */
+function updateExportLastResultButton(hasRun) {
+  if (!exportLastResultBtn) return;
+  exportLastResultBtn.disabled = !hasRun;
+  exportLastResultBtn.title = hasRun
+    ? '导出最近一次执行的产出 JSON（不需要重新运行 Pack）'
+    : '还没有执行记录，先运行一次 Pack 才有可导出的产出';
+}
+
+exportLastResultBtn?.addEventListener('click', exportLastResult);
 
 // --- Studio 产物生成 ---
 const studioAudioCb = document.getElementById('studio-audio');
@@ -2542,3 +2753,7 @@ loadSoulProfiles();
 loadPacks()
   .then(() => restoreLastRun())
   .catch(() => {});
+
+// 问题一（2026-12-22）：那行「请先打开一个受支持的 AI 站点」不是常驻文案，
+// 是**当前标签页的状态**。判一次就换文案。
+refreshRunHintState().catch(() => {});

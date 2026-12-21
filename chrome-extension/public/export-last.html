@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>导出上次结果</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* 本页只放布局；颜色/圆角/字号一律来自 theme.css。 */
+    body {
+      width: 360px;
+      padding: 24px;
+      background: var(--pp-bg);
+      color: var(--pp-text);
+      font-family: var(--pp-font, system-ui, sans-serif);
+    }
+
+    .export-state {
+      font-size: var(--pp-fs-md);
+      line-height: 1.6;
+    }
+
+    .export-state.ok {
+      color: var(--pp-success-text);
+    }
+
+    .export-state.err {
+      color: var(--pp-danger-text);
+    }
+
+    .export-note {
+      margin-top: 8px;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
+    }
+  </style>
+</head>
+<body>
+  <!-- 一次性页面：后台打开它 → 它下载文件 → 自己关掉。
+       用户看不到这一页（后台标签页），只在下载栏里看到文件。 -->
+  <p class="export-state" id="export-state" role="status" aria-live="polite">正在导出…</p>
+  <p class="export-note" id="export-note">这个窗口会自动关闭。</p>
+  <script type="module" src="export-last.js"></script>
+</body>
+</html>
