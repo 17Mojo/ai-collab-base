@@ -1205,6 +1205,101 @@ test("★ 产出里恰好有 _meta 字段时，元信息退让为 __meta__，绝
 });
 
 // ─────────────────────────────────────────────────────────────────────
+// 4c. 导出 JSON 的「所见即所得」（2026-12-21 批次 4）
+//
+// 起因：外部试用者回传的导出 JSON 里 `ai_reply` 与页面上看到的 AI 回复
+// **不是同一条**，一度被怀疑「扩展抓错了节点（抓到了提示词或 Pack 名）」。
+//
+// 实测结论（我方匿名 Duck.ai 实跑 + 取回试用者回信附件原件逐字节核对）：
+// **导出是对的** —— 那份「不一致的 JSON」是**转写附件时的讹误**，
+// 附件原件 329 字节里的 `ai_reply` 就是页面上那句 22 字回复。
+//
+// ⇒ 既然怀疑的正是这条不变量，就把它**钉成机器可查的用例**：
+//   导出值 === 弹窗展示值 === 执行器回执里的产出值。
+// 覆盖单步单产出与**多步多条产出**（影响的是所有靠导出 JSON 留档的用户，
+// 不是只对单步冒烟自检成立）。
+// ─────────────────────────────────────────────────────────────────────
+
+/** 跑一遍 popup 执行流并把导出的 JSON 抓出来 */
+async function exportJsonOf(outputs) {
+  const { dom } = await drivePopupExecution(outputs);
+  const blobs = [];
+  dom.window.Blob = class {
+    constructor(parts, opts) {
+      this.parts = parts;
+      this.type = opts?.type || "";
+      blobs.push(this);
+    }
+  };
+  dom.window.URL.createObjectURL = () => "blob:fake";
+  dom.window.URL.revokeObjectURL = () => {};
+  dom.window.document.getElementById("export-output-btn").click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(blobs.length, 1, "导出必须产生一个 Blob");
+  return { dom, parsed: JSON.parse(blobs[0].parts[0]) };
+}
+
+/** 弹窗上某个产出字段的展示文本 */
+function displayedTextOf(dom, field) {
+  const block = dom.window.document.querySelector(`[data-field="${field}"]`);
+  assert.ok(block, `产出字段 ${field} 必须有展示块`);
+  const body = block.querySelector(".output-text");
+  return (body ? body.textContent : block.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+test("★ 导出的值必须与弹窗展示的值逐字一致（单步单产出：所见即所得）", async () => {
+  // 这正是外部试用者那次反馈的疑点：「页面上的回复」与「导出 JSON 里的值」
+  // 是不是同一条。⇒ 钉死：同一个值，展示与导出必须一字不差。
+  const reply = "你好，Prompt Pack 冒烟自检通过。";
+  const { dom, parsed } = await exportJsonOf({ ai_reply: reply });
+
+  assert.equal(parsed.ai_reply, reply, "导出值必须逐字等于执行器回执里的产出");
+  assert.equal(
+    displayedTextOf(dom, "ai_reply"),
+    reply,
+    "弹窗展示的文本必须与导出值一字不差（展示转了义、导出没转，两边就会对不上）",
+  );
+});
+
+test("★ 多步多条产出：导出必须含全部字段、逐字对应、不串字段", async () => {
+  // 影响面：所有靠导出 JSON 留档的用户（不止单步冒烟自检）。
+  const outputs = {
+    echo_one: "第一步回声测试通过。",
+    echo_two: "第二步回声测试通过。",
+    extra_note: "这是第三条产出，长度足够，不是碎片。",
+  };
+  const { dom, parsed } = await exportJsonOf(outputs);
+
+  for (const [field, value] of Object.entries(outputs)) {
+    assert.equal(parsed[field], value, `导出字段 ${field} 必须逐字等于回执里的值`);
+    assert.equal(displayedTextOf(dom, field), value, `字段 ${field} 的展示与导出必须一致`);
+  }
+  // 不串字段：每条产出只能是它自己
+  assert.notEqual(parsed.echo_one, parsed.echo_two, "两条产出不许串");
+  assert.notEqual(parsed.echo_one, parsed.extra_note, "第一条不许变成第三条");
+  // 产出字段数 + _meta 之外不夹带别的键
+  const fieldKeys = Object.keys(parsed).filter((k) => k !== "_meta" && k !== "__meta__");
+  assert.deepEqual(fieldKeys.sort(), Object.keys(outputs).sort(), "导出只含产出字段与元信息");
+});
+
+test("★ 导出值不许混入提示词 / Pack 名 / 页面上其它文字（守住「不抓错节点」）", async () => {
+  // 「抓到了提示词或 Pack 名」是这个疑点的原话 ⇒ 直接把它写成不变量：
+  // 导出值必须**只是**AI 回复本身。
+  const reply = "你好，Prompt Pack 冒烟自检通过。";
+  const { parsed } = await exportJsonOf({ ai_reply: reply });
+
+  assert.equal(parsed.ai_reply, reply);
+  assert.ok(
+    !parsed.ai_reply.includes("请只回复这一句话"),
+    "导出值里不许出现提示词模板 —— 抓的是 AI 的回复，不是我们发过去的句子",
+  );
+  assert.ok(
+    !parsed.ai_reply.includes("wiring-local") && !parsed.ai_reply.includes("接线测试 Pack"),
+    "导出值里不许出现 Pack 名 —— 那是元信息，不是产出",
+  );
+});
+
+// ─────────────────────────────────────────────────────────────────────
 // 5. public/ 下的脚本必须能被解析
 // ─────────────────────────────────────────────────────────────────────
 
