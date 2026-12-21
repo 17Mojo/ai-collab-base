@@ -192,7 +192,7 @@ stepfun / kimi / longcat 已按 N81 暂时冷冻，全流程跑通后再逐站�
 ┌─────────────────────────────────────────────────────────────┐
 │  阶段 2: 后端共识提取                                        │
 └─────────────────────────────────────────────────────────────┘
-POST http://127.0.0.1:8000/api/consensus/generate
+POST http://127.0.0.1:18080/api/consensus/generate
 Body: { "topic": "Python 异步编程最佳实践" }
       〔修订注〕原稿的 {responses, strategy:"merge_best_points", min_confidence}
       三字段不存在（实测 422）；可选字段为 providers / timeout / real_responses
@@ -210,7 +210,7 @@ Body: { "topic": "Python 异步编程最佳实践" }
 ┌─────────────────────────────────────────────────────────────┐
 │  阶段 3: 风格注入 (Soul Injection)                          │
 └─────────────────────────────────────────────────────────────┘
-POST http://127.0.0.1:8000/api/soul/inject
+POST http://127.0.0.1:18080/api/soul/inject
 Body: { "consensus": "<共识文本>", "profile_name": "dongyuhui" }
       〔修订注〕原稿的 content/style_profile/viewpoint 字段名不对；
       viewpoint 无请求参数（内建于 profile）

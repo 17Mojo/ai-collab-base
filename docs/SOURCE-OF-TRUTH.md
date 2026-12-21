@@ -119,3 +119,4 @@
 |---|---|---|
 | 2026-12-10 | 首建。同步修 `README.md` Phase 2-5 的 ⏳ 漂移（三样早已实现）；固定三种 L2 口径；下达验证面冻结令 | 考古：792 提交 74% 是 fix/docs/chore/test，190k 治理/验证 vs 1.1k 产品 Pack，外部用户 0 人 |
 | 2026-12-17 | 用户裁定 **W-D2-1 判定改为「duck.ai 匿名可用即可」**并关闭；W-D2-2 去掉「有 duck.ai 账号」前置；runbook 去掉 duck 登录步骤与 `--wait-for-login`，onboarding 去掉「登录」 | 实测 duck.ai Free 档匿名可打开并有输入框（无普通账号登录入口；登录指向 DuckDuckGo Pro 订阅登录页），`duck-adapter.js` 也写明「无需登录」 |
+| 2026-12-21 | 文档与 12-17 裁定完全对齐：onboarding、runbook 与 REAL_MACHINE_REGRESSION 的通用登录/账号前提改为「其它站点需要登录；本轮 Duck.ai Free 档匿名可用，不需要注册账号、也不需要登录」 | 2026-12-17 用户裁定（§5 W-D2-1 已关闭） |

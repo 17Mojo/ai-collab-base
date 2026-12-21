@@ -144,7 +144,7 @@ Chrome Extension ←→ VSCode ←→ FastAPI (local)
 
 - **No cloud services required** for MVP
 - SQLite database (single file `data/packs.db`)
-- FastAPI local server runs on `http://127.0.0.1:8000`
+- FastAPI local server runs on `http://127.0.0.1:18080`
 - All data remains on your machine
 
 ### The Three-Component System
@@ -198,7 +198,7 @@ docker-compose up -d
 
 # Using Python directly
 cd local-backend
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 18080
 
 # View logs
 docker-compose logs -f api

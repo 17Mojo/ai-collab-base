@@ -4,7 +4,7 @@ schema: spec-driven
 context: |
   项目：AI Collaboration System —— 本地优先（local-first）的 AI 协作控制面。
   形态：Chrome 扩展 + VSCode 扩展 + 本地 FastAPI 后端 + SQLite 单文件库（data/packs.db）。
-  运行地址 http://127.0.0.1:8000，零云依赖、零配置。
+  运行地址 http://127.0.0.1:18080，零云依赖、零配置。
 
   技术栈：
   - Python >= 3.8（声明值），CI 矩阵 3.10 / 3.11 / 3.12；注意标准库 tomllib 是 3.11+

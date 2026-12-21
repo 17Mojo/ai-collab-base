@@ -30,7 +30,7 @@
 │       │                  │               │  ┌──────────────────────┐  │  │
 │       └──────────────────┴───────────────►─┼──┤  Cache Layer         │  │  │
 │                         ↕ API Sync        │  │  (lru_cache)         │  │  │
-│                         http://127.0.0.1:8000  └──────────────────────┘  │  │
+│                         http://127.0.0.1:18080  └──────────────────────┘  │  │
 └─────────────────────────────────────────────────────────────────────────────┘
 
 本地优先架构 (Local-First):
@@ -596,7 +596,7 @@ services:
     build: ./local-backend
     container_name: prompt-pack-api
     ports:
-      - "8000:8000"
+      - "18080:8000"
     volumes:
       - ./data:/app/data
       - ./local-backend:/app/app
@@ -1029,7 +1029,7 @@ docker-compose up -d
 # 方式2: Python 直接运行
 cd local-backend
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 18080
 
 # 方式3: VSCode 任务
 # 按 Ctrl+Shift+P → "Tasks: Run Task" → "启动本地后端"
@@ -1118,7 +1118,7 @@ async def health():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=18080)
 ```
 
 ### 6.5 本地缓存机制

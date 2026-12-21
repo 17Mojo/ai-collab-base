@@ -80,7 +80,7 @@ Tongyi, Zhipu, Wenxin, Tencent Yuanbao, LongCat, Doubao, DeepSeek
 
 ```bash
 cd local-backend
-python -m uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --reload --port 18080
 ```
 
 ### Endpoints
@@ -123,7 +123,7 @@ produces empty results, they are reference material only.
 
 - python --version (must be 3.10+)
 - pip list | grep fastapi
-- lsof -i :8000
+- lsof -i :18080
 
 ### Extension not loading
 

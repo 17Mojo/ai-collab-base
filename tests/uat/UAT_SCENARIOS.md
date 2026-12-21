@@ -22,7 +22,7 @@
 **用户故事**: 用户上传 Pack JSON，验证结构并执行 Pack。
 
 **前置条件**:
-- 后端服务运行 (`http://localhost:8000`)
+- 后端服务运行 (`http://localhost:18080`)
 - 用户有管理员权限
 
 **测试步骤**:
@@ -126,7 +126,7 @@
 | 7 | 观察 Extension 图标 | 工具栏显示 Extension 图标 |
 | 8 | 点击 Extension 图标 | 显示 Popup 界面 |
 | 9 | 点击 "设置" 标签 | 显示配置选项 |
-| 10 | 配置后端 URL `http://localhost:8000` | 配置保存成功 |
+| 10 | 配置后端 URL `http://localhost:18080` | 配置保存成功 |
 | 11 | 测试连接按钮 | 显示连接成功 ✅ |
 
 **验收标准**:
@@ -144,10 +144,10 @@
 ```bash
 # 启动后端
 cd local-backend
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 18080
 
 # 验证
-curl http://localhost:8000/health
+curl http://localhost:18080/health
 ```
 
 ### Extension 环境
