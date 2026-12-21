@@ -114,6 +114,17 @@ const STEP_TYPES = [
 ];
 
 /**
+ * 步骤级超时的安全下限（报告 §4.2 #7）。
+ *
+ * 「回复完成」的判据是正文连续稳定 8 秒（wait-policy.js STABLE_MS_DEFAULT = 8000），
+ * 等待循环每 500ms 采样一次 ⇒ 8.5 秒才够完成一次「有新回复 → 稳定 8 秒 → 完成」。
+ * 步骤 config.timeout 低于这个值会在稳定窗口结束前就超时，必然失败。
+ */
+const MIN_SAFE_STEP_TIMEOUT_MS = 8500;
+const MIN_SAFE_STEP_TIMEOUT_HINT =
+  '低于 8.5 秒将无法完成等待稳定（回复正文需连续 8 秒不变才判定完成）';
+
+/**
  * 更新状态栏
  */
 function updateStatus(text, type = 'normal') {
@@ -1110,6 +1121,10 @@ function createStepCard(step, index) {
   card.dataset.stepIndex = index;
 
   const stepTypeLabel = STEP_TYPES.find(t => t.value === step.type)?.label || step.type;
+  const rawTimeout = Number(step?.config?.timeout);
+  const timeoutMs = Number.isFinite(rawTimeout) && rawTimeout > 0 ? rawTimeout : null;
+  const timeoutSec = timeoutMs !== null ? String(timeoutMs / 1000) : '';
+  const timeoutTooShort = timeoutMs !== null && timeoutMs < MIN_SAFE_STEP_TIMEOUT_MS;
 
   card.innerHTML = `
     <div class="step-header">
@@ -1125,6 +1140,12 @@ function createStepCard(step, index) {
       <input type="text" class="field-input step-output-input" placeholder="输出字段" value="${esc(step.output_field || '')}" data-step="${index}" data-field="output_field">
       <input type="text" class="field-input step-output-label-input" placeholder="产出显示名（可选，例如：回显结果）" aria-label="产出显示名" value="${esc(step.output_label || '')}" data-step="${index}" data-field="output_label">
       <textarea class="field-input step-prompt-input" rows="2" placeholder="提示词模板（支持 {{prompt}} 等变量）" aria-label="提示词模板" data-step="${index}" data-field="prompt_template">${esc(step.prompt_template || '')}</textarea>
+      <div class="step-timeout-row">
+        <input type="number" class="field-input step-timeout-input" min="0" step="0.5" inputmode="decimal"
+          placeholder="等待回复超时（秒，可选）" aria-label="等待回复超时（秒）"
+          value="${esc(timeoutSec)}" data-step="${index}" data-timeout-input>
+        <span class="step-timeout-hint form-hint" data-timeout-hint="${index}" ${timeoutTooShort ? '' : 'hidden'}>${MIN_SAFE_STEP_TIMEOUT_HINT}；留空按站点底线/设置页</span>
+      </div>
     </div>
     <div class="branch-config">
       <div class="branch-header">
@@ -1247,6 +1268,52 @@ function updateStepField(index, field, value) {
     currentSteps[index][field] = value;
     syncStepsToJson();
   }
+}
+
+/**
+ * 更新步骤等待回复超时（输入单位：秒；Pack JSON 里 config.timeout 存毫秒）。
+ *
+ * 留空 = 删除步骤级声明（回落到设置页/站点底线）；非法输入不改动 JSON。
+ * 低于 8.5 秒时显示提示（MIN_SAFE_STEP_TIMEOUT_HINT）。
+ *
+ * @param {number} index
+ * @param {string|number} rawValue - 输入框里的秒数
+ * @returns {number|null} 生效的毫秒数；空值或被清除时为 null
+ */
+function updateStepTimeout(index, rawValue) {
+  const step = currentSteps[index];
+  if (!step) return null;
+  if (!step.config || typeof step.config !== 'object' || Array.isArray(step.config)) {
+    step.config = {};
+  }
+  const text = String(rawValue ?? '').trim();
+  let timeoutMs = null;
+  if (text === '') {
+    delete step.config.timeout;
+  } else {
+    const sec = Number(text);
+    if (!Number.isFinite(sec)) return null;
+    if (sec <= 0) {
+      delete step.config.timeout;
+    } else {
+      timeoutMs = Math.round(sec * 1000);
+      step.config.timeout = timeoutMs;
+    }
+  }
+  syncStepsToJson();
+  updateTimeoutHint(index, timeoutMs);
+  return timeoutMs;
+}
+
+/**
+ * 根据生效的超时值显示/隐藏步骤卡片上的「低于 8.5 秒」提示。
+ * @param {number} index
+ * @param {number|null} timeoutMs
+ */
+function updateTimeoutHint(index, timeoutMs) {
+  const hint = stepsList.querySelector(`[data-timeout-hint="${index}"]`);
+  if (!hint) return;
+  hint.hidden = !(typeof timeoutMs === 'number' && timeoutMs > 0 && timeoutMs < MIN_SAFE_STEP_TIMEOUT_MS);
 }
 
 /**
@@ -1543,6 +1610,13 @@ function setupEventDelegation() {
   stepsList.addEventListener('change', (e) => {
     const target = e.target;
 
+    // 步骤级超时（秒 → config.timeout 毫秒）
+    if (target.dataset.timeoutInput !== undefined) {
+      const stepIndex = parseInt(target.dataset.step);
+      updateStepTimeout(stepIndex, target.value);
+      return;
+    }
+
     // 步骤字段更新
     if (target.dataset.step && target.dataset.field) {
       const stepIndex = parseInt(target.dataset.step);
@@ -1612,6 +1686,13 @@ function setupEventDelegation() {
   stepsList.addEventListener('input', (e) => {
     const target = e.target;
 
+    // 步骤级超时：边输入边更新提示与 JSON（点保存前不先失焦也不会丢）
+    if (target.classList.contains('step-timeout-input')) {
+      const stepIndex = parseInt(target.dataset.step);
+      updateStepTimeout(stepIndex, target.value);
+      return;
+    }
+
     // 正则测试输入
     if (target.classList.contains('regex-test-input')) {
       const stepIndex = parseInt(target.dataset.step);
@@ -1642,6 +1723,7 @@ setupEventDelegation();
 
 // 全局函数导出（保持兼容）
 globalThis.updateStepField = updateStepField;
+globalThis.updateStepTimeout = updateStepTimeout;
 globalThis.updateBranchField = updateBranchField;
 globalThis.updateBranchRegex = updateBranchRegex;
 globalThis.addBranch = addBranch;

@@ -91,6 +91,9 @@ import {
 // 但站点收不到真实点击 ⇒ 消息没发出去 ⇒ 报「Response timeout」，
 // 而服务端错误码是 null ⇒ 三个信号同时骗人。
 import { findBlockingOverlay, dismissOverlays, createOverlayGuard } from "./overlay-watch.js";
+// 会话内同意卡片（2026-12-21）：Duck.ai 的定位询问卡片会卡住回复生成，
+// 只自动点「拒绝」按钮，绝不点授权/登录/付费类按钮。
+import { declineLocationConsentCard } from "./consent-card.js";
 
 // 导入 DOM 操作工具函数
 import {
@@ -265,6 +268,62 @@ let rejectSnapshotBeforeSend = null;
  * 把遮挡信息带进回执，下一次遇到同类问题**一眼就能认出来**。
  */
 let lastOverlay = null;
+
+/**
+ * 会话内「同意卡片」处理记录（2026-12-21）。
+ *
+ * Duck.ai 的位置询问卡片会在发送后才出现在会话流里，不点它回复不会继续。
+ * 等待循环每 500ms 调一次 maybeDeclineConsentCard()；这里保留最近处理过的事件
+ * 供 GET_PAGE_STATE / 回执核对（只记状态与按钮文案，不记页面其他内容）。
+ */
+let lastConsentCard = null;
+const consentCardEvents = [];
+
+/**
+ * 检查并（仅当能确定是已知拒绝按钮时）点击会话内的同意卡片拒绝按钮。
+ * @returns {ReturnType<typeof declineLocationConsentCard>}
+ */
+function maybeDeclineConsentCard() {
+  let result;
+  try {
+    result = declineLocationConsentCard(document);
+  } catch (error) {
+    result = { status: "none", reason: String(error?.message || error) };
+  }
+  if (result.status === "declined") {
+    const event = {
+      status: "declined",
+      title: result.title,
+      button: result.button,
+      at: new Date().toISOString(),
+    };
+    lastConsentCard = event;
+    consentCardEvents.push(event);
+    if (consentCardEvents.length > 20) consentCardEvents.shift();
+    console.debug(`[prompt-pack] 已拒绝会话内同意卡片：${result.button}`);
+  } else if (result.status !== "none" && result.status !== "already_clicked") {
+    const signature = `${result.status}|${result.title || ""}`;
+    if (lastConsentCard?.signature !== signature) {
+      const event = {
+        status: result.status,
+        title: result.title || null,
+        button: result.button || null,
+        reason: result.reason || null,
+        at: new Date().toISOString(),
+        signature,
+      };
+      lastConsentCard = event;
+      consentCardEvents.push(
+        Object.fromEntries(Object.entries(event).filter(([k]) => k !== "signature")),
+      );
+      if (consentCardEvents.length > 20) consentCardEvents.shift();
+      console.debug(
+        `[prompt-pack] 会话内卡片未自动点击（${result.status}）：${result.reason || ""}`,
+      );
+    }
+  }
+  return result;
+}
 
 // ── 发送日志 / 重复发送检测（2026-12-18 刷新重复发送缺陷）──────────────
 // 存储不可用（极端沙箱）时退回模块内存，至少同页面内不放行二次发送。
@@ -652,7 +711,12 @@ function setupEventListeners() {
           .then((result) =>
             sendResponse({
               success: true,
-              result: { ...result, timeoutMs: resumeBudget.ms },
+              result: {
+                ...result,
+                timeoutMs: resumeBudget.ms,
+                timeoutClampedFrom: resumeBudget.clampedFrom,
+                timeoutSource: resumeBudget.source,
+              },
             }),
           )
           .catch((error) => sendResponse(failureEnvelope(error)));
@@ -692,7 +756,12 @@ function setupEventListeners() {
             sendResponse({
               success: true,
               // 把这次实际用的上限带回去：设置页改了有没有生效，能从这里查。
-              result: { ...result, timeoutMs: budget.ms, timeoutClampedFrom: budget.clampedFrom },
+              result: {
+                ...result,
+                timeoutMs: budget.ms,
+                timeoutClampedFrom: budget.clampedFrom,
+                timeoutSource: budget.source,
+              },
             }),
           )
           .catch((error) => sendResponse(failureEnvelope(error)));
@@ -721,6 +790,8 @@ function getPageState() {
       messageCount: 0,
       lastSend,
       sendTally,
+      lastConsentCard,
+      consentCards: consentCardEvents.slice(),
     };
   }
 
@@ -746,6 +817,9 @@ function getPageState() {
     // **不写「服务端正常」**：未采集 ≠ 没发生。
     serverError: getLastServerError(),
     serverErrors: getRecentServerErrors(3),
+    // 会话内同意卡片处理记录（2026-12-21）：没有就是 null / []。
+    lastConsentCard,
+    consentCards: consentCardEvents.slice(),
   };
 }
 
@@ -946,6 +1020,9 @@ async function handleSendToAI(prompt, timeout = 60000, options = {}, runIdArg = 
   }
   // 关掉之后再看一次：还有就是没关掉，要记进回执。
   lastOverlay = overlay.remaining || findBlockingOverlay(composerEl);
+
+  // ★ 发送前也看一眼会话内同意卡片（已有卡片时先拒绝，再注入）。
+  maybeDeclineConsentCard();
 
   // 重复发送检测基准：发送前页面里已有多少条包含这句提示词的用户消息。
   // 只有平台声明了 userMessageList 才启用（未声明返回 null）。
@@ -1220,6 +1297,9 @@ async function handleWaitForResponse(
     },
   });
 
+  // 进入等待前先处理一次（卡片可能刚在发送后出现）。
+  maybeDeclineConsentCard();
+
   return new Promise((resolve, reject) => {
     let interval = null;
     let settled = false;
@@ -1264,6 +1344,10 @@ async function handleWaitForResponse(
         failWait(error);
         return;
       }
+
+      // ★ 会话内同意卡片（2026-12-21）：Duck.ai 的位置询问卡片会卡住回复生成，
+      //   等待期间每 500ms 看一眼；只点已知「拒绝」按钮，不确定就不点。
+      maybeDeclineConsentCard();
 
       // ★ 重复发送检测（2026-12-18）：页面里的用户消息数若比发送前多出 **2 条以上**
       //   包含同一提示词的气泡，说明这一步被发了不止一次 ⇒ 判失败、不再报成功。
@@ -1456,6 +1540,7 @@ async function handleWaitForResponse(
           // 快照里已经包含那条短回复 ⇒ countGrew 恒 false ⇒ 白等满整个窗口。
           baselineCount: initialCount,
           baselineContent: initialContent,
+          consentCards: consentCardEvents.slice(),
         });
       }
     }, 500);

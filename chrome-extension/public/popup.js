@@ -1348,6 +1348,46 @@ function sessionWarningsNote(result) {
 }
 
 /**
+ * 把各步骤的等待超时预算来源与续等次数整理成回执提示（报告 §4.2 #7）。
+ *
+ * 来源由内容脚本按 response-budget 规则解析并透传进 stepResult：
+ *   - step：步骤 config.timeout 显式声明（不被站点底线覆盖）
+ *   - settings：设置页执行超时（调大生效；调小被站点底线挡住时带 clampedFrom）
+ *   - platform：站点底线 / 默认 60 秒
+ * 只追加提示，不改变成功/失败结论。没有预算信息的老回执原样不提示。
+ *
+ * @param {Array<object>|undefined} steps EXECUTE_PACK 回执的 result.steps
+ * @returns {string} 空串表示没有可显示的预算信息
+ */
+function timeoutBudgetNote(steps) {
+  const SOURCE_LABELS = {
+    step: 'step（步骤声明）',
+    settings: 'settings（设置页）',
+    platform: 'platform（站点底线/默认）',
+  };
+  const notes = [];
+  for (const step of steps || []) {
+    const parts = [];
+    if (typeof step?.timeoutMs === 'number' || step?.timeoutSource) {
+      const sec =
+        typeof step?.timeoutMs === 'number' ? `${Math.round(step.timeoutMs / 1000)} 秒` : '未知';
+      const src = SOURCE_LABELS[step?.timeoutSource] || step?.timeoutSource || '未知';
+      parts.push(`等待上限 ${sec}（来源：${src}）`);
+      if (typeof step?.timeoutClampedFrom === 'number') {
+        parts.push(
+          `设置值 ${Math.round(step.timeoutClampedFrom / 1000)} 秒低于站点底线，已按底线执行`,
+        );
+      }
+    }
+    if (Number.isInteger(step?.resumeAttempts) && step.resumeAttempts > 0) {
+      parts.push(`已续等 ${step.resumeAttempts} 次`);
+    }
+    if (parts.length) notes.push(`步骤 ${step.id || '(未命名)'} ${parts.join('，')}`);
+  }
+  return notes.length ? `（回执：${notes.join('；')}）` : '';
+}
+
+/**
  * 把执行器回执里的内部前缀 `Step <id> failed: …` 换成人话，其余内容保持不动。
  * 技术细节（错误码/原始文案）仍然完整保留 —— 这里只换标签，不删信息。
  * @param {string} message
@@ -1434,11 +1474,13 @@ async function executePack(packId, input) {
       const tail = broadcasted ? '（未指定标签页：提示词已广播到所有打开的 AI 页面）' : '';
       const unsupported = unsupportedFieldsNote(response.result?.steps);
       const sessionNote = sessionWarningsNote(response.result);
+      const budgetNote = timeoutBudgetNote(response.result?.steps);
       updateStatus(
         (count ? `执行成功，${count} 个产出见下` : '执行成功（无产出字段）') +
           tail +
           unsupported +
-          sessionNote,
+          sessionNote +
+          budgetNote,
         'success',
       );
       // N172：成功时把产出面板拉进视野（状态条在它下面，先看产出更符合目的）
@@ -1446,8 +1488,9 @@ async function executePack(packId, input) {
     } else {
       const unsupported = unsupportedFieldsNote(response.result?.steps);
       const sessionNote = sessionWarningsNote(response.result);
+      const budgetNote = timeoutBudgetNote(response.result?.steps);
       updateStatus(
-        `执行失败: ${formatFailureMessage(response.error)}${unsupported}${sessionNote}`,
+        `执行失败: ${formatFailureMessage(response.error)}${unsupported}${sessionNote}${budgetNote}`,
         'error',
       );
       revealAfterRun(statusEl, 'end');

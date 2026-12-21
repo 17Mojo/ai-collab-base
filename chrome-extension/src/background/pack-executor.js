@@ -399,6 +399,37 @@ function assertUsableAIContent(content, step, targetTabId, baseline = {}) {
 }
 
 /**
+ * 记录内容脚本回报的「等待预算来源」（N254 / 报告 §4.2 #7）。
+ *
+ * 内容脚本的 SEND_TO_AI / WAIT_FOR_RESPONSE 回执现在带 `timeoutMs`、
+ * `timeoutSource`（step/settings/platform）、`timeoutClampedFrom`；此前执行器
+ * 读完 `content` 就把它们丢了，弹窗回执看不到「这次等多久、为什么是这个数」。
+ * 这里暂存到执行上下文，`_executeStep` 收口时写进 `stepResult`。
+ *
+ * 同时把内容脚本记录的会话内同意卡片处理结果（`consentCards`）带进回执，
+ * 方便核对「等待期间扩展有没有自动拒绝卡片」。
+ *
+ * @param {Object} execution
+ * @param {Object} response - chrome.tabs.sendMessage / runtime.sendMessage 的回执
+ */
+function recordResponseBudget(execution, response) {
+  if (!execution || !response) return;
+  const result = response.result;
+  if (!result || typeof result !== "object") return;
+  if (typeof result.timeoutMs === "number" || result.timeoutSource) {
+    execution._timeoutBudget = {
+      ms: typeof result.timeoutMs === "number" ? result.timeoutMs : null,
+      source: result.timeoutSource || null,
+      clampedFrom:
+        typeof result.timeoutClampedFrom === "number" ? result.timeoutClampedFrom : null,
+    };
+  }
+  if (Array.isArray(result.consentCards) && result.consentCards.length) {
+    execution._consentCards = result.consentCards.slice();
+  }
+}
+
+/**
  * 正则匹配器
  */
 class RegexMatcher {
@@ -999,6 +1030,9 @@ class PackExecutor {
    */
   async _executeStep(step, execution) {
     this._throwIfCancelled(execution);
+    // 每步重新收集：不能把上一步的预算来源/卡片记录冒充成这一步的。
+    delete execution._timeoutBudget;
+    delete execution._consentCards;
     const stepResult = {
       id: step.id,
       name: step.name,
@@ -1213,6 +1247,18 @@ class PackExecutor {
       }
     }
 
+    // N254 / 报告 §4.2 #7：把内容脚本回报的等待预算来源与同意卡片处理记录
+    // 带进回执（成功/失败都带；没有回报时不写，老回执形状不变）。
+    if (execution._timeoutBudget) {
+      const budget = execution._timeoutBudget;
+      if (budget.ms !== null) stepResult.timeoutMs = budget.ms;
+      if (budget.source) stepResult.timeoutSource = budget.source;
+      if (budget.clampedFrom !== null) stepResult.timeoutClampedFrom = budget.clampedFrom;
+    }
+    if (Array.isArray(execution._consentCards) && execution._consentCards.length) {
+      stepResult.consentCards = execution._consentCards;
+    }
+
     // 产出长度上限（N169 → 2026-12-18 schema 一致性修复）：按声明硬截断。
     //
     // 之前只把上限写进提示词并在回执记 output_oversize，产出原文不改 ——
@@ -1422,6 +1468,8 @@ class PackExecutor {
         };
         throw friendly;
       }
+      // 先记下预算来源/卡片记录（成功与失败回执都能带上）。
+      recordResponseBudget(execution, response);
       // 消息**送达**了，但内容脚本可能报告自己没干成活
       // （例如页面上是登录墙，提示词压根没发出去）。
       // 这一步在 try/catch **外面**——否则它的错误信息会被
@@ -1451,6 +1499,7 @@ class PackExecutor {
       sendId,
       runId: executionId,
     });
+    recordResponseBudget(execution, response);
     assertAIStepSucceeded(response, null);
     const content = response?.result?.content ?? "";
     assertUsableAIContent(content, step, null, {
@@ -1722,6 +1771,7 @@ class PackExecutor {
       const navError = navigationInterruptError(error, targetTabId);
       throw navError || error;
     });
+    recordResponseBudget(execution, response);
     assertAIStepSucceeded(response, targetTabId);
     const content = response?.result?.content ?? "";
     // 续等回来的正文还要过同一道长度闸（碎片可能续等之后仍是碎片）。
