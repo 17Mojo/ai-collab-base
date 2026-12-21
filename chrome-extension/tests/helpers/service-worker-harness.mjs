@@ -53,10 +53,17 @@ export async function loadServiceWorker(packs, options = {}) {
     packs,
     promptPackSettings: options.settings ?? null,
   };
+  // 2026-12-22：允许注入 storage.local 的其它键（此前只有 packs / promptPackSettings）。
+  // 「导出上次结果」要读 `runHistory`，没有这条就只能测「没有记录」那条分支。
+  if (options.storage && typeof options.storage === "object") {
+    Object.assign(store, options.storage);
+  }
   const listeners = [];
   const installedListeners = [];
   const tabMessages = [];
   const runtimeMessages = [];
+  /** 2026-12-22：tabs.create 的调用记录（一次性导出页就是它开的）。 */
+  const createdTabs = [];
 
   globalThis.chrome = {
     runtime: {
@@ -71,10 +78,22 @@ export async function loadServiceWorker(packs, options = {}) {
       onMessage: {
         addListener: (fn) => listeners.push(fn),
       },
+      // 2026-12-22：一次性导出页的地址靠它拼（chrome.runtime.getURL）。
+      getURL: (p) => `chrome-extension://fake-id/${p}`,
     },
     storage: {
       local: {
-        get: async (key) => (key === "packs" ? { packs: store.packs } : {}),
+        get: async (key) => {
+          if (key === "packs") return { packs: store.packs };
+          // 其余键按需返回（此前一律返回 {}，于是 runHistory 永远是空的）。
+          if (typeof key === "string" && key in store) return { [key]: store[key] };
+          if (Array.isArray(key)) {
+            const out = {};
+            for (const k of key) if (k in store) out[k] = store[k];
+            return out;
+          }
+          return {};
+        },
         set: async (obj) => {
           Object.assign(store, obj);
         },
@@ -92,6 +111,13 @@ export async function loadServiceWorker(packs, options = {}) {
     },
     tabs: {
       onUpdated: { addListener: () => {} },
+      // 2026-12-22：tabs.query 可注入（「当前标签页是不是受支持站点」要问它）。
+      query: options.tabsQuery || (async () => []),
+      // 2026-12-22：tabs.create 要能看见（一次性导出页就是它开的）。
+      create: async (opts) => {
+        createdTabs.push(opts);
+        return { id: 900000 + createdTabs.length };
+      },
       sendMessage: async (tabId, msg) => {
         tabMessages.push({ tabId, msg });
         const respond = options.tabsSendMessageResponse;
@@ -100,6 +126,12 @@ export async function loadServiceWorker(packs, options = {}) {
         return reply ?? { success: true, result: { content: ECHO_CONTENT } };
       },
     },
+    // 2026-12-22：downloads / contextMenus / action 可注入。
+    // 「导出上次结果」要在 Service Worker 里下载文件（那里没有 DOM），
+    // 没有这个桩就测不到那条路径。
+    ...(options.downloads ? { downloads: options.downloads } : {}),
+    ...(options.contextMenus ? { contextMenus: options.contextMenus } : {}),
+    ...(options.action ? { action: options.action } : {}),
   };
 
   swImportCounter += 1;
@@ -177,6 +209,7 @@ export async function loadServiceWorker(packs, options = {}) {
   };
 
   return {
+    createdTabs,
     listener,
     send,
     sendAs,

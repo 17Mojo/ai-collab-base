@@ -59,10 +59,12 @@ export function loadPopupScripts(window) {
  *   模拟 `activeTab` 拿不到地址的情形（N205 里 Studio 的前置拦截就靠这个分支）。
  * @param {() => Promise<Array<object>>} [options.tabQuery] 整个替换 `chrome.tabs.query`
  *   （要模拟「查询抛错」时用）
+ * @param {object} [options.storage] `chrome.storage.local.get` 的返回值（默认 `{ packs }`）。
+ *   2026-12-22 加：`runHistory` 要能从这里灌进去，才能测「头部导出按钮的可用态」。
  * @returns {Promise<JSDOM>}
  */
 export async function loadPopup(packs, onMessage, options = {}) {
-  const { tabUrl = null, tabQuery = null } = options;
+  const { tabUrl = null, tabQuery = null, storage = null } = options;
   const html = readFileSync(join(PUBLIC, "popup.html"), "utf-8");
   // runScripts: "outside-only" —— 让 window.eval 在**窗口自己的 realm** 里跑。
   // 不加这一项时 jsdom 不会给窗口脚本环境，eval 会落到 Node 的 realm，
@@ -70,7 +72,7 @@ export async function loadPopup(packs, onMessage, options = {}) {
   const dom = new JSDOM(html, { url: "https://localhost/", runScripts: "outside-only" });
 
   dom.window.chrome = {
-    storage: { local: { get: async () => ({ packs }) } },
+    storage: { local: { get: async () => (storage || { packs }) } },
     runtime: {
       sendMessage: async (msg) => (onMessage ? onMessage(msg) : { success: true }),
       getURL: (p) => `chrome-extension://fake-id/${p}`,
