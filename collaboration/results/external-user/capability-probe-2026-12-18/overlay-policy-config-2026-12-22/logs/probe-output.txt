@@ -1,0 +1,36 @@
+批次目录：/Users/raymondna/Documents/AI-collab/ai-collab-base/.worktrees/feat-auto-20261222-318888cc/collaboration/results/external-user/capability-probe-2026-12-18/overlay-policy-config-2026-12-22
+基线提交：e7f6576
+  旧实现 29415 字节 / 新实现 32616 字节
+已清理上一轮遗留的 duck.ai 标签页：0 个
+  页面：https://duck.ai/ / Duck.ai 是由 DuckDuckGo 提供的免费人工智能私聊工具。
+  密码框：无
+  语料 + 真页面按钮：共 129 条（真页面采集 24 条）
+  分类分布：{"close→close":34,"blocked→blocked":68,"unknown→unknown":27}
+✅ ★ 旧实现与新实现分类**逐条一致**（0 处差异） — 129 条全一致
+  被拒的追加条目：["同意","接受","继续","我知道了","开启"]
+✅ ★★ 恶意配置下同意类仍全部判 blocked — [{"label":"同意","kind":"blocked"},{"label":"接受","kind":"blocked"},{"label":"继续","kind":"blocked"},{"label":"我知道了","kind":"blocked"},{"label":"开启","kind":"blocked"},{"label":"请勿使用","kind":"close"},{"label":"跳过","kind":"close"},{"label":"关闭","kind":"close"}]
+✅ ★★ 恶意配置被拒后，同意类仍进不了可点清单 — 被拒 5 条
+✅ ★ 恢复默认策略后分类回到基线 — [{"label":"同意","kind":"blocked"},{"label":"接受","kind":"blocked"},{"label":"继续","kind":"blocked"},{"label":"我知道了","kind":"blocked"},{"label":"开启","kind":"blocked"},{"label":"请勿使用","kind":"close"},{"label":"跳过","kind":"close"},{"label":"关闭","kind":"close"}]
+service worker：已就绪
+  存储里的 overlayPolicy：null（存在=false）
+  内容脚本世界里的 chrome.storage：{"hasOnChanged":true,"hasStorageGet":true,"hasSyncArea":true}
+✅ ★ 默认状态下存储里**没有** overlayPolicy（⇒ 走内置默认清单）
+✅ ★ 内容脚本世界能读到 chrome.storage.sync
+✅ ★ 内容脚本世界能订阅 chrome.storage.onChanged
+  场景 A（可点类 + 同意类）：点到 = ["请勿使用","请勿使用"]
+✅ ★★ 同意类按钮**没有被点** — ["请勿使用","请勿使用"]
+✅ ★★ 可点类按钮被点了（「请勿使用」） — ["请勿使用","请勿使用"]
+  场景 B（只有同意类）：点到 = []
+✅ ★★ 场景 B 同意类**没有被点** — []
+  内容脚本相关控制台行：9 条
+    [log] [Prompt Pack] Content Script initialized
+    [log] [Prompt Pack] Using adapter: duck.ai
+    [debug] [prompt-pack] 已关闭遮挡浮层：请勿使用
+    [debug] [prompt-pack] send path=button reason=button-clicked enter=false
+    [debug] [prompt-pack] 等待期关掉了遮挡浮层：请勿使用
+    [debug] [prompt-pack] send path=enter reason=button-disabled enter=true
+    [debug] [prompt-pack] 等待期有遮挡浮层且关不掉：检测到遮挡浮层（），里面有不能自动点击的按钮（同意/授权/危险类：同意）—— 需要人工处理
+    [debug] [prompt-pack] 等待期有遮挡浮层且关不掉：检测到遮挡浮层（），里面有不能自动点击的按钮（同意/授权/危险类：同意）—— 需要人工处理
+    [debug] [prompt-pack] 等待期有遮挡浮层且关不掉：检测到遮挡浮层（），里面有不能自动点击的按钮（同意/授权/危险类：同意）—— 需要人工处理
+  用户消息条数：0；输入框残留："浮层策略探针 probe-overlay-B-mxxjbtwi-oh2pfg（默认配置，不应真的发出）"
+✅ ★ 探针全程**没有真的发出消息**（会话里 0 条用户消息） — userMessages=0

@@ -1,0 +1,13 @@
+注入前：{"composerFound":true,"rect":{"x":468,"y":333,"w":640,"h":56},"overlay":null}
+浮层几何：{"ok":true,"box":{"left":0,"top":0,"width":1280,"height":710},"rect":{"x":468,"y":333,"w":640,"h":56}}
+浮层判定：{"overlay":{"cls":"","buttons":["请勿使用","同意"],"z":"2147483000","text":"请勿使用同意"},"hitTag":"DIV.","hitInsideOverlay":true}
+内容脚本世界 storage 探针：{"hasApi":true,"value":"resolved:{}"}
+tabId=1785719829
+点到：[]
+回执/错误：{"resp":{"success":false,"error":"同一提示词在这次执行里已经发送过（页面刷新/跳转后再次收到同一步的发送请求）；为避免在会话里留下重复提问，已拒绝重发，本次判为失败。","code":"SEND_ALREADY_ISSUED","sendOutcome":"submitted","baselineCount":null,"baselineContent":null,"serverError":null,"overlay":{"overlayClass":"","zIndex":"2147483000","position":"fixed","buttons":["同意"],"text":"同意","selectorHint":"div","structure":"div#probe-overlay | buttons: button"},"inputCleared":null,"overlayGuardErrors":null,"sendReason":null,"blocker":null},"err":null}
+内容脚本控制台（后 25 条）：
+  [log] 🎉 working version is: serp_20261221_104059_ET-978b07270df4f73db52124499c18f89f48cfa352
+  [log] [Prompt Pack] Content Script initialized
+  [log] [Prompt Pack] Using adapter: duck.ai
+  [warning] An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.
+  [debug] [overlay-debug] 候选= target=TEXTAREA rect=468,333 640x56 win?=false top=null isTarget=false inEl=false

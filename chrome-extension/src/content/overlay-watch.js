@@ -61,6 +61,14 @@
  * 而不是「同意/知道了」这类**弹窗语义**。
  */
 import { detectInteractionBlocker } from "./challenge-detect.js";
+import {
+  OVERLAY_ACTIONS,
+  DEFAULT_OVERLAY_POLICY,
+  classifyOverlayAction as classifyWithPolicy,
+  normalizeActionLabel,
+} from "../../public/overlay-policy-shared.js";
+
+export { OVERLAY_ACTIONS, normalizeActionLabel };
 
 const LOGIN_WALL_TEXT = [
   /登录/,
@@ -459,61 +467,38 @@ export async function dismissOverlays(target, doc = document, maxRounds = 3, wai
  * 站点的「不同意隐私政策」/「拒绝」可能是**降级入口**（拒绝后功能受限），
  * 不是「关掉弹窗」。不确定 ⇒ 不点（用户口径：不确定一律不点，停下来回报）。
  */
-export const OVERLAY_ACTIONS = Object.freeze({
-  CLOSE: "close",
-  BLOCKED: "blocked",
-  UNKNOWN: "unknown",
-});
+/**
+ * ## 清单搬去配置了（2026-12-22）
+ *
+ * 「可点」与「绝不点」两份清单现在住在 `public/overlay-policy-shared.js`
+ * （设置页与内容脚本共用的唯一事实源），默认值与本文件此前写死的那两份
+ * **逐字一致** ⇒ 没有配置时，行为与改动前**完全相同**。
+ *
+ * 配置只能**追加**：
+ *   - 追加「可点」文案 —— 解决「新站点换个说法就要改代码发版」；
+ *   - 追加「绝不点」文案 / 正则 —— 只能加严。
+ *
+ * ⇒ 内置的「绝不点」底线是**代码常量**，任何配置都删不掉它；
+ *   判定顺序也是**底线优先** ⇒ 配置不可能把同意类点掉。
+ */
+
+/** 当前生效的策略（模块级缓存；默认 = 内置默认清单）。 */
+let activePolicy = DEFAULT_OVERLAY_POLICY;
 
 /**
- * 明确无害的关闭 / 推迟 / 拒绝偏好类按钮（**精确匹配**，不做子串匹配）。
+ * 换掉当前生效的策略（配置装载后调用）。
  *
- * ⚠️ 精确匹配是刻意的：
- *   - 「关闭」若按子串匹配会命中「关闭账户」（不可逆）；
- *   - 「拒绝全部」若按子串匹配会命中「拒绝全部并继续」（含「继续」）。
- * ⇒ 子串匹配在这里只会带来误伤，一律用**整串**精确匹配。
+ * @param {object} policy - `buildOverlayPolicy()` 的产物
+ * @returns {object} 生效中的策略
  */
-const SAFE_CLOSE_LABELS = new Set([
-  // 关闭
-  "×", "✕", "✖", "x", "关闭", "close", "close dialog", "关闭弹窗", "关闭对话框",
-  // 推迟
-  "not now", "later", "maybe later", "稍后再说", "以后再说", "下次再说", "稍后再看", "暂不",
-  // 不再打扰（不是同意，只是别再弹）
-  "不再显示", "不再提示",
-  // 拒绝偏好（隐私 / 定位 / Cookie）
-  "拒绝全部", "全部拒绝", "reject all", "仅必要", "仅必要 cookie", "仅使用必要的 cookie",
-  "necessary only", "essential only", "请勿使用", "don't use", "do not use",
-  // 退出引导（无副作用）
-  "跳过", "skip", "跳过引导", "skip tour",
-]);
+export function setOverlayPolicy(policy) {
+  activePolicy = policy || DEFAULT_OVERLAY_POLICY;
+  return activePolicy;
+}
 
-/**
- * **绝不自动点**的语义类：同意 / 授权 / 消费 / 危险 / 认证。
- *
- * ⚠️ 这张表是「**宁可漏点、不可误点**」：宁可让执行停下来回报
- *   「需要人工处理」，也不能替用户同意条款、授权位置、订阅付费，
- *   更不能替用户删数据、退登录、点验证码。
- */
-const BLOCKED_PATTERNS = [
-  // 同意 / 授权 / 承诺
-  /同意|接受|采纳|准许|允许|授权|确认|确定|好的|好呀|知道了|已满\s*1?8\s*岁|18\s*岁|继续|开始|体验|进入|开通|开启|启用/,
-  // 消费 / 账号 / 危险 / 认证
-  /订阅|购买|支付|付款|升级|付费|登录|注册|验证码|分享|发送|反馈|删除|清空|举报|退出/,
-  /\b(accept|accepted|agree|i agree|got it|okay|ok|yes|continue|allow|allowed|enable|upgrade|subscribe|buy|purchase|pay|login|log in|sign in|sign up|register|share|send|feedback|delete|remove|clear|confirm)\b/,
-];
-
-/**
- * 归一化按钮文案：统一引号/空白、大小写。
- *
- * @param {string} text
- * @returns {string}
- */
-export function normalizeActionLabel(text) {
-  return String(text || "")
-    .replace(/[\u2018\u2019\u201C\u201D]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+/** 当前生效的策略。 */
+export function getOverlayPolicy() {
+  return activePolicy;
 }
 
 /**
@@ -523,12 +508,7 @@ export function normalizeActionLabel(text) {
  * @returns {"close"|"blocked"|"unknown"}
  */
 export function classifyOverlayAction(text) {
-  const label = normalizeActionLabel(text);
-  if (!label) return OVERLAY_ACTIONS.UNKNOWN;
-  if (label.length > 24) return OVERLAY_ACTIONS.UNKNOWN; // 太长的是说明文字，不是按钮
-  if (SAFE_CLOSE_LABELS.has(label)) return OVERLAY_ACTIONS.CLOSE;
-  if (BLOCKED_PATTERNS.some((re) => re.test(label))) return OVERLAY_ACTIONS.BLOCKED;
-  return OVERLAY_ACTIONS.UNKNOWN;
+  return classifyWithPolicy(text, activePolicy);
 }
 
 /** 这个按钮是不是**明确无害**的关闭/拒绝类（可以自动点）。 */
