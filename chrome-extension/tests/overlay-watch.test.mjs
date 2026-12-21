@@ -13,8 +13,9 @@
  * `el.click()` 走的是 **JS 调用**，**无视遮挡** —— 事件确实派发了，
  * 但站点监听的是真实点击事件流 ⇒ 「点击已派发」≠「用户真的点了」。
  *
- * 本文件守住：能识别遮挡、能安全地关掉「同意」类弹窗、
- * **绝不**去点不认识的按钮。
+ * 本文件守住：能识别遮挡、**只**安全地关掉「关闭 / 推迟 / 拒绝偏好」类弹窗、
+ * **绝不**去点「同意 / 接受 / 知道了 / OK / Continue」这类同意类按钮，
+ * 也**绝不**去点不认识的按钮。
  */
 
 import { test } from "node:test";
@@ -27,7 +28,9 @@ import {
   findBlockingOverlay,
   dismissKnownOverlay,
   dismissOverlays,
-  isAffirmativeAction,
+  classifyOverlayAction,
+  isSafeDismissAction,
+  isBlockedAction,
   createOverlayGuard,
   isLoginWall,
 } from "../src/content/overlay-watch.js";
@@ -114,10 +117,10 @@ test("没有浮层时返回 null（不是「一切正常」的断言）", () => 
 });
 
 // ─────────────────────────────────────────────────────────────────────
-// 2 · 安全地关掉「同意」类弹窗
+// 2 · 安全地关掉浮层（2026-12-21 收紧：**只关关闭类，不点同意类**）
 // ─────────────────────────────────────────────────────────────────────
 
-test("点掉「同意」按钮", () => {
+test("★ 同意类按钮**不再**自动点（收紧：不能替用户同意）", () => {
   const dom = mount({ overlayHtml: OVERLAY });
   const doc = dom.window.document;
   const composer = doc.querySelector("#composer");
@@ -128,25 +131,27 @@ test("点掉「同意」按钮", () => {
   }
 
   const res = dismissKnownOverlay(composer, doc);
-  assert.equal(res.dismissed, true);
-  assert.equal(res.button, "同意");
-  assert.equal(clicked, "同意", "必须点「同意」，不是「不同意」");
+  assert.equal(res.dismissed, false, "「同意」绝不能自动点");
+  assert.equal(clicked, null, "一个都不能点");
+  assert.match(res.reason, /需要人工处理/, "必须回报「需要人工处理」");
 });
 
-test("没有可安全点击的按钮时**不点任何东西**", () => {
+test("★ 关闭 / 推迟类按钮仍可点（「我知道了」不点，「以后再说」点）", () => {
   const dom = mount({
     overlayHtml: OVERLAY.replace(">同意<", ">我知道了<").replace(">不同意<", ">以后再说<"),
   });
   const doc = dom.window.document;
   const composer = doc.querySelector("#composer");
 
-  let clicks = 0;
-  for (const b of doc.querySelectorAll("button")) b.addEventListener("click", () => { clicks += 1; });
+  let clicked = null;
+  for (const b of doc.querySelectorAll("button")) {
+    b.addEventListener("click", () => { clicked = (b.textContent || "").trim(); });
+  }
 
   const res = dismissKnownOverlay(composer, doc);
-  // 「我知道了」在白名单里 ⇒ 应当点它
-  assert.equal(res.dismissed, true, "「我知道了」是安全的确认按钮");
-  assert.equal(clicks, 1);
+  assert.equal(res.dismissed, true, "「以后再说」是安全的推迟按钮");
+  assert.equal(res.button, "以后再说");
+  assert.equal(clicked, "以后再说", "「我知道了」属于同意类，不许点");
 });
 
 test("新手引导浮层（跳过/下一个）⇒ 点「跳过」，不点「下一个」", () => {
@@ -188,7 +193,7 @@ test("弹窗里只有危险按钮时，一个都不点", () => {
   const res = dismissKnownOverlay(composer, doc);
   assert.equal(res.dismissed, false);
   assert.equal(clicks, 0, "绝不能点不认识的按钮（可能是不可逆操作）");
-  assert.match(res.reason, /没有可安全点击的按钮/);
+  assert.match(res.reason, /需要人工处理/);
 });
 
 test("没有遮挡时 dismiss 返回「没有检测到」而不是误报成功", () => {
@@ -199,48 +204,108 @@ test("没有遮挡时 dismiss 返回「没有检测到」而不是误报成功",
 });
 
 // ─────────────────────────────────────────────────────────────────────
-// 6 · 语义白名单（N73 剩余项②）
+// 6 · 动作分类（2026-12-21 收紧：同意类一律不可点）
 // ─────────────────────────────────────────────────────────────────────
 
-test("长文案里的肯定词也算（「我知道了，请继续」）", () => {
-  assert.equal(isAffirmativeAction("我知道了，请继续"), true);
-  assert.equal(isAffirmativeAction("知道了，立即体验"), true);
-  assert.equal(isAffirmativeAction("同意并继续使用"), true);
-  assert.equal(isAffirmativeAction("Got it, let's go"), true);
-});
-
-test("★ 否定词一律排除（「不同意」绝不能当成「同意」）", () => {
+test("★ 同意 / 接受 / 知道了类一律**不是**可安全点击的按钮", () => {
   for (const t of [
-    "不同意",
-    "不再提示",
-    "不接受",
-    "拒绝",
-    "取消",
-    "删除全部数据",
-    "清空账号",
-    "退出登录",
-    "稍后再说",
-    "暂不升级",
+    "我知道了，请继续",
+    "知道了，立即体验",
+    "同意并继续使用",
+    "Got it, let's go",
+    "同意",
+    "接受",
+    "同意全部",
+    "接受全部",
+    "Accept",
+    "Accept all",
+    "Agree",
+    "I agree",
+    "OK",
+    "Continue",
+    "好的",
+    "确定",
+    "确认",
+    "继续",
+    "我已满18岁",
   ]) {
-    assert.equal(isAffirmativeAction(t), false, `「${t}」不该被当成肯定动作`);
+    assert.equal(isSafeDismissAction(t), false, `「${t}」绝不能被当成可自动点的按钮`);
+    assert.equal(isBlockedAction(t), true, `「${t}」应当被识别成同意/授权类`);
   }
 });
 
-test("「取消」不能因为含「消」被误判（它不在肯定词表里）", () => {
-  assert.equal(isAffirmativeAction("取消"), false);
+test("★ 关闭 / 推迟 / 拒绝偏好类可以自动点", () => {
+  for (const t of [
+    "×",
+    "✕",
+    "关闭",
+    "Close",
+    "Not now",
+    "Later",
+    "稍后再说",
+    "以后再说",
+    "不再显示",
+    "不再提示",
+    "拒绝全部",
+    "仅必要",
+    "请勿使用",
+    "Don't Use",
+    "Do not use",
+    "跳过",
+    "Skip",
+  ]) {
+    assert.equal(isSafeDismissAction(t), true, `「${t}」是明确无害的关闭类`);
+    assert.equal(isBlockedAction(t), false, `「${t}」不该被当成同意类`);
+  }
+});
+
+test("★ 危险 / 认证 / 消费类按钮**绝不自动点**（识别成 blocked，回报人工处理）", () => {
+  for (const t of [
+    "删除全部数据",
+    "清空账号",
+    "退出登录",
+    "立即购买",
+    "Upgrade",
+    "Subscribe",
+    "登录",
+    "获取验证码",
+    "发送反馈",
+  ]) {
+    assert.equal(isSafeDismissAction(t), false, `「${t}」绝不能被自动点`);
+    assert.equal(isBlockedAction(t), true, `「${t}」属于「绝不自动点」类`);
+  }
+});
+
+test("★ 看不懂的按钮 = unknown（不点，且不抛错）", () => {
+  for (const t of ["取消", "随便一个看不懂的按钮", "", "这是很长很长的一段没有意义的说明文字没有按钮"]) {
+    assert.equal(isSafeDismissAction(t), false, `「${t}」绝不能被自动点`);
+    assert.equal(isBlockedAction(t), false, `「${t}」不属于 blocked 类，是「不确定」`);
+  }
+});
+
+test("★ 「不同意」「拒绝」单独出现时**不点**（可能是降级入口，不确定）", () => {
+  for (const t of ["不同意", "拒绝", "不接受", "暂不升级"]) {
+    assert.equal(isSafeDismissAction(t), false, `「${t}」不确定 ⇒ 不点`);
+  }
+});
+
+test("classifyOverlayAction 三分类：close / blocked / unknown", () => {
+  assert.equal(classifyOverlayAction("×"), "close");
+  assert.equal(classifyOverlayAction("Accept"), "blocked");
+  assert.equal(classifyOverlayAction("随便一个看不懂的按钮"), "unknown");
+  assert.equal(classifyOverlayAction(""), "unknown");
 });
 
 test("太长的是说明文字不是按钮", () => {
   assert.equal(
-    isAffirmativeAction("这是一个非常长的说明文字，里面恰好有「同意」两个字但它不是按钮"),
-    false,
+    classifyOverlayAction("这是一个非常长的说明文字，里面恰好有「同意」两个字但它不是按钮"),
+    "unknown",
   );
 });
 
-test("★ 弹窗里有多个肯定动作时，一个都不点（分不清哪个是退出）", () => {
-  // ⚠️ 两个按钮**都**必须是肯定动作 —— 否则只有一个候选，
-  //   「唯一性检查」根本不触发（这正是「立即购买」那个版本测错的地方：
-  //   「立即购买」不是肯定动作 ⇒ candidates 只有一个 ⇒ 正常点击）。
+test("★ 弹窗里有多个同意类动作时，一个都不点（分不清哪个是退出）", () => {
+  // ⚠️ 两个按钮**都**是同意类 —— 否则只有一个候选，
+  //   「唯一性检查」根本不触发。
   const dom = mount({
     overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
       <button type="button">我知道了</button>
@@ -255,11 +320,11 @@ test("★ 弹窗里有多个肯定动作时，一个都不点（分不清哪个�
 
   const res = dismissKnownOverlay(composer, doc);
   assert.equal(res.dismissed, false);
-  assert.equal(clicks, 0, "多个肯定动作时不许猜");
-  assert.match(res.reason, /分不清/);
+  assert.equal(clicks, 0, "多个同意类动作时不许猜");
+  assert.match(res.reason, /需要人工处理/);
 });
 
-test("语义白名单能处理「唯一肯定动作」的弹窗", () => {
+test("★ 唯一的同意类动作也不点（收紧后没有「唯一就能点」的例外）", () => {
   const dom = mount({
     overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
       <button type="button">不同意</button>
@@ -275,8 +340,9 @@ test("语义白名单能处理「唯一肯定动作」的弹窗", () => {
   }
 
   const res = dismissKnownOverlay(composer, doc);
-  assert.equal(res.dismissed, true);
-  assert.equal(clicked, "我知道了，请继续");
+  assert.equal(res.dismissed, false);
+  assert.equal(clicked, null, "同意类按钮绝不点");
+  assert.match(res.reason, /需要人工处理/);
 });
 
 // ─────────────────────────────────────────────────────────────────────
@@ -357,10 +423,10 @@ test("守卫 stop() 之后不再动作", async () => {
   assert.equal(clicks, 0, "stop 之后不该再点");
 });
 
-test("★ 只有**一个**肯定动作时正常点（唯一性检查不该误伤）", () => {
-  // ⚠️ 这一条是「多个肯定动作不点」那条的**对照**：
-  //   「立即购买」不是肯定动作 ⇒ 候选只有一个 ⇒ 正常点。
-  //   少了这条，上一条可能因为「根本没进唯一性检查」而假绿。
+test("★ 只有**一个**同意类动作时也不点（收紧后「唯一就能点」没有例外）", () => {
+  // ⚠️ 这一条是「多个同意类动作不点」那条的**对照**：
+  //   「立即购买」不是同意类 ⇒ 候选里只有「我知道了」一个 ⇒
+  //   若还按老口径点它，收紧就漏了。
   const dom = mount({
     overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
       <button type="button">我知道了</button>
@@ -376,8 +442,9 @@ test("★ 只有**一个**肯定动作时正常点（唯一性检查不该误伤
   }
 
   const res = dismissKnownOverlay(composer, doc);
-  assert.equal(res.dismissed, true);
-  assert.equal(clicked, "我知道了", "「立即购买」不是肯定动作，不该进候选");
+  assert.equal(res.dismissed, false);
+  assert.equal(clicked, null, "同意类按钮绝不能点");
+  assert.match(res.reason, /需要人工处理/);
 });
 
 test("★ dismissOverlays 循环清理多步浮层（chatglm 的 onboarding-tour 是多步的）", async () => {
@@ -607,4 +674,72 @@ test("★ win 为 null 且 ownerDocument 也没有时 ⇒ 保守放行", async (
     getBoundingClientRect: () => ({ left: 417, top: 356, width: 854, height: 74 }),
   };
   assert.equal(actuallyBlocks(overlay, target, null), true);
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// ★ 2026-12-21 实测根因：`elementFromPoint` 是 **Document** 上的方法，
+//   **window 上没有** ⇒ 真机上「浮层是不是真的挡住目标」这条判据
+//   **从未生效** ⇒ 真机上扩展从不会自动点任何浮层按钮。
+//
+//   ⇒ 本节守住：命中测试必须能落到 `document.elementFromPoint`，
+//   且点按钮时**只在浮层内部**找。
+// ─────────────────────────────────────────────────────────────────────
+
+test("★ 命中测试必须走 document.elementFromPoint（真机只有它存在）", () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body>
+       <textarea id="composer"></textarea>
+       <div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+         <button type="button">关闭</button>
+       </div>
+     </body></html>`,
+    { url: "https://duck.ai/", pretendToBeVisual: true },
+  );
+  installGlobals(dom.window);
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+  const overlay = doc.querySelector(".overlay");
+  Object.defineProperty(overlay, "offsetWidth", { value: 1000, configurable: true });
+  Object.defineProperty(overlay, "offsetHeight", { value: 700, configurable: true });
+
+  // ⚠️ 真机形态：**window 上没有** elementFromPoint，**document 上有**。
+  assert.equal(
+    typeof dom.window.elementFromPoint,
+    "undefined",
+    "前提：window 上不该有这个方法（真机就是这样）",
+  );
+  doc.elementFromPoint = () => overlay;
+
+  const ov = findBlockingOverlay(composer, doc);
+  assert.ok(ov, "document.elementFromPoint 可用时必须能检出遮挡");
+  assert.deepEqual(ov.buttons, ["关闭"]);
+
+  let clicked = null;
+  for (const b of doc.querySelectorAll("button")) {
+    b.addEventListener("click", () => { clicked = (b.textContent || "").trim(); });
+  }
+  const res = dismissKnownOverlay(composer, doc);
+  assert.equal(res.dismissed, true);
+  assert.equal(clicked, "关闭");
+});
+
+test("★ 点按钮只在**浮层内部**找（页面上别处同文案按钮不许被点）", () => {
+  const dom = mount({
+    overlayHtml: `<div class="overlay" style="position:fixed; inset:0; z-index:1500;">
+      <button type="button" id="inside">关闭</button>
+    </div>
+    <div class="elsewhere"><button type="button" id="outside">关闭</button></div>`,
+  });
+  const doc = dom.window.document;
+  const composer = doc.querySelector("#composer");
+
+  const clickedIds = [];
+  doc.addEventListener("click", (ev) => {
+    const id = ev.target?.closest?.("button")?.id || null;
+    clickedIds.push(id);
+  });
+
+  const res = dismissKnownOverlay(composer, doc);
+  assert.equal(res.dismissed, true);
+  assert.deepEqual(clickedIds, ["inside"], "只点浮层里的那个「关闭」");
 });

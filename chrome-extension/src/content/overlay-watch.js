@@ -28,6 +28,16 @@
  *   - 面积足够大（遮住输入框）
  *
  * 命中就报出它的类名与里面的按钮文案 —— 让人一眼看出「这是哪个弹窗」。
+ *
+ * ## 2026-12-21 收紧：只关「关闭类」，不点「同意类」
+ *
+ * 原实现会把「同意 / 接受 / 知道了 / OK / Continue / Accept」也当成
+ * 可自动点的按钮 ⇒ 遇到 Cookie 同意框、条款更新弹窗、年龄确认时，
+ * 扩展会**替用户同意**。
+ *
+ * ⇒ 现在只有**明确无害**的关闭 / 推迟 / 拒绝偏好类（× / Close / Not now /
+ *   拒绝全部 / 仅必要 / 跳过引导）才自动点；同意类与看不懂的一律不点，
+ *   停下来回报「需要人工处理」。
  */
 
 /**
@@ -113,23 +123,18 @@ export function isLoginWall(overlay) {
  * @returns {boolean}
  */
 export function actuallyBlocks(el, target, win) {
-  // ⚠️ ★★ 2026-11-21 实测踩到：`win` 传的是 `doc.defaultView`，
-  //   而在**内容脚本**（isolated world）里 `document.defaultView` **是 null**
-  //   ⇒ `win?.elementFromPoint` 不存在 ⇒ 永远走「判不了 ⇒ 保守放行」
-  //   ⇒ **判据等于没生效**（实测：重建后仍误判成遮挡）。
-  // ⇒ 兜底：从元素自己的 `ownerDocument.defaultView` 取，或用全局 `window`。
-  // ⚠️ ★★ isolated world 里 `document.defaultView` 与 `el.ownerDocument.defaultView`
-  //   **都可能是 null**（实测：内容脚本里 `document` 是隔离世界的文档）
-  //   ⇒ 兜底必须一路落到**全局 `window`**（isolated world 里有自己的 window）
-  const w =
-    win?.elementFromPoint
-      ? win
-      : el?.ownerDocument?.defaultView?.elementFromPoint
-        ? el.ownerDocument.defaultView
-        : typeof window !== "undefined" && window.elementFromPoint
-          ? window
-          : null;
-  if (!el || !target || !w?.elementFromPoint) {
+  // ⚠️ ★★ 2026-12-21 实测踩到（**根因**）：`elementFromPoint` 是 **Document** 上的方法，
+  //   **window 上根本没有**（`typeof window.elementFromPoint === "undefined"`）。
+  //   ⇒ 原实现无论怎么兜底（`doc.defaultView` / `ownerDocument.defaultView` / 全局 window）
+  //     都拿不到它 ⇒ 真机上「浮层是不是真的挡住目标」这条判据**从未生效** ⇒
+  //     浮层检测永远返回「没挡住」⇒ **真机上扩展从不会自动点任何浮层按钮**。
+  //
+  //   ⇒ 现在改成按优先级找**能用的命中测试**：
+  //     ① `document.elementFromPoint`（真机唯一真实存在的那个）
+  //     ② `window.elementFromPoint`（jsdom 测试桩装在这里）
+  //     ③ `ownerDocument.defaultView.elementFromPoint`
+  const hitTest = resolveHitTest(el, target, win);
+  if (!el || !target || !hitTest) {
     // ⚠️ 判不了 ⇒ **不拦**（保守方向要反过来了）：
     //   「判不出它挡没挡」⇒ **不能**说它挡住了
     //   ⇒ 否则又回到原来的误判（2026-11-21 实测：侧边栏被误判成遮挡）。
@@ -141,7 +146,7 @@ export function actuallyBlocks(el, target, win) {
   if (!rect || !rect.width || !rect.height) return true;
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
-  const top = w.elementFromPoint(cx, cy);
+  const top = hitTest(cx, cy);
   if (!top) return true;
   // 命中的是 target 自己或它的后代 ⇒ 没被挡
   if (top === target || target.contains?.(top)) return false;
@@ -149,6 +154,48 @@ export function actuallyBlocks(el, target, win) {
   if (top === el || el.contains?.(top)) return true;
   // 命中的是别的东西（另一个浮层）⇒ 也不能算 el 挡的 ⇒ 不算
   return false;
+}
+
+/**
+ * 找一个**能用的**命中测试（`elementFromPoint`）。
+ *
+ * @param {Element} el - 候选浮层
+ * @param {Element} target - 目标
+ * @param {Window} [win]
+ * @returns {((x: number, y: number) => Element|null)|null}
+ */
+function resolveHitTest(el, target, win) {
+  const doc = el?.ownerDocument || target?.ownerDocument || null;
+  const tries = [];
+  // ① Document 上的那个 —— **真机唯一真实存在的**
+  if (doc && typeof doc.elementFromPoint === "function") {
+    tries.push((x, y) => doc.elementFromPoint(x, y));
+  }
+  // ② window 上的那个 —— jsdom 测试桩装在这里（真机没有）
+  if (win && typeof win.elementFromPoint === "function") {
+    tries.push((x, y) => win.elementFromPoint(x, y));
+  }
+  // ③ 元素自己的 window
+  const ownerWin = el?.ownerDocument?.defaultView;
+  if (ownerWin && typeof ownerWin.elementFromPoint === "function") {
+    tries.push((x, y) => ownerWin.elementFromPoint(x, y));
+  }
+  // ④ 全局 window
+  if (typeof window !== "undefined" && typeof window.elementFromPoint === "function") {
+    tries.push((x, y) => window.elementFromPoint(x, y));
+  }
+  if (tries.length === 0) return null;
+  return (x, y) => {
+    for (const t of tries) {
+      try {
+        const hit = t(x, y);
+        if (hit) return hit;
+      } catch {
+        // 某些实现会在未布局时抛错 ⇒ 试下一个
+      }
+    }
+    return null;
+  };
 }
 
 export function findBlockingOverlay(target, doc = document) {
@@ -217,7 +264,7 @@ export function findBlockingOverlay(target, doc = document) {
     if (!actuallyBlocks(el, target, win)) continue;
 
     const buttons = [...el.querySelectorAll("button, [role='button']")]
-      .map((b) => (b.textContent || "").replace(/\s+/g, " ").trim())
+      .map((b) => buttonLabel(b))
       .filter((t) => t && t.length <= 20)
       .slice(0, 4);
 
@@ -234,7 +281,7 @@ export function findBlockingOverlay(target, doc = document) {
     //   ⇒ 这两件事的处置完全不同（关掉它 vs 去登录），不能混。
     if (isLoginWall({ buttons, text })) continue;
 
-    return {
+    const overlayInfo = {
       overlayClass: typeof el.className === "string" ? el.className.slice(0, 120) : "(svg)",
       zIndex: String(z),
       position: pos,
@@ -252,9 +299,27 @@ export function findBlockingOverlay(target, doc = document) {
       //   拿到它就能在 DevTools 里 `querySelector` 定位到同一个元素。
       structure: buildStructure(el),
     };
+    // ⚠️ 浮层的 **DOM 元素**不放进这个对象 ——
+    //   它会被原样塞进失败回执（`overlay: lastOverlay`）⇒
+    //   DOM 节点过不了 `structuredClone` ⇒ 回执会抛。
+    // ⇒ 用 WeakMap 旁路保存「回执对象 → DOM 元素」，供点按钮时**限定作用域**。
+    OVERLAY_ELEMENT.set(overlayInfo, el);
+    return overlayInfo;
   }
   return null;
 }
+
+/**
+ * 回执对象 → 浮层的 DOM 元素。
+ *
+ * ## 为什么用 WeakMap 而不是把元素放进对象里
+ *
+ * 浮层对象会被原样塞进失败回执（`content-script.js` 的
+ * `overlay: error?.overlay ?? lastOverlay ?? null`）⇒
+ * 里面带 DOM 节点的话，`chrome.runtime.sendMessage` 的结构化克隆会抛。
+ * ⇒ DOM 元素一律走这条旁路。
+ */
+const OVERLAY_ELEMENT = new WeakMap();
 
 /**
  * 造一个**不含文本**的结构指纹。
@@ -363,51 +428,121 @@ export async function dismissOverlays(target, doc = document, maxRounds = 3, wai
 }
 
 /**
- * 判断一个按钮文案是否是「同意/知道了」类的**肯定动作**。
+ * 浮层按钮的**动作分类**（2026-12-21 收紧）。
  *
- * ## 为什么用「语义」而不是「精确匹配」
+ * ## 为什么必须收紧
  *
- * 精确白名单（`/^(同意|知道了|…)$/`）只认那几个短词。站点换个说法
- * （「我知道了，请继续」「知道了，立即体验」「同意并继续使用」）就点不到
- * ⇒ 白名单形同虚设。
+ * 原实现把「同意 / 接受 / 知道了 / OK / Continue / Accept」也算成
+ * 「可以自动点的肯定动作」。于是：
+ *   - 站点的 Cookie 同意框 ⇒ 可能替用户点「接受全部」；
+ *   - 条款 / 隐私政策更新弹窗 ⇒ 替用户点「同意」；
+ *   - 年龄确认 ⇒ 替用户声明已满 18 岁。
  *
- * ⇒ 改成**语义判定**：文案里出现「同意 / 接受 / 知道了 / 好的 / 确定 / 跳过」
- * 这类**肯定或退出**词，就算命中。
+ * ⇒ 这三类都是**替用户做决定**，绝不能自动点。
  *
- * ## 为什么必须排除「否定」词
+ * ## 新口径（三分类）
  *
- * 「**不**同意」「**不**再提示」「取**消**」「关**闭**」里也含这些字！
- * 点「不同意」= **拒绝**协议，可能让站点进入更糟的状态（无协议、限功能）。
- * ⇒ **先排否定，再排肯定。**
+ *   - `close`   —— 明确无害的**关闭 / 推迟 / 拒绝偏好**：
+ *                  × / Close / Not now / 拒绝全部 / 仅必要 / 请勿使用 / 跳过引导。
+ *   - `consent` —— 同意 / 接受 / 知道了 / 授权 / 订阅 / 升级 / 登录 ……
+ *                  **绝不点**。
+ *   - `unknown` —— 看不懂 ⇒ **不点**，停下来回报「需要人工处理」。
  *
- * @param {string} text - 按钮文案（已 trim）
- * @returns {boolean}
+ * ## 为什么「跳过引导」还留着
+ *
+ * chatglm 的新手引导浮层（`div.onboarding-tour`，z-index 1500）按钮是
+ * 「跳过」「下一个」。「跳过」是**纯退出引导**、没有副作用 ⇒ 仍可自动点；
+ * 「下一个」会推进引导（万一是「引导你付款」呢）⇒ 仍然不点。
+ *
+ * ## 为什么「不同意」「拒绝」单独出现时也不点
+ *
+ * 站点的「不同意隐私政策」/「拒绝」可能是**降级入口**（拒绝后功能受限），
+ * 不是「关掉弹窗」。不确定 ⇒ 不点（用户口径：不确定一律不点，停下来回报）。
  */
-export function isAffirmativeAction(text) {
-  const t = String(text || "").replace(/\s+/g, " ").trim();
-  if (!t || t.length > 24) return false; // 太长的是说明文字，不是按钮
+export const OVERLAY_ACTIONS = Object.freeze({
+  CLOSE: "close",
+  BLOCKED: "blocked",
+  UNKNOWN: "unknown",
+});
 
-  // ① 先排否定/破坏性动作 —— **顺序不能反**
-  const NEGATIVE = [
-    /不(同意|接受|再|会|想|要|开启|订阅)/,
-    /(拒绝|放弃|取消|删除|清空|注销|退出登录|停用|退订|举报)/,
-    /(稍后再说|以后再说|下次再说|暂不)/,
-  ];
-  if (NEGATIVE.some((re) => re.test(t))) return false;
+/**
+ * 明确无害的关闭 / 推迟 / 拒绝偏好类按钮（**精确匹配**，不做子串匹配）。
+ *
+ * ⚠️ 精确匹配是刻意的：
+ *   - 「关闭」若按子串匹配会命中「关闭账户」（不可逆）；
+ *   - 「拒绝全部」若按子串匹配会命中「拒绝全部并继续」（含「继续」）。
+ * ⇒ 子串匹配在这里只会带来误伤，一律用**整串**精确匹配。
+ */
+const SAFE_CLOSE_LABELS = new Set([
+  // 关闭
+  "×", "✕", "✖", "x", "关闭", "close", "close dialog", "关闭弹窗", "关闭对话框",
+  // 推迟
+  "not now", "later", "maybe later", "稍后再说", "以后再说", "下次再说", "稍后再看", "暂不",
+  // 不再打扰（不是同意，只是别再弹）
+  "不再显示", "不再提示",
+  // 拒绝偏好（隐私 / 定位 / Cookie）
+  "拒绝全部", "全部拒绝", "reject all", "仅必要", "仅必要 cookie", "仅使用必要的 cookie",
+  "necessary only", "essential only", "请勿使用", "don't use", "do not use",
+  // 退出引导（无副作用）
+  "跳过", "skip", "跳过引导", "skip tour",
+]);
 
-  // ② 再认肯定/退出动作
-  const AFFIRMATIVE = [
-    /(同意|接受|采纳)/,
-    /(知道了|了解了|明白了)/,
-    /^(好的?|好呀|行|可以|确定|确认)/,
-    /(继续|开始|体验|进入)/,
-    /(跳过|略过|不再显示|不再提示)/,
-    // ⚠️ 英文那组**不要求整串匹配** —— 站点常写成
-    // 「Got it, let's go」「OK, continue」「Accept and continue」。
-    // 用 ^...$ 会把这类全部漏掉。（2026-11-20 实测踩到）
-    /(got it|okay|ok\b|accept|skip|close|continue|yes|i agree)/i,
-  ];
-  return AFFIRMATIVE.some((re) => re.test(t));
+/**
+ * **绝不自动点**的语义类：同意 / 授权 / 消费 / 危险 / 认证。
+ *
+ * ⚠️ 这张表是「**宁可漏点、不可误点**」：宁可让执行停下来回报
+ *   「需要人工处理」，也不能替用户同意条款、授权位置、订阅付费，
+ *   更不能替用户删数据、退登录、点验证码。
+ */
+const BLOCKED_PATTERNS = [
+  // 同意 / 授权 / 承诺
+  /同意|接受|采纳|准许|允许|授权|确认|确定|好的|好呀|知道了|已满\s*1?8\s*岁|18\s*岁|继续|开始|体验|进入|开通|开启|启用/,
+  // 消费 / 账号 / 危险 / 认证
+  /订阅|购买|支付|付款|升级|付费|登录|注册|验证码|分享|发送|反馈|删除|清空|举报|退出/,
+  /\b(accept|accepted|agree|i agree|got it|okay|ok|yes|continue|allow|allowed|enable|upgrade|subscribe|buy|purchase|pay|login|log in|sign in|sign up|register|share|send|feedback|delete|remove|clear|confirm)\b/,
+];
+
+/**
+ * 归一化按钮文案：统一引号/空白、大小写。
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function normalizeActionLabel(text) {
+  return String(text || "")
+    .replace(/[\u2018\u2019\u201C\u201D]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * 判定一个按钮文案属于哪一类动作。
+ *
+ * @param {string} text - 按钮文案（可见文字或 aria-label）
+ * @returns {"close"|"blocked"|"unknown"}
+ */
+export function classifyOverlayAction(text) {
+  const label = normalizeActionLabel(text);
+  if (!label) return OVERLAY_ACTIONS.UNKNOWN;
+  if (label.length > 24) return OVERLAY_ACTIONS.UNKNOWN; // 太长的是说明文字，不是按钮
+  if (SAFE_CLOSE_LABELS.has(label)) return OVERLAY_ACTIONS.CLOSE;
+  if (BLOCKED_PATTERNS.some((re) => re.test(label))) return OVERLAY_ACTIONS.BLOCKED;
+  return OVERLAY_ACTIONS.UNKNOWN;
+}
+
+/** 这个按钮是不是**明确无害**的关闭/拒绝类（可以自动点）。 */
+export function isSafeDismissAction(text) {
+  return classifyOverlayAction(text) === OVERLAY_ACTIONS.CLOSE;
+}
+
+/**
+ * 这个按钮是不是**绝不自动点**的语义类（同意 / 授权 / 消费 / 危险 / 认证）。
+ *
+ * 命中即：停下来回报「需要人工处理」，绝不代点。
+ */
+export function isBlockedAction(text) {
+  return classifyOverlayAction(text) === OVERLAY_ACTIONS.BLOCKED;
 }
 
 /**
@@ -443,9 +578,9 @@ export function dismissKnownOverlay(target, doc = document) {
     };
   }
 
-  // 白名单：只认明确「同意/知道了/跳过」性质的按钮。
+  // 白名单：**只认明确无害的关闭 / 推迟 / 拒绝偏好类**按钮。
   //
-  // ⚠️ 「跳过」为什么在名单里（2026-11-20 实测）：
+  // ⚠️ 「跳过」为什么还在名单里（2026-11-20 实测）：
   // chatglm 的**新手引导浮层** `div.onboarding-tour`（z-index 1500）
   // 按钮是「跳过」「下一个」，文本形如「智能体移入工具箱…1/3」。
   // 它同样挡住输入区，同样让「点击已派发」变成「没点」。
@@ -453,24 +588,28 @@ export function dismissKnownOverlay(target, doc = document) {
   //
   // ⚠️ 「下一个」为什么**不**点：它会推进引导，可能引入新的浮层，
   // 而且它**不是**退出动作 —— 万一这个「引导」其实是「引导你完成付款」呢。
+  //
+  // ⚠️ 2026-12-21 收紧：「同意 / 接受 / 知道了 / 同意全部 / Accept / Agree /
+  //   OK / Continue」这类**同意类**按钮**不再**自动点 ——
+  //   替用户同意条款 / 接受 Cookie / 声明已满 18 岁都不是扩展该做的事。
   const buttons = overlay.buttons || [];
 
-  // 候选按钮 = 「精确短词」∪「语义肯定」，两者都要过下面的**唯一性**检查。
-  //
-  // ⚠️ 2026-11-20 修正（实测踩到）：原先「精确名单」**优先短路**，
-  //   于是弹窗里同时有「我知道了」（在精确名单里）和另一个肯定按钮时，
-  //   它会**直接点「我知道了」**，跳过了唯一性检查。
-  //   ⇒ 唯一性检查必须对**所有候选**生效，不能只保护语义分支。
-  const EXACT = [
-    "同意", "接受", "我知道了", "知道了", "好的", "确定", "确认关闭", "稍后再说",
-    "同意并继续", "同意并使用", "跳过", "不再显示", "不再提示",
-    "Got it", "OK", "Accept", "Accept all", "Skip", "Close",
-  ];
-  const candidates = buttons.filter(
-    (b) => EXACT.includes(b) || isAffirmativeAction(b),
-  );
+  // 候选 = **明确无害的关闭 / 推迟 / 拒绝偏好**类（精确匹配，见上方口径）。
+  const candidates = buttons.filter((b) => isSafeDismissAction(b));
+  // 同意 / 授权 / 消费 / 危险类 —— 只用于**回报**，永远不点。
+  const blockedLabels = buttons.filter((b) => isBlockedAction(b));
 
   if (candidates.length === 0) {
+    // 同意 / 危险类按钮 ⇒ **停下来回报「需要人工处理」**，而不是猜一个点。
+    if (blockedLabels.length > 0) {
+      return {
+        dismissed: false,
+        button: null,
+        reason:
+          `检测到遮挡浮层（${overlay.overlayClass}），里面有不能自动点击的按钮` +
+          `（同意/授权/危险类：${blockedLabels.join("」「")}）—— 需要人工处理`,
+      };
+    }
     return {
       dismissed: false,
       button: null,
@@ -478,8 +617,8 @@ export function dismissKnownOverlay(target, doc = document) {
     };
   }
 
-  // ⚠️ 「位置」上的保险：只在弹窗里**唯一的肯定动作**时才点。
-  //    若弹窗有多个肯定按钮（「我知道了」+「立即购买」），不点 ——
+  // ⚠️ 「位置」上的保险：只在弹窗里**唯一的可安全点击按钮**时才点。
+  //    若浮层有多个可安全点击的按钮（「×」+「稍后再说」），不点 ——
   //    分不清哪个才是退出浮层的那个。
   if (candidates.length > 1) {
     return {
@@ -487,12 +626,16 @@ export function dismissKnownOverlay(target, doc = document) {
       button: null,
       reason:
         `检测到遮挡浮层（${overlay.overlayClass}），里面有 ${candidates.length} 个` +
-        `肯定动作按钮（${candidates.join("」「")}）` +
+        `可安全点击的按钮（${candidates.join("」「")}）` +
         `——分不清哪个才是退出浮层的那个，不点`,
     };
   }
 
-  const el = findButtonByText(doc, candidates[0]);
+  // ★ 点按钮时**只在浮层内部找** ——
+  //   否则页面上任何同文案按钮（比如别的浮层里也有「关闭」）都可能被误点。
+  //   （浮层元素走 WeakMap 旁路取，避免 DOM 节点进回执。）
+  const overlayEl = OVERLAY_ELEMENT.get(overlay) || null;
+  const el = findButtonByLabel(overlayEl || doc, candidates[0]);
   if (!el) {
     return {
       dismissed: false,
@@ -502,18 +645,32 @@ export function dismissKnownOverlay(target, doc = document) {
   }
   el.click();
   return { dismissed: true, button: candidates[0], reason: null };
-
-  return {
-    dismissed: false,
-    button: null,
-    reason: `检测到遮挡浮层（${overlay.overlayClass}），但没有可安全点击的按钮`,
-  };
 }
 
-/** 按文案精确找按钮（忽略空白差异） */
-function findButtonByText(doc, text) {
-  return [...doc.querySelectorAll("button, [role='button']")].find(
-    (x) => (x.textContent || "").replace(/\s+/g, " ").trim() === text,
+/**
+ * 按钮的**可读标签**：优先可见文字，其次 `aria-label`。
+ *
+ * ## 为什么需要 aria-label 兜底
+ *
+ * 「×」这类纯图标按钮**没有可见文字**（textContent 为空）⇒ 只看文字的话
+ * 它根本不会出现在候选里 ⇒ 允许点的「×」实际上永远点不到。
+ * ⇒ 文字为空时退回 `aria-label`（无障碍名，真机上确实是「×」或「Close」）。
+ *
+ * @param {Element} el
+ * @returns {string}
+ */
+function buttonLabel(el) {
+  const text = (el?.textContent || "").replace(/\s+/g, " ").trim();
+  if (text) return text;
+  const aria = (el?.getAttribute?.("aria-label") || "").replace(/\s+/g, " ").trim();
+  return aria;
+}
+
+/** 按标签精确找按钮（可见文字或 aria-label，忽略空白差异） */
+function findButtonByLabel(root, label) {
+  if (!root) return null;
+  return [...root.querySelectorAll("button, [role='button']")].find(
+    (x) => buttonLabel(x) === label,
   );
 }
 
