@@ -1,0 +1,86 @@
+{
+  "startedAt": "2026-12-21T17:14:52.709Z",
+  "assertions": [
+    {
+      "name": "★ 默认配置：看不懂的「先不用」不点",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "★★ 默认配置：同意类「同意」不点",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "★ 设置页有「浮层自动点击」这一节",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "★ 设置页写进了 chrome.storage.sync.overlayPolicy",
+      "ok": true,
+      "detail": "{\"neverClickLabels\":[],\"neverClickPatterns\":[],\"safeCloseLabels\":[\"先不用\"]}"
+    },
+    {
+      "name": "★ 写入的内容与输入一致",
+      "ok": true,
+      "detail": "{\"neverClickLabels\":[],\"neverClickPatterns\":[],\"safeCloseLabels\":[\"先不用\"]}"
+    },
+    {
+      "name": "★★ 设置页拒绝把同意类加进可点清单",
+      "ok": true,
+      "detail": "「同意」属于同意/授权类，不能加进可点清单（已被忽略）"
+    },
+    {
+      "name": "★★ 被拒的条目没有落盘",
+      "ok": true,
+      "detail": "{\"neverClickLabels\":[],\"neverClickPatterns\":[],\"safeCloseLabels\":[\"先不用\"]}"
+    },
+    {
+      "name": "★★ 配置生效后，可点类「先不用」被点了",
+      "ok": true,
+      "detail": "[\"先不用\",\"先不用\",\"先不用\",\"先不用\"]"
+    },
+    {
+      "name": "★★ 配置生效后，同意类「同意」仍然不点",
+      "ok": true,
+      "detail": "[\"先不用\",\"先不用\",\"先不用\",\"先不用\"]"
+    },
+    {
+      "name": "★ 清除后存储里没有 overlayPolicy",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "★ 清除后回到默认：可点类不点",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "★★ 清除后同意类依然不点",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "steps": [
+    {
+      "step": "default",
+      "clicks": []
+    },
+    {
+      "step": "configured",
+      "clicks": [
+        "先不用",
+        "先不用",
+        "先不用",
+        "先不用"
+      ]
+    },
+    {
+      "step": "cleared",
+      "clicks": []
+    }
+  ],
+  "finishedAt": "2026-12-21T17:15:13.955Z",
+  "verdict": "PASS"
+}

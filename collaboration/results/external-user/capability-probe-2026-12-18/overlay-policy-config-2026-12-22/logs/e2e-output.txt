@@ -1,0 +1,20 @@
+扩展 ID：fllgkmjcioglgbanedklhnfmdcabffdl
+已清理上一轮遗留的 duck.ai 标签页：0 个
+默认配置下点到：[]
+✅ ★ 默认配置：看不懂的「先不用」不点 — []
+✅ ★★ 默认配置：同意类「同意」不点 — []
+✅ ★ 设置页有「浮层自动点击」这一节 — count=1
+设置页状态：已保存。已打开的页面会在下次执行时用上新清单（不必刷新页面）
+存储里的 overlayPolicy：{"neverClickLabels":[],"neverClickPatterns":[],"safeCloseLabels":["先不用"]}
+✅ ★ 设置页写进了 chrome.storage.sync.overlayPolicy — {"neverClickLabels":[],"neverClickPatterns":[],"safeCloseLabels":["先不用"]}
+✅ ★ 写入的内容与输入一致 — {"neverClickLabels":[],"neverClickPatterns":[],"safeCloseLabels":["先不用"]}
+加「同意」后的状态：「同意」属于同意/授权类，不能加进可点清单（已被忽略）
+✅ ★★ 设置页拒绝把同意类加进可点清单 — 「同意」属于同意/授权类，不能加进可点清单（已被忽略）
+✅ ★★ 被拒的条目没有落盘 — {"neverClickLabels":[],"neverClickPatterns":[],"safeCloseLabels":["先不用"]}
+配置生效后点到：["先不用","先不用","先不用","先不用"]
+✅ ★★ 配置生效后，可点类「先不用」被点了 — ["先不用","先不用","先不用","先不用"]
+✅ ★★ 配置生效后，同意类「同意」仍然不点 — ["先不用","先不用","先不用","先不用"]
+✅ ★ 清除后存储里没有 overlayPolicy — null
+清除配置后点到：[]
+✅ ★ 清除后回到默认：可点类不点 — []
+✅ ★★ 清除后同意类依然不点 — []

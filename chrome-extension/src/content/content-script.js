@@ -91,6 +91,7 @@ import {
 // 但站点收不到真实点击 ⇒ 消息没发出去 ⇒ 报「Response timeout」，
 // 而服务端错误码是 null ⇒ 三个信号同时骗人。
 import { findBlockingOverlay, dismissOverlays, createOverlayGuard } from "./overlay-watch.js";
+import { loadOverlayPolicy, watchOverlayPolicy } from "./overlay-policy-client.js";
 // 会话内同意卡片（2026-12-21）：Duck.ai 的定位询问卡片会卡住回复生成，
 // 只自动点「拒绝」按钮，绝不点授权/登录/付费类按钮。
 import { declineLocationConsentCard } from "./consent-card.js";
@@ -413,6 +414,11 @@ function countPromptEchoes(prompt) {
  */
 async function initialize() {
   console.log("[Prompt Pack] Content Script initialized");
+
+  // ★ 浮层策略：先把用户配置装上（没配置 = 内置默认清单，行为与旧版一致）。
+  //   装载失败也不阻断 —— 保持默认清单继续跑。
+  await loadOverlayPolicy();
+  watchOverlayPolicy();
 
   // 请求获取适配器 ID（Service Worker 返回 { adapterId }）
   const response = await chrome.runtime.sendMessage({ type: "GET_ADAPTER" });
@@ -1014,6 +1020,8 @@ async function handleSendToAI(prompt, timeout = 60000, options = {}, runIdArg = 
   const composerEl = findElement(currentConfig.chatInput);
   // ★ 用**循环**版：chatglm 的新手引导是多步的（浮层文本写着「1/3」），
   // 一次只清一层的话，下一层立刻又冒出来（2026-11-20 实测）。
+  // 每次执行前重读一次浮层策略：用户在设置页改过清单后，不必刷新页面。
+  await loadOverlayPolicy();
   const overlay = await dismissOverlays(composerEl);
   if (overlay.dismissed) {
     console.debug(`[prompt-pack] 已关闭遮挡浮层：${overlay.buttons.join(", ")}`);

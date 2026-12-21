@@ -50,6 +50,10 @@ const STATIC_FILES = [
   // 与 settings-shared.js 同一种「一份源文件、两个消费者」的做法）。
   "run-export.js",
   "export-last.js",
+  // 浮层自动点击清单（2026-12-22）：设置页要当运行时文件加载它，
+  // 内容脚本则在构建期把它内联进产物 —— 一份源文件、两个消费者。
+  "settings-overlay-policy.js",
+  "overlay-policy-shared.js",
   "source-catalog.js",
   "pack-editor.js",
   "style-editor.js",

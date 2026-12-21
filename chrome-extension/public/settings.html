@@ -386,6 +386,47 @@
     .run-history-meta.is-failed {
       color: var(--pp-danger-text);
     }
+
+    /* ── 浮层自动点击清单（2026-12-22）──────────────────────────────
+       这一节是「标签在上、输入框在下」的竖排布局，不复用 .setting-item
+       （那个是左右两列的开关行，放长文本框会挤成一条缝）。 */
+    .overlay-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--pp-line);
+    }
+
+    .overlay-field label {
+      font-size: var(--pp-fs-base);
+    }
+
+    .overlay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .overlay-builtin-wrap {
+      margin-top: 12px;
+      font-size: var(--pp-fs-sm);
+      color: var(--pp-text-dim);
+    }
+
+    /* 内置清单是**只读**的参考内容：等宽字体 + 预格式化换行，
+       长正则不许横向滚动（那会把后半截藏在屏幕外）。 */
+    .overlay-builtin {
+      font-family: var(--pp-font-mono);
+      font-size: var(--pp-fs-xs);
+      color: var(--pp-text-dim);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 140px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body class="page-shell">
@@ -482,6 +523,55 @@
         <label for="retry-delay">重试延迟 (毫秒)</label>
         <input type="number" id="retry-delay" data-testid="retry-delay" value="1000" min="100" max="5000">
       </div>
+    </section>
+
+
+    <!-- 浮层自动点击清单（2026-12-22）──────────────────────────────
+         这一节的判据此前写死在代码里，每遇到新站点的浮层措辞就要发版。
+         现在「可点」与「绝不点」两份清单可在这里追加（默认行为不变）。
+         ★ 内置的「绝不点」底线不可删改，也不能把同意类加进可点清单。 -->
+    <section class="setting-group" data-testid="overlay-policy-group">
+      <h2>浮层自动点击</h2>
+      <p class="hint">
+        浮层挡住输入框时，扩展只自动点「明确无害的关闭类」；
+        同意类（同意 / 接受 / 知道了 / 确认 / 继续 / 开启，以及订阅、支付、登录、
+        分享、删除、发送反馈…）<strong>一律不点</strong>，命中就停下回报「需要人工处理」。
+      </p>
+
+      <div class="overlay-field">
+        <label for="overlay-safe-labels">追加「可点」文案（一行一个）</label>
+        <textarea id="overlay-safe-labels" class="form-textarea" rows="3"
+                  data-testid="overlay-safe-labels"
+                  placeholder="例：暂不开启"></textarea>
+      </div>
+
+      <div class="overlay-field">
+        <label for="overlay-never-labels">追加「绝不点」文案（一行一个）</label>
+        <textarea id="overlay-never-labels" class="form-textarea" rows="3"
+                  data-testid="overlay-never-labels"
+                  placeholder="例：使用定位"></textarea>
+      </div>
+
+      <div class="overlay-field">
+        <label for="overlay-never-patterns">追加「绝不点」正则（一行一个）</label>
+        <textarea id="overlay-never-patterns" class="form-textarea" rows="3"
+                  data-testid="overlay-never-patterns"
+                  placeholder="例：^允许.*定位$"></textarea>
+      </div>
+
+      <details class="overlay-builtin-wrap">
+        <summary>内置清单（不可删改）</summary>
+        <p class="hint">可点（精确匹配）：</p>
+        <div class="overlay-builtin" id="overlay-builtin-safe" data-testid="overlay-builtin-safe"></div>
+        <p class="hint">绝不点（正则）：</p>
+        <div class="overlay-builtin" id="overlay-builtin-blocked" data-testid="overlay-builtin-blocked"></div>
+      </details>
+
+      <div class="overlay-actions">
+        <button type="button" class="btn-inline" id="overlay-policy-save" data-testid="overlay-policy-save">保存浮层清单</button>
+        <button type="button" class="btn-inline" id="overlay-policy-reset" data-testid="overlay-policy-reset">清除自定义</button>
+      </div>
+      <p class="status" id="overlay-policy-status" data-testid="overlay-policy-status" role="status" aria-live="polite"></p>
     </section>
 
 
@@ -625,6 +715,9 @@
   <!-- 高级能力卡片：独立经典脚本，不塞进 settings.js（那个文件已经 800+ 行）。
        顺序在 settings.js 之前：它只碰自己的 DOM，不依赖 settings.js 的任何函数。 -->
   <script src="advanced-cards.js"></script>
+  <!-- 浮层自动点击清单（2026-12-22）：独立模块，只读写 chrome.storage.sync 的
+       overlayPolicy 键，与 settings.js 的 promptPackSettings 互不干扰。 -->
+  <script type="module" src="settings-overlay-policy.js"></script>
   <script type="module" src="settings.js"></script>
 </body>
 </html>
