@@ -156,9 +156,7 @@ export function readStorageMetaFingerprint(profilePath) {
 const KEY_META_NAMES = new Set(ALL_CREDENTIALS);
 
 /**
- * 值得观测的 localStorage 键名。
- *
- * ⚠️ 与 cookie 侧**并列**的第二条载体线（2026-12-15 r376 补）。
+ * ⚠️ localStorage 是与 cookie 侧**并列**的第二条载体线（2026-12-15 r376 补）。
  *
  * ## 为什么必须补这一条
  *
@@ -183,8 +181,18 @@ const KEY_META_NAMES = new Set(ALL_CREDENTIALS);
  * - localStorage 的键**没有 `creation_utc` / `expires_utc`** ⇒
  *   「变了」只能靠**键名集合变化**或**值长度变化**来判定
  *   （值长度变了 ⇒ 载荷换了 ⇒ 换了一张新票）。
+ *
+ * ⚠️ **这里没有、也不该有「值得观测的 localStorage 键名」集合**（2026-12-22 删）。
+ *   r376 初稿在这里写过一份 `new Set(ALL_STORAGE_CREDENTIALS)`，
+ *   但它**从来没有被用过**：键的筛选由 `resolveStorageCanon` 一处说了算
+ *   （清单名归一化 + 观测专用别名表）⇒ 它是一条纯死代码，
+ *   eslint 的 `no-unused-vars` 把它报了出来（删之前它是仓库里唯一的红灯）。
+ *
+ *   ⚠️ **别把它「用起来」**：按**原始键名**过滤会漏掉大小写/下划线形态不同的真凭据
+ *   （cookie 侧叫 `Oasis-Token`，磁盘上叫 `oasis-token`）⇒ 漏采真凭据 ⇒
+ *   观测器会报出**假的「凭据消失」**。
+ *   ⇒ 要改「采哪些键」，改 `STORAGE_RAW_TO_ALIAS` 或凭据清单，不要在这里另开一份。
  */
-const KEY_STORAGE_NAMES = new Set(ALL_STORAGE_CREDENTIALS);
 
 /**
  * localStorage 侧也做一次「同名不同大小写」的宽松匹配。
