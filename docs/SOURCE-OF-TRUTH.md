@@ -54,7 +54,7 @@
 |---|---|---|---|
 | **L2-a 扩展自动化执行** | 扩展自己注入→发→取，8 步 `exec.success` | **5 站同日同构建 PASS** | `RMR-2026-11-11-03.json`（qianwen/yuanbao/chatglm/yiyan/kimi，8 步全 success） |
 | **L2-b 真人发送 + 观测器** | 真人点发送，`l2-send-observer` 并行跑 `waitForResponse` | **从未跑过** | `RMR-2026-12-05-01` 中 10 站全 `L2 not-run` 是诚实登记 |
-| **L2-c 真人外部走查（W-D2）** | 非团队成员照说明书从头走 | **0 份记录** | `collaboration/results/external-user/` 只有 README + TEMPLATE + 交付包 |
+| **L2-c 真人外部走查（W-D2）** | 非团队成员照说明书从头走 | **1 份记录**（2026-12-21，外部试用者；完成判定**成立且已核实**，但按目录 README §2 口径仍记「待核实的异常」——待核实的是**推广范围**，不是这次结果） | `collaboration/results/external-user/EXTERNAL-USER-2026-12-21.md`（入档 `dd2e2e3`、更正 `051a8f9`）；覆盖边界：只测了 **12-20 包**、匿名 Duck.ai 无浮层顺畅路径 ⇒ `docs/REAL_MACHINE_REGRESSION.md` §6.2 缺口 #5 **仍未关闭** |
 
 **L1（只读 DOM 契约）**：`RMR-2026-12-05-01` = 10 站 `L1 pass`，`errors 0`。
 **历史 RMR**：`RMR-2026-10-26-01` 等含已冻结平台与 `L1 unverified`，**不作为本轮登记目标**。
@@ -124,3 +124,4 @@
 | 2026-12-21 | 文档与 12-17 裁定完全对齐：onboarding、runbook 与 REAL_MACHINE_REGRESSION 的通用登录/账号前提改为「其它站点需要登录；本轮 Duck.ai Free 档匿名可用，不需要注册账号、也不需要登录」 | 2026-12-17 用户裁定（§5 W-D2-1 已关闭） |
 | 2026-12-22 | §3 补记「8 站新建会话能力标注」的保守口径：机器判定 ≠ 人工验收；回执全部早于 2026-11-29 会话判据修订；当前 HEAD 下这 8 站无新回执，故不代表现状已验证（文案改动在未合并分支 `fix/conservative-session-capability-20261222`，main 未含） | 取证：git 视角全仓 `sessionResets.available:true` 回执 84 工件 / 81 时间戳，其中已跟踪的 81 份覆盖这 8 站、日期 2026-11-11 ~ 2026-11-25（与提交 `61a126e` 的取证口径一致）；判据修订提交 `1623f4a`；机器判定口径沿用 `docs/EXTERNAL_USER_ONBOARDING.md:173` |
 | 2026-12-22 | §3「矩阵里 evidence 文案的保守表述改动」一句由「在未合并分支、main 尚未包含」改为**已合入 main**（保留提交号 `61a126e`，补记合并提交 `6634ce5`）；同批把 lint 修复 `5993ace`（合并提交 `8e341be`）也合入 main。两条都只在本地 main，**未推送远端、未打 tag、未重出也未改动交付包** | 依据：`git merge --no-ff` 实跑，两分支各相对合并前 main 1 ahead / 1 behind 且改动文件互不重叠（`session-capabilities.js` / `token-watch-offline.mjs`），零冲突；提交前门禁 `result_gate --staged` 与 `sync_agent_memory.py --check` 均通过；交付包 `W-D2-delivery-2026-12-22.zip` 保持 195660 字节 / SHA-256 `eba6f487…f2f64` 未变 |
+| 2026-12-22 | §3 L2-c 一行由「**0 份记录**」改为「**1 份记录**」：登记 2026-12-21 外部试用者的试用记录——完成判定**成立且已核实**，但按 `external-user/README.md` §2 口径仍记「**待核实的异常**」（待核实的是**推广范围**，不是这次结果）；同格证据列补记覆盖边界（只测了 **12-20 包**、匿名 Duck.ai 无浮层顺畅路径）⇒ `docs/REAL_MACHINE_REGRESSION.md` §6.2 缺口 #5 维持 open 不动 | 取证：`collaboration/results/external-user/EXTERNAL-USER-2026-12-21.md` 已在 main 树内（blob `647c74c`，由 `dd2e2e3` 入档、`051a8f9` 更正导出 JSON 讹误，两提交均为 main 祖先）；判据原文见 §3 表 L2-c 行「非团队成员照说明书从头走」与 `collaboration/results/external-user/README.md` §1（外部用户＝「没用过这个产品的人」，记录不能由我们自己代写）、§2 判定口径、§3 归档三条；结论够不够用按 §2 口径记「待核实的异常」，故 §6 收口 DoD 与缺口 #5 均不改判 |
