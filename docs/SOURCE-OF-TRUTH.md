@@ -59,6 +59,8 @@
 **L1（只读 DOM 契约）**：`RMR-2026-12-05-01` = 10 站 `L1 pass`，`errors 0`。
 **历史 RMR**：`RMR-2026-10-26-01` 等含已冻结平台与 `L1 unverified`，**不作为本轮登记目标**。
 
+**会话能力矩阵「支持新建会话」的 8 站标注（保守口径）**：deepseek / chatglm / kimi / longcat / qianwen / yiyan / yuanbao / stepfun 这 8 站在 `chrome-extension/src/platforms/session-capabilities.js` 里标 `supportsNewSession=true`，依据是**已入库的真机回执**（git 已跟踪 81 份 `sessionResets.available:true` 工件，日期 2026-11-11 ~ 2026-11-25，正好覆盖这 8 站；全仓口径 84 工件 / 81 时间戳，另 3 份是 duck.ai 的 2026-12-19 回填件、无 `generatedAt`，不属这 8 站）。读这批回执要带三条限定：① **机器判定**（脚本读页面状态判断成没成），**不等于人工验收**；② 全部**早于** 2026-11-29 的会话判据修订（`1623f4a` H-11/H-25），只说明「当时那版判据下测得通过」；③ **当前 HEAD 下这 8 站没有任何新的会话回执**，**不代表现状已验证**。矩阵里 evidence 文案的保守表述改动在未合并分支 `fix/conservative-session-capability-20261222`（`61a126e`），**main 尚未包含**；四个能力布尔本身未动。
+
 ⇒ **当前真正的缺口是 L2-b 和 L2-c**，不是 L2-a。L2-a 的 pass 是真的，别当没做过。
 
 ---
@@ -120,3 +122,4 @@
 | 2026-12-10 | 首建。同步修 `README.md` Phase 2-5 的 ⏳ 漂移（三样早已实现）；固定三种 L2 口径；下达验证面冻结令 | 考古：792 提交 74% 是 fix/docs/chore/test，190k 治理/验证 vs 1.1k 产品 Pack，外部用户 0 人 |
 | 2026-12-17 | 用户裁定 **W-D2-1 判定改为「duck.ai 匿名可用即可」**并关闭；W-D2-2 去掉「有 duck.ai 账号」前置；runbook 去掉 duck 登录步骤与 `--wait-for-login`，onboarding 去掉「登录」 | 实测 duck.ai Free 档匿名可打开并有输入框（无普通账号登录入口；登录指向 DuckDuckGo Pro 订阅登录页），`duck-adapter.js` 也写明「无需登录」 |
 | 2026-12-21 | 文档与 12-17 裁定完全对齐：onboarding、runbook 与 REAL_MACHINE_REGRESSION 的通用登录/账号前提改为「其它站点需要登录；本轮 Duck.ai Free 档匿名可用，不需要注册账号、也不需要登录」 | 2026-12-17 用户裁定（§5 W-D2-1 已关闭） |
+| 2026-12-22 | §3 补记「8 站新建会话能力标注」的保守口径：机器判定 ≠ 人工验收；回执全部早于 2026-11-29 会话判据修订；当前 HEAD 下这 8 站无新回执，故不代表现状已验证（文案改动在未合并分支 `fix/conservative-session-capability-20261222`，main 未含） | 取证：git 视角全仓 `sessionResets.available:true` 回执 84 工件 / 81 时间戳，其中已跟踪的 81 份覆盖这 8 站、日期 2026-11-11 ~ 2026-11-25（与提交 `61a126e` 的取证口径一致）；判据修订提交 `1623f4a`；机器判定口径沿用 `docs/EXTERNAL_USER_ONBOARDING.md:173` |
