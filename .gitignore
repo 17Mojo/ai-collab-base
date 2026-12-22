@@ -213,3 +213,21 @@ collaboration/results/external-user/W-D2-delivery-*.manifest.json
 collaboration/results/real-machine-runs/evidence/human-walkthrough-*/runs/*
 !collaboration/results/real-machine-runs/evidence/human-walkthrough-*/runs/walkthrough-2026-11-27T13-*.json
 collaboration/results/real-machine-runs/evidence/human-walkthrough-2026-11-27/11b-style-editor-save-fail.png
+
+# 外部试用实跑证据目录（2026-12-23 补）：capability-probe-2026-12-18/（905 文件 /
+# 92516086 字节）与 W-D2-selfrun-2026-12-18/（19 文件 / 1843846 字节）是本机实跑
+# 产出的全量证据，按既定口径不入库——2026-12-22 两批补证只把
+# RESULT-OVERLAY-CONSENT-BLOCK-2026-12-22.md 提交入库，REPORT.md 与这两个目录
+# 都不入库。加规则只为防以后误提交、让 git status 干净；
+# 目录内容仍全部留在盘上，不删、不移、不改名。
+#
+# 写法说明（实测踩过的坑）：capability-probe-2026-12-18/ 里面已有 16 个文件入库
+# （overlay-policy-config-2026-12-22/）。若整目录排除（尾部斜杠目录规则），git 按
+# 「父目录被排除 ⇒ 其内文件无法再被取反」把那 16 个已入库文件一并误忽略，
+# git ls-files -i -c --exclude-standard 就会把它们列出来。故改成「整棵子树排除 +
+# 显式取反放行已入库子树」：取反必须写在排除之后（后匹配者胜），且取反要同时写
+# 目录本身与 /** 两条，少一条就放行不了。
+collaboration/results/external-user/capability-probe-2026-12-18/**
+!collaboration/results/external-user/capability-probe-2026-12-18/overlay-policy-config-2026-12-22/
+!collaboration/results/external-user/capability-probe-2026-12-18/overlay-policy-config-2026-12-22/**
+collaboration/results/external-user/W-D2-selfrun-2026-12-18/
