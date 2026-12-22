@@ -25,6 +25,10 @@
  *   - `canReadSessionUrl`：页面 URL 是否会随会话切换而变化、可当会话标识用。
  *   - `canVerifyReset`：消息列表是否可用、能否通过消息数/内容变化确认重置。
  *   - `evidence`：依据（哪个探测/真机回执），方便核对「凭什么这么标」。
+ *     回执是**机器判定**（脚本读页面状态判断成没成），**不等于人工验收**；
+ *     且它早于当前会话判据（2026-11-29 H-11/H-25 修订），
+ *     **当前 HEAD 下未再复验** —— 所以这里的「真机回执」只说明
+ *     「当时那版判据下测得通过」，不代表现状已验证。
  *
  * 新增/删除平台时，`tests/platform-registry.test.mjs` 与
  * `tests/session-capability.test.mjs` 会检查每个生产 adapter 都有显式条目。
@@ -76,7 +80,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canVerifyReset: true,
     evidence:
       "adapter 声明 newChatText 精确文案「开启新对话」（2026-11-11 只读探针）；" +
-      "会话地址形如 /a/chat/s/<uuid>；点击重置行为在冻结站上待授权真机复跑。",
+      "会话地址形如 /a/chat/s/<uuid>；2026-11-25 真机回执测得点击后消息数 3→0" +
+      "（机器判定，非人工验收）；该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），" +
+      "当前 HEAD 下未再复验。",
   }),
   "chatglm.cn": Object.freeze({
     platformId: "chatglm.cn",
@@ -86,8 +92,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canReadSessionUrl: true,
     canVerifyReset: true,
     evidence:
-      "adapter 声明 newChat (.new-session)；2026-11-11 真机 A/B 测得 available:true 且重置成功；" +
-      "会话地址带 ?cid=<hex>。",
+      "adapter 声明 newChat (.new-session)；2026-11-25 真机回执测得点击后消息数 6→0" +
+      "（机器判定，非人工验收）；会话地址带 ?cid=<hex>；" +
+      "该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），当前 HEAD 下未再复验。",
   }),
   "kimi.com": Object.freeze({
     platformId: "kimi.com",
@@ -98,7 +105,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canVerifyReset: true,
     evidence:
       "adapter 声明 newChat（a.new-chat-btn[data-testid=sidebar-new-chat] 等）；" +
-      "会话地址形如 /chat/<uuid>。",
+      "2026-11-21 真机回执测得点击后消息数 6→0（机器判定，非人工验收）；" +
+      "会话地址形如 /chat/<uuid>；" +
+      "该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），当前 HEAD 下未再复验。",
   }),
   "longcat.chat": Object.freeze({
     platformId: "longcat.chat",
@@ -108,8 +117,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canReadSessionUrl: true,
     canVerifyReset: true,
     evidence:
-      "adapter 声明 newChat（.new-content 等）；2026-11-12 真机会话重置 6→0（ab4）；" +
-      "会话地址形如 /c/<uuid>。",
+      "adapter 声明 newChat（.new-content 等）；2026-11-21 真机回执测得点击后消息数 6→0" +
+      "（机器判定，非人工验收）；会话地址形如 /c/<uuid>；" +
+      "该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），当前 HEAD 下未再复验。",
   }),
   "qianwen.com": Object.freeze({
     platformId: "qianwen.com",
@@ -120,7 +130,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canVerifyReset: true,
     evidence:
       "入口为 div[data-session-switch-target=new-chat]（隐藏语义兜底，2026-11-18 N29 可见态修正）；" +
-      "2026-11-18 真机点击后消息数下降；会话 ID/URL 尚未取得取证，按未知标 false。",
+      "2026-11-18 真机回执测得点击后消息数 6→0（机器判定，非人工验收）；" +
+      "会话 ID/URL 尚未取得取证，按未知标 false；" +
+      "该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），当前 HEAD 下未再复验。",
   }),
   "yiyan.baidu.com": Object.freeze({
     platformId: "yiyan.baidu.com",
@@ -130,8 +142,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canReadSessionUrl: true,
     canVerifyReset: true,
     evidence:
-      "adapter 声明 newChat (.new-dialog-container-plain 等)；2026-11-11 真机重置可用；" +
-      "会话地址形如 /search/<digits>。",
+      "adapter 声明 newChat (.new-dialog-container-plain 等)；2026-11-25 真机回执测得点击后消息数 6→0" +
+      "（机器判定，非人工验收）；会话地址形如 /search/<digits>；" +
+      "该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），当前 HEAD 下未再复验。",
   }),
   "yuanbao.tencent.com": Object.freeze({
     platformId: "yuanbao.tencent.com",
@@ -141,8 +154,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canReadSessionUrl: true,
     canVerifyReset: true,
     evidence:
-      "adapter 声明 newChat (.yb-new-chat-entry__item 等)；2026-11-11 真机重置可用；" +
-      "会话地址形如 /chat/<id>。",
+      "adapter 声明 newChat (.yb-new-chat-entry__item 等)；2026-11-25 真机回执测得点击后消息数 12→0" +
+      "（机器判定，非人工验收）；会话地址形如 /chat/<id>；" +
+      "该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），当前 HEAD 下未再复验。",
   }),
   "studio.stepfun.com": Object.freeze({
     platformId: "studio.stepfun.com",
@@ -153,7 +167,9 @@ export const SESSION_CAPABILITIES = Object.freeze({
     canVerifyReset: true,
     evidence:
       "adapter 声明 newChat（侧栏 button[data-slot=sidebar-menu-button][data-active=true]）；" +
-      "2026-11-18 真机探测点击后消息数 2→0；会话 ID/URL 尚未取得取证，按未知标 false。",
+      "2026-11-18 真机回执测得点击后消息数 12→0（机器判定，非人工验收）；" +
+      "会话 ID/URL 尚未取得取证，按未知标 false；" +
+      "该回执早于当前会话判据（2026-11-29 H-11/H-25 修订），当前 HEAD 下未再复验。",
   }),
 });
 
