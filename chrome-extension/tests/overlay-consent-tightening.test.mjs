@@ -239,6 +239,26 @@ test("★ 看不懂的按钮：不点、不抛错、回报需要人工处理", (
   assert.match(res.reason, /没有可安全点击的按钮/);
 });
 
+// 2026-12-22（F-1 修复）：上面那条用例的**标题**早就写着「回报需要人工处理」，
+// 但断言只查了「没有可安全点击的按钮」⇒ 文案带没带「需要人工处理」没人守。
+//
+// 批次一实跑（场景 C：浮层里只有「随便看看」这类看不懂的按钮）发现：
+// unknown 分支的 reason **不带**「需要人工处理」，而同意类分支带
+// ⇒ 与 overlay-watch.js 的三分类文档口径（unknown ⇒ 回报「需要人工处理」）不一致。
+//
+// ⇒ 本条把文案钉死：看不懂类也要回报「需要人工处理」，且**一个都不能点**。
+test("★ 看不懂的按钮：回报里必须带「需要人工处理」（2026-12-22 文案对齐）", () => {
+  const { res, clicks } = dismiss(
+    `<div class="overlay mystery2" style="position:fixed; inset:0; z-index:1200; height:600px;">
+      <button type="button">随便看看</button>
+    </div>`,
+  );
+  assert.deepEqual(clicks, [], "看不懂的按钮一个都不能点");
+  assert.equal(res.dismissed, false, "不点 ⇒ 不能算已关掉浮层");
+  assert.match(res.reason, /需要人工处理/, "看不懂类也要回报「需要人工处理」");
+  assert.match(res.reason, /没有可安全点击的按钮/, "原有文案保留（只补齐后半句）");
+});
+
 test("★ 多个可安全点击的按钮：分不清 ⇒ 一个都不点", () => {
   const { res, clicks } = dismiss(
     `<div class="overlay two" style="position:fixed; inset:0; z-index:1200; height:600px;">
