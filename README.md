@@ -246,7 +246,7 @@ python3 -m ai_collab.cli status --verbose
 | Phase 5 | ✅ 完成 | Local Backend (FastAPI + SQLite，`local-backend/`，63 路由） |
 | Phase 6 | ⏳ **当前** | 三层证据链收口：L2-b（真人发送+观测器）与 L2-c（真人外部走查）→ 路线 A/B 裁定 |
 
-> **当前真实缺口不是功能，是证据**：产品能力已实现，缺的是第一个真人外部用户与真人发送取证。
+> **当前真实缺口不是功能，是证据**：产品能力已实现，已有 1 份真人外部试用记录，缺的是推广验证与真人发送取证。
 > 详见 [`docs/SOURCE-OF-TRUTH.md`](docs/SOURCE-OF-TRUTH.md) §3 / §5。
 
 ### 🤝 贡献指南
