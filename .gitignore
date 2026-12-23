@@ -231,3 +231,17 @@ collaboration/results/external-user/capability-probe-2026-12-18/**
 !collaboration/results/external-user/capability-probe-2026-12-18/overlay-policy-config-2026-12-22/
 !collaboration/results/external-user/capability-probe-2026-12-18/overlay-policy-config-2026-12-22/**
 collaboration/results/external-user/W-D2-selfrun-2026-12-18/
+
+# 仓库根的观测器轮次日志（2026-12-23 补）：零干扰凭据观测器按「一天一个文件」的
+# 固定命名写每轮记录，惯例落点是 .workbuddy/memory/<YYYY-MM-DD>.md（不入库）；
+# 2026-12-23 有一轮落在仓库根，成了 2026-12-23.md，长期挂在 git status 里当噪音。
+#
+# 写法说明：必须用根锚定（行首斜杠）+ 逐位数字类，不能写成裸的
+# [0-9]{4}-[0-9]{2}-[0-9]{2}.md —— 全库有 132 个日期名 md 已入库（collaboration/
+# logs/ 等嵌套路径），裸模式会把它们一并误判为「已跟踪但被忽略」
+# （git ls-files -i -c --exclude-standard 会列出来），今后新增同名文件也会被静默忽略。
+# 根锚定只命中仓库根这一层，docs/ 与 collaboration/ 下的 md 一律不碰。
+#
+# 影响面：全 ref 扫描确认历史上从未有仓库根的日期名 md 入库（0 条），此规则不改变
+# 任何已跟踪文件的状态。日志文件本身仍留在盘上，不删、不移、不改名。
+/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md
