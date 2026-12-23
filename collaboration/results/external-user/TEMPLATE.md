@@ -1,6 +1,6 @@
 # 外部用户试用记录
 
-> 复制这份改成 `EXTERNAL-USER-<名字>-<YYYY-MM-DD>.md`。
+> 复制这份改成 `EXTERNAL-USER-<名字>-<YYYY-MM-DD>.md`（`<名字>` 可省略，省略时为 `EXTERNAL-USER-<YYYY-MM-DD>.md`）。
 > 格式说明见同目录的 [`README.md`](README.md)。用不上的字段写「无」即可，别空着。
 
 ---

@@ -199,7 +199,7 @@ ALLOW_FROZEN=1 node tests/real-machine/l2-send-observer.mjs --i-will-send \
 
 ### T+end · 散场
 
-- 记录当场整理成 `EXTERNAL-USER-<名字>-<YYYY-MM-DD>.md`（用 `TEMPLATE.md`）。
+- 记录当场整理成 `EXTERNAL-USER-<名字>-<YYYY-MM-DD>.md`（用 `TEMPLATE.md`；`<名字>` 可省略，省略时为 `EXTERNAL-USER-<YYYY-MM-DD>.md`）。
 - 截图：含时间戳，聊天内容**先遮住**再放。
 - **别当场判「成功/失败」**——判据见 §7。
 
@@ -231,7 +231,7 @@ ALLOW_FROZEN=1 node tests/real-machine/l2-send-observer.mjs --i-will-send \
 ## 6. 记录怎么写
 
 用 [`collaboration/results/external-user/TEMPLATE.md`](../collaboration/results/external-user/TEMPLATE.md) 复制一份，
-文件名 `EXTERNAL-USER-<名字>-<YYYY-MM-DD>.md`，放进
+文件名 `EXTERNAL-USER-<名字>-<YYYY-MM-DD>.md`（`<名字>` 可省略，省略时为 `EXTERNAL-USER-<YYYY-MM-DD>.md`），放进
 [`collaboration/results/external-user/`](../collaboration/results/external-user/)。
 
 字段口径见同目录 [`README.md`](../collaboration/results/external-user/README.md)。三条最容易写错的：

@@ -3,7 +3,7 @@
 - **状态**: completed
 - 日期：2026-12-22
 - 执行者：`mavis`（AGENT_EXEC）
-- 工作区：`/Users/raymondna/Documents/AI-collab/ai-collab-base`（**主目录**，HEAD `c57b912`；**未建工作树**，因为没有改任何已跟踪代码）
+- 工作区：`/Users/raymondna/Documents/AI-collab/ai-collab-base`（**主目录**，HEAD `597b466`；**未建工作树**，因为没有改任何已跟踪代码）
 - 范围：扩展线两批补证 —— ①「同意类拦截」在匿名 Duck.ai 上的实跑；②设置页「浮层自动点击」一节的 a11y 与几何门禁补跑
 - 批次目录：
   - `collaboration/results/external-user/capability-probe-2026-12-18/overlay-consent-block-2026-12-22/`

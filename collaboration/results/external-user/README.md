@@ -2,6 +2,7 @@
 
 > 这里是**第一个外部用户**的试用记录存放处。
 > 每一次试用一个文件，文件名：`EXTERNAL-USER-<名字>-<YYYY-MM-DD>.md`。
+> `<名字>` **可省略**——不写名字时用 `EXTERNAL-USER-<YYYY-MM-DD>.md`（如 `EXTERNAL-USER-2026-12-21.md`）。
 
 ---
 

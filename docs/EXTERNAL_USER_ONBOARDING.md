@@ -232,6 +232,6 @@ npm run build
 
 把上面三个问题的答案，按 `collaboration/results/external-user/TEMPLATE.md` 的格式
 写成一份记录，放进 `collaboration/results/external-user/` 目录，文件名用
-`EXTERNAL-USER-<你的名字>-<日期>.md`。
+`EXTERNAL-USER-<你的名字>-<日期>.md`（不写名字也可以，那就是 `EXTERNAL-USER-<日期>.md`）。
 
 如果你更想直接口头告诉我们，**也完全可以**——记录格式只是为了让我们不漏掉细节。
