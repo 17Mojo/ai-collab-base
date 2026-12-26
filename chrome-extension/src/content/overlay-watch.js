@@ -590,10 +590,19 @@ export function dismissKnownOverlay(target, doc = document) {
           `（同意/授权/危险类：${blockedLabels.join("」「")}）—— 需要人工处理`,
       };
     }
+    // 看不懂的按钮（unknown 类）⇒ 同样**停下来回报「需要人工处理」**。
+    //
+    // 2026-12-22 批次一实跑发现（场景 C：浮层里只有「随便看看」这类按钮）：
+    // 这个分支原来的文案是「…但没有可安全点击的按钮」，**不带「需要人工处理」**
+    // ⇒ 与本文件上方「三分类口径」里 unknown ⇒ 回报「需要人工处理」的**文档口径**
+    // 不一致（同意类分支带、unknown 分支不带）。
+    //
+    // ⇒ 本次**只补齐文案**：判定逻辑一个字没改
+    //   （仍然**不点**、仍然如实回报、绝不点清单与可点清单都没动）。
     return {
       dismissed: false,
       button: null,
-      reason: `检测到遮挡浮层（${overlay.overlayClass}），但没有可安全点击的按钮`,
+      reason: `检测到遮挡浮层（${overlay.overlayClass}），但没有可安全点击的按钮 —— 需要人工处理`,
     };
   }
 
