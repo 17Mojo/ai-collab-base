@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-27T23:33:04.227Z",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "prompt": "请用一句话回答：1+1 等于几？",
+  "sentBy": "agent-proxy-in-browser",
+  "jobs": [
+    {
+      "platform": "qianwen",
+      "locale": "zh-CN",
+      "outcome": "not-resolved",
+      "stopReason": null,
+      "error": null,
+      "sendAction": {
+        "ok": true,
+        "path": "button",
+        "reason": "button-clicked",
+        "clicked": true,
+        "enterDispatched": false
+      },
+      "samples": 4,
+      "lastContentLength": 0,
+      "productionWaitSettled": false,
+      "productionWaitError": null,
+      "productionContentLength": null,
+      "looksLoggedIn": false,
+      "blockerBeforeSend": null,
+      "blockerDuringWait": {
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "message": "页面要求登录，已停止本次执行",
+        "evidence": "URL 仍在认证路径：/chat/workbench"
+      }
+    },
+    {
+      "platform": "gemini",
+      "locale": "en-US",
+      "outcome": "not-resolved",
+      "stopReason": null,
+      "error": null,
+      "sendAction": {
+        "ok": true,
+        "path": "button",
+        "reason": "button-clicked",
+        "clicked": true,
+        "enterDispatched": false
+      },
+      "samples": 298,
+      "lastContentLength": null,
+      "productionWaitSettled": null,
+      "productionWaitError": null,
+      "productionContentLength": null,
+      "looksLoggedIn": false,
+      "blockerBeforeSend": null,
+      "blockerDuringWait": null
+    }
+  ]
+}

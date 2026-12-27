@@ -1,0 +1,2490 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-27T23:33:04.227Z",
+  "platform": "gemini",
+  "platformName": "Gemini",
+  "url": "https://gemini.google.com/app",
+  "locale": "en-US",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-27T23:33:04.227Z",
+  "finishedAt": "2026-12-27T23:33:04.227Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 298,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "en-US",
+    "sendButtonAria": "Send message",
+    "sendButtonText": null
+  },
+  "samples": [
+    {
+      "t": 120,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 622,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1125,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1628,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 2137,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 2641,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 3144,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 3647,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 4155,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 4658,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 5162,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 5665,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 6174,
+      "messageCount": 0,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 6677,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 7180,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 7683,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 8192,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 8695,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 9198,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 9701,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 10210,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 10713,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 11217,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 11720,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 12229,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 12733,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 13235,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 13738,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 14246,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 14749,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 15252,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 15755,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 16264,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 16767,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 17270,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 17774,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 18284,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 18787,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 19290,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 19792,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 20301,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 20803,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 21307,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 21809,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 22319,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 22823,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 23326,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 23828,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 24344,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 24847,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 25349,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 25852,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 26362,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 26866,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 27369,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 27873,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 28383,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 28887,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 29390,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 29892,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 30402,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 30906,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 31409,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 31911,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 32421,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 32925,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 33428,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 33931,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 34441,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 34945,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 35448,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 35951,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 36459,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 36963,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 37466,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 37969,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 38477,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 38979,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 39482,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 39986,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 40494,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 40996,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 41499,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 42002,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 42512,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 43014,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 43517,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 44019,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 44528,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 45030,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 45533,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 46036,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 46545,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 47048,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 47550,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 48054,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 48563,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 49066,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 49569,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 50073,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 50583,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 51087,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 51589,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 52092,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 52600,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 53102,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 53606,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 54109,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 54617,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 55121,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 55624,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 56126,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 56635,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 57137,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 57641,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 58144,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 58654,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 59158,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 59660,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 60164,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 60673,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 61175,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 61678,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 62179,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 62688,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 63191,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 63693,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 64195,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 64703,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 65206,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 65709,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 66212,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 66721,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 67225,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 67727,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 68230,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 68738,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 69241,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 69742,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 70245,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 70754,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 71257,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 71759,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 72263,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 72772,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 73275,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 73778,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 74281,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 74789,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 75292,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 75795,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 76298,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 76808,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 77312,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 77814,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 78317,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 78825,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 79328,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 79833,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 80335,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 80844,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 81347,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 81850,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 82353,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 82861,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 83363,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 83866,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 84368,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 84877,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 85381,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 85883,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 86385,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 86894,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 87397,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 87900,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 88402,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 88911,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 89414,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 89915,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 90419,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 90927,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 91430,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 91933,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 92435,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 92944,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 93447,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 93950,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 94453,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 94964,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 95467,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 95971,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 96474,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 96986,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 97489,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 97993,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 98496,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 99005,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 99508,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 100011,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 100514,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 101026,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 101529,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 102031,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 102534,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 103042,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 103545,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 104048,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 104551,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 105059,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 105562,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 106066,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 106568,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 107079,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 107581,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 108084,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 108586,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 109095,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 109599,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 110101,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 110604,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 111113,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 111617,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 112119,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 112622,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 113132,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 113635,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 114137,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 114641,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 115150,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 115653,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 116157,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 116660,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 117168,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 117671,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 118174,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 118678,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 119186,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 119690,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 120193,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 120696,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 121204,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 121707,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 122212,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 122715,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 123226,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 123729,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 124232,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 124734,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 125242,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 125745,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 126247,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 126750,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 127260,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 127762,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 128266,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 128770,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 129279,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 129783,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 130285,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 130788,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 131298,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 131801,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 132304,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 132808,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 133318,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 133820,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 134322,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 134825,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 135335,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 135837,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 136339,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 136843,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 137352,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 137855,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 138357,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 138860,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 139368,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 139873,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 140376,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 140879,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 141390,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 141892,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 142394,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 142897,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 143409,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 143911,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 144416,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 144918,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 145428,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 145930,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 146433,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 146936,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 147444,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 147946,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 148450,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 148952,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 149462,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    },
+    {
+      "t": 149964,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "取消息列表失败：MAX_CONTENT_CHARS is not defined"
+    }
+  ],
+  "verdict": {
+    "initialMessageCount": 0,
+    "baselineFromProduction": false,
+    "countGrew": false,
+    "typingCleared": false,
+    "contentNonEmpty": false,
+    "productionContentNonEmpty": false,
+    "wouldResolve": false,
+    "resolveAtSampleIndex": null,
+    "productionWaitSettled": false,
+    "productionWaitError": null,
+    "productionWaitMessageCount": null,
+    "productionWaitDurationMs": null,
+    "consistent": true,
+    "observedLanguage": "en",
+    "localeMismatch": false
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "profile 内没有已登录态（页面仍呈现登录入口）⇒ 本轮是**游客态**发送，不满足 L2-b 原定义里的「已登录 profile」",
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [
+      {
+        "text": "Sign in",
+        "tag": "a",
+        "cls": "action-link"
+      },
+      {
+        "text": "Sign in",
+        "tag": "button",
+        "cls": "mdc-button mat-mdc-button-base mat-badge mdc-button--uneleva"
+      },
+      {
+        "text": "Sign in",
+        "tag": "button",
+        "cls": "mdc-button mat-mdc-button-base mat-badge mdc-button--uneleva"
+      }
+    ],
+    "loginModals": [],
+    "loginPrompts": [],
+    "accountAreaTexts": [
+      "Sign in Get App",
+      "Sign in Get App"
+    ],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": false
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": null
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": false,
+    "unfrozenBy": "ALLOW_FROZEN=1",
+    "reason": "frozen-but-explicitly-unfrozen"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://gemini.google.com/app",
+  "outcome": "not-resolved"
+}

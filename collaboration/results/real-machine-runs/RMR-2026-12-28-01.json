@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "run_id": "RMR-2026-12-28-01",
+  "created_at": "2026-12-28T07:40:32+08:00",
+  "updated_at": "2026-12-28T07:40:37+08:00",
+  "operator": "MCode(AGENT_EXEC)",
+  "purpose": "L2-b 第 1 轮：Agent 代点真实发送（千问 zh-CN + Gemini en-US）；发送由 Agent 走生产 clickSendCore 代点，非真人",
+  "platforms": [
+    "qianwen",
+    "gemini"
+  ],
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "driver": "browser-extension",
+  "records": [
+    {
+      "layer": "L1",
+      "platform": "qianwen",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T07:40:32+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框（div[data-slate-editor=\"true\"]）；发送键 button[data-session-switch-target=\"send-query\"] aria=发送消息"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-qianwen-zh-CN.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-28 dom-contract-probe 只读预检（--probe-send-button 只敲一个字母后清空，不点发送）"
+    },
+    {
+      "layer": "L1",
+      "platform": "gemini",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "en-US",
+      "checked_at": "2026-12-28T07:40:32+08:00",
+      "evidence": [
+        "生产 adapter 在真机 DOM 上找到输入框（div[contenteditable][aria-label*=prompt] 等 4 条命中）；发送键 gem-icon-button.send-button button aria=Send message"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-gemini-en-US.json"
+      ],
+      "reason": "",
+      "notes": "2026-12-28 dom-contract-probe 只读预检（--probe-send-button 只敲一个字母后清空，不点发送）"
+    },
+    {
+      "layer": "L2",
+      "platform": "qianwen",
+      "status": "unverified",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T07:40:37+08:00",
+      "evidence": [
+        "证据：collaboration/results/real-machine-runs/evidence/L2-qianwen-2026-12-28.r2.agent-proxy.json（sentBy=agent-proxy-in-browser）"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-qianwen-2026-12-28.r2.agent-proxy.json"
+      ],
+      "reason": "Agent 代点发送已执行（生产 clickSendCore：path=button、clicked=true，点击已派发），但该 profile 为游客态：发送后站点弹出登录墙（URL 追加 ?chatLoginReplay=pending），AI 答案卡 0 张、生产 waitForResponse 150s 内未 settle ⇒ 提示词是否被站点受理无法确认、回复等待链路未获验证",
+      "notes": "2026-12-28 第 1 轮 L2-b：发送由 **Agent 代点**（非真人），且为游客态 ⇒ 相对 L2-b 原定义（真人发送 + 已登录 profile）有两层口径差别；未代登录、未点任何同意类按钮"
+    },
+    {
+      "layer": "L2",
+      "platform": "gemini",
+      "status": "unverified",
+      "driver": "browser-extension",
+      "locale": "en-US",
+      "checked_at": "2026-12-28T07:40:37+08:00",
+      "evidence": [
+        "证据：collaboration/results/real-machine-runs/evidence/L2-gemini-2026-12-28.r2.agent-proxy.json（sentBy=agent-proxy-in-browser）"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-gemini-2026-12-28.r2.agent-proxy.json"
+      ],
+      "reason": "Agent 代点发送已执行且提示词被站点受理（页面出现用户气泡，path=button、clicked=true），但站点按地区拒答：回的是错误卡「Gemini isn't available in your region yet. (1060)」，非 AI 回复；生产正文抽取取不到该卡（.model-response-text 等未命中）⇒ 生产 waitForResponse 150s 内未 settle ⇒ 回复等待链路未获验证",
+      "notes": "2026-12-28 第 1 轮 L2-b：发送由 **Agent 代点**（非真人），且为游客态 ⇒ 相对 L2-b 原定义（真人发送 + 已登录 profile）有两层口径差别；1060 为站点侧地区限制，非登录墙、非人机验证"
+    }
+  ]
+}

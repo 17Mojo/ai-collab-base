@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-27T23:39:13.545Z",
+  "layer": "L1-real-machine-dom-contract",
+  "method": "生产 adapter 经 esbuild 打包注入真实页面，调用真实方法",
+  "readOnly": true,
+  "sendsMessages": false,
+  "sendButtonProbed": true,
+  "browserChannel": "playwright-chromium",
+  "locale": "zh-CN",
+  "platforms": [
+    {
+      "platform": "qianwen",
+      "name": "Qianwen (千问)",
+      "url": "https://www.qianwen.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<div>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "div",
+        "inputContentEditable": "true",
+        "hasSendButton": false,
+        "sendButtonTag": null,
+        "messageCount": 0,
+        "hits": {
+          "chatInput": [
+            {
+              "selector": "div[data-slate-editor=\"true\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "textarea",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "button[data-session-switch-target=\"send-query\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"发送\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[title*=\"发送\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[class*=\"send\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "div.answer-text.md-text-card",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "div.answer-common-card:not(.answer-receiving-card)",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".qk-markdown",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".qk-md-text",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"markdown-content\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "button[data-status=\"working\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"generatingThinking\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "div.answer-receiving-card",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"停止回答\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label*=\"stop\" i]",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "千问-阿里 AI 助手",
+        "bodySnippet": "千问 - 阿里旗下全能AI助手 你好，我是千问"
+      },
+      "durationMs": 3274,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null,
+      "sendButtonProbe": {
+        "available": true,
+        "hasSendButton": true,
+        "sendButtonTag": "button",
+        "sendButtonAria": "发送消息",
+        "matchedSelectors": [
+          "button[data-session-switch-target=\"send-query\"]",
+          "button[aria-label*=\"发送\"]"
+        ],
+        "sendButtonDomPresent": false,
+        "sendButtonDomSelectors": []
+      },
+      "sendButtonVerdict": "ok"
+    }
+  ],
+  "passed": 1,
+  "unverified": 0,
+  "failed": 0,
+  "verdict": "pass"
+}

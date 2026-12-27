@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T19:10:00+08:00",
+  "updated_at": "2026-12-28T07:45:00+08:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5506,6 +5506,61 @@
       "verification_source": "disk-truth: coverage report 实测 + healthcheck --json 实跑 + 单测",
       "note": "结论适用范围：只证明 healthcheck 采集口径已修正且真实覆盖率约 89%；推不出『高覆盖率=测试有效』——覆盖率是行覆盖，不是分支/断言质量。coverage.xml 仍是 10-24 旧快照，未重生成（非 healthcheck 输入）。JSON 模式先打印进度行导致纯 JSON 解析失败，是脚本原有小瑕疵，未在本条修复。",
       "reader_note": "受影响读者：所有据 HEALTH_CHECK 评分判断项目状态的人；下一步给 healthcheck 加指标的人须沿用同一解释器探测与 fail-loud 约定。"
+    },
+    {
+      "id": "N279",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-12-28",
+      "title": "L2 观测器在页面上下文里引用 Node 侧常量 MAX_CONTENT_CHARS（没当参数传进去）⇒ 消息一出现，每帧就抛 ReferenceError、取不到任何正文，观测器产出的证据 verdict 全是假值",
+      "reader": "跑 l2-send-observer 并把它的 JSON 当「回复等待链路已验证」证据的人（包括我）；以及任何打算拿观测器产物当可机检证据存档的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/l2-send-observer.mjs:131 —— sampleOnce 里的 `(last.innerText || last.textContent || \"\").trim().slice(0, MAX_CONTENT_CHARS)`",
+        "chrome-extension/tests/real-machine/l2-model.mjs:26 —— MAX_CONTENT_CHARS 的定义与导出处",
+        "chrome-extension/tests/real-machine/l2-send-observer.mjs:109 —— sampleOnce 整体跑在 page.evaluate 里（函数被序列化到浏览器执行）"
+      ],
+      "detail": "N52 的收口把「魔法数字 2000」提成了共享常量 MAX_CONTENT_CHARS 并「导出给采样方直接用」——**但采样发生在 page.evaluate 里**：函数被序列化后在浏览器执行，Node 侧 import 的常量**不在浏览器作用域** ⇒ ReferenceError: MAX_CONTENT_CHARS is not defined。\n这一行在 try 块内 ⇒ 被吞成 `out.error = \"取消息列表失败：MAX_CONTENT_CHARS is not defined\"`、`out.messageCount = null`；只有消息列表为空时才不触发（走 `last ? … : \"\"` 的假分支）⇒ **消息一出现，采样就全废**。\n⇒ 观测器「半自动」设计里唯一由脚本负责的硬指标（取回正文非空）拿不到；证据里的 verdict 会是 countGrew=false / contentNonEmpty=false / wouldResolve=false —— 与「站点根本没回话」完全同形，**把「已经拿到回复」伪装成「什么都没等到」**。\n⇒ 顺带说明：这是 N52 收口**自身带出来的**回归 —— eslint 的 no-undef 管不到跨执行上下文的自由变量（它在 Node 侧看得到 import），所以静态检查也没拦住。",
+      "impact": "L2-b 的证据不可机检：靠观测器判断「等回复链路通不通」会拿到假阴；且错误只藏在 samples[].error 里，不逐帧读 JSON 根本发现不了 —— 本轮就是靠第一轮证据里 285/297 帧的同一句报错才定位到的。",
+      "fix": "把 MAX_CONTENT_CHARS 作为 page.evaluate 的参数显式传入（页面里没有 Node 作用域，闭包变量一律走参数）；并在 l2-model 的单测里补一条「页面上下文不得引用 Node 侧常量」的守卫，避免同类再犯。",
+      "found_at": "2026-12-28",
+      "evidence": "collaboration/results/real-machine-runs/evidence/L2-gemini-2026-12-28.agent-proxy.json —— 297 帧里 285 帧 error=\"取消息列表失败：MAX_CONTENT_CHARS is not defined\"，且这 285 帧正好是消息列表非空之后；同一驱动把常量改为传参后（collaboration/results/real-machine-runs/evidence/L2-gemini-2026-12-28.r2.agent-proxy.json）297 帧全部正常，末帧 messageCount=1、lastContentLength=67。"
+    },
+    {
+      "id": "N280",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-12-28",
+      "title": "登录判据 AUTH_PATH 连查询串一起判 ⇒ 千问上把「发送后弹登录墙」归因成「URL 仍在认证路径」，而 pathname 根本没变（真变化是查询参数 ?chatLoginReplay=pending 里的 \"Login\"）",
+      "reader": "读回执里「页面要求登录，已停止本次执行 / URL 仍在认证路径」并据此去查重定向与路径的人；以及改登录判据的人。",
+      "where": [
+        "chrome-extension/src/content/login-probe.js:49 —— AUTH_PATH 定义：/sign[_-]?in|log[_-]?in|passport|\\/auth|oauth/i（log[_-]?in 允许零个分隔符）",
+        "chrome-extension/src/content/login-probe.js:151 —— 判定对象是 `${l.pathname}${l.search}`（查询串一并参与）",
+        "chrome-extension/src/content/challenge-detect.js:353 —— findLoginBlocker 用同一条 AUTH_PATH 判「仍在认证页」",
+        "chrome-extension/tests/real-machine/login-verdict.mjs:75 —— 测试侧同一份 AUTH_PATH"
+      ],
+      "detail": "AUTH_PATH 里的 `log[_-]?in` 允许**零个分隔符** ⇒ 大小写不敏感时 \"Login\" 直接命中；而判定对象是 pathname 与 search 拼起来的串 ⇒ **查询参数**里的 login 字样会被当成「还在认证页」。\n2026-12-28 千问 zh-CN 真机实测：Agent 代点发送后站点弹出登录墙，同时 URL 变成 https://www.qianwen.com/chat/workbench?chatLoginReplay=pending —— **pathname 仍是 /chat/workbench**（页面根本没跳转），变的只有查询串；命中的子串是查询参数里的 \"Login\"。",
+      "impact": "① 结论方向这次恰好对（千问确实弹了登录墙），但**理由错**：回执指向「URL 仍在认证路径」，会把排查引到「重定向/路径」上，而不是「这站要登录」。② 在「URL 带 login 参数但并无登录墙」的站点上会**误杀**可用会话（保守失败：白等一轮）。③ 登录墙另有独立判据（可见登录容器 + 「扫码登录/请先登录」等文案），这条 URL 判据对「是否要登录」几乎没有增益，只贡献误报。",
+      "fix": "AUTH_PATH 只判 pathname（不判 search），或把 search 单独收紧为词边界匹配；补单测：「pathname 不含认证词、search 含 chatLoginReplay=pending」不得判成认证路径。",
+      "found_at": "2026-12-28",
+      "evidence": "collaboration/results/real-machine-runs/evidence/L2-qianwen-2026-12-28.r2.agent-proxy.json 的 blockers.seenDuringWait —— authPathMatch=\"Login\"、hrefAtDetection=\"https://www.qianwen.com/chat/workbench?chatLoginReplay=pending\"；同文件 verdict.productionWaitSettled=false。"
+    },
+    {
+      "id": "N281",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-12-28",
+      "title": "站点错误卡既不在生产正文抽取选择器内、也不在拒答文案白名单内 ⇒ 生产等待链路把「站点明确拒答」当成「还没回复」，只能等到超时（回执 Response timeout）",
+      "reader": "拿到 Response timeout 就去调超时阈值/改选择器/怀疑注入方式的人（这正是 N72 踩过的方向）；以及改正文抽取或拒答识别的人。",
+      "where": [
+        "chrome-extension/src/platforms/adapter-utils.js:567 —— waitForResponseGeneric：extractContent 为空 ⇒ sampleWaitState 的「空文本永不判完成」守卫 ⇒ 永不 ready",
+        "chrome-extension/src/platforms/gemini-adapter.js:93 —— messageContent 选择器 .model-response-text / message-content / .markdown",
+        "chrome-extension/src/content/page-reject-detector.js:83 —— REJECT_TEXT_PATTERNS 只覆盖「服务出错」族与 kimi 优先队列"
+      ],
+      "detail": "2026-12-28 Gemini en-US 真机（Agent 代点发送已送达：页面出现用户气泡）：站点回的是错误卡「Gemini isn't available in your region yet. (1060)」+ Retry 按钮。\n这张卡**落在 messageList 里**（生产 messageList 计数由 0 涨到 1），但**不在 messageContent 选择器内** ⇒ extractContent 返回空串 ⇒ sampleWaitState 的「空文本永不判完成」守卫永远不成立 ⇒ 实测生产 adapter.waitForResponse(150000) 在 150 秒内**未 settle**。\n同时该文案既不在 REJECT_TEXT_PATTERNS 里（那是「服务出错啦」「和Kimi聊天的人太多了」这类逐句硬编码），该卡也不在 ERROR_BOX_SELECTORS 指向的容器里 ⇒ content-script 的页面拒答检测同样认不出 ⇒ 回执只会是 Response timeout。\n⚠️ 口径提示：**观测器口径能取到、生产等待口径取不到** —— 观测器 sampleOnce 取的是消息元素的 innerText（67 字，含 1060 那句），生产等待取的是 adapter 的 extractMessage。⇒ 两个口径对同一张卡给出相反结论。",
+      "impact": "把「站点明确拒答（按地区不提供服务）」误诊成「站点慢 / 超时」，排查方向整体错位（与 N72 同型：kimi 服务端拒答被记成 Response timeout）。在别的地区/站点上这类卡会让扩展白等满 180s × 重试次数。",
+      "fix": "① 正文抽取在「计数增长了但 extractContent 为空」时兜底取消息元素的可见文本（同时别让 <50 字的碎片蒙混过关）；② 把「站点错误卡」纳入拒答识别（按错误容器 + 短文本判，不必逐句硬编码文案）；③ 观测器与生产等待的正文口径必须同源，否则同一次真机会给出两个相反结论。",
+      "found_at": "2026-12-28",
+      "evidence": "collaboration/results/real-machine-runs/evidence/L2-gemini-2026-12-28.r2.agent-proxy.json —— 末帧 lastContent=\"Gemini said Gemini isn't available in your region yet. (1060) Retry\"（67 字）、messageCount=1；同文件 verdict.consistent=false、productionContentNonEmpty=false、productionWaitSettled=false。"
     }
   ]
 }

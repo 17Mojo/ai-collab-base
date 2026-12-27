@@ -1,0 +1,664 @@
+{
+  "generatedAt": "2026-12-27T23:39:56.957Z",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "prompt": "请用一句话回答：1+1 等于几？",
+  "sentBy": "agent-proxy-in-browser",
+  "jobs": [
+    {
+      "platform": "qianwen",
+      "locale": "zh-CN",
+      "outcome": "sent-blocked-by-login",
+      "stopReason": null,
+      "error": null,
+      "sendAction": {
+        "ok": true,
+        "path": "button",
+        "reason": "button-clicked",
+        "clicked": true,
+        "enterDispatched": false
+      },
+      "samples": 298,
+      "lastContentLength": 0,
+      "lastContentPreview": null,
+      "sampleErrors": [],
+      "productionWaitSettled": false,
+      "productionWaitError": null,
+      "productionContentLength": null,
+      "productionMessageCount": null,
+      "looksLoggedIn": false,
+      "blockerBeforeSend": null,
+      "blockerDuringWait": {
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "message": "页面要求登录，已停止本次执行",
+        "evidence": "URL 仍在认证路径：/chat/workbench",
+        "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+        "pathname": "/chat/workbench",
+        "search": "?chatLoginReplay=pending",
+        "authPathMatch": "Login"
+      },
+      "blockersSeenCount": 74,
+      "blockersSeen": [
+        {
+          "t": 1706,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 3722,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 5736,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 7753,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 9767,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 11785,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 13803,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 15818,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 17836,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 19850,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 21863,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 23878,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 25893,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 27910,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 29925,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 31940,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 33957,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 35973,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 37994,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 40010,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 42023,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 44039,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 46052,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 48067,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 50083,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 52101,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 54118,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 56133,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 58148,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 60165,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 62182,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 64197,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 66212,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 68227,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 70243,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 72256,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 74268,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 76282,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 78296,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 80309,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 82326,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 84341,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 86356,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 88366,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 90381,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 92394,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 94411,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 96425,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 98440,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 100456,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 102471,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 104482,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 106498,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 108515,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 110527,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 112543,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 114559,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 116575,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 118594,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 120615,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 122631,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 124646,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 126659,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 128675,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 130687,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 132704,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 134719,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 136732,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 138748,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 140763,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 142783,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 144797,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 146811,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        },
+        {
+          "t": 148826,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/chat/workbench",
+          "hrefAtDetection": "https://www.qianwen.com/chat/workbench?chatLoginReplay=pending",
+          "authPathMatch": "Login"
+        }
+      ]
+    },
+    {
+      "platform": "gemini",
+      "locale": "en-US",
+      "outcome": "sent-no-reply",
+      "stopReason": null,
+      "error": null,
+      "sendAction": {
+        "ok": true,
+        "path": "button",
+        "reason": "button-clicked",
+        "clicked": true,
+        "enterDispatched": false
+      },
+      "samples": 297,
+      "lastContentLength": 67,
+      "lastContentPreview": "Gemini said\nGemini isn't available in your region yet. (1060)\nRetry",
+      "sampleErrors": [],
+      "productionWaitSettled": false,
+      "productionWaitError": null,
+      "productionContentLength": null,
+      "productionMessageCount": null,
+      "looksLoggedIn": false,
+      "blockerBeforeSend": null,
+      "blockerDuringWait": null,
+      "blockersSeenCount": 0,
+      "blockersSeen": []
+    }
+  ]
+}

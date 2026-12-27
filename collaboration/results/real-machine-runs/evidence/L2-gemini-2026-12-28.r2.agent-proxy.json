@@ -1,0 +1,2483 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-27T23:39:56.956Z",
+  "platform": "gemini",
+  "platformName": "Gemini",
+  "url": "https://gemini.google.com/app",
+  "locale": "en-US",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-27T23:39:56.955Z",
+  "finishedAt": "2026-12-27T23:39:56.956Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 297,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "en-US",
+    "sendButtonAria": "Send message",
+    "sendButtonText": null
+  },
+  "samples": [
+    {
+      "t": 119,
+      "messageCount": 0,
+      "isTyping": true,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 623,
+      "messageCount": 0,
+      "isTyping": true,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1126,
+      "messageCount": 0,
+      "isTyping": true,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1631,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 2141,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 2644,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 3146,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 3649,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 4161,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 4665,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 5169,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 5674,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 6183,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 6687,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 7191,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 7695,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 8207,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 8710,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 9214,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 9719,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 10232,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 10736,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 11240,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 11745,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 12255,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 12757,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 13261,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 13765,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 14274,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 14778,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 15282,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 15787,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 16297,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 16799,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 17303,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 17809,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 18323,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 18826,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 19330,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 19834,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 20344,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 20848,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 21351,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 21855,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 22367,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 22872,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 23374,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 23876,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 24387,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 24892,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 25396,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 25900,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 26409,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 26913,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 27417,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 27921,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 28432,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 28936,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 29438,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 29942,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 30455,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 30960,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 31465,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 31969,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 32483,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 32987,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 33491,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 33996,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 34508,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 35013,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 35518,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 36021,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 36533,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 37036,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 37542,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 38046,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 38557,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 39061,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 39566,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 40070,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 40580,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 41083,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 41587,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 42091,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 42604,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 43110,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 43615,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 44118,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 44629,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 45134,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 45638,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 46142,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 46652,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 47159,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 47662,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 48165,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 48676,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 49181,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 49685,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 50188,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 50698,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 51202,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 51704,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 52210,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 52720,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 53227,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 53730,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 54233,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 54744,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 55248,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 55752,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 56256,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 56766,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 57271,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 57773,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 58278,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 58785,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 59291,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 59796,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 60301,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 60810,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 61314,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 61818,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 62323,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 62833,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 63337,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 63843,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 64346,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 64855,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 65360,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 65863,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 66366,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 66877,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 67381,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 67885,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 68390,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 68903,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 69406,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 69910,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 70415,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 70926,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 71429,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 71933,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 72437,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 72949,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 73452,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 73956,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 74460,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 74971,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 75474,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 75978,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 76482,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 76993,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 77496,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 77999,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 78502,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 79013,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 79516,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 80019,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 80523,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 81033,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 81537,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 82042,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 82545,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 83055,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 83558,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 84062,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 84566,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 85074,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 85579,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 86083,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 86585,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 87096,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 87599,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 88102,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 88608,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 89117,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 89621,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 90123,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 90627,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 91137,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 91641,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 92146,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 92651,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 93160,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 93664,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 94168,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 94672,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 95184,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 95686,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 96190,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 96694,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 97207,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 97712,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 98216,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 98719,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 99231,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 99735,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 100238,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 100742,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 101253,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 101756,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 102260,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 102763,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 103274,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 103776,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 104280,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 104784,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 105295,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 105800,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 106304,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 106808,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 107318,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 107821,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 108324,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 108828,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 109338,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 109842,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 110345,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 110849,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 111358,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 111863,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 112367,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 112871,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 113385,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 113889,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 114392,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 114895,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 115406,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 115910,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 116414,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 116918,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 117429,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 117933,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 118436,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 118939,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 119449,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 119954,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 120457,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 120961,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 121473,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 121975,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 122477,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 122982,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 123495,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 124001,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 124505,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 125009,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 125519,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 126023,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 126526,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 127028,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 127540,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 128043,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 128547,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 129052,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 129561,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 130064,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 130568,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 131072,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 131583,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 132086,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 132590,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 133094,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 133604,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 134107,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 134610,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 135114,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 135627,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 136131,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 136636,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 137140,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 137650,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 138152,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 138657,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 139161,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 139670,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 140173,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 140676,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 141180,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 141691,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 142195,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 142699,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 143203,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 143712,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 144216,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 144720,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 145224,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 145734,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 146238,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 146741,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 147245,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 147755,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 148258,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 148762,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 149266,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    },
+    {
+      "t": 149777,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 67,
+      "lastContent": "Gemini said Gemini isn't available in your region yet. (1060) Retry",
+      "error": null
+    }
+  ],
+  "verdict": {
+    "initialMessageCount": 0,
+    "baselineFromProduction": true,
+    "countGrew": true,
+    "typingCleared": true,
+    "contentNonEmpty": true,
+    "productionContentNonEmpty": false,
+    "wouldResolve": true,
+    "resolveAtSampleIndex": 19,
+    "productionWaitSettled": false,
+    "productionWaitError": null,
+    "productionWaitMessageCount": null,
+    "productionWaitDurationMs": null,
+    "consistent": false,
+    "observedLanguage": "en",
+    "localeMismatch": false
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "profile 内没有已登录态（页面仍呈现登录入口）⇒ 本轮是**游客态**发送，不满足 L2-b 原定义里的「已登录 profile」",
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [
+      {
+        "text": "Sign in",
+        "tag": "a",
+        "cls": "action-link"
+      },
+      {
+        "text": "Sign in",
+        "tag": "button",
+        "cls": "mdc-button mat-mdc-button-base mat-badge mdc-button--uneleva"
+      },
+      {
+        "text": "Sign in",
+        "tag": "button",
+        "cls": "mdc-button mat-mdc-button-base mat-badge mdc-button--uneleva"
+      }
+    ],
+    "loginModals": [],
+    "loginPrompts": [],
+    "accountAreaTexts": [
+      "Sign in Get App",
+      "Sign in Get App"
+    ],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": false
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": null,
+    "seenDuringWait": []
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": false,
+    "unfrozenBy": "ALLOW_FROZEN=1",
+    "reason": "frozen-but-explicitly-unfrozen"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://gemini.google.com/app",
+  "outcome": "sent-no-reply"
+}
