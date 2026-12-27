@@ -1,0 +1,166 @@
+{
+  "generatedAt": "2026-12-27T23:45:04.396Z",
+  "layer": "L1-real-machine-dom-contract",
+  "method": "生产 adapter 经 esbuild 打包注入真实页面，调用真实方法",
+  "readOnly": true,
+  "sendsMessages": false,
+  "sendButtonProbed": true,
+  "browserChannel": "playwright-chromium",
+  "locale": "en-US",
+  "platforms": [
+    {
+      "platform": "duck",
+      "name": "Duck.ai",
+      "url": "https://duck.ai/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<textarea>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": true,
+        "sendButtonTag": "button",
+        "messageCount": 0,
+        "hits": {
+          "chatInput": [
+            {
+              "selector": "textarea[name=\"user-prompt\"]",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "[data-testid=\"duckai-chat-input\"]",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": "textarea[aria-label=\"Ask anything privately\"]",
+              "matched": true,
+              "tag": "textarea"
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "button[type=\"submit\"][aria-label=\"Ask\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[aria-label=\"Ask\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[type=\"submit\"][aria-label=\"发送\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[aria-label=\"发送\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "button[type=\"submit\"]",
+              "matched": true,
+              "tag": "button"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "[data-testid*=\"assistant-message\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[data-testid*=\"ai-message\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[data-testid=\"user-message\"] + div",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "userMessageList": [
+            {
+              "selector": "[data-testid=\"user-message\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": "[class*=\"markdown\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"whitespace-normal\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[data-testid*=\"assistant-message\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "stopButton": [
+            {
+              "selector": "button[aria-label=\"Stop generating\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[aria-label=\"停止生成\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "button[aria-label=\"Stop generating\"]",
+              "matched": true,
+              "tag": "button"
+            },
+            {
+              "selector": "button[aria-label=\"停止生成\"]",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "Duck.ai by DuckDuckGo. Private AI chat. Free.",
+        "bodySnippet": "Duck.ai Duck.ai New Chat ⌘ + ⇧ + O New Voice Chat New Image ⌘ + ⇧ + I Settings & More Free by DuckDuckGo | Get the App Duck.ai, by DuckDuckGo Tools Fast 6 Luna Ask DuckDuckGo anonymizes your chats. By clicking 'Ask' you agree to our Privacy"
+      },
+      "durationMs": 4608,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null,
+      "sendButtonProbe": {
+        "available": true,
+        "hasSendButton": true,
+        "sendButtonTag": "button",
+        "sendButtonAria": "Ask",
+        "matchedSelectors": [
+          "button[type=\"submit\"][aria-label=\"Ask\"]",
+          "button[aria-label=\"Ask\"]",
+          "button[type=\"submit\"]"
+        ],
+        "sendButtonDomPresent": false,
+        "sendButtonDomSelectors": []
+      },
+      "sendButtonVerdict": "ok"
+    }
+  ],
+  "passed": 1,
+  "unverified": 0,
+  "failed": 0,
+  "verdict": "pass"
+}

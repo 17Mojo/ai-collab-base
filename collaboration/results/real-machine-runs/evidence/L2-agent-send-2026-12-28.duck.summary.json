@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-27T23:46:25.133Z",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "prompt": "请用一句话回答：1+1 等于几？",
+  "sentBy": "agent-proxy-in-browser",
+  "jobs": [
+    {
+      "platform": "duck",
+      "locale": "en-US",
+      "outcome": "sent-and-answered",
+      "stopReason": null,
+      "error": null,
+      "sendAction": {
+        "ok": true,
+        "path": "button",
+        "reason": "button-clicked",
+        "clicked": true,
+        "enterDispatched": false
+      },
+      "samples": 245,
+      "lastContentLength": 34,
+      "lastContentPreview": "Duck.ai said\nGPT-6 Luna\n\n1+1 等于 2。",
+      "sampleErrors": [],
+      "productionWaitSettled": true,
+      "productionWaitError": null,
+      "productionContentLength": 9,
+      "productionMessageCount": 1,
+      "looksLoggedIn": true,
+      "blockerBeforeSend": null,
+      "blockerDuringWait": null,
+      "blockersSeenCount": 0,
+      "blockersSeen": []
+    }
+  ]
+}
