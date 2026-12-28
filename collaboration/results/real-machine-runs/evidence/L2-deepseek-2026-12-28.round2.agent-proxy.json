@@ -1,0 +1,249 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-28T08:07:13.144Z",
+  "platform": "deepseek",
+  "platformName": "DeepSeek",
+  "url": "https://chat.deepseek.com/",
+  "locale": "zh-CN",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-28T08:07:13.143Z",
+  "finishedAt": "2026-12-28T08:07:13.144Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 18,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "zh-CN",
+    "sendButtonAria": null,
+    "sendButtonText": null
+  },
+  "samples": [
+    {
+      "t": 108,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 611,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 1114,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 1618,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 2128,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 2631,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 3134,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 3637,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 4146,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 4650,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 5152,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 5655,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 6166,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 6668,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 7170,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 7674,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 8184,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 8688,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    }
+  ],
+  "verdict": {
+    "initialMessageCount": 0,
+    "baselineFromProduction": true,
+    "countGrew": true,
+    "typingCleared": true,
+    "contentNonEmpty": true,
+    "productionContentNonEmpty": true,
+    "wouldResolve": true,
+    "resolveAtSampleIndex": 17,
+    "productionWaitSettled": true,
+    "productionWaitError": null,
+    "productionWaitMessageCount": 1,
+    "productionWaitDurationMs": 8502,
+    "consistent": true,
+    "observedLanguage": "zh",
+    "localeMismatch": false
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [],
+    "loginModals": [],
+    "loginPrompts": [],
+    "accountAreaTexts": [],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": true
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "productionWait": {
+    "startedAt": 1798445000097,
+    "baselineCount": 0,
+    "settled": true,
+    "result": {
+      "messageCount": 1,
+      "content": "1+1 等于 2。",
+      "duration": 8502
+    },
+    "error": null
+  },
+  "productionReplyContent": "1+1 等于 2。",
+  "productionReplyContentLength": 9,
+  "screenshots": {
+    "pre": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-deepseek-2026-12-28.round2.agent-proxy.pre.png",
+    "post": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-deepseek-2026-12-28.round2.agent-proxy.post.png",
+    "blocker": null
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": null,
+    "seenDuringWait": []
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://chat.deepseek.com/",
+  "outcome": "sent-and-answered"
+}

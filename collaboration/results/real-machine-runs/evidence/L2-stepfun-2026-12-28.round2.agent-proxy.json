@@ -1,0 +1,102 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-28T08:07:13.146Z",
+  "platform": "stepfun",
+  "platformName": "StepFun (阶跃星辰 AI Studio)",
+  "url": "https://studio.stepfun.com/",
+  "locale": "zh-CN",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-28T08:07:13.146Z",
+  "finishedAt": "2026-12-28T08:07:13.146Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 0,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "zh",
+    "sendButtonAria": "发送",
+    "sendButtonText": null
+  },
+  "samples": [],
+  "verdict": {
+    "initialMessageCount": null,
+    "baselineFromProduction": false,
+    "countGrew": false,
+    "typingCleared": false,
+    "contentNonEmpty": false,
+    "productionContentNonEmpty": false,
+    "wouldResolve": false,
+    "resolveAtSampleIndex": null,
+    "productionWaitSettled": false,
+    "productionWaitError": null,
+    "productionWaitMessageCount": null,
+    "productionWaitDurationMs": null,
+    "consistent": true,
+    "observedLanguage": "zh",
+    "localeMismatch": false
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "profile 内没有已登录态（页面仍呈现登录入口）⇒ 本轮是**游客态**发送，不满足 L2-b 原定义里的「已登录 profile」",
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [
+      {
+        "text": "登录",
+        "tag": "button",
+        "cls": "peer/menu-button flex w-full items-center gap-2 overflow-hid"
+      }
+    ],
+    "loginModals": [],
+    "loginPrompts": [],
+    "accountAreaTexts": [],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": false
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "productionWait": null,
+  "productionReplyContent": null,
+  "productionReplyContentLength": null,
+  "screenshots": {
+    "pre": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-stepfun-2026-12-28.round2.agent-proxy.pre.png",
+    "post": null,
+    "blocker": null
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": null,
+    "seenDuringWait": []
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": false,
+    "unfrozenBy": "ALLOW_FROZEN=1",
+    "reason": "frozen-but-explicitly-unfrozen"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://studio.stepfun.com/",
+  "outcome": "error",
+  "error": "page.evaluate: Execution context was destroyed, most likely because of a navigation"
+}

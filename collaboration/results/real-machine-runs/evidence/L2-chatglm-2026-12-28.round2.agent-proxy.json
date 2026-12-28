@@ -1,0 +1,368 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-28T08:07:13.146Z",
+  "platform": "chatglm",
+  "platformName": "ChatGLM (智谱清言)",
+  "url": "https://chatglm.cn/",
+  "locale": "zh-CN",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-28T08:07:13.146Z",
+  "finishedAt": "2026-12-28T08:07:13.146Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 32,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "en",
+    "sendButtonAria": "发送",
+    "sendButtonText": null
+  },
+  "samples": [
+    {
+      "t": 126,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 658,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 1161,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 1665,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 2178,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 2681,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 3185,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 3688,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 4200,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 4702,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 5205,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 5709,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 6222,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 6725,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 4,
+      "lastContent": "正在思考",
+      "error": null
+    },
+    {
+      "t": 7228,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 24,
+      "lastContent": "正在思考 正在思考 Simple math qu",
+      "error": null
+    },
+    {
+      "t": 7732,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 8244,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 8748,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 9251,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 9755,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 10269,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 10773,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 11275,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 11778,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 12291,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 12794,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 13297,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 13800,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 14309,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 14812,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 15316,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 15819,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 20,
+      "lastContent": "思考结束 思考结束 1+1 等于 2。",
+      "error": null
+    }
+  ],
+  "verdict": {
+    "initialMessageCount": 0,
+    "baselineFromProduction": true,
+    "countGrew": true,
+    "typingCleared": true,
+    "contentNonEmpty": true,
+    "productionContentNonEmpty": true,
+    "wouldResolve": true,
+    "resolveAtSampleIndex": 31,
+    "productionWaitSettled": true,
+    "productionWaitError": null,
+    "productionWaitMessageCount": 1,
+    "productionWaitDurationMs": 15501,
+    "consistent": true,
+    "observedLanguage": "zh",
+    "localeMismatch": false
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "profile 内没有已登录态（页面仍呈现登录入口）⇒ 本轮是**游客态**发送，不满足 L2-b 原定义里的「已登录 profile」",
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [
+      {
+        "text": "登录",
+        "tag": "button",
+        "cls": "general-home__login-button"
+      }
+    ],
+    "loginModals": [],
+    "loginPrompts": [],
+    "accountAreaTexts": [],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": false
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "productionWait": {
+    "startedAt": 1798445210757,
+    "baselineCount": 0,
+    "settled": true,
+    "result": {
+      "messageCount": 1,
+      "content": "思考结束思考结束1+1 等于 2。",
+      "duration": 15501
+    },
+    "error": null
+  },
+  "productionReplyContent": "思考结束思考结束1+1 等于 2。",
+  "productionReplyContentLength": 17,
+  "screenshots": {
+    "pre": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-chatglm-2026-12-28.round2.agent-proxy.pre.png",
+    "post": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-chatglm-2026-12-28.round2.agent-proxy.post.png",
+    "blocker": null
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": null,
+    "seenDuringWait": []
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": true,
+    "unfrozenBy": null,
+    "reason": "active"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://chatglm.cn/",
+  "outcome": "sent-and-answered"
+}

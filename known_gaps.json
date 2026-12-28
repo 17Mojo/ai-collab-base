@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T07:45:00+08:00",
+  "updated_at": "2026-12-28T16:14:13+08:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5561,6 +5561,82 @@
       "fix": "① 正文抽取在「计数增长了但 extractContent 为空」时兜底取消息元素的可见文本（同时别让 <50 字的碎片蒙混过关）；② 把「站点错误卡」纳入拒答识别（按错误容器 + 短文本判，不必逐句硬编码文案）；③ 观测器与生产等待的正文口径必须同源，否则同一次真机会给出两个相反结论。",
       "found_at": "2026-12-28",
       "evidence": "collaboration/results/real-machine-runs/evidence/L2-gemini-2026-12-28.r2.agent-proxy.json —— 末帧 lastContent=\"Gemini said Gemini isn't available in your region yet. (1060) Retry\"（67 字）、messageCount=1；同文件 verdict.consistent=false、productionContentNonEmpty=false、productionWaitSettled=false。"
+    },
+    {
+      "id": "N282",
+      "priority": "P0",
+      "status": "open",
+      "created_at": "2026-12-28",
+      "title": "文心一言站点已迁到 chat.baidu.com，扩展的 5 处平台识别清单**全部**只有旧域名（yiyan.baidu.com / wenxin.baidu.com）⇒ 扩展在站点现役域名上内容脚本不注入、后台也认不出平台，整条链路不工作",
+      "reader": "在文心一言站上用扩展的人（会看到「扩展完全没反应」却不知道为什么）；以及按 adapter 层测试结论判断「文心一言已支持」的人（本轮 L2 就是 adapter 层跑通、扩展层其实跑不通）。",
+      "where": [
+        "chrome-extension/manifest.json:43-44 —— host_permissions 只有 https://yiyan.baidu.com/* 与 https://wenxin.baidu.com/*（无 chat.baidu.com）",
+        "chrome-extension/manifest.json:69-70 —— content_scripts.matches 同样只有两个旧域名",
+        "chrome-extension/manifest.json:94-95 —— 扩展页/其它 host 相关段落里的同一份旧域名清单",
+        "chrome-extension/src/content/content-script.js:132-133 —— PLATFORM_CONFIGS 的 key 是 hostname，只有 \"yiyan.baidu.com\" 与 \"wenxin.baidu.com\"",
+        "chrome-extension/src/content/content-script.js:215-216 —— 等待上限表同样只认这两个 hostname",
+        "chrome-extension/src/background/service-worker.js:73 —— adapters 注册表的 key 是 \"yiyan.baidu.com\"",
+        "chrome-extension/src/background/service-worker.js:352-361 —— getAdapter() 用 host.includes(platform) 做**子串**匹配：chat.baidu.com 不含 \"yiyan.baidu.com\" ⇒ 认不出平台",
+        "chrome-extension/src/background/multi-platform-targets.js:31-32 —— yiyan 目标的 hostnames 只有 [\"yiyan.baidu.com\", \"wenxin.baidu.com\"]、url 仍指向 https://yiyan.baidu.com/",
+        "chrome-extension/src/platforms/yiyan-adapter.js:104-107 —— adapter.detect() 也只认这两个域名（页面侧口径）"
+      ],
+      "detail": "2026-12-28 L2-b 第 2 轮 zh-CN 真机（Agent 代点发送）：走 yiyan.baidu.com 时页面**自动跳到** https://chat.baidu.com/?enter_type=yiyan_site（站点已迁域名），证据 finalUrl 记录了这一跳变。在 chat.baidu.com 上：① manifest 的 host_permissions / content_scripts.matches 都没有该域名 ⇒ 内容脚本**根本不注入**；② 即便注入，PLATFORM_CONFIGS、service-worker 的 adapters、multi-platform-targets 的 hostnames 也都只有旧域名 ⇒ 后台 getAdapter()（host.includes 子串匹配）认不出平台；③ yiyan-adapter.js 的 detect() 同样只认旧域名。\n⚠️ **口径必须分清**：本轮 L2 的「闭环」（生产 adapter.waitForResponse settled=true / 12002ms / 取回正文 19 字「在常规十进制算术运算中，1+1等于2。」）证明的是**adapter 层**在新域名上依然能工作（选择器+发送+等待都通），**不等于扩展可用** —— 扩展在新域名上整条链路不工作。这是本轮把 yiyan 记为 unverified 而非 pass 的直接原因。\n⚠️ 这是**站点改域名**导致的产品级失效，不是选择器漂移：选择器在新域名上命中良好（正文 19 字准确取回）。",
+      "impact": "文心一言在扩展上**完全不可用**，且失败方式是「静默」：内容脚本不注入、页面无任何扩展痕迹，用户只会以为扩展没装或坏了。在 §3「支持新建会话」的 8 站矩阵里 yiyan 仍在列 ⇒ 矩阵与现役域名不一致。本轮 L2 若按 adapter 层结论记 pass，会把「站点能用」写成假账。",
+      "fix": "① 把 chat.baidu.com 补进 5 处清单（manifest host_permissions + content_scripts.matches + content-script PLATFORM_CONFIGS/等待上限 + service-worker adapters + multi-platform-targets hostnames/url），并让这几处**共用同一份域名清单**（manifest 注释里已写「host_permissions 与 content_scripts.matches 必须保持一致」，但没人保证第 3～5 处跟它一致）；② adapter.detect() 与 getAdapter() 的域名判定要能识别 chat.baidu.com（getAdapter 是子串匹配，注意 yiyan.baidu.com 是 chat.baidu.com 的子串，顺序错了会误配）；③ 加一条**清单一致性测试**：所有出现在 adapters / PLATFORM_CONFIGS / multi-platform-targets 的域名，必须同时出现在 manifest host_permissions 与 content_scripts.matches（按 platforms.mjs 单一事实源双向对账）；④ 文心一言迁移到 chat.baidu.com 后要复核「新对话」「新建会话」等选择器在 chat.baidu.com 上的类名是否仍一致。",
+      "found_at": "2026-12-28",
+      "evidence": "collaboration/results/real-machine-runs/evidence/L2-yiyan-2026-12-28.round2.agent-proxy.json —— finalUrl=\"https://chat.baidu.com/?enter_type=yiyan_site\"、productionWait settled=true、productionReplyContent=\"在常规十进制算术运算中，1+1等于2。\"（19 字）；L1 同源证据 collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json —— yiyan outcome=detect_failed。"
+    },
+    {
+      "id": "N283",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-12-28",
+      "title": "ChatGLM 的生产正文抽取把站点状态行「思考结束」混进回复正文 ⇒ 取回 17 字里 8 字是状态行",
+      "reader": "把 L2 证据里的正文当 AI 回复直接落库或展示的人（会看到「思考结束思考结束1+1 等于 2。」）；以及按正文做长度/质量判据的下游逻辑。",
+      "where": [
+        "chrome-extension/src/platforms/chatglm-adapter.js:82-87 —— messageContent 选择器 ['.assistant-message-item__content-box', '.chat-content', '.message-text', '[class*=\"content\"]']",
+        "chrome-extension/src/platforms/chatglm-adapter.js:200-204 —— _extractContent() 取命中元素的 textContent 整段，不区分「状态行」与「答案正文」"
+      ],
+      "detail": "2026-12-28 L2-b 第 2 轮 zh-CN 真机（Agent 代点发送）：生产 adapter.waitForResponse settled=true（15501ms、messageCount=1），生产抽取正文 **17 字** = 「**思考结束思考结束**1+1 等于 2。」—— 站点把「思考结束」这条状态提示渲染在与答案同一个被 [class*=\"content\"] 命中的容器里，_extractContent 取整段 textContent，于是状态行被当成答案正文的一部分。\n⚠️ **口径**：答案本身（1+1 等于 2。）是完整取回的，故本轮仍按「生产等待 settled + 取回正文 + 截图」三件事成立记 pass；但**产物带污染**，下游若直接展示这段正文，用户会看到重复的状态行。\n这与 N14（状态行混进正文）同型：不是新问题的新根因，是老问题在 ChatGLM 上的又一站复现。",
+      "impact": "单站内容正确性受损（正文多出 8 字噪声），不影响是否取到回复的判定（答案完整在尾部）。同一类污染此前已在别的站出现（见 N14），说明这是**抽取层的共性缺口**而不是单站点选择器写错。",
+      "fix": "① 抽取时把「状态行」与「答案正文」分开：优先取答案容器（若站点有独立的答案节点），或对 textContent 做状态行剔除（已知状态行文案集合：思考结束 / 生成中 / 停止生成 等，与 page-reject-detector 的拒答白名单同一个思路——但**必须按容器而非按文案**剔除，否则会误删用户恰好写了同样词的回答）；② 与 N281 同批处理：正文抽取的口径应与拒答识别共用一份「状态/系统文案」清单；③ 加回归测试：给定含「思考结束」节点的 fixture，抽取结果必须只剩答案正文。",
+      "found_at": "2026-12-28",
+      "evidence": "collaboration/results/real-machine-runs/evidence/L2-chatglm-2026-12-28.round2.agent-proxy.json —— productionReplyContent=\"思考结束思考结束1+1 等于 2。\"（productionReplyContentLength=17）、productionWait settled=true / 15501ms / messageCount=1。"
+    },
+    {
+      "id": "N284",
+      "priority": "P1",
+      "status": "open",
+      "created_at": "2026-12-28",
+      "title": "L1 探针用 adapter.detect() 判「主机名漂移」，而生产后台根本不调 detect()（它从标签页 URL 用 host.includes 认平台）⇒ 探针口径与生产口径不一致，会对生产可用的站报 detect_failed",
+      "reader": "看 L1 探针结论的人（会把 detect_failed 当成「这个站不可用」）；以及据 L1 结论决定要不要继续测 L2 的人（可能因此漏测一个其实能用的站）。",
+      "where": [
+        "chrome-extension/tests/real-machine/dom-contract-probe.mjs:326 —— detected 取 !!adapter.detect()",
+        "chrome-extension/tests/real-machine/dom-contract-probe.mjs:604-606 —— !probe.detected ⇒ outcome=detect_failed、detail=\"adapter.detect() 在真机页面上返回 false——主机名判定已漂移\"",
+        "chrome-extension/src/background/service-worker.js:352-361 —— 生产 getAdapter() 从发消息的标签页 URL 用 host.includes(platform) 认平台，**不调用** detect()"
+      ],
+      "detail": "2026-12-28 L2-b 第 2 轮同日 L1 只读探针（同一 profile）：yiyan outcome=detect_failed，理由是 adapter.detect() 在 chat.baidu.com 上返回 false（该 adapter 的 detect() 只认 yiyan.baidu.com / wenxin.baidu.com）。\n但生产链路（service-worker getAdapter）**从标签页 URL 用子串匹配认平台**，压根不调用 detect() ⇒ 「detect_failed」这个结论**只描述了探针自己用的那条判定路径**，不等于生产不可用。本站真正的阻断是 N282（manifest 权限与各清单缺 chat.baidu.com），与 detect() 无关。\n⇒ 同一份证据里，yiyan 的 L1 结论（detect_failed）与 L2 结论（adapter 层闭环）指向两个不同的根因，**容易被读成互相矛盾**。",
+      "impact": "探针结论与生产口径不一致 ⇒ ① 对账时把「探针的判定路径失败」误读成「生产不可用」；② 台账里可能出现同一平台 L1 unverified / L2 pass（或反之）而看不出真实原因，掩盖真正该修的东西（这里是 N282 的域名清单缺失）。",
+      "fix": "① 探针的 detect 判定要与生产口径对齐：改用**生产同一套判定**（后台 getAdapter 的 host.includes 口径，或直接复用平台识别单一事实源）来判「平台是否被识别」；② 若仍保留 detect() 作为附加信号，结论文案要写明它**只是页面侧辅助判定**，不等于生产判定，且必须把真实的生产判定结果单列一栏；③ 探针输出里区分 detect_failed（探针自己的判定路径失败）与 platform_unrecognized（生产也认不出）两种 outcome——后者才是真阻断。",
+      "found_at": "2026-12-28",
+      "evidence": "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json —— yiyan outcome=detect_failed、detail=\"adapter.detect() 在真机页面上返回 false——主机名判定已漂移\"，同批其余 6 站 pass。"
+    },
+    {
+      "id": "N285",
+      "priority": "P2",
+      "status": "open",
+      "created_at": "2026-12-28",
+      "title": "既有观测器 l2-send-observer.mjs 的采样循环没有导航容错 ⇒ 站点在发送后跳转页面时整站观测中断，证据只剩半截",
+      "reader": "跑真机取证的人（站点发送后跳页就会中断，之前会以为是自己写错了驱动）；以及拿半截证据下结论的人。",
+      "where": [
+        "chrome-extension/tests/real-machine/l2-send-observer.mjs:503-514 —— 采样主循环直接 await sampleOnce(page, p.id)，无 try/catch",
+        "chrome-extension/tests/real-machine/l2-send-observer.mjs:554-558 —— 外层 catch 只保证「已采到的证据照样落盘」，但采样已在第一处异常时终止"
+      ],
+      "detail": "2026-12-28 L2-b 第 2 轮实测：stepfun 站（studio.stepfun.com）点完发送后**页面导航**到 account.stepfun.com/login ⇒ page.evaluate 抛 \"Execution context was destroyed\"。本轮的一次性驱动最初没有容错，整站采样在第 1 帧就中断（evidence outcome=error、samples=0、无 post 截图），必须补跑一轮才拿到 298 帧连续采样 + 明确的 login 拦截结论。\n仓库自带的观测器 l2-send-observer.mjs 有**同型问题**：采样主循环（第 503-514 行）没有 try/catch，导航一发生就跳出循环（外层 catch 只把半截证据落盘）。\n⚠️ 本轮的容错版驱动是**一次性脚本**（落 chrome-extension/.runtime/，已 gitignore、不入库），所以仓库里的观测器**至今未修**。",
+      "impact": "凡「发送后跳页」的站点（登录跳转、会话页跳转、OAuth 回跳）都会让观测中断 ⇒ 证据半截（0 帧或几帧）、判定必然是错的（既不是成功也不是失败），还容易让人怀疑是自己驱动写错——2026-12-28 本轮就实打实多花了一轮补跑。",
+      "fix": "① 采样循环里把 sampleOnce / readProductionWait 各自 try/catch：导航窗口内读不到就记一帧错误并继续等（不要中断整站）；② 导航后 adapter bundle 是 init script 会自动重新注入 ⇒ 重新注入后应能继续采样，但要能识别「等待上下文已重置」（等待对象丢失 ⇒ 记为「等待未启动/已丢失」，不能当成超时）；③ 证据里记录导航事件（page.on('framenavigated') 的时刻与目标 URL），便于事后区分「站点跳走了」与「站点不回复」；④ 加一条最小回归：模拟一次导航，断言采样循环不退出、证据仍有 N 帧。",
+      "found_at": "2026-12-28",
+      "evidence": "collaboration/results/real-machine-runs/evidence/L2-stepfun-2026-12-28.round2.agent-proxy.json —— 第 1 轮 outcome=error、samples=0（导航打断）；补跑 collaboration/results/real-machine-runs/evidence/L2-stepfun-2026-12-28.round2b.agent-proxy.json —— outcome=sent-blocked-by-login、samples=298（容错版，未中断）。"
     }
   ]
 }

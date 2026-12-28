@@ -1,0 +1,641 @@
+{
+  "generatedAt": "2026-12-28T08:11:39.753Z",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "prompt": "请用一句话回答：1+1 等于几？",
+  "sentBy": "agent-proxy-in-browser",
+  "jobs": [
+    {
+      "platform": "stepfun",
+      "locale": "zh-CN",
+      "outcome": "sent-blocked-by-login",
+      "stopReason": null,
+      "error": null,
+      "sendAction": {
+        "ok": true,
+        "path": "button",
+        "reason": "button-clicked",
+        "clicked": true,
+        "enterDispatched": false
+      },
+      "samples": 298,
+      "lastContentLength": 0,
+      "lastContentPreview": null,
+      "sampleErrors": [
+        "采样失败：page.evaluate: Execution context was destroyed, most likely because of a navigation"
+      ],
+      "productionWaitSettled": false,
+      "productionWaitError": "等待尚未启动",
+      "productionContentLength": null,
+      "productionReplyContent": null,
+      "productionMessageCount": null,
+      "productionDurationMs": null,
+      "looksLoggedIn": false,
+      "blockerBeforeSend": null,
+      "blockerDuringWait": {
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "message": "页面要求登录，已停止本次执行",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "pathname": "/login",
+        "search": "?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      "blockersSeenCount": 74,
+      "blockersSeen": [
+        {
+          "t": 1762,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 3776,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 5788,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 7800,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 9816,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 11833,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 13848,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 15867,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 17886,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 19902,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 21920,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 23939,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 25957,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 27974,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 29992,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 32010,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 34030,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 36048,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 38064,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 40080,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 42097,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 44115,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 46131,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 48150,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 50167,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 52183,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 54199,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 56217,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 58232,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 60248,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 62264,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 64280,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 66298,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 68315,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 70329,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 72347,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 74365,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 76381,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 78398,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 80414,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 82430,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 84448,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 86467,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 88482,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 90498,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 92516,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 94531,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 96549,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 98565,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 100580,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 102598,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 104614,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 106629,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 108647,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 110663,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 112680,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 114697,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 116713,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 118729,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 120747,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 122764,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 124777,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 126793,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 128808,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 130824,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 132839,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 134854,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 136870,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 138887,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 140907,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 142922,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 144939,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 146956,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        },
+        {
+          "t": 148971,
+          "kind": "login",
+          "code": "LOGIN_REQUIRED",
+          "evidence": "URL 仍在认证路径：/login",
+          "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+          "authPathMatch": "login"
+        }
+      ]
+    }
+  ]
+}

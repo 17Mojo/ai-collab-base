@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "run_id": "RMR-2026-12-28-03",
+  "created_at": "2026-12-28T16:13:05+08:00",
+  "updated_at": "2026-12-28T16:13:17+08:00",
+  "operator": "MCode(AGENT_EXEC)",
+  "purpose": "L2-b 第 2 轮真机发送取证：第 1 轮记为 not-run 的 7 站各跑一次（Agent 代点发送，游客/匿名态）；L1 采用与 L2 同一 profile（rm-qianwen-l2-profile）的同源只读证据",
+  "platforms": [
+    "deepseek",
+    "kimi",
+    "longcat",
+    "yiyan",
+    "yuanbao",
+    "chatglm",
+    "stepfun"
+  ],
+  "locales": [
+    "zh-CN"
+  ],
+  "driver": "browser-extension",
+  "records": [
+    {
+      "layer": "L1",
+      "platform": "deepseek",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:08+08:00",
+      "evidence": [
+        "L1 只读 DOM 契约探针（与本 run 的 L2 同一 profile rm-qianwen-l2-profile）：生产 adapter 在真机 DOM 上找到输入框，outcome=pass"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "kimi",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:08+08:00",
+      "evidence": [
+        "L1 只读 DOM 契约探针（与本 run 的 L2 同一 profile rm-qianwen-l2-profile）：生产 adapter 在真机 DOM 上找到输入框，outcome=pass"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "longcat",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:08+08:00",
+      "evidence": [
+        "L1 只读 DOM 契约探针（与本 run 的 L2 同一 profile rm-qianwen-l2-profile）：生产 adapter 在真机 DOM 上找到输入框，outcome=pass"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "yuanbao",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:08+08:00",
+      "evidence": [
+        "L1 只读 DOM 契约探针（与本 run 的 L2 同一 profile rm-qianwen-l2-profile）：生产 adapter 在真机 DOM 上找到输入框，outcome=pass"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "chatglm",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:08+08:00",
+      "evidence": [
+        "L1 只读 DOM 契约探针（与本 run 的 L2 同一 profile rm-qianwen-l2-profile）：生产 adapter 在真机 DOM 上找到输入框，outcome=pass"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "stepfun",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:08+08:00",
+      "evidence": [
+        "L1 只读 DOM 契约探针（与本 run 的 L2 同一 profile rm-qianwen-l2-profile）：生产 adapter 在真机 DOM 上找到输入框，outcome=pass"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "yiyan",
+      "status": "unverified",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:08+08:00",
+      "evidence": [
+        "L1 只读探针 outcome=detect_failed（其余 6 站 pass）；主机名漂移事实见 N282"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json"
+      ],
+      "reason": "探针报 detect_failed：生产 adapter 的 detect() 只认 yiyan.baidu.com / wenxin.baidu.com，站点已迁到 chat.baidu.com ⇒ 主机名判定漂移。⚠️ 生产后台并不调用 detect()（它从发消息的标签页 URL 用 host.includes(platform) 认平台），故这是**探针口径与生产口径不一致**，不等于生产不可用；且本平台无同源 L1 pass ⇒ 其 L2 不能记 pass",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "deepseek",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:17+08:00",
+      "evidence": [
+        "Agent 代点发送（生产 send-control.js#clickSendCore，path=button/clicked=true，sentBy=agent-proxy-in-browser）→ 生产 adapter.waitForResponse settled=true（8502ms、messageCount=1）→ 取回正文 9 字「1+1 等于 2。」；截图 pre/post 同页可见同一回复"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-deepseek-2026-12-28.round2.agent-proxy.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "longcat",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:17+08:00",
+      "evidence": [
+        "Agent 代点发送（path=button/clicked=true）→ 生产 adapter.waitForResponse settled=true（10001ms、messageCount=1）→ 取回正文 9 字「1+1 等于 2。」；正文第 5 帧即非空，截图 pre/post 可见"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-longcat-2026-12-28.round2.agent-proxy.json"
+      ],
+      "reason": "",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "chatglm",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:17+08:00",
+      "evidence": [
+        "Agent 代点发送（path=button/clicked=true）→ 生产 adapter.waitForResponse settled=true（15501ms、messageCount=1）→ 取回正文 17 字「思考结束思考结束1+1 等于 2。」；⚠️ 正文含两处站点状态行「思考结束」污染（答案本身在末尾），已登记 N283"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-chatglm-2026-12-28.round2.agent-proxy.json"
+      ],
+      "reason": "",
+      "notes": "判定按第 1 轮口径：生产等待 settled + 取回回复正文 + 截图三者成立即 pass；正文污染不改变 pass，但产物带污染，另记 backlog"
+    },
+    {
+      "layer": "L2",
+      "platform": "kimi",
+      "status": "unverified",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:17+08:00",
+      "evidence": [
+        "L2 证据：productionWait.error=kimi.com: Response timeout、productionMessageCount=null、samples=297 帧计数全程 0；post 截图可见额度浮层"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-kimi-2026-12-28.round2.agent-proxy.json"
+      ],
+      "reason": "站点侧环境不满足：发送做成（path=button/clicked=true），但生产等待 settled=true 后回 error=kimi.com: Response timeout，生产消息列表计数全程恒 0（不是选择器漏命中）；截图显示站点顶部浮层「免费额度已用完，将于 2027-01-04 重置」⇒ 站点未受理本次请求",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "yuanbao",
+      "status": "unverified",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:17+08:00",
+      "evidence": [
+        "L2 证据 outcome=blocked-before-send、blockerBeforeSend.kind=login（LOGIN_REQUIRED）、samples=0；blocked 截图在证据同目录"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-yuanbao-2026-12-28.round2.agent-proxy.json"
+      ],
+      "reason": "发送前即被生产拦截检测拦下（生产 challenge-detect.js#detectInteractionBlocker 命中登录容器 div.hyc-login__dialog.hyc-login__dialog--V2，1440×900）⇒ 本次未发送，无回复可等",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "stepfun",
+      "status": "unverified",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:17+08:00",
+      "evidence": [
+        "L2 证据（round2b，采样器容错版）：outcome=sent-blocked-by-login、samples=298 帧未中断、blockerDuringWait.kind=login"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-stepfun-2026-12-28.round2b.agent-proxy.json"
+      ],
+      "reason": "站点要求登录：发送做成（path=button/clicked=true）后页面导航到 account.stepfun.com/login（redirect 回 studio.stepfun.com）⇒ 站点未受理对话；等待期拦截检测命中 login，生产等待 settled=false（error=等待尚未启动，导航后等待上下文丢失）",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "yiyan",
+      "status": "unverified",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-28T16:13:17+08:00",
+      "evidence": [
+        "L2 证据：finalUrl 已变为 chat.baidu.com、productionWait settled=true、productionReplyContent 19 字；域名漂移登记 N282"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-yiyan-2026-12-28.round2.agent-proxy.json"
+      ],
+      "reason": "仅 adapter 层闭环，不等于扩展可用：生产 adapter.waitForResponse settled=true（12002ms、messageCount=1）、取回正文 19 字「在常规十进制算术运算中，1+1等于2。」；但站点已迁到 chat.baidu.com（finalUrl=https://chat.baidu.com/?enter_type=yiyan_site），扩展的 manifest host_permissions / content_scripts.matches / content-script 的 PLATFORM_CONFIGS / service-worker 的 adapters（host.includes 子串匹配）/ multi-platform-targets 的 hostnames **全部只有 yiyan.baidu.com 与 wenxin.baidu.com** ⇒ 扩展在现役域名上内容脚本不注入、后台也认不出平台。且本平台无同源 L1 pass（探针 detect_failed），按台账口径不能记 pass",
+      "notes": ""
+    }
+  ]
+}

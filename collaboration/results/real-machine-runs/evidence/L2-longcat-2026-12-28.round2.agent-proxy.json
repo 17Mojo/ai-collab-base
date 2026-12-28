@@ -1,0 +1,276 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-28T08:07:13.145Z",
+  "platform": "longcat",
+  "platformName": "LongCat AI",
+  "url": "https://longcat.chat/",
+  "locale": "zh-CN",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-28T08:07:13.145Z",
+  "finishedAt": "2026-12-28T08:07:13.145Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 21,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "en",
+    "sendButtonAria": null,
+    "sendButtonText": null
+  },
+  "samples": [
+    {
+      "t": 105,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 615,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1121,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1624,
+      "messageCount": 1,
+      "isTyping": true,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 2128,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 2631,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 3134,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 3637,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 4141,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 4644,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 5147,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 5649,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 6153,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 6656,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 7158,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 7661,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 8166,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 8670,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 9173,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 9677,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    },
+    {
+      "t": 10182,
+      "messageCount": 1,
+      "isTyping": false,
+      "lastContentLength": 9,
+      "lastContent": "1+1 等于 2。",
+      "error": null
+    }
+  ],
+  "verdict": {
+    "initialMessageCount": 0,
+    "baselineFromProduction": true,
+    "countGrew": true,
+    "typingCleared": true,
+    "contentNonEmpty": true,
+    "productionContentNonEmpty": true,
+    "wouldResolve": true,
+    "resolveAtSampleIndex": 20,
+    "productionWaitSettled": true,
+    "productionWaitError": null,
+    "productionWaitMessageCount": 1,
+    "productionWaitDurationMs": 10001,
+    "consistent": true,
+    "observedLanguage": "en",
+    "localeMismatch": true
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "profile 内没有已登录态（页面仍呈现登录入口）⇒ 本轮是**游客态**发送，不满足 L2-b 原定义里的「已登录 profile」",
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [],
+    "loginModals": [],
+    "loginPrompts": [
+      "请先登录"
+    ],
+    "accountAreaTexts": [],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": false
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "productionWait": {
+    "startedAt": 1798445170904,
+    "baselineCount": 0,
+    "settled": true,
+    "result": {
+      "messageCount": 1,
+      "content": "1+1 等于 2。",
+      "duration": 10001
+    },
+    "error": null
+  },
+  "productionReplyContent": "1+1 等于 2。",
+  "productionReplyContentLength": 9,
+  "screenshots": {
+    "pre": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-longcat-2026-12-28.round2.agent-proxy.pre.png",
+    "post": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-longcat-2026-12-28.round2.agent-proxy.post.png",
+    "blocker": null
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": null,
+    "seenDuringWait": []
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": false,
+    "unfrozenBy": "ALLOW_FROZEN=1",
+    "reason": "frozen-but-explicitly-unfrozen"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://longcat.chat/",
+  "outcome": "sent-and-answered"
+}

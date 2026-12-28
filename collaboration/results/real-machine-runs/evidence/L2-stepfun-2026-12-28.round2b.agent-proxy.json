@@ -1,0 +1,3092 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-28T08:11:39.752Z",
+  "platform": "stepfun",
+  "platformName": "StepFun (阶跃星辰 AI Studio)",
+  "url": "https://studio.stepfun.com/",
+  "locale": "zh-CN",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-28T08:11:39.751Z",
+  "finishedAt": "2026-12-28T08:11:39.752Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 298,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "zh",
+    "sendButtonAria": "发送",
+    "sendButtonText": null
+  },
+  "samples": [
+    {
+      "t": 149,
+      "messageCount": null,
+      "isTyping": null,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": "采样失败：page.evaluate: Execution context was destroyed, most likely because of a navigation"
+    },
+    {
+      "t": 700,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1204,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1708,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 2264,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 2768,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 3271,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 3774,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 4278,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 4781,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 5284,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 5787,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 6290,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 6793,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 7296,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 7799,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 8303,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 8807,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 9311,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 9815,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 10319,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 10823,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 11328,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 11832,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 12336,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 12840,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 13342,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 13846,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 14352,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 14857,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 15362,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 15866,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 16372,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 16876,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 17381,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 17884,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 18389,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 18893,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 19396,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 19900,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 20406,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 20910,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 21415,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 21919,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 22425,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 22929,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 23432,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 23937,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 24443,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 24947,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 25451,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 25956,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 26460,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 26963,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 27468,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 27973,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 28477,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 28981,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 29485,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 29991,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 30496,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 31000,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 31504,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 32009,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 32514,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 33019,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 33524,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 34028,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 34535,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 35039,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 35544,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 36047,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 36550,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 37055,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 37558,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 38062,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 38567,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 39071,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 39575,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 40079,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 40583,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 41086,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 41591,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 42095,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 42601,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 43106,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 43609,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 44113,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 44618,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 45122,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 45626,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 46130,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 46635,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 47139,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 47644,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 48148,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 48653,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 49158,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 49663,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 50166,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 50670,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 51172,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 51676,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 52181,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 52687,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 53191,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 53694,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 54198,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 54703,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 55207,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 55712,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 56216,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 56720,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 57223,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 57726,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 58230,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 58735,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 59239,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 59743,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 60247,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 60751,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 61256,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 61759,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 62262,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 62766,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 63271,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 63776,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 64279,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 64785,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 65289,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 65793,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 66297,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 66801,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 67305,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 67809,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 68314,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 68817,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 69321,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 69825,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 70328,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 70832,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 71337,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 71841,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 72345,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 72851,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 73355,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 73859,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 74363,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 74867,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 75371,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 75875,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 76379,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 76883,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 77386,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 77891,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 78396,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 78901,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 79404,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 79908,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 80413,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 80917,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 81422,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 81926,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 82428,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 82934,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 83439,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 83943,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 84446,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 84952,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 85456,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 85960,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 86465,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 86971,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 87476,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 87978,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 88481,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 88986,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 89488,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 89993,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 90498,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 91001,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 91505,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 92010,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 92514,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 93019,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 93523,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 94026,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 94530,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 95035,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 95539,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 96044,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 96548,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 97051,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 97555,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 98059,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 98564,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 99068,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 99571,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 100076,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 100578,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 101082,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 101587,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 102092,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 102596,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 103101,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 103605,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 104109,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 104613,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 105119,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 105621,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 106125,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 106628,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 107133,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 107637,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 108141,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 108645,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 109150,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 109653,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 110157,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 110662,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 111167,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 111671,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 112175,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 112679,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 113184,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 113689,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 114193,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 114696,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 115200,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 115704,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 116208,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 116712,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 117216,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 117718,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 118222,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 118727,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 119232,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 119737,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 120241,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 120745,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 121250,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 121754,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 122259,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 122763,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 123267,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 123768,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 124272,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 124776,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 125280,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 125785,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 126287,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 126792,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 127296,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 127800,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 128304,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 128807,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 129312,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 129815,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 130319,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 130822,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 131328,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 131832,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 132334,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 132838,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 133343,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 133846,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 134349,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 134853,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 135358,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 135861,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 136365,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 136869,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 137374,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 137877,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 138381,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 138885,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 139391,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 139896,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 140401,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 140905,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 141410,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 141913,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 142417,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 142921,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 143426,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 143930,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 144433,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 144938,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 145443,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 145946,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 146450,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 146955,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 147459,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 147963,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 148466,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 148969,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 149473,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 149977,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    }
+  ],
+  "verdict": {
+    "initialMessageCount": 0,
+    "baselineFromProduction": false,
+    "countGrew": false,
+    "typingCleared": true,
+    "contentNonEmpty": false,
+    "productionContentNonEmpty": false,
+    "wouldResolve": false,
+    "resolveAtSampleIndex": null,
+    "productionWaitSettled": false,
+    "productionWaitError": null,
+    "productionWaitMessageCount": null,
+    "productionWaitDurationMs": null,
+    "consistent": true,
+    "observedLanguage": "zh",
+    "localeMismatch": false
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "profile 内没有已登录态（页面仍呈现登录入口）⇒ 本轮是**游客态**发送，不满足 L2-b 原定义里的「已登录 profile」",
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [
+      {
+        "text": "登录",
+        "tag": "button",
+        "cls": "peer/menu-button flex w-full items-center gap-2 overflow-hid"
+      }
+    ],
+    "loginModals": [],
+    "loginPrompts": [],
+    "accountAreaTexts": [],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": false
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "productionWait": {
+    "error": "等待尚未启动",
+    "settled": false,
+    "result": null
+  },
+  "productionReplyContent": null,
+  "productionReplyContentLength": null,
+  "screenshots": {
+    "pre": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-stepfun-2026-12-28.round2b.agent-proxy.pre.png",
+    "post": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-stepfun-2026-12-28.round2b.agent-proxy.post.png",
+    "blocker": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-stepfun-2026-12-28.round2b.agent-proxy.blocker.png"
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": {
+      "kind": "login",
+      "code": "LOGIN_REQUIRED",
+      "message": "页面要求登录，已停止本次执行",
+      "evidence": "URL 仍在认证路径：/login",
+      "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+      "pathname": "/login",
+      "search": "?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+      "authPathMatch": "login"
+    },
+    "seenDuringWait": [
+      {
+        "t": 1762,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 3776,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 5788,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 7800,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 9816,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 11833,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 13848,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 15867,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 17886,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 19902,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 21920,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 23939,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 25957,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 27974,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 29992,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 32010,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 34030,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 36048,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 38064,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 40080,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 42097,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 44115,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 46131,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 48150,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 50167,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 52183,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 54199,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 56217,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 58232,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 60248,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 62264,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 64280,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 66298,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 68315,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 70329,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 72347,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 74365,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 76381,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 78398,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 80414,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 82430,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 84448,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 86467,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 88482,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 90498,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 92516,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 94531,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 96549,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 98565,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 100580,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 102598,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 104614,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 106629,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 108647,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 110663,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 112680,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 114697,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 116713,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 118729,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 120747,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 122764,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 124777,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 126793,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 128808,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 130824,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 132839,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 134854,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 136870,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 138887,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 140907,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 142922,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 144939,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 146956,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      },
+      {
+        "t": 148971,
+        "kind": "login",
+        "code": "LOGIN_REQUIRED",
+        "evidence": "URL 仍在认证路径：/login",
+        "hrefAtDetection": "https://account.stepfun.com/login?redirect=https%3A%2F%2Fstudio.stepfun.com%2F%3FresumeLaunch%3D5278b667-d8d8-4403-9626-bbcdd4fa88c1&source_app=studio-cn",
+        "authPathMatch": "login"
+      }
+    ]
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": false,
+    "unfrozenBy": "ALLOW_FROZEN=1",
+    "reason": "frozen-but-explicitly-unfrozen"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://studio.stepfun.com/",
+  "outcome": "sent-blocked-by-login"
+}

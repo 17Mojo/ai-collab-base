@@ -1,0 +1,2481 @@
+{
+  "layer": "L2-send-observer",
+  "generatedAt": "2026-12-28T08:07:13.145Z",
+  "platform": "kimi",
+  "platformName": "Kimi AI",
+  "url": "https://www.kimi.com/",
+  "locale": "zh-CN",
+  "sendsMessages": true,
+  "sentBy": "agent-proxy-in-browser",
+  "promptSuggestedToHuman": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-28T08:07:13.145Z",
+  "finishedAt": "2026-12-28T08:07:13.145Z",
+  "sampleIntervalMs": 500,
+  "sampleCount": 297,
+  "sanitized": true,
+  "observed": {
+    "documentLang": "zh-CN",
+    "sendButtonAria": null,
+    "sendButtonText": null
+  },
+  "samples": [
+    {
+      "t": 489,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1133,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 1637,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 2140,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 2653,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 3157,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 3660,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 4163,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 4675,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 5179,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 5682,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 6185,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 6694,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 7196,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 7703,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 8207,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 8717,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 9219,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 9723,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 10226,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 10734,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 11238,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 11741,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 12245,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 12760,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 13264,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 13767,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 14270,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 14779,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 15284,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 15787,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 16289,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 16805,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 17308,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 17811,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 18314,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 18823,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 19326,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 19829,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 20333,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 20846,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 21349,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 21852,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 22356,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 22869,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 23371,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 23875,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 24378,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 24891,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 25396,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 25900,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 26404,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 26916,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 27418,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 27921,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 28424,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 28936,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 29438,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 29941,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 30444,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 30956,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 31459,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 31962,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 32465,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 32978,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 33482,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 33985,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 34489,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 34999,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 35502,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 36005,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 36508,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 37020,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 37524,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 38028,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 38531,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 39041,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 39544,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 40047,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 40550,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 41061,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 41564,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 42067,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 42570,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 43081,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 43585,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 44088,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 44591,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 45101,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 45604,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 46107,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 46610,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 47123,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 47627,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 48131,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 48634,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 49148,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 49652,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 50156,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 50659,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 51171,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 51674,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 52177,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 52680,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 53189,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 53693,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 54196,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 54699,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 55212,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 55718,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 56220,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 56724,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 57232,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 57735,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 58238,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 58742,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 59256,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 59760,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 60264,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 60768,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 61282,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 61785,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 62288,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 62792,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 63303,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 63806,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 64310,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 64813,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 65322,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 65825,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 66329,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 66832,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 67344,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 67847,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 68350,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 68853,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 69365,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 69868,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 70371,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 70874,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 71387,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 71891,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 72394,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 72898,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 73410,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 73914,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 74417,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 74920,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 75432,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 75935,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 76438,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 76942,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 77455,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 77960,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 78464,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 78967,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 79479,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 79983,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 80486,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 80989,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 81501,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 82004,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 82507,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 83010,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 83523,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 84026,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 84529,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 85031,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 85542,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 86045,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 86548,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 87051,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 87561,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 88065,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 88569,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 89073,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 89586,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 90089,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 90593,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 91096,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 91608,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 92111,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 92615,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 93118,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 93627,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 94131,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 94634,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 95138,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 95649,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 96152,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 96655,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 97157,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 97669,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 98172,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 98676,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 99180,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 99690,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 100194,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 100697,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 101200,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 101711,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 102213,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 102717,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 103220,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 103730,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 104233,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 104736,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 105240,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 105752,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 106255,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 106758,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 107261,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 107773,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 108277,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 108780,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 109283,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 109796,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 110300,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 110803,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 111307,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 111819,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 112323,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 112827,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 113330,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 113841,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 114344,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 114847,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 115350,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 115861,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 116364,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 116867,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 117371,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 117880,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 118382,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 118885,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 119388,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 119900,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 120404,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 120907,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 121409,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 121921,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 122423,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 122927,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 123429,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 123939,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 124443,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 124946,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 125448,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 125959,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 126461,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 126965,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 127468,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 127980,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 128483,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 128985,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 129489,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 130001,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 130503,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 131005,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 131509,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 132021,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 132524,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 133028,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 133531,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 134042,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 134545,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 135048,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 135552,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 136064,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 136568,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 137071,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 137574,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 138087,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 138590,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 139093,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 139596,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 140107,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 140609,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 141112,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 141615,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 142128,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 142632,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 143136,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 143639,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 144154,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 144657,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 145161,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 145664,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 146179,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 146682,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 147185,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 147688,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 148200,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 148703,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 149206,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 149708,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    },
+    {
+      "t": 150219,
+      "messageCount": 0,
+      "isTyping": false,
+      "lastContentLength": 0,
+      "lastContent": "",
+      "error": null
+    }
+  ],
+  "verdict": {
+    "initialMessageCount": 0,
+    "baselineFromProduction": true,
+    "countGrew": false,
+    "typingCleared": true,
+    "contentNonEmpty": false,
+    "productionContentNonEmpty": false,
+    "wouldResolve": false,
+    "resolveAtSampleIndex": null,
+    "productionWaitSettled": true,
+    "productionWaitError": "kimi.com: Response timeout",
+    "productionWaitMessageCount": null,
+    "productionWaitDurationMs": null,
+    "consistent": false,
+    "observedLanguage": "zh",
+    "localeMismatch": false
+  },
+  "promptSentByAgent": true,
+  "l2bDefinition": {
+    "original": "L2-b = 真人（human）在**已登录**的浏览器 profile 里亲手点发送，观测器并行记录全过程",
+    "thisRound": "Agent 用真实 Chrome（已存在的 profile）注入提示词并调用**生产发送路径** clickSendCore 点击发送；观测器并行记录全过程",
+    "deviations": [
+      "发送由 **Agent 代点**（生产 clickSendCore，走 button 路径）⇒ 不满足原定义里的「真人亲手点发送」"
+    ],
+    "note": "证据里的 sentBy 字段是机器可读的声明：agent-proxy-in-browser（Agent 代点）"
+  },
+  "sendAction": {
+    "ok": true,
+    "path": "button",
+    "reason": "button-clicked",
+    "clicked": true,
+    "enterDispatched": false
+  },
+  "loginStateByPageRender": {
+    "method": "page-render-only（不读 cookie / 不读 localStorage / 不读任何凭据值）",
+    "loginCtas": [],
+    "loginModals": [],
+    "loginPrompts": [],
+    "accountAreaTexts": [
+      "17Mojo 升级",
+      "17Mojo 升级",
+      "17Mojo"
+    ],
+    "hasLogoutAffordance": false,
+    "looksLoggedIn": true
+  },
+  "overlayHandling": {
+    "dismissed": false,
+    "buttons": [],
+    "rounds": 0,
+    "remaining": null
+  },
+  "productionWait": {
+    "startedAt": 1798445014654,
+    "baselineCount": 0,
+    "settled": true,
+    "result": null,
+    "error": "kimi.com: Response timeout"
+  },
+  "productionReplyContent": null,
+  "productionReplyContentLength": null,
+  "screenshots": {
+    "pre": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-kimi-2026-12-28.round2.agent-proxy.pre.png",
+    "post": "/Users/raymondna/Documents/AI-collab/ai-collab-base/collaboration/results/real-machine-runs/evidence/L2-kimi-2026-12-28.round2.agent-proxy.post.png",
+    "blocker": null
+  },
+  "blockers": {
+    "beforeSend": null,
+    "afterInject": null,
+    "duringWait": null,
+    "seenDuringWait": []
+  },
+  "freezeGate": {
+    "allowed": true,
+    "active": false,
+    "unfrozenBy": "ALLOW_FROZEN=1",
+    "reason": "frozen-but-explicitly-unfrozen"
+  },
+  "productionSendPath": "src/content/send-control.js#clickSendCore（= src/content/content-script.js handleClickSend 调用的同一实现）",
+  "profile": "/Users/raymondna/Library/Application Support/rm-qianwen-l2-profile",
+  "finalUrl": "https://www.kimi.com/",
+  "outcome": "sent-no-reply"
+}
