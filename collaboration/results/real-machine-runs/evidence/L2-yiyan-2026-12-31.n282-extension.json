@@ -1,0 +1,67 @@
+{
+  "runId": "N282-RETEST-2026-12-28",
+  "platform": "yiyan",
+  "sentBy": "agent-proxy-in-browser",
+  "layer": "L2",
+  "mode": "extension-level (dist 真扩展)",
+  "targetUrl": "https://yiyan.baidu.com/",
+  "prompt": "请用一句话回答：1+1 等于几？",
+  "startedAt": "2026-12-30T22:26:50.840Z",
+  "extension": {
+    "extId": "kdnpaielbmmhodjnpmkmefjmgfgecill",
+    "swProbe": {
+      "hasGate": true,
+      "hasStatusSelector": true,
+      "hasMin50": true,
+      "hasChatBaiduInSw": true,
+      "size": 244681
+    }
+  },
+  "page": {
+    "requestedUrl": "https://yiyan.baidu.com/",
+    "finalUrl": "https://chat.baidu.com/?enter_type=yiyan_site",
+    "title": "百度文心助手 - 办公学习一站解决",
+    "composerVisible": true
+  },
+  "adapter": {
+    "tabId": 1785720744,
+    "getPageState": {
+      "url": "https://chat.baidu.com/?enter_type=yiyan_site",
+      "platformId": "yiyan.baidu.com",
+      "hasInput": true,
+      "messageCount": 0,
+      "composerTextLength": 0,
+      "composerTextPreview": "",
+      "lastSend": null,
+      "sendTally": {
+        "button": 0,
+        "enter": 0,
+        "total": 0,
+        "since": null
+      },
+      "serverError": null,
+      "serverErrors": [],
+      "lastConsentCard": null,
+      "consentCards": []
+    },
+    "getPageStateError": null
+  },
+  "send": {
+    "ok": true,
+    "error": null,
+    "elapsedMs": 10782,
+    "content": "在常规十进制算术运算中，1+1等于2。",
+    "contentLength": 19,
+    "messageCount": 1,
+    "duration": 10510,
+    "timeoutMs": 180000,
+    "timeoutSource": "platform",
+    "timeoutClampedFrom": null
+  },
+  "verdict": "pass",
+  "notes": [
+    "扩展级闭环成立：SW 认出 chat.baidu.com ⇒ 内容脚本已注入 ⇒ 生产 SEND_TO_AI 拿到真实回复正文。",
+    "登录态：游客态（账号区只有「请登录」入口），未登录、未代填、未点任何同意类按钮。"
+  ],
+  "finishedAt": "2026-12-30T22:27:06.961Z"
+}

@@ -1,0 +1,169 @@
+{
+  "generatedAt": "2026-12-30T22:29:22.955Z",
+  "layer": "L1-real-machine-dom-contract",
+  "method": "生产 adapter 经 esbuild 打包注入真实页面，调用真实方法",
+  "readOnly": true,
+  "sendsMessages": false,
+  "sendButtonProbed": true,
+  "browserChannel": "playwright-chromium",
+  "locale": "zh-CN",
+  "platforms": [
+    {
+      "platform": "yiyan",
+      "name": "Yiyan (文心一言)",
+      "url": "https://yiyan.baidu.com/",
+      "outcome": "pass",
+      "detail": "生产 adapter 在真机 DOM 上找到输入框（<textarea>）",
+      "probe": {
+        "detected": true,
+        "hasInput": true,
+        "inputTag": "textarea",
+        "inputContentEditable": null,
+        "hasSendButton": true,
+        "sendButtonTag": "img",
+        "messageCount": 0,
+        "hits": {
+          "newChat": [
+            {
+              "selector": ".new-dialog-container-plain",
+              "matched": true,
+              "tag": "div"
+            },
+            {
+              "selector": ".new-dialog-container",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "chatInput": [
+            {
+              "selector": "textarea.ci-textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "textarea",
+              "matched": true,
+              "tag": "textarea"
+            },
+            {
+              "selector": "div[contenteditable=\"true\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[role=\"textbox\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "input[type=\"text\"]",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "sendButton": [
+            {
+              "selector": "#ci-submit-button-ai",
+              "matched": true,
+              "tag": "img"
+            },
+            {
+              "selector": "img.ci-submit-button-ai-active",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "span.ci-submit-button img",
+              "matched": true,
+              "tag": "img"
+            }
+          ],
+          "messageList": [
+            {
+              "selector": "div.answer-container",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "div.ai-entry",
+              "matched": false,
+              "tag": null
+            }
+          ],
+          "messageContent": [
+            {
+              "selector": ".cosd-markdown-content",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".marklang",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"content\"]",
+              "matched": true,
+              "tag": "div"
+            }
+          ],
+          "typingIndicator": [
+            {
+              "selector": "thinking-loading",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"thinking-loading\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"text-loading\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": ".answer-generate-state-button[data-module=\"stop\"]",
+              "matched": false,
+              "tag": null
+            },
+            {
+              "selector": "[class*=\"statusbox\"] [role=\"button\"][aria-label=\"停止回答\"]",
+              "matched": false,
+              "tag": null
+            }
+          ]
+        },
+        "structuredSelectors": {},
+        "loginWall": false,
+        "botCheckDom": false,
+        "pageTitle": "百度文心助手 - 办公学习一站解决",
+        "bodySnippet": "新对话 新任务 定时任务 技能广场 知识库 收藏夹 对话历史 登录同步历史对话 请登录 百度首页 更多 登录 对话 内容由AI生成，仅供参考 京ICP证030173号 《用户协议》"
+      },
+      "durationMs": 2885,
+      "httpStatus": 200,
+      "composerAppeared": true,
+      "botCheckSignal": null,
+      "sendButtonProbe": {
+        "available": true,
+        "hasSendButton": true,
+        "sendButtonTag": "img",
+        "sendButtonAria": null,
+        "matchedSelectors": [
+          "#ci-submit-button-ai",
+          "img.ci-submit-button-ai-active",
+          "span.ci-submit-button img"
+        ],
+        "sendButtonDomPresent": false,
+        "sendButtonDomSelectors": []
+      },
+      "sendButtonVerdict": "ok"
+    }
+  ],
+  "passed": 1,
+  "unverified": 0,
+  "failed": 0,
+  "verdict": "pass"
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T16:14:13+08:00",
+  "updated_at": "2026-12-31T06:30:00+08:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5565,8 +5565,9 @@
     {
       "id": "N282",
       "priority": "P0",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-12-28",
+      "closed_at": "2026-12-31",
       "title": "文心一言站点已迁到 chat.baidu.com，扩展的 5 处平台识别清单**全部**只有旧域名（yiyan.baidu.com / wenxin.baidu.com）⇒ 扩展在站点现役域名上内容脚本不注入、后台也认不出平台，整条链路不工作",
       "reader": "在文心一言站上用扩展的人（会看到「扩展完全没反应」却不知道为什么）；以及按 adapter 层测试结论判断「文心一言已支持」的人（本轮 L2 就是 adapter 层跑通、扩展层其实跑不通）。",
       "where": [
@@ -5584,7 +5585,13 @@
       "impact": "文心一言在扩展上**完全不可用**，且失败方式是「静默」：内容脚本不注入、页面无任何扩展痕迹，用户只会以为扩展没装或坏了。在 §3「支持新建会话」的 8 站矩阵里 yiyan 仍在列 ⇒ 矩阵与现役域名不一致。本轮 L2 若按 adapter 层结论记 pass，会把「站点能用」写成假账。",
       "fix": "① 把 chat.baidu.com 补进 5 处清单（manifest host_permissions + content_scripts.matches + content-script PLATFORM_CONFIGS/等待上限 + service-worker adapters + multi-platform-targets hostnames/url），并让这几处**共用同一份域名清单**（manifest 注释里已写「host_permissions 与 content_scripts.matches 必须保持一致」，但没人保证第 3～5 处跟它一致）；② adapter.detect() 与 getAdapter() 的域名判定要能识别 chat.baidu.com（getAdapter 是子串匹配，注意 yiyan.baidu.com 是 chat.baidu.com 的子串，顺序错了会误配）；③ 加一条**清单一致性测试**：所有出现在 adapters / PLATFORM_CONFIGS / multi-platform-targets 的域名，必须同时出现在 manifest host_permissions 与 content_scripts.matches（按 platforms.mjs 单一事实源双向对账）；④ 文心一言迁移到 chat.baidu.com 后要复核「新对话」「新建会话」等选择器在 chat.baidu.com 上的类名是否仍一致。",
       "found_at": "2026-12-28",
-      "evidence": "collaboration/results/real-machine-runs/evidence/L2-yiyan-2026-12-28.round2.agent-proxy.json —— finalUrl=\"https://chat.baidu.com/?enter_type=yiyan_site\"、productionWait settled=true、productionReplyContent=\"在常规十进制算术运算中，1+1等于2。\"（19 字）；L1 同源证据 collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json —— yiyan outcome=detect_failed。"
+      "evidence": "collaboration/results/real-machine-runs/evidence/L2-yiyan-2026-12-28.round2.agent-proxy.json —— finalUrl=\"https://chat.baidu.com/?enter_type=yiyan_site\"、productionWait settled=true、productionReplyContent=\"在常规十进制算术运算中，1+1等于2。\"（19 字）；L1 同源证据 collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json —— yiyan outcome=detect_failed。",
+      "close_reason": "**已修复并获扩展级真机复测验证**（2026-12-28）。① **修复**：chat.baidu.com 补进 **7 处生产清单** —— manifest 的 host_permissions + 两段 content_scripts.matches、content-script 的 PLATFORM_CONFIGS + PLATFORM_RESPONSE_TIMEOUT、service-worker 的 adapters 注册表、multi-platform-targets 的 yiyan.hostnames、yiyan-adapter 的 detect()；另补 **2 处易漏的镜像**：session-capabilities 的 HOSTNAME_ALIASES（否则新域名上会话能力查不到 ⇒ 误报「未知站点」）与 tests/platforms.mjs（测试侧唯一事实源）。platformId 口径不变（仍是 yiyan.baidu.com）⇒ 不牵连能力矩阵与既有证据口径。② **新增清单一致性守护**（chrome-extension/tests/platform-registry.test.mjs 第 7 节，7 条）：service-worker 注册表 ↔ platforms.mjs **双向**对账（此前**完全没有任何测试**碰过注册表）；生产识别口径 host.includes 把每个域名解析到同一平台（钉住 baidu 三兄弟不互抢）；PLATFORM_CONFIGS ↔ PLATFORM_RESPONSE_TIMEOUT **逐域名**集合一致（防「加了域名忘了加 timeout ⇒ 静默落进 60 秒默认」）；HOSTNAME_ALIASES 两端都在登记表且同平台；detect() 接受该平台**全部**域名（模拟层矩阵此前只测 hostnames[0] ⇒ 新域名永远测不到，这正是 N282 的漏点）。③ **反向验证**：三次变异实测新测试能报红 —— 从 service-worker 注册表删 chat.baidu.com ⇒ 2 条红；从 PLATFORM_RESPONSE_TIMEOUT 删 ⇒ 1 条红；从 yiyan detect() 删 ⇒ 1 条红。④ **扩展级真机复测**（evidence/L2-yiyan-2026-12-31.n282-extension.json）：加载 dist 真扩展（extId kdnpaielbmmhodjnpmkmefjmgfgecill、SW 自检含 hasChatBaiduInSw=true）→ 打开 https://yiyan.baidu.com/ 落到 **finalUrl=https://chat.baidu.com/?enter_type=yiyan_site** → 生产 GET_PAGE_STATE 回 **platformId=\"yiyan.baidu.com\"、hasInput=true**（⇒ manifest 覆盖 ⇒ 内容脚本确已注入 ⇒ SW 认出该站 ⇒ PLATFORM_CONFIGS 命中）→ 生产 SEND_TO_AI **ok=true、elapsedMs=10782、正文 19 字「在常规十进制算术运算中，1+1等于2。」、messageCount=1**、**timeoutSource=\"platform\"**（⇒ 新域名在等待上限表里的条目真的生效，不是静默 60 秒）→ 截图 pre/post 已落盘，截图上用户气泡与 AI 回答都在。⑤ **回归**：全量扩展单测 1858 条 / 1856 通过 / 1 失败 / 1 跳过；那 1 条失败是**既有环境缺件**（交付包目录 W-D2-delivery-2026-12-26-FOR-TESTER 不在仓库里），在**未含本轮改动的主仓**上同样失败（同因，基线 1851/1849/1）⇒ 零回归。⑥ **离线守卫**：已知 detect() 例外（kimi.moonshot.cn / longcat.ai / qianwen.aliyun.com）以显式清单记在 N284 名下并由测试双向盯着（修好即须从表里删），**按本轮范围只记不修**。",
+      "appended_evidence": [
+        "扩展级复测：collaboration/results/real-machine-runs/evidence/L2-yiyan-2026-12-31.n282-extension.json —— mode=\"extension-level (dist 真扩展)\"、sentBy=\"agent-proxy-in-browser\"、page.finalUrl=\"https://chat.baidu.com/?enter_type=yiyan_site\"、adapter.getPageState.platformId=\"yiyan.baidu.com\"、adapter.getPageState.hasInput=true、send.ok=true、send.elapsedMs=10782、send.contentLength=19、send.messageCount=1、send.timeoutMs=180000、send.timeoutSource=\"platform\"、verdict=\"pass\"；截图同目录 .pre.png / .post.png（截图上用户气泡「请用一句话回答：1+1 等于几?」与 AI 回答均在，右上角仍是「登录」⇒ 游客态、未登录、未代填、未点任何同意类按钮）。",
+        "与第 2 轮（adapter 层）的口径差异（两轮正文逐字相同，可互为对照）：第 2 轮 finalUrl 同为 chat.baidu.com、productionWait settled=true / 12002ms、正文同 19 字，但那是**注入 adapter 源码**跑的 ⇒ 只能证明 adapter 层可用；本轮是**加载 dist 真扩展 + 走 SW 真链路**（GET_ADAPTER → GET_PAGE_STATE → SEND_TO_AI）⇒ 才证明「扩展在该站可用」。这正是 N282 当时被判 unverified 而非 pass 的唯一原因，现已消除。"
+      ],
+      "verification": "生产等待逻辑（timeoutSource=platform、180000ms）+ 取回正文（19 字非空）+ 截图（pre/post）三者成立，且新增的 GET_PAGE_STATE 回 platformId=yiyan.baidu.com 证明扩展层真的可达。"
     },
     {
       "id": "N283",
@@ -5619,7 +5626,11 @@
       "impact": "探针结论与生产口径不一致 ⇒ ① 对账时把「探针的判定路径失败」误读成「生产不可用」；② 台账里可能出现同一平台 L1 unverified / L2 pass（或反之）而看不出真实原因，掩盖真正该修的东西（这里是 N282 的域名清单缺失）。",
       "fix": "① 探针的 detect 判定要与生产口径对齐：改用**生产同一套判定**（后台 getAdapter 的 host.includes 口径，或直接复用平台识别单一事实源）来判「平台是否被识别」；② 若仍保留 detect() 作为附加信号，结论文案要写明它**只是页面侧辅助判定**，不等于生产判定，且必须把真实的生产判定结果单列一栏；③ 探针输出里区分 detect_failed（探针自己的判定路径失败）与 platform_unrecognized（生产也认不出）两种 outcome——后者才是真阻断。",
       "found_at": "2026-12-28",
-      "evidence": "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json —— yiyan outcome=detect_failed、detail=\"adapter.detect() 在真机页面上返回 false——主机名判定已漂移\"，同批其余 6 站 pass。"
+      "evidence": "collaboration/results/real-machine-runs/evidence/L1-2026-12-28-round2b-profile-zh-CN.json —— yiyan outcome=detect_failed、detail=\"adapter.detect() 在真机页面上返回 false——主机名判定已漂移\"，同批其余 6 站 pass。",
+      "appended_evidence": [
+        "2026-12-28 修 N282 时全量实测出**三个具体的 detect() 缺口**（本条仍 open，按本轮范围只记不修）：登记表里的 16 个域名中，detect() 认不出的有 **kimi.moonshot.cn**（kimi-adapter.js:101 写的是 includes(\"kimi.com\")）、**longcat.ai**（longcat-adapter.js:116 写的是 includes(\"longcat.chat\")）、**qianwen.aliyun.com**（qianwen-adapter.js:160-164 只认 qianwen.com / tongyi.aliyun.com）。⇒ 这三个是**登记表与 detect() 口径不一致**的实例，与本条同型：站点若哪天迁到这些域名，L1 探针会报 detect_failed，而生产其实认得出（service-worker 走 host.includes 注册表）。",
+        "**已落成机器可核对的显式清单**：chrome-extension/tests/platform-registry.test.mjs 第 7 节把「detect() 必须接受该平台的**全部**域名」写成测试，并把这三项列为 KNOWN_DETECT_GAPS（指向本条）；另一条测试反向盯着「这三项必须仍然真的 detect 不了」⇒ 修好后清单不会烂掉、也不会变成免死金牌。chat.baidu.com 不在例外表里（本轮已修 ⇒ detect() 认它）。"
+      ]
     },
     {
       "id": "N285",

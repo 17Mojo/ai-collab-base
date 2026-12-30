@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "run_id": "RMR-2026-12-31-04",
+  "created_at": "2026-12-31T06:29:11+08:00",
+  "updated_at": "2026-12-31T06:29:27+08:00",
+  "operator": "MCode(AGENT_EXEC)",
+  "purpose": "N282 修复后复测文心一言：域名漂移到 chat.baidu.com 后，扩展级（加载 dist 真扩展 + 走 SW 真链路）L2 闭环验证",
+  "platforms": [
+    "yiyan"
+  ],
+  "locales": [
+    "zh-CN"
+  ],
+  "driver": "browser-extension",
+  "records": [
+    {
+      "layer": "L1",
+      "platform": "yiyan",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T06:29:27+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n282-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n282-profile-zh-CN.json"
+      ],
+      "reason": "修复 N282 后重跑 L1 只读探针：生产 adapter.detect() 现在认 chat.baidu.com ⇒ outcome 由第 2 轮的 detect_failed 变为 pass（输入框 textarea 命中、发送按钮命中）",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "yiyan",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T06:29:27+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L2-yiyan-2026-12-31.n282-extension.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L2-yiyan-2026-12-31.n282-extension.json"
+      ],
+      "reason": "扩展级闭环（加载 dist 真扩展 + 走 SW 真链路）：finalUrl=https://chat.baidu.com/?enter_type=yiyan_site；生产 GET_PAGE_STATE 回 platformId=yiyan.baidu.com、hasInput=true（⇒ manifest 覆盖 ⇒ 内容脚本已注入）；生产 SEND_TO_AI ok=true、elapsedMs=10782、正文 19 字「在常规十进制算术运算中，1+1等于2。」、messageCount=1、timeoutSource=platform（180000ms）；截图 pre/post 已落盘。发送方=agent-proxy-in-browser（游客态，未登录、未代填、未点同意类按钮）",
+      "notes": "与第 2 轮（adapter 层 unverified）对照：两轮正文逐字相同；本轮多出扩展层可达性证据（GET_PAGE_STATE.platformId 非空），这正是第 2 轮判 unverified 的唯一原因"
+    }
+  ]
+}

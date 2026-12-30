@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-30T22:25:29.363Z",
+  "mode": "precheck",
+  "candidates": [
+    "yiyan"
+  ],
+  "platformPolicy": [
+    {
+      "id": "yiyan",
+      "allowed": true,
+      "active": true,
+      "unfrozenBy": null,
+      "reason": "active"
+    }
+  ],
+  "summary": {
+    "loggedIn": [],
+    "notLoggedIn": [
+      "yiyan"
+    ],
+    "loginUnconfirmed": [],
+    "allConfirmed": false
+  },
+  "results": [
+    {
+      "platform": "yiyan",
+      "url": "https://yiyan.baidu.com/",
+      "finalUrl": "https://chat.baidu.com/?enter_type=yiyan_site",
+      "title": "百度文心助手 - 办公学习一站解决",
+      "composerVisible": true,
+      "composerCount": 2,
+      "looksLikeLogin": false,
+      "loggedIn": false,
+      "login": {
+        "verdict": "not-logged-in",
+        "why": "账号区只有登录入口「请登录」",
+        "accountUnverified": null,
+        "hints": [],
+        "loginModal": {
+          "visible": false,
+          "cls": "",
+          "text": ""
+        },
+        "accountSignal": {
+          "texts": [
+            "请登录"
+          ],
+          "loginCta": [
+            "请登录"
+          ],
+          "nicks": [],
+          "avatarCount": 0,
+          "logoutAffordance": false,
+          "confirmed": false
+        },
+        "userId": null,
+        "asideText": ""
+      },
+      "loginConfirmed": false,
+      "dom": {
+        "counts": {
+          "[class*=\"message\"]": 0,
+          "[class*=\"response\"]": 0,
+          ".message-item": 0,
+          "[class*=\"chat\"]": 39,
+          "[data-conv-speaker]": 0,
+          "[data-message-id]": 0,
+          "[role=\"article\"]": 0
+        },
+        "cands": [
+          {
+            "cls": "aside-scroll-container chat-aside-scroll",
+            "len": 380,
+            "attrs": [
+              "class=aside-scroll-container chat-aside-scroll"
+            ]
+          },
+          {
+            "cls": "chat-aside-scroll-content",
+            "len": 380,
+            "attrs": [
+              "class=chat-aside-scroll-content"
+            ]
+          },
+          {
+            "cls": "history-chat",
+            "len": 380,
+            "attrs": [
+              "class=history-chat"
+            ]
+          },
+          {
+            "cls": "agent-item agent-tool-item quick-entrance-hover-show",
+            "len": 473,
+            "attrs": [
+              "class=agent-item agent-tool-item quick-entranc"
+            ]
+          },
+          {
+            "cls": "quick-entrance-tooltip-wrapper\n                    quick-entrance-tooltip-wrapper\n                  ",
+            "len": 258,
+            "attrs": [
+              "class=quick-entrance-tooltip-wrapper\n         "
+            ]
+          },
+          {
+            "cls": "quick-entrance-tooltip-content\n                    quick-entrance-tooltip-content-sample",
+            "len": 258,
+            "attrs": [
+              "class=quick-entrance-tooltip-content\n         "
+            ]
+          },
+          {
+            "cls": "\n            ",
+            "len": 495,
+            "attrs": [
+              "class=\n            "
+            ]
+          },
+          {
+            "cls": "_more-btn_62twd_61",
+            "len": 495,
+            "attrs": [
+              "class=_more-btn_62twd_61"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
