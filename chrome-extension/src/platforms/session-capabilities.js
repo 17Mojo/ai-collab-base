@@ -187,13 +187,22 @@ export const UNKNOWN_SESSION_CAPABILITY = Object.freeze({
 /**
  * 域名别名 → 适配器 platformId（与 content-script 的 PLATFORM_CONFIGS 别名对齐）。
  * 取值本身仍来自上面的矩阵，别处不再另抄一份能力表。
+ *
+ * ⚠️ **导出**是为了让 `tests/platform-registry.test.mjs` 能拿它跟平台登记表对账。
+ *   这张表之前是私有的 ⇒ 别名表与登记表**没有任何检查** ⇒ 站点换域名时
+ *   别名表漏一行，getSessionCapability() 会静默返回「未知站点」
+ *   ⇒ 用户被告知「该站点无法新建会话」（假话）。N282 就是这么漏的。
  */
-const HOSTNAME_ALIASES = Object.freeze({
+export const HOSTNAME_ALIASES = Object.freeze({
   "kimi.moonshot.cn": "kimi.com",
   "qianwen.aliyun.com": "qianwen.com",
   "tongyi.aliyun.com": "qianwen.com",
   "longcat.ai": "longcat.chat",
   "wenxin.baidu.com": "yiyan.baidu.com",
+  // ★ 2026-12-28（N282）：文心一言站点已迁到 chat.baidu.com ⇒ 别名要跟着走。
+  //   漏了这条 ⇒ getSessionCapability("https://chat.baidu.com/") 返回
+  //   UNKNOWN_SESSION_CAPABILITY ⇒ 用户被告知「该站点无法新建会话」（假话）。
+  "chat.baidu.com": "yiyan.baidu.com",
 });
 
 /**

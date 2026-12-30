@@ -28,7 +28,12 @@ export const MULTI_PLATFORM_TARGETS = Object.freeze([
   Object.freeze({
     id: "yiyan",
     name: "文心一言",
-    hostnames: Object.freeze(["yiyan.baidu.com", "wenxin.baidu.com"]),
+    // ★ 2026-12-28（N282）：站点已迁到 chat.baidu.com（yiyan.baidu.com 会 302 过去）。
+    //   这张 hostnames 不只是「声明」，还被多平台执行器**用来反查 tab**
+    //   （multi-platform-executor.js：host === h || host.endsWith("." + h)）
+    //   ⇒ 不加新域名，迁移后执行器会**找不到自己开的那个 tab**（tab 在新域名上）。
+    //   url 仍写旧入口：它会跳到新站，且新站裸域名是通用聊天入口（不带 enter_type）。
+    hostnames: Object.freeze(["yiyan.baidu.com", "wenxin.baidu.com", "chat.baidu.com"]),
     url: "https://yiyan.baidu.com/",
   }),
   Object.freeze({

@@ -77,6 +77,8 @@ const PLATFORM_HOST_TO_ID = {
   "deepseek.com": "deepseek",
   "stepfun.com": "stepfun",
   "yiyan.baidu.com": "yiyan",
+  // ★ 2026-12-28（N282）：文心一言已迁到 chat.baidu.com ⇒ 凭据落在新域名上
+  "chat.baidu.com": "yiyan",
   "yuanbao.tencent.com": "yuanbao",
 };
 

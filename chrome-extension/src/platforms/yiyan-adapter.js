@@ -103,7 +103,14 @@ class YiyanAdapter extends PlatformAdapter {
 
   detect() {
     const hostname = window.location.hostname;
-    return hostname.includes("yiyan.baidu.com") || hostname.includes("wenxin.baidu.com");
+    // ★ 2026-12-28（N282）：站点已迁到 chat.baidu.com。
+    //   detect() 是**页面侧**判定（内容脚本/探针用它认站点），
+    //   不加新域名 ⇒ 迁移后 adapter 在新站上认不出来。
+    return (
+      hostname.includes("yiyan.baidu.com") ||
+      hostname.includes("wenxin.baidu.com") ||
+      hostname.includes("chat.baidu.com")
+    );
   }
 
   getChatInput() {

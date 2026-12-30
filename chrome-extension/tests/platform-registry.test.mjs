@@ -30,6 +30,7 @@ import { dirname, resolve, join } from "node:path";
 import { PLATFORMS, allHostnames, getPlatform } from "./platforms.mjs";
 import { ACTIVE_PLATFORM_IDS } from "./real-machine/platform-freeze.mjs";
 import { MULTI_PLATFORM_TARGETS } from "../src/background/multi-platform-targets.js";
+import { SESSION_CAPABILITIES, HOSTNAME_ALIASES } from "../src/platforms/session-capabilities.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXT_ROOT = resolve(HERE, "..");
@@ -214,5 +215,259 @@ test("模拟层与真机层里不出现手写的平台条目", () => {
         `${label} 里出现了手写的平台条目（id: "${p.id}"）——请改从 tests/platforms.mjs 派生`,
       );
     }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 7. 登记表 ↔ service-worker 的 adapter 注册表 / 会话能力别名表
+//
+//    ★ 2026-12-28 补（N282）。这三处此前**完全没有任何检查**：
+//      - service-worker 的 `adapters` 注册表（后台认站点靠它）
+//      - session-capabilities 的 `HOSTNAME_ALIASES`（会话能力查域名靠它）
+//      - 各 adapter 的 `detect()`（页面侧 / L1 探针认站点靠它）
+//
+//    N282 就是从这道缝里漏过去的：文心一言站点迁到 `chat.baidu.com`，
+//    上面三处**一处都没跟**，⇒ 扩展在真站上「装了但没反应」，
+//    而模拟层矩阵长期全绿（矩阵只测 `hostnames[0]`，永远测不到新域名）。
+// ---------------------------------------------------------------------------
+
+/** hostname → 平台 id（登记表派生）。 */
+const HOST_TO_PLATFORM = new Map(
+  PLATFORMS.flatMap((p) => p.hostnames.map((h) => [h, p.id])),
+);
+
+/**
+ * 从 `src/background/service-worker.js` 里解析 adapters 注册表的 key（域名）。
+ *
+ * 用正则而不是 import —— 该文件在模块顶层就调 chrome.* API，
+ * import 进 Node 会直接炸（content-script 同理，见本文件上方注释）。
+ *
+ * @param {string} source
+ * @returns {string[]}
+ */
+function parseServiceWorkerAdapterKeys(source) {
+  const block = source.match(/const\s+adapters\s*=\s*\{([\s\S]*?)\n\};/);
+  assert.ok(block, "service-worker.js 里应能找到 adapters 注册表");
+  // 去行注释：注释里出现的 "xxx" 字样不该被当成 key
+  const body = block[1]
+    .split("\n")
+    .map((line) => line.replace(/\/\/.*$/, ""))
+    .join("\n");
+  return [...body.matchAll(/"([^"]+)"\s*:/g)].map((m) => m[1]);
+}
+
+/**
+ * 从 `src/content/content-script.js` 里解析 PLATFORM_RESPONSE_TIMEOUT 的键。
+ *
+ * @param {string} source
+ * @returns {string[]}
+ */
+function parseTimeoutHostnames(source) {
+  const i = source.indexOf("const PLATFORM_RESPONSE_TIMEOUT = {");
+  assert.ok(i > 0, "content-script.js 里应能找到 PLATFORM_RESPONSE_TIMEOUT");
+  const body = source.slice(i, source.indexOf("\n};", i));
+  const clean = body
+    .split("\n")
+    .map((line) => line.replace(/\/\/.*$/, ""))
+    .join("\n");
+  return [...clean.matchAll(/"([^"]+)"\s*:/g)].map((m) => m[1]);
+}
+
+const SW_SOURCE = readFileSync(
+  join(EXT_ROOT, "src", "background", "service-worker.js"),
+  "utf-8",
+);
+const CS_SOURCE = readFileSync(
+  join(EXT_ROOT, "src", "content", "content-script.js"),
+  "utf-8",
+);
+
+test("★ service-worker 的 adapter 注册表与平台登记表完全一致（双向）", () => {
+  // 这一条此前**完全缺失**：全仓没有任何测试把后台注册表跟登记表对账。
+  // ⇒ 后台加了一个域而登记表没加（或反过来），两边一直漂移也没人知道。
+  const actual = new Set(parseServiceWorkerAdapterKeys(SW_SOURCE));
+  const expected = new Set(allHostnames());
+
+  const missing = [...expected].filter((h) => !actual.has(h));
+  const extra = [...actual].filter((h) => !expected.has(h));
+
+  assert.deepEqual(
+    missing,
+    [],
+    `service-worker 的 adapters 注册表缺少这些域名：${missing.join(", ")}` +
+      "——后台认不出这些站 ⇒ 内容脚本不会被注入（扩展装了像没装）",
+  );
+  assert.deepEqual(
+    extra,
+    [],
+    `service-worker 的 adapters 注册表多出这些域名：${extra.join(", ")}` +
+      "——请先在 tests/platforms.mjs 登记（那儿是唯一事实源）",
+  );
+});
+
+test("★ 生产识别口径（host.includes）把每个域名解析到同一个平台", () => {
+  // 生产 getAdapter() 的判定是 `host.includes(platform)` 的**子串匹配**，
+  // 按注册表的**插入顺序**取第一个命中项 ⇒ 顺序错了会张冠李戴。
+  // N282 新增 chat.baidu.com 后，三兄弟（yiyan / wenxin / chat.baidu.com）
+  // 共用同一个 adapter ⇒ 这里钉住「不许互相误命中」。
+  const registryKeys = parseServiceWorkerAdapterKeys(SW_SOURCE);
+  assert.ok(registryKeys.length > 0, "没解析出注册表 key，解析逻辑要修");
+
+  const resolve = (host) => {
+    for (const key of registryKeys) if (host.includes(key)) return key;
+    return null;
+  };
+
+  const wrong = [];
+  for (const p of PLATFORMS) {
+    for (const host of p.hostnames) {
+      const hit = resolve(host);
+      if (!hit) {
+        wrong.push(`${host} → 匹配不到任何注册项`);
+        continue;
+      }
+      if (HOST_TO_PLATFORM.get(hit) !== p.id) {
+        wrong.push(`${host} → 被 ${hit} 抢走（应归属 ${p.id}）`);
+      }
+    }
+  }
+  assert.deepEqual(wrong, [], `域名被解析到了别的平台：\n${wrong.join("\n")}`);
+});
+
+test("★ PLATFORM_CONFIGS 与 PLATFORM_RESPONSE_TIMEOUT 的域名集合完全一致", () => {
+  // 为什么必须是**逐域名**一致（而不是「每个平台至少有一个域名有条目」）：
+  // 现有守护只要求「yiyan 的 3 个域名里**任意一个**有 timeout 条目」。
+  // ⇒ 若只给 PLATFORM_CONFIGS 加了新域名而忘了加 timeout，
+  //   **老域名**照样有条目 ⇒ 老守护照样绿 ⇒ 但**新域名**查表得到 undefined
+  //   ⇒ `??` 给出 undefined ⇒ 正好落进 `handleSendToAI(prompt, timeout = 60000)`
+  //   ⇒ **静默变成 60 秒**，不报错、不告警。
+  // 这正是 N282 同款的静默形态，所以这里按域名逐个对齐。
+  const configKeys = new Set(parseContentScriptHostnames(CS_SOURCE));
+  const timeoutKeys = new Set(parseTimeoutHostnames(CS_SOURCE));
+
+  const missing = [...configKeys].filter((h) => !timeoutKeys.has(h));
+  const extra = [...timeoutKeys].filter((h) => !configKeys.has(h));
+
+  assert.deepEqual(
+    missing,
+    [],
+    `这些域名没有 timeout 条目 ⇒ **静默落进 60 秒默认**（不报错、不告警）：${missing.join(", ")}`,
+  );
+  assert.deepEqual(extra, [], `timeout 表里多出这些域名：${extra.join(", ")}`);
+});
+
+test("★ 域名别名表（HOSTNAME_ALIASES）覆盖全部「非主域名」", () => {
+  // SESSION_CAPABILITIES 的 key 是 platformId（主域名），
+  // 次要域名靠 HOSTNAME_ALIASES 折回来。漏一条 ⇒
+  // getSessionCapability() 返回 UNKNOWN_SESSION_CAPABILITY
+  // ⇒ 用户被告知「该站点无法新建会话」（假话），且**不报错**。
+  const capabilityKeys = new Set(Object.keys(SESSION_CAPABILITIES));
+  const secondary = allHostnames().filter((h) => !capabilityKeys.has(h));
+
+  const missing = secondary.filter((h) => !HOSTNAME_ALIASES[h]);
+  assert.deepEqual(
+    missing,
+    [],
+    `这些域名没有别名 ⇒ 会话能力查不到 ⇒ 误报「未知站点」：${missing.join(", ")}`,
+  );
+});
+
+test("★ 别名的两端都必须是登记表里的域名、且属于同一个平台", () => {
+  const aliasKeys = Object.keys(HOSTNAME_ALIASES);
+  assert.ok(aliasKeys.length > 0, "别名表是空的，解析逻辑要修");
+
+  const unknownSource = aliasKeys.filter((h) => !HOST_TO_PLATFORM.has(h));
+  assert.deepEqual(
+    unknownSource,
+    [],
+    `别名指向了登记表里没有的域名：${unknownSource.join(", ")}`,
+  );
+
+  const badTarget = aliasKeys.filter(
+    (h) => !Object.keys(SESSION_CAPABILITIES).includes(HOSTNAME_ALIASES[h]),
+  );
+  assert.deepEqual(
+    badTarget,
+    [],
+    `这些别名的目标不是会话能力矩阵里的条目：${badTarget.join(", ")}`,
+  );
+
+  const crossPlatform = aliasKeys.filter(
+    (h) => HOST_TO_PLATFORM.get(h) !== HOST_TO_PLATFORM.get(HOSTNAME_ALIASES[h]),
+  );
+  assert.deepEqual(
+    crossPlatform,
+    [],
+    `这些别名把域名折到了**别的**平台（能力会张冠李戴）：${crossPlatform.join(", ")}`,
+  );
+});
+
+/**
+ * 已知例外：`detect()` 不认的域名（**只记不修**，台账 N284）。
+ *
+ * ⚠️ 为什么要有这张表，而不是直接把 detect() 全修好：
+ *   本轮范围是 N282（文心一言域名漂移）。N284（L1 探针 detect 口径与
+ *   生产不一致）**继续只记不修** ⇒ 这三处缺口不能在本轮动。
+ *   ⇒ 显式列出来，让「哪里还有洞」变成机器可核对的事实，
+ *     而不是藏在各 adapter 源码里等人偶然发现。
+ *   （修好后请从这张表里删掉对应行 —— 下面那条测试会提醒你。）
+ */
+const KNOWN_DETECT_GAPS = {
+  "kimi.moonshot.cn": "N284",
+  "longcat.ai": "N284",
+  "qianwen.aliyun.com": "N284",
+};
+
+test("★ 每个平台的 detect() 必须接受该平台的**全部**域名（已知例外见 N284）", async () => {
+  // 模拟层矩阵此前只测 `hostnames[0]` ⇒ 新加的域名永远测不到。
+  // N282 正是这样漏的：chat.baidu.com 加进了登记表，却没进 yiyan 的 detect()。
+  const failed = [];
+  for (const p of PLATFORMS) {
+    const mod = await import(`../src/platforms/${p.module}`);
+    const adapter = new mod.default();
+    for (const host of p.hostnames) {
+      const saved = globalThis.window;
+      globalThis.window = { location: { hostname: host } };
+      try {
+        if (!adapter.detect()) failed.push(host);
+      } finally {
+        globalThis.window = saved;
+      }
+    }
+  }
+
+  const known = Object.keys(KNOWN_DETECT_GAPS).sort();
+  const unexpected = failed.filter((h) => !KNOWN_DETECT_GAPS[h]).sort();
+  assert.deepEqual(
+    unexpected,
+    [],
+    `这些域名 detect() 不认（页面侧认不出站点 ⇒ L1 探针误报）：${unexpected.join(", ")}`,
+  );
+  assert.deepEqual(
+    [...new Set(failed)].sort(),
+    known,
+    "已知例外的实际集合与 N284 记录不一致 —— 例外表要么补、要么删（别让它悄悄烂掉）",
+  );
+});
+
+test("★ 已知例外表里的每一项都必须仍然真的 detect 不了（防止例外表变成免死金牌）", async () => {
+  for (const [host, gapId] of Object.entries(KNOWN_DETECT_GAPS)) {
+    const platform = PLATFORMS.find((p) => p.hostnames.includes(host));
+    assert.ok(platform, `已知例外 ${host} 不属于任何登记平台`);
+    const mod = await import(`../src/platforms/${platform.module}`);
+    const adapter = new mod.default();
+    const saved = globalThis.window;
+    globalThis.window = { location: { hostname: host } };
+    let detected;
+    try {
+      detected = adapter.detect();
+    } finally {
+      globalThis.window = saved;
+    }
+    assert.equal(
+      detected,
+      false,
+      `${host} 已经能 detect 了 ⇒ 请从 KNOWN_DETECT_GAPS 里删掉它（并更新 ${gapId}）`,
+    );
   }
 });

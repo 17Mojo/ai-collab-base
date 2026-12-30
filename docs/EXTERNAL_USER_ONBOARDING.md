@@ -28,7 +28,7 @@
 扩展里适配的网站：
 
 - 千问 / 通义：`qianwen.com`、`tongyi.aliyun.com`、`qianwen.aliyun.com`
-- 文心一言：`yiyan.baidu.com`、`wenxin.baidu.com`
+- 文心一言：`chat.baidu.com`（2026-12-28 起站点已迁到此处）、`yiyan.baidu.com`、`wenxin.baidu.com`
 - 元宝：`yuanbao.tencent.com`
 - Kimi：`kimi.com`、`kimi.moonshot.cn`
 - 智谱清言：`chatglm.cn`

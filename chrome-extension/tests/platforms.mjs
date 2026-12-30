@@ -89,7 +89,9 @@ export const PLATFORMS = [
   {
     id: "yiyan",
     name: "Yiyan (文心一言)",
-    hostnames: ["yiyan.baidu.com", "wenxin.baidu.com"],
+    // ★ 2026-12-28（N282）：站点已迁到 chat.baidu.com（旧域名仍 302 过去）。
+    //   这里是**测试侧唯一事实源** ⇒ 生产层 7 处清单都由它派生/对账。
+    hostnames: ["yiyan.baidu.com", "wenxin.baidu.com", "chat.baidu.com"],
     url: "https://yiyan.baidu.com/",
     module: "yiyan-adapter.js",
     fixture: "yiyan",

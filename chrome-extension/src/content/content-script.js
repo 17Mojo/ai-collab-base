@@ -131,6 +131,10 @@ const PLATFORM_CONFIGS = {
   "kimi.moonshot.cn": KIMI_SELECTORS,
   "yiyan.baidu.com": YIYAN_SELECTORS,
   "wenxin.baidu.com": YIYAN_SELECTORS,
+  // ★ 2026-12-28（N282）：文心一言站点已迁到 chat.baidu.com。
+  //   旧域名仍会 302 过去，但**内容脚本只按当前页域名查这张表** ⇒
+  //   迁移后不登记新域名，扩展在新站上「装了但没反应」。
+  "chat.baidu.com": YIYAN_SELECTORS,
   "yuanbao.tencent.com": YUANBAO_SELECTORS,
   "longcat.chat": LONGCAT_SELECTORS,
   "longcat.ai": LONGCAT_SELECTORS,
@@ -214,6 +218,11 @@ const PLATFORM_RESPONSE_TIMEOUT = {
   "tongyi.aliyun.com": 180000,
   "yiyan.baidu.com": 180000,
   "wenxin.baidu.com": 180000,
+  // ★ 2026-12-28（N282）：跟着 PLATFORM_CONFIGS 一起补 chat.baidu.com。
+  //   这张表少一行不会报错，只会**静默落回 60 秒默认**（见上面那段注释：
+  //   `??` 给出 undefined ⇒ 正好接住 `handleSendToAI(prompt, timeout = 60000)`）
+  //   ⇒ 站点一变慢就每步超时，且没有任何告警。
+  "chat.baidu.com": 180000,
   "yuanbao.tencent.com": 180000,
 };
 

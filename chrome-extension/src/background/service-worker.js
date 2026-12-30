@@ -72,6 +72,12 @@ const adapters = {
   "kimi.com": new KimiAdapter(),
   "yiyan.baidu.com": new YiyanAdapter(),
   "wenxin.baidu.com": new YiyanAdapter(),
+  // ★ 2026-12-28（N282）：文心一言站点已迁到 chat.baidu.com。
+  //   getAdapter() 走 `host.includes(platform)` 子串匹配 ⇒ 不登记这个 key，
+  //   迁到新域名后后台就认不出这个站（内容脚本压根不会被注入）。
+  //   ⚠️ key 顺序：chat.baidu.com **不含** yiyan.baidu.com / wenxin.baidu.com
+  //   ⇒ 插在 baidu 三兄弟之间不会互相误命中。
+  "chat.baidu.com": new YiyanAdapter(),
   "yuanbao.tencent.com": new YuanbaoAdapter(),
   "longcat.ai": new LongCatAdapter(),
   "longcat.chat": new LongCatAdapter(),
@@ -379,7 +385,7 @@ const EXPORT_LAST_RESULT_MENU_ID = "prompt-pack-export-last-result";
  *
  * ## 为什么不在弹窗里判
  *
- * 受支持站点的清单就是上面的 `adapters` 注册表（15 个域名条目）。
+ * 受支持站点的清单就是上面的 `adapters` 注册表（16 个域名条目）。
  * 弹窗自己再抄一份域名表 = 第 N 份拷贝；本仓已经因为「清单各写一份」
  * 吃过两次亏（`manifest.dist.json` 与 `manifest.json` 漂移、设置页漏掉
  * DeepSeek）。⇒ 由后台用注册表回答。

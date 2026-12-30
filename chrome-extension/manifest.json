@@ -28,7 +28,10 @@
     "  2026-10-26 实测踩过：千问的真站是 www.qianwen.com、Kimi 是 www.kimi.com，",
     "  这里原先只写了不带 www 的 ⇒ 内容脚本**根本没注入** ⇒ 整条链路是死的。",
     "  守护：tests/external-user-path.test.mjs 的「manifest 必须盖住平台注册表声称支持的站点」。",
-    "  host_permissions 与 content_scripts.matches 必须保持一致（同一份清单，不许各写一份）。"
+    "  host_permissions 与 content_scripts.matches 必须保持一致（同一份清单，不许各写一份）。",
+    "★ 2026-12-28：文心一言站点已迁到 `chat.baidu.com`（N282）。旧域名",
+    "  `yiyan.baidu.com` / `wenxin.baidu.com` 仍会 302 过去，所以三份清单",
+    "  **都要**含新域名 —— 缺一份 ⇒ 迁移后那个域名上没有内容脚本。"
   ],
   "host_permissions": [
     "https://gemini.google.com/*",
@@ -42,6 +45,7 @@
     "https://www.qianwen.com/*",
     "https://yiyan.baidu.com/*",
     "https://wenxin.baidu.com/*",
+    "https://chat.baidu.com/*",
     "https://chatglm.cn/*",
     "https://yuanbao.tencent.com/*",
     "https://longcat.ai/*",
@@ -68,6 +72,7 @@
         "https://www.qianwen.com/*",
         "https://yiyan.baidu.com/*",
         "https://wenxin.baidu.com/*",
+        "https://chat.baidu.com/*",
         "https://chatglm.cn/*",
         "https://yuanbao.tencent.com/*",
         "https://longcat.ai/*",
@@ -93,6 +98,7 @@
         "https://www.qianwen.com/*",
         "https://yiyan.baidu.com/*",
         "https://wenxin.baidu.com/*",
+        "https://chat.baidu.com/*",
         "https://chatglm.cn/*",
         "https://yuanbao.tencent.com/*",
         "https://longcat.ai/*",

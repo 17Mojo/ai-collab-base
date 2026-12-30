@@ -237,7 +237,7 @@ async function main() {
         const spec = {
           yuanbao: ["yuanbao.tencent.com"],
           chatglm: ["chatglm.cn"],
-          yiyan: ["yiyan.baidu.com", "wenxin.baidu.com"],
+          yiyan: ["yiyan.baidu.com", "wenxin.baidu.com", "chat.baidu.com"],
           deepseek: ["chat.deepseek.com"],
         };
         const hosts = spec[id] || [];

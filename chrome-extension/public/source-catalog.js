@@ -117,7 +117,9 @@ export const SOURCE_CATALOG = Object.freeze([
     name: "文心一言",
     label: "文心一言",
     host: "yiyan.baidu.com",
-    hosts: Object.freeze(["yiyan.baidu.com", "wenxin.baidu.com"]),
+    // ★ 2026-12-28（N282）：站点已迁到 chat.baidu.com ⇒ 源目录要跟着更新，
+    //   否则走查/清凭据时新域名上的凭据认不出来（hosts 会被拦网覆盖检查读）。
+    hosts: Object.freeze(["yiyan.baidu.com", "wenxin.baidu.com", "chat.baidu.com"]),
     url: "https://yiyan.baidu.com/",
     role: SOURCE_ROLE.BOTH,
     builtin: false,

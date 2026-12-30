@@ -50,6 +50,8 @@ export const BLOCKED_HOSTS = Object.freeze([
   "yuanbao.tencent.com",
   "yiyan.baidu.com",
   "wenxin.baidu.com",
+  // ★ 2026-12-28（N282）：文心一言已迁到 chat.baidu.com ⇒ 走查里它就是会被真打开的站
+  "chat.baidu.com",
   "chat.deepseek.com",
   "deepseek.com",
   // 登录辅助两站（镜像 LOGIN_ASSIST_TARGETS）：只登录、不共创，但一样不许真连
