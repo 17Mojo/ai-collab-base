@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "run_id": "RMR-2026-12-31-05",
+  "created_at": "2026-12-31T10:18:25+08:00",
+  "updated_at": "2026-12-31T10:18:52+08:00",
+  "operator": "MCode(AGENT_EXEC)",
+  "purpose": "N284 修复后 10 站 L1 对账：真机探针改按生产口径（service-worker 同一份实现）判定主机名是否被识别",
+  "platforms": [
+    "gemini",
+    "duck",
+    "deepseek",
+    "kimi",
+    "longcat",
+    "qianwen",
+    "yiyan",
+    "yuanbao",
+    "chatglm",
+    "stepfun"
+  ],
+  "locales": [
+    "zh-CN"
+  ],
+  "driver": "browser-extension",
+  "records": [
+    {
+      "layer": "L1",
+      "platform": "gemini",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "duck",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "deepseek",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "kimi",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "longcat",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "qianwen",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "yiyan",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "yuanbao",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "chatglm",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L1",
+      "platform": "stepfun",
+      "status": "pass",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:25+08:00",
+      "evidence": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "evidence_files": [
+        "collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json"
+      ],
+      "reason": "L1 只读探针（N284 修复后）：主判定改按生产口径（service-worker getAdapter 的同一份实现 src/background/adapter-resolution.js）；生产口径命中注册表 key 且生产 adapter 在真机 DOM 上找到输入框",
+      "notes": ""
+    },
+    {
+      "layer": "L2",
+      "platform": "gemini",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "duck",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "deepseek",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "kimi",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "longcat",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "qianwen",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "yiyan",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "yuanbao",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:51+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "chatglm",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:52+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    },
+    {
+      "layer": "L2",
+      "platform": "stepfun",
+      "status": "not-run",
+      "driver": "browser-extension",
+      "locale": "zh-CN",
+      "checked_at": "2026-12-31T10:18:52+08:00",
+      "evidence": [],
+      "evidence_files": [],
+      "reason": "本轮只做 L1 判定口径对账（修 N284），未重跑 L2；L2 证据见 RMR-2026-12-28-01/-02/-03（10 站全跑过）与 RMR-2026-12-31-04（文心一言扩展级复测）",
+      "notes": "L2 结论不受本轮影响；本轮未消耗任何站点额度、未发消息"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T06:30:00+08:00",
+  "updated_at": "2026-12-31T11:05:00+08:00",
   "purpose": "已确认但本次未修的缺陷台账。宁可写下来也不要留在某人脑子里——下一个人接手时不必重新考古一遍。",
   "conventions": {
     "id": "N1、N2……递增，永不复用。关闭后把 status 改 closed 并保留条目与结论，不要删。",
@@ -5613,8 +5613,9 @@
     {
       "id": "N284",
       "priority": "P1",
-      "status": "open",
+      "status": "closed",
       "created_at": "2026-12-28",
+      "closed_at": "2026-12-31",
       "title": "L1 探针用 adapter.detect() 判「主机名漂移」，而生产后台根本不调 detect()（它从标签页 URL 用 host.includes 认平台）⇒ 探针口径与生产口径不一致，会对生产可用的站报 detect_failed",
       "reader": "看 L1 探针结论的人（会把 detect_failed 当成「这个站不可用」）；以及据 L1 结论决定要不要继续测 L2 的人（可能因此漏测一个其实能用的站）。",
       "where": [
@@ -5630,7 +5631,14 @@
       "appended_evidence": [
         "2026-12-28 修 N282 时全量实测出**三个具体的 detect() 缺口**（本条仍 open，按本轮范围只记不修）：登记表里的 16 个域名中，detect() 认不出的有 **kimi.moonshot.cn**（kimi-adapter.js:101 写的是 includes(\"kimi.com\")）、**longcat.ai**（longcat-adapter.js:116 写的是 includes(\"longcat.chat\")）、**qianwen.aliyun.com**（qianwen-adapter.js:160-164 只认 qianwen.com / tongyi.aliyun.com）。⇒ 这三个是**登记表与 detect() 口径不一致**的实例，与本条同型：站点若哪天迁到这些域名，L1 探针会报 detect_failed，而生产其实认得出（service-worker 走 host.includes 注册表）。",
         "**已落成机器可核对的显式清单**：chrome-extension/tests/platform-registry.test.mjs 第 7 节把「detect() 必须接受该平台的**全部**域名」写成测试，并把这三项列为 KNOWN_DETECT_GAPS（指向本条）；另一条测试反向盯着「这三项必须仍然真的 detect 不了」⇒ 修好后清单不会烂掉、也不会变成免死金牌。chat.baidu.com 不在例外表里（本轮已修 ⇒ detect() 认它）。"
-      ]
+      ],
+      "close_reason": "**已按本条 fix 字段的三条逐项修完并获真机验证**（2026-12-31）。① **口径对齐**：把生产识别规则抽成**唯一实现** `chrome-extension/src/background/adapter-resolution.js`（`resolveAdapterHostKey` / `hostnameOf`），由 `src/background/service-worker.js` 的 `getAdapter()` 与 `tests/real-machine/dom-contract-probe.mjs` **共用** ⇒ 不再是两套实现（判定语义一字未改：仍是 host.includes(key) 逐个匹配、取第一个命中）。② **detect() 降级为辅助信号**：探针新增 `platformRecognition` 字段（productionKey / productionPlatformId / productionRecognized / finalHostname / detectMatched / detectMismatch）并另记 `finalUrl`（跳转后的最终 URL —— 生产判的正是它）；`detect()` 只作辅助，不再决定结论。③ **两种 outcome 分开**：新增 `platform_unrecognized`（**生产也认不出** ⇒ 真阻断，计 failed）；`detect_failed`（生产认得出、页面侧 detect() 认不出 ⇒ 探针口径不一致，计 **unverified**，不是失败结论）；另补 `detect() 认出的平台必须与登记表归属一致`（不许张冠李戴）。④ **顺带补齐三处 detect() 缺口**（2026-12-28 只记不修的那三个）：kimi-adapter 加 `kimi.moonshot.cn`、longcat-adapter 加 `longcat.ai`、qianwen-adapter 加 `qianwen.aliyun.com` ⇒ `KNOWN_DETECT_GAPS` 例外表**清空**，第 7 节那条判据升级为**无条件**（detect() 必须接受本平台全部域名）。⑤ **10 站 L1 对账**：同 profile 那份 **10 站全 pass**（含 yiyan —— 第 2 轮它是 detect_failed；证据里 productionKey=chat.baidu.com、finalUrl=https://chat.baidu.com/?enter_type=yiyan_site）；新访客 context 那份 **9 pass + deepseek login_wall**（游客态弹登录墙，与第 2 轮同结果；该站 `productionRecognized=true` ⇒ 「站点被认出」与「撞登录墙」已彻底分列）。⑥ **守护**：新增 3 条测试（口径只有一份实现 / detect() 归属一致 / 共享口径的判定语义）+ detect() 无条件判据 1 条；三次变异实测能报红（探针改成本地副本 ⇒ 1 条红；回退 kimi detect 补齐 ⇒ 1 条红；共享口径把子串改成全等 ⇒ 1 条红）。全量扩展单测 1860 条 / 1858 通过 / 1 失败（既有环境缺件，主仓基线同因）/ 1 跳过 ⇒ **零回归**。台账 `RMR-2026-12-31-05`（10 站 L1 pass + 10 站 L2 not-run，verify 结论 `l1-only`、一致性 ✅、退出码 2 = 记录一致但本轮未重跑 L2）。",
+      "appended_evidence": [
+        "2026-12-31 修复后的 10 站 L1 对账（同 profile）：collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-profile-zh-CN.json —— passed=10 / unverified=0 / failed=0、verdict=pass；逐站 productionKey 与 detectMatched 全部对上（gemini.google.com / duck.ai / chat.deepseek.com / kimi.com / longcat.chat / qianwen.com / **chat.baidu.com** / yuanbao.tencent.com / chatglm.cn / studio.stepfun.com）。",
+        "2026-12-31 新访客 context 对照：collaboration/results/real-machine-runs/evidence/L1-2026-12-31-n284-visitor-zh-CN.json —— 9 pass + deepseek `login_wall`（游客态弹登录墙，`productionRecognized=true`）、verdict=partially-unverified。",
+        "台账：collaboration/results/real-machine-runs/RMR-2026-12-31-05.json（20 条：L1 pass ×10 + L2 not-run ×10；`verify` 结论 `l1-only`、一致性 ✅、退出码 2）。"
+      ],
+      "verification": "修复后同 profile 与新访客两份 10 站 L1 证据里，逐站都有 productionKey/productionRecognized/detectMatched 三列，且**再无一个站出现「生产认不出」**（failed=0）⇒ 探针结论与生产口径一致。"
     },
     {
       "id": "N285",
