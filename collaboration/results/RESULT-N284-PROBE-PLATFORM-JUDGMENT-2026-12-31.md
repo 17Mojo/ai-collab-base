@@ -3,7 +3,7 @@
 **状态**: completed
 **任务**: 解冻修 N284 —— L1 探针的「主机名是否被识别」改按**生产口径**判定（并补齐三处 `detect()` 缺口），改完跑一次 10 站 L1 对账
 **执行**: MCode（AGENT_EXEC）　**复核**: CodeArts（AGENT_TEST）
-**分支**: `fix/n284-probe-platform-judgment-20261231`（工作树 `/Users/raymondna/Documents/AI-collab/ai-collab-base/.worktrees/fix-n284-probe-platform-judgment-20261231`；**未推送、未打 tag、未改写历史**）
+**分支**: `fix/n284-probe-platform-judgment-20261231`（工作树 `/Users/raymondna/Documents/AI-collab/ai-collab-base/.worktrees/fix-n284-probe-platform-judgment-20261231`；**未推送、未打 tag、未改写历史**；**后续状态**：本轮提交已于 2026-12-31 经用户单独授权推送 origin/main）
 **基线**: `main` @ `e4fb793`（含上一轮 N282 修复）
 **日期**: 2026-12-31
 **关联台账**: `collaboration/results/real-machine-runs/RMR-2026-12-31-05.json`（10 站 × L1/L2 共 20 条：L1 `pass` ×10 + L2 `not-run` ×10；`verify` 结论 `l1-only`、一致性 ✅、退出码 2）

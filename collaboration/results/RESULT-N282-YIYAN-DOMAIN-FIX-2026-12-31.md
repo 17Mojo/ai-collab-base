@@ -3,7 +3,7 @@
 **状态**: completed
 **任务**: 解冻修 N282 —— 文心一言站点域名漂移到 `chat.baidu.com`：补齐扩展的平台识别清单 + 加一条清单一致性守护 + 扩展级复测
 **执行**: MCode（AGENT_EXEC）　**复核**: CodeArts（AGENT_TEST）
-**分支**: `fix/n282-yiyan-domain-20261228`（工作树 `/Users/raymondna/Documents/AI-collab/ai-collab-base/.worktrees/fix-n282-yiyan-domain-20261228`；**未推送、未打 tag、未改写历史**）
+**分支**: `fix/n282-yiyan-domain-20261228`（工作树 `/Users/raymondna/Documents/AI-collab/ai-collab-base/.worktrees/fix-n282-yiyan-domain-20261228`；**未推送、未打 tag、未改写历史**；**后续状态**：本轮提交已于 2026-12-31 经用户单独授权推送 origin/main）
 **基线**: `main` @ `3c812a3`
 **日期**: 2026-12-31
 **关联台账**: `collaboration/results/real-machine-runs/RMR-2026-12-31-04.json`（yiyan × L1/L2 共 2 条；L1 `pass` + L2 `pass`；`verify` 结论 `passed`、一致性 ✅、退出码 0）
