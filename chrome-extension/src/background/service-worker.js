@@ -24,6 +24,10 @@ import PackExecutor from "./pack-executor.js";
 import NotebookLMPackExecutorBridge from "./notebooklm-packexecutor-bridge.js";
 import { EXECUTION_IN_PROGRESS_CODE } from "../utils/retry-policy.js";
 import { DEFAULT_PACKS } from "./default-packs.js";
+// ★ 2026-12-31（N284）：生产 adapter 识别口径抽到共享模块 —— 真机 L1 探针
+//   （tests/real-machine/dom-contract-probe.mjs）也 import 它 ⇒ 探针与生产
+//   不再可能各用一套判定（N284 的根因就是这两套漂移）。
+import { resolveAdapterHostKey } from "./adapter-resolution.js";
 // N180：多平台列表与「打开某平台」需要它。此前只有执行器内部用到这份清单，
 // popup 想知道「4 个平台分别是什么状态」必须从后台问 —— popup 自己再抄一份
 // 就是第 N 份拷贝（本仓已经为此吃过苦头，见 platform-registry.test.mjs 的注释）。
@@ -358,12 +362,14 @@ function hostOf(url) {
 function getAdapter(url) {
   const host = hostOf(url);
   if (!host) return null;
-  for (const [platform, adapter] of Object.entries(adapters)) {
-    if (host.includes(platform)) {
-      return { adapter, platformId: adapter.platformId };
-    }
-  }
-  return null;
+  // ★ 2026-12-31（N284）：判定规则改为调用**共享实现**
+  //   （src/background/adapter-resolution.js），与真机 L1 探针同一份。
+  //   ⚠️ 判定语义一字未改：仍是「host.includes(key) 逐个匹配、取第一个命中」
+  //   —— 改的是「规则只有一份」，不是「规则是什么」。
+  const key = resolveAdapterHostKey(host, Object.keys(adapters));
+  if (!key) return null;
+  const adapter = adapters[key];
+  return { adapter, platformId: adapter.platformId };
 }
 
 // ─────────────────────────────────────────────────────────────────────

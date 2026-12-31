@@ -159,8 +159,14 @@ class QianwenAdapter extends PlatformAdapter {
    */
   detect() {
     const hostname = window.location.hostname;
+    // ★ 2026-12-31（N284）：登记表把 qianwen.aliyun.com 也算千问的域名，
+    //   但 detect() 只认 qianwen.com / tongyi.aliyun.com ⇒ 两套口径不一致
+    //   （注意 "qianwen.aliyun.com" **不含** "qianwen.com"，子串匹配救不了）。
+    //   ⇒ 补齐。
     return (
-      hostname.includes("qianwen.com") || hostname.includes("tongyi.aliyun.com")
+      hostname.includes("qianwen.com") ||
+      hostname.includes("qianwen.aliyun.com") ||
+      hostname.includes("tongyi.aliyun.com")
     );
   }
 

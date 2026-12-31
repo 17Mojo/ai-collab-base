@@ -113,7 +113,10 @@ class LongCatAdapter extends PlatformAdapter {
   }
 
   detect() {
-    return window.location.hostname.includes("longcat.chat");
+    const hostname = window.location.hostname;
+    // ★ 2026-12-31（N284）：登记表把 longcat.ai 也算 LongCat 的域名，
+    //   但 detect() 只认 longcat.chat ⇒ 两套口径不一致。⇒ 补齐。
+    return hostname.includes("longcat.chat") || hostname.includes("longcat.ai");
   }
 
   getChatInput() {

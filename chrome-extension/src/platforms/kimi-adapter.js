@@ -98,7 +98,11 @@ class KimiAdapter extends PlatformAdapter {
   }
 
   detect() {
-    return window.location.hostname.includes("kimi.com");
+    const hostname = window.location.hostname;
+    // ★ 2026-12-31（N284）：登记表把 kimi.moonshot.cn 也算 Kimi 的域名，
+    //   但 detect() 只认 kimi.com ⇒ 两套口径不一致（生产走注册表，认得出；
+    //   页面侧认不出）。⇒ 这里补齐，让 detect() 与登记表一致。
+    return hostname.includes("kimi.com") || hostname.includes("kimi.moonshot.cn");
   }
 
   getChatInput() {

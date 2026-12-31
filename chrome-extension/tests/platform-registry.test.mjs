@@ -403,24 +403,24 @@ test("★ 别名的两端都必须是登记表里的域名、且属于同一个�
 });
 
 /**
- * 已知例外：`detect()` 不认的域名（**只记不修**，台账 N284）。
+ * `detect()` 必须与登记表**完全一致**（无条件）。
  *
- * ⚠️ 为什么要有这张表，而不是直接把 detect() 全修好：
- *   本轮范围是 N282（文心一言域名漂移）。N284（L1 探针 detect 口径与
- *   生产不一致）**继续只记不修** ⇒ 这三处缺口不能在本轮动。
- *   ⇒ 显式列出来，让「哪里还有洞」变成机器可核对的事实，
- *     而不是藏在各 adapter 源码里等人偶然发现。
- *   （修好后请从这张表里删掉对应行 —— 下面那条测试会提醒你。）
+ * 历史（2026-12-28 → 2026-12-31）：
+ *   - 2026-12-28 修 N282 时实测出三处缺口：`kimi.moonshot.cn` /
+ *     `longcat.ai` / `qianwen.aliyun.com` 的 `detect()` 认不出
+ *     （生产走注册表 `host.includes`，认得出 ⇒ 两套口径不一致 = N284）。
+ *   - 2026-12-28 那轮按范围**只记不修**，把它们列成 `KNOWN_DETECT_GAPS`
+ *     显式清单（让「哪里还有洞」机器可核对），并加了一条反向测试盯着
+ *     「例外必须仍然真的 detect 不了」。
+ *   - 2026-12-31 修 N284 时三处**全部补齐** ⇒ 例外表清空，
+ *     本条判据升级为**无条件**：登记表里的每个域名，detect() 都必须认。
+ *
+ * ⚠️ 为什么值得留成无条件判据：模拟层矩阵只测 `hostnames[0]`
+ *   ⇒ 新加进登记表的域名，矩阵**永远测不到**。N282（chat.baidu.com）
+ *   与这三处缺口都是这么漏过去的。登记表是「这个站有哪些域名」的承诺，
+ *   detect() 必须兑现它。
  */
-const KNOWN_DETECT_GAPS = {
-  "kimi.moonshot.cn": "N284",
-  "longcat.ai": "N284",
-  "qianwen.aliyun.com": "N284",
-};
-
-test("★ 每个平台的 detect() 必须接受该平台的**全部**域名（已知例外见 N284）", async () => {
-  // 模拟层矩阵此前只测 `hostnames[0]` ⇒ 新加的域名永远测不到。
-  // N282 正是这样漏的：chat.baidu.com 加进了登记表，却没进 yiyan 的 detect()。
+test("★ 每个平台的 detect() 必须接受该平台的**全部**域名（无条件）", async () => {
   const failed = [];
   for (const p of PLATFORMS) {
     const mod = await import(`../src/platforms/${p.module}`);
@@ -436,38 +436,87 @@ test("★ 每个平台的 detect() 必须接受该平台的**全部**域名（�
     }
   }
 
-  const known = Object.keys(KNOWN_DETECT_GAPS).sort();
-  const unexpected = failed.filter((h) => !KNOWN_DETECT_GAPS[h]).sort();
   assert.deepEqual(
-    unexpected,
+    failed,
     [],
-    `这些域名 detect() 不认（页面侧认不出站点 ⇒ L1 探针误报）：${unexpected.join(", ")}`,
-  );
-  assert.deepEqual(
-    [...new Set(failed)].sort(),
-    known,
-    "已知例外的实际集合与 N284 记录不一致 —— 例外表要么补、要么删（别让它悄悄烂掉）",
+    `这些域名 detect() 不认（页面侧认不出站点 ⇒ 与生产口径漂移）：${failed.join(", ")}` +
+      "—— 修法：在该平台 adapter 的 detect() 里加上这个域名",
   );
 });
 
-test("★ 已知例外表里的每一项都必须仍然真的 detect 不了（防止例外表变成免死金牌）", async () => {
-  for (const [host, gapId] of Object.entries(KNOWN_DETECT_GAPS)) {
-    const platform = PLATFORMS.find((p) => p.hostnames.includes(host));
-    assert.ok(platform, `已知例外 ${host} 不属于任何登记平台`);
-    const mod = await import(`../src/platforms/${platform.module}`);
+test("★ detect() 认出的平台必须与登记表归属一致（不许张冠李戴）", async () => {
+  // detect() 现在是**无条件**覆盖本平台全部域名 ⇒ 必须同时保证：
+  // 「别的平台的域名」不会被本平台误认（否则探针会把一个站探成另一个站）。
+  const cross = [];
+  for (const p of PLATFORMS) {
+    const mod = await import(`../src/platforms/${p.module}`);
     const adapter = new mod.default();
-    const saved = globalThis.window;
-    globalThis.window = { location: { hostname: host } };
-    let detected;
-    try {
-      detected = adapter.detect();
-    } finally {
-      globalThis.window = saved;
+    for (const q of PLATFORMS) {
+      if (q.id === p.id) continue;
+      for (const host of q.hostnames) {
+        const saved = globalThis.window;
+        globalThis.window = { location: { hostname: host } };
+        try {
+          if (adapter.detect()) cross.push(`${p.id} 误认 ${host}（属于 ${q.id}）`);
+        } finally {
+          globalThis.window = saved;
+        }
+      }
     }
-    assert.equal(
-      detected,
-      false,
-      `${host} 已经能 detect 了 ⇒ 请从 KNOWN_DETECT_GAPS 里删掉它（并更新 ${gapId}）`,
-    );
   }
+  assert.deepEqual(cross, [], cross.join("；"));
+});
+
+// ---------------------------------------------------------------------------
+// 8. 生产识别口径只有一份实现（2026-12-31，修 N284）
+// ---------------------------------------------------------------------------
+
+test("★ 生产识别口径只有一份实现：service-worker 与真机探针共用同一模块", () => {
+  // N284 的根因是「两套口径」：生产走注册表子串匹配，探针走 adapter.detect()。
+  // ⇒ 修法不是「加一条测试盯两处一致」（那还是两份实现），
+  //   而是**抽出唯一实现**让两边 import 它。
+  const sw = readFileSync(
+    join(EXT_ROOT, "src", "background", "service-worker.js"),
+    "utf-8",
+  );
+  const probe = readFileSync(
+    join(HERE, "real-machine", "dom-contract-probe.mjs"),
+    "utf-8",
+  );
+  assert.match(
+    sw,
+    /import\s+\{[^}]*resolveAdapterHostKey[^}]*\}\s+from\s+["']\.\/adapter-resolution\.js["']/,
+    "service-worker 必须 import 共享的 adapter-resolution.js",
+  );
+  assert.match(
+    probe,
+    /import\s+\{[^}]*resolveAdapterHostKey[^}]*\}\s+from\s+["'][^"']*src\/background\/adapter-resolution\.js["']/,
+    "真机 L1 探针必须 import 同一个共享模块（不许再抄一份判定规则）",
+  );
+});
+
+test("★ 共享识别口径的判定语义：子串匹配、取第一个命中、空值认不出", async () => {
+  const { resolveAdapterHostKey, hostnameOf } = await import(
+    "../src/background/adapter-resolution.js"
+  );
+  const keys = allHostnames();
+
+  // 子串匹配（带 www / 子域前缀也算命中）
+  assert.equal(resolveAdapterHostKey("www.kimi.com", keys), "kimi.com");
+  assert.equal(resolveAdapterHostKey("chat.baidu.com", keys), "chat.baidu.com");
+  // 大小写不敏感
+  assert.equal(resolveAdapterHostKey("WWW.KIMI.COM", keys), "kimi.com");
+  // 空 / 非法输入 ⇒ 认不出
+  assert.equal(resolveAdapterHostKey("", keys), null);
+  assert.equal(resolveAdapterHostKey(null, keys), null);
+  // 不在注册表里的域名 ⇒ 认不出（这才是「生产也认不出」的真阻断）
+  assert.equal(resolveAdapterHostKey("unknown-site.example", keys), null);
+  // 每个登记域名都能命中自己（与 detect() 的无条件判据对齐）
+  for (const host of keys) {
+    const hit = resolveAdapterHostKey(host, keys);
+    assert.equal(hit, host, `${host} 应命中自己，实际命中 ${hit}`);
+  }
+  // hostnameOf：不剥 www（生产口径靠子串匹配，不靠剥前缀）
+  assert.equal(hostnameOf("https://www.kimi.com/x"), "www.kimi.com");
+  assert.equal(hostnameOf("not a url"), "");
 });

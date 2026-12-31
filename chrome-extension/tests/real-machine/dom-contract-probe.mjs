@@ -17,6 +17,18 @@
  * 3. 明确区分「没找到输入框」和「撞到登录墙 / 人机校验」——后两者不是
  *    adapter 的问题，但也**不构成** DOM 契约通过。各种情况在证据里分开记。
  *
+ * ★ 2026-12-31（N284）：**「主机名是否被识别」改按生产口径判定**。
+ *   此前这里用 `adapter.detect()`（页面侧），而生产后台
+ *   （service-worker 的 `getAdapter()`）走的是注册表 `host.includes(key)` 子串匹配
+ *   ——**两套口径**。站点改域名时探针会报 `detect_failed`，而生产其实认得出
+ *   ⇒ 把「探针自己的判定路径失败」说成了「站点不可用」。
+ *   ⇒ 现在主判定调用**同一份实现**（src/background/adapter-resolution.js），
+ *   并把两者**分列**记录（`platformRecognition`）：
+ *     - `platform_unrecognized` = **生产也认不出** ⇒ 真阻断（计 failed）；
+ *     - `detect_failed` = 生产认得出、页面侧 detect() 认不出 ⇒ 探针口径不一致
+ *       （计 unverified，**不是**站点/产品的失败结论）。
+ *   证据里另记 `finalUrl`（跳转后的最终 URL）——生产判的正是它。
+ *
  * 用法：
  *   node tests/real-machine/dom-contract-probe.mjs
  *   node tests/real-machine/dom-contract-probe.mjs --platform=chatgpt,claude
@@ -33,7 +45,8 @@
  * 在中文界面一个都命中不了。只跑默认语言就看不见这类漂移——所以两个语言都要跑。
  *
  * 退出码：0 = 无平台判定为 failed；1 = 有平台 failed；2 = 探针自身异常。
- * 「未验证（登录墙 / 人机校验）」不计为 failed——它是环境限制，不是回归结论。
+ * 「未验证（登录墙 / 人机校验 / 探针口径不一致）」不计为 failed——它是环境限制或
+ * 工具口径问题，不是回归结论。
  */
 
 import { launchGuardedContext } from "./profile-lock.mjs";
@@ -43,6 +56,12 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { PLATFORMS as REGISTERED_PLATFORMS } from "../platforms.mjs";
+// ★ 2026-12-31（N284）：**生产口径**的 adapter 识别规则 —— 与
+//   src/background/service-worker.js 的 getAdapter() 共用同一份实现。
+//   此前探针用 adapter.detect()（页面侧另一套写法）判「主机名漂移」，
+//   而生产后台压根不调 detect() ⇒ 口径漂移时探针会把
+//   「工具自己的路径失败」说成「站点不可用」（见台账 N284）。
+import { resolveAdapterHostKey, hostnameOf } from "../../src/background/adapter-resolution.js";
 import { guardPlatforms } from "./freeze-guard.mjs";
 
 // ── 只在直接执行本文件时才跑（N52 ③，2026-11-20）──────────────────
@@ -72,6 +91,10 @@ const PLATFORMS = REGISTERED_PLATFORMS.map((p) => ({
   name: p.name,
   adapter: `src/platforms/${p.module}`,
   url: p.url,
+  // ★ 2026-12-31（N284）：生产口径判定要用**全部**注册域名
+  //   （service-worker 的 adapters 注册表 key 与本表同集合，
+  //   由 tests/platform-registry.test.mjs 双向对账守住）。
+  hostnames: p.hostnames,
 }));
 
 /** 登录墙的常见特征——用于把「没找到输入框」拆成两类。 */
@@ -515,6 +538,12 @@ async function probePlatform(context, platform, args) {
     name: platform.name,
     // 实际探的 URL（`--url` 覆盖后可能与 platform.url 不同）
     url: args.url || platform.url,
+    // ★ 2026-12-31（N284）：跳转后的**最终** URL ——
+    //   生产后台判平台用的是 sender.tab.url（同样是最终 URL）；
+    //   探针此前只记请求 URL ⇒ 站点一跳迁就看不出「生产会认哪个域名」。
+    finalUrl: null,
+    // ★ 生产口径判定结果，与页面侧 detect() **分列**（N284 的 fix ②）
+    platformRecognition: null,
     outcome: "unreachable",
     detail: "",
     probe: null,
@@ -590,6 +619,39 @@ async function probePlatform(context, platform, args) {
     const probe = await probeWithAdapter(page, platform.id);
     record.probe = probe;
 
+    // ── 生产口径判定（N284，2026-12-31）──────────────────────────────
+    //
+    // 「这个站被扩展认出来了吗」必须按**生产**的口径回答：
+    // service-worker 的 getAdapter() 判的是**标签页最终 URL** 的 hostname，
+    // 用注册表 key 做 `host.includes(key)` 逐个匹配、取第一个命中。
+    // 这里调用**同一份实现**（src/background/adapter-resolution.js），
+    // 注册表 key 取自 tests/platforms.mjs（与生产 adapters 的 key 集合
+    // 由 tests/platform-registry.test.mjs 双向对账守住）。
+    //
+    // detect()（页面侧）**降级为辅助信号**：它只是每个 adapter 自己写的
+    // 域名片段，生产后台压根不调它 ⇒ 两边不一致时，以生产口径为准。
+    record.finalUrl = page.url();
+    const registryKeys = PLATFORMS.flatMap((p) => p.hostnames);
+    const productionKey = resolveAdapterHostKey(
+      hostnameOf(record.finalUrl),
+      registryKeys,
+    );
+    const productionPlatformId = productionKey
+      ? PLATFORMS.find((p) => p.hostnames.includes(productionKey))?.id ?? null
+      : null;
+    const productionRecognized =
+      productionKey !== null && productionPlatformId === platform.id;
+    const detectMatched = !!probe.detected;
+    record.platformRecognition = {
+      productionKey,
+      productionPlatformId,
+      productionRecognized,
+      finalHostname: hostnameOf(record.finalUrl),
+      // detect() 只是辅助信号：生产认得出、detect() 认不出 ⇒ 口径漂移
+      detectMatched,
+      detectMismatch: productionRecognized && !detectMatched,
+    };
+
     // 人机校验判定放在最前面：被拦截时页面根本不是应用 DOM，
     // 此时任何「选择器没命中」都是**环境限制**的假象，不是 DOM 漂移。
     const botCheck = await detectBotCheck(page, record.httpStatus);
@@ -601,9 +663,23 @@ async function probePlatform(context, platform, args) {
     } else if (botCheck.hit) {
       record.outcome = "bot_check";
       record.detail = `命中人机校验/机器人拦截页（信号：${botCheck.signal}）——DOM 契约**未**被验证（不是 adapter 的结论）`;
+    } else if (!productionRecognized) {
+      // ★ N284：真阻断 —— **生产口径也认不出**这个域名。
+      //   （此前这里是 `!probe.detected` ⇒ detect_failed，把「探针自己的
+      //   判定路径失败」与「生产不可用」混成了一件事。）
+      record.outcome = "platform_unrecognized";
+      record.detail = productionKey
+        ? `生产口径把该域名（${record.platformRecognition.finalHostname}）认成了 ${productionPlatformId}，` +
+          `而本次探的是 ${platform.id}——平台清单错配`
+        : `生产口径也认不出该域名（${record.platformRecognition.finalHostname}）` +
+          `——service-worker 的 adapters 注册表无匹配项 ⇒ **真阻断**（不是探针的判定路径问题）`;
     } else if (!probe.detected) {
+      // 生产认得出、但页面侧 detect() 认不出 ⇒ **探针自己的判定路径与生产不一致**，
+      // 不等于生产不可用 ⇒ 归「未验证」，不归「失败」，也不据此下 DOM 结论。
       record.outcome = "detect_failed";
-      record.detail = "adapter.detect() 在真机页面上返回 false——主机名判定已漂移";
+      record.detail =
+        `生产口径认得出（命中注册表 key=${productionKey}），但 adapter.detect()（页面侧辅助判定）认不出` +
+        `——**探针口径与生产不一致**，不等于生产不可用；DOM 契约未据此下结论`;
     } else if (probe.loginWall) {
       record.outcome = "login_wall";
       record.detail = "到达站点但落在登录墙：DOM 契约**未**被验证（不是 adapter 的结论）";
@@ -761,14 +837,21 @@ async function main() {
     locale: args.locale || "default(en-US)",
     platforms: results,
     passed: results.filter((r) => r.outcome === "pass").length,
+    // ★ N284：`detect_failed`（生产认得出、页面侧 detect() 认不出）归**未验证**——
+    //   它是「探针自己的判定路径与生产不一致」，**不是**站点/产品的失败结论。
+    //   真正的阻断是 `platform_unrecognized`（生产也认不出），它落在 failed 桶里。
     unverified: results.filter(
-      (r) => r.outcome === "login_wall" || r.outcome === "bot_check"
+      (r) =>
+        r.outcome === "login_wall" ||
+        r.outcome === "bot_check" ||
+        r.outcome === "detect_failed"
     ).length,
     failed: results.filter(
       (r) =>
         r.outcome !== "pass" &&
         r.outcome !== "login_wall" &&
-        r.outcome !== "bot_check"
+        r.outcome !== "bot_check" &&
+        r.outcome !== "detect_failed"
     ).length,
   };
   verdict.verdict =
@@ -776,7 +859,7 @@ async function main() {
 
   console.log("\n=== 结论 ===");
   console.log(
-    `pass=${verdict.passed}  未验证(登录墙/拦截)=${verdict.unverified}  失败=${verdict.failed}  → ${verdict.verdict}`
+    `pass=${verdict.passed}  未验证(登录墙/拦截/口径不一致)=${verdict.unverified}  失败=${verdict.failed}  → ${verdict.verdict}`
   );
 
   if (args.out) {
