@@ -14,6 +14,10 @@
  * 本测试用临时目录夹具验证「一致时通过、漂移时明确报错并非零退出」，
  * 并额外对真实工作树 + 真实交付包跑一遍（默认自动发现最新 W-D2-delivery-*.zip）。
  *
+ * 自动发现这一层另有一条守护：**外发附件包**（`*-FOR-TESTER.zip`，只含 `FOR-TESTER/`）
+ * 与完整交付包同名目录并存时，自动发现必须选完整包 —— 否则按名字取「最新」会选中
+ * 附件包，而附件包既没有解压目录也没有交付清单 ⇒ 长期误报「找不到交付包目录」。
+ *
  * 用法：node --test tests/delivery-consistency.test.mjs
  */
 
@@ -303,6 +307,60 @@ test("★★ CLI：一致时 exit 0，不一致时明确报错并以非零退出
     assert.match(output, /一致性检查失败/);
     assert.match(output, /delivery-hash:FOR-TESTER\/extension\/popup\.js/);
     assert.match(output, /清单=/);
+  } finally {
+    rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test("★★ 自动发现：完整交付包与外发附件包（只含 FOR-TESTER/）并存时不得误选附件包", () => {
+  const fx = makeFixture();
+  try {
+    const deliveryRoot = dirname(fx.deliveryDir);
+    // 外发附件包：只有 zip，没有解压目录、没有交付清单；包名排在完整包之后
+    writeFile(
+      join(deliveryRoot, "W-D2-delivery-2099-01-01-FOR-TESTER.zip"),
+      "attachment-only-bytes",
+    );
+
+    const result = checkDeliveryConsistency({
+      extensionRoot: fx.extensionRoot,
+      repoRoot: fx.root,
+      deliveryRoot,
+    });
+    assert.equal(
+      result.packageName,
+      "W-D2-delivery-2099-01-01",
+      `自动发现必须选完整交付包，实际选中：${result.packageName}`,
+    );
+    assert.equal(result.ok, true, `应全部一致：${JSON.stringify(result.failures, null, 2)}`);
+  } finally {
+    rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test("★★ 自动发现：只有外发附件包时不得选它（宁可报「未发现完整交付包」）", () => {
+  const fx = makeFixture();
+  try {
+    const deliveryRoot = dirname(fx.deliveryDir);
+    // 只留下外发附件包：完整包的目录 / zip / 交付清单全部撤走
+    rmSync(fx.deliveryDir, { recursive: true, force: true });
+    rmSync(fx.zipPath, { force: true });
+    rmSync(fx.manifestPath, { force: true });
+    writeFile(
+      join(deliveryRoot, "W-D2-delivery-2099-01-01-FOR-TESTER.zip"),
+      "attachment-only-bytes",
+    );
+
+    const result = checkDeliveryConsistency({
+      extensionRoot: fx.extensionRoot,
+      repoRoot: fx.root,
+      deliveryRoot,
+    });
+    assert.equal(result.packageName, null, "附件包不得被当成交付包选中");
+    assert.equal(result.ok, false, "只存在附件包时不得判通过");
+    const failure = result.failures.find((f) => f.id === "delivery-package");
+    assert.ok(failure, `必须报 delivery-package：${JSON.stringify(result.failures)}`);
+    assert.match(failure.message, /未发现完整交付包/);
   } finally {
     rmSync(fx.root, { recursive: true, force: true });
   }

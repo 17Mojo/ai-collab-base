@@ -36,6 +36,9 @@
  * 默认自动寻找 `collaboration/results/external-user/` 下最新的
  * `W-D2-delivery-*.zip`；在工作树里运行时会通过 `git rev-parse --git-common-dir`
  * 回退到主仓库目录查找（交付包目录在主目录、且被 .gitignore 忽略）。
+ * **外发附件包（`*-FOR-TESTER.zip`）不参与自动发现** —— 它只含 `FOR-TESTER/` 一层，
+ * 既没有同名解压目录也没有交付清单，按名字取「最新」时它必排在完整包之后，
+ * 选中它只会误报「找不到交付包目录」。
  *
  * 不一致时明确打印是哪一项、哪一侧、期望/实际值，并以退出码 1 结束。
  */
@@ -63,6 +66,17 @@ const KEY_DELIVERY_FILES = [
 
 /** 弹窗运行提示必须包含的关键文案契约（用户裁定「保持 Duck.ai」）。 */
 const REQUIRED_HINT_TOKENS = ["Duck.ai"];
+
+/**
+ * 外发附件包的包名后缀。
+ *
+ * 外发附件包（`W-D2-delivery-<日期>-FOR-TESTER.zip`）是从完整交付包派生的**外发副本**：
+ * 只装 `FOR-TESTER/` 一层，既没有同名解压目录也没有 `<包名>.manifest.json` 交付清单。
+ * 按名字取「最新」时它恒排在完整包之后 ⇒ 自动发现会选中它 ⇒ 报「找不到交付包目录」。
+ *
+ * 这里只把「外发附件包」从候选里剔掉；完整包的判据（14 项检查）一律不变。
+ */
+const ATTACHMENT_PACKAGE_SUFFIX = "-FOR-TESTER";
 
 const HINT_ID = "pack-run-hint";
 
@@ -138,7 +152,11 @@ function candidateExternalUserRoots(repoRoot) {
 }
 
 /**
- * 自动找最新的 `W-D2-delivery-*.zip`。
+ * 自动找最新的 `W-D2-delivery-*.zip`（**外发附件包除外**）。
+ *
+ * 候选 = 完整交付包（解压目录 + 交付清单齐全）；外发附件包 `*-FOR-TESTER.zip`
+ * 不是交付包，不参与候选。
+ *
  * @param {string[]} roots
  * @returns {{name: string, dirPath: string, zipPath: string, manifestPath: string}|null}
  */
@@ -147,16 +165,18 @@ function discoverLatestDelivery(roots) {
   for (const root of roots) {
     if (!existsSync(root)) continue;
     for (const name of readdirSync(root)) {
-      if (/^W-D2-delivery-.*\.zip$/.test(name)) {
-        const zipPath = join(root, name);
-        const stem = zipPath.replace(/\.zip$/, "");
-        found.push({
-          name: name.replace(/\.zip$/, ""),
-          dirPath: stem,
-          zipPath,
-          manifestPath: `${stem}.manifest.json`,
-        });
-      }
+      if (!/^W-D2-delivery-.*\.zip$/.test(name)) continue;
+      const stem = name.replace(/\.zip$/, "");
+      // 外发附件包（只含 FOR-TESTER/）不是交付包：没有解压目录、没有交付清单。
+      if (stem.toUpperCase().endsWith(ATTACHMENT_PACKAGE_SUFFIX.toUpperCase())) continue;
+      const zipPath = join(root, name);
+      const stemPath = zipPath.replace(/\.zip$/, "");
+      found.push({
+        name: stem,
+        dirPath: stemPath,
+        zipPath,
+        manifestPath: `${stemPath}.manifest.json`,
+      });
     }
   }
   found.sort((a, b) => a.name.localeCompare(b.name));
@@ -263,8 +283,8 @@ export function checkDeliveryConsistency(options = {}) {
     add(
       "delivery-package",
       false,
-      `找不到交付包目录：${delivery?.dirPath || "(未发现 W-D2-delivery-*.zip)"}`,
-      `已查找：${roots.join(", ")}；可用 --delivery <名字|目录|zip> 指定。`,
+      `找不到交付包目录：${delivery?.dirPath || "(未发现完整交付包 W-D2-delivery-*.zip)"}`,
+      `已查找：${roots.join(", ")}；外发附件包 *${ATTACHMENT_PACKAGE_SUFFIX}.zip 不计入（只含 FOR-TESTER/，无解压目录与交付清单）；可用 --delivery <名字|目录|zip> 指定。`,
     );
     return result;
   }
